@@ -351,3 +351,35 @@ alternative, fixing both, breaks criterion 12 and rewrites a Phase 1 test); chan
 above their target because no tips are drawn on them (the alternative, modelling tip length,
 adds nothing to what is shown); pipetting keeps its 4 s on the robot clock for the action itself,
 on top of the channels' travel time.
+
+## 2026-12-18 — Claude — Final review of the whole branch, and its fixes
+
+One fresh reviewer read the whole branch (f498664..8bcd665) against the spec and plan, ran its
+own scripts, and found it sound in design but not ready: "with fixes". What it confirmed:
+
+- **Restart was broken after any run that reached a plate carry**, even a run that finished
+  normally. Before carrying, the arm pushes the channels to the front; the simulator leaves two
+  of them 8.9 mm apart (the minimum is 9.0), and the next channel move kept them too close, so
+  the robot refused and step 1 failed on every Restart. Fixed: every channel move keeps the
+  minimum spacing (`motion.spaced`, the same repair PyLabRobot does for reported positions), and
+  the reset puts the channels back where setup left them.
+- **Restart after a Stop with liquid in the tips was broken too**: the reset silently failed to
+  drop them. Fixed: the reset empties any tips still on the channels and puts them back.
+- **A step that broke was hidden on the panel**: later steps kept showing "waiting" and "What
+  stopped the run" stayed empty. Fixed: the error is sent as a problem and the run says it stopped.
+- **A collision pause showed the step as "Running"**: now marked as a warning at once, with its
+  problem (the reviewer disagreed with my Task 4 ruling here; it was right).
+
+Tests (each seen failing first): `test_restart_after_a_full_run_runs_the_workflow_again`,
+`test_restart_after_a_stop_with_liquid_in_the_tips_runs_again`,
+`test_a_failing_step_shows_its_error_and_the_rest_as_not_run`,
+`test_a_collision_marks_the_step_as_soon_as_the_run_pauses`.
+
+Not fixed, for Sirio to decide (listed in `docs/HANDOFF.md`): three panel items the spec asks
+for (collision outlines in 3D, the limits help text, the current step in the top bar), to build
+with Task 6; and nine small items.
+
+Set aside on purpose (rulings): the fast `move_plate_to` frame mix (criterion 12); the run
+websocket takes local clients with no Origin and no token (loopback only, simulated robot; revisit
+before real hardware); two tabs pressing Restart at once (one user); the illustrative speeds and
+durations; replay and channel/arm collisions (v2).

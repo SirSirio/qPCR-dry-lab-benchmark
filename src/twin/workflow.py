@@ -62,6 +62,7 @@ class RunContext:
         sent to "What stopped the run", and the run pauses itself. Play continues."""
         if self.current_step is not None:
             self.current_step.problems.append(text)
+            self.current_step.status = StepStatus.WARNING   # shown at once; stays when it ends
         self.emit("problem", step_index=self.step_index, text=text, objects=objects, **where)
         self.gate.pause()
 
@@ -88,11 +89,14 @@ class Runner:
                     ctx.emit("step_finished", index=index, status=step.status.value)
                     raise
                 except Exception as error:  # a step that breaks ends the run, visibly
+                    text = f"{type(error).__name__}: {error}"
                     step.status = StepStatus.FAILED
-                    step.problems.append(f"{type(error).__name__}: {error}")
+                    step.problems.append(text)
+                    ctx.emit("problem", step_index=index, text=text, objects=[])
                     ctx.emit("step_finished", index=index, status=step.status.value)
                     self._not_run(index + 1)
                     gate.stop()
+                    ctx.emit("run_stopped", index=index)
                     return RunState.STOPPED
                 step.status = StepStatus.WARNING if step.problems else StepStatus.DONE
                 ctx.emit("step_finished", index=index, status=step.status.value)

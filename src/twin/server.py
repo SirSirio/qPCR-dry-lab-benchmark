@@ -159,6 +159,10 @@ class TwinServer:
             problem = {k: event.get(k) for k in ("step_index", "text", "objects")}
             self.problems.append(problem)
             self._post({"type": "problem", **problem})
+            index = event.get("step_index")
+            if index is not None and 0 <= index < len(steps):   # the row shows it too
+                self._post({"type": "step", "index": index, "status": steps[index].status.value,
+                            "problems": list(steps[index].problems)})
         elif kind in ("run_stopped", "run_done"):
             for i, step in enumerate(steps):
                 self._post({"type": "step", "index": i, "status": step.status.value,

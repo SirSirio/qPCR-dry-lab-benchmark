@@ -192,3 +192,51 @@ def test_pipetting_moves_the_drawn_channels_over_the_wells():
     trough = wc.troughs["mastermix"].get_absolute_location(x="c", y="c", z="t")
     assert all(abs(at.x - trough.x) < 1.0 for at in seen["aspirate"])
     assert all(abs(at.y - trough.y) < 40.0 for at in seen["aspirate"])   # all eight in the trough
+
+
+def test_restart_after_a_full_run_runs_the_workflow_again():
+    """Final review C1: after a carry the channels were left 8.9 mm apart (minimum 9.0), so the
+    next pipetting move was refused and every Restart failed at step 1."""
+    async def go():
+        wc = await build_workcell()
+        drawn = [wc.deck.get_resource(f"STARlet_pipette_channel_{i}") for i in range(8)]
+        await reset_workcell(wc)
+        home = [c.get_absolute_location() for c in drawn]
+        first, gate = await runner_for(wc, lambda e: None)
+        gate.play()
+        r1 = await first.run()
+        second, gate = await runner_for(wc, lambda e: None)    # Restart: reset, then a new run
+        after_reset = [c.get_absolute_location() for c in drawn]
+        gate.play()
+        r2 = await second.run()
+        return r1, r2, second, home, after_reset
+    r1, r2, second, home, after_reset = run(go())
+    assert r1 is RunState.DONE
+    failed = [(s.label, s.problems) for s in second.workflow.steps if s.status is StepStatus.FAILED]
+    assert r2 is RunState.DONE, failed
+    for h, a in zip(home, after_reset):                  # the drawn channels are back home
+        assert abs(h.y - a.y) < 0.5 and abs(h.z - a.z) < 0.5
+
+
+def test_restart_after_a_stop_with_liquid_in_the_tips_runs_again():
+    """Final review I1: tips holding master mix were not dropped by the reset, so every new run
+    failed at "Pick up tips"."""
+    async def go():
+        wc = await build_workcell()
+
+        def stop_before_dispense(event):
+            if event["type"] == "step_started" and event["label"] == "Dispense into column 1":
+                gate.stop()
+        first, gate = await runner_for(wc, stop_before_dispense)
+        gate.play()
+        r1 = await first.run()
+        second, gate = await runner_for(wc, lambda e: None)
+        tips_on = [wc.lh.head[ch].has_tip for ch in range(8)]
+        gate.play()
+        r2 = await second.run()
+        return r1, r2, second, tips_on
+    r1, r2, second, tips_on = run(go())
+    assert r1 is RunState.STOPPED
+    assert tips_on == [False] * 8
+    failed = [(s.label, s.problems) for s in second.workflow.steps if s.status is StepStatus.FAILED]
+    assert r2 is RunState.DONE, failed

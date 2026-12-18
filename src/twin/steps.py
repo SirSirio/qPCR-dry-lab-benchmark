@@ -157,13 +157,25 @@ def demo_workflow(wc: Workcell) -> Workflow:
     ])
 
 
+_CHANNEL_HOME: dict[int, list[float]] = {}   # id(workcell) -> channel Ys as setup left them
+
+
 async def reset_workcell(wc: Workcell) -> None:
-    """Put the deck back to its starting state, for Restart, without rebuilding the 3D scene."""
-    plate = wc.plate
-    try:
-        await wc.lh.drop_tips(wc.tips[_column(1)])   # only does something if a run stopped holding tips
-    except Exception:   # noqa: BLE001 — no tips on the channels is the normal case
-        pass
+    """Put the deck back to its starting state, for Restart, without rebuilding the 3D scene.
+
+    The first call (the launcher and the tests make it right after `build_workcell`) records where
+    the channels stand; later calls put them back there.
+    """
+    plate, pip = wc.plate, wc.star.driver.pipettes
+    _CHANNEL_HOME.setdefault(id(wc), list(await pip.request_y_positions()))
+    # Tips a stopped run left on the channels go back to their spots, emptied: a restarted run
+    # starts with clean tips, as it would after fresh ones were loaded.
+    loaded = [ch for ch in range(8) if wc.lh.head[ch].has_tip]
+    for ch in loaded:
+        wc.lh.head[ch].get_tip().tracker.set_volume(0.0)
+    if loaded:
+        spots = wc.tips[_column(1)]
+        await wc.lh.drop_tips([spots[ch] for ch in loaded], use_channels=loaded)
     if plate.parent is not wc.home:
         plate.unassign()
         wc.home.assign_child_resource(plate)
@@ -171,3 +183,6 @@ async def reset_workcell(wc: Workcell) -> None:
         well.tracker.set_volume(0.0)
     wc.troughs["mastermix"].tracker.set_volume(MASTERMIX_UL)
     await wc.star.iswap.park()
+    top = pip.configuration.z_range[1]
+    await pip.move_stop_disc_to_z_positions({ch: top for ch in range(8)})
+    await pip.move_to_y_positions(dict(enumerate(_CHANNEL_HOME[id(wc)])))

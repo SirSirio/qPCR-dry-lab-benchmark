@@ -287,6 +287,20 @@ def _pipettes(ctx):
     return ctx.workcell.star.driver.pipettes
 
 
+def spaced(now: list, values: dict, spacings: list) -> dict:
+    """Every channel's Y for one segment, each pair at least its minimum spacing apart.
+
+    The channels can start a hair too close: after the iSWAP's `make_space` the simulator leaves
+    channels 4 and 5 8.9 mm apart (minimum 9.0), and a straight-line move keeps them too close
+    until it ends, which the STAR refuses. As PyLabRobot does for reported positions, walk from the
+    front channel to the back and push each one back just enough. Rounded as the drives take it.
+    """
+    ys = [round(values.get(ch, now[ch]), 2) for ch in range(len(now))]
+    for ch in range(len(ys) - 2, -1, -1):
+        ys[ch] = max(ys[ch], round(ys[ch + 1] + spacings[ch] + 0.01, 2))
+    return dict(enumerate(ys))
+
+
 async def move_channels(ctx, axis: str, targets, label: Optional[str] = None) -> None:
     """Move the channels along one axis in paced, gated segments of at most SEGMENT_MM.
 
@@ -302,7 +316,7 @@ async def move_channels(ctx, axis: str, targets, label: Optional[str] = None) ->
         now = await pip.request_y_positions()
         starts, goal = {ch: now[ch] for ch in targets}, dict(targets)
         async def apply(values):
-            await pip.move_to_y_positions({ch: round(v, 2) for ch, v in values.items()})
+            await pip.move_to_y_positions(spaced(now, values, pip.minimum_y_spacings))
     else:
         now = await pip.request_stop_disc_z_positions()
         starts, goal = {ch: now[ch] for ch in targets}, dict(targets)

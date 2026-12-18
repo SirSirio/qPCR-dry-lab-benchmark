@@ -1,9 +1,9 @@
 # Handoff — where the project stands
 
 Last updated 2026-12-18. Read this first when picking the project up in a new session, then the
-tail of `docs/LOG.md`. Next step in one line: **the plan's final whole-branch review** (all of
-`docs/plans/02-digital-twin.md`'s tasks are built), then Task 6's look at the panel in the browser
-with Sirio.
+tail of `docs/LOG.md`. Next step in one line: **Task 6's look at the panel in the browser with Sirio** (every task of
+`docs/plans/02-digital-twin.md` is built, the final review is done and its fixes are in), then
+finish the branch (merge or keep, Sirio decides).
 
 ## Working with Sirio
 
@@ -34,9 +34,10 @@ main branch; there is no remote.
 | `9d94aa9` | twin Task 3 — workflow steps (`steps.py`), replaces `demo_workflow.py` |
 | `c2c4faf` | twin Task 4 — box collision checks that pause the run (`collisions.py`) |
 | `85a9c17` | twin Task 7a — drawn gripper lined up with the fingers (deck vs facility frame) |
-| `twin: drawn gripper and channels` | twin Task 7b — the drawn channels move for pipetting |
+| `8bcd665` | twin Task 7b — the drawn channels move for pipetting |
+| `twin: final review fixes` | Restart works after any run; step errors reach the panel |
 
-Whole suite: **58 passed** (about 2 minutes) (`.venv\Scripts\python.exe -m pytest`).
+Whole suite: **62 passed** (about 2½ minutes) (`.venv\Scripts\python.exe -m pytest`).
 
 ## What exists and works
 
@@ -74,11 +75,23 @@ From `docs/plans/02-digital-twin.md`:
 1. **Fast `move_plate_to` frame mix** — `src/lab/workcell.py` still sends absolute grip points
    as deck-frame commands (its arm path is off by the deck's origin; bookkeeping is right).
    Spec criterion 12 keeps it unchanged: ask Sirio before fixing it.
-2. **Plan's final review** — one fresh review of the whole branch (see the executing-plans
-   skill), then Task 6's by-eye check of the panel in the browser.
-3. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is
+2. **Task 6 — see the panel in the browser with Sirio** (`python -m src.twin`). Check: nothing
+   moves until Play; Pause/Step/Stop; **Restart after a finished run and after a Stop** (the final
+   review found both broken; fixed and tested, not yet seen by eye); a collision warning. Three
+   spec items the panel does not have yet (found by the final review, to build here):
+   - colliding objects outlined in the 3D view (spec §4);
+   - the honest-limits help text: "boxes, not shapes; fingers and plate only; arm links and
+     channels not checked" (spec §5.4);
+   - the current step's label in the top bar (spec §4).
+3. **Small items from the final review** (none breaks the demo; listed in `docs/LOG.md`): collision
+   exemptions wider than the spec (whole carry, not only pick/place); no `run_state` events in the
+   run record; `run_to` accepts a step past the end; run server port 8766 has no fallback (a second
+   launch crashes); a run that fails mid-carry records no `plate_in_gripper`; `slowmo.py` (lab)
+   imports `src.twin`; reset leaves the sealer/cycler call logs; no test drives Pause through a real
+   gripper action; a `NOTICE` file for the borrowed ideas.
+4. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is
    unticked until Sirio confirms by eye that the plate rides with the gripper.
-4. **Later** — contribute the run panel to PyLabRobot upstream (forum users asked for playback
+5. **Later** — contribute the run panel to PyLabRobot upstream (forum users asked for playback
    controls); Phase 2 (`truth.py`) per `docs/PLAN.md`.
 
 ## Decisions (see the spec §9 for alternatives)
@@ -99,7 +112,8 @@ From `docs/plans/02-digital-twin.md`:
   use, so a page can talk to the wrong viewer ("server not reachable"). Close old demos first, or
   start test viewers on explicit other ports (`fs_port=11338, ws_port=12122`).
 - The simulated iSWAP never registers a grip (no force sensor); "held" is decided by our model.
-- The chatterbox liquid handler never moves the drawn channels; pipetting shows as well volumes.
+- **The drawn channels** move only because the twin drives them (`motion.channels_to`);
+  the chatterbox liquid handler itself still moves none of them.
 - Run everything with `.venv\Scripts\python.exe` from the project root; never edit
   `docs/DECISIONS.md`.
 - Process slips to avoid repeating: the run server and the interim workflow were written before

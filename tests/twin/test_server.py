@@ -182,3 +182,65 @@ def test_run_to_plays_and_pauses_before_the_target():
         finally:
             await server.stop()
     assert run(go()) == ["done", "done", "waiting"]
+
+
+def one_step_run(action):
+    async def make():
+        steps = [Step(id="s0", label="Step 0", kind="fake", params={}, action=action)] + [
+            Step(id=f"s{i}", label=f"Step {i}", kind="fake", params={},
+                 action=lambda ctx: ctx.gate.allow()) for i in (1, 2)]
+        gate = Gate()
+        gate.set_speed(8)
+        runner = Runner(Workflow("test", steps), RunContext(None, gate, None, None))
+        return runner, runner.ctx
+    return make
+
+
+def test_a_failing_step_shows_its_error_and_the_rest_as_not_run():
+    """Final review I2: the page kept the later steps "waiting" and "What stopped the run" empty."""
+    async def boom(ctx):
+        await ctx.gate.allow()
+        raise RuntimeError("Channels 4 and 5 must be at least 9.0mm apart")
+
+    async def go():
+        server = TwinServer(one_step_run(boom), port=0, allowed_origins={PAGE})
+        await server.start()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "play"}))
+                problem = await until(ws, lambda m: m["type"] == "problem")
+                last = await until(ws, lambda m: m["type"] == "step" and m["index"] == 2)
+                return problem, last, server.problems
+        finally:
+            await server.stop()
+    problem, last, problems = run(go())
+    assert problem["step_index"] == 0 and "9.0mm apart" in problem["text"]
+    assert last["status"] == "not_run"
+    assert len(problems) == 1
+
+
+def test_a_collision_marks_the_step_as_soon_as_the_run_pauses():
+    """Final review: the step row said "Running" beside "Paused", without its problem."""
+    async def hits(ctx):
+        await ctx.gate.allow()
+        ctx.flag("fingers would hit post", objects=["fingers", "post"])
+        await ctx.gate.allow()
+
+    async def go():
+        server = TwinServer(one_step_run(hits), port=0, allowed_origins={PAGE})
+        await server.start()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "play"}))
+                marked = await until(ws, lambda m: m["type"] == "step" and m["index"] == 0
+                                     and m["status"] == "warning")
+                state = server.ctx.gate.state.value
+                await ws.send(json.dumps({"cmd": "stop"}))
+                return marked, state
+        finally:
+            await server.stop()
+    marked, state = run(go())
+    assert marked["problems"] == ["fingers would hit post"]
+    assert state == "paused"
