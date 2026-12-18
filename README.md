@@ -42,7 +42,9 @@ then the tail of `LOG.md`.
 
 ## Status
 
-Design agreed. No code yet.
+Phase 1 workcell built; a working digital twin (run panel inside PyLabRobot's 3D viewer) on
+branch `02-digital-twin`. Start it with `.venv\Scripts\python.exe -m src.twin`. Where things
+stand and what is next: `docs/HANDOFF.md`.
 
 ## Related
 
