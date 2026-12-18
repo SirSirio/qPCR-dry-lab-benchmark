@@ -1,8 +1,9 @@
 # Handoff — where the project stands
 
 Last updated 2026-12-18. Read this first when picking the project up in a new session, then the
-tail of `docs/LOG.md`. Next step in one line: **continue `docs/plans/02-digital-twin.md` at
-Task 7**, then the plan's final whole-branch review.
+tail of `docs/LOG.md`. Next step in one line: **the plan's final whole-branch review** (all of
+`docs/plans/02-digital-twin.md`'s tasks are built), then Task 6's look at the panel in the browser
+with Sirio.
 
 ## Working with Sirio
 
@@ -31,9 +32,11 @@ main branch; there is no remote.
 | `705a82e` | working twin on the Phase 1 workflow + `python -m src.twin` launcher |
 | `255e13e` | twin Task 2 — robot clock, run record, paced motion (`motion.py`, `timeline.py`) |
 | `9d94aa9` | twin Task 3 — workflow steps (`steps.py`), replaces `demo_workflow.py` |
-| `twin: box collision checks…` | twin Task 4 — box collision checks that pause the run (`collisions.py`) |
+| `c2c4faf` | twin Task 4 — box collision checks that pause the run (`collisions.py`) |
+| `85a9c17` | twin Task 7a — drawn gripper lined up with the fingers (deck vs facility frame) |
+| `twin: drawn gripper and channels` | twin Task 7b — the drawn channels move for pipetting |
 
-Whole suite: **55 passed** (about 1 minute) (`.venv\Scripts\python.exe -m pytest`).
+Whole suite: **58 passed** (about 2 minutes) (`.venv\Scripts\python.exe -m pytest`).
 
 ## What exists and works
 
@@ -46,7 +49,11 @@ Whole suite: **55 passed** (about 1 minute) (`.venv\Scripts\python.exe -m pytest
   `src/lab/slowmo.py` is now a thin demo wrapper over it.
 - **Collisions** — `src/twin/collisions.py`: boxes for the deck, fingers and carried plate;
   a hit pauses the run and lists "<part> would hit <object>"; Play continues, the warning
-  stays. Checked from the moment the fingers are over the plate (see Task 7 below).
+  stays. Checked from the arm's first move.
+- **Frames** — drives answer in the STAR's deck frame, resources in the facility frame (deck
+  frame + the deck's position); `motion.Arm` converts, so the drawn gripper, the model's
+  fingers and the carried plate agree. The drawn channels now travel to tips, trough and wells.
+  See `docs/RESEARCH-NOTES.md` ("Settled — two frames").
 - **Run control** — `src/twin/gate.py` (`Gate`: play / pause / step / stop / speed / run_to) and
   `src/twin/workflow.py` (`Step`, `Workflow`, `RunContext`, `Runner`).
 - **Run server** — `src/twin/server.py` (`TwinServer`): websocket protocol documented in its
@@ -64,13 +71,9 @@ Whole suite: **55 passed** (about 1 minute) (`.venv\Scripts\python.exe -m pytest
 
 From `docs/plans/02-digital-twin.md`:
 
-1. **Task 7 — line up the drawn gripper** with the measured fingers (~250 mm apart today).
-   Also reconcile the arm's heights with the deck: in the model the arm's top finger height
-   (z 286) is below the troughs' tops (z 311) and the parked fingers sit inside the tip
-   carrier, so collisions are not yet checked on the empty approach from the parked arm
-   (`motion._carry`). The drawn gripper sits ~80 mm higher: the deck's z offset. Once fixed,
-   check from the first move and keep `test_the_normal_route_has_no_collision` green. Start
-   from PR #1468's `grip_centre()` approach (model `proximal_joint` + `tool_center_point`).
+1. **Fast `move_plate_to` frame mix** — `src/lab/workcell.py` still sends absolute grip points
+   as deck-frame commands (its arm path is off by the deck's origin; bookkeeping is right).
+   Spec criterion 12 keeps it unchanged: ask Sirio before fixing it.
 2. **Plan's final review** — one fresh review of the whole branch (see the executing-plans
    skill), then Task 6's by-eye check of the panel in the browser.
 3. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is

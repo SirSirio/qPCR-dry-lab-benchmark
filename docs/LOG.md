@@ -316,3 +316,38 @@ carry hits it again: that carry warns too. Correct, and the test now says so.
   (the plan named only the holders; the finger box reaches into the carriers when gripping).
 - Collisions checked from the fingers over the plate onward, not on the empty approach (see the
   surprise above), until Task 7.
+
+## 2026-12-18 — Claude — Digital twin Task 7: the drawn gripper and the channels
+
+The gripper in the 3D view and the fingers in our model were far apart (spec §6.1). Cause found:
+two frames. The robot's drives (and `request_pose()`) answer in the STAR's own deck frame, while
+the deck's resources give positions in the whole facility's frame, which is the deck frame plus
+the deck's position (116, 98, 80 mm). We were sending facility positions as drive commands, so
+the drawn arm went to the right place plus the deck's offset. Measured: at every pose the drawn
+pads sit exactly at the pose plus that offset. `motion.Arm` now converts both ways, so the drawn
+gripper, the model's fingers and the carried plate agree within 5 mm (3.7 mm is the pads' own
+shape) on the whole route.
+
+That also explains Task 4's surprise: with heights in the right frame the arm clears the troughs
+and the tip carrier, so collisions are now checked from the arm's first move, as the spec asks.
+
+Channels (spec §6.3): the STAR's eight channels can be driven directly and the 3D view draws them
+where the drives say. Pipetting steps now bring them up, over (X, then each channel's Y) and down
+to 10 mm above the tips, the trough or the wells, paced and gated like the arm, then up again.
+The liquid itself is still moved by the liquid handler's simulator; the iSWAP rides the same arm,
+so it is re-read after each X move.
+
+Tests: `test_drawn_gripper_is_at_the_fingers` (pads, fingers and plate agree on the whole route),
+`test_an_obstacle_on_the_empty_approach_is_reported_too`, `test_pipetting_moves_the_drawn_channels_over_the_wells`
+(channel i over row i of column 1 at the moment of each action). Whole suite 58 passed in 105 s.
+Two of my tests were wrong at first (one placed its post before the arm turned; one pressed Play
+before the run had paused itself); fixed.
+
+Left alone on purpose: the fast `move_plate_to` still mixes the frames (spec criterion 12 keeps
+it unchanged; its plate bookkeeping is right). Written up in `docs/RESEARCH-NOTES.md`.
+
+Decisions taken on Sirio's behalf: fixed the frame in the twin only, not in `workcell.py` (the
+alternative, fixing both, breaks criterion 12 and rewrites a Phase 1 test); channels stop 10 mm
+above their target because no tips are drawn on them (the alternative, modelling tip length,
+adds nothing to what is shown); pipetting keeps its 4 s on the robot clock for the action itself,
+on top of the channels' travel time.

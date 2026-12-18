@@ -269,3 +269,85 @@ async def _carry(ctx, destination, source) -> None:
     await announce(ctx, "lift clear")
     await _raise(ctx, "lift clear")
     await announce(ctx, f"plate is on {plate.parent.name}")
+
+
+# --- the eight pipetting channels ---------------------------------------------------------------
+#
+# The STAR's channels can be driven directly (X with the whole arm, Y and Z per channel), and the
+# 3D view draws them where the drives say, as it does the iSWAP. The liquid itself is still moved
+# by the liquid handler's simulator; this only shows the channels going there, paced like the arm.
+# Like the iSWAP, the drives answer in the deck frame: absolute target - deck origin.
+
+CHANNEL_CLEARANCE_MM = 10.0     # illustrative: channels stop this far above the target's top,
+                                # as no tips are drawn on them
+TROUGH_SPACING_MM = 9.0         # eight channels side by side in one trough
+
+
+def _pipettes(ctx):
+    return ctx.workcell.star.driver.pipettes
+
+
+async def move_channels(ctx, axis: str, targets, label: Optional[str] = None) -> None:
+    """Move the channels along one axis in paced, gated segments of at most SEGMENT_MM.
+
+    `targets` is one X (the channels share the arm) or, for "y" and "z", {channel: position}.
+    All named channels move together and arrive together. Deck-frame positions.
+    """
+    pip = _pipettes(ctx)
+    if axis == "x":
+        starts, goal = {"x": await pip.request_x_position()}, {"x": targets}
+        async def apply(values):
+            await pip.move_to_x_position(round(values["x"], 2))
+    elif axis == "y":
+        now = await pip.request_y_positions()
+        starts, goal = {ch: now[ch] for ch in targets}, dict(targets)
+        async def apply(values):
+            await pip.move_to_y_positions({ch: round(v, 2) for ch, v in values.items()})
+    else:
+        now = await pip.request_stop_disc_z_positions()
+        starts, goal = {ch: now[ch] for ch in targets}, dict(targets)
+        async def apply(values):
+            await pip.move_stop_disc_to_z_positions({ch: round(v, 2) for ch, v in values.items()})
+    distance = max(abs(goal[k] - starts[k]) for k in goal)
+    if distance < 0.01:
+        return
+    v, a = PROFILE[axis]
+    n = math.ceil(distance / SEGMENT_MM)
+    pacer, before = _Pacer(), 0.0
+    for i in range(1, n + 1):
+        await ctx.gate.allow()
+        await apply({k: starts[k] + (goal[k] - starts[k]) * i / n for k in goal})
+        after = trapezoid_time(distance * i / n, distance, v, a)
+        dt, before = after - before, after
+        ctx.clock.advance(dt)
+        ctx.emit("segment", axis=f"channels_{axis}", dt=dt, holding=False, label=label)
+        await pacer.wait(dt / ctx.gate.speed)
+    if axis == "x" and ctx.arm is not None:
+        await ctx.arm.read()          # the iSWAP rides the same arm: it has moved too
+
+
+async def channels_up(ctx, label: Optional[str] = None) -> None:
+    top = _pipettes(ctx).configuration.z_range[1]
+    await move_channels(ctx, "z", {ch: top for ch in range(8)}, label)
+
+
+async def channels_to(ctx, targets: list, label: Optional[str] = None) -> None:
+    """Up, over (X, then each channel's Y), and down to just above `targets`: eight absolute
+    points, row A (back) on channel 0."""
+    origin = ctx.workcell.deck.get_absolute_location()
+    await channels_up(ctx, label)
+    await move_channels(ctx, "x", targets[0].x - origin.x, label)
+    await move_channels(ctx, "y", {ch: t.y - origin.y for ch, t in enumerate(targets)}, label)
+    await move_channels(ctx, "z", {ch: t.z - origin.z + CHANNEL_CLEARANCE_MM
+                                   for ch, t in enumerate(targets)}, label)
+
+
+def column_tops(items) -> list:
+    """The top centres of a column's eight items (wells or tip spots), A to H."""
+    return [item.get_absolute_location(x="c", y="c", z="t") for item in items]
+
+
+def trough_tops(trough) -> list:
+    """Eight points side by side along a trough's length, back to front."""
+    c = trough.get_absolute_location(x="c", y="c", z="t")
+    return [Coordinate(c.x, c.y + (3.5 - ch) * TROUGH_SPACING_MM, c.z) for ch in range(8)]

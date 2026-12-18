@@ -262,9 +262,25 @@ meets.
   100.0 (rail 1), 370.0 (13), 505.0 (19), 662.5 (26), 752.5 (30). Deck locations are relative to a
   deck origin at about (116.2, 97.8, 80.5) in the arm's frame. The plate carrier on rail 13 spans
   absolute x 486.2–621.2.
-- **UNVERIFIED — the gripper's 3D model may not follow the fingers.** After a move the modelled
-  `iswap.gripper` resource stood at (625.3, 460.6, 379.5) while the measured finger centre was at
-  (554.1, 212.1, 286.0). Settled at Phase 1 Task 2 Step 9.
+- **Settled (twin Task 7, 2026-12-18) — two frames.** Every drive reading and command (elbow x/y/z,
+  `request_pose()`, the channels' x/y/z) is in the **STAR's deck frame**; the driver's docstrings
+  say so. Resources' `get_absolute_location()` is the **facility frame** = deck frame + the deck's
+  absolute location (116.2, 97.8, 80.5). Measured: at every pose the drawn iSWAP pads sit at
+  `request_pose().gripper_center_location` + that origin (X exact, Y +3.7 mm from the pads' own
+  shape, Z = the pads' underside). The earlier "gripper model stands ~250 mm away" was this: grip
+  points were absolute but sent as deck-frame commands. The twin (`src/twin/motion.py`, `Arm`)
+  now converts; `test_drawn_gripper_is_at_the_fingers` holds it within 5 mm.
+- **Not fixed on purpose: the fast `move_plate_to` in `src/lab/workcell.py`** still sends absolute
+  grip points as deck-frame commands, so its (undrawn, instant) arm path is offset by the deck's
+  origin; the plate's bookkeeping is right because `lh.move_plate` files it. Spec criterion 12
+  keeps that function unchanged; fix it only with Sirio's say-so (its test
+  `test_the_fingers_not_the_elbow_land_over_the_plate` compares in the same mixed frame).
+- **The channels can be driven directly**, and the 3D view draws them where the drives say:
+  `star.driver.pipettes.move_to_x_position(x)` (the whole arm, iSWAP included),
+  `move_to_y_positions({ch: y})`, `move_stop_disc_to_z_positions({ch: z})`; Z range
+  99.98–334.7 mm (`pipettes.configuration.z_range`). Channel 0 is the backmost. Liquid handling
+  through `LiquidHandlerChatterboxBackend` still moves none of them: the twin drives them itself
+  for the picture (`motion.channels_to`), and the volumes come from the liquid handler.
 
 ### The big finding about the gripper
 

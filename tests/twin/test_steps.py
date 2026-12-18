@@ -158,3 +158,37 @@ def test_pause_inside_a_carry_holds_the_arm():
     seen, still, state = run(go())
     assert seen == still > 0                       # nothing moved on while paused
     assert state is RunState.STOPPED
+
+
+def test_pipetting_moves_the_drawn_channels_over_the_wells():
+    """Spec §6.3: the 3D view's eight channels travel to the tips, the trough and the wells, row A
+    on the backmost channel, and come down to them, paced like the arm."""
+    from src.twin.workflow import Workflow
+
+    async def go():
+        wc = await build_workcell()
+        drawn = [wc.deck.get_resource(f"STARlet_pipette_channel_{i}") for i in range(8)]
+        seen, axes = {}, set()
+
+        def look(event):
+            if event["type"] == "segment" and event.get("axis"):
+                axes.add(event["axis"])
+            if event["type"] == "action" and event["text"] in ("pick up tips", "aspirate", "dispense"):
+                seen[event["text"]] = [c.get_absolute_location(x="c", y="c", z="b") for c in drawn]
+        runner, gate = await runner_for(wc, look)
+        runner.workflow = Workflow("pipetting only", demo_workflow(wc).steps[:4])
+        top = [c.get_absolute_location(z="b").z for c in drawn]
+        gate.play()
+        result = await runner.run()
+        return wc, result, seen, axes, top
+    wc, result, seen, axes, top = run(go())
+    assert result is RunState.DONE
+    assert {"channels_x", "channels_y", "channels_z"} <= axes
+    for text, items in (("pick up tips", wc.tips["A1:H1"]), ("dispense", wc.plate["A1:H1"])):
+        for channel, (at, item) in enumerate(zip(seen[text], items)):
+            want = item.get_absolute_location(x="c", y="c", z="t")
+            assert abs(at.x - want.x) < 1.0 and abs(at.y - want.y) < 1.0, (text, channel)
+            assert want.z < at.z < top[channel], (text, channel)      # came down, stays above
+    trough = wc.troughs["mastermix"].get_absolute_location(x="c", y="c", z="t")
+    assert all(abs(at.x - trough.x) < 1.0 for at in seen["aspirate"])
+    assert all(abs(at.y - trough.y) < 40.0 for at in seen["aspirate"])   # all eight in the trough

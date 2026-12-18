@@ -282,14 +282,14 @@ with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` +
 Last, because nothing above depends on it: the model, the tests and the carried plate are already
 correct; this is about the drawing.
 
-- [ ] **Step 1:** Read how PR #1468 places the grip (`proximal_joint` + `tool_center_point`,
+- [x] **Step 1:** Read how PR #1468 places the grip (`proximal_joint` + `tool_center_point`,
   `grip_centre()`) and compare with `request_pose()` in our simulator; write down the frames.
-- [ ] **Step 2:** If they reconcile, add `test_drawn_gripper_is_at_the_fingers` (model gripper
+- [x] **Step 2:** If they reconcile, add `test_drawn_gripper_is_at_the_fingers` (model gripper
   centre within 5 mm of `request_pose().gripper_center_location`) and fix the reading. If not,
   record the offset as a known limit in the page's help text and in `RESEARCH-NOTES.md`.
-- [ ] **Step 3:** Check whether the STAR device's pipette channels can be moved directly; if yes,
+- [x] **Step 3:** Check whether the STAR device's pipette channels can be moved directly; if yes,
   animate the pipetting steps' channel moves through `move_axis`; if not, record it.
-- [ ] **Step 4:** LOG, tick, commit `twin: drawn gripper and channels`.
+- [x] **Step 4:** LOG, tick, commit `twin: drawn gripper and channels`.
 
 ## Out of scope
 
