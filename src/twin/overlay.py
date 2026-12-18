@@ -58,6 +58,18 @@ def _hostname(value: Optional[str]) -> str:
     return value.split(":", 1)[0]
 
 
+class _QuietServer(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        # A browser that closes mid-download is not an error of ours (PyLabRobot's viewer does
+        # the same); anything else is still reported.
+        import sys
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, socket.timeout)):
+            return
+        super().handle_error(request, client_address)
+
+
 class OverlayServer:
     """Serve PyLabRobot's viewer page with the twin's panel added. Binds to 127.0.0.1 only."""
 
@@ -78,7 +90,7 @@ class OverlayServer:
         handler = self._handler_class()
         for attempt in range(PORT_TRIES):
             try:
-                self._httpd = http.server.ThreadingHTTPServer((self.host, self.port), handler)
+                self._httpd = _QuietServer((self.host, self.port), handler)
                 break
             except OSError:
                 if attempt == PORT_TRIES - 1:

@@ -246,14 +246,14 @@ with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` +
 - Last client disconnecting while RUNNING → pause. Restart → stop current run, `make_run()`
   again, broadcast a new `hello`.
 
-- [ ] **Step 1: Failing tests** (headless `websockets` client, ports 0/free ports):
+- [x] **Step 1: Failing tests** (headless `websockets` client, ports 0/free ports):
   `test_hello_lists_the_workflow`, `test_play_pause_step_stop_over_the_socket`,
   `test_bad_command_is_answered_and_ignored`, `test_foreign_origin_is_refused`,
   `test_last_client_leaving_pauses_the_run`, `test_restart_rebuilds_everything` (plate home,
   all WAITING, sim_time 0), `test_static_page_is_served`.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement (`http.server.ThreadingHTTPServer` in a thread for
+- [x] **Step 2:** FAIL. **Step 3:** Implement (`http.server.ThreadingHTTPServer` in a thread for
   the static files; `websockets.serve` on the asyncio loop). **Step 4:** Pass + suite green.
-- [ ] **Step 5:** LOG, tick, commit `twin: run server and websocket protocol`.
+- [x] **Step 5:** LOG, tick, commit `twin: run server and websocket protocol`.
 
 ---
 

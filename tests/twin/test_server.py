@@ -1,0 +1,184 @@
+import asyncio
+import json
+
+import websockets
+
+from src.twin.gate import Gate
+from src.twin.server import TwinServer
+from src.twin.workflow import RunContext, Runner, Step, Workflow
+
+PAGE = "http://127.0.0.1:8765"
+SEGMENTS = 4
+
+
+async def make_run():
+    """Stand-in steps: each runs a few gated segments with a short pause between them."""
+    async def action(ctx):
+        for _ in range(SEGMENTS):
+            await ctx.gate.allow()
+            await asyncio.sleep(0.01)
+    steps = [Step(id=f"s{i}", label=f"Step {i}", kind="fake", params={"n": i}, action=action)
+             for i in range(3)]
+    gate = Gate()
+    gate.set_speed(8)
+    return Runner(Workflow("test", steps), RunContext(None, gate, None, None)), None
+
+
+async def make_run_pair():
+    runner, _ = await make_run()
+    return runner, runner.ctx
+
+
+async def started():
+    server = TwinServer(make_run_pair, port=0, allowed_origins={PAGE})
+    await server.start()
+    return server
+
+
+async def until(ws, predicate, timeout=3.0):
+    """Read messages until one matches."""
+    async def read():
+        while True:
+            message = json.loads(await ws.recv())
+            if predicate(message):
+                return message
+    return await asyncio.wait_for(read(), timeout)
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+def test_hello_lists_the_workflow():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url) as ws:
+                return json.loads(await ws.recv())
+        finally:
+            await server.stop()
+    hello = run(go())
+    assert hello["type"] == "hello"
+    assert [s["label"] for s in hello["workflow"]] == ["Step 0", "Step 1", "Step 2"]
+    assert all(s["status"] == "waiting" for s in hello["workflow"])
+    assert hello["state"] == "idle"
+    assert hello["workflow"][1]["params"] == {"n": 1}
+
+
+def test_play_pause_step_stop_over_the_socket():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "step"}))
+                first = await until(ws, lambda m: m["type"] == "step" and m["status"] == "done")
+                paused = await until(ws, lambda m: m["type"] == "state" and m["state"] == "paused")
+                await ws.send(json.dumps({"cmd": "stop"}))
+                stopped = await until(ws, lambda m: m["type"] == "state" and m["state"] == "stopped")
+                statuses = [s.status.value for s in server.runner.workflow.steps]
+                return first, paused, stopped, statuses
+        finally:
+            await server.stop()
+    first, paused, stopped, statuses = run(go())
+    assert first["index"] == 0
+    assert paused["state"] == "paused"
+    assert statuses == ["done", "not_run", "not_run"]
+
+
+def test_bad_command_is_answered_and_ignored():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send("not json")
+                a = await until(ws, lambda m: m["type"] == "error")
+                await ws.send(json.dumps({"cmd": "fly"}))
+                b = await until(ws, lambda m: m["type"] == "error")
+                await ws.send(json.dumps({"cmd": "speed", "value": 3}))
+                c = await until(ws, lambda m: m["type"] == "error")
+                return a, b, c, server.ctx.gate.state.value, server.ctx.gate.speed
+        finally:
+            await server.stop()
+    a, b, c, state, speed = run(go())
+    assert "not a command" in a["text"]
+    assert "unknown command" in b["text"]
+    assert "speed" in c["text"]
+    assert state == "idle" and speed == 8
+
+
+def test_foreign_origin_is_refused():
+    async def go():
+        server = await started()
+        try:
+            try:
+                async with websockets.connect(server.url, origin="http://evil.example"):
+                    return "accepted"
+            except websockets.InvalidStatus as error:
+                return error.response.status_code
+        finally:
+            await server.stop()
+    assert run(go()) == 403
+
+
+def test_our_page_origin_is_accepted():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url, origin=PAGE) as ws:
+                return json.loads(await ws.recv())["type"]
+        finally:
+            await server.stop()
+    assert run(go()) == "hello"
+
+
+def test_last_client_leaving_pauses_the_run():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "play"}))
+                await until(ws, lambda m: m["type"] == "state" and m["state"] == "running")
+            await asyncio.sleep(0.1)
+            return server.ctx.gate.state.value
+        finally:
+            await server.stop()
+    assert run(go()) == "paused"
+
+
+def test_restart_rebuilds_everything():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "step"}))
+                await until(ws, lambda m: m["type"] == "step" and m["status"] == "done")
+                old_runner = server.runner
+                await ws.send(json.dumps({"cmd": "restart"}))
+                hello = await until(ws, lambda m: m["type"] == "hello")
+                return hello, server.runner is not old_runner
+        finally:
+            await server.stop()
+    hello, fresh = run(go())
+    assert fresh
+    assert hello["state"] == "idle" and hello["current"] == -1
+    assert all(s["status"] == "waiting" for s in hello["workflow"])
+    assert hello["problems"] == []
+
+
+def test_run_to_plays_and_pauses_before_the_target():
+    async def go():
+        server = await started()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "run_to", "index": 2}))
+                await until(ws, lambda m: m["type"] == "step" and m["index"] == 1 and m["status"] == "done")
+                await until(ws, lambda m: m["type"] == "state" and m["state"] == "paused")
+                return [s.status.value for s in server.runner.workflow.steps]
+        finally:
+            await server.stop()
+    assert run(go()) == ["done", "done", "waiting"]

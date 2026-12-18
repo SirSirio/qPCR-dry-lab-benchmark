@@ -185,3 +185,25 @@ old demo fixed it. Worth remembering when two viewers are started.
 Not done: Task 2 (paced motion, simulated clock, timeline) was interrupted and is to be picked
 up in a fresh session; the run server (Task 5) is not built, so the panel runs in preview only.
 The plan's Task 6 now targets the overlay instead of a separate page.
+
+## 2026-12-18 — Claude — Digital twin Task 5: the run server
+
+`src/twin/server.py`: one websocket between the panel and the run. Commands go to the `Gate`;
+the page gets the workflow, each step's status, the run state and problems. Foreign `Origin`
+refused (tools sending none are allowed); the last page closing pauses a running run; Restart
+stops the run, rebuilds it and sends a fresh `hello`; bad commands are answered and ignored.
+
+Tests: 8 in `tests/twin/test_server.py` with stand-in steps; whole suite 33 passed. Process slip:
+the server was written before its tests, so the tests were not seen failing first.
+
+End to end, in headless Edge with viewer + overlay + run server (stand-in steps): the panel
+showed "Run server: connected" and the server's step names; Step ran exactly step 1 and paused;
+Play finished the rest ("Finished"). Fixed along the way: the overlay printed tracebacks when a
+browser hung up mid-request; it now ignores those, as PyLabRobot's viewer does.
+
+Rulings: the plan's `test_static_page_is_served` moved to the overlay (`tests/twin/test_overlay.py`),
+since the page is now PyLabRobot's viewer page served through the overlay; the server takes
+`allowed_origins` instead of an http port.
+
+Left: Task 2 (paced motion, robot clock, run record), then Tasks 3, 4 and 7, and a launcher
+(`python -m src.twin`) once real steps exist.
