@@ -207,3 +207,22 @@ since the page is now PyLabRobot's viewer page served through the overlay; the s
 
 Left: Task 2 (paced motion, robot clock, run record), then Tasks 3, 4 and 7, and a launcher
 (`python -m src.twin`) once real steps exist.
+
+## 2026-12-18 — Claude — Digital twin: a working twin now (interim steps + launcher)
+
+`src/twin/demo_workflow.py`: the Phase 1 protocol as ten panel steps on the real simulated
+workcell (tips, aspirate 20 µL, dispense column 1, drop tips, carry to sealer, seal, carry to
+cycler, PCR gradient, carry home, park). Plate moves reuse the slow-motion carry, which now takes
+a `checkpoint` and asks the gate before each of its 14 actions, so Pause / Step / Stop act between
+actions. `reset_workcell` puts the deck back for Restart without rebuilding the 3D scene.
+`src/twin/__main__.py`: `python -m src.twin` starts viewer + run server + overlay and opens the
+browser.
+
+Tests: 4 in `tests/twin/test_demo_workflow.py` (protocol order; full run fills A1 with 20 µL,
+seals, cycles, plate home; Stop mid-carry leaves the plate in the gripper and reset returns it;
+Pause holds between actions). Whole suite 37 passed. Process slip again: the workflow file was
+written before its tests.
+
+Interim on purpose: pause granularity is one action, not one 5 mm segment; no simulated clock,
+run record or collision checks yet. Those are plan Tasks 2–4, still to do in a fresh session;
+the step list the user sees will not change when they land.

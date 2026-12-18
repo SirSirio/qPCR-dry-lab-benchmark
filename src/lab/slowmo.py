@@ -109,53 +109,62 @@ async def _raise(c: _Carry, speedup: float) -> None:
     await _glide(c, "z", c.wc.star.iswap.configuration.elbow_z_range[1], speedup)
 
 
-async def carry_plate_slowly(wc: Workcell, destination, speedup: float = 1.0) -> None:
-    """The same route as `move_plate_to`, paced and narrated."""
+async def carry_plate_slowly(wc: Workcell, destination, speedup: float = 1.0, checkpoint=None) -> None:
+    """The same route as `move_plate_to`, paced and narrated.
+
+    `checkpoint`, if given, is awaited with each action's description before the action runs:
+    the twin's run panel uses it to pause, step or stop between actions.
+    """
     plate, iswap = wc.plate, wc.star.iswap
     if not _is_under(destination, wc.deck):
         raise ValueError(f"Resources '{destination.name}' is not in the subtree of 'deck'.")
     pause = lambda s: asyncio.sleep(s / speedup)  # noqa: E731
 
+    async def mark(text: str) -> None:
+        say(text)
+        if checkpoint is not None:
+            await checkpoint(text)
+
     c = _Carry(wc)
     source = grip_point(plate.parent, plate)   # read before the plate leaves its holder
 
-    say(f"--- move the plate: {plate.parent.name} -> {destination.name} ---")
-    say("clear the pipetting channels out of the arm's way")
+    await mark(f"--- move the plate: {plate.parent.name} -> {destination.name} ---")
+    await mark("clear the pipetting channels out of the arm's way")
     await iswap.make_space()
-    say("turn the gripper to face front")
+    await mark("turn the gripper to face front")
     await iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
     await pause(TURN_SECONDS)
     await c.read()
-    say("raise the arm to safe height")
+    await mark("raise the arm to safe height")
     await _raise(c, speedup)
 
-    say(f"travel to the plate on {plate.parent.name}")
+    await mark(f"travel to the plate on {plate.parent.name}")
     await _glide_fingers_over(c, source.x, source.y, speedup)
-    say("open the jaws")
+    await mark("open the jaws")
     await iswap.gripper_open()
     await pause(JAW_SECONDS)
-    say("lower onto the plate")
+    await mark("lower onto the plate")
     await _glide_fingers_to_z(c, source.z, speedup)
-    say("close the jaws on the plate")
+    await mark("close the jaws on the plate")
     await iswap.gripper_close_with_force_sensed_width_window(width=plate.get_size_y())
     c.take()
     await pause(JAW_SECONDS)
-    say("lift the plate")
+    await mark("lift the plate")
     await _raise(c, speedup)
 
     target = grip_point(destination, plate)
-    say(f"carry the plate to {destination.name}")
+    await mark(f"carry the plate to {destination.name}")
     await _glide_fingers_over(c, target.x, target.y, speedup)
-    say("lower it into place")
+    await mark("lower it into place")
     await _glide_fingers_to_z(c, target.z, speedup)
-    say("open the jaws: release")
+    await mark("open the jaws: release")
     await iswap.gripper_open()
     c.holding = False
     await wc.lh.move_plate(plate, destination)   # the plate now belongs to its new holder
     await pause(JAW_SECONDS)
-    say("lift clear")
+    await mark("lift clear")
     await _raise(c, speedup)
-    say(f"plate is on {plate.parent.name}")
+    await mark(f"plate is on {plate.parent.name}")
 
 
 async def play(wc: Workcell, speedup: float = 1.0) -> None:
