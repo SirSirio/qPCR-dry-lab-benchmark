@@ -114,3 +114,44 @@ def test_an_obstacle_in_the_carry_path_pauses_the_run():
     warned = {s.label for s in runner.workflow.steps if s.status is StepStatus.WARNING}
     assert warned == {"Carry the plate to the sealer", "Carry the plate to the cycler"}
     assert all(s.status in (StepStatus.DONE, StepStatus.WARNING) for s in runner.workflow.steps)
+
+
+def test_an_obstacle_on_the_empty_approach_is_reported_too():
+    """From the first move: the empty arm travelling from where it rests to the plate is checked."""
+    from src.twin.motion import carry_plate
+
+    async def go():
+        wc = await build_workcell()
+        # Where the fingers start the approach: after the carry's first act, turning to face front.
+        await wc.star.iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
+        fingers = (await wc.star.iswap.request_pose()).gripper_center_location   # deck frame
+        source = wc.home.get_absolute_location()
+        deck = wc.deck.get_absolute_location()
+        # A post halfway along the first leg (X), on the fingers' line, rising from the deck.
+        x = (fingers.x + deck.x + source.x + wc.plate.get_size_x() / 2) / 2 - deck.x
+        wc.deck.assign_child_resource(Resource(name="post", size_x=10, size_y=10, size_z=400),
+                                      location=Coordinate(x - 5, fingers.y - 5, 0),
+                                      ignore_collision=True)
+        gate = Gate()
+        gate.set_speed(8.0)
+        actions, problems = [], []
+
+        def note(event):
+            if event["type"] == "action":
+                actions.append(event["text"])
+            if event["type"] == "problem":
+                problems.append((event["text"], actions[-1]))
+        ctx = RunContext(workcell=wc, gate=gate, clock=SimClock(), timeline=None, on_event=note)
+        gate.play()
+        carry = asyncio.create_task(carry_plate(ctx, wc.sealer_dock))
+        loop = asyncio.get_running_loop()
+        end = loop.time() + 30
+        while not carry.done():
+            assert loop.time() < end, f"carry did not finish: {problems}"
+            await asyncio.sleep(0.02)
+            if gate.state is RunState.PAUSED:
+                gate.play()                          # carry on after noting it
+        carry.result()
+        return problems
+    problems = run(go())
+    assert problems and problems[0] == ("fingers would hit post", "travel to the plate on plate_carrier-0")

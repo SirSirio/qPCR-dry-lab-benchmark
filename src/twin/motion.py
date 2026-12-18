@@ -58,6 +58,11 @@ def trapezoid_time(s: float, d: float, v: float, a: float) -> float:
 class Arm:
     """Where the elbow is, the fingers' offset from it, and whether the plate hangs from them.
 
+    Two frames meet here. The drives (and `request_pose`) answer in the STAR's deck frame; the
+    deck's resources, the plate and the collision boxes are absolute (the facility's frame). The
+    deck's absolute location (`origin`) is the difference. `elbow` and `off` are drive readings;
+    `finger_centre()` is absolute, and moves are sent as absolute target - `origin` - `off`.
+
     The simulator never attaches the plate to the arm, so while it is carried the plate sits on
     the deck directly and its location is reset after every segment to hang under the fingers.
     Setting `Resource.location` is what the viewer listens to, so the plate is drawn moving.
@@ -67,6 +72,7 @@ class Arm:
         self.wc = ctx.workcell
         self.elbow = {"x": 0.0, "y": 0.0, "z": 0.0}
         self.off = Coordinate.zero()
+        self.origin = Coordinate.zero()
         self.holding = False
 
     async def read(self) -> None:
@@ -75,10 +81,17 @@ class Arm:
                       "y": await iswap.elbow_request_y_position(),
                       "z": await iswap.elbow_request_z_position()}
         self.off = await _finger_offset(self.wc)
+        self.origin = self.wc.deck.get_absolute_location()
 
     def finger_centre(self) -> Coordinate:
-        return Coordinate(self.elbow["x"] + self.off.x, self.elbow["y"] + self.off.y,
-                          self.elbow["z"] + self.off.z)
+        """Absolute: where the 3D view draws the grip (between the pads, at their underside)."""
+        return Coordinate(self.elbow["x"] + self.off.x + self.origin.x,
+                          self.elbow["y"] + self.off.y + self.origin.y,
+                          self.elbow["z"] + self.off.z + self.origin.z)
+
+    def elbow_for(self, axis: str, finger: float) -> float:
+        """The drive target (deck frame) that puts the fingers at absolute `finger` on `axis`."""
+        return finger - getattr(self.off, axis) - getattr(self.origin, axis)
 
     def follow(self) -> None:
         if not self.holding:
@@ -174,12 +187,12 @@ async def gripper_action(ctx, name: str, seconds: float,
 
 
 async def _fingers_over(ctx, x: float, y: float, label: str) -> None:
-    await move_axis(ctx, "x", x - ctx.arm.off.x, label)
-    await move_axis(ctx, "y", y - ctx.arm.off.y, label)
+    await move_axis(ctx, "x", ctx.arm.elbow_for("x", x), label)
+    await move_axis(ctx, "y", ctx.arm.elbow_for("y", y), label)
 
 
 async def _fingers_to_z(ctx, z: float, label: str) -> None:
-    await move_axis(ctx, "z", z - ctx.arm.off.z, label)
+    await move_axis(ctx, "z", ctx.arm.elbow_for("z", z), label)
 
 
 async def _raise(ctx, label: str) -> None:
@@ -202,14 +215,14 @@ async def carry_plate(ctx, destination) -> None:
     # Not obstacles on this carry: the plate, the holders it leaves and goes to, and their frames
     # (carriers, deck): the finger box reaches into them when it picks or places the plate.
     exempt = chain(plate.parent, wc.deck) | chain(destination, wc.deck) | {plate.name}
-    outer = ctx.check_segment
+    outer, ctx.check_segment = ctx.check_segment, SegmentChecker(ctx, exempt)
     try:
-        await _carry(ctx, destination, source, SegmentChecker(ctx, exempt))
+        await _carry(ctx, destination, source)
     finally:
         ctx.check_segment = outer
 
 
-async def _carry(ctx, destination, source, checker) -> None:
+async def _carry(ctx, destination, source) -> None:
     wc, arm = ctx.workcell, ctx.arm
     plate, iswap = wc.plate, wc.star.iswap
 
@@ -226,20 +239,17 @@ async def _carry(ctx, destination, source, checker) -> None:
     await announce(ctx, f"--- move the plate: {plate.parent.name} -> {destination.name} ---")
     await announce(ctx, "clear the pipetting channels out of the arm's way")
     await gripper_action(ctx, "make space", 0.0, iswap.make_space)
+    async def turn_to_face_front():
+        await iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
+        await arm.read()                             # the finger offset depends on the angles
+
     await announce(ctx, "turn the gripper to face front")
-    await gripper_action(ctx, "turn to face front", TURN_SECONDS, lambda: iswap.rotate_to_angles(
-        elbow_absolute_angle="front", gripper_absolute_angle="front"))
-    await arm.read()                                 # the finger offset depends on the angles
+    await gripper_action(ctx, "turn to face front", TURN_SECONDS, turn_to_face_front)
     await announce(ctx, "raise the arm to safe height")
     await _raise(ctx, "raise")
 
     await announce(ctx, f"travel to the plate on {plate.parent.name}")
     await _fingers_over(ctx, source.x, source.y, "travel to the plate")
-    # Collisions are checked from here on: picking, carrying and placing. Not the empty approach
-    # from the arm's resting pose: in this model the arm's top height is below the troughs' tops
-    # and the parked fingers sit inside the tip carrier, until the arm's heights are reconciled
-    # with the deck (spec §6.1, plan Task 7).
-    ctx.check_segment = checker
     await announce(ctx, "open the jaws")
     await gripper_action(ctx, "open the jaws", JAW_SECONDS, iswap.gripper_open)
     await announce(ctx, "lower onto the plate")

@@ -113,3 +113,40 @@ def test_pause_holds_the_arm_between_two_segments_of_one_move():
     assert x_paused == pytest.approx(segments[2]["to"])
     assert segments[-1]["to"] == pytest.approx(600.0)
     assert state is RunState.RUNNING
+
+
+def drawn_grip(wc):
+    """Where the 3D view draws the grip: between the two pads, at their underside."""
+    pads = [r for r in wc.deck.get_all_children() if r.name.endswith("_pad") and "iswap" in r.name]
+    assert len(pads) == 2
+    centres = [p.get_absolute_location(x="c", y="c", z="b") for p in pads]
+    return (sum(c.x for c in centres) / 2, sum(c.y for c in centres) / 2,
+            min(c.z for c in centres))
+
+
+def test_drawn_gripper_is_at_the_fingers():
+    """The arm the 3D view draws, the fingers the model moves and the carried plate agree, on the
+    whole route (spec §6.1: they were ~170 mm apart, the deck's own position)."""
+    async def go():
+        wc = await build_workcell()
+        gaps, plate_gaps = [], []
+
+        def check(event):
+            if event["type"] != "segment":
+                return
+            fingers = ctx.arm.finger_centre()
+            x, y, z = drawn_grip(wc)
+            gaps.append(max(abs(x - fingers.x), abs(y - fingers.y), abs(z - fingers.z)))
+            if event["holding"]:
+                plate = wc.plate
+                corner = plate.get_absolute_location()
+                plate_gaps.append(max(abs(corner.x + plate.get_size_x() / 2 - x),
+                                      abs(corner.y + plate.get_size_y() / 2 - y)))
+        ctx = playing_ctx(wc, 8.0, on_event=check)
+        for stop in (wc.sealer_dock, wc.cycler, wc.home):
+            await carry_plate(ctx, stop)
+        return gaps, plate_gaps
+    gaps, plate_gaps = run(go())
+    assert len(gaps) > 100 and len(plate_gaps) > 50
+    assert max(gaps) < 5.0            # the pads stand 3.7 mm off centre in Y by their own shape
+    assert max(plate_gaps) < 5.0
