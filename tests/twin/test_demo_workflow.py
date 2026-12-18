@@ -5,6 +5,7 @@ import pytest
 from src.lab.workcell import build_workcell
 from src.twin.demo_workflow import build_workflow, reset_workcell
 from src.twin.gate import Gate, RunState
+from src.twin.timeline import SimClock
 from src.twin.workflow import RunContext, Runner, StepStatus
 from tests.conftest import run
 
@@ -20,7 +21,8 @@ LABELS = [
 async def runner_for(wc, events):
     await reset_workcell(wc)
     gate = Gate()
-    ctx = RunContext(workcell=wc, gate=gate, clock=None, timeline=None, on_event=events.append)
+    gate.set_speed(8.0)                           # plate moves follow the gate's speed
+    ctx = RunContext(workcell=wc, gate=gate, clock=SimClock(), timeline=None, on_event=events.append)
     return Runner(build_workflow(wc, speedup=FAST), ctx), gate
 
 

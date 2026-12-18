@@ -226,3 +226,27 @@ written before its tests.
 Interim on purpose: pause granularity is one action, not one 5 mm segment; no simulated clock,
 run record or collision checks yet. Those are plan Tasks 2–4, still to do in a fresh session;
 the step list the user sees will not change when they land.
+
+## 2026-12-18 — Claude — Digital twin Task 2: robot clock, run record, paced motion
+
+`src/twin/timeline.py`: `SimClock` (the robot's time, moved only by what the arm does) and
+`Timeline` (every event stamped with that clock; with a path, one JSON line per event as it
+happens, in `runs/<start time>/timeline.jsonl`). `src/twin/motion.py`: every elbow move cut into
+segments of at most 5 mm on a trapezoid speed profile (illustrative speeds); before each segment
+the gate is asked, then the collision hook (empty until Task 4); the plate hangs from the fingers
+while carried; `carry_plate` is the slow-motion route, now gated per segment. `slowmo.py` is a thin
+wrapper over it and still runs as a demo. The interim demo workflow and the launcher now use the
+paced carry, a real clock and a run record, so the panel's Pause stops within 5 mm and its robot
+time counts up.
+
+Tests: 10 new (trapezoid long and short; plate within 1 mm of the fingers on the whole route;
+the same robot time at speed 8, at speed 4, and when switched mid-route; wall time = robot time /
+speed; Pause holds between two segments of one move; the timeline file matches the events).
+Whole suite 47 passed in 32 s.
+
+Surprises: on this machine any `asyncio.sleep` shorter than ~16 ms takes ~16 ms, so one sleep per
+segment would have run speed 8 at about a fifth of its pace; pacing now follows a wall-clock
+schedule instead (`test_wall_time_is_simulated_time_divided_by_speed`). My first pause test hung:
+it paused during its own warm-up move, which nothing resumed. A test bug, fixed.
+
+Still interim: pipetting, sealing and PCR steps do not advance the robot clock yet (Task 3).

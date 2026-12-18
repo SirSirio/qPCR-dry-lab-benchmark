@@ -144,7 +144,7 @@ Plain HTML/CSS/JS for the page, no build step.
   X then Y over destination, lower, open + `release()` + `lh.move_plate`, lift). `RunContext`
   gains `check_segment: Callable | None = None`.
 
-- [ ] **Step 1: Failing tests.**
+- [x] **Step 1: Failing tests.**
   - `test_trapezoid_long_move` — `trapezoid_time(100, 100, 200, 500) == approx(0.9)`;
     `trapezoid_time(50, 100, 200, 500) == approx(0.45)`.
   - `test_trapezoid_short_move` — `trapezoid_time(10, 10, 200, 500) == approx(0.28284, abs=1e-4)`.
@@ -155,11 +155,11 @@ Plain HTML/CSS/JS for the page, no build step.
     workcells): final `clock.now` equal to 1e-9; switching speed mid-route changes nothing.
   - `test_timeline_file_matches_the_events` — `Timeline.for_run` under `tmp_path`; after a carry,
     file lines == `len(events)`, each parses, every `t` non-decreasing.
-- [ ] **Step 2:** Run `pytest tests/twin/test_motion.py tests/twin/test_timeline.py -v` → FAIL.
-- [ ] **Step 3:** Implement `timeline.py` then `motion.py`; move `slowmo.py`'s logic here and make
+- [x] **Step 2:** Run `pytest tests/twin/test_motion.py tests/twin/test_timeline.py -v` → FAIL.
+- [x] **Step 3:** Implement `timeline.py` then `motion.py`; move `slowmo.py`'s logic here and make
   `slowmo.py` a thin wrapper that runs `carry_plate` with a playing gate (it stays a demo).
-- [ ] **Step 4:** Tests pass; whole suite green.
-- [ ] **Step 5:** LOG, tick, commit `twin: simulated clock, timeline, paced motion`.
+- [x] **Step 4:** Tests pass; whole suite green.
+- [x] **Step 5:** LOG, tick, commit `twin: simulated clock, timeline, paced motion`.
 
 ---
 

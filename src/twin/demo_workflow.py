@@ -1,16 +1,16 @@
 """The Phase 1 workflow as run-panel steps, on the real simulated workcell.
 
-Interim version: the plate moves use the slow-motion carry in `src/lab/slowmo.py`, which asks
-the gate before each of its actions ("lower onto the plate", "close the jaws", ...). So Pause,
-Step and Stop take effect between actions. Plan Task 2/3 replaces this with motion paced per
-5 mm segment, a simulated clock and a run record; the step list the user sees stays the same.
+Interim version: the plate moves are the paced carry of `src/twin/motion.py`, which asks the
+gate before every 5 mm segment and advances the simulated clock. The pipetting and instrument
+steps are still held on screen for a moment without advancing the clock; plan Task 3 replaces
+this file with `steps.py`. The step list the user sees stays the same.
 """
 
 import asyncio
 from typing import Optional
 
-from src.lab.slowmo import carry_plate_slowly
 from src.lab.workcell import Workcell
+from src.twin.motion import carry_plate
 from src.twin.workflow import RunContext, Step, Workflow
 
 MASTERMIX_UL = 100_000.0
@@ -19,7 +19,8 @@ SHOW_SECONDS = 1.0      # how long an instant action (pipetting, sealing) is hel
 
 
 def build_workflow(wc: Workcell, speedup: Optional[float] = None) -> Workflow:
-    """The demo protocol. `speedup` fixes the pace (tests); by default the panel's speed is used."""
+    """The demo protocol. `speedup` fixes how long instant steps are shown (tests); by default the
+    panel's speed is used. Plate moves always follow the panel's speed."""
 
     def pace(ctx: RunContext) -> float:
         return speedup if speedup is not None else ctx.gate.speed
@@ -40,8 +41,7 @@ def build_workflow(wc: Workcell, speedup: Optional[float] = None) -> Workflow:
 
     def carry(label, destination):
         async def action(ctx):
-            await carry_plate_slowly(wc, destination, pace(ctx),
-                                     checkpoint=lambda text: checkpoint(ctx, text))
+            await carry_plate(ctx, destination)
         return Step(id="carry" + str(len(steps)), label=label, kind="move_plate",
                     params={"to": destination.name}, action=action)
 

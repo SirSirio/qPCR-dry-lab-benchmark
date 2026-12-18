@@ -17,6 +17,7 @@ from src.twin.demo_workflow import build_workflow, reset_workcell
 from src.twin.gate import Gate
 from src.twin.overlay import OverlayServer
 from src.twin.server import TwinServer
+from src.twin.timeline import SimClock, Timeline
 from src.twin.workflow import RunContext, Runner
 
 
@@ -27,7 +28,9 @@ async def main() -> None:
     async def make_run():
         # One workcell for the whole session, so the 3D view keeps showing it; Restart resets it.
         await reset_workcell(wc)
-        ctx = RunContext(workcell=wc, gate=Gate(), clock=None, timeline=None)
+        # A fresh robot clock and run record (runs/<start time>/timeline.jsonl) for every run.
+        clock = SimClock()
+        ctx = RunContext(workcell=wc, gate=Gate(), clock=clock, timeline=Timeline.for_run(clock))
         return Runner(build_workflow(wc), ctx), ctx
 
     viewer = Viewer3D(wc.facility, name="PCR Agent Lab", open_browser=False)
