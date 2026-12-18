@@ -208,10 +208,12 @@ if __name__ == "__main__":
         wc = await build_workcell()
         viewer = await start_viewer(wc, open_browser=True)
         try:
+            print("viewer is up; the first move starts in 10 s")
+            await asyncio.sleep(10)  # time to find the plate before anything moves
             for stop in (wc.sealer_dock, wc.cycler, wc.home):
-                await asyncio.sleep(3)
                 await move_plate_to(wc, stop)
                 print(f"plate is on {wc.plate.parent.name}")
+                await asyncio.sleep(8)
             print("done; Ctrl+C to close the viewer")
             await asyncio.Event().wait()
         finally:

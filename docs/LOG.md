@@ -130,3 +130,22 @@ plate onto `iswap.gripper` while carried.
 Not done: Step 9, watching it in the 3D viewer by hand. Run
 `.venv\Scripts\python.exe -m src.lab.workcell` and record whether the arm travels and whether the
 gripper model lines up with the plate.
+
+## 2026-12-18 — Claude — Phase 1 Task 2 Step 9: the viewer, checked by screenshot
+
+Ran the workcell in the 3D viewer under headless Edge (software WebGL) and took top-down
+screenshots before and after each move, then launched `python -m src.lab.workcell` in Sirio's own
+browser (connected, WebGPU).
+
+What the screenshots show:
+- **The plate changes place correctly.** It is drawn on the sealer dock after the first move,
+  inside the cycler after the second, and gone from both after returning home.
+- **The arm's carriage travels** left and right along the back of the deck between shots.
+- **Not confirmed: the gripper reaching the plate in the drawing.** The moving arm model stays at
+  the back of the deck (y ≈ 600 mm) while the plate sits at y ≈ 200–320 mm, consistent with the
+  ~250 mm model-vs-fingers mismatch measured earlier. The arm's own position readings are right
+  (tests pass within 1 mm); it is the drawing that does not follow.
+- The channels' number labels overlap the docks in top view and hide them; a side or angled view
+  is better for watching.
+
+Step 9 left unticked until Sirio has looked at it in their own browser.
