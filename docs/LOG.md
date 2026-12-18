@@ -250,3 +250,22 @@ schedule instead (`test_wall_time_is_simulated_time_divided_by_speed`). My first
 it paused during its own warm-up move, which nothing resumed. A test bug, fixed.
 
 Still interim: pipetting, sealing and PCR steps do not advance the robot clock yet (Task 3).
+
+## 2026-12-18 — Claude — Digital twin Task 3: workflow steps for the workcell
+
+`src/twin/steps.py`: one factory per step kind (carry the plate, pick up tips, aspirate, dispense,
+drop tips, seal, run PCR, park), each with the plain-language label the panel shows, and
+`demo_workflow(wc)`: the same ten steps the panel already showed. Pipetting and instrument steps
+are one gated segment each with a fixed robot-clock duration (4 s per pipetting step, 4 s seal,
+3000 s PCR: bookkeeping only, not measured); the PCR is shown for at most 3 s at 1×. A run stopped
+mid-carry with the plate held says "stopped with the plate in the gripper" on that step and
+records `plate_in_gripper` (with where the fingers are) in the run record. The interim
+`demo_workflow.py` and its tests are gone; the launcher builds from `steps.py`; `reset_workcell`
+moved with it.
+
+Tests: `tests/twin/test_steps.py`, 7 (the list reads as the protocol; order shown = order run;
+20 µL in A1 and H1, sealed, plate home; instrument steps on the robot clock but not the wall;
+Stop mid-carry leaves the plate in the gripper and says so; reset after Stop; Pause inside a carry
+holds the arm). The three that only read a full run share one run. Whole suite 50 passed in 39 s.
+
+Not checked by eye in the browser this time; `python -m src.twin` imports and builds.

@@ -177,7 +177,7 @@ PCR (gradient 48–69 °C), carry home. Pipetting and instrument steps each take
 with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` + duration,
 `PCR_SECONDS` = the profile's total, documented as bookkeeping only).
 
-- [ ] **Step 1: Failing tests.**
+- [x] **Step 1: Failing tests.**
   - `test_demo_workflow_order_is_the_order_run` — labels in `demo_workflow` == labels of
     `step_started` events after a full run at speed 8.
   - `test_demo_workflow_puts_liquid_and_brings_the_plate_home` — A1 used volume ≈ 20.0; plate
@@ -186,8 +186,8 @@ with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` +
     `segment` event of "Carry the plate to the sealer" that has `holding: true`; result STOPPED;
     `wc.plate.parent is wc.deck`; that step FAILED, later steps NOT_RUN; timeline records
     `plate_in_gripper`.
-- [ ] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4:** Pass + suite green.
-- [ ] **Step 5:** LOG, tick, commit `twin: workflow steps for the workcell`.
+- [x] **Step 2:** Run → FAIL. **Step 3:** Implement. **Step 4:** Pass + suite green.
+- [x] **Step 5:** LOG, tick, commit `twin: workflow steps for the workcell`.
 
 ---
 

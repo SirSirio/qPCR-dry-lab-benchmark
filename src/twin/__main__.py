@@ -13,10 +13,10 @@ import webbrowser
 from pylabrobot.visualizer3D.server import Viewer3D
 
 from src.lab.workcell import build_workcell
-from src.twin.demo_workflow import build_workflow, reset_workcell
 from src.twin.gate import Gate
 from src.twin.overlay import OverlayServer
 from src.twin.server import TwinServer
+from src.twin.steps import demo_workflow, reset_workcell
 from src.twin.timeline import SimClock, Timeline
 from src.twin.workflow import RunContext, Runner
 
@@ -31,7 +31,7 @@ async def main() -> None:
         # A fresh robot clock and run record (runs/<start time>/timeline.jsonl) for every run.
         clock = SimClock()
         ctx = RunContext(workcell=wc, gate=Gate(), clock=clock, timeline=Timeline.for_run(clock))
-        return Runner(build_workflow(wc), ctx), ctx
+        return Runner(demo_workflow(wc), ctx), ctx
 
     viewer = Viewer3D(wc.facility, name="PCR Agent Lab", open_browser=False)
     await viewer.start()

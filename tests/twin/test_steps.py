@@ -1,0 +1,160 @@
+import asyncio
+import functools
+import time
+
+import pytest
+
+from src.lab.workcell import build_workcell
+from src.twin.gate import Gate, RunState
+from src.twin.steps import (
+    PCR_SECONDS,
+    PIPETTE_SECONDS,
+    SEAL_SECONDS,
+    demo_workflow,
+    reset_workcell,
+)
+from src.twin.timeline import SimClock, Timeline
+from src.twin.workflow import RunContext, Runner, StepStatus
+from tests.conftest import run
+
+LABELS = [
+    "Pick up tips (column 1)", "Draw 20 µL master mix", "Dispense into column 1",
+    "Drop tips back in the rack", "Carry the plate to the sealer", "Seal the plate",
+    "Carry the plate to the cycler", "Run the PCR gradient", "Carry the plate home", "Park the arm",
+]
+
+
+async def runner_for(wc, on_event):
+    await reset_workcell(wc)
+    gate = Gate()
+    gate.set_speed(8.0)
+    clock = SimClock()
+    ctx = RunContext(workcell=wc, gate=gate, clock=clock, timeline=Timeline(None, clock=clock),
+                     on_event=on_event)
+    return Runner(demo_workflow(wc), ctx), gate
+
+
+async def full_run():
+    wc = await build_workcell()
+    events = []
+    runner, gate = await runner_for(wc, events.append)
+    gate.play()
+    start = time.perf_counter()
+    result = await runner.run()
+    return wc, result, events, runner, time.perf_counter() - start
+
+
+@functools.lru_cache(maxsize=None)
+def one_full_run():
+    """The full demo run, done once and read by several tests (none of them changes it)."""
+    return run(full_run())
+
+
+def test_the_demo_workflow_reads_as_the_protocol():
+    wc = run(build_workcell())
+    assert [s.label for s in demo_workflow(wc).steps] == LABELS
+
+
+def test_demo_workflow_order_is_the_order_run():
+    wc, result, events, runner, _ = one_full_run()
+    assert result is RunState.DONE
+    started = [e["label"] for e in events if e["type"] == "step_started"]
+    assert started == [s.label for s in demo_workflow(wc).steps]
+    assert all(s.status is StepStatus.DONE for s in runner.workflow.steps)
+
+
+def test_demo_workflow_puts_liquid_and_brings_the_plate_home():
+    wc, result, events, runner, _ = one_full_run()
+    assert wc.plate.get_item("A1").tracker.get_used_volume() == pytest.approx(20.0)
+    assert wc.plate.get_item("H1").tracker.get_used_volume() == pytest.approx(20.0)
+    assert wc.plate.parent is wc.home
+    assert ("seal", {"temperature": 170, "duration": 2.0}) in wc.sealer.backend.calls
+
+
+def test_instrument_steps_take_their_time_on_the_robot_clock_not_on_the_wall():
+    """Pipetting, sealing and the PCR are one segment each with a fixed simulated duration. The
+    PCR is ~50 robot minutes; it is shown for a few seconds at most."""
+    wc, result, events, runner, wall = one_full_run()
+    now = runner.ctx.clock.now
+    timed = {e["action"]: e["dt"] for e in events if e["type"] == "segment" and e.get("axis") is None}
+    assert timed["aspirate"] == PIPETTE_SECONDS
+    assert timed["seal"] == SEAL_SECONDS == 4.0
+    assert timed["run PCR"] == PCR_SECONDS == 40 * (15 + 30 + 30)
+    assert now > PCR_SECONDS + 4 * PIPETTE_SECONDS
+    assert wall < 30
+
+
+def test_stop_mid_carry_leaves_the_plate_in_the_gripper():
+    async def go():
+        wc = await build_workcell()
+        events, current = [], {}
+
+        def stop_once_held(event):
+            events.append(event)
+            if event["type"] == "step_started":
+                current["label"] = event["label"]
+            if (event["type"] == "segment" and event["holding"]
+                    and current.get("label") == "Carry the plate to the sealer"):
+                gate.stop()
+        runner, gate = await runner_for(wc, stop_once_held)
+        gate.play()
+        result = await runner.run()
+        return wc, result, runner, events
+    wc, result, runner, events = run(go())
+    steps = runner.workflow.steps
+    carry = LABELS.index("Carry the plate to the sealer")
+    assert result is RunState.STOPPED
+    assert wc.plate.parent is wc.deck              # in the gripper, not filed at the sealer
+    assert steps[carry].status is StepStatus.FAILED
+    assert any("in the gripper" in p for p in steps[carry].problems)
+    assert all(s.status is StepStatus.NOT_RUN for s in steps[carry + 1:])
+    kinds = [e["type"] for e in runner.ctx.timeline.events]
+    assert "plate_in_gripper" in kinds
+    assert [e for e in events if e["type"] == "plate_in_gripper"][0]["step_index"] == carry
+
+
+def test_reset_after_a_stop_puts_the_plate_home_and_empties_the_wells():
+    async def go():
+        wc = await build_workcell()
+
+        def stop_on_lift(event):
+            if event["type"] == "action" and event["text"] == "lift the plate":
+                gate.stop()
+        runner, gate = await runner_for(wc, stop_on_lift)
+        gate.play()
+        await runner.run()
+        held_by = wc.plate.parent
+        await reset_workcell(wc)
+        return wc, held_by
+    wc, held_by = run(go())
+    assert held_by is wc.deck
+    assert wc.plate.parent is wc.home
+    assert wc.plate.get_item("A1").tracker.get_used_volume() == 0.0
+
+
+def test_pause_inside_a_carry_holds_the_arm():
+    async def go():
+        wc = await build_workcell()
+        segments = []
+
+        def pause_at_lower(event):
+            if event["type"] == "segment":
+                segments.append(event)
+            if event["type"] == "action" and event["text"] == "lower onto the plate":
+                gate.pause()
+        runner, gate = await runner_for(wc, pause_at_lower)
+        gate.play()
+        task = asyncio.create_task(runner.run())
+        for _ in range(400):
+            await asyncio.sleep(0.05)
+            if gate.state is RunState.PAUSED:
+                break
+        seen = len(segments)
+        await asyncio.sleep(0.5)
+        still = len(segments)
+        gate.stop()
+        await task
+        return seen, still, gate.state
+    seen, still, state = run(go())
+    assert seen == still > 0                       # nothing moved on while paused
+    assert state is RunState.STOPPED
