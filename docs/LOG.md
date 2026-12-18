@@ -149,3 +149,14 @@ What the screenshots show:
   is better for watching.
 
 Step 9 left unticked until Sirio has looked at it in their own browser.
+
+## 2026-12-18 — Claude — Digital twin: spec, plan, Task 1 (gate, workflow, runner)
+
+Four read-only reviews (PR #1468 motion playback, PR #1470 collisions, steadyhand,
+hamilton_star_visualizer) fed `docs/specs/02-digital-twin.md`; Sirio approved the direction and
+delegated the spec review. Plan: `docs/plans/02-digital-twin.md`, branch `02-digital-twin`.
+
+Task 1: `src/twin/gate.py` (run state, speed, run-to) and `src/twin/workflow.py` (steps, runner,
+events). Tests failed first (`ModuleNotFoundError`), then 10 passed; whole suite 21 passed. Run
+control lives in Python: every segment awaits `Gate.allow()`, so Pause holds the next segment
+even when pressed in the middle of a step.

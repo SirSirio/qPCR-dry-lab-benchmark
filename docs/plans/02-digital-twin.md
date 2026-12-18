@@ -93,7 +93,7 @@ Plain HTML/CSS/JS for the page, no build step.
   NOT_RUN, returns STOPPED. Any other exception → step FAILED with the message, rest NOT_RUN,
   state STOPPED. All steps done → DONE. Emits events via `ctx.on_event` and `ctx.timeline`.
 
-- [ ] **Step 1: Write the failing tests.** A fake step whose action loops 3 times over
+- [x] **Step 1: Write the failing tests.** A fake step whose action loops 3 times over
   `await ctx.gate.allow(); counter += 1`. Tests (names fixed, assertions as stated):
   - `test_nothing_runs_until_play` — runner task started, gate IDLE, after `asyncio.sleep(0.05)`
     counter == 0.
@@ -108,10 +108,10 @@ Plain HTML/CSS/JS for the page, no build step.
   - `test_run_to_backwards_is_refused` and `test_speed_outside_the_set_is_refused` — ValueError.
   - `test_a_failing_step_is_marked_and_the_rest_not_run` — action raises RuntimeError("boom");
     statuses `[FAILED, NOT_RUN]`, `"boom" in steps[0].problems[0]`.
-- [ ] **Step 2:** Run `.venv\Scripts\python.exe -m pytest tests/twin -v` → FAIL (`ModuleNotFoundError`).
-- [ ] **Step 3:** Implement `gate.py` and `workflow.py` (asyncio `Event`/`Condition`; no threads).
-- [ ] **Step 4:** Run the same command → all pass; whole suite → green.
-- [ ] **Step 5:** LOG, tick, commit `twin: gate, workflow and runner`.
+- [x] **Step 2:** Run `.venv\Scripts\python.exe -m pytest tests/twin -v` → FAIL (`ModuleNotFoundError`).
+- [x] **Step 3:** Implement `gate.py` and `workflow.py` (asyncio `Event`/`Condition`; no threads).
+- [x] **Step 4:** Run the same command → all pass; whole suite → green.
+- [x] **Step 5:** LOG, tick, commit `twin: gate, workflow and runner`.
 
 ---
 
