@@ -1,0 +1,116 @@
+import asyncio
+
+import numpy as np
+from pylabrobot.resources import Coordinate, Resource
+
+from src.lab.workcell import build_workcell
+from src.twin.collisions import Box, first_hit, static_boxes, sweep
+from src.twin.gate import Gate, RunState
+from src.twin.steps import demo_workflow, reset_workcell
+from src.twin.timeline import SimClock, Timeline
+from src.twin.workflow import RunContext, Runner, StepStatus
+from tests.conftest import run
+
+
+def box(name, lo, hi):
+    return Box(name, np.array(lo, dtype=float), np.array(hi, dtype=float))
+
+
+def test_boxes_overlap_and_sweep():
+    a = box("a", (0, 0, 0), (10, 10, 10))
+    assert not a.overlaps(box("touching", (10, 0, 0), (20, 10, 10)))
+    assert a.overlaps(box("two_mm_in", (8, 0, 0), (18, 10, 10)))
+    assert not a.overlaps(box("apart", (50, 0, 0), (60, 10, 10)))
+    swept = sweep(a, box("a", (50, 0, 0), (60, 10, 10)))
+    assert swept.hi[0] - swept.lo[0] == 60
+    assert list(swept.lo) == [0, 0, 0] and list(swept.hi) == [60, 10, 10]
+
+
+def test_first_hit_uses_the_swept_box_so_a_fast_segment_cannot_jump_a_wall():
+    wall = box("wall", (20, 0, 0), (25, 10, 10))
+    before, after = [box("fingers", (0, 0, 0), (10, 10, 10))], [box("fingers", (40, 0, 0), (50, 10, 10))]
+    assert first_hit(before, after, [wall]) == ("fingers", "wall")
+    assert first_hit(before, before, [wall]) is None
+
+
+def test_static_boxes_follow_the_frame_rule_and_leave_out_the_arm_and_the_exempt():
+    wc = run(build_workcell())
+    boxes = {b.name: b for b in static_boxes(wc.deck, exempt={"pcr_plate"})}
+    carrier = boxes["plate_carrier"]                 # a carrier is solid only up to its sites
+    assert carrier.hi[2] == wc.home.get_absolute_location().z
+    assert boxes["sealer_dock"].hi[2] == wc.sealer_dock.get_absolute_location().z + 180   # full box
+    assert boxes["qpcr"].hi[2] == wc.cycler.get_absolute_location().z + 200
+    assert "tips" in boxes and not any(n.startswith("tips_") for n in boxes)   # rack whole, no spots
+    assert "pcr_plate" not in boxes                  # exempt
+    assert not any(n.startswith("STARlet_") and "autoload" not in n for n in boxes)  # the arm moves
+    assert "plate_carrier" not in {b.name for b in static_boxes(wc.deck, {"plate_carrier"})}
+
+
+async def runner_for(wc, events):
+    await reset_workcell(wc)
+    gate = Gate()
+    gate.set_speed(8.0)
+    clock = SimClock()
+    ctx = RunContext(workcell=wc, gate=gate, clock=clock, timeline=Timeline(None, clock=clock),
+                     on_event=events.append)
+    return Runner(demo_workflow(wc), ctx), gate
+
+
+async def run_continuing(runner, gate, limit=60.0):
+    """Play the run; whenever it pauses itself, note the step and press Play again."""
+    gate.play()
+    task = asyncio.create_task(runner.run())
+    pauses = []
+    loop = asyncio.get_running_loop()
+    end = loop.time() + limit
+    while not task.done():
+        assert loop.time() < end, f"run did not finish; paused at {pauses}"
+        await asyncio.sleep(0.02)
+        if gate.state is RunState.PAUSED:
+            step = runner.workflow.steps[runner.ctx.step_index]
+            pauses.append((step.label, step.status, list(step.problems)))
+            gate.play()                              # continue: a false alarm must not end the run
+    return task.result(), pauses
+
+
+def test_the_normal_route_has_no_collision():
+    async def go():
+        wc = await build_workcell()
+        events = []
+        runner, gate = await runner_for(wc, events)
+        result, pauses = await run_continuing(runner, gate)
+        return result, events, runner, pauses
+    result, events, runner, pauses = run(go())
+    assert [e for e in events if e["type"] == "problem"] == []
+    assert pauses == []
+    assert result is RunState.DONE
+    assert all(s.status is StepStatus.DONE for s in runner.workflow.steps)
+
+
+def test_an_obstacle_in_the_carry_path_pauses_the_run():
+    async def go():
+        wc = await build_workcell()
+        wc.deck.assign_child_resource(Resource(name="obstacle", size_x=20, size_y=20, size_z=300),
+                                      location=Coordinate(520, 90, 0), ignore_collision=True)
+        events = []
+        runner, gate = await runner_for(wc, events)
+        result, pauses = await run_continuing(runner, gate)
+        return result, events, runner, pauses
+    result, events, runner, pauses = run(go())
+    label, status_while_paused, problems = pauses[0]
+    assert label == "Carry the plate to the sealer"
+    assert any("obstacle" in p for p in problems)
+    in_this_step = [p for p in pauses if p[0] == "Carry the plate to the sealer"]
+    assert 1 <= len(in_this_step) <= 2               # once per moving part, not once per segment
+    problem = [e for e in events if e["type"] == "problem"][0]
+    assert set(problem["objects"]) == {"fingers", "obstacle"} or set(problem["objects"]) == {"pcr_plate", "obstacle"}
+    assert problem["step_index"] == 4
+    assert "would hit obstacle" in problem["text"]
+    assert result is RunState.DONE                   # Play continued to the end
+    carry = runner.workflow.steps[4]
+    assert carry.status is StepStatus.WARNING        # the warning is kept
+    # The obstacle stands in the sealer dock, so lifting the plate out on the next carry hits it
+    # too: that carry warns as well. Nothing else does, and nothing fails.
+    warned = {s.label for s in runner.workflow.steps if s.status is StepStatus.WARNING}
+    assert warned == {"Carry the plate to the sealer", "Carry the plate to the cycler"}
+    assert all(s.status in (StepStatus.DONE, StepStatus.WARNING) for s in runner.workflow.steps)

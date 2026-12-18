@@ -19,6 +19,7 @@ from typing import Awaitable, Callable, Optional
 from pylabrobot.resources.coordinate import Coordinate
 
 from src.lab.workcell import GRIP_DEPTH_MM, _finger_offset, _is_under, grip_point
+from src.twin.collisions import SegmentChecker, chain
 
 SEGMENT_MM = 5.0
 
@@ -142,8 +143,13 @@ async def move_axis(ctx, axis: str, target: float, label: Optional[str] = None) 
     for i in range(1, n + 1):
         await ctx.gate.allow()
         value = start + (target - start) * i / n
-        if ctx.check_segment is not None:
-            ctx.check_segment(axis, value)
+        hit = ctx.check_segment(axis, value) if ctx.check_segment is not None else None
+        if hit is not None:                      # the segment waits: the run pauses itself
+            moving, obstacle = hit
+            f = arm.finger_centre()
+            ctx.flag(f"{moving} would hit {obstacle}", objects=[moving, obstacle], axis=axis,
+                     to=value, at={"x": round(f.x, 1), "y": round(f.y, 1), "z": round(f.z, 1)})
+            await ctx.gate.allow()               # Play: carry on (the warning stays); Stop: StopRun
         await move(value)
         arm.elbow[axis] = value
         after = trapezoid_time(distance * i / n, distance, v, a)
@@ -193,6 +199,19 @@ async def carry_plate(ctx, destination) -> None:
         raise ValueError(f"Resources '{destination.name}' is not in the subtree of 'deck'.")
     arm = await _arm(ctx)
     source = grip_point(plate.parent, plate)   # read before the plate leaves its holder
+    # Not obstacles on this carry: the plate, the holders it leaves and goes to, and their frames
+    # (carriers, deck): the finger box reaches into them when it picks or places the plate.
+    exempt = chain(plate.parent, wc.deck) | chain(destination, wc.deck) | {plate.name}
+    outer = ctx.check_segment
+    try:
+        await _carry(ctx, destination, source, SegmentChecker(ctx, exempt))
+    finally:
+        ctx.check_segment = outer
+
+
+async def _carry(ctx, destination, source, checker) -> None:
+    wc, arm = ctx.workcell, ctx.arm
+    plate, iswap = wc.plate, wc.star.iswap
 
     async def close_and_take():
         await iswap.gripper_close_with_force_sensed_width_window(width=plate.get_size_y())
@@ -216,6 +235,11 @@ async def carry_plate(ctx, destination) -> None:
 
     await announce(ctx, f"travel to the plate on {plate.parent.name}")
     await _fingers_over(ctx, source.x, source.y, "travel to the plate")
+    # Collisions are checked from here on: picking, carrying and placing. Not the empty approach
+    # from the arm's resting pose: in this model the arm's top height is below the troughs' tops
+    # and the parked fingers sit inside the tip carrier, until the arm's heights are reconciled
+    # with the deck (spec §6.1, plan Task 7).
+    ctx.check_segment = checker
     await announce(ctx, "open the jaws")
     await gripper_action(ctx, "open the jaws", JAW_SECONDS, iswap.gripper_open)
     await announce(ctx, "lower onto the plate")

@@ -269,3 +269,50 @@ Stop mid-carry leaves the plate in the gripper and says so; reset after Stop; Pa
 holds the arm). The three that only read a full run share one run. Whole suite 50 passed in 39 s.
 
 Not checked by eye in the browser this time; `python -m src.twin` imports and builds.
+
+## 2026-12-18 — Claude — Digital twin Task 4: box collision checks that pause the run
+
+`src/twin/collisions.py`: everything is a box. The deck's contents are static boxes (a carrier
+or holder only up to where its sites start, the sealer dock and the cycler as full boxes, the
+robot's own moving arm left out); the fingers (an approximate 20 × 100 × 40 mm box) and, while
+held, the plate are the moving boxes. Before each 5 mm segment their start and end boxes are
+joined and tested. On a hit the segment waits, the step gets "<part> would hit <object>", the
+problem goes to the panel's "What stopped the run", and the run pauses itself. Play continues (a
+false alarm must not end a session) and the step ends as a warning. Each part/object pair is
+reported once per carry, not at every segment.
+
+Tests: `tests/twin/test_collisions.py`, 5 (box overlap and sweep; a fast segment cannot jump a
+wall; the static-box rules; the normal route reports nothing; an obstacle in the sealer's path
+pauses the run in "Carry the plate to the sealer", names both objects, and Play finishes with a
+warning). Whole suite 55 passed in 55 s.
+
+Surprise (spec risk 4 came true): the first normal run reported three hits, all on the empty arm
+travelling from where it is parked to the plate: in this model the arm's highest finger height
+(z 286) is lower than the troughs' tops (z 311), and the parked fingers sit inside the tip
+carrier. The drawn gripper sits ~80 mm higher than the model's fingers, which is the deck's
+height: the arm's heights and the deck's are not yet in the same frame. Checks therefore start
+once the fingers are over the plate; Task 7 reconciles the heights and should then check from the
+first move. With the plate held, the normal route touches nothing.
+
+Also, the obstacle stands inside the sealer dock's footprint, so lifting the plate out on the next
+carry hits it again: that carry warns too. Correct, and the test now says so.
+
+### Decisions taken on Sirio's behalf in Tasks 2–4 (alternatives in brackets)
+
+- Motion keeps to a wall-clock schedule (instead of one sleep per 5 mm), because Windows sleeps at
+  least ~16 ms and speed 8 would have run five times too slow.
+- A gripper action's command runs only after the gate allows it (instead of before), so nothing
+  starts while paused.
+- The panel's ten steps and labels kept, "Park the arm" included (instead of the plan's nine).
+- Instrument steps shown for at most 3 s at 1× (instead of their full robot time: the PCR would
+  hold the panel 50 minutes); the robot clock still gets the full time.
+- "Plate in gripper" is a note on the stopped step plus a record entry (instead of a new panel
+  section).
+- A collision leaves the step running, with its problem, and it ends as a warning (spec says
+  "failed" but also lets the user continue; a failed step cannot continue).
+- Collisions recorded as `problem` events naming both objects, the axis, the target and the
+  finger position (instead of a separate `collision` event kind).
+- The carriers under the source and destination holders are not obstacles during that carry
+  (the plan named only the holders; the finger box reaches into the carriers when gripping).
+- Collisions checked from the fingers over the plate onward, not on the empty approach (see the
+  surprise above), until Task 7.

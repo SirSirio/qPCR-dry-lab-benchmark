@@ -214,7 +214,7 @@ with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` +
   `"<moving> would hit <hit>"`, emits `{"type": "problem", ...}`, pauses the gate; Play continues
   (warning kept).
 
-- [ ] **Step 1: Failing tests.**
+- [x] **Step 1: Failing tests.**
   - `test_boxes_overlap_and_sweep` — unit cases: touching faces do not overlap; 2 mm overlap does;
     sweep of two 10 mm boxes 50 mm apart spans 60 mm.
   - `test_the_normal_route_has_no_collision` — `demo_workflow` at speed 8: no `problem` events;
@@ -223,8 +223,8 @@ with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` +
     `Resource(name="obstacle", size_x=20, size_y=20, size_z=300)` to the deck at
     `Coordinate(520, 90, 0)`, `ignore_collision=True`; run; gate PAUSED during "Carry the plate to
     the sealer"; that step's problems mention `obstacle`; the problem event names both objects.
-- [ ] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** Pass + suite green.
-- [ ] **Step 5:** LOG, tick, commit `twin: box collision checks that pause the run`.
+- [x] **Step 2:** FAIL. **Step 3:** Implement. **Step 4:** Pass + suite green.
+- [x] **Step 5:** LOG, tick, commit `twin: box collision checks that pause the run`.
 
 ---
 

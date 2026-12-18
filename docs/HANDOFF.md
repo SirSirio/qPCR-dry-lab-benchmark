@@ -2,7 +2,7 @@
 
 Last updated 2026-12-18. Read this first when picking the project up in a new session, then the
 tail of `docs/LOG.md`. Next step in one line: **continue `docs/plans/02-digital-twin.md` at
-Task 2.**
+Task 7**, then the plan's final whole-branch review.
 
 ## Working with Sirio
 
@@ -29,16 +29,24 @@ main branch; there is no remote.
 | `92d5c33` | twin run panel as an overlay on PyLabRobot's 3D viewer |
 | `648a391` | twin Task 5 — run server (websocket) |
 | `705a82e` | working twin on the Phase 1 workflow + `python -m src.twin` launcher |
+| `255e13e` | twin Task 2 — robot clock, run record, paced motion (`motion.py`, `timeline.py`) |
+| `9d94aa9` | twin Task 3 — workflow steps (`steps.py`), replaces `demo_workflow.py` |
+| `twin: box collision checks…` | twin Task 4 — box collision checks that pause the run (`collisions.py`) |
 
-Whole suite: **37 passed** (`.venv\Scripts\python.exe -m pytest`).
+Whole suite: **55 passed** (about 1 minute) (`.venv\Scripts\python.exe -m pytest`).
 
 ## What exists and works
 
 - **Phase 1 workcell** — `src/lab/workcell.py`: `build_workcell()`, `move_plate_to()` (fast, used by
   tests), `grip_point()`, `aim_gripper_at()`. Six troughs, docks on rail 19 inside the arm's reach,
   fingers aimed with the measured offset (0, −275.5, −13.0) mm.
-- **Slow-motion carry** — `src/lab/slowmo.py`: plate moves in 5 mm steps, the plate follows the
-  fingers in the model, `checkpoint` hook awaited before each of its 14 actions.
+- **Paced motion** — `src/twin/motion.py`: every arm move in segments of at most 5 mm on a
+  trapezoid profile; the gate is asked before each; the plate hangs from the fingers in the
+  model. `src/twin/timeline.py`: robot clock + run record `runs/<start>/timeline.jsonl`.
+  `src/lab/slowmo.py` is now a thin demo wrapper over it.
+- **Collisions** — `src/twin/collisions.py`: boxes for the deck, fingers and carried plate;
+  a hit pauses the run and lists "<part> would hit <object>"; Play continues, the warning
+  stays. Checked from the moment the fingers are over the plate (see Task 7 below).
 - **Run control** — `src/twin/gate.py` (`Gate`: play / pause / step / stop / speed / run_to) and
   `src/twin/workflow.py` (`Step`, `Workflow`, `RunContext`, `Runner`).
 - **Run server** — `src/twin/server.py` (`TwinServer`): websocket protocol documented in its
@@ -47,27 +55,27 @@ Whole suite: **37 passed** (`.venv\Scripts\python.exe -m pytest`).
   `ANCHORS`) + `src/twin/static/overlay.css|js`. A pass-through server adds our CSS/JS to the
   viewer's own page: run buttons in its navbar, a "Workflow" button in its left tool rail, a
   Problems / Log drawer. PyLabRobot's files are never edited. `?twin-preview` shows sample steps.
-- **Interim workflow** — `src/twin/demo_workflow.py`: the Phase 1 protocol as 10 steps on the
-  real simulated workcell; `reset_workcell()` for Restart.
+- **Workflow steps** — `src/twin/steps.py`: one factory per step kind, `demo_workflow(wc)`
+  (the same ten steps), `reset_workcell()` for Restart. Pipetting / seal / PCR take fixed
+  robot-clock times (bookkeeping only); the PCR is shown for at most 3 s at 1x.
 - **Launcher** — `.venv\Scripts\python.exe -m src.twin` opens the browser on the twin.
 
 ## What is left (in order)
 
 From `docs/plans/02-digital-twin.md`:
 
-1. **Task 2 — simulated clock, run record (timeline), paced motion with a trapezoid profile.**
-   Not started (an earlier attempt was interrupted before any file was written). Grow it from
-   `src/lab/slowmo.py`. Plan's interfaces still apply; note `Timeline` needs the clock passed in.
-2. **Task 3 — real workflow steps** on top of Task 2. `src/twin/demo_workflow.py` already has the
-   ten steps and their labels; replace its carry with Task 2's paced motion so Pause acts per
-   5 mm segment, and add the simulated clock to the panel's "Robot time".
-3. **Task 4 — box collision checks** that pause the run and list the problem (plan has the
-   obstacle test: a 20×20×300 mm resource at deck `Coordinate(520, 90, 0)`).
-4. **Task 7 — line up the drawn gripper** with the measured fingers (~250 mm apart today). Start
+1. **Task 7 — line up the drawn gripper** with the measured fingers (~250 mm apart today).
+   Also reconcile the arm's heights with the deck: in the model the arm's top finger height
+   (z 286) is below the troughs' tops (z 311) and the parked fingers sit inside the tip
+   carrier, so collisions are not yet checked on the empty approach from the parked arm
+   (`motion._carry`). The drawn gripper sits ~80 mm higher: the deck's z offset. Once fixed,
+   check from the first move and keep `test_the_normal_route_has_no_collision` green. Start
    from PR #1468's `grip_centre()` approach (model `proximal_joint` + `tool_center_point`).
-5. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is
+2. **Plan's final review** — one fresh review of the whole branch (see the executing-plans
+   skill), then Task 6's by-eye check of the panel in the browser.
+3. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is
    unticked until Sirio confirms by eye that the plate rides with the gripper.
-6. **Later** — contribute the run panel to PyLabRobot upstream (forum users asked for playback
+4. **Later** — contribute the run panel to PyLabRobot upstream (forum users asked for playback
    controls); Phase 2 (`truth.py`) per `docs/PLAN.md`.
 
 ## Decisions (see the spec §9 for alternatives)

@@ -47,13 +47,23 @@ class RunContext:
     step_index: int = -1
     arm: Any = None
     on_event: Optional[Callable[[dict], None]] = None
-    check_segment: Optional[Callable[..., None]] = None
+    # Asked before every arm segment with (axis, target); returns (moving part, obstacle) or None.
+    check_segment: Optional[Callable[[str, float], Optional[tuple[str, str]]]] = None
+    current_step: Optional["Step"] = None
 
     def emit(self, kind: str, **fields) -> None:
         if self.timeline is not None:
             self.timeline.record(kind, **fields)
         if self.on_event is not None:
             self.on_event({"type": kind, **fields})
+
+    def flag(self, text: str, objects: list[str], **where) -> None:
+        """A problem the user must see: noted on the current step (which will end as WARNING),
+        sent to "What stopped the run", and the run pauses itself. Play continues."""
+        if self.current_step is not None:
+            self.current_step.problems.append(text)
+        self.emit("problem", step_index=self.step_index, text=text, objects=objects, **where)
+        self.gate.pause()
 
 
 class Runner:
@@ -66,7 +76,7 @@ class Runner:
         index = 0
         try:
             for index, step in enumerate(steps):
-                ctx.step_index = index
+                ctx.step_index, ctx.current_step = index, step
                 await gate.at_step_start(index)
                 step.status = StepStatus.RUNNING
                 ctx.emit("step_started", index=index, label=step.label)
