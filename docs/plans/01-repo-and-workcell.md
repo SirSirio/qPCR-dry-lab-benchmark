@@ -283,7 +283,7 @@ from pylabrobot.visualizer3D.server import Viewer3D
 - The arm's position commands place the **elbow**. Facing front, the finger centre is at
   elbow + (0, −275.5, −13.0) mm. Reach: elbow x 62.2–767.4 mm, elbow z 11–299 mm.
 
-- [ ] **Step 1: Fold this plan's findings into `docs/RESEARCH-NOTES.md`**
+- [x] **Step 1: Fold this plan's findings into `docs/RESEARCH-NOTES.md`**
 
 Move the bullets from **Findings that change `docs/PLAN.md`** into `RESEARCH-NOTES.md` — the
 three `VERIFY:` items graduate from its "Unverified" section into the measured section (noting that
@@ -291,7 +291,7 @@ three `VERIFY:` items graduate from its "Unverified" section into the measured s
 `run_pcr_profile`'s list arguments, the height warnings, the reach limits and the finger offset join
 "things that will bite"; the gripper-model mismatch goes into "Unverified" until Step 9 settles it.
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 ```python
 # tests/test_workcell.py
@@ -390,18 +390,18 @@ def test_the_fingers_not_the_elbow_land_over_the_plate():
     assert abs(got.y - want.y) < 1.0
 ```
 
-- [ ] **Step 3: Run it to verify it fails**
+- [x] **Step 3: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_workcell.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.workcell'`
 
-- [ ] **Step 4: Implement `SimulatedSealerBackend` in `src/lab/instruments.py`**
+- [x] **Step 4: Implement `SimulatedSealerBackend` in `src/lab/instruments.py`**
 
 Subclass `SealerBackend`. Each of the seven methods appends `(method_name, kwargs_dict)` to
 `self.calls: list[tuple[str, dict]]` and returns; `get_temperature` returns the last temperature
 set, defaulting to `170.0`. It prints nothing — Phase 4's run log is the record.
 
-- [ ] **Step 5: Implement `build_workcell()` in `src/lab/workcell.py`**
+- [x] **Step 5: Implement `build_workcell()` in `src/lab/workcell.py`**
 
 `set_volume_tracking(True)` first, then the construction order above, then this deck:
 
@@ -439,7 +439,7 @@ at `Coordinate(0, 0, 0)`, mirroring `pylabrobot/visualizer3D/demo.py`. Await `st
 `lh.setup()`, `cycler.setup()` and `sealer.setup()` before returning. The two "very high on the
 deck" warnings are expected.
 
-- [ ] **Step 6: Implement `grip_point`, `aim_gripper_at` and `move_plate_to`**
+- [x] **Step 6: Implement `grip_point`, `aim_gripper_at` and `move_plate_to`**
 
 **`grip_point(holder, plate)`** — the absolute point the finger centre must reach:
 `holder.get_absolute_location() + holder.child_location`, plus half the plate's x and y size, and
@@ -489,13 +489,13 @@ the plate onto `iswap.gripper` between pick and place. But the gripper's 3D mode
 wrong place, leave it on its holder until the bookkeeping move (point 5 above) instead: the arm still
 travels, and the plate changes place at the moment of release.
 
-- [ ] **Step 7: Implement `src/lab/viewer.py`**
+- [x] **Step 7: Implement `src/lab/viewer.py`**
 
 `start_viewer` builds `Viewer3D(workcell.facility, name="PCR Agent Lab", open_browser=open_browser)`,
 awaits `start()`, and when `open_browser` is true awaits `wait_for_browser(timeout=60)` so nothing
 moves before a page is drawing. `stop_viewer` awaits `stop()`. No test — it binds ports.
 
-- [ ] **Step 8: Run the tests to verify they pass**
+- [x] **Step 8: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_workcell.py -v`
 Expected: 9 passed
@@ -514,7 +514,7 @@ whether the plate rides with it or changes place on release, and whether the gri
 lines up with the plate (settles the `VERIFY:` in Step 6). If the arm moves in place but never
 travels, that is a failure of this phase, not a note.
 
-- [ ] **Step 10: Run the whole suite, append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 10: Run the whole suite, append to `docs/LOG.md`, tick boxes, commit**
 
 Run: `.venv\Scripts\python.exe -m pytest -v`
 Expected: 11 passed.

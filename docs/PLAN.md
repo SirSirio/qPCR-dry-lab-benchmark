@@ -172,7 +172,7 @@ from pylabrobot.visualizer3D.server import Viewer3D
 - `SealerBackend` abstract methods to implement: `setup`, `stop`, `seal(temperature: int, duration: float)`, `open`, `close`, `set_temperature(temperature: float)`, `get_temperature() -> float`.
 - `Viewer3D(root, host="127.0.0.1", fs_port=1338, ws_port=2122, open_browser=True, name="facility", models_root=None, allowed_hosts=())`; `await v.start()`, `await v.wait_for_browser(timeout=None)`, `await v.stop()`, `v.url`.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_workcell.py
@@ -216,16 +216,16 @@ async def test_pipetting_lands_in_the_tracked_volume():
 
 `pytest-asyncio` is **not** installed. Do not install it: drive each test with `asyncio.run(...)` inside a plain sync test function and drop the `@pytest.mark.asyncio` decorators. Write a one-line `tests/conftest.py` helper `def run(coro): return asyncio.run(coro)` if that reads better.
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_workcell.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.workcell'`
 
-- [ ] **Step 3: Implement `SimulatedSealerBackend` in `src/lab/instruments.py`**
+- [x] **Step 3: Implement `SimulatedSealerBackend` in `src/lab/instruments.py`**
 
 Subclass `SealerBackend`; the seven methods record their arguments on `self.calls: list[tuple[str, dict]]` and return (`get_temperature` returns the last temperature set, default `170.0`). No printing — the run log in Task 7 is the record.
 
-- [ ] **Step 4: Implement `build_workcell()` in `src/lab/workcell.py`**
+- [x] **Step 4: Implement `build_workcell()` in `src/lab/workcell.py`**
 
 Call `set_volume_tracking(True)` first. Build in the order above. Deck layout:
 
@@ -241,7 +241,7 @@ A fifth trough (`template`) is needed by Task 6 — the 4-slot carrier is full, 
 
 Wrap the STAR in a `Facility(name="facility", size_x=2600, size_y=1400, size_z=1000)` and assign the STAR at `Coordinate(0, 0, 0)`, mirroring `pylabrobot/visualizer3D/demo.py`. `await star.setup()` and `await lh.setup()` and `await cycler.setup()` and `await sealer.setup()` before returning.
 
-- [ ] **Step 5: Implement `move_plate_to(workcell, destination)`**
+- [x] **Step 5: Implement `move_plate_to(workcell, destination)`**
 
 Two things, in this order: `await workcell.lh.move_plate(workcell.plate, destination)` for the resource bookkeeping, then animate the real gripper so the viewer shows it. The chatterbox backend only prints — it does **not** drive `star.iswap`. Animate with the demo's own calls, guarded by `if workcell.star.iswap is None: return`:
 
@@ -256,11 +256,11 @@ await iswap.park()
 
 VERIFY: `gripper_open()` / `gripper_close()` take no arguments and are not refused from the parked pose; `demo.py` uses `gripper_move_to_jaw_position(width)` instead, with the widths from `iswap.configuration.gripper_increments_to_mm(end) for end in iswap.configuration.gripper_range_increments`. Use whichever does not raise `ValueError`.
 
-- [ ] **Step 6: Implement `src/lab/viewer.py`**
+- [x] **Step 6: Implement `src/lab/viewer.py`**
 
 `start_viewer` builds `Viewer3D(workcell.facility, name="PCR Agent Lab", open_browser=open_browser)`, awaits `start()`, and if `open_browser` awaits `wait_for_browser(timeout=60)`. `stop_viewer` awaits `stop()`. No test — it binds ports.
 
-- [ ] **Step 7: Run the tests to verify they pass**
+- [x] **Step 7: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_workcell.py -v`
 Expected: 3 passed
@@ -269,7 +269,7 @@ Expected: 3 passed
 
 Run: `.venv\Scripts\python.exe -m src.lab.workcell` with an `if __name__ == "__main__":` block that builds the workcell, starts the viewer, moves the plate home → sealer → cycler → home with 3 s pauses, and leaves the viewer up. Confirm in the browser that the plate visibly relocates. Record what you saw in `docs/LOG.md`.
 
-- [ ] **Step 9: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 9: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab tests/test_workcell.py docs/LOG.md docs/PLAN.md

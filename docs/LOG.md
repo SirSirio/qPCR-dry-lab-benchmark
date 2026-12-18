@@ -106,3 +106,27 @@ src.agent` → ok; whole suite → 2 passed.
 Surprises: none. `src/` has no `__init__.py` of its own, as planned — it imports as a namespace
 package. `.superpowers/` (the executor's scratch ledger) was added to `.gitignore`.
 `.out-of-code-insights/` was left out of the commit and not ignored: it is not part of this plan.
+
+## 2026-12-18 — Claude — Phase 1 Task 2: the workcell
+
+Built `src/lab/workcell.py` (`build_workcell`, `grip_point`, `aim_gripper_at`, `move_plate_to`),
+`src/lab/instruments.py` (`SimulatedSealerBackend`), `src/lab/viewer.py`, and
+`tests/test_workcell.py`. Folded the plan's findings into `RESEARCH-NOTES.md`.
+
+Result: the workcell tests failed first (`ModuleNotFoundError`), then 9 passed; whole suite
+11 passed. The arm aims its fingers correctly: at pick-up the finger centre landed within 0.02 mm
+of the target in x, y and z. Grip points: home (554.1, 212.0), sealer dock (696.1, 202.5),
+cycler (695.1, 320.5) — all inside the reach.
+
+Surprise: **the grip does not register in simulation.** After
+`gripper_close_with_force_sensed_width_window(width=85.48)` the jaws still read 133.7 mm (fully
+open) and `request_plate_gripped()` is False. The simulator has no force-sensor model ("a
+simulated arm meets nothing") and reports a plate as held only if it is a child of the gripper in
+the resource tree. Following the plan's fallback, the plate stays on its holder and changes parent
+at release (`lh.move_plate`); the arm still travels the full pick–carry–place route. The tests
+check where the plate ends up, not that it was gripped. Open for a later decision: re-parent the
+plate onto `iswap.gripper` while carried.
+
+Not done: Step 9, watching it in the 3D viewer by hand. Run
+`.venv\Scripts\python.exe -m src.lab.workcell` and record whether the arm travels and whether the
+gripper model lines up with the plate.

@@ -118,9 +118,10 @@ Carriers take labware by index: `tip_carrier[0] = hamilton_96_tiprack_300uL_filt
 - `PLT_CAR_L5AC_A00` — 5 slots. `pc[0] = plate`; the slot resource is addressable as
   `pc[0]` and is named `plate_carrier-0` (that is what `plate.parent.name` printed after
   the plate was moved back).
-- `Trough_CAR_5R60_A00(name)` exists in `resources/hamilton/trough_carriers.py` —
-  **UNVERIFIED**, never instantiated. Needed if a 5th trough (water / template) is wanted,
-  since the 4R200 carrier fills up at four.
+- `Trough_CAR_5R60_A00(name)` exists in `resources/hamilton/trough_carriers.py` — **measured
+  2026-12-18: it has only 4 sites despite the name**, so it does not solve the fifth-trough
+  problem (the guess was wrong). A second `Trough_CAR_4R200_A00` at `track=10` beside the first at
+  `track=7` assigns cleanly; Phase 1 uses two carriers for six troughs.
 
 ### Labware that looked right for this project
 
@@ -238,10 +239,32 @@ genuinely refuse poses ("the arm may not go to left: ..."). Convention: guards r
 `ValueError` for an out-of-range value and `RuntimeError` for a precondition not yet read;
 never `assert`.
 
-**UNVERIFIED:** whether `gripper_open()` / `gripper_close()` take no arguments and are
-accepted from the parked pose. The demo deliberately uses
-`gripper_move_to_jaw_position(width)` instead, which hints the bare open/close may be
-refused or may need a current limit set first.
+**Measured 2026-12-18:** `gripper_open()` / `gripper_close()` take no arguments and are
+accepted from the parked pose; `make_space()`, `rotate_to_angles(...)` and `park()` return without
+raising in simulation. Note `gripper_close()` shuts all the way, as if nothing were there — to
+hold a plate use `gripper_close_with_force_sensed_width_window(width=...)`, which stops on what it
+meets.
+
+### The iSWAP can travel — reach and aim (measured 2026-12-18)
+
+- `elbow_move_to_safe_z_height()`, `elbow_move_to_x_position(x)`, `elbow_move_to_y_position(y)`
+  and `elbow_move_to_z_position(z)` all run in simulation; `request_pose()` returns an `iSWAPPose`
+  with `elbow_joint_location`, `wrist_joint_location`, `gripper_center_location`,
+  `gripper_deck_orientation` and `joints`.
+- **Reach.** Elbow x 62.2–767.4 mm, enforced: `ValueError: x must be between 62.2 and 767.4 mm
+  for the elbow`. Elbow z 11–299 mm (`configuration.elbow_z_range`). Facing front, elbow y ≤ 150 mm
+  is refused (the wrist would pass the front of the deck); y 400 and 600 worked.
+- **The position commands place the elbow, not the fingers.** After
+  `rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")` the finger
+  centre is at elbow + **(0, −275.5, −13.0) mm**, facing −90°. Elbow sent to *target − offset* put
+  the fingers on the plate's centre within 0.02 mm. Rotate first: the offset depends on the angles.
+- **Deck frame.** `STARLetDeck` is 1005 × 653.5 mm, 32 rails; `deck.rails_to_location(r).x` =
+  100.0 (rail 1), 370.0 (13), 505.0 (19), 662.5 (26), 752.5 (30). Deck locations are relative to a
+  deck origin at about (116.2, 97.8, 80.5) in the arm's frame. The plate carrier on rail 13 spans
+  absolute x 486.2–621.2.
+- **UNVERIFIED — the gripper's 3D model may not follow the fingers.** After a move the modelled
+  `iswap.gripper` resource stood at (625.3, 460.6, 379.5) while the measured finger centre was at
+  (554.1, 212.1, 286.0). Settled at Phase 1 Task 2 Step 9.
 
 ### The big finding about the gripper
 
@@ -712,8 +735,24 @@ contradiction, but **do not cite the LOG numbers as a reference value**.
 - `tips["A1":"H1"]` silently gives 7 spots instead of 8.
 - `lh.move_plate` refuses any destination outside the deck subtree.
 - `ThermocyclerChatterboxBackend()` with default `num_zones=1` refuses a gradient profile.
-- `pylabrobot.__version__` — **UNVERIFIED** whether it is a string attribute or a submodule
-  (`__version__.py` and `version.txt` both exist in the package, so it could be either).
+- `pylabrobot.__version__` is a plain string, `"1.0.0b1"` (measured 2026-12-18).
+
+### More things that will bite (measured 2026-12-18)
+
+- **Deprecated names — use the new ones:** `TIP_CAR_480_A00` → `hamilton_tip_carrier_L5`,
+  `PLT_CAR_L5AC_A00` → `hamilton_plate_carrier_L5_ac`, `rails=` → `track=`,
+  `tracker.set_liquids([(None, v)])` → `tracker.set_volume(v)`. `Trough_CAR_4R200_A00` and
+  `hamilton_1_trough_200mL_Vb` are not deprecated.
+- `run_pcr_profile`'s `denaturation_temp`, `annealing_temp`, `extension_temp` and
+  `lid_temperature` are all `List[float]` of length `num_zones`; it returns `None`.
+- Tall docks warn `Resource '...' is very high on the deck: N mm`. Harmless, expected.
+- `move_plate`'s refusal reads `Resources 'stray' is not in the subtree of 'deck'. This operation
+  is not currently supported.` A holder assigned to the facility with `location=None` is accepted,
+  so the refusal can be tested that way.
+- `plate.parent` after assignment to a carrier is a `PlateHolder` named `plate_carrier-0`, the
+  carrier's site, not the carrier.
+- Docks placed beyond the iSWAP's reach (as in the first Phase 1 draft, x 760 / 900) make every
+  arm move there raise `ValueError`.
 
 ---
 
