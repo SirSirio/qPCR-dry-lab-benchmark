@@ -1,0 +1,108 @@
+# Log
+
+Append-only. Newest at the bottom. One entry per working session or per subagent task.
+
+Format:
+
+```
+## YYYY-MM-DD — who — what
+What was done. What the result actually was. What was surprising or wrong.
+```
+
+---
+
+## 2026-12-17 — Sirio + Claude — surveyed PyLabRobot for this project
+
+Inspected the installed PyLabRobot 1.0.0b1 in the sibling project's `.venv-3d`.
+
+- Tecan support is EVO-only; no Fluent.
+- Ran a smoke test: `EVO150Deck` + `LiquidHandlerChatterboxBackend` + `Viewer3D`. A
+  pick-up / aspirate / dispense / drop sequence ran and volume tracking gave the right
+  answer (50 µL arrived in the destination well). The 3D view was started but not
+  looked at.
+- Hit `NotImplementedError: Tip diameter is not defined` building a Tecan tip rack.
+  Checked: **all 61** Tecan tip definitions have `diameter=None`. Worked around it with
+  a Hamilton tip rack on the Tecan carrier.
+- Confirmed there is no scheduler or workcell module anywhere in the package.
+
+## 2026-12-18 — Sirio + Claude — design settled
+
+Long design discussion, recorded in `DECISIONS.md`. Headlines: PCR screen with
+confirmation; qPCR readout; thermodynamic hidden truth; the agent designs everything;
+internal gripper; own coordinator before Orca; agent knowledge as the experimental
+variable.
+
+Checked the Worldset marketing video screenshots: only identifiable instrument is a
+**Tecan Infinite M Plex** plate reader (labelled). The plate-handling hardware does not
+match a Tecan RoMa or Hamilton iSWAP — the plate rides on a flat paddle, the arm links
+are white moulded castings with a six-bolt tool flange — so it is custom or rendered.
+Worldset's own site names no instrument brands at all.
+
+Searched the plugin catalogue (500+ plugins) for experimental-design or lab-science
+skills: nothing relevant.
+
+Installed `primer3-py` and `numpy` into the sibling project's `.venv-3d` and checked the
+magnesium effect on melting temperature is real and in the right direction:
+
+| Mg²⁺ | Tm of a 24-mer |
+|---|---|
+| 1.0 mM | 60.6 °C |
+| 2.0 mM | 62.1 °C |
+| 4.0 mM | 63.6 °C |
+
+That ~1.5 °C per doubling of magnesium is the physical basis of the
+temperature × magnesium interaction the agent has to discover.
+
+Created this folder and wrote `README.md`, `OVERVIEW.md`, `DECISIONS.md`,
+`GLOSSARY.md`, `LOG.md`. Enabled the `superpowers` plugin. No project code yet; this
+project will get its own virtual environment rather than borrowing the OT-2 one.
+
+## 2026-12-18 — plan subagent — PLAN.md written, PyLabRobot probed
+
+A subagent wrote `docs/PLAN.md` (1,220 lines, 10 tasks, superpowers:writing-plans
+format). It took far too long because the brief asked for six API investigations across
+~6,500 lines of PyLabRobot source *before* writing anything. Lesson recorded: write the
+file first, mark unknowns `VERIFY:`, refine after.
+
+Its findings are saved in `docs/RESEARCH-NOTES.md` — read that before writing any code.
+The important ones: construction order (deck → LiquidHandler → STARlet) is load-bearing;
+`move_plate` refuses destinations outside the deck subtree, so the sealer and cycler
+must be children of the deck; `Sealer` cannot hold a plate and needs a `ResourceHolder`
+dock; the thermocycler needs `num_zones=8` for the row gradient; the chatterbox backend
+does not animate the iSWAP; `VolumeTracker` has no per-component composition, so we keep
+our own `WellContents`; no scipy or sklearn, so the GP must be pure numpy.
+
+Primers chosen and measured (pUC19 template): clean M13 universal pair, limiting Tm
+52.30 °C at 1.5 mM Mg²⁺; dimer-prone variant with a complementary 3′ tail, limiting Tm
+70.25 °C, heterodimer ΔG −10507 cal/mol vs −2698 for the clean pair. Magnesium moves the
+limiting Tm +4.3 °C across 0.5–4 mM — the measured basis of the Mg × temperature
+interaction.
+
+Correction: the magnesium numbers in the previous log entry (60.6/62.1/63.6 °C) are not
+reproducible — they belong to a different, unrecorded sequence. Direction and magnitude
+hold; do not cite the absolute values.
+
+## 2026-12-18 — Sirio + Claude — Phase 1 plan reviewed and revised
+
+Reviewed `docs/plans/01-repo-and-workcell.md` and re-ran its claims against the installed
+1.0.0b1: all held. One real gap: its arm moves only opened, closed and rotated the gripper in the
+parked pose, so the plate would have jumped while the arm twitched. Probing the simulated iSWAP
+found that it *can* travel (`elbow_move_to_x/y/z_position`, `request_pose`), and three things
+that changed the plan: the elbow only reaches x 62.2–767.4 mm, which put both docks in the first
+draft out of reach; the position commands place the elbow, and the fingers sit 275.5 mm in front
+of it when facing front; and the gripper's 3D model stood ~250 mm from the measured fingers.
+Plan rewritten: docks moved onto rail 19 (cycler behind the sealer), a pick-carry-place routine
+that aims the fingers, two new tests, and three `VERIFY:` items left for Task 2.
+
+## 2026-12-18 — Claude — Phase 1 Task 1: repo skeleton
+
+`git init` on branch `01-repo-and-workcell`, `.gitignore`, `pyproject.toml` (pytest config only),
+`tests/conftest.py` with `run(coro)`, the smoke test, and empty packages `src/lab`,
+`src/strategies`, `src/scoring`, `src/agent`, `tests`.
+
+Result: `pytest tests/test_smoke.py -v` → 2 passed; `import src.lab, src.strategies, src.scoring,
+src.agent` → ok; whole suite → 2 passed.
+
+Surprises: none. `src/` has no `__init__.py` of its own, as planned — it imports as a namespace
+package. `.superpowers/` (the executor's scratch ledger) was added to `.gitignore`.
+`.out-of-code-insights/` was left out of the commit and not ignored: it is not part of this plan.
