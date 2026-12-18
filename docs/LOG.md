@@ -160,3 +160,28 @@ Task 1: `src/twin/gate.py` (run state, speed, run-to) and `src/twin/workflow.py`
 events). Tests failed first (`ModuleNotFoundError`), then 10 passed; whole suite 21 passed. Run
 control lives in Python: every segment awaits `Gate.allow()`, so Pause holds the next segment
 even when pressed in the middle of a step.
+
+## 2026-12-18 — Claude — Digital twin: the run panel as an overlay on PyLabRobot's viewer
+
+Sirio chose to extend PyLabRobot's own 3D viewer rather than wrap it (option B: overlay, no
+edits to PyLabRobot's files, updates keep arriving). `src/twin/overlay.py` is a pass-through
+server in front of `Viewer3D`'s file server: everything is forwarded unchanged except the main
+page, which gets `/twin/overlay.css` and `/twin/overlay.js`. The script adds run controls to the
+viewer's navbar (after its device tools), a "Workflow" button to its left tool rail that opens the
+step list, and a Problems / Log drawer that starts collapsed and opens on a problem. Styled with
+the viewer's own colours (read from its main.css). If the page landmarks are missing it falls
+back to one floating box with a notice; `test_the_installed_viewer_page_still_has_every_landmark_we_attach_to`
+is the update tripwire. Host header checked; `/twin/` cannot escape its folder.
+
+Tests: 14 twin tests, whole suite 25 passed. By eye, in headless Edge with `?twin-preview`
+(sample steps, no robot): controls in the navbar, Workflow button in the rail, step statuses with
+icon + text, Run-to-here only for later steps, a sample warning lands in the drawer with "Go to
+step 5", and the drawer opens by itself.
+
+Surprise: an older demo still running held the viewer's ports, and on Windows a second server can
+bind the same port, so the page talked to the wrong viewer ("server not reachable"). Closing the
+old demo fixed it. Worth remembering when two viewers are started.
+
+Not done: Task 2 (paced motion, simulated clock, timeline) was interrupted and is to be picked
+up in a fresh session; the run server (Task 5) is not built, so the panel runs in preview only.
+The plan's Task 6 now targets the overlay instead of a separate page.

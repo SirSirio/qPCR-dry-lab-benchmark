@@ -1,0 +1,140 @@
+/* The twin's run panel, added on top of PyLabRobot's 3D viewer page.
+ *
+ * Styled to match the viewer itself (values read from its main.css): system font, #333 text,
+ * #555 secondary text, #f8f9fa panels, #dee2e6 / #ced4da borders, #1a4b8c accent, #cfe2ff
+ * selection. Layout from the ui-ux-pro-max pass: Swiss/minimal, dense dashboard. Status is always
+ * icon + text, never colour alone. Every selector is prefixed `twin-` so nothing of the viewer's
+ * own styling is touched.
+ */
+
+:root {
+  --twin-text: #333;
+  --twin-text-2: #555;
+  --twin-text-3: #6c757d;
+  --twin-panel: #f8f9fa;
+  --twin-card: #fff;
+  --twin-border: #dee2e6;
+  --twin-border-2: #ced4da;
+  --twin-accent: #1a4b8c;
+  --twin-select: #cfe2ff;
+  --twin-ok: #15803d;
+  --twin-run: #1a4b8c;
+  --twin-warn: #b45309;
+  --twin-fail: #b91c1c;
+  --twin-idle: #6c757d;
+  --twin-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --twin-panel-w: 320px;
+  --twin-drawer-h: 180px;
+}
+
+.twin-mono { font-family: var(--twin-mono); font-variant-numeric: tabular-nums; }
+.twin-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#twin-run :focus-visible, #twin-workflow :focus-visible, #twin-drawer :focus-visible,
+#twin-workflow-btn:focus-visible { outline: 2px solid var(--twin-accent); outline-offset: 2px; }
+
+/* ---- run controls in the viewer's navbar --------------------------------------------- */
+#twin-run { display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 4px; white-space: nowrap; }
+.twin-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--twin-border-2); border-radius: 4px; background: var(--twin-card);
+  color: var(--twin-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.twin-btn:hover:not(:disabled) { background: #e9ecef; }
+.twin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.twin-btn-primary { background: var(--twin-accent); border-color: var(--twin-accent); color: #fff; min-width: 86px; }
+.twin-btn-primary:hover:not(:disabled) { background: #153d72; }
+.twin-btn-danger { color: var(--twin-fail); }
+.twin-btn svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.twin-btn svg.twin-stroke { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.twin-speed { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--twin-text-2); }
+.twin-speed select {
+  height: 32px; padding: 0 4px; border: 1px solid var(--twin-border-2); border-radius: 4px;
+  background: var(--twin-card); font-family: var(--twin-mono); font-size: 13px; color: var(--twin-text);
+}
+.twin-readout { display: inline-flex; flex-direction: column; line-height: 1.15; margin-left: 6px; }
+.twin-readout-label { font-size: 11px; color: var(--twin-text-3); }
+.twin-readout-value { font-size: 14px; font-weight: 600; color: var(--twin-text); }
+.twin-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; margin-left: 6px;
+  border-radius: 999px; background: #e9ecef; font-size: 12px; font-weight: 600; color: var(--twin-text);
+}
+.twin-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--twin-idle); }
+.twin-pill[data-state="running"] .twin-dot, .twin-pill[data-state="stepping"] .twin-dot { background: var(--twin-run); }
+.twin-pill[data-state="paused"] .twin-dot { background: var(--twin-warn); }
+.twin-pill[data-state="stopped"] .twin-dot, .twin-pill[data-conn="off"] .twin-dot { background: var(--twin-fail); }
+.twin-pill[data-state="done"] .twin-dot, .twin-pill[data-conn="on"] .twin-dot { background: var(--twin-ok); }
+.twin-pill[data-conn="preview"] .twin-dot { background: var(--twin-warn); }
+
+/* ---- workflow panel, opened from the viewer's left tool rail -------------------------- */
+#twin-workflow-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#twin-workflow {
+  position: fixed; z-index: 40; width: var(--twin-panel-w);
+  display: flex; flex-direction: column;
+  background: var(--twin-panel); border-right: 1px solid var(--twin-border-2);
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06); color: var(--twin-text); font-size: 14px;
+}
+#twin-workflow[hidden] { display: none; }
+.twin-head { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--twin-border); }
+.twin-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.twin-sub { font-size: 12px; color: var(--twin-text-3); }
+.twin-steps { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1 1 auto; }
+.twin-step {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 6px; width: 100%;
+  padding: 6px 8px; margin-bottom: 2px; border: 1px solid transparent; border-left: 3px solid transparent;
+  border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.twin-step:hover { background: #e9ecef; }
+.twin-step[aria-current="step"] { background: var(--twin-select); border-left-color: var(--twin-accent); }
+.twin-step[aria-expanded="true"] { border-color: var(--twin-border-2); }
+.twin-num { grid-row: span 2; font-family: var(--twin-mono); color: var(--twin-text-3); }
+.twin-label { font-weight: 600; overflow-wrap: anywhere; }
+.twin-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.twin-status svg { width: 13px; height: 13px; }
+.twin-status[data-status="waiting"], .twin-status[data-status="not_run"] { color: var(--twin-idle); }
+.twin-status[data-status="running"] { color: var(--twin-run); }
+.twin-status[data-status="done"] { color: var(--twin-ok); }
+.twin-status[data-status="warning"] { color: var(--twin-warn); }
+.twin-status[data-status="failed"] { color: var(--twin-fail); }
+.twin-details { margin: 0 6px 6px; padding: 10px; border: 1px solid var(--twin-border-2); border-radius: 4px; background: var(--twin-card); }
+.twin-details h3 { margin: 0 0 6px; font-size: 14px; }
+.twin-details dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0 0 8px; font-size: 12px; }
+.twin-details dt { color: var(--twin-text-3); }
+.twin-details dd { margin: 0; font-family: var(--twin-mono); overflow-wrap: anywhere; }
+.twin-problem-text { color: var(--twin-fail); font-size: 12px; margin: 0 0 8px; }
+.twin-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--twin-border); font-size: 12px; color: var(--twin-text-3); }
+.twin-hint kbd { font-family: var(--twin-mono); border: 1px solid var(--twin-border-2); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: var(--twin-card); }
+
+/* ---- problems and log drawer, along the bottom of the 3D view ------------------------- */
+#twin-drawer {
+  position: fixed; z-index: 39; background: var(--twin-card); border-top: 1px solid var(--twin-border-2);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06); color: var(--twin-text); font-size: 13px;
+}
+.twin-tabs { display: flex; align-items: center; gap: 2px; padding: 0 6px; border-bottom: 1px solid var(--twin-border); background: var(--twin-panel); }
+.twin-tab { height: 32px; padding: 0 10px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--twin-text-3); cursor: pointer; }
+.twin-tab[aria-selected="true"] { color: var(--twin-text); border-bottom-color: var(--twin-accent); }
+.twin-count { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 3px; border-radius: 999px; background: #e9ecef; font-size: 11px; text-align: center; }
+.twin-count[data-nonzero="true"] { background: var(--twin-fail); color: #fff; }
+.twin-collapse { margin-left: auto; height: 26px; }
+.twin-drawer-body { height: var(--twin-drawer-h); overflow-y: auto; padding: 6px 12px; }
+.twin-drawer-body[hidden] { display: none; }
+.twin-problems, .twin-log { list-style: none; margin: 0; padding: 0; }
+.twin-problem { display: flex; gap: 6px; padding: 5px 0; border-bottom: 1px solid #f1f3f5; }
+.twin-problem svg { width: 14px; height: 14px; margin-top: 2px; color: var(--twin-fail); flex: none; }
+.twin-link { border: 0; background: none; padding: 0; font: inherit; color: var(--twin-accent); text-decoration: underline; cursor: pointer; }
+.twin-empty { margin: 6px 0; color: var(--twin-text-3); }
+.twin-log li { padding: 1px 0; white-space: pre-wrap; font-family: var(--twin-mono); font-size: 12px; }
+.twin-log .twin-t { color: var(--twin-text-3); margin-right: 8px; }
+
+/* ---- fallback: the viewer's page changed, show everything as one floating box ---------- */
+#twin-float {
+  position: fixed; z-index: 50; top: 12px; right: 12px; width: 380px; max-height: calc(100vh - 24px);
+  display: flex; flex-direction: column; background: var(--twin-panel); border: 1px solid var(--twin-border-2);
+  border-radius: 6px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15); overflow: hidden;
+}
+#twin-float #twin-run { flex-wrap: wrap; padding: 8px; height: auto; border-bottom: 1px solid var(--twin-border); }
+#twin-float #twin-workflow, #twin-float #twin-drawer { position: static; width: auto; box-shadow: none; border: 0; }
+.twin-notice { margin: 0; padding: 6px 10px; background: #fff3cd; color: #664d03; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #twin-workflow *, #twin-drawer *, #twin-run * { transition: none !important; }
+}
