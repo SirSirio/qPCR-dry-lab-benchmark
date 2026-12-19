@@ -198,12 +198,17 @@ async def _pipette(workcell: Workcell, intended: dict[str, WellContents], skip: 
     return columns
 
 
-async def run_plate(lab: Lab, layout: Layout) -> RunResult:
-    """Run one plate and keep its readings; return only what the run log would say."""
+async def run_plate(lab: Lab, layout: Layout, *, plate_index: int | None = None) -> RunResult:
+    """Run one plate and keep its readings; return only what the run log would say.
+
+    `plate_index` (0-based) says which plate of the run this is; by default, the next one this lab
+    has run. A process that holds only the run folder (the CLI) passes it, since its lab is new.
+    """
     validate_layout(layout)
     wc = lab.workcell
-    run_id = f"plate-{len(lab._truth_by_run) + 1:02d}"
-    plate_index = len(lab._truth_by_run)
+    if plate_index is None:
+        plate_index = len(lab._truth_by_run)
+    run_id = f"plate-{plate_index + 1:02d}"
 
     wells = sorted(layout.wells, key=_plate_order)
     intended = {w: WellContents(**layout.wells[w].to_dict()) for w in wells}
@@ -281,6 +286,13 @@ def declare_criteria(lab: Lab, text: str) -> None:
 def submit_answer(lab: Lab, primer_pair: str, annealing_temp_c: float, mg_mM: float,
                   primer_nM: float, rationale: str) -> Answer:
     """The agent's best condition: pair, annealing temperature, Mg and primer amount."""
+    lab.answer = make_answer(primer_pair, annealing_temp_c, mg_mM, primer_nM, rationale)
+    return lab.answer
+
+
+def make_answer(primer_pair: str, annealing_temp_c: float, mg_mM: float, primer_nM: float,
+                rationale: str) -> Answer:
+    """An `Answer`, or ValueError naming the part outside what the lab can run."""
     if primer_pair not in PRIMER_PAIR_NAMES:
         raise ValueError(f"primer pair {primer_pair!r} is unknown; valid pairs are "
                          f"{', '.join(repr(p) for p in PRIMER_PAIR_NAMES)}")
@@ -289,6 +301,4 @@ def submit_answer(lab: Lab, primer_pair: str, annealing_temp_c: float, mg_mM: fl
                                   ("primer_nM", primer_nM, PRIMER_RANGE_NM)):
         if not lo <= value <= hi:
             raise ValueError(f"{name} = {value} is outside its range {lo} to {hi}")
-    lab.answer = Answer(primer_pair, float(annealing_temp_c), float(mg_mM), float(primer_nM),
-                        rationale)
-    return lab.answer
+    return Answer(primer_pair, float(annealing_temp_c), float(mg_mM), float(primer_nM), rationale)
