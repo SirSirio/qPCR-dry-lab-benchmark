@@ -471,3 +471,19 @@ Honest about the limit: v3's own Python can technically open any path, and Claud
 may not run on native Windows (to check when implementing). So for v3 the lock is deny rules plus
 `audit_workspace` after every round, which greps `scratch/` for the project path, `truth` or
 `src.lab`; a hit voids the run rather than scoring it. No code written — plan only.
+
+## 2026-12-19 — Claude — Twin session closes: `main` created; the instrument research, proposed
+
+`main` was created from `02-digital-twin` at Sirio's request (local only, no remote). Plan 2 is
+complete; its scratch ledger was deleted, its rulings being in this log.
+
+Sirio asked whether the instrument shapes are "the next plan". Corrected: they are not. The
+project's main line is `docs/PLAN.md` Task 3 onward (truth model, recipe: already in progress on
+their own branches); the benchmark does not depend on what the sealer and qPCR machine look like.
+Real shapes are the twin's next piece of work, and may also inform the truth model's readout and
+the run costs.
+
+Discussed, nothing done: a research subagent to find a plate sealer and a qPCR machine that really
+fit a Hamilton STARlet, then Claude spot-checks the numbers, then the twin is rebuilt from them.
+The brief and the open question (on-deck only, or beside the robot too?) are in
+`docs/HANDOFF.md` → "What is left" item 2.
