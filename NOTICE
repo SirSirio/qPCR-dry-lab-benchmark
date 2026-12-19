@@ -1,0 +1,25 @@
+PCR Agent Lab — sources of borrowed ideas
+
+No code was copied from the projects below. They were read (never installed or run) while
+designing the digital twin (docs/specs/02-digital-twin.md), and these ideas come from them.
+If code is ever copied from one of them, its licence notice goes with it and is listed here.
+
+PyLabRobot pull request #1468 (motion playback) — MIT License
+  - Playing the iSWAP's motion back paced, instead of jumping to the end of each move.
+  - The iSWAP travels X, then Y, as the pull request reports from real machine traces.
+  - Placing the grip from the model's own joint points (proximal joint and tool centre point),
+    which led to the deck-frame finding in docs/RESEARCH-NOTES.md.
+
+PyLabRobot pull request #1470 (collision checking) — MIT License
+  - Axis-aligned boxes from each resource's location and size as the base of collision checks.
+  - The "frame" rule: a container that holds things is solid only up to its lowest child.
+  - Instruments get explicit solid boxes, as the frame rule misses their walls.
+
+steadyhand — Apache License 2.0
+  - Collision checking from resource boxes, swept along each move (src/twin/collisions.py).
+
+hamilton_star_visualizer — MIT License
+  - Reviewed for how a Hamilton STAR is shown in 3D; it informed the spec as a whole. No
+    specific idea or code from it is identified in this project.
+
+PyLabRobot itself (installed, not copied) is used under its MIT License.

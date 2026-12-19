@@ -1,9 +1,9 @@
 # Handoff — where the project stands
 
 Last updated 2026-12-18. Read this first when picking the project up in a new session, then the
-tail of `docs/LOG.md`. Next step in one line: **Task 6's look at the panel in the browser with Sirio** (every task of
-`docs/plans/02-digital-twin.md` is built, the final review is done and its fixes are in), then
-finish the branch (merge or keep, Sirio decides).
+tail of `docs/LOG.md`. Next step in one line: **plan 2 is complete** (all seven tasks ticked, final review done, its
+fixes in). Next: Sirio decides where to merge `02-digital-twin`, and researches which real sealer
+and qPCR machine to model (their shapes are placeholder boxes today).
 
 ## Working with Sirio
 
@@ -35,9 +35,11 @@ main branch; there is no remote.
 | `c2c4faf` | twin Task 4 — box collision checks that pause the run (`collisions.py`) |
 | `85a9c17` | twin Task 7a — drawn gripper lined up with the fingers (deck vs facility frame) |
 | `8bcd665` | twin Task 7b — the drawn channels move for pipetting |
-| `twin: final review fixes` | Restart works after any run; step errors reach the panel |
+| `3ce975d` | final review fixes: Restart works after any run; step errors reach the panel |
+| `788f66c` | cone-shaped tips, carried on the channels |
+| `twin: run panel complete` | Task 6 done: collision outline in 3D, limits note, current step; NOTICE |
 
-Whole suite: **62 passed** (about 2½ minutes) (`.venv\Scripts\python.exe -m pytest`).
+Whole suite: **69 passed** (about 2½ minutes)
 
 ## What exists and works
 
@@ -75,20 +77,20 @@ From `docs/plans/02-digital-twin.md`:
 1. **Fast `move_plate_to` frame mix** — `src/lab/workcell.py` still sends absolute grip points
    as deck-frame commands (its arm path is off by the deck's origin; bookkeeping is right).
    Spec criterion 12 keeps it unchanged: ask Sirio before fixing it.
-2. **Task 6 — see the panel in the browser with Sirio** (`python -m src.twin`). Check: nothing
-   moves until Play; Pause/Step/Stop; **Restart after a finished run and after a Stop** (the final
-   review found both broken; fixed and tested, not yet seen by eye); a collision warning. Three
-   spec items the panel does not have yet (found by the final review, to build here):
-   - colliding objects outlined in the 3D view (spec §4);
-   - the honest-limits help text: "boxes, not shapes; fingers and plate only; arm links and
-     channels not checked" (spec §5.4);
-   - the current step's label in the top bar (spec §4).
+2. **Real instrument shapes** (Sirio, 2026-12-19: "reconstruct the shapes from real things, not
+   improvise them"). The sealer dock (150 × 110 × 180 mm) and the qPCR box (150 × 120 × 200 mm)
+   are made-up placeholders; the plate is put *inside* the sealer box. PyLabRobot has drivers for
+   real sealers (Azenta a4S, KBiosystems UltraSeal, Thermo ALPS) and the Inheco ODTC cycler, but
+   no shapes or sizes: those come from datasheets. The project's readout is qPCR (DECISIONS.md),
+   so the cycler must also read fluorescence. Sirio is researching which to model.
+   Also open: Sirio saw the tips go back into the rack "not perfectly aligned" (tests say within
+   0.6 mm; ask for a close-up).
 3. **Small items from the final review** (none breaks the demo; listed in `docs/LOG.md`): collision
    exemptions wider than the spec (whole carry, not only pick/place); no `run_state` events in the
    run record; `run_to` accepts a step past the end; run server port 8766 has no fallback (a second
    launch crashes); a run that fails mid-carry records no `plate_in_gripper`; `slowmo.py` (lab)
    imports `src.twin`; reset leaves the sealer/cycler call logs; no test drives Pause through a real
-   gripper action; a `NOTICE` file for the borrowed ideas.
+   gripper action. The panel's JavaScript has no automated tests (checked in a browser).
 4. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is
    unticked until Sirio confirms by eye that the plate rides with the gripper.
 5. **Later** — contribute the run panel to PyLabRobot upstream (forum users asked for playback

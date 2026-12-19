@@ -400,3 +400,31 @@ Tests: `tests/twin/test_tips.py`, 5 (the mesh is a cone of the tip's size, in me
 declares it; tips ride on the channels at aspirate and dispense, the rack's column empty, and are
 back in their seats after the drop; Restart returns tips left on the channels; the viewer's own
 scene carries the cone for tips in the rack and on a channel). Whole suite 67 passed.
+
+## 2026-12-19 — Claude — Task 6 finished: the run panel, by eye, and NOTICE
+
+By eye (Sirio, in their browser, the new twin): "it works now"; later "much better", tips seen
+and liked. Sirio did not tick criteria 10 and 11 one by one; "it works" covered the run as a whole.
+Two things Sirio saw that are not right yet: the tips go back into the rack "not perfectly
+aligned" (the tests measure within 0.6 mm, so something else may be off; a close-up is asked
+for), and the sealer and the qPCR machine are made-up boxes, with the plate drawn *inside* the
+sealer's box. Sirio wants real instruments' shapes, not improvised ones, and is researching which.
+
+Built the three spec items the final review found missing:
+- **Collisions outlined in the 3D view (§4).** A problem now names the 3D objects (`resources`:
+  the drawn gripper for "fingers", the plate, the obstacle). When the run pauses on one, the panel
+  selects the obstacle through the viewer's own `window.plrViewer.focus(name)`: the viewer draws
+  its outline box and turns the camera to it. Each object has a "Show … in 3D" button. The viewer
+  outlines one object at a time, so both are offered, the obstacle first.
+- **The limits help text (§5.4)**, under the problems: boxes not shapes; fingers and plate only;
+  arm links and channels not checked; the sealer and qPCR machine are placeholder boxes.
+- **The current step in the top bar (§4):** "Step 5 of 10 · Carry the plate to the sealer".
+
+Tests: `test_a_collision_names_the_3d_objects_to_outline`,
+`test_a_problem_reaches_the_page_with_the_objects_to_outline` (both seen failing first). The
+panel's JavaScript has no test harness here: checked with `node --check` and in a headless
+browser in preview mode (top bar label, both Show buttons, the limits note, and the sealer dock
+selected and framed by itself when the sample collision arrived). Whole suite 69 passed.
+
+`NOTICE` lists the four reviewed projects and the ideas taken from each (no code was copied).
+Plan 2 is complete: all seven tasks ticked.

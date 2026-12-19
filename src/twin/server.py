@@ -9,7 +9,7 @@ Messages to the page:
    "state", "speed", "sim_time", "current", "problems": [...]}
   {"type": "step", "index", "status", "problems"}
   {"type": "state", "state", "speed", "sim_time", "current"}
-  {"type": "problem", "step_index", "text", "objects"}
+  {"type": "problem", "step_index", "text", "objects", "resources"}   (resources: 3D view names)
   {"type": "log", "text"}
   {"type": "error", "text"}
 Commands from the page:
@@ -156,7 +156,7 @@ class TwinServer:
             self._post({"type": "step", "index": event["index"], "status": step.status.value,
                         "problems": list(step.problems)})
         elif kind == "problem":
-            problem = {k: event.get(k) for k in ("step_index", "text", "objects")}
+            problem = {k: event.get(k) for k in ("step_index", "text", "objects", "resources")}
             self.problems.append(problem)
             self._post({"type": "problem", **problem})
             index = event.get("step_index")

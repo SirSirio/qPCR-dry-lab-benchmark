@@ -54,6 +54,7 @@
 .twin-readout { display: inline-flex; flex-direction: column; line-height: 1.15; margin-left: 6px; }
 .twin-readout-label { font-size: 11px; color: var(--twin-text-3); }
 .twin-readout-value { font-size: 14px; font-weight: 600; color: var(--twin-text); }
+.twin-current .twin-readout-value { max-width: 260px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .twin-pill {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; margin-left: 6px;
   border-radius: 999px; background: #e9ecef; font-size: 12px; font-weight: 600; color: var(--twin-text);
@@ -122,6 +123,7 @@
 .twin-problem svg { width: 14px; height: 14px; margin-top: 2px; color: var(--twin-fail); flex: none; }
 .twin-link { border: 0; background: none; padding: 0; font: inherit; color: var(--twin-accent); text-decoration: underline; cursor: pointer; }
 .twin-empty { margin: 6px 0; color: var(--twin-text-3); }
+.twin-limits { margin: 8px 0 2px; padding-top: 6px; border-top: 1px solid #f1f3f5; line-height: 1.4; white-space: normal; }
 .twin-log li { padding: 1px 0; white-space: pre-wrap; font-family: var(--twin-mono); font-size: 12px; }
 .twin-log .twin-t { color: var(--twin-text-3); margin-right: 8px; }
 

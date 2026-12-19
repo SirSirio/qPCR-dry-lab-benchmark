@@ -160,7 +160,8 @@ async def move_axis(ctx, axis: str, target: float, label: Optional[str] = None) 
         if hit is not None:                      # the segment waits: the run pauses itself
             moving, obstacle = hit
             f = arm.finger_centre()
-            ctx.flag(f"{moving} would hit {obstacle}", objects=[moving, obstacle], axis=axis,
+            ctx.flag(f"{moving} would hit {obstacle}", objects=[moving, obstacle],
+                     resources=[_drawn(ctx, moving), obstacle], axis=axis,
                      to=value, at={"x": round(f.x, 1), "y": round(f.y, 1), "z": round(f.z, 1)})
             await ctx.gate.allow()               # Play: carry on (the warning stays); Stop: StopRun
         await move(value)
@@ -171,6 +172,15 @@ async def move_axis(ctx, axis: str, target: float, label: Optional[str] = None) 
         arm.follow()
         ctx.emit("segment", axis=axis, to=value, dt=dt, holding=arm.holding, label=label)
         await pacer.wait(dt / ctx.gate.speed)
+
+
+def _drawn(ctx, part: str) -> str:
+    """The 3D view's name for a moving part, so the page can outline it: the finger box is drawn
+    as the iSWAP's gripper; the plate is drawn as itself."""
+    if part == "fingers":
+        gripper = getattr(ctx.workcell.star.iswap, "gripper", None)
+        return gripper.name if gripper is not None else part
+    return part
 
 
 async def gripper_action(ctx, name: str, seconds: float,

@@ -6,6 +6,10 @@
 // (src/twin/gate.py). If the viewer's page no longer has the landmarks below, everything is shown
 // as one floating box instead, with a notice.
 //
+// A collision is outlined in the 3D view through the viewer's own `window.plrViewer.focus(name)`,
+// which selects one object and turns the camera to it: the obstacle when the run pauses, and
+// either object from its "Show in 3D" button.
+//
 // Add ?twin-preview to the URL to see the panel with sample steps and no robot.
 
 (() => {
@@ -42,6 +46,7 @@
       <label class="twin-speed">Speed <select id="twin-speed">
         <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
         <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+      <span class="twin-readout twin-current"><span class="twin-readout-label" id="twin-current-label">Step</span><span id="twin-current" class="twin-readout-value" title="">Not started</span></span>
       <span class="twin-readout"><span class="twin-readout-label">Robot time</span><span id="twin-time" class="twin-readout-value twin-mono">0:00.0</span></span>
       <span id="twin-state" class="twin-pill" data-state="idle"><span class="twin-dot" aria-hidden="true"></span><span id="twin-state-text">Ready</span></span>
       <span id="twin-conn" class="twin-pill" data-conn="off"><span class="twin-dot" aria-hidden="true"></span><span id="twin-conn-text">Run server: not connected</span></span>
@@ -71,6 +76,9 @@
         <div id="twin-pane-problems" role="tabpanel" aria-labelledby="twin-tab-problems">
           <ul id="twin-problems" class="twin-problems"></ul>
           <p id="twin-no-problems" class="twin-empty">No problems. Collisions and errors are listed here, with a link to the step.</p>
+          <p class="twin-sub twin-limits"><strong>What the collision check can see:</strong> boxes, not real shapes, and only the
+            gripper's fingers and the plate it carries. The arm's links and the pipetting channels are not checked.
+            The sealer and the PCR machine are placeholder boxes, not their real shapes.</p>
         </div>
         <div id="twin-pane-log" role="tabpanel" aria-labelledby="twin-tab-log" hidden><ol id="twin-log" class="twin-log"></ol></div>
       </div>
@@ -114,6 +122,7 @@
     problems: $("twin-problems"), noProblems: $("twin-no-problems"), count: $("twin-count"), log: $("twin-log"),
     tabProblems: $("twin-tab-problems"), tabLog: $("twin-tab-log"), paneProblems: $("twin-pane-problems"),
     paneLog: $("twin-pane-log"), collapse: $("twin-collapse"), body: $("twin-drawer-body"),
+    current: $("twin-current"), currentLabel: $("twin-current-label"),
   };
 
   // ---- model and rendering ---------------------------------------------------------------
@@ -157,6 +166,10 @@
     ui.stop.disabled = !live || finished || model.state === "idle";
     ui.restart.disabled = ui.speed.disabled = !live;
     ui.speed.value = String(model.speed);
+    const now = model.workflow[model.current];
+    ui.currentLabel.textContent = now ? `Step ${model.current + 1} of ${model.workflow.length}` : "Step";
+    ui.current.textContent = now ? now.label : (model.workflow.length ? "Not started" : "—");
+    ui.current.title = ui.current.textContent;
     ui.time.textContent = fmt(model.simTime);
     ui.state.dataset.state = model.state;
     ui.stateText.textContent = STATE_TEXT[model.state] || model.state;
@@ -167,7 +180,10 @@
   function renderProblems() {
     ui.problems.innerHTML = model.problems.map(p =>
       `<li class="twin-problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="currentColor"/></svg><span>${esc(p.text)}` +
-      (Number.isInteger(p.step_index) ? ` <button class="twin-link" type="button" data-goto="${p.step_index}">Go to step ${p.step_index + 1}</button>` : "") + `</span></li>`).join("");
+      (Number.isInteger(p.step_index) ? ` <button class="twin-link" type="button" data-goto="${p.step_index}">Go to step ${p.step_index + 1}</button>` : "") +
+      (p.resources || []).map((name, k) =>
+        ` <button class="twin-link" type="button" data-show="${esc(name)}">Show ${esc((p.objects || [])[k] || name)} in 3D</button>`).join("") +
+      `</span></li>`).join("");
     ui.noProblems.hidden = model.problems.length > 0;
     ui.count.textContent = String(model.problems.length);
     ui.count.dataset.nonzero = String(model.problems.length > 0);
@@ -200,6 +216,7 @@
       renderRun(); renderDetails();
     } else if (m.type === "problem") {
       model.problems.push(m); renderProblems(); selectTab("problems"); setDrawerOpen(true);
+      if (m.resources && m.resources.length) showIn3d(m.resources[m.resources.length - 1]);   // the obstacle
       announce(`Problem: ${m.text}`); addLog(`PROBLEM: ${m.text}`);
     } else if (m.type === "log") {
       addLog(m.text);
@@ -242,7 +259,16 @@
     renderSteps();
     const again = ui.steps.querySelector(`[data-index="${i}"]`); if (again) again.focus();
   });
+  // Outline one object in the 3D view, with the viewer's own selection; quietly nothing if this
+  // viewer has no such call or no such object.
+  function showIn3d(name) {
+    try { const v = window.plrViewer; if (v && typeof v.focus === "function") return v.focus(name) === true; }
+    catch (err) { console.error("twin: could not show", name, err); }
+    return false;
+  }
   ui.problems.addEventListener("click", e => {
+    const s = e.target.closest("[data-show]");
+    if (s) { if (!showIn3d(s.dataset.show)) addLog(`Not shown: the 3D view has no "${s.dataset.show}"`); return; }
     const l = e.target.closest("[data-goto]"); if (!l) return;
     panel.hidden = false; model.selected = Number(l.dataset.goto); renderSteps();
     const t = ui.steps.querySelector(`[data-index="${model.selected}"]`); if (t) { t.scrollIntoView({ block: "center" }); t.focus(); }
@@ -309,7 +335,8 @@
         wf[i].status = i === 4 ? "warning" : "done";
         if (i === 4) {
           wf[4].problems = ["Sample: the carried plate passes 3 mm from the sealer dock"];
-          handle({ type: "problem", step_index: 4, text: "Sample: the carried plate passes 3 mm from the sealer dock" });
+          handle({ type: "problem", step_index: 4, text: "Sample: the carried plate passes 3 mm from the sealer dock",
+                   objects: ["pcr_plate", "sealer_dock"], resources: ["pcr_plate", "sealer_dock"] });
         }
         if (model.state === "stepping" || this.target === i + 1) { model.state = "paused"; this.target = null; clearInterval(this.timer); }
         if (i === wf.length - 1) { model.state = "done"; clearInterval(this.timer); }
