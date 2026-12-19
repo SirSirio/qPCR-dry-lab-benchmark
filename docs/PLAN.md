@@ -281,6 +281,8 @@ git commit -m "workcell: STARlet deck, labware, docked sealer and cycler, iSWAP 
 
 ### Task 3: `truth.py` — the hidden physics
 
+> Superseded by `docs/plans/03-truth-model.md` and `docs/specs/03-truth-model.md` (2026-12-19).
+
 **Files:**
 - Create: `src/lab/contents.py`, `src/lab/truth.py`
 - Test: `tests/test_truth.py`, `tests/test_agent_isolation.py`

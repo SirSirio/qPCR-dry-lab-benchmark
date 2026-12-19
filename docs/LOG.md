@@ -487,3 +487,130 @@ Discussed, nothing done: a research subagent to find a plate sealer and a qPCR m
 fit a Hamilton STARlet, then Claude spot-checks the numbers, then the twin is rebuilt from them.
 The brief and the open question (on-deck only, or beside the robot too?) are in
 `docs/HANDOFF.md` → "What is left" item 2.
+
+## 2026-12-19 — Claude — Plan 3 (Phase 2, the truth model) written with Sirio
+
+Written on branch `03-truth-model` (worktree), in parallel with Plan 2's Task 6 on
+`02-digital-twin`. Spec `docs/specs/03-truth-model.md`, plan `docs/plans/03-truth-model.md`,
+template `data/pUC19.fasta` (NEB, provenance in `data/README.md`).
+
+What changed from `docs/PLAN.md` Task 3, after an expert review of the primer choice with Sirio
+(spec §8 has every decision with its alternatives):
+
+- **Story:** qPCR assay development, counting pUC19 through its ampicillin-resistance gene
+  (*bla*), starting from two candidate primer pairs. Cloning/colony checking was considered and
+  set aside (a different benchmark).
+- **Primers:** the M13 pair was dropped (sequencing primers, not a qPCR assay); the 3′-tailed
+  "dimer" pair was dropped because its tails do not match pUC19 (checked against NEB's sequence:
+  the template reads GAATTC… after the M13 forward site), so a real lab would get no product.
+  New pairs, both inside *bla*: `bla-1673` (Primer3's top pick, clean) and `bla-1778` (found by
+  searching pUC19 for matched-Tm pairs with complementary 3′ ends; 3′ dimer −8.27 kcal/mol).
+- **Physics:** dimers as a rate from 3′-end stability (the heterodimer Tm, 40 °C, is below the
+  48 °C block floor, so a melting-point rule would make them vanish); free-Mg²⁺ polymerase
+  term; `dntp_conc` 0.8 (primer3 reads the total of four dNTPs; 0.2 meant 50 µM each); no
+  mispriming term (measured: off-target sites hold below ~31 °C on this template).
+- **Best conditions:** the warmest Ta within 0.25 cycles of the lowest clean Cq with a dark
+  no-template control. Prototype: clean pair 55.5 °C / 1.70 mM / Cq 30.1; dimer pair
+  60.0 °C / 2.00 mM / Cq 33.5.
+
+Surprised us: a Primer3-designed pair on a small plasmid has no off-target sites worth the name,
+so "too cold is bad" does not come from the sequence for the clean pair; its good region is a
+plateau, which is why Phase 5 should score regret in cycles, not distance (spec §10).
+
+## 2026-12-19 — Claude — Plan 3 Task 1: template and candidate pairs
+
+`src/lab/primers.py` (public): pUC19 from `data/pUC19.fasta`, the two pairs under neutral names,
+`binding_sites`, `product`. 6 tests pass: the sequence's SHA-256 matches NEB's file, each primer
+binds exactly once (bla-1673: 1672 +, 1781 −; bla-1778: 1777 +, 1847 −), products 1673..1801
+(129 bp) and 1778..1865 (88 bp), both inside bla.
+
+Surprised us: the plan's design-rule test asserted a GC clamp for every primer, but bla-1778's
+reverse primer ends in AAA. Kept the real sequence; the test now asserts the clamp for bla-1673
+and the AAA ending as a known minor flaw; spec §2 corrected.
+
+## 2026-12-19 — Claude — Plan 3 Task 2: primer physics and the isolation guard
+
+`src/lab/contents.py` (`WellContents`) and the first part of `src/lab/truth.py`: the constants
+block, `pair_named`, `primer_tm` (limiting primer), `dimer_end_dg` and `dimer_occupancy` (3'-end
+duplex from primer3's end stability, both orientations). `tests/test_agent_isolation.py` guards
+that nothing under `src/agent/` (and neither public lab module) reaches `truth`. 10 tests pass;
+the primer3 numbers match the spec to 0.05 °C / 5 cal/mol.
+
+Surprised us: the plan's guard searched raw source text, so it flagged the public modules for
+their own warning docstrings ("must never import src.lab.truth"). It now reads string literals
+in code only; it still catches `import`, `from … import truth`, `importlib.import_module(...)`
+and `__import__(...)` (the last checked by hand).
+
+## 2026-12-19 — Claude — Plan 3 Task 3: the reaction
+
+`src/lab/truth.py` now computes each well: `polymerase_activity` (free Mg²⁺ = total − 0.8 mM
+dNTPs), `efficiency`, `dimer_seeds_per_cycle`, and `well_truth` → `WellTruth(cq, melt,
+efficiency, dimer_share)`. 11 new tests pass (18 with Task 2's): the clean pair's no-template
+control stays dark at every block temperature; the dimer pair's lights up (Cq < 35 at 52 °C);
+its melt is mixed at 50 °C with 100 copies, clean at 58 °C, and clean at 50 °C with 10 000
+copies (the trap hides under lots of template); a tenfold dilution costs 3.2–3.5 cycles; Mg²⁺
+0.5 mM fails, 1.0 mM is ≥ 3 cycles late, 3.0 mM within 3 cycles; no primer → undetermined.
+
+## 2026-12-19 — Claude — Plan 3 Task 4: the true optimum
+
+`assay_passes` (clean melt with 100 copies and a dark no-template control) and `true_optimum`
+(the warmest annealing temperature within 0.25 cycles of the lowest passing Cq, then the lowest
+Mg²⁺) over Ta 48–72 step 0.5 × Mg²⁺ 0.5–6.0 step 0.05. Results, identical to the prototype:
+
+| Pair | Ta | Mg²⁺ | Cq (100 copies) | Limiting Tm there |
+|---|---|---|---|---|
+| bla-1673 (clean) | 55.5 °C | 1.70 mM | 30.13 | 57.78 °C |
+| bla-1778 (dimer) | 60.0 °C | 2.00 mM | 33.47 | 58.26 °C |
+
+All calibration targets of spec §6 pass with the five constants unchanged (4.5, 1.5, 0.1, 9.0,
+1e-8). 33 truth tests pass.
+
+## 2026-12-19 — Claude — Plan 3 Task 5: the pictures
+
+`src/lab/truth_plot.py` writes `out/truth/cq_map_bla-1673.png`, `cq_map_bla-1778.png` (Cq over
+Ta × Mg²⁺, failing settings hatched, optimum starred) and `ta_curves.png` (one panel per pair:
+100 copies, 10 000 copies, no template; never-crossing wells drawn as gaps). Whole suite: 96
+passed.
+
+What the pictures show: the clean pair works over a broad block (Ta up to ~61 °C, Mg²⁺ 1–6 mM)
+with its star 2.3 °C below Tm; the dimer pair works only in a narrow band at 58–62 °C, because
+colder its no-template control lights up. Not yet seen by Sirio (Step 5 open).
+
+## 2026-12-19 — Claude — Plan 3 final review and its fixes
+
+A fresh reviewer read the whole branch: equations match the spec line by line, every spec
+number reproduces; verdict "with fixes". Fixed (each test seen failing first):
+
+- **A trace of primer looked perfect.** A well with 0 < primer < 0.0005 nM (or at an absurd
+  200 °C) reported Cq 0.0 — the best possible — because the cache rounded the primer amount to
+  zero and the Cq formula lost precision. Now cache keys keep six significant figures and Cq
+  uses `log1p`; such wells are undetermined. Tests: `test_a_trace_of_primer_is_undetermined_not_a_perfect_result`,
+  `test_an_absurdly_hot_well_is_undetermined`.
+- **The isolation guard had back doors** (my Task 2 ruling made it miss what the plan's version
+  caught): `importlib.util` by file path, `src.lab.truth` as an attribute chain, `getattr` with
+  glued strings, `sys.modules`, `runpy`, `open('src/lab/truth.py')`. The guard is now strict:
+  any import, attribute chain or code text naming truth counts; docstrings do not. Test:
+  `test_the_checker_also_catches_the_back_doors`.
+
+Corrected in the spec: "dark no-template control" is judged at 40 cycles (the clean pair's NTC
+shows a very late dimer signal at ~41.7 cycles if run to 45, which is realistic); and the reason
+there is no mispriming term is numbers, not melting points — a misprime needs one of ~100
+template molecules, a dimer one of ~3.8 × 10¹² partner primers (my earlier note above gave the
+melting-point reason, which contradicts the dimer argument).
+
+## 2026-12-19 — Claude — Plan 3 Task 6: primer amount is part of the answer (Sirio's decision)
+
+`true_optimum` now searches primer amount too (11 amounts, 50–1000 nM) and returns it;
+`assay_passes` takes it. The answer key moved: clean pair 56.0 °C / 1.65 mM / 400 nM / Cq 30.13;
+dimer pair 55.5 °C / 1.70 mM / **50 nM** / Cq 31.24 — cutting the primer rescues the dimer pair
+(the textbook fix), which with primer fixed at 250 nM needed 60 °C and Cq 33.47. The clean pair
+still wins by ~1.1 cycles. Maps are drawn at each pair's best primer amount. Search: ~2.3 s per
+pair, cached.
+
+## 2026-12-19 — Claude — Plan 3: seen with Sirio
+
+Sirio looked at both Cq maps and the temperature curves. Their reading: the clean pair wins by
+only ~1 cycle, but works over a much wider range of conditions, which is its real advantage.
+Open for Phase 5: should the score reward a setting with room to spare (robustness), not only
+the Cq? Also noted for Phase 4: the agent must run sealed off from the code, or it could read
+`truth.py` directly.

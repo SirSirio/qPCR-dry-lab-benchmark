@@ -161,3 +161,22 @@ From `docs/plans/02-digital-twin.md`:
   Sirio said "it works now" on 2026-12-19 but did not answer this one point.)
 - Learning questions left unanswered: why a version-check test is worth having; why the twin must
   never show something different from the Python model.
+
+## Phase 2 — the hidden truth model (branch `03-truth-model`, worktree `.claude/worktrees/03-truth-model`)
+
+Built 2026-12-19 in parallel with Plan 2's Task 6, from `docs/plans/03-truth-model.md` and its
+spec `docs/specs/03-truth-model.md` (read the spec first: story, primers, equations, decisions).
+
+- **Story:** qPCR assay development counting pUC19 through its ampicillin-resistance gene, from
+  two candidate primer pairs (`bla-1673` clean, `bla-1778` dimer-prone; neutral names).
+- **Code:** `src/lab/primers.py` (public: template + pairs), `src/lab/contents.py` (public:
+  `WellContents`), `src/lab/truth.py` (hidden: `well_truth`, `assay_passes`, `true_optimum`),
+  `src/lab/truth_plot.py` (`python -m src.lab.truth_plot` → `out/truth/*.png`).
+- **Optima** (the answer names pair, Ta, Mg²⁺ and primer amount): clean 56.0 °C / 1.65 mM /
+  400 nM / Cq 30.13; dimer 55.5 °C / 1.70 mM / 50 nM / Cq 31.24 (less primer rescues it).
+- **Suite:** 96 passed (62 + 34 new).
+- **Left:** Plan 3 Task 5 Step 5, Sirio's look at the three pictures; then merge. Expect a
+  conflict in `docs/LOG.md` / `docs/HANDOFF.md` with `02-digital-twin` (keep both).
+- **For later phases** (spec §10): Phase 4's recipe takes pair names from `PRIMER_PAIRS`;
+  `submit_answer` names the pair and the primer amount; Phase 5 scores regret in cycles, not distance; Phase 3
+  reads `WellTruth.cq/.melt` (`dimer_share`, not `dimer_fraction`).
