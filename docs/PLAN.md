@@ -687,6 +687,21 @@ git commit -m "recipe: six-field well recipe and the layout validator"
 
 ### Task 6: Wiring — layout → robot → truth → measurement
 
+> **Read first — what Task 4 left for this task (2026-12-19, from Task 4's final review):**
+> 1. **Draw every reading inside `run_plate`, once, in plate order, and store it.** `read_plate`
+>    only returns what was stored. Drawing in `read_plate` would give fresh numbers on a second
+>    read (a free repeat measurement for the agent) and make results depend on call order.
+> 2. `perturb_reading` takes `cycles=` (keyword): `perturb_reading(truth, rng, model,
+>    cycles=contents.cycles)`. A jittered Cq past the last cycle reads `(cycles, "none")`, so
+>    the gradient test's `20 <= cq <= 40` holds; a `"none"` well reads exactly `cycles`.
+> 3. **Primer pair names.** The tests below say `"clean"` / `"dimer"`; the real pairs are
+>    `bla-1673` (well-behaved) and `bla-1778` (dimer-prone), see `src/lab/primers.py`. Branch
+>    `05-recipe` hard-codes `("clean", "dimer")` in `src/lab/recipe.py`: reconcile it with the
+>    real names before wiring, or every layout is rejected by one side or the other.
+> 4. A failed tip leaves Mg in the well's contents but the robot dispenses nothing there, so
+>    the volume tracker shows 0 µL. Harmless to the result (no primer → melt "none"); don't
+>    compare the two.
+
 **Files:**
 - Create: `src/lab/run.py`
 - Test: `tests/test_run.py`

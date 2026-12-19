@@ -668,3 +668,22 @@ go to zero.
 `("clean", "dimer")` (per the master plan's Task 5 text), but the real names are `bla-1673` and
 `bla-1778`. A recipe naming a real pair will be rejected by the validator, and one it accepts will
 be rejected by `truth.py`. Must be reconciled before or at Task 6, when the two meet.
+
+**Final review of plan 4 (fresh reviewer, Opus) and its fixes.** No critical findings; the five
+effects were confirmed by probe (factor mean 1.00001 / CV 0.0300, tip rate 1/195.5, drift σ 0.397,
+36 edge wells at ×1.086, insertion order irrelevant). Three important findings, fixed:
+- **A read could exceed the run.** A well with true Cq 39.89 read above 40 on 22 % of draws, still
+  with a melt. `perturb_reading` now takes `cycles=` and reports `(cycles, "none")` when the
+  jittered Cq passes the last cycle.
+- **Readings must be drawn once.** Drawing on every `read_plate` would give fresh numbers on a
+  second read (a free repeat). Written into Task 6 as a "read first" note, with the `cycles=`
+  call, the primer-name clash with `05-recipe`, and the Mg-on-failed-tip quirk.
+- **Tests too weak.** Several broken versions passed all seven. Added five tests (no Cq past the
+  run, layout order irrelevant, dispense mean 1 and CV 3 %, drift σ 0.4, tip rate and only its own
+  well). Then broke the code seven ways on purpose: six are now caught. The survivor makes the
+  dispense error's *median* 1 instead of its mean — a 0.045 % bias, below anything the experiment
+  can detect; a test tight enough to catch it would be flaky. `tests/test_noise.py`: 12 passed.
+  Whole suite passes.
+Deferred minors: a failed tip keeps its Mg (the plan's sentence lists only primer and template);
+`"A01"` is accepted as a well id alongside `"A1"` (Task 5's validator should reject it);
+`plate_index` only labels faults; the 3 % error is applied to total Mg rather than only a top-up.

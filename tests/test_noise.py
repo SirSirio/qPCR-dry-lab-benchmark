@@ -62,7 +62,7 @@ def test_failed_tip_pickup_is_reported_and_empties_its_well():
 def test_read_noise_moves_cq_but_not_far():
     m = NoiseModel.default()
     truth = well_truth(WellContents(55.0, 1.75, PAIR, 250.0, 1000.0, 40))
-    cq, melt = perturb_reading(truth, np.random.default_rng(5), m)
+    cq, melt = perturb_reading(truth, np.random.default_rng(5), m, cycles=40)
     assert cq != truth.cq and abs(cq - truth.cq) < 1.0
     assert melt == truth.melt
 
@@ -72,5 +72,58 @@ def test_a_well_with_no_signal_gets_no_read_noise():
     m = NoiseModel.default()
     truth = well_truth(WellContents(55.0, 1.75, PAIR, 0.0, 0.0, 40))
     assert truth.melt == "none"
-    cq, melt = perturb_reading(truth, np.random.default_rng(5), m)
+    cq, melt = perturb_reading(truth, np.random.default_rng(5), m, cycles=40)
     assert cq == truth.cq and melt == "none"
+
+# --- Added after the final review: tests that a broken implementation would pass before ---
+
+def test_a_noisy_read_never_reports_a_cq_beyond_the_run():
+    # True Cq 39.89 on a 40-cycle run: jitter used to push 22 % of reads past 40 with a melt.
+    m = NoiseModel.default()
+    c = WellContents(61.85, 1.75, PAIR, 250.0, 1000.0, 40)
+    truth = well_truth(c)
+    assert truth.melt != "none" and 39.0 < truth.cq < 40.0
+    rng = np.random.default_rng(11)
+    reads = [perturb_reading(truth, rng, m, cycles=c.cycles) for _ in range(500)]
+    assert all(cq <= 40.0 for cq, _ in reads)
+    assert all(melt == "none" for cq, melt in reads if cq == 40.0)
+    assert any(melt == "none" for _, melt in reads)       # some did cross the line
+    assert any(melt == truth.melt for _, melt in reads)   # and some did not
+
+def test_the_result_does_not_depend_on_the_order_the_layout_was_written_in():
+    m = NoiseModel.default()
+    forward = layout96()
+    backward = dict(reversed(list(forward.items())))
+    a, fa = perturb_contents(forward, np.random.default_rng(7), m, 0)
+    b, fb = perturb_contents(backward, np.random.default_rng(7), m, 0)
+    assert a == b and fa == fb
+
+def test_dispense_error_has_mean_one_and_three_percent_cv():
+    m = NoiseModel.default()
+    rng = np.random.default_rng(21)
+    centre = [f"{r}{c}" for r in "BCDEFG" for c in range(2, 12)]
+    f = np.array([got[w].template_copies / 1000.0
+                  for got in (perturb_contents(layout96(), rng, m, 0)[0] for _ in range(300))
+                  for w in centre if got[w].template_copies > 0])
+    assert f.mean() == pytest.approx(1.0, abs=0.002)
+    assert f.std() / f.mean() == pytest.approx(0.03, abs=0.002)
+
+def test_plate_drift_is_about_four_tenths_of_a_degree():
+    m = NoiseModel.default()
+    offsets = [perturb_contents(layout96(), np.random.default_rng(s), m, 0)[0]["D6"].annealing_temp_c - 55.0
+               for s in range(800)]
+    assert np.std(offsets) == pytest.approx(0.4, abs=0.04)
+    assert abs(np.mean(offsets)) < 0.05
+
+def test_tip_failures_are_about_one_in_two_hundred_and_only_hit_their_own_well():
+    m = NoiseModel.default()
+    rng = np.random.default_rng(31)
+    faulted = total = 0
+    for _ in range(400):
+        got, faults = perturb_contents(layout96(), rng, m, 0)
+        bad = {f.well for f in faults}
+        faulted += len(bad); total += len(got)
+        for w, c in got.items():
+            if w not in bad:
+                assert c.primer_nM > 0 and c.template_copies > 0, w
+    assert faulted / total == pytest.approx(1 / 200, rel=0.25)

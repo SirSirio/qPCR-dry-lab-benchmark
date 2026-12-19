@@ -116,12 +116,21 @@ def perturb_contents(intended: dict[str, WellContents], rng: Generator, model: N
     return real, faults
 
 
-def perturb_reading(truth: "WellTruth", rng: Generator, model: NoiseModel) -> tuple[float, str]:
+def perturb_reading(truth: "WellTruth", rng: Generator, model: NoiseModel,
+                    *, cycles: int) -> tuple[float, str]:
     """The (Cq, melt) the instrument reports for a well whose true result is `truth`.
 
     A well that never crossed the threshold (melt "none") has no Cq to jitter: it is reported as it
-    is, and no number is drawn for it.
+    is, and no number is drawn for it. A well whose jittered Cq lands past the last cycle did not
+    cross within the run either, so it too reads `(cycles, "none")` — never a Cq the run could not
+    have measured.
+
+    Call this once per well, when the plate is run, and store the result: drawing again on a
+    second read would hand out a free repeat measurement.
     """
     if truth.melt == "none":
         return truth.cq, truth.melt
-    return truth.cq + float(rng.normal(0.0, model.read_sigma_cq)), truth.melt
+    cq = truth.cq + float(rng.normal(0.0, model.read_sigma_cq))
+    if cq >= cycles:
+        return float(cycles), "none"
+    return cq, truth.melt
