@@ -5,3 +5,4 @@ runs/
 out/
 .pytest_cache/
 .superpowers/
+.claude/reload-list.md
