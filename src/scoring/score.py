@@ -12,20 +12,29 @@ of the lowest Cq, so a cooler answer on the plateau can sit a fraction of a cycl
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from src.lab.contents import WellContents
 from src.lab.recipe import PRIMER_PAIR_NAMES
 from src.lab.truth import (REFERENCE_CYCLES, REFERENCE_TEMPLATE_COPIES, assay_passes,
                            true_optimum, well_truth)
-from src.strategies.base import StrategyResult
+
+if TYPE_CHECKING:   # typing only: the referee does not import the strategies at runtime
+    from src.strategies.base import StrategyResult
 
 
-def regret(result: StrategyResult) -> float:
-    """Cycles lost against the best pair's true optimum; 0.0 is as good as it gets."""
-    pair, ta, mg, primer_nM = result.answer
-    if assay_passes(pair, ta, mg, primer_nM):
-        cq = well_truth(WellContents(ta, mg, pair, primer_nM, REFERENCE_TEMPLATE_COPIES,
-                                     REFERENCE_CYCLES)).cq
+def regret_of(primer_pair: str, annealing_temp_c: float, mg_mM: float, primer_nM: float) -> float:
+    """Cycles lost by answering this condition, against the best pair's true optimum. Works on a
+    bare answer, so an agent's answer read from its state file scores the same way."""
+    if assay_passes(primer_pair, annealing_temp_c, mg_mM, primer_nM):
+        cq = well_truth(WellContents(annealing_temp_c, mg_mM, primer_pair, primer_nM,
+                                     REFERENCE_TEMPLATE_COPIES, REFERENCE_CYCLES)).cq
     else:
         cq = float(REFERENCE_CYCLES)
     best = min(true_optimum(p).cq for p in PRIMER_PAIR_NAMES)
     return max(cq - best, 0.0)
+
+
+def regret(result: StrategyResult) -> float:
+    """Cycles lost against the best pair's true optimum; 0.0 is as good as it gets."""
+    return regret_of(*result.answer)

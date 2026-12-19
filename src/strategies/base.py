@@ -102,8 +102,12 @@ def recipe(condition: Condition, *, template: bool) -> Recipe:
 def paired_layout(rows: list[list[Condition]]) -> Layout:
     """Up to 8 rows of up to 6 conditions each (all of a row at one Ta), every condition as a
     template well with its no-template control beside it: columns 1-2, 3-4, ... 11-12."""
+    if len(rows) > len(ROWS):
+        raise ValueError(f"a plate has {len(ROWS)} rows, got {len(rows)} rows of conditions")
     wells = {}
     for row, conditions in zip(ROWS, rows):
+        if len(conditions) > 6:
+            raise ValueError(f"row {row}: {len(conditions)} conditions need more than 12 columns")
         for i, condition in enumerate(conditions):
             wells[f"{row}{2 * i + 1}"] = recipe(condition, template=True)
             wells[f"{row}{2 * i + 2}"] = recipe(condition, template=False)

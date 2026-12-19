@@ -1009,6 +1009,13 @@ git commit -m "run state on disk, cost accounting, and the five CLI tools"
 > part of the job, but `run_strategy(..., pair=...)` hands the strategy one pair. Decide before
 > writing this task whether strategies screen both pairs or are given one.
 
+> **Superseded — as built (2026-12-19):** strategies screen both pairs and pick one themselves
+> (Sirio's decision). `run_strategy(strategy, *, seed)` has no pair argument. `Strategy.answer`
+> returns `(pair, ta, mg, primer_nM, rationale)` and `StrategyResult.answer` is the 4-tuple. A
+> strategy may also have an optional `criteria()`; the harness declares it before plate 1.
+> Regret lives in `src/scoring/score.py`. The code block and test below are the original plan
+> text; `tests/test_strategies.py` is the record of what was built.
+
 **Files:**
 - Create: `src/strategies/base.py`, `src/strategies/random_search.py`, `src/strategies/textbook.py`, `src/strategies/gp.py`
 - Test: `tests/test_strategies.py`
@@ -1102,6 +1109,17 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 > **Read first — from Task 6 (2026-12-19):** `regret` takes the four-part answer (pair, Ta, Mg,
 > primer amount) and scores it in cycles against the best clean Cq, per spec 03 §10. Settle with
 > the spec whether "best" is over both pairs or only the pair answered.
+
+> **Read first — from Task 8 (2026-12-19):** `src/scoring/score.py` already exists, with
+> `regret(result)` and `regret_of(pair, ta, mg, primer_nM)` (the second scores a bare answer,
+> e.g. an agent's answer from `state.json`). The definition is spec 03 §10: Cq at 100 copies and
+> 40 cycles, or 40 (undetermined) if `assay_passes` fails, minus the best `true_optimum` Cq over
+> BOTH pairs, clamped at 0. The `SPECIFICITY_PENALTY = 10.0` below would double-count against
+> §10, and its test (`>= SPECIFICITY_PENALTY`) cannot pass: that answer scores 9.874. **Open:
+> decide before building Task 9.** "Seeds 0–19 for both primer pairs" becomes seeds 0–19 per
+> strategy (there is no pair argument). Report the number of failures per strategy beside mean
+> and median regret. Baseline tool calls are a lower bound: the CLI also counts `status` and
+> failed calls, and agents call `status` at least once. Say so on the tool-calls axis.
 
 **Files:**
 - Create: `src/scoring/score.py`, `src/scoring/plots.py`
@@ -1385,3 +1403,12 @@ agent writes for itself beat the advice a human expert wrote (v1–v3)?
 
 1. *(Resolved 2026-12-19 by Phase 2: both pairs replaced by real pairs in pUC19's bla gene, matched in Tm. See `docs/specs/03-truth-model.md` §2.)* **The dimer-prone pair's Tm is 18 °C above the clean pair's** (70.25 vs 52.30 at 1.5 mM Mg). Both optima sit inside the 48–72 °C block range, so the experiment works, but the two pairs are not interchangeable: an agent that found the optimum for one learns almost nothing about the other. That is arguably the point (`DECISIONS.md`: "swapping the primer sequences gives a genuinely different optimum"), but if a tighter pairing is wanted, the dimer-prone primers need their 5′ ends trimmed and a 10–12 nt complementary 3′ tail instead of 8 nt.
 2. *(Resolved 2026-12-19 by Phase 2: the M13 pair was dropped, being sequencing primers rather than a qPCR assay.)* **The M13 reverse primer is 5.6 °C cooler than the forward** (52.30 vs 57.92). Real M13 primers genuinely are mismatched, and `truth.py` takes the limiting one, so this is authentic rather than a bug — but it means the clean pair's optimum sits near the bottom of the block range.
+3. **Regret saturates (found in Task 8, for Sirio).** The clean pair's optimum (Cq 30.13) is the
+   warmest point of a plateau. With the clamp at 0, any answer on the plateau (say 49 °C) scores
+   0, so strategies differ only by rare failures (9.87). Options: report the failure rate beside
+   regret; score against the lowest passing Cq, without credit for the warmest Ta; add a
+   robustness or specificity term. Not decided. Decide before Task 9 builds the comparison.
+4. **Fairness on primer sequences (for plan 10, for Sirio).** `TextbookProtocol` reads both pairs'
+   primer sequences (`src/lab/primers.py`) to predict Tm. `docs/plans/10-agent.md`'s `v0.md`
+   lists no sequences, and agents may not read source. Either give agents the sequences (in
+   `v0.md` or `status`) or record the asymmetry. Not decided.

@@ -25,7 +25,7 @@ import primer3
 
 from src.lab.primers import PRIMER_PAIRS
 from src.lab.recipe import MG_RANGE, PRIMER_PAIR_NAMES, ROWS, TA_RANGE, Layout
-from src.strategies.base import Condition, PlateRecord, observed_conditions, recipe
+from src.strategies.base import Condition, Observed, PlateRecord, observed_conditions, recipe
 
 # The plan's standard buffer for primer3, at textbook defaults for Mg2+ and primer.
 MV_MM = 50.0
@@ -92,7 +92,7 @@ def ranked(scored: list[tuple[Condition, float]]) -> list[Condition]:
 
 
 def _covering_controls(history: list[PlateRecord]) -> dict[tuple[str, float, float], list]:
-    """No-template controls of plates 1 and 2 by (pair, Ta, primer): [(Mg, melt), ...]."""
+    """No-template controls of every plate given, by (pair, Ta, primer): [(Mg, melt), ...]."""
     out: dict[tuple[str, float, float], list] = {}
     for record in history:
         faulted = {f.well for f in record.faults}
@@ -179,6 +179,15 @@ class TextbookProtocol:
         passing, clean = _screen(history)
         return ranked(passing)[:CANDIDATES] or ranked(clean)[:CANDIDATES]
 
+    def _last_resort(self, history: list[PlateRecord],
+                     confirmed: dict[Condition, Observed]) -> list[Condition]:
+        passing, clean = _screen(history)
+        if passing:
+            return ranked(passing)
+        disproved = {c for c, o in confirmed.items() if not o.passes}
+        order = ranked(clean)
+        return [c for c in order if c not in disproved] + [c for c in order if c in disproved]
+
     def _plate3(self, history: list[PlateRecord]) -> Layout:
         candidates = self._candidates(history) or [_default_condition()]
         wells = {}
@@ -199,8 +208,9 @@ class TextbookProtocol:
                    f"{obs.mean_cq:.2f}, clean melt, dark controls), the best of "
                    f"{len(passing)} confirmed of {len(confirmed)} candidates")
         else:
-            # Judged with every plate's controls, so a candidate plate 3 disproved stays out.
-            screened = self._candidates(history)
+            # Judged with every plate's controls. Last resort, when nothing passes anywhere: the
+            # best clean condition, with those plate 3 just disproved placed after the others.
+            screened = self._last_resort(history, confirmed)
             if screened:
                 cond = screened[0]
                 why = ("no candidate passed confirmation on plate 3; the best condition left "

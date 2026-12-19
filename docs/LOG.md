@@ -932,8 +932,8 @@ Surprises:
 - **Random search without controls fails every time.** The first version ran 96 random template
   wells and answered the lowest clean Cq: regret 9.87 on all ten seeds. The lowest clean Cq is
   always a well dimers have quietly helped along — the dimer-prone pair, or the good pair with
-  more than ~400 nM primer at cooler temperatures, where its own control lights up. So random search now runs a control beside
-  each condition, the same objective the GP gets; the comparison is about how points are chosen.
+  more than ~400 nM primer at cooler temperatures, where its own control lights up. So random
+  search now runs a control beside each condition, the same objective the GP gets; the comparison is about how points are chosen.
 - **The GP first lost to random search** (0.136 against 0.034, seeds 0–9: 0.23, 0, 0, 1.04, 0,
   0.09, 0, 0, 0, 0). The fault was in expected improvement: a fantasy point is an observation at
   the predicted mean, so it must also lower the incumbent; without that, a point predicted below

@@ -109,3 +109,51 @@ def test_a_failing_answer_scores_as_undetermined():
     assert not assay_passes("bla-1673", 72.0, 1.75, 250.0)   # far too warm: no product
     best = min(true_optimum(p).cq for p in PRIMER_PAIR_NAMES)
     assert regret(_result("bla-1673", 72.0, 1.75, 250.0)) == pytest.approx(REFERENCE_CYCLES - best)
+
+
+def test_regret_at_the_other_pairs_own_optimum_is_measured_against_the_best_pair():
+    from src.lab.truth import true_optimum
+    from src.scoring.score import regret, regret_of
+    best = min(true_optimum(p).cq for p in PRIMER_PAIR_NAMES)
+    for pair in PRIMER_PAIR_NAMES:
+        o = true_optimum(pair)
+        expected = max(o.cq - best, 0.0)
+        assert regret_of(pair, o.annealing_temp_c, o.mg_mM, o.primer_nM) == pytest.approx(
+            expected, abs=1e-6)
+        assert regret(_result(pair, o.annealing_temp_c, o.mg_mM, o.primer_nM)) == pytest.approx(
+            expected, abs=1e-6)
+    worst = max(PRIMER_PAIR_NAMES, key=lambda p: true_optimum(p).cq)
+    o = true_optimum(worst)
+    assert regret_of(worst, o.annealing_temp_c, o.mg_mM, o.primer_nM) > 1.0
+
+
+def test_the_referee_does_not_import_the_strategies_at_runtime():
+    import src.scoring.score as score
+    assert "StrategyResult" not in vars(score)
+
+
+def test_paired_layout_refuses_rows_it_would_silently_drop():
+    from src.strategies.base import paired_layout
+    cond = (PRIMER_PAIR_NAMES[0], 55.0, 1.5, 250.0)
+    with pytest.raises(ValueError, match="rows"):
+        paired_layout([[cond]] * 9)
+    with pytest.raises(ValueError, match="columns|conditions"):
+        paired_layout([[cond] * 7])
+    assert len(paired_layout([[cond] * 6] * 8).wells) == 96
+
+
+def test_textbook_last_resort_puts_candidates_plate_3_disproved_last():
+    from src.lab.recipe import Layout
+    from src.lab.run import Measurement
+    from src.strategies.base import PlateRecord, recipe
+    pair = PRIMER_PAIR_NAMES[0]
+    x = (pair, 60.0, 1.5, 250.0)   # lowest Cq, but its controls light up on plate 3
+    y = (pair, 58.0, 1.5, 250.0)   # worse Cq, never contradicted
+    p1 = Layout({"A1": recipe(x, template=True), "A2": recipe(y, template=True)})
+    m1 = {"A1": Measurement(25.0, "clean"), "A2": Measurement(28.0, "clean")}
+    p3 = Layout({"B2": recipe(x, template=True), "B5": recipe(x, template=False)})
+    m3 = {"B2": Measurement(25.0, "clean"), "B5": Measurement(38.0, "clean")}
+    history = [PlateRecord("r1", p1, m1, []), PlateRecord("r2", Layout({}), {}, []),
+               PlateRecord("r3", p3, m3, [])]
+    answer = TextbookProtocol(seed=0).answer(history)
+    assert answer[:4] == (*y,)
