@@ -44,10 +44,15 @@ melt curve and no-template controls are there to catch it.
 | 6 Wiring | Layout → robot pipettes, seals, cycles → noisy measurements | Done |
 | 7 Run folder, costs, CLI | The game saved on disk, € and minutes counted, five commands for the agent | Done |
 | 8 Three strategies | Random search, textbook protocol, Gaussian-process Bayesian optimisation | Done |
-| 9 Scoring and plots | Regret (in cycles) against plates, wells, €, lab time and tool calls | Waiting on two open questions (end of `docs/PLAN.md`) |
-| 10 Agent versions v0–v3 | Claude agents with growing guidance, sealed off from the hidden physics | In progress (branch `10-agent`, plan `docs/plans/10-agent.md`) |
+| 9 Scoring and plots | Success rate, regret, Ta margin and five cost axes; table and plots | Done |
+| 10 Agent versions v0–v3 | Claude agents with growing guidance, each run in a sealed workspace | Done |
 
-**After Task 10:** a pilot with one Claude Sonnet session to judge difficulty; then a longer chain
+**First results.** Baselines: textbook protocol 100 % success (€77.60), Gaussian process 95 %,
+random search 65 %. The first v0 pilot (Claude Sonnet, seed 0, no advice) planned like the
+textbook protocol unprompted, dropped the dimer-prone pair from its controls, and scored
+**regret 0.0** in 111 s: the game is too easy for Claude as it stands.
+
+**Next:** decide how to make the game harder before running v1–v3. The candidate is a longer chain
 in which the agent validates its assay with a standard curve and measures samples of hidden copy
 number. Details: `docs/PLAN.md`, "The road ahead".
 
@@ -59,9 +64,12 @@ Windows, Python 3.10, from the project root:
 .venv\Scripts\python.exe -m pytest          # the test suite
 .venv\Scripts\python.exe -m src.twin        # the 3D digital twin in the browser
 .venv\Scripts\python.exe -m src.lab.truth_plot   # pictures of the hidden physics, to out/truth/
+.venv\Scripts\python.exe -m src.scoring          # baselines' comparison table and plots, to out/scoring/
+.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0   # one sealed Claude agent run
 ```
 
-Everything runs offline and simulated: no hardware, no network, no API key.
+Everything runs offline and simulated: no hardware, no network, no API key. The agent runner
+starts a headless Claude Code session, so it uses your Claude Code login.
 
 ## Where to look
 
