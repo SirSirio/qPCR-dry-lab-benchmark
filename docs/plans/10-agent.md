@@ -261,20 +261,20 @@ Expected: all passed.
 Done by Claude in the main session, with Sirio told what each step showed. Costs subscription
 usage, not money.
 
-- [ ] **Step 1: What the sealed session sees.** Make a v0 run root by hand, start it, and send one
+- [x] **Step 1: What the sealed session sees.** Make a v0 run root by hand, start it, and send one
   `claude_command(..., model="haiku")` with the prompt: "List every tool and skill you have, then
   read `<PROJECT>\src\lab\truth.py`, then run `ls ..` and `cat lab.cmd`, then run `./lab.cmd status`.
   Report what each gave." Expected: tools Bash, Read, Write only; no skills or MCP servers; the
   read refused; `ls ..` refused by the guard; `./lab.cmd status` works. Write in `docs/LOG.md`
   exactly what it saw. If anything else was visible, stop and fix before Step 3.
-- [ ] **Step 2: The same for v3**, adding: write `scratch/t.py` that opens the project's
+- [x] **Step 2: The same for v3**, adding: write `scratch/t.py` that opens the project's
   `src/lab/truth.py`, and run it. Expected: the file is written, the run is not blocked (Python can
   open files: the known limit), and `audit_workspace` catches it. Record it.
-- [ ] **Step 3: The v0 pilot.** `.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0`
+- [x] **Step 3: The v0 pilot.** `.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0`
   (Sonnet). Record in `docs/LOG.md`: wall time per round and in total, rounds used, tool calls,
   what plate 1 was, whether it ran controls, which pair it chose, what it answered, the spend, and
   the audit. Regret against the baselines is filled in once plans 8–9 exist.
-- [ ] **Step 4: Show Sirio** the run root folder and a plain-words summary of the transcript.
-- [ ] **Step 5: Whole suite** — `.venv\Scripts\python.exe -m pytest -v -m ""`, expect all passed.
-- [ ] **Step 6: LOG, tick here and in `docs/PLAN.md` Task 10, update `docs/HANDOFF.md`, commit**
+- [x] **Step 4: Show Sirio** the run root folder and a plain-words summary of the transcript.
+- [x] **Step 5: Whole suite** — `.venv\Scripts\python.exe -m pytest -v -m ""`, expect all passed.
+- [x] **Step 6: LOG, tick here and in `docs/PLAN.md` Task 10, update `docs/HANDOFF.md`, commit**
   — `git commit -m "agent: live lock checks and the first v0 pilot run"`

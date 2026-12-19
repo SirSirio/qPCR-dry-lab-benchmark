@@ -12,7 +12,14 @@ workcell (`build_workcell`, `move_plate_to`, the field names, 8 row zones) is un
 (`b671cb4`), reviewed and fixed, suite 200 passed.** Plan 8 (three non-LLM strategies) is built on branch `08-strategies` and reviewed. Next: plan 9
 (scoring and plots), once Sirio settles two open questions at the end of `docs/PLAN.md` (regret
 saturates; agents may not see primer sequences the textbook protocol reads).
-For plan 10: the agent's run folder must be read-only to it (it could edit `state.json`).
+**Plan 10 (agent versions, sealed runs, runner) built on branch `10-agent`** (worktree
+`.claude/worktrees/10-agent`, plan `docs/plans/10-agent.md`): `python -m src.agent.runner
+--version v0 --seed 0` runs a sealed headless Claude Code session per round from
+`D:\PCR-Agent-Runs\<run>` (lab/, workspace/, control/). Lock tested live (LOG). First v0 pilot:
+111 s, regret 0.0 — the game looks too easy for Claude; decide the first knob with Sirio before
+v1–v3. Primer sequences are given to agents (ruling, in v0.md). v3's own Python can still read any
+file (accepted limit; audits void such runs); a v3-hardening idea (Python audit-hook shim) is in
+the plan 10 ledger notes.
 
 ## Working with Sirio
 

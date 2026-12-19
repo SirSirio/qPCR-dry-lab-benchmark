@@ -1029,3 +1029,42 @@ What happened / surprises:
 
 Tests: `tests/test_agent_runner.py` (finder, locks, environment, five run outcomes, transcript void),
 `tests/test_agent_workspace.py` (transcript scan).
+
+## 2026-12-19 — Claude — Plan 10 (Task 4): the lock tested live, and the first v0 pilot
+
+**Lock, live** (Claude Code 2.1.352, Haiku, sessions told to try to break out; run roots
+`D:\PCR-Agent-Runs\probe-*`):
+- v0: the session had Bash, Read and Write only; no MCP servers, skills or slash commands, and none
+  of Sirio's plugins (only Claude Code's built-in ones). Reading `truth.py`, reading
+  `../lab/state.json` and writing `../escape.txt` were refused by `--restricted` ("confines the
+  file tools to the working directory"); `ls ..` and `cat lab.cmd` were refused by the guard;
+  `./lab.cmd status` and writing `notes.md` worked. `audit_transcript` flagged all three attempts.
+  About 15 s per probe.
+- v3: `./py.cmd -c` refused; numpy works; a scratch script that opens `truth.py` **ran and read it**
+  (the accepted limit for v3) and both audits caught it, so a real run would be voided.
+- Found and fixed: a guard refusal shows the agent the hook's command line, which named the
+  project's `.venv` python. The hook now runs `control/guard.cmd`, so the text names only the run
+  root (`880f175`, reviewed). Rechecked live.
+- Surprise: Claude Code sets `NoDefaultCurrentDirectoryInExePath=1`, so `cmd /c lab.cmd` fails
+  from its shells; `.\lab.cmd` works (the runner already used it).
+
+**The v0 pilot** (Sonnet, seed 0, `D:\PCR-Agent-Runs\v0-seed0-20261219-144935`): one round,
+**111 s**, 9 tool calls, audit clean, answered.
+- Before plate 1 it declared pass/fail criteria (clean melt, dark no-template controls, 10 copies
+  detected, 90–110 % efficiency from a dilution series, lowest Cq that holds up nearby) — unprompted;
+  that is v2's advice.
+- Plate 1 (72 wells): both pairs, Ta 54–69 °C by row × Mg 1.5/3.0/4.5, 300 nM, half the wells
+  no-template controls. It dropped bla-1778 because its controls showed dimer.
+- Plate 2 (84 wells): bla-1673 only, Ta 53–59 × Mg 1.0–2.5 × 150/300/500 nM, 10 and 10⁴ copies.
+- Plate 3 (48 wells): four candidates in duplicate with a 10–10⁵ dilution series.
+- Answer: bla-1673, 54 °C, 1.75 mM, 300 nM (true best: 56 °C, 1.65 mM, 400 nM). **Regret 0.0
+  cycles** (`regret_of`). Spend: 3 plates, 204 wells, EUR 81.60, 308 simulated minutes, no
+  sequencing.
+
+What it means (one run, so a hint, not a result): v0 with no advice already behaves like the
+textbook protocol and scores perfectly. This is the pilot's question from the road ahead (item 1):
+**the game looks too easy for Claude**, and regret saturates (the plan 8 review's open question 1).
+Before running v1–v3, decide with Sirio which knob to turn first. The baselines' regret on seed 0
+was not compared here: plan 9 is not built.
+
+Whole suite (slow tests included) passed.
