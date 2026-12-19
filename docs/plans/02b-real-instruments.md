@@ -83,7 +83,7 @@ elbow X −90). The twin's `carry_plate` is the one place the arm moves; `move_p
 bookkeeping, which is what its callers (tests, `slowmo` demo, `__main__`) rely on. This also
 retires HANDOFF "What is left" item 1 (the frame mix). Tell Sirio.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_workcell.py`:
+- [x] **Step 1: Write the failing tests** in `tests/test_workcell.py`:
   - `test_the_instruments_have_their_real_outer_sizes`: `(sealer_dock.get_size_x(), _y, _z) ==
     (580, 128.5, 124)` and the cycler's `== (560, 330, 360)`.
   - `test_the_left_side_is_open`: no child of `wc.star` has `"extension_housing"` or
@@ -98,14 +98,14 @@ retires HANDOFF "What is left" item 1 (the frame mix). Tell Sirio.
     from `src.twin.collisions`, neither `sealer_dock` nor `qpcr` overlaps any other box.
   - Delete `test_the_fingers_not_the_elbow_land_over_the_plate` (the function is gone; the twin's
     `test_drawn_gripper_is_at_the_fingers` checks the fingers over the plate in the right frame).
-- [ ] **Step 2: Run** `.venv\Scripts\python.exe -m pytest tests/test_workcell.py -q` — Expected:
+- [x] **Step 2: Run** `.venv\Scripts\python.exe -m pytest tests/test_workcell.py -q` — Expected:
   the new tests FAIL (sizes 150/180…, housing present, reach refused).
-- [ ] **Step 3: Implement** the layout table above in `build_workcell()` and the bookkeeping-only
+- [x] **Step 3: Implement** the layout table above in `build_workcell()` and the bookkeeping-only
   `move_plate_to`; constants named and commented with source and `ESTIMATE` where it applies.
-- [ ] **Step 4: Run** the same command — Expected: all PASS. Then the twin suite
+- [x] **Step 4: Run** the same command — Expected: all PASS. Then the twin suite
   `.venv\Scripts\python.exe -m pytest tests/twin -q`: failures expected only where the twin still
   faces front (Task 2); note them.
-- [ ] **Step 5: Commit** `src/lab/workcell.py tests/test_workcell.py` — "workcell: real sealer on
+- [x] **Step 5: Commit** `src/lab/workcell.py tests/test_workcell.py` — "workcell: real sealer on
   the deck, CFX Opus beside the robot".
 
 ### Task 2: The twin carries from the left
@@ -122,7 +122,7 @@ retires HANDOFF "What is left" item 1 (the frame mix). Tell Sirio.
   `collisions.FINGER_BOX_MM = (145.0, 20.0, 40.0)` — along X across the jaws (plate 127.76 +
   ~8.6 mm per pad), APPROXIMATE.
 
-- [ ] **Step 1: Write/adjust the failing tests:**
+- [x] **Step 1: Write/adjust the failing tests:**
   - `test_motion.py::test_the_gripper_reaches_into_the_qpcr_machine_from_the_left`: carry to the
     cycler; at release `ctx.arm.finger_centre().x < 0`, `wc.plate.parent is wc.cycler`, and the
     two drawn pads (`drawn_grip`'s pads) are further apart in X than in Y.
@@ -135,16 +135,16 @@ retires HANDOFF "What is left" item 1 (the frame mix). Tell Sirio.
   - `test_steps.py::test_restart_after_a_stop_in_the_qpcr_machine_brings_the_plate_home`: run
     with `run_to` the "Run the PCR gradient" step, Stop, `reset_workcell`; plate parent is `home`,
     wells empty.
-- [ ] **Step 2: Run** `.venv\Scripts\python.exe -m pytest tests/twin -q` — Expected: the new and
+- [x] **Step 2: Run** `.venv\Scripts\python.exe -m pytest tests/twin -q` — Expected: the new and
   adjusted tests FAIL (arm faces front; fingers cannot reach x < 0).
-- [ ] **Step 3: Implement** the left-facing turn and grip width in `motion._carry`, the finger
+- [x] **Step 3: Implement** the left-facing turn and grip width in `motion._carry`, the finger
   box in `collisions.py` (its comment says along X, approximate), and the limits note in
   `overlay.js` line 81: "The sealer and the qPCR machine are boxes at their real outer sizes;
   where the plate sits inside them is estimated."
-- [ ] **Step 4: Run** the whole suite `.venv\Scripts\python.exe -m pytest -q` — Expected: all
+- [x] **Step 4: Run** the whole suite `.venv\Scripts\python.exe -m pytest -q` — Expected: all
   PASS (normal route reports no collision; drawn gripper within 5 mm of the fingers; plate within
   1 mm). `node --check src/twin/static/overlay.js` — Expected: no output.
-- [ ] **Step 5: Commit** — "twin: the iSWAP carries from the left, into the qPCR machine beside
+- [x] **Step 5: Commit** — "twin: the iSWAP carries from the left, into the qPCR machine beside
   the robot".
 
 ### Task 3: See it, and write it down
@@ -153,10 +153,24 @@ retires HANDOFF "What is left" item 1 (the frame mix). Tell Sirio.
 - Modify: `docs/LOG.md`, `docs/HANDOFF.md`, `docs/RESEARCH-NOTES.md` (layout chosen, estimates),
   `docs/specs/02-digital-twin.md` (a `## Changes` entry), this plan (ticks)
 
-- [ ] **Step 1:** Restart the twin (`python -m src.twin`; stop only the twin this session
+- [x] **Step 1:** Restart the twin (`python -m src.twin`; stop only the twin this session
   started) and take a screenshot of the new layout (top and perspective) for Sirio. Expected: the
   qPCR box stands left of the robot, below the deck; the sealer lies across the back-left; a full
   run plays with no collision.
-- [ ] **Step 2:** Docs: what was built, the estimates, the `move_plate_to` ruling, what Sirio
+- [x] **Step 2:** Docs: what was built, the estimates, the `move_plate_to` ruling, what Sirio
   checks by eye.
-- [ ] **Step 3: Commit** — "docs: real instruments in the twin".
+- [x] **Step 3: Commit** — "docs: real instruments in the twin".
+
+## As built (2026-12-19)
+
+- **Grip width and finger box (Task 2 ruling).** The plan said the jaws close along X facing left
+  (width `size_x`, box 145 × 20). Wrong: they close *across* the way the gripper points —
+  PyLabRobot's STAR backend takes `size_x` for front/back grips and `size_y` for left/right, and
+  the drawn pads stand apart along Y facing left. Built with `size_y` (85.48 mm) and the
+  20 × 100 mm box, which the old front-facing code had (right for left, slightly wrong for front).
+- **The robot moved into the room** (`STAR_AT = (700, 300, 0)`): at the room's corner the qPCR
+  machine stood outside the 3D view's room. Tests now measure "beside" from the robot.
+- **Finding, not fixed:** the drawn jaws never close in the simulator (a force-sensed close with
+  nothing sensed leaves them open, 140.7 mm), facing front or left. It predates this plan.
+- Whole suite: 112 passed (3 min 21 s). By eye (Claude, Playwright): full run at 8×, no collision,
+  step 10 of 10, robot time 51:38; the plate sits in the qPCR box beside the robot at step 8.

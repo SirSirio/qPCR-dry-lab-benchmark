@@ -4,8 +4,9 @@ Last updated 2026-12-19 (twin session). Read this first when picking the project
 tail of `docs/LOG.md`. Next step in one line: **plan 2 (the digital twin) is complete and is `main`** (created
 2026-12-19 from `02-digital-twin`). The project's main line continues with `docs/PLAN.md` Task 3
 onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
-(`.claude/worktrees/`). Real sealer / qPCR shapes are a low-priority twin improvement, not the
-next plan: the benchmark does not depend on them.
+(`.claude/worktrees/`). **Twin, 2026-12-19: real instruments built on branch
+`02b-real-instruments`** (plan `docs/plans/02b-real-instruments.md`), waiting for Sirio's look,
+then merge into `main`.
 
 ## Working with Sirio
 
@@ -40,14 +41,21 @@ main branch; there is no remote.
 | `3ce975d` | final review fixes: Restart works after any run; step errors reach the panel |
 | `788f66c` | cone-shaped tips, carried on the channels |
 | `twin: run panel complete` | Task 6 done: collision outline in 3D, limits note, current step; NOTICE |
+| `399b3da` | (branch `02b-real-instruments`) plan 2b: real sealer and qPCR machine |
+| `ff97ee3` | plan 2b Task 1 — Hamilton sealer on the deck, CFX Opus beside the robot |
+| `34271b6` | plan 2b Task 2 — every carry grips from the left, into the qPCR machine |
 
-Whole suite: **69 passed** (about 2½ minutes)
+Whole suite on `02b-real-instruments`: **112 passed** (about 3½ minutes; truth-model tests included)
 
 ## What exists and works
 
-- **Phase 1 workcell** — `src/lab/workcell.py`: `build_workcell()`, `move_plate_to()` (fast, used by
-  tests), `grip_point()`, `aim_gripper_at()`. Six troughs, docks on rail 19 inside the arm's reach,
-  fingers aimed with the measured offset (0, −275.5, −13.0) mm.
+- **Workcell** — `src/lab/workcell.py`: `build_workcell()`, `move_plate_to()` (bookkeeping only,
+  no arm), `grip_point()`. Six troughs; tips on rail 20; the plate's home on `plate_carrier`
+  site 2. **Real instruments** (branch `02b-real-instruments`): Hamilton Plate Sealer
+  580 × 128.5 × 124 mm across the deck's back-left; Bio-Rad CFX Opus 96 (a mock, 8 zones = 8 rows)
+  330 × 560 × 360 mm beside the robot on its left, on a shelf 100 mm below the bench; the left side
+  open. Where the plate sits inside each is an ESTIMATE. The robot stands at (700, 300, 0) in the
+  3D room. Every carry grips from the left: grip = elbow + (−275.5, 0, −13) mm.
 - **Paced motion** — `src/twin/motion.py`: every arm move in segments of at most 5 mm on a
   trapezoid profile; the gate is asked before each; the plate hangs from the fingers in the
   model. `src/twin/timeline.py`: robot clock + run record `runs/<start>/timeline.jsonl`.
@@ -94,10 +102,12 @@ not from the master plan's older two-knob wording — the known stale spots were
 
 From `docs/plans/02-digital-twin.md`:
 
-1. **Fast `move_plate_to` frame mix** — `src/lab/workcell.py` still sends absolute grip points
-   as deck-frame commands (its arm path is off by the deck's origin; bookkeeping is right).
-   Spec criterion 12 keeps it unchanged: ask Sirio before fixing it.
-2. **Real instrument shapes — the twin's next piece of work** (Sirio, 2026-12-19: "reconstruct
+1. **Sirio looks at the real instruments** (the twin running on `02b-real-instruments`), then
+   merge into `main`. Open choice found while building: **the drawn jaws never close** in the
+   simulator (open 140.7 mm while "holding" the plate), facing front or left, older than this
+   work; a twin-only fix would draw them shut at the plate's width. Sirio to decide.
+   (The old "fast `move_plate_to` frame mix" item is retired: `move_plate_to` has no arm path now.)
+2. **Done 2026-12-19 on `02b-real-instruments`, kept for the record: real instrument shapes** (Sirio, 2026-12-19: "reconstruct
    the shapes from real things, not improvise them"). The sealer dock (150 × 110 × 180 mm) and
    the qPCR box (150 × 120 × 200 mm) are made-up placeholders; the plate is put *inside* the
    sealer box. PyLabRobot has drivers for real sealers (Azenta a4S, KBiosystems UltraSeal, Thermo
@@ -175,6 +185,7 @@ From `docs/plans/02-digital-twin.md`:
 
 ## Open questions for Sirio (skipped during the session)
 
+- Should the twin draw the jaws closed on the plate? (they never close in the simulator)
 - When pressing Play, does the plate visibly ride with the gripper? (closes Phase 1 Step 9;
   Sirio said "it works now" on 2026-12-19 but did not answer this one point.)
 - Learning questions left unanswered: why a version-check test is worth having; why the twin must

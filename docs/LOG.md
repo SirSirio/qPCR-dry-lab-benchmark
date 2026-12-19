@@ -659,3 +659,41 @@ Brainstormed after Phase 2. Sirio's decisions:
   purpose: no hidden problems until the pilot says they are needed.
 
 Not yet in `docs/PLAN.md`: steps 2–3 need a plan of their own after Phase 4.
+
+## 2026-12-19 — Claude — Real sealer and qPCR machine in the twin (plan 2b)
+
+Sirio's decisions, in order: beside the robot is fine "as long as the Hamilton can move things
+there"; the Hamilton Plate Sealer, yes; keep it simple ("my goal is training an agent, not a
+digital twin"): the iSWAP carries the plate into a qPCR machine beside the robot and the machine
+stays a mock; the two may stand on different height planes, lined up in X and Y.
+
+Research first (three subagents in parallel, figures spot-checked; `docs/RESEARCH-NOTES.md`):
+on a STARlet the iSWAP reaches out of the robot only on the **left**, about 20 cm, at −10…+18 cm
+from the deck surface; the **Bio-Rad CFX Opus 96** is the one qPCR machine whose gradient runs
+across the rows (as the protocol needs, ≤ 24 °C span; ours is 21 °C); real labs either carry the
+plate by hand or add a second arm (Seegene STARlet-AIOS) — nobody documents the iSWAP loading a
+qPCR machine alone, so our layout is "possible per Hamilton's figures", not a copy of a known lab.
+Sirio asked about the common architecture and about a PyLabRobot driver (none for any qPCR
+machine; Bio-Rad offers an API) before choosing the simple version.
+
+Built on branch `02b-real-instruments`:
+- `src/lab/workcell.py`: Hamilton Plate Sealer 580 × 128.5 × 124 across the deck's back-left,
+  overhanging its left edge; CFX Opus 96 box 330 × 560 × 360 left of the chassis, on a shelf
+  100 mm below the bench; the left side open (no extension housing); tips to rail 20; the plate's
+  home on site 2; the robot moved into the 3D room. Nest positions are ESTIMATES in the code.
+- `move_plate_to` is bookkeeping only now: its front-facing arm path could not reach the new
+  spots. That also retires the old "frame mix" item. (Spec criterion 12 superseded.)
+- `src/twin/motion.py`: every carry turns the gripper to face left. Facing left, the jaws close
+  along Y on the plate's width, which PyLabRobot's own STAR backend confirms; my plan had it
+  backwards, the drawn pads settled it.
+- Panel limits note: "boxes at their real outer sizes; where the plate sits inside is estimated".
+
+Tests: workcell (real sizes, open left side, qPCR beside the robot, every plate spot within reach
+facing left, nothing overlaps the instruments), twin (the gripper reaches into the qPCR machine
+from the left; Restart after a stop there; obstacle tests moved to the gap between the troughs).
+Whole suite 112 passed. By eye in the browser: a full run at 8× with no collision, and the plate
+in the qPCR box at the PCR step.
+
+Found, not fixed: the drawn jaws never close in the simulator (open 140.7 mm while "holding"),
+facing front or left — older than this work, and possibly what Sirio meant by the gripper not
+closing. A twin-only fix would draw them shut at the plate's width; Sirio to decide.
