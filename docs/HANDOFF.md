@@ -45,7 +45,7 @@ main branch; there is no remote.
 | `ff97ee3` | plan 2b Task 1 — Hamilton sealer on the deck, CFX Opus beside the robot |
 | `34271b6` | plan 2b Task 2 — every carry grips from the left, into the qPCR machine |
 
-Whole suite on `02b-real-instruments`: **114 passed** (about 3½ minutes; truth-model tests included)
+Whole suite on `02b-real-instruments`: **115 passed** (about 3½ minutes; truth-model tests included)
 
 ## What exists and works
 
@@ -106,6 +106,15 @@ From `docs/plans/02-digital-twin.md`:
    merge into `main`. Jaws now drawn closed on the plate (Sirio asked). The 96-head stands
    ~190 mm out past the chassis when the arm reaches left (real: Hamilton sells a side housing for
    it); it clears both instruments, pinned by a test. Option if wanted: a STARlet without 96-head.
+   Final review (2026-12-19): "ready with fixes"; both Important findings fixed (carries now
+   recorded as LEFT grips; grip width covered). **Deferred minors:** the obstacle test stands on
+   the deck, not beside the robot (a post beside it was checked by hand and is reported); stale
+   comments from the old layout (`test_collisions.py` obstacle "abs" coordinates, the plan's layout
+   table frame, `workcell.py` "plate_carrier-0", `overlay.js` preview `plate_carrier-0`); the
+   `workcell.py` `__main__` demo now jumps the plate with no arm (point it at `slowmo`); a source
+   or destination instrument is exempt as a whole from collision checks, so a wrong nest estimate
+   would not be flagged; the room test checks x/y only (z −100 is fine on screen); the reach test
+   is arithmetic (the route tests drive the simulator).
    (The old "fast `move_plate_to` frame mix" item is retired: `move_plate_to` has no arm path now.)
 2. **Done 2026-12-19 on `02b-real-instruments`, kept for the record: real instrument shapes** (Sirio, 2026-12-19: "reconstruct
    the shapes from real things, not improvise them"). The sealer dock (150 × 110 × 180 mm) and

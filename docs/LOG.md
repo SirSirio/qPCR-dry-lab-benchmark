@@ -720,3 +720,13 @@ the arm reaches left is accounted for, and whether another arm configuration wou
   (Hamilton fixes it per configuration; PyLabRobot has one); a STARlet without a 96-head is a common
   real configuration and would remove the overhang (PyLabRobot ships only 96/384-head recordings).
 Suite 114 passed.
+
+## 2026-12-19 — Claude — Final review of plan 2b, and its fixes
+
+A fresh reviewer read the branch (verdict "ready with fixes") and recomputed every position: all
+match. Fixed, each test seen failing first: **I1** PyLabRobot was told every carry was a FRONT grip
+at 9.87 mm while the arm gripped from the left at 5 mm; now LEFT at the real depth, in the twin and
+in `move_plate_to` (`test_the_liquid_handler_records_each_carry_as_a_left_grip`). **I2** the grip
+width had no test of its own: the jaw test covers it (with the width wrongly set to the plate's
+length it fails at 125.6 mm); the reach test's docstring no longer claims it. Six minors deferred,
+listed in `docs/HANDOFF.md`. Suite 115 passed.
