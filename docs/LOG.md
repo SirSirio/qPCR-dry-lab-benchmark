@@ -428,3 +428,13 @@ selected and framed by itself when the sample collision arrived). Whole suite 69
 
 `NOTICE` lists the four reviewed projects and the ideas taken from each (no code was copied).
 Plan 2 is complete: all seven tasks ticked.
+
+## 2026-12-19 — Claude — "Tips go back misaligned": perspective, not position
+
+Sirio saw the tips land off their holes when dropped (fine at pick-up). Measured first: at pick-up
+and drop every channel's shaft is within 0.07 mm of its spot. Then two throwaway viewers on other
+ports, frozen at the bottom of the drop, photographed from above: in the viewer's orthographic top
+view (ORT) the hanging tip is centred on its hole; in its perspective view every tip in the rack,
+untouched ones included, looks shifted from its hole by the same parallax, growing towards the
+edges. A tip's top (where its disc is drawn) stands 8 mm above the hole's rim; column 1 only stands
+out during the drop because its holes are empty and show white beside the tips. No code changed.
