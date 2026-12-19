@@ -971,3 +971,15 @@ Two plan-level questions passed to Sirio (end of `docs/PLAN.md`, not decided):
    score 0 and strategies differ only by rare failures. Decide before Task 9.
 2. Fairness: the textbook protocol reads both pairs' primer sequences; agents are not told them.
    Give them to agents or record the asymmetry. For plan 10.
+
+## 2026-12-19 — Claude — Task 9 scoring decided (Sirio)
+
+Open question 3 (regret saturates) settled with Sirio. The scoreboard ranks strategies the way
+experts compare search methods (COCO: reach the target, then what it cost) and judge a qPCR assay
+(MIQE: specificity, then Cq, then robustness): success rate (passes and within 0.25 cycles),
+cost, regret in cycles (unchanged), and a **Ta margin** robustness column (Sirio: "put the
+robustness column in now"). Margin = how far Ta can drift either way before the recipe stops
+passing; fragile below 0.5 °C, the CFX Opus 96's rated ±0.2 °C accuracy + ±0.3 °C uniformity
+(Bio-Rad Bulletins 7299, 3309). Checked: clean optimum margin 1.6 °C, dimer optimum 0.2 °C
+(fragile: fails 0.3 °C cooler). `docs/PLAN.md` Task 9 rewritten; `SPECIFICITY_PENALTY` dropped.
+Task 9 is ready to build on a new branch `09-scoring`.

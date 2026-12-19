@@ -1121,18 +1121,45 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 > and median regret. Baseline tool calls are a lower bound: the CLI also counts `status` and
 > failed calls, and agents call `status` at least once. Say so on the tool-calls axis.
 
+> **Decided (Sirio, 2026-12-19) — how the scoreboard ranks strategies.** Regret saturates on the
+> clean pair's plateau (open question 3), so the scoreboard follows how experts compare search
+> methods (COCO benchmarking: *did it reach the target, and what did it cost to get there*) and
+> how a qPCR scientist judges an assay (MIQE: specificity first, then Cq, then robustness):
+> 1. **Success** — the answer passes (`assay_passes`) and its regret is at most
+>    `ROBUST_CQ_TOL` = 0.25 cycles, the same tolerance that defines the plateau. Report the
+>    success rate and the failure count per strategy.
+> 2. **Cost** — plates, wells, EUR, simulated minutes, tool calls, as before.
+> 3. **Regret in cycles** — kept unchanged (spec 03 §10); it matters when a strategy misses.
+> 4. **Robustness: Ta margin (Sirio: "put the robustness column in now").** How far the
+>    annealing temperature can drift, either way, before the answered recipe stops passing, with
+>    Mg and primer amount held. Measured on 0.1 °C steps, capped at 3.0 °C; 0.0 if the answer
+>    itself fails. An answer is **fragile** if its margin is below `CYCLER_TA_TOLERANCE_C` =
+>    0.5 °C: the Bio-Rad CFX Opus 96 in the twin is rated ±0.2 °C accuracy and ±0.3 °C
+>    well-to-well uniformity (Bio-Rad Bulletins 7299 and 3309), so a well can sit 0.5 °C off.
+>    Checked 2026-12-19: the clean pair's optimum passes from 1.5 °C cooler (fails by 2.0) and
+>    only drifts up in Cq when warmer, margin ≈ 1.5–2 °C; the dimer pair's optimum fails 0.3 °C
+>    cooler, so it is fragile. Not chosen: a bonus inside regret for a warmer Ta (mixes two
+>    measures into one number); dropping the zero clamp (differences of a fraction of a cycle,
+>    the size of the noise). Known limit: only Ta drifts; Mg and primer pipetting error are not
+>    modelled in the margin.
+>
+> The interfaces and test below replace the original plan text (`SPECIFICITY_PENALTY` is gone).
+
 **Files:**
-- Create: `src/scoring/score.py`, `src/scoring/plots.py`
-- Test: `tests/test_score.py`
+- Modify: `src/scoring/score.py` (exists: `regret`, `regret_of`)
+- Create: `src/scoring/plots.py`, `tests/test_score.py`
 
 **Interfaces:**
-- Consumes: `StrategyResult` (Task 8), `true_optimum` (Task 3), `Spend` (Task 7).
+- Consumes: `StrategyResult` (Task 8), `true_optimum`, `assay_passes`, `ROBUST_CQ_TOL` (Task 3), `Spend` (Task 7).
 - Produces:
-  - `def regret(result: StrategyResult) -> float` — the Cq penalty of the submitted condition against the true optimum, computed through `well_truth` at zero noise, plus a fixed `SPECIFICITY_PENALTY = 10.0` cycles if the submitted condition's true melt is not `"clean"`
-  - `@dataclass(frozen=True) ScoreRow: strategy, seed, regret, plates, wells, eur, minutes, tool_calls`
+  - `regret(result)`, `regret_of(pair, ta, mg, primer_nM)` — unchanged.
+  - `SUCCESS_REGRET = ROBUST_CQ_TOL`, `CYCLER_TA_TOLERANCE_C = 0.5`, `TA_MARGIN_STEP_C = 0.1`, `TA_MARGIN_CAP_C = 3.0`
+  - `def is_success(pair, ta, mg, primer_nM) -> bool` — passes and regret ≤ `SUCCESS_REGRET`
+  - `def ta_margin_of(pair, ta, mg, primer_nM) -> float` — the largest d (multiple of the step, at most the cap) such that `assay_passes` holds at every step in [ta − d, ta + d]; 0.0 if the answer fails
+  - `@dataclass(frozen=True) ScoreRow: strategy, seed, pair, regret, success, ta_margin_c, fragile, plates, wells, eur, minutes, tool_calls` — `fragile` is success and margin < `CYCLER_TA_TOLERANCE_C`
   - `def score(results: Iterable[StrategyResult]) -> list[ScoreRow]`
-  - `def comparison_table(rows: list[ScoreRow]) -> str` — a markdown table, one line per strategy, median regret and median of each cost
-  - `def regret_vs_cost(rows: list[ScoreRow], out_dir: Path) -> list[Path]` — one matplotlib figure per cost axis (plates, wells, EUR, simulated minutes, tool calls), regret on y, written as PNG
+  - `def comparison_table(rows: list[ScoreRow]) -> str` — a markdown table, one line per strategy: runs, success rate, failures, fragile answers, median and mean regret, median Ta margin, median of each cost
+  - `def regret_vs_cost(rows: list[ScoreRow], out_dir: Path) -> list[Path]` — one matplotlib figure per cost axis (plates, wells, EUR, simulated minutes, tool calls), regret on y, failures and fragile answers marked differently, written as PNG; the tool-calls axis says it is a lower bound
 
 `src/scoring/score.py` imports `truth.py` — that is correct and intended; the scorer is the referee, not a player. Note it in the module docstring so nobody "fixes" it.
 
@@ -1141,25 +1168,41 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 ```python
 # tests/test_score.py
 import pytest
-from src.scoring.score import regret, score, comparison_table, SPECIFICITY_PENALTY
+from src.lab.truth import true_optimum
+from src.scoring.score import (regret, regret_of, is_success, ta_margin_of, score,
+                               comparison_table, CYCLER_TA_TOLERANCE_C)
 
-def test_the_true_optimum_has_zero_regret(clean_result_at_optimum):
+def test_the_true_optimum_has_zero_regret_and_succeeds(clean_result_at_optimum):
     assert regret(clean_result_at_optimum) == pytest.approx(0.0, abs=1e-6)
+    assert is_success(*clean_result_at_optimum.answer)
 
 def test_regret_is_never_negative(any_result):
     assert regret(any_result) >= 0.0
 
-def test_a_specificity_failure_is_penalised():
-    # answering 48 C with the dimer-prone pair: good Cq, wrong product
-    assert regret(dimer_answer_at_48c()) >= SPECIFICITY_PENALTY
+def test_a_specificity_failure_is_undetermined_and_has_no_margin():
+    # the dimer-prone pair at 48 C, 250 nM: its no-template control lights up
+    answer = ("bla-1778", 48.0, 1.5, 250.0)
+    assert regret_of(*answer) == pytest.approx(40.0 - true_optimum("bla-1673").cq)
+    assert not is_success(*answer)
+    assert ta_margin_of(*answer) == 0.0
 
-def test_an_all_ntc_experiment_scores_without_dividing_by_zero():
-    assert regret(all_ntc_result()) > 0.0
+def test_the_clean_optimum_survives_the_cyclers_drift():
+    o = true_optimum("bla-1673")
+    assert 1.5 <= ta_margin_of("bla-1673", o.annealing_temp_c, o.mg_mM, o.primer_nM) < 2.0
 
-def test_the_table_has_one_row_per_strategy():
-    rows = score([...])
+def test_the_dimer_optimum_is_fragile():
+    o = true_optimum("bla-1778")
+    assert ta_margin_of("bla-1778", o.annealing_temp_c, o.mg_mM, o.primer_nM) < CYCLER_TA_TOLERANCE_C
+
+def test_an_all_ntc_experiment_scores_without_dividing_by_zero(all_ntc_result):
+    rows = score([all_ntc_result])
+    assert rows[0].regret >= 0.0
+
+def test_the_table_has_one_row_per_strategy_and_reports_success_and_fragility(some_results):
+    rows = score(some_results)
     table = comparison_table(rows)
     assert table.count("\n") == len({r.strategy for r in rows}) + 2
+    assert "success" in table.lower() and "fragile" in table.lower()
 ```
 
 Build the fixtures in `tests/conftest.py` from `StrategyResult` directly — do not run a strategy to produce them.
@@ -1178,11 +1221,11 @@ Expected: FAIL with `ModuleNotFoundError: No module named 'src.scoring.score'`
 - [ ] **Step 5: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_score.py -v`
-Expected: 5 passed
+Expected: 7 passed
 
 - [ ] **Step 6: Produce the first real comparison**
 
-Run the three non-LLM strategies over seeds 0–19 for both primer pairs, write the table and the five PNGs to `out/`, and paste the table into `docs/LOG.md`.
+Run the three non-LLM strategies over seeds 0–19 (each strategy screens both pairs itself), write the table and the five PNGs to `out/scoring/`, and paste the table into `docs/LOG.md`.
 
 - [ ] **Step 7: Append to `docs/LOG.md`, tick boxes, commit**
 
@@ -1407,7 +1450,8 @@ agent writes for itself beat the advice a human expert wrote (v1–v3)?
    warmest point of a plateau. With the clamp at 0, any answer on the plateau (say 49 °C) scores
    0, so strategies differ only by rare failures (9.87). Options: report the failure rate beside
    regret; score against the lowest passing Cq, without credit for the warmest Ta; add a
-   robustness or specificity term. Not decided. Decide before Task 9 builds the comparison.
+   robustness or specificity term. *(Decided 2026-12-19, Sirio: success rate + cost to
+   succeed + regret, with a Ta-margin robustness column; see Task 9's "Decided" note.)*
 4. **Fairness on primer sequences (for plan 10, for Sirio).** `TextbookProtocol` reads both pairs'
    primer sequences (`src/lab/primers.py`) to predict Tm. `docs/plans/10-agent.md`'s `v0.md`
    lists no sequences, and agents may not read source. Either give agents the sequences (in
