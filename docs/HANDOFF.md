@@ -5,8 +5,9 @@ tail of `docs/LOG.md`. Next step in one line: **plan 2 (the digital twin) is com
 2026-12-19 from `02-digital-twin`). The project's main line continues with `docs/PLAN.md` Task 3
 onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
 (`.claude/worktrees/`). **Twin, 2026-12-19: real instruments built on branch
-`02b-real-instruments`** (plan `docs/plans/02b-real-instruments.md`), waiting for Sirio's look,
-then merge into `main`.
+`02b-real-instruments`** (plan `docs/plans/02b-real-instruments.md`), **merged into `main`**
+(`1d38e28`, suite 141 passed). Next on the main line: plan 6 (wiring); its interface to the
+workcell (`build_workcell`, `move_plate_to`, the field names, 8 row zones) is unchanged.
 
 ## Working with Sirio
 
@@ -102,8 +103,7 @@ not from the master plan's older two-knob wording — the known stale spots were
 
 From `docs/plans/02-digital-twin.md`:
 
-1. **Sirio looks at the real instruments** (the twin running on `02b-real-instruments`), then
-   merge into `main`. Jaws now drawn closed on the plate (Sirio asked). The 96-head stands
+1. **Real instruments: built and merged 2026-12-19.** Jaws now drawn closed on the plate (Sirio asked). The 96-head stands
    ~190 mm out past the chassis when the arm reaches left (real: Hamilton sells a side housing for
    it); it clears both instruments, pinned by a test. Option if wanted: a STARlet without 96-head.
    Final review (2026-12-19): "ready with fixes"; both Important findings fixed (carries now
