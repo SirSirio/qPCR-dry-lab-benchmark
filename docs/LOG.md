@@ -446,3 +446,17 @@ control stays dark at every block temperature; the dimer pair's lights up (Cq < 
 its melt is mixed at 50 °C with 100 copies, clean at 58 °C, and clean at 50 °C with 10 000
 copies (the trap hides under lots of template); a tenfold dilution costs 3.2–3.5 cycles; Mg²⁺
 0.5 mM fails, 1.0 mM is ≥ 3 cycles late, 3.0 mM within 3 cycles; no primer → undetermined.
+
+## 2026-12-19 — Claude — Plan 3 Task 4: the true optimum
+
+`assay_passes` (clean melt with 100 copies and a dark no-template control) and `true_optimum`
+(the warmest annealing temperature within 0.25 cycles of the lowest passing Cq, then the lowest
+Mg²⁺) over Ta 48–72 step 0.5 × Mg²⁺ 0.5–6.0 step 0.05. Results, identical to the prototype:
+
+| Pair | Ta | Mg²⁺ | Cq (100 copies) | Limiting Tm there |
+|---|---|---|---|---|
+| bla-1673 (clean) | 55.5 °C | 1.70 mM | 30.13 | 57.78 °C |
+| bla-1778 (dimer) | 60.0 °C | 2.00 mM | 33.47 | 58.26 °C |
+
+All calibration targets of spec §6 pass with the five constants unchanged (4.5, 1.5, 0.1, 9.0,
+1e-8). 33 truth tests pass.

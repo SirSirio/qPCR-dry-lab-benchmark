@@ -168,3 +168,57 @@ def well_truth(contents: WellContents) -> WellTruth:
     else:
         melt = "mixed"
     return WellTruth(cq, melt, e, share)
+
+
+# --- The true optimum (spec section 5). ---
+
+REFERENCE_PRIMER_NM = 250.0
+REFERENCE_TEMPLATE_COPIES = 100.0
+REFERENCE_CYCLES = 40
+ROBUST_CQ_TOL = 0.25            # cycles: "as good as the best" on the plateau
+TA_GRID = (48.0, 72.0, 0.5)     # start, stop (inclusive), step
+MG_GRID = (0.5, 6.0, 0.05)
+
+
+@dataclass(frozen=True)
+class Optimum:
+    annealing_temp_c: float
+    mg_mM: float
+    cq: float
+
+
+def _reference(pair_name: str, ta: float, mg: float, copies: float) -> WellTruth:
+    return well_truth(WellContents(ta, mg, pair_name, REFERENCE_PRIMER_NM, copies,
+                                   REFERENCE_CYCLES))
+
+
+def assay_passes(pair_name: str, annealing_temp_c: float, mg_mM: float) -> bool:
+    """At the reference conditions: one clean melt peak with template, and a dark NTC."""
+    pair_named(pair_name)
+    return (_reference(pair_name, annealing_temp_c, mg_mM, REFERENCE_TEMPLATE_COPIES).melt == "clean"
+            and _reference(pair_name, annealing_temp_c, mg_mM, 0.0).melt == "none")
+
+
+def _grid(spec: tuple, decimals: int) -> list[float]:
+    start, stop, step = spec
+    return [round(start + step * i, decimals) for i in range(int(round((stop - start) / step)) + 1)]
+
+
+@lru_cache(maxsize=None)
+def _optimum(pair_name: str) -> Optimum:
+    passing = []
+    for ta in _grid(TA_GRID, 1):
+        for mg in _grid(MG_GRID, 2):
+            if assay_passes(pair_name, ta, mg):
+                cq = _reference(pair_name, ta, mg, REFERENCE_TEMPLATE_COPIES).cq
+                passing.append((cq, ta, mg))
+    best_cq = min(cq for cq, _, _ in passing)
+    near = [p for p in passing if p[0] <= best_cq + ROBUST_CQ_TOL]
+    cq, ta, mg = max(near, key=lambda p: (p[1], -p[2]))   # warmest Ta, then lowest Mg2+
+    return Optimum(ta, mg, cq)
+
+
+def true_optimum(pair_name: str) -> Optimum:
+    """The warmest Ta within ROBUST_CQ_TOL of the lowest clean Cq with a dark NTC (spec 5)."""
+    pair_named(pair_name)
+    return _optimum(pair_name)

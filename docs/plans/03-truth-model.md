@@ -420,7 +420,7 @@ git commit -m "truth: priming efficiency, primer-dimer rate, Cq and melt per wel
     the reference conditions: the 100-copy well's melt is `"clean"` and the NTC's is `"none"`
   - `def true_optimum(pair_name: str) -> Optimum` — spec §5, cached per pair
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 # tests/test_truth_optimum.py
@@ -455,17 +455,17 @@ def test_an_unknown_pair_is_refused():
         true_optimum("nonsense")
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_truth_optimum.py -v`
 Expected: FAIL with `ImportError: cannot import name 'assay_passes'`
 
-- [ ] **Step 3: Implement `assay_passes` and `true_optimum`**
+- [x] **Step 3: Implement `assay_passes` and `true_optimum`**
 
 Build the grid with integer steps (`48.0 + 0.5 * i`, `round(0.5 + 0.05 * j, 2)`), never by
 accumulating floats. Apply spec §5's three steps in order. Cache with `functools.lru_cache`.
 
-- [ ] **Step 4: Calibration check against the spec**
+- [x] **Step 4: Calibration check against the spec**
 
 Run the whole truth suite. If a calibration test fails, adjust **only** the five tuned constants
 (spec §4) and only within the spec's calibration targets (§6); record each change and the
@@ -475,7 +475,7 @@ failure here most likely means an equation differs from the spec: check that fir
 Run: `.venv\Scripts\python.exe -m pytest tests/test_primers.py tests/test_truth_physics.py tests/test_truth_reaction.py tests/test_truth_optimum.py tests/test_agent_isolation.py -v`
 Expected: 33 passed
 
-- [ ] **Step 5: LOG (both optima with their Cq), tick, commit**
+- [x] **Step 5: LOG (both optima with their Cq), tick, commit**
 
 ```bash
 git add src/lab/truth.py tests/test_truth_optimum.py docs/LOG.md docs/plans/03-truth-model.md
