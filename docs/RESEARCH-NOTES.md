@@ -614,6 +614,76 @@ pipetting steps inside one liquid handler.
 
 ---
 
+## Real sealer and qPCR machine for a STARlet (researched 2026-12-19)
+
+Three research subagents (iSWAP reach, sealer, qPCR) in parallel; Claude spot-checked the
+figures marked ✓ against the source text. Confidence: high = maker's manual or datasheet,
+medium = distributor / snippet / integrator, low = inferred. Scope (Sirio): beside the robot is
+fine, as long as the STARlet's own iSWAP carries the plate there.
+
+### Where the iSWAP can put a plate
+
+- ✓ Hamilton Operator's Manual 627043_04 (2020) §7.15, iSWAP range "on a STAR 8/iSWAP":
+  **X −206 to +1578 mm** ("at xmin 58 mm space between microplate and deck", "at xmax half plate
+  on the deck"), **Y −185 to +605 mm**, Z 0 to +282 mm (new iSWAP; deck surface at Z 100, §2.3.4)
+  → set-down height **−100 to +182 mm relative to the deck surface**. High, but for a STAR.
+  Copy: gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf
+- ✓ Older User Manual 610766/02 p.35: loads "a plate stacker on the left side of the instrument
+  outside the working area (with some restrictions, this can also be done on the right side)".
+- STARlet: left limit the same (same arm start); right limit ≈ 1040 mm, i.e. only ~35 mm past the
+  deck: **on a STARlet, "beside the robot" means the left side only**, a strip about 0–210 mm left
+  of the deck's edge, nothing behind the deck. Inferred (low) from the STAR figures; ✓ PyLabRobot's
+  recordings agree (grip centre X −213 … 1043 mm on the STARlet; the STARlet file is derived from
+  a real STAR's).
+- ✓ PyLabRobot models a **left extension housing** (265 × 779 × 855 mm at x = −265,
+  `hamilton/star/device.py`, on by default): the space the arm reaches into on the left.
+- No documented case found of an iSWAP loading a sealer or a qPCR machine standing beside a STAR
+  or STARlet. ✓ The one real STARlet + qPCR product, Seegene STARlet-AIOS (2021), joins a STARlet
+  to a CFX96 Dx with a **custom-built robotic arm and an elevator**, not the iSWAP
+  (seegene.com press release; GenomeWeb).
+- Not found: the deck surface's height above the bench; which point the manual's X/Y/Z refer to.
+
+### Sealer
+
+- **No heat sealer fits on the deck**: Hamilton gives 140 mm as the deck's labware height limit
+  (medium, brochure snippet); heat sealers are 276–584 mm tall.
+- **Azenta a4S** (4ti-0665): ✓ body 222 × 500 × 263 mm, 230 × 507 × 276 mm with bezel and feet
+  (Azenta drawing TD-automated-roll-heat-sealer.pdf, high); 27 kg (medium); front shuttle
+  ~165 mm out; plate ~75 mm above the bench (scaled, low); no compressed air; RS-232;
+  ✓ PyLabRobot drivers `azenta/a4s.py` and `legacy/sealing/a4s.py`. No CAD (2D PDF only, "no
+  reproduction"). No Hamilton integration found.
+- **Thermo ALPS 5000**: 235 × 506 × 518 mm, 25 kg; shuttle 275 mm out, top 165.4 mm above the
+  bench (datasheet drawing, high); PyLabRobot driver untested on hardware.
+- **Hamilton Plate Sealer** (93005-01, *adhesive*, not heat): 580 × 124 × 128.5 mm, 6.6 kg;
+  open-top plate nest; optically clear 50 µm seal 67765-01 rated for RT-qPCR; CAN/Ethernet/USB;
+  works with STAR (Hamilton integrated-devices brochure 2024 pp. 28–29, high). Sits on the deck
+  (QIAGEN layout drawing: back-left, partly over the left edge; medium). US only. No PyLabRobot
+  driver.
+- Others (PlateLoc, Ultraseal PRO, ALPS 3000) need compressed air or lack drawings.
+- Seal settings for a clear seal on a 96 PCR plate: ~170–180 °C for 1.5–3 s (medium).
+
+### qPCR machine
+
+- **Bio-Rad CFX Opus 96**: 33 × 56 × 36 cm, 22 kg (Instrument Guide 10000119983, high);
+  motorised retractable lid, plate set in from above, lid driven by an API; shown loaded by a
+  Hudson SciClops arm. ✓ Gradient "across the **rows** of the block" (8 temperatures, one per
+  row), span up to 24 °C, 30–100 °C (Bio-Rad support guide). 6 channels 450–730 nm; melt curve
+  (HRM software optional); ramp 5 °C/s max; low-profile 0.2 mL plates incl. Hard-Shell HSP9601.
+  Not published: the plate's height with the lid open, which way the lid retracts, which row is
+  hottest. No CAD to download. No Hamilton integration found.
+- CFX96 Touch: same row gradient, motorised lid; discontinued, support ends Dec 2026.
+- Analytik Jena qTOWER³ auto: front drawer built for robots (112 mm travel, ±0.15 mm), but **no
+  gradient** (high: absent from datasheet and manual).
+- Thermo QuantStudio 7 Pro: robot drawer, but VeriFlex has 6 zones along the columns: cannot give
+  8 row temperatures.
+- Inheco ODTC (on-deck cycler): no optics, so no Cq or melt by itself.
+- ✓ PyLabRobot 1.0.0b1 has **no qPCR driver** of any make.
+
+For the truth model: with a CFX Opus the protocol's 48–69 °C rows (21 °C span) fit the 24 °C
+limit; the instrument computes the middle rows itself, so they may not be evenly spaced (to check).
+
+---
+
 ## primer3 API and the numbers computed
 
 `primer3 2.4.0`. Both snake_case and camelCase names exist

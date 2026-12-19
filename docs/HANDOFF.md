@@ -93,8 +93,11 @@ From `docs/plans/02-digital-twin.md`:
    change the twin's layout and maybe the "one machine cycles and reads" assumption; (b) where the
    plate goes (drawer/stage position and height, how it is handed over); (c) real dimensions, and
    whether a CAD/3D file exists to draw it from; (d) PyLabRobot driver support; (e) evidence of
-   real Hamilton integrations. **Open question for Sirio:** on-deck only, or also
-   beside-the-robot setups? When built: on a new branch from `main` (it edits
+   real Hamilton integrations. **Scope settled (Sirio, 2026-12-19):** beside the robot is fine
+   "as long as the Hamilton can move things there": the STARlet's own iSWAP must carry the plate
+   in and out, no other arm or conveyor. Three researchers started in parallel the same day:
+   the iSWAP's real reach (on and off the deck), the sealer, the qPCR machine (including whether
+   its gradient runs across rows, as the protocol needs). When built: on a new branch from `main` (it edits
    `src/lab/workcell.py`), and tell the truth-model work if the qPCR choice bears on the readout
    (dye channels, melt resolution).
    Settled 2026-12-19: the tips going back "not perfectly aligned" is the viewer's perspective
@@ -156,6 +159,5 @@ From `docs/plans/02-digital-twin.md`:
 
 - When pressing Play, does the plate visibly ride with the gripper? (closes Phase 1 Step 9;
   Sirio said "it works now" on 2026-12-19 but did not answer this one point.)
-- For the instrument research: on-deck only, or also beside-the-robot setups?
 - Learning questions left unanswered: why a version-check test is worth having; why the twin must
   never show something different from the Python model.
