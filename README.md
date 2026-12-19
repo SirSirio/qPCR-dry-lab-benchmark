@@ -42,10 +42,10 @@ melt curve and no-template controls are there to catch it.
 | 4 Noise and faults | Pipetting error, read noise, failed tip pickups, edge evaporation, plate drift | Done |
 | 5 Recipe and layout check | The six-field well recipe; impossible plates rejected with a reason | Done |
 | 6 Wiring | Layout → robot pipettes, seals, cycles → noisy measurements | Done |
-| 7 Run folder, costs, CLI | The game saved on disk, € and minutes counted, five commands for the agent | Next |
-| 8 Three strategies | Random search, textbook protocol, Gaussian-process Bayesian optimisation | To do |
-| 9 Scoring and plots | Regret (in cycles) against plates, wells, €, lab time and tool calls | To do |
-| 10 Agent versions v0–v3 | Claude agents with growing guidance, sealed off from the hidden physics | To do |
+| 7 Run folder, costs, CLI | The game saved on disk, € and minutes counted, five commands for the agent | Done |
+| 8 Three strategies | Random search, textbook protocol, Gaussian-process Bayesian optimisation | Done |
+| 9 Scoring and plots | Regret (in cycles) against plates, wells, €, lab time and tool calls | Waiting on two open questions (end of `docs/PLAN.md`) |
+| 10 Agent versions v0–v3 | Claude agents with growing guidance, sealed off from the hidden physics | In progress (branch `10-agent`, plan `docs/plans/10-agent.md`) |
 
 **After Task 10:** a pilot with one Claude Sonnet session to judge difficulty; then a longer chain
 in which the agent validates its assay with a standard curve and measures samples of hidden copy

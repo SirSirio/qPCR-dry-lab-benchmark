@@ -951,6 +951,106 @@ Surprises:
 Tests: `tests/test_strategies.py`, 19 (one slow, about a minute). Suite 219 passed, slow
 test included.
 
+## 2026-12-19 — Claude — Final review of Task 8
+
+Verdict: ready with fixes. Fixed on `08-strategies`, no strategy decision changed except the
+textbook last resort:
+
+- `regret_of(pair, ta, mg, primer_nM)` added in `src/scoring/score.py`; `regret(result)` wraps it.
+  Tasks 9 and 10 can score an agent's answer read from `state.json`. The scorer no longer imports
+  the strategies at runtime. New test pins "best over both pairs" (each pair's own optimum).
+- `paired_layout` now raises a clear error for a 9th row or a row of more than 6 conditions,
+  instead of silently dropping wells.
+- Textbook last resort: if nothing passes anywhere, the answer is the best clean condition, and
+  candidates plate 3 just disproved come after the others. The seed-15 fix in the entry above
+  still holds (all three plates' controls are used). Comments and docstring corrected.
+- `docs/PLAN.md` Tasks 8 and 9 now say what was built; `docs/HANDOFF.md` points to plan 9.
+
+Two plan-level questions passed to Sirio (end of `docs/PLAN.md`, not decided):
+1. Regret saturates: the good pair's optimum is the warmest point of a plateau, so answers on it
+   score 0 and strategies differ only by rare failures. Decide before Task 9.
+2. Fairness: the textbook protocol reads both pairs' primer sequences; agents are not told them.
+   Give them to agents or record the asymmetry. For plan 10.
+
+## 2026-12-19 — Claude — Task 9 scoring decided (Sirio)
+
+Open question 3 (regret saturates) settled with Sirio. The scoreboard ranks strategies the way
+experts compare search methods (COCO: reach the target, then what it cost) and judge a qPCR assay
+(MIQE: specificity, then Cq, then robustness): success rate (passes and within 0.25 cycles),
+cost, regret in cycles (unchanged), and a **Ta margin** robustness column (Sirio: "put the
+robustness column in now"). Margin = how far Ta can drift either way before the recipe stops
+passing; fragile below 0.5 °C, the CFX Opus 96's rated ±0.2 °C accuracy + ±0.3 °C uniformity
+(Bio-Rad Bulletins 7299, 3309). Checked: clean optimum margin 1.6 °C, dimer optimum 0.2 °C
+(fragile: fails 0.3 °C cooler). `docs/PLAN.md` Task 9 rewritten; `SPECIFICITY_PENALTY` dropped.
+Task 9 is ready to build on a new branch `09-scoring`.
+
+## 2026-12-19 — Claude — Task 9 built
+
+The referee is done. `src/scoring/score.py` now grades an answer four ways: **success** (the
+recipe passes the assay checks and is within 0.25 cycles of the best), **cost** (plates, wells,
+EUR, simulated minutes, tool calls), **regret** in cycles (unchanged) and the **Ta margin**
+(how far the annealing temperature can drift either way, in 0.1 °C steps up to 3.0, before the
+recipe stops passing; 0.0 if it fails). An answer is **fragile** if it succeeds but its margin is
+under 0.5 °C. `src/scoring/plots.py` draws regret against each of the five cost axes (successes,
+fragile successes and failures get different markers; the tool-calls axis says it is a lower
+bound). `python -m src.scoring` runs the three strategies over seeds 0–19 (60 runs, about 1.5
+minutes), prints the table and writes `comparison.md` plus five PNGs to `out/scoring/` (git-ignored,
+so regenerate rather than look for them in the repo).
+
+First real comparison (a "failure" here is any run that is not a success):
+
+| strategy | runs | success rate | failures | fragile | median regret | mean regret | median Ta margin (C) | median plates | median wells | median EUR | median minutes | median tool calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random_search | 20 | 80% | 4 | 0 | 0.00 | 0.62 | 3.0 | 3 | 288 | 115.20 | 321 | 7 |
+| textbook | 20 | 100% | 0 | 0 | 0.00 | 0.00 | 3.0 | 3 | 194 | 77.60 | 306 | 8 |
+| gp | 20 | 100% | 0 | 0 | 0.00 | 0.00 | 3.0 | 3 | 288 | 115.20 | 321 | 7 |
+
+What it shows: random search fails 4 times in 20; the textbook protocol and the Gaussian process
+never fail. Median regret is 0 for all three, which is why success rate and failures carry the
+ranking now. The textbook protocol is the cheapest (194 wells, EUR 77.60 against 115.20).
+
+Surprises:
+- No strategy produced a fragile answer, and median margins sit at the 3.0 cap. The true optimum
+  is the *warmest* point of its plateau, so its own margin is only about 1.6 °C; the strategies
+  answer on the plateau's interior, which is more robust than the "optimum" itself. The cap hides
+  how much more, so the margin column may need a higher cap if agents turn out to differ here.
+- The dimer pair's own optimum does not count as a success (regret 1.11 cycles against the clean
+  pair's best), so a fragile success could only be built from the clean pair near its cool edge
+  (about 1.4 °C below its optimum, margin 0.2 °C). The test fixture uses that.
+- `tests/test_cli.py` runs `.venv\Scripts\python.exe` by a relative path, so in a git worktree
+  with no `.venv` its tests fail with "file not found". I put a junction to the main `.venv`
+  in the worktree (git-ignored) to run them; they pass. Not changed in the tests.
+
+## 2026-12-19 — Claude — Plan 9 final review fixes
+
+What changed, in plain words:
+- **Success now means "on the plateau".** An answer succeeds if it passes the assay checks and its
+  true Cq is within 0.25 cycles of the lowest Cq that passes (about 29.90, found at 48 °C, 1.70 mM,
+  250 nM). Before, it was "regret ≤ 0.25", but regret starts from the answer key (30.13), so that
+  window was only about 0.48 cycles wide on the cool side and let some off-plateau answers through.
+  `truth.py` now exposes `best_passing_cq(pair)`; `true_optimum` uses the same cached scan.
+  Regret itself is unchanged.
+- **Failures are split:** "fail assay" (unclean melt or lit no-template control) and "near miss"
+  (passes, but off the plateau). Plots use four markers for success, fragile success, near miss
+  and fail assay; strategies are nudged sideways so they no longer hide each other.
+- **Robustness** is now the median and the minimum Ta margin over successes only ("—" if none).
+- Also: a "median wells sequenced" column, medians printed with `:g`, a footnote that tool calls
+  are a lower bound, `OUT_DIR` anchored to the project root, `score_answer(...)` for plan 10
+  (`answer=None` scores as fail assay), and a docstring on the 48–72 °C setpoint limit.
+
+New table (seeds 0–19):
+
+| strategy | runs | success rate | fail assay | near miss | fragile | median regret | mean regret | median Ta margin (C) | min Ta margin (C) | median plates | median wells | median wells sequenced | median EUR | median minutes | median tool calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random_search | 20 | 65% | 1 | 6 | 0 | 0.00 | 0.62 | 3 | 0.6 | 3 | 288 | 0 | 115.20 | 321 | 7 |
+| textbook | 20 | 100% | 0 | 0 | 0 | 0.00 | 0.00 | 3 | 3 | 3 | 194 | 0 | 77.60 | 306.3 | 8 |
+| gp | 20 | 95% | 0 | 1 | 0 | 0.00 | 0.00 | 3 | 3 | 3 | 288 | 0 | 115.20 | 321 | 7 |
+
+Random search drops from 80% to 65% under the stricter rule: most of its misses are near misses
+(it passes but lands off the plateau), only one answer fails the assay. The Gaussian process has
+one near miss. The minimum margin separates the strategies where the median (at the 3.0 cap)
+did not: random search's worst success is only 0.6 °C from failing.
+
 ## 2026-12-19 — Claude — Plan 10 (Task 1): the sealed workspace, the guard, the audit
 
 `src/agent/workspace.py` builds a run root with three folders: `lab/` (left for the lab CLI to
