@@ -687,3 +687,56 @@ effects were confirmed by probe (factor mean 1.00001 / CV 0.0300, tip rate 1/195
 Deferred minors: a failed tip keeps its Mg (the plan's sentence lists only primer and template);
 `"A01"` is accepted as a well id alongside `"A1"` (Task 5's validator should reject it);
 `plate_index` only labels faults; the 3 % error is applied to total Mg rather than only a top-up.
+
+## 2026-12-19 — Claude — Task 5 (docs/PLAN.md): the recipe and the layout validator
+
+Worked in worktree `.claude/worktrees/05-recipe`, branch `05-recipe`, from `02-digital-twin`.
+`src/lab/recipe.py`: the six-field `Recipe`, `Layout` (well id → recipe), both with
+`from_dict`/`to_dict`; `LayoutError(ValueError)`; `validate_layout`, which stops at the first
+problem; and the range constants from the plan. Primer pair names are the literal
+`("clean", "dimer")`; nothing is imported from `truth.py` (which does not exist on this branch
+yet; Task 3 runs in parallel). `from_dict` also turns a missing or unknown field, or a
+non-number, into a `LayoutError` naming the well, because the agent will send JSON.
+
+Tests: `tests/test_recipe.py`, the plan's 11, seen failing first (`ModuleNotFoundError`),
+then 11 passed. Whole suite 80 passed.
+
+**Surprise, and one change from the plan's order.** The plan says to check in the table's
+order, which puts "any field outside its range" before "row temperatures spanning more than
+24 °C". But `TA_RANGE` (48–72 °C) is exactly `TA_SPAN_MAX` (24 °C) wide, so any span over
+24 °C must put some well out of range: in that order the span check can never fire, and the
+plan's own span test (row H at 72.5 °C) got the range message instead. The span check now runs
+right after the one-temperature-per-row check, with the other temperature rule; everything else
+is in the table's order. Related: "more than 96 wells" also cannot happen once every id is a
+valid A1–H12 key, so in practice the count check only catches an empty layout. It stays, as
+the plan lists it.
+
+## 2026-12-19 — Claude — Task 5 correction: neutral primer pair names
+
+Sirio: the pairs are `bla-1673` and `bla-1778`, not `"clean"`/`"dimer"`. The plan's Task 5 text
+still says `("clean", "dimer")`, but `03-truth-model` renamed the pairs to neutral names
+(`PRIMER_PAIRS` keys in its `src/lab/primers.py`), and descriptive names would tell the agent
+which pair is the dimer-prone one. `src/lab/recipe.py` now accepts only
+`PRIMER_PAIR_NAMES = ("bla-1673", "bla-1778")` (renamed from `PRIMER_PAIRS`, so it is not
+confused with the dict in `primers.py`); still written out, still no import from `truth.py`.
+Once both branches are merged it could read the keys from `primers.py`, which is public.
+Tests: the plan's 11 now use the new names, plus one new test (two cases) that `"clean"` and
+`"dimer"` are rejected; seen failing first, then 13 passed. Whole suite 82 passed.
+The Task 5 text in `docs/PLAN.md` was left as written; only its boxes are ticked.
+
+Then, with Sirio's go-ahead, `docs/PLAN.md` updated to match: every primer pair name in Tasks 4–10
+is now `bla-1673` (was `"clean"`) or `bla-1778` (was `"dimer"`); melt results (`"clean"`,
+`"dimer"`, `"mixed"`) are unchanged. Task 5's text now names `PRIMER_PAIR_NAMES`, explains the
+span check's place in the order, includes the neutral-names test and expects 13 passed. The
+Task 3 section was left alone: `docs/plans/03-truth-model.md` replaces it.
+
+## 2026-12-19 — Claude — Task 5: pair names read from `primers.py`
+
+Plan 3 was merged into `main` (41833a4), so `main` was merged into `05-recipe` (one conflict, at
+the end of this file; both sides kept). `recipe.py` now takes `PRIMER_PAIR_NAMES =
+tuple(PRIMER_PAIRS)` from the public `src/lab/primers.py` instead of writing the names out, so
+they cannot drift apart. `primers.py` imports only the standard library. New test: importing
+`src.lab.recipe` in a fresh interpreter loads nothing under `src.lab.truth*` (the isolation
+guard reads only `src/agent/`'s text, and the agent will import this module); seen failing with
+a temporary `import src.lab.truth` added, passing without it. Task 5 text in `docs/PLAN.md`
+updated to match; 14 recipe tests. Whole suite 121 passed.

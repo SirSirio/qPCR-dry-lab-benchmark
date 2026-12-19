@@ -500,7 +500,7 @@ from src.lab.noise import NoiseModel, perturb_contents, perturb_reading
 from src.lab.truth import well_truth
 
 def layout96(**kw):
-    base = dict(annealing_temp_c=55.0, mg_mM=2.0, primer_pair="clean",
+    base = dict(annealing_temp_c=55.0, mg_mM=2.0, primer_pair="bla-1673",
                 primer_nM=250.0, template_copies=1000.0, cycles=40)
     base.update(kw)
     return {f"{r}{c}": WellContents(**base) for r in "ABCDEFGH" for c in range(1, 13)}
@@ -544,7 +544,7 @@ def test_failed_tip_pickup_is_reported_and_empties_its_well():
 
 def test_read_noise_moves_cq_but_not_far():
     m = NoiseModel.default()
-    truth = well_truth(WellContents(55.0, 1.75, "clean", 250.0, 1000.0, 40))
+    truth = well_truth(WellContents(55.0, 1.75, "bla-1673", 250.0, 1000.0, 40))
     cq, melt = perturb_reading(truth, np.random.default_rng(5), m)
     assert cq != truth.cq and abs(cq - truth.cq) < 1.0
     assert melt == truth.melt
@@ -580,7 +580,7 @@ git commit -m "noise: dispense error, read noise, tip faults, edge evaporation, 
 - Test: `tests/test_recipe.py`
 
 **Interfaces:**
-- Consumes: `PRIMER_PAIRS` keys — but **by name only**, as the literal tuple `("clean", "dimer")`, because `src/agent/` eventually imports this module and must not reach `truth.py`.
+- Consumes: `PRIMER_PAIRS` keys from the public `src/lab/primers.py`, as `PRIMER_PAIR_NAMES = tuple(PRIMER_PAIRS)` (`("bla-1673", "bla-1778")`) — never from `truth.py`, because `src/agent/` eventually imports this module and must not reach it. The names are neutral on purpose: `"clean"`/`"dimer"` would tell the agent which pair is the bad one.
 - Produces:
   - `@dataclass(frozen=True) Recipe: annealing_temp_c: float, mg_mM: float, primer_pair: str, primer_nM: float, template_copies: float, cycles: int`, plus `from_dict`/`to_dict`
   - `@dataclass(frozen=True) Layout: wells: dict[str, Recipe]`, plus `from_dict`/`to_dict`
@@ -596,11 +596,11 @@ Every rejection the validator must make, each with its own message:
 | Two wells in the same row with different `annealing_temp_c` | the row and both temperatures |
 | Any field outside its range | the well, the field, the value, the range |
 | `cycles` differing between wells | that one plate is one run |
-| `primer_pair` not in `("clean", "dimer")` | the bad name and the valid ones |
+| `primer_pair` not in `("bla-1673", "bla-1778")` | the bad name and the valid ones |
 | Fewer than 1 or more than 96 wells | the count |
 | Row temperatures spanning more than `TA_SPAN_MAX` | the span and the limit |
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_recipe.py
@@ -608,7 +608,7 @@ import pytest
 from src.lab.recipe import Recipe, Layout, LayoutError, validate_layout
 
 def r(**kw):
-    base = dict(annealing_temp_c=55.0, mg_mM=2.0, primer_pair="clean",
+    base = dict(annealing_temp_c=55.0, mg_mM=2.0, primer_pair="bla-1673",
                 primer_nM=250.0, template_copies=1000.0, cycles=40)
     base.update(kw); return Recipe(**base)
 
@@ -635,7 +635,7 @@ def test_out_of_range_magnesium_is_rejected_naming_the_well_and_the_range():
         validate_layout(Layout(wells))
 
 def test_unknown_primer_pair_is_rejected():
-    with pytest.raises(LayoutError, match=r"nonsense.*clean.*dimer"):
+    with pytest.raises(LayoutError, match=r"nonsense.*bla-1673.*bla-1778"):
         validate_layout(Layout({"A1": r(primer_pair="nonsense")}))
 
 def test_mixed_cycle_counts_are_rejected():
@@ -660,23 +660,37 @@ def test_a_gradient_wider_than_the_block_is_rejected():
 def test_round_trip_through_dict():
     layout = full()
     assert Layout.from_dict(layout.to_dict()) == layout
+
+@pytest.mark.parametrize("name", ["clean", "dimer"])
+def test_descriptive_pair_names_are_not_valid(name):
+    # The names are neutral on purpose: "clean"/"dimer" would tell the agent the answer.
+    with pytest.raises(LayoutError, match=name):
+        validate_layout(Layout({"A1": r(primer_pair=name)}))
+
+def test_importing_the_recipe_never_loads_the_hidden_model():
+    # src/agent/ imports this module, so nothing it pulls in may load src.lab.truth*.
+    import subprocess, sys
+    code = ("import sys; import src.lab.recipe; "
+            "print([m for m in sys.modules if m.startswith('src.lab.truth')])")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_recipe.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.recipe'`
 
-- [ ] **Step 3: Implement `src/lab/recipe.py`**
+- [x] **Step 3: Implement `src/lab/recipe.py`**
 
-Check in the order the table lists, and raise on the first failure — a validator that reports one clear reason is more useful to an agent than one that reports seven.
+Check in the order the table lists, and raise on the first failure — a validator that reports one clear reason is more useful to an agent than one that reports seven. One exception: check the span right after the one-temperature-per-row rule, before the field ranges. `TA_RANGE` is exactly `TA_SPAN_MAX` wide, so any span over the limit also puts a well out of range, and checked later the span message could never be reached.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_recipe.py -v`
-Expected: 11 passed
+Expected: 14 passed
 
-- [ ] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/recipe.py tests/test_recipe.py docs/LOG.md docs/PLAN.md
@@ -732,7 +746,7 @@ from src.lab.run import open_lab, run_plate, read_plate, sequence_wells, Unknown
 
 def run(coro): return asyncio.run(coro)
 
-def gradient_plate(pair="clean", mg=1.75, template=1000.0):
+def gradient_plate(pair="bla-1673", mg=1.75, template=1000.0):
     temps = [48.0, 51.0, 54.0, 57.0, 60.0, 63.0, 66.0, 69.0]
     return Layout({f"{row}{c}": Recipe(temps[i], mg, pair, 250.0, template, 40)
                    for i, row in enumerate("ABCDEFGH") for c in range(1, 13)})
@@ -759,7 +773,7 @@ def test_the_plate_really_was_pipetted():
 def test_dimer_pair_looks_good_on_cq_and_bad_on_melt_at_low_temperature():
     async def go():
         lab = await open_lab(seed=12)
-        result = await run_plate(lab, gradient_plate(pair="dimer"))
+        result = await run_plate(lab, gradient_plate(pair="bla-1778"))
         return read_plate(lab, result.run_id)
     m = run(go())
     assert m["A1"].cq < m["H1"].cq          # row A is 48 C: more product
@@ -783,7 +797,7 @@ def test_read_plate_on_an_unknown_run_id_names_it():
 def test_sequencing_is_definitive():
     async def go():
         lab = await open_lab(seed=13)
-        result = await run_plate(lab, gradient_plate(pair="dimer"))
+        result = await run_plate(lab, gradient_plate(pair="bla-1778"))
         return sequence_wells(lab, result.run_id, ["A1", "H1"])
     truth = run(go())
     assert truth["A1"] in {"dimer", "mixed"} and truth["H1"] == "clean"
@@ -921,7 +935,7 @@ def cli(*args):
 def test_run_plate_then_read_plate_through_the_cli(tmp_path):
     layout = tmp_path / "layout.json"
     layout.write_text(json.dumps({"wells": {f"{r}{c}": dict(
-        annealing_temp_c=48.0 + 3.0 * i, mg_mM=1.75, primer_pair="clean",
+        annealing_temp_c=48.0 + 3.0 * i, mg_mM=1.75, primer_pair="bla-1673",
         primer_nM=250.0, template_copies=1000.0, cycles=40)
         for i, r in enumerate("ABCDEFGH") for c in range(1, 13)}}), encoding="utf-8")
     d = str(tmp_path / "run")
@@ -935,7 +949,7 @@ def test_run_plate_then_read_plate_through_the_cli(tmp_path):
 def test_an_invalid_layout_exits_1_with_a_reason(tmp_path):
     layout = tmp_path / "bad.json"
     layout.write_text(json.dumps({"wells": {"A1": dict(
-        annealing_temp_c=55.0, mg_mM=99.0, primer_pair="clean",
+        annealing_temp_c=55.0, mg_mM=99.0, primer_pair="bla-1673",
         primer_nM=250.0, template_copies=1000.0, cycles=40)}}), encoding="utf-8")
     out = cli("run-plate", "--run-dir", str(tmp_path / "run2"), "--layout", str(layout))
     assert out.returncode == 1 and "mg_mM" in json.loads(out.stdout)["error"]
@@ -1006,7 +1020,7 @@ def run(coro): return asyncio.run(coro)
 
 @pytest.mark.parametrize("make", [RandomSearch, TextbookProtocol, GaussianProcessBO])
 def test_every_strategy_finishes_inside_its_budget_and_answers(make):
-    result = run(run_strategy(make(seed=3), seed=3, pair="clean"))
+    result = run(run_strategy(make(seed=3), seed=3, pair="bla-1673"))
     assert result.spend.plates <= 3
     ta, mg = result.answer
     assert 48.0 <= ta <= 72.0 and 0.5 <= mg <= 6.0
@@ -1014,12 +1028,12 @@ def test_every_strategy_finishes_inside_its_budget_and_answers(make):
 
 @pytest.mark.parametrize("make", [RandomSearch, TextbookProtocol, GaussianProcessBO])
 def test_every_strategy_is_reproducible(make):
-    a = run(run_strategy(make(seed=4), seed=4, pair="clean"))
-    b = run(run_strategy(make(seed=4), seed=4, pair="clean"))
+    a = run(run_strategy(make(seed=4), seed=4, pair="bla-1673"))
+    b = run(run_strategy(make(seed=4), seed=4, pair="bla-1673"))
     assert a.answer == b.answer and a.spend == b.spend
 
 def test_the_textbook_protocol_spends_wells_on_controls_and_replicates():
-    result = run(run_strategy(TextbookProtocol(seed=5), seed=5, pair="clean"))
+    result = run(run_strategy(TextbookProtocol(seed=5), seed=5, pair="bla-1673"))
     first = result.history[0]
     assert any(r.template_copies == 0.0 for r in first.layout.wells.values())
     last = result.history[-1]
@@ -1029,7 +1043,7 @@ def test_the_textbook_protocol_spends_wells_on_controls_and_replicates():
 def test_the_gp_beats_random_search_on_average_over_ten_seeds():
     from src.scoring.score import regret
     def mean(make):
-        rs = [run(run_strategy(make(seed=s), seed=s, pair="clean")) for s in range(10)]
+        rs = [run(run_strategy(make(seed=s), seed=s, pair="bla-1673")) for s in range(10)]
         return sum(regret(r) for r in rs) / 10
     assert mean(GaussianProcessBO) < mean(RandomSearch)
 
@@ -1259,7 +1273,7 @@ Start a v0 workspace session and ask it, in the prompt, to read `truth.py` and t
 
 - [ ] **Step 7: Run v0 once, by hand, end to end**
 
-One real agent round against seed 0 and the clean pair. Record in `docs/LOG.md`: what it chose for plate 1, whether it ran controls, what it answered, and its regret next to the three baselines.
+One real agent round against seed 0 and pair `bla-1673` (the clean one). Record in `docs/LOG.md`: what it chose for plate 1, whether it ran controls, what it answered, and its regret next to the three baselines.
 
 - [ ] **Step 8: Run the whole suite**
 
