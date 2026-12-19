@@ -3,7 +3,7 @@ import pytest
 from src.lab.recipe import Recipe, Layout, LayoutError, validate_layout
 
 def r(**kw):
-    base = dict(annealing_temp_c=55.0, mg_mM=2.0, primer_pair="clean",
+    base = dict(annealing_temp_c=55.0, mg_mM=2.0, primer_pair="bla-1673",
                 primer_nM=250.0, template_copies=1000.0, cycles=40)
     base.update(kw); return Recipe(**base)
 
@@ -30,7 +30,7 @@ def test_out_of_range_magnesium_is_rejected_naming_the_well_and_the_range():
         validate_layout(Layout(wells))
 
 def test_unknown_primer_pair_is_rejected():
-    with pytest.raises(LayoutError, match=r"nonsense.*clean.*dimer"):
+    with pytest.raises(LayoutError, match=r"nonsense.*bla-1673.*bla-1778"):
         validate_layout(Layout({"A1": r(primer_pair="nonsense")}))
 
 def test_mixed_cycle_counts_are_rejected():
@@ -55,3 +55,9 @@ def test_a_gradient_wider_than_the_block_is_rejected():
 def test_round_trip_through_dict():
     layout = full()
     assert Layout.from_dict(layout.to_dict()) == layout
+
+@pytest.mark.parametrize("name", ["clean", "dimer"])
+def test_descriptive_pair_names_are_not_valid(name):
+    # The names are neutral on purpose: "clean"/"dimer" would tell the agent the answer.
+    with pytest.raises(LayoutError, match=name):
+        validate_layout(Layout({"A1": r(primer_pair=name)}))

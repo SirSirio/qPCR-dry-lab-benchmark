@@ -20,7 +20,9 @@ PRIMER_RANGE_NM = (50.0, 1000.0)
 TEMPLATE_RANGE = (0.0, 1e6)
 CYCLES_RANGE = (20, 45)
 
-PRIMER_PAIRS = ("clean", "dimer")
+# Neutral names on purpose: "clean"/"dimer" would tell the agent which pair is the bad one.
+# They must match the keys of PRIMER_PAIRS in src/lab/primers.py (built on 03-truth-model).
+PRIMER_PAIR_NAMES = ("bla-1673", "bla-1778")
 MAX_WELLS = len(ROWS) * len(COLUMNS)
 
 _RANGES = {
@@ -157,10 +159,10 @@ def validate_layout(layout: Layout) -> None:
         )
 
     for well, recipe in wells.items():
-        if recipe.primer_pair not in PRIMER_PAIRS:
+        if recipe.primer_pair not in PRIMER_PAIR_NAMES:
             raise LayoutError(
                 f"{well}: primer pair {recipe.primer_pair!r} is unknown; valid pairs are "
-                f"{', '.join(repr(p) for p in PRIMER_PAIRS)}"
+                f"{', '.join(repr(p) for p in PRIMER_PAIR_NAMES)}"
             )
 
     if not 1 <= len(wells) <= MAX_WELLS:

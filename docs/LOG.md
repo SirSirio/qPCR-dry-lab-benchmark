@@ -451,3 +451,16 @@ right after the one-temperature-per-row check, with the other temperature rule; 
 is in the table's order. Related: "more than 96 wells" also cannot happen once every id is a
 valid A1–H12 key, so in practice the count check only catches an empty layout. It stays, as
 the plan lists it.
+
+## 2026-12-19 — Claude — Task 5 correction: neutral primer pair names
+
+Sirio: the pairs are `bla-1673` and `bla-1778`, not `"clean"`/`"dimer"`. The plan's Task 5 text
+still says `("clean", "dimer")`, but `03-truth-model` renamed the pairs to neutral names
+(`PRIMER_PAIRS` keys in its `src/lab/primers.py`), and descriptive names would tell the agent
+which pair is the dimer-prone one. `src/lab/recipe.py` now accepts only
+`PRIMER_PAIR_NAMES = ("bla-1673", "bla-1778")` (renamed from `PRIMER_PAIRS`, so it is not
+confused with the dict in `primers.py`); still written out, still no import from `truth.py`.
+Once both branches are merged it could read the keys from `primers.py`, which is public.
+Tests: the plan's 11 now use the new names, plus one new test (two cases) that `"clean"` and
+`"dimer"` are rejected; seen failing first, then 13 passed. Whole suite 82 passed.
+The Task 5 text in `docs/PLAN.md` was left as written; only its boxes are ticked.
