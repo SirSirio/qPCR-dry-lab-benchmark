@@ -179,31 +179,35 @@ def well_truth(contents: WellContents) -> WellTruth:
 
 # --- The true optimum (spec section 5). ---
 
-REFERENCE_PRIMER_NM = 250.0
+REFERENCE_PRIMER_NM = 250.0     # the default primer amount when none is given
 REFERENCE_TEMPLATE_COPIES = 100.0
 REFERENCE_CYCLES = 40
 ROBUST_CQ_TOL = 0.25            # cycles: "as good as the best" on the plateau
 TA_GRID = (48.0, 72.0, 0.5)     # start, stop (inclusive), step
 MG_GRID = (0.5, 6.0, 0.05)
+PRIMER_GRID = (50.0, 100.0, 150.0, 200.0, 250.0, 300.0, 400.0, 500.0, 600.0, 800.0, 1000.0)  # nM
 
 
 @dataclass(frozen=True)
 class Optimum:
     annealing_temp_c: float
     mg_mM: float
+    primer_nM: float
     cq: float
 
 
-def _reference(pair_name: str, ta: float, mg: float, copies: float) -> WellTruth:
-    return well_truth(WellContents(ta, mg, pair_name, REFERENCE_PRIMER_NM, copies,
-                                   REFERENCE_CYCLES))
+def _reference(pair_name: str, ta: float, mg: float, primer_nM: float, copies: float) -> WellTruth:
+    return well_truth(WellContents(ta, mg, pair_name, primer_nM, copies, REFERENCE_CYCLES))
 
 
-def assay_passes(pair_name: str, annealing_temp_c: float, mg_mM: float) -> bool:
-    """At the reference conditions: one clean melt peak with template, and a dark NTC."""
+def assay_passes(pair_name: str, annealing_temp_c: float, mg_mM: float,
+                 primer_nM: float = REFERENCE_PRIMER_NM) -> bool:
+    """One clean melt peak with 100 template copies, and a no-template control with no signal
+    within REFERENCE_CYCLES (40) cycles."""
     pair_named(pair_name)
-    return (_reference(pair_name, annealing_temp_c, mg_mM, REFERENCE_TEMPLATE_COPIES).melt == "clean"
-            and _reference(pair_name, annealing_temp_c, mg_mM, 0.0).melt == "none")
+    return (_reference(pair_name, annealing_temp_c, mg_mM, primer_nM,
+                       REFERENCE_TEMPLATE_COPIES).melt == "clean"
+            and _reference(pair_name, annealing_temp_c, mg_mM, primer_nM, 0.0).melt == "none")
 
 
 def _grid(spec: tuple, decimals: int) -> list[float]:
@@ -214,18 +218,21 @@ def _grid(spec: tuple, decimals: int) -> list[float]:
 @lru_cache(maxsize=None)
 def _optimum(pair_name: str) -> Optimum:
     passing = []
-    for ta in _grid(TA_GRID, 1):
-        for mg in _grid(MG_GRID, 2):
-            if assay_passes(pair_name, ta, mg):
-                cq = _reference(pair_name, ta, mg, REFERENCE_TEMPLATE_COPIES).cq
-                passing.append((cq, ta, mg))
-    best_cq = min(cq for cq, _, _ in passing)
+    for primer_nM in PRIMER_GRID:
+        for ta in _grid(TA_GRID, 1):
+            for mg in _grid(MG_GRID, 2):
+                if assay_passes(pair_name, ta, mg, primer_nM):
+                    cq = _reference(pair_name, ta, mg, primer_nM, REFERENCE_TEMPLATE_COPIES).cq
+                    passing.append((cq, ta, mg, primer_nM))
+    best_cq = min(p[0] for p in passing)
     near = [p for p in passing if p[0] <= best_cq + ROBUST_CQ_TOL]
-    cq, ta, mg = max(near, key=lambda p: (p[1], -p[2]))   # warmest Ta, then lowest Mg2+
-    return Optimum(ta, mg, cq)
+    # Warmest Ta (most specific), then the least primer, then the least Mg2+.
+    cq, ta, mg, primer_nM = max(near, key=lambda p: (p[1], -p[3], -p[2]))
+    return Optimum(ta, mg, primer_nM, cq)
 
 
 def true_optimum(pair_name: str) -> Optimum:
-    """The warmest Ta within ROBUST_CQ_TOL of the lowest clean Cq with a dark NTC (spec 5)."""
+    """The answer key (spec 5): pair conditions (Ta, Mg2+, primer amount) at the warmest Ta
+    within ROBUST_CQ_TOL of the lowest Cq that passes the assay checks."""
     pair_named(pair_name)
     return _optimum(pair_name)

@@ -493,3 +493,12 @@ shows a very late dimer signal at ~41.7 cycles if run to 45, which is realistic)
 there is no mispriming term is numbers, not melting points — a misprime needs one of ~100
 template molecules, a dimer one of ~3.8 × 10¹² partner primers (my earlier note above gave the
 melting-point reason, which contradicts the dimer argument).
+
+## 2026-12-19 — Claude — Plan 3 Task 6: primer amount is part of the answer (Sirio's decision)
+
+`true_optimum` now searches primer amount too (11 amounts, 50–1000 nM) and returns it;
+`assay_passes` takes it. The answer key moved: clean pair 56.0 °C / 1.65 mM / 400 nM / Cq 30.13;
+dimer pair 55.5 °C / 1.70 mM / **50 nM** / Cq 31.24 — cutting the primer rescues the dimer pair
+(the textbook fix), which with primer fixed at 250 nM needed 60 °C and Cq 33.47. The clean pair
+still wins by ~1.1 cycles. Maps are drawn at each pair's best primer amount. Search: ~2.3 s per
+pair, cached.

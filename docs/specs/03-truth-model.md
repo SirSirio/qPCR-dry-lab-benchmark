@@ -166,26 +166,29 @@ copies at E = 1 cross at ~30 cycles, a typical SYBR assay), `CLEAN_MAX_DIMER_SHA
 
 A scientist's rule after a gradient: **the warmest annealing temperature that still gives the
 lowest Cq with one melt peak and a dark NTC** (warmer = more specific). `true_optimum(pair)`
-applies it at the reference conditions `primer_nM = 250`, `template_copies = 100`,
-`cycles = 40`, over the grid Ta 48.0–72.0 step 0.5, Mg²⁺ 0.5–6.0 step 0.05:
+applies it at `template_copies = 100`, `cycles = 40`, over the grid Ta 48.0–72.0 step 0.5,
+Mg²⁺ 0.5–6.0 step 0.05, and primer amount 50, 100, 150, 200, 250, 300, 400, 500, 600, 800,
+1000 nM (the answer names all three, Sirio's decision 2026-12-19, D11):
 
 1. Keep grid points where the 100-copy well's melt is `"clean"` **and** the NTC at the same
    (Ta, Mg²⁺) reports `"none"`, both judged at `REFERENCE_CYCLES = 40` ("dark" means no signal
    within 40 cycles).
 2. Among them find the minimum Cq.
 3. Of the points within `ROBUST_CQ_TOL = 0.25` cycles of it, take the highest Ta; ties → the
-   lowest Mg²⁺.
+   least primer, then the lowest Mg²⁺.
 
-Seen in the prototype (scratch script, 2026-12-19):
+Computed by `true_optimum` (2026-12-19):
 
-| Pair | Optimum Ta | Optimum Mg²⁺ | Cq | Tm at that Mg²⁺ |
-|---|---|---|---|---|
-| `bla-1673` (clean) | 55.5 °C | 1.70 mM | 30.13 | 57.78 °C (2.3 °C above Ta) |
-| `bla-1778` (dimer) | 60.0 °C | 2.00 mM | 33.47 | 58.26 °C (Ta 1.7 °C *above* Tm) |
+| Pair | Optimum Ta | Mg²⁺ | Primer | Cq | Limiting Tm there |
+|---|---|---|---|---|---|
+| `bla-1673` (clean) | 56.0 °C | 1.65 mM | 400 nM | 30.13 | 58.36 °C (2.4 °C above Ta) |
+| `bla-1778` (dimer) | 55.5 °C | 1.70 mM | 50 nM | 31.24 | 55.16 °C |
 
-The dimer pair must anneal hotter to keep its NTC dark, and pays ~3.3 cycles (~10× less
-sensitive). The two pairs have genuinely different optima, and the overall right call is the
-clean pair.
+**Less primer rescues the dimer pair**: dimer formation grows roughly with the square of the
+primer amount, so at 50 nM its no-template control stays dark at ordinary temperatures. That is
+the textbook fix for primer dimers. It still trails the clean pair by ~1.1 cycles. With primer
+fixed at 250 nM it would have to run at 60.0 °C (Cq 33.47). The clean pair remains the right
+call.
 
 ## 6. Calibration targets (they become tests)
 
@@ -204,14 +207,15 @@ practice:
 7. Too warm: clean pair, 100 copies, Ta 66 °C undetermined.
 8. Less primer, fewer dimers: dimer pair NTC Cq at Ta 54 °C rises as primer goes 500 → 250 →
    100 nM.
-9. Dimer pair optimum ≥ 2 °C hotter and ≥ 2 cycles later than the clean pair's.
+9. Dimer pair: rescued by the least primer (50 nM); its optimum still ≥ 0.5 cycles later than
+   the clean pair's; at its optimum but 250 nM primer it fails.
 
 ## 7. What Sirio sees at the end
 
 `.venv\Scripts\python.exe -m src.lab.truth_plot` writes to `out/truth/`:
 
-- `cq_map_bla-1673.png`, `cq_map_bla-1778.png`: Cq over annealing temperature × Mg²⁺ at the
-  reference conditions; points that fail (melt not clean, or NTC lit) hatched; the optimum
+- `cq_map_bla-1673.png`, `cq_map_bla-1778.png`: Cq over annealing temperature × Mg²⁺ at that
+  pair's best primer amount, 100 copies, 40 cycles; points that fail (melt not clean, or NTC lit) hatched; the optimum
   starred.
 - `ta_curves.png`: Cq against Ta at 1.75 mM Mg²⁺ for both pairs: 100 copies, 10 000 copies and
   the NTC.
@@ -233,7 +237,8 @@ Taken with Sirio on 2026-12-19 unless marked "on Sirio's behalf".
 | D7 | Free-Mg²⁺ polymerase term (§3.3) | `PLAN.md`'s Gaussian: with any width that keeps 3 mM working it leaves 0.5 mM working too; free Mg²⁺ explains why low Mg²⁺ kills a PCR |
 | D8 | "Best" = warmest Ta within 0.25 cycles of the lowest clean Cq with a dark NTC | Plain minimum Cq: on the clean pair's flat plateau it is the block floor, not what a scientist would pick |
 | D9 | Neutral pair names `bla-1673`, `bla-1778`; sequences in a public module | `PLAN.md`'s `"clean"`/`"dimer"` names, visible to the agent, give the answer away; sequences hidden would stop the textbook strategy from predicting Tm (`docs/OVERVIEW.md`) — on Sirio's behalf |
-| D10 | `true_optimum` returns an `Optimum(annealing_temp_c, mg_mM, cq)` | `PLAN.md`'s bare tuple: Phase 5 needs the Cq to score regret in cycles (§10) — on Sirio's behalf |
+| D10 | `true_optimum` returns an `Optimum(annealing_temp_c, mg_mM, primer_nM, cq)` | `PLAN.md`'s bare tuple: Phase 5 needs the Cq to score regret in cycles (§10) — on Sirio's behalf |
+| D11 | The answer includes the primer amount; the optimum searches it | Primer fixed at 250 nM: a scientist who lowers the primer to beat dimers would earn nothing for it |
 
 ## 9. Known limits (say these out loud)
 
@@ -251,8 +256,8 @@ Taken with Sirio on 2026-12-19 unless marked "on Sirio's behalf".
 
 - **Phase 4 (recipe):** valid `primer_pair` values are `tuple(PRIMER_PAIRS)` from
   `src/lab/primers.py` (public), not the literal `("clean", "dimer")`.
-- **Phase 4 (`submit_answer`):** the answer must name the primer pair as well as Ta and Mg²⁺;
-  choosing the pair is part of the job.
+- **Phase 4 (`submit_answer`):** the answer names the primer pair, Ta, Mg²⁺ **and primer
+  amount**; choosing the pair is part of the job.
 - **Phase 5 (scoring):** score regret in **cycles** (true Cq at the agent's answer minus the
   best clean Cq, with a failed NTC or unclean melt scored as undetermined, both judged at 40
   cycles as in §5), not as distance in

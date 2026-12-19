@@ -553,3 +553,28 @@ little Mg²⁺ fails. Record what Sirio saw and said in `docs/LOG.md`.
 git add src/lab/truth_plot.py tests/test_truth_plot.py docs/LOG.md docs/HANDOFF.md docs/PLAN.md docs/plans/03-truth-model.md
 git commit -m "truth: Cq maps and temperature curves; Phase 2 seen with Sirio"
 ```
+
+---
+
+### Task 6: Primer amount is part of the answer (added 2026-12-19, Sirio's decision after the review)
+
+**Files:**
+- Modify: `src/lab/truth.py`, `src/lab/truth_plot.py`, `tests/test_truth_optimum.py`,
+  `docs/specs/03-truth-model.md` (§4, §5, §7, §8 D11, §10)
+
+**Interfaces:**
+- Produces (changes Task 4's):
+  - `PRIMER_GRID = (50.0, 100.0, 150.0, 200.0, 250.0, 300.0, 400.0, 500.0, 600.0, 800.0, 1000.0)`
+    — nM, the agent's primer range 50–1000
+  - `@dataclass(frozen=True) Optimum: annealing_temp_c: float, mg_mM: float, primer_nM: float, cq: float`
+  - `def assay_passes(pair_name: str, annealing_temp_c: float, mg_mM: float, primer_nM: float = REFERENCE_PRIMER_NM) -> bool`
+  - `true_optimum` searches Ta × Mg²⁺ × `PRIMER_GRID`; tie-break: warmest Ta, then the lowest
+    primer amount, then the lowest Mg²⁺.
+  - Maps are drawn at each pair's optimum primer amount.
+
+- [x] **Step 1:** failing tests in `tests/test_truth_optimum.py`: the answer carries a primer amount from
+  the grid; the clean optimum still meets the literature targets; the dimer pair is rescued by
+  the least primer (50 nM) and still trails the clean pair by ≥ 0.5 cycles; at its optimum but
+  250 nM it fails.
+- [x] **Step 2:** implement; truth suite green; plots redrawn.
+- [x] **Step 3:** spec, LOG, HANDOFF; whole suite; commit `truth: primer amount is part of the answer`.

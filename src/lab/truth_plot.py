@@ -45,19 +45,19 @@ plt.rcParams.update({
 })
 
 
-def _reference(pair_name: str, ta: float, mg: float, copies: float):
-    return well_truth(WellContents(ta, mg, pair_name, REFERENCE_PRIMER_NM, copies,
-                                   REFERENCE_CYCLES))
+def _reference(pair_name: str, ta: float, mg: float, primer_nM: float, copies: float):
+    return well_truth(WellContents(ta, mg, pair_name, primer_nM, copies, REFERENCE_CYCLES))
 
 
 def _cq_map(pair_name: str, path: Path) -> Path:
+    o = true_optimum(pair_name)
     tas, mgs = np.array(_grid(TA_GRID, 1)), np.array(_grid(MG_GRID, 2))
     cq = np.empty((len(mgs), len(tas)))
     fails = np.zeros_like(cq, dtype=bool)
     for j, mg in enumerate(mgs):
         for i, ta in enumerate(tas):
-            cq[j, i] = _reference(pair_name, ta, mg, REFERENCE_TEMPLATE_COPIES).cq
-            fails[j, i] = not assay_passes(pair_name, ta, mg)
+            cq[j, i] = _reference(pair_name, ta, mg, o.primer_nM, REFERENCE_TEMPLATE_COPIES).cq
+            fails[j, i] = not assay_passes(pair_name, ta, mg, o.primer_nM)
 
     # Darker = lower Cq = earlier, stronger signal.
     cmap = LinearSegmentedColormap.from_list("cq", BLUE_RAMP[::-1])
@@ -71,10 +71,9 @@ def _cq_map(pair_name: str, path: Path) -> Path:
     bar.set_label("Cq, 100 copies (cycles) — darker = earlier signal")
     bar.outline.set_visible(False)
 
-    o = true_optimum(pair_name)
     ax.plot(o.annealing_temp_c, o.mg_mM, marker="*", markersize=17, color="#ffffff",
             markeredgecolor=TEXT, markeredgewidth=1.2, zorder=5)
-    ax.annotate(f"best: {o.annealing_temp_c:.1f} °C, {o.mg_mM:.2f} mM Mg²⁺\nCq {o.cq:.1f}",
+    ax.annotate(f"best: {o.annealing_temp_c:.1f} °C, {o.mg_mM:.2f} mM Mg²⁺,\n{o.primer_nM:.0f} nM primers — Cq {o.cq:.1f}",
                 (o.annealing_temp_c, o.mg_mM), xytext=(14, 18), textcoords="offset points",
                 fontsize=9.5, color=TEXT,
                 bbox=dict(boxstyle="round,pad=0.3", fc=SURFACE, ec=TEXT_2, lw=0.6),
@@ -87,8 +86,8 @@ def _cq_map(pair_name: str, path: Path) -> Path:
               loc="upper right", frameon=True, framealpha=0.95, edgecolor=GRID, fontsize=8.5)
     fig.suptitle(f"Primer pair {pair_name}: where the qPCR assay works", x=0.06, ha="left",
                  fontsize=13, fontweight="bold")
-    ax.set_title("250 nM primers, 100 pUC19 copies, 40 cycles   ·   hidden truth — never shown to "
-                 "the agent", loc="left", fontsize=8.5, color=TEXT_2)
+    ax.set_title(f"at its best primer amount, {o.primer_nM:.0f} nM; 100 pUC19 copies; 40 cycles   ·   "
+                 "hidden truth — never shown to the agent", loc="left", fontsize=8.5, color=TEXT_2)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
