@@ -736,7 +736,7 @@ git commit -m "recipe: six-field well recipe and the layout validator"
 
 Pipetting detail: 8 channels, column by column, one tip pickup per column. Volumes per 25 µL reaction: 12.5 µL master mix, a Mg top-up computed from `mg_mM` against a 25 mM stock, primers from `primer_nM` against a 10 µM stock, template from `template_copies` against a 10⁵ copies/µL stock, water to 25 µL. Water is the fifth trough.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_run.py
@@ -816,21 +816,21 @@ def test_a_faulted_well_is_in_the_log_and_nowhere_else():
     assert m.melt == "none"
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_run.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.run'`
 
-- [ ] **Step 3: Implement `src/lab/run.py`**
+- [x] **Step 3: Implement `src/lab/run.py`**
 
 `run_id` is `f"plate-{len(lab._truth_by_run) + 1:02d}"` — short enough for an agent to type. Reset the plate's well volumes to zero at the start of each `run_plate` (`well.tracker.set_volume(0.0)`), since the simulated plate is reused.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_run.py -v`
 Expected: 7 passed
 
-- [ ] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/run.py tests/test_run.py docs/LOG.md docs/PLAN.md
@@ -840,6 +840,19 @@ git commit -m "wiring: run_plate pipettes, seals, cycles; read_plate returns noi
 ---
 
 ### Task 7: Run state on disk, costs, and the CLI
+
+> **Read first — what Task 6 left for this task (2026-12-19, `src/lab/run.py`):**
+> 1. **The answer has four parts**: `submit_answer(lab, primer_pair, annealing_temp_c, mg_mM,
+>    primer_nM, rationale) -> Answer` (spec 03 §10, D11). The CLI needs `--pair` as well as
+>    `--primer-nm`; `state.json`'s `answer` stores all four.
+> 2. **A `Lab` lives in memory only.** Each CLI command is a new process, so `read-plate` after
+>    `run-plate` must rebuild the plate: `plate_outcome(layout, seed, plate_index)` gives its
+>    readings and truth from the seed and the plate's number alone (each plate has its own
+>    generator, `default_rng([seed, plate_index])`). Store the seed and the layouts in the run
+>    directory, never the truth or the measurements' source. `run_plate` no longer takes the state
+>    object the plan mentions: the CLI does the bookkeeping around it.
+> 3. Undetermined wells read `cq == cycles` with melt `"none"`; show them as undetermined.
+> 4. `run_plate` swallows PyLabRobot's printing; keep stdout for the JSON only.
 
 **Files:**
 - Create: `src/lab/state.py`, `src/lab/costs.py`, `src/lab/cli.py`
@@ -990,6 +1003,12 @@ git commit -m "run state on disk, cost accounting, and the five CLI tools"
 
 ### Task 8: The three non-LLM strategies
 
+> **Read first — from Task 6 (2026-12-19):** the answer is four parts (pair, annealing temp, Mg,
+> primer amount), so `Strategy.answer` returns `(primer_pair, ta, mg, primer_nM, rationale)` and
+> `StrategyResult.answer` the first four. **Open, for Sirio:** spec §10 says choosing the pair is
+> part of the job, but `run_strategy(..., pair=...)` hands the strategy one pair. Decide before
+> writing this task whether strategies screen both pairs or are given one.
+
 **Files:**
 - Create: `src/strategies/base.py`, `src/strategies/random_search.py`, `src/strategies/textbook.py`, `src/strategies/gp.py`
 - Test: `tests/test_strategies.py`
@@ -1079,6 +1098,10 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 ---
 
 ### Task 9: Scoring and plots
+
+> **Read first — from Task 6 (2026-12-19):** `regret` takes the four-part answer (pair, Ta, Mg,
+> primer amount) and scores it in cycles against the best clean Cq, per spec 03 §10. Settle with
+> the spec whether "best" is over both pairs or only the pair answered.
 
 **Files:**
 - Create: `src/scoring/score.py`, `src/scoring/plots.py`
