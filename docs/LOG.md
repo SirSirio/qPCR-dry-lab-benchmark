@@ -950,3 +950,24 @@ Surprises:
 
 Tests: `tests/test_strategies.py`, 19 (one slow, about a minute). Suite 219 passed, slow
 test included.
+
+## 2026-12-19 — Claude — Final review of Task 8
+
+Verdict: ready with fixes. Fixed on `08-strategies`, no strategy decision changed except the
+textbook last resort:
+
+- `regret_of(pair, ta, mg, primer_nM)` added in `src/scoring/score.py`; `regret(result)` wraps it.
+  Tasks 9 and 10 can score an agent's answer read from `state.json`. The scorer no longer imports
+  the strategies at runtime. New test pins "best over both pairs" (each pair's own optimum).
+- `paired_layout` now raises a clear error for a 9th row or a row of more than 6 conditions,
+  instead of silently dropping wells.
+- Textbook last resort: if nothing passes anywhere, the answer is the best clean condition, and
+  candidates plate 3 just disproved come after the others. The seed-15 fix in the entry above
+  still holds (all three plates' controls are used). Comments and docstring corrected.
+- `docs/PLAN.md` Tasks 8 and 9 now say what was built; `docs/HANDOFF.md` points to plan 9.
+
+Two plan-level questions passed to Sirio (end of `docs/PLAN.md`, not decided):
+1. Regret saturates: the good pair's optimum is the warmest point of a plateau, so answers on it
+   score 0 and strategies differ only by rare failures. Decide before Task 9.
+2. Fairness: the textbook protocol reads both pairs' primer sequences; agents are not told them.
+   Give them to agents or record the asymmetry. For plan 10.
