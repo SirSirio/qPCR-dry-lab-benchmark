@@ -833,3 +833,25 @@ in `move_plate_to` (`test_the_liquid_handler_records_each_carry_as_a_left_grip`)
 width had no test of its own: the jaw test covers it (with the width wrongly set to the plate's
 length it fails at 125.6 mm); the reach test's docstring no longer claims it. Six minors deferred,
 listed in `docs/HANDOFF.md`. Suite 115 passed.
+
+## 2026-12-19 — Claude — Plan 6 (Task 6): the wiring
+
+Branch `06-wiring`, from `main` after plan 2b's merge. New `src/lab/run.py`: `open_lab(seed)`,
+`run_plate` (check the layout → work out what really lands in each well → pipette it on the
+STARlet, column by column, fresh tips per column → seal → qPCR with one annealing temperature per
+row → plate home → keep the readings), `read_plate`, `sequence_wells`, `declare_criteria`,
+`submit_answer`. The agent gets back only a run id, the well count, faults and a log; the noisy
+readings are drawn once inside `run_plate`, so reading twice gives the same numbers.
+
+Surprises, and the calls made (all in the plan's ledger):
+- **The plan's dimer test was stale.** With 1000 template copies the merged truth model barely
+  shows the trap (A1 at 48 °C: 8.5 % dimer, the clean/mixed border), and above ~62 °C neither pair
+  amplifies, so row H reads "none", not "clean". The tests now use 100 copies, where A1 is clearly
+  mixed and row E (60 °C) clean.
+- **The answer has four parts** (pair, annealing temp, Mg, primer amount), per the truth-model
+  spec, not the plan's two.
+- **Template stock 10⁶ copies/µL**, not 10⁵: at 10⁵ the largest allowed well overflows 25 µL.
+- **PyLabRobot's simulators print every step**, trough names included ("primers_dimer" would tell
+  the agent which pair is the trap). `run.py` swallows that output; a test checks the run prints
+  nothing and the log names no trough.
+Tests: `tests/test_run.py`, 16 (the plan's 7 + 9). Suite 157 passed.

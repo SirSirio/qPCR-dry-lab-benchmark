@@ -736,7 +736,7 @@ git commit -m "recipe: six-field well recipe and the layout validator"
 
 Pipetting detail: 8 channels, column by column, one tip pickup per column. Volumes per 25 µL reaction: 12.5 µL master mix, a Mg top-up computed from `mg_mM` against a 25 mM stock, primers from `primer_nM` against a 10 µM stock, template from `template_copies` against a 10⁵ copies/µL stock, water to 25 µL. Water is the fifth trough.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_run.py
@@ -816,21 +816,21 @@ def test_a_faulted_well_is_in_the_log_and_nowhere_else():
     assert m.melt == "none"
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_run.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.run'`
 
-- [ ] **Step 3: Implement `src/lab/run.py`**
+- [x] **Step 3: Implement `src/lab/run.py`**
 
 `run_id` is `f"plate-{len(lab._truth_by_run) + 1:02d}"` — short enough for an agent to type. Reset the plate's well volumes to zero at the start of each `run_plate` (`well.tracker.set_volume(0.0)`), since the simulated plate is reused.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_run.py -v`
 Expected: 7 passed
 
-- [ ] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/run.py tests/test_run.py docs/LOG.md docs/PLAN.md
