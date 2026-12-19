@@ -59,5 +59,7 @@ def some_results():
     bad = ("bla-1778", 48.0, 1.5, 250.0)
     o = true_optimum("bla-1673")
     edge = ("bla-1673", o.annealing_temp_c - 1.4, o.mg_mM, o.primer_nM)   # passes, margin 0.2 C
+    near = ("bla-1673", 54.0, 1.5, 100.0)   # passes, Cq 30.30: regret 0.17 but off the plateau
     return [_result("random_search", 0, good), _result("random_search", 1, bad),
+            _result("random_search", 2, near),
             _result("textbook", 0, good), _result("gp", 0, edge)]

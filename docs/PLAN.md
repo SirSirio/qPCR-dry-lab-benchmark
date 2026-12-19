@@ -1125,9 +1125,11 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 > clean pair's plateau (open question 3), so the scoreboard follows how experts compare search
 > methods (COCO benchmarking: *did it reach the target, and what did it cost to get there*) and
 > how a qPCR scientist judges an assay (MIQE: specificity first, then Cq, then robustness):
-> 1. **Success** — the answer passes (`assay_passes`) and its regret is at most
->    `ROBUST_CQ_TOL` = 0.25 cycles, the same tolerance that defines the plateau. Report the
->    success rate and the failure count per strategy.
+> 1. **Success** — the answer passes (`assay_passes`) and its true Cq is within
+>    `ROBUST_CQ_TOL` = 0.25 cycles of the lowest passing Cq (over both pairs), i.e. it is on the
+>    §5 plateau. (Not "regret ≤ 0.25": regret starts from the answer key, which sits about 0.23
+>    above the lowest passing Cq.) Report the success rate per strategy, with failures split
+>    into "fail assay" (does not pass) and "near miss" (passes, off the plateau).
 > 2. **Cost** — plates, wells, EUR, simulated minutes, tool calls, as before.
 > 3. **Regret in cycles** — kept unchanged (spec 03 §10); it matters when a strategy misses.
 > 4. **Robustness: Ta margin (Sirio: "put the robustness column in now").** How far the
@@ -1153,10 +1155,10 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 - Consumes: `StrategyResult` (Task 8), `true_optimum`, `assay_passes`, `ROBUST_CQ_TOL` (Task 3), `Spend` (Task 7).
 - Produces:
   - `regret(result)`, `regret_of(pair, ta, mg, primer_nM)` — unchanged.
-  - `SUCCESS_REGRET = ROBUST_CQ_TOL`, `CYCLER_TA_TOLERANCE_C = 0.5`, `TA_MARGIN_STEP_C = 0.1`, `TA_MARGIN_CAP_C = 3.0`
-  - `def is_success(pair, ta, mg, primer_nM) -> bool` — passes and regret ≤ `SUCCESS_REGRET`
+  - `PLATEAU_TOL_CQ = ROBUST_CQ_TOL`, `CYCLER_TA_TOLERANCE_C = 0.5`, `TA_MARGIN_STEP_C = 0.1`, `TA_MARGIN_CAP_C = 3.0`
+  - `def is_success(pair, ta, mg, primer_nM) -> bool` — passes and true Cq ≤ lowest passing Cq + `PLATEAU_TOL_CQ`
   - `def ta_margin_of(pair, ta, mg, primer_nM) -> float` — the largest d (multiple of the step, at most the cap) such that `assay_passes` holds at every step in [ta − d, ta + d]; 0.0 if the answer fails
-  - `@dataclass(frozen=True) ScoreRow: strategy, seed, pair, regret, success, ta_margin_c, fragile, plates, wells, eur, minutes, tool_calls` — `fragile` is success and margin < `CYCLER_TA_TOLERANCE_C`
+  - `@dataclass(frozen=True) ScoreRow: strategy, seed, pair, regret, passes, success, ta_margin_c, fragile, plates, wells, wells_sequenced, eur, minutes, tool_calls` — `fragile` is success and margin < `CYCLER_TA_TOLERANCE_C`
   - `def score(results: Iterable[StrategyResult]) -> list[ScoreRow]`
   - `def comparison_table(rows: list[ScoreRow]) -> str` — a markdown table, one line per strategy: runs, success rate, failures, fragile answers, median and mean regret, median Ta margin, median of each cost
   - `def regret_vs_cost(rows: list[ScoreRow], out_dir: Path) -> list[Path]` — one matplotlib figure per cost axis (plates, wells, EUR, simulated minutes, tool calls), regret on y, failures and fragile answers marked differently, written as PNG; the tool-calls axis says it is a lower bound

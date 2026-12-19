@@ -216,7 +216,8 @@ def _grid(spec: tuple, decimals: int) -> list[float]:
 
 
 @lru_cache(maxsize=None)
-def _optimum(pair_name: str) -> Optimum:
+def _passing(pair_name: str) -> tuple:
+    """Every grid point that passes the assay checks: (cq, ta, mg, primer_nM)."""
     passing = []
     for primer_nM in PRIMER_GRID:
         for ta in _grid(TA_GRID, 1):
@@ -224,6 +225,18 @@ def _optimum(pair_name: str) -> Optimum:
                 if assay_passes(pair_name, ta, mg, primer_nM):
                     cq = _reference(pair_name, ta, mg, primer_nM, REFERENCE_TEMPLATE_COPIES).cq
                     passing.append((cq, ta, mg, primer_nM))
+    return tuple(passing)
+
+
+def best_passing_cq(pair_name: str) -> float:
+    """The lowest reference Cq on the spec-5 grid among conditions that pass the assay checks."""
+    pair_named(pair_name)
+    return min(p[0] for p in _passing(pair_name))
+
+
+@lru_cache(maxsize=None)
+def _optimum(pair_name: str) -> Optimum:
+    passing = _passing(pair_name)
     best_cq = min(p[0] for p in passing)
     near = [p for p in passing if p[0] <= best_cq + ROBUST_CQ_TOL]
     # Warmest Ta (most specific), then the least primer, then the least Mg2+.

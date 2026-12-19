@@ -1020,3 +1020,33 @@ Surprises:
 - `tests/test_cli.py` runs `.venv\Scripts\python.exe` by a relative path, so in a git worktree
   with no `.venv` its tests fail with "file not found". I put a junction to the main `.venv`
   in the worktree (git-ignored) to run them; they pass. Not changed in the tests.
+
+## 2026-12-19 — Claude — Plan 9 final review fixes
+
+What changed, in plain words:
+- **Success now means "on the plateau".** An answer succeeds if it passes the assay checks and its
+  true Cq is within 0.25 cycles of the lowest Cq that passes (about 29.90, found at 48 °C, 1.70 mM,
+  250 nM). Before, it was "regret ≤ 0.25", but regret starts from the answer key (30.13), so that
+  window was only about 0.48 cycles wide on the cool side and let some off-plateau answers through.
+  `truth.py` now exposes `best_passing_cq(pair)`; `true_optimum` uses the same cached scan.
+  Regret itself is unchanged.
+- **Failures are split:** "fail assay" (unclean melt or lit no-template control) and "near miss"
+  (passes, but off the plateau). Plots use four markers for success, fragile success, near miss
+  and fail assay; strategies are nudged sideways so they no longer hide each other.
+- **Robustness** is now the median and the minimum Ta margin over successes only ("—" if none).
+- Also: a "median wells sequenced" column, medians printed with `:g`, a footnote that tool calls
+  are a lower bound, `OUT_DIR` anchored to the project root, `score_answer(...)` for plan 10
+  (`answer=None` scores as fail assay), and a docstring on the 48–72 °C setpoint limit.
+
+New table (seeds 0–19):
+
+| strategy | runs | success rate | fail assay | near miss | fragile | median regret | mean regret | median Ta margin (C) | min Ta margin (C) | median plates | median wells | median wells sequenced | median EUR | median minutes | median tool calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random_search | 20 | 65% | 1 | 6 | 0 | 0.00 | 0.62 | 3 | 0.6 | 3 | 288 | 0 | 115.20 | 321 | 7 |
+| textbook | 20 | 100% | 0 | 0 | 0 | 0.00 | 0.00 | 3 | 3 | 3 | 194 | 0 | 77.60 | 306.3 | 8 |
+| gp | 20 | 95% | 0 | 1 | 0 | 0.00 | 0.00 | 3 | 3 | 3 | 288 | 0 | 115.20 | 321 | 7 |
+
+Random search drops from 80% to 65% under the stricter rule: most of its misses are near misses
+(it passes but lands off the plateau), only one answer fails the assay. The Gaussian process has
+one near miss. The minimum margin separates the strategies where the median (at the 3.0 cap)
+did not: random search's worst success is only 0.6 °C from failing.

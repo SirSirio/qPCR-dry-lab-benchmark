@@ -12,7 +12,7 @@ from src.strategies.random_search import RandomSearch
 from src.strategies.textbook import TextbookProtocol
 
 SEEDS = range(20)
-OUT_DIR = Path("out/scoring")
+OUT_DIR = Path(__file__).resolve().parents[2] / "out" / "scoring"
 
 
 async def _run_all():
