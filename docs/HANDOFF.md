@@ -9,9 +9,14 @@ onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
 (`1d38e28`, suite 141 passed). Next on the main line: plan 6 (wiring); its interface to the
 workcell (`build_workcell`, `move_plate_to`, the field names, 8 row zones) is unchanged.
 **Plan 6 (wiring) merged. Plan 7 (run folder, costs, CLI) merged into `main`
-(`b671cb4`), reviewed and fixed, suite 200 passed.** Plan 8 (three non-LLM strategies) is built on branch `08-strategies` and reviewed. Next: plan 9
-(scoring and plots), once Sirio settles two open questions at the end of `docs/PLAN.md` (regret
-saturates; agents may not see primer sequences the textbook protocol reads).
+(`b671cb4`), reviewed and fixed, suite 200 passed.** Plan 8 (three non-LLM strategies) merged.
+**Plan 9 (scoring and plots) merged into `main` (`0171b54`), 2026-12-19, suite 241 passed.**
+Success = passes and Cq within 0.25 of the lowest passing Cq (the §5 plateau); columns for fail
+assay, near miss, fragile (Ta margin < 0.5 °C, CFX Opus 96 rating), min Ta margin, costs.
+`python -m src.scoring` writes `out/scoring/` (table + five PNGs); table in `docs/LOG.md`.
+Baselines: textbook 100% / €77.60, GP 95%, random 65%. For plan 10: `score_answer(strategy,
+seed, answer | None, spend)` scores an agent's answer (None = no answer = fail assay). Still
+open for plan 10: agents may not see the primer sequences the textbook protocol reads.
 For plan 10: the agent's run folder must be read-only to it (it could edit `state.json`).
 
 ## Working with Sirio
