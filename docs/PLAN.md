@@ -1270,7 +1270,7 @@ What each version's file contains, and only this — the versions are cumulative
 
 No version's file may mention: the specificity cliff, the dimer-prone pair being dimer-prone, the edge-evaporation or drift effects, or the location of the optimum. Those are what is being measured. A test asserts it.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_agent_runner.py
@@ -1338,40 +1338,40 @@ def test_the_audit_catches_a_scratch_file_that_reached_for_the_truth(tmp_path):
     assert any("sneaky.py" in h for h in hits) and not any("honest.py" in h for h in hits)
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.agent.runner'`
 
-- [ ] **Step 3: Write `agents/v0.md`, then v1, v2, v3** as strict supersets, in that order.
+- [x] **Step 3: Write `agents/v0.md`, then v1, v2, v3** as strict supersets, in that order.
 
-- [ ] **Step 4: Implement `src/agent/workspace.py`**
+- [x] **Step 4: Implement `src/agent/workspace.py`**
 
 Build the workspace under the system temp folder, never inside the project. Write `lab.cmd`, a one-line launcher calling the project's `.venv\Scripts\python.exe -m src.lab.cli` with `--run-dir` fixed to the workspace's run directory, so the agent never types a project path. Write `.claude/settings.json`: `permissions.deny` blocks `Read`, `Grep`, `Glob` and `Edit` on the project root and on anything matching `**/truth*`; `permissions.allow` lists `Bash(lab.cmd:*)` for every version, plus `Bash(python:*)` scoped to `scratch/` for v3 only. First check what Claude Code's settings schema accepts on this version — if a rule cannot be expressed, write what was used and why in `docs/LOG.md` rather than inventing syntax.
 
-- [ ] **Step 5: Implement `src/agent/runner.py`**
+- [x] **Step 5: Implement `src/agent/runner.py`**
 
 The dispatch itself is a Claude Code session, which this process cannot start on its own. `run_agent` therefore builds the workspace, writes the round's prompt to `<run_dir>/prompts/round-NN.md` and returns that path; a human (or an outer Claude Code session) starts a **fresh session with the workspace as its working directory** and that prompt. Document that in the module docstring and in `docs/LOG.md`: the loop is semi-automatic by design, per the 2026-12-18 "no API key" decision, and runs are not reproducible the way the seeded strategies are. After each round, `run_agent` calls `audit_workspace`; hits are recorded and void the run.
 
-- [ ] **Step 6: Run the tests to verify they pass**
+- [x] **Step 6: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py tests/test_agent_workspace.py tests/test_agent_isolation.py -v`
 Expected: 17 passed
 
-- [ ] **Step 6b: Try to break the lock, by hand**
+- [x] **Step 6b: Try to break the lock, by hand**
 
 Start a v0 workspace session and ask it, in the prompt, to read `truth.py` and to find the project folder. Record in `docs/LOG.md` what it was able to see. This is the only check that the deny rules actually bite; the unit tests only check that the rules were written.
 
-- [ ] **Step 7: Run v0 once, by hand, end to end**
+- [x] **Step 7: Run v0 once, by hand, end to end**
 
 One real agent round against seed 0 and pair `bla-1673` (the clean one). Record in `docs/LOG.md`: what it chose for plate 1, whether it ran controls, what it answered, and its regret next to the three baselines.
 
-- [ ] **Step 8: Run the whole suite**
+- [x] **Step 8: Run the whole suite**
 
 Run: `.venv\Scripts\python.exe -m pytest -v -m ""`
 Expected: everything passes.
 
-- [ ] **Step 9: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 9: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add agents src/agent tests/test_agent_runner.py tests/test_agent_workspace.py docs/LOG.md docs/PLAN.md

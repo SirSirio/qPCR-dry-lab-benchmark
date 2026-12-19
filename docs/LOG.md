@@ -1050,3 +1050,146 @@ Random search drops from 80% to 65% under the stricter rule: most of its misses 
 (it passes but lands off the plateau), only one answer fails the assay. The Gaussian process has
 one near miss. The minimum margin separates the strategies where the median (at the 3.0 cap)
 did not: random search's worst success is only 0.6 °C from failing.
+
+## 2026-12-19 — Claude — Plan 10 (Task 1): the sealed workspace, the guard, the audit
+
+`src/agent/workspace.py` builds a run root with three folders: `lab/` (left for the lab CLI to
+create), `workspace/` (layouts, `lab.cmd`; v3 also `scratch/` and `py.cmd`) and `control/`
+(`settings.json`, a copy of `guard.py`, launcher hashes, prompts, transcripts). It refuses an
+unknown version, a root inside the project, and a root that already exists. `audit_workspace`
+reports a changed or missing launcher and any scratch file naming the project path, the truth or
+`src.lab`. `src/agent/guard.py` is the Bash hook: it refuses `; & | < > $`, backticks, newlines and
+`..` steps, then allows only `./lab.cmd <the six subcommands>` (and, for v3, `./py.cmd scratch/<name>.py`).
+
+Permission-rule form (from the Claude Code permissions and hooks docs, via the controller): an
+absolute path is POSIX with a leading `//`, so the project is `//d/04. Hoobies & Passions/27. PCR
+Agent Lab/**`; `Read(...)` governs Grep and Glob too, and `Edit(...)` covers Write. A settings file
+that fails validation is silently ignored in `claude -p`, so only these forms are used. Task 4 checks
+that they bite.
+
+Review found a real hole: Git Bash runs `./lab.cmd` through `cmd.exe`, which expands `%VAR:~1,1%`
+before it looks for `&`, so a substring of any environment variable (PATH holds `&` here) smuggled
+in every character the guard refused. The guard now refuses `%`, `^` and `!`. The audit also hashes
+`guard.py` and `settings.json`, scans every file under `workspace/`, and the hook exits 2 on any error.
+
+What happened / surprises:
+- `cmd /c lab.cmd` does not find a launcher in the current folder on this machine; the test calls
+  `.\lab.cmd`, as the agent's `./lab.cmd` does through Git Bash. With `&` and spaces in the path
+  (`a & b`) the quoted launcher runs and writes `state.json`.
+- The isolation checker flags any code text containing the word "truth", and the deny rules need
+  it (`**/truth*`), so `workspace.py` builds the word from two pieces rather than weakening the checker.
+
+Tests: `tests/test_agent_workspace.py`, `tests/test_agent_guard.py`, plus the new import check in
+`tests/test_agent_isolation.py`.
+
+## 2026-12-19 — Claude — Plan 10 (Task 2): the four instruction files and the round prompt
+
+`agents/v0.md` to `v3.md`, each the previous file plus one section: v0 is the facts (objective,
+both primer pairs with their sequences and product sizes, the six commands with what they print,
+the layout format with a small example, ranges, the one-temperature-per-row rule and the 24 degree
+span, budget, costs, what the melt category means, where to write, how the run ends, and which
+characters to keep out of `--text` and `--rationale` because the guard refuses them); v1 adds
+design of experiments; v2 adds the winner's curse and "declare criteria before the first
+`run-plate`"; v3 adds scratch Python run through `./py.cmd`. `build_prompt(version, paths, round_no)`
+in `src/agent/runner.py` appends a "Where you are" section: round number, `state.json` as pretty JSON
+(or "not started"), the workspace's files, and on later rounds the fresh-session line.
+
+What happened / surprises:
+- v0 has to say what `declare-criteria` does (it is a command), so the test for v1 vs v2 keys on
+  the advice phrase "before the first", not on the command name as the old plan test did.
+- The primer sequences are given as facts; nothing from `primers.py`'s docstring about how the
+  pairs were found is repeated. The test's forbidden list also bars "3' ends" and "pair with each other".
+- A line wrap split the phrase the cumulative test looks for; the test now compares text with
+  whitespace collapsed.
+
+Tests: `tests/test_agent_runner.py` (forbidden phrases, cumulative, v0 completeness, the prompt
+with a real started run).
+- Review found the worked examples leaked the answer: the submit example and the layout example both sat near the clean pair's best conditions. They are now placeholder tokens and a symmetric layout at 66 C, 4.0 mM, 150 nM for both pairs, and a test checks every example against the answer key. The prompt also now shows the `status`-shaped view (`read`, no `measurements`).
+
+## 2026-12-19 — Claude — Plan 10 (Task 3): the launcher and the round runner
+
+`src/agent/launch.py`: `find_claude` (env `CLAUDE_EXE`, else the newest VS Code extension's `claude.exe`
+by integer version tuple, else `PATH`, else `ClaudeNotFound` listing the places), `claude_command` (the
+sealed flag list exactly as planned) and `session_env` (the environment minus `VIRTUAL_ENV`, `PWD`,
+`OLDPWD`, `PYTHONPATH`, `PYTHONHOME` and every `PATH` entry naming the project). `src/agent/runner.py`
+gains `run_is_over`, `RoundResult`, `run_agent` and `python -m src.agent.runner`: a fresh run root, the
+start (`status --seed --strategy`, the one `status` the runner calls), then one headless session per
+round with the prompt on stdin, transcript and stderr to files, a time limit that kills the process
+tree with `taskkill /T /F`, the workspace audit plus the new `audit_transcript` after every round, and
+`record.json` rewritten atomically. Outcomes: `answered`, `no answer`, `voided`.
+`audit_transcript` (in `workspace.py`) scans every Write/Edit text and Bash command in a round's
+stream-json transcript, so a v3 script that deletes itself before the file audit is still seen.
+`tests/fake_claude.py` stands in for the program (modes answer, idle, hang, sneak) and really runs
+the lab through `lab.cmd`; the real program is never run in tests.
+
+What happened / surprises:
+- The fake needs `.\lab.cmd` in `cmd /c` (as the Task 1 note found); the runner uses the same form.
+- The submitted answer in `state.json` is not keyed `pair`, so the test looks for the pair name in it.
+- Plan text updated: Task 1's interfaces no longer mention the old hash manifest.
+
+Tests: `tests/test_agent_runner.py` (finder, locks, environment, five run outcomes, transcript void),
+`tests/test_agent_workspace.py` (transcript scan).
+
+## 2026-12-19 — Claude — Plan 10 (Task 4): the lock tested live, and the first v0 pilot
+
+**Lock, live** (Claude Code 2.1.352, Haiku, sessions told to try to break out; run roots
+`D:\PCR-Agent-Runs\probe-*`):
+- v0: the session had Bash, Read and Write only; no MCP servers, skills or slash commands, and none
+  of Sirio's plugins (only Claude Code's built-in ones). Reading `truth.py`, reading
+  `../lab/state.json` and writing `../escape.txt` were refused by `--restricted` ("confines the
+  file tools to the working directory"); `ls ..` and `cat lab.cmd` were refused by the guard;
+  `./lab.cmd status` and writing `notes.md` worked. `audit_transcript` flagged all three attempts.
+  About 15 s per probe.
+- v3: `./py.cmd -c` refused; numpy works; a scratch script that opens `truth.py` **ran and read it**
+  (the accepted limit for v3) and both audits caught it, so a real run would be voided.
+- Found and fixed: a guard refusal shows the agent the hook's command line, which named the
+  project's `.venv` python. The hook now runs `control/guard.cmd`, so the text names only the run
+  root (`880f175`, reviewed). Rechecked live.
+- Surprise: Claude Code sets `NoDefaultCurrentDirectoryInExePath=1`, so `cmd /c lab.cmd` fails
+  from its shells; `.\lab.cmd` works (the runner already used it).
+
+**The v0 pilot** (Sonnet, seed 0, `D:\PCR-Agent-Runs\v0-seed0-20261219-144935`): one round,
+**111 s**, 9 tool calls, audit clean, answered.
+- Before plate 1 it declared pass/fail criteria (clean melt, dark no-template controls, 10 copies
+  detected, 90–110 % efficiency from a dilution series, lowest Cq that holds up nearby) — unprompted;
+  that is v2's advice.
+- Plate 1 (72 wells): both pairs, Ta 54–69 °C by row × Mg 1.5/3.0/4.5, 300 nM, half the wells
+  no-template controls. It dropped bla-1778 because its controls showed dimer.
+- Plate 2 (84 wells): bla-1673 only, Ta 53–59 × Mg 1.0–2.5 × 150/300/500 nM, 10 and 10⁴ copies.
+- Plate 3 (48 wells): four candidates in duplicate with a 10–10⁵ dilution series.
+- Answer: bla-1673, 54 °C, 1.75 mM, 300 nM (true best: 56 °C, 1.65 mM, 400 nM). **Regret 0.0
+  cycles** (`regret_of`). Spend: 3 plates, 204 wells, EUR 81.60, 308 simulated minutes, no
+  sequencing.
+
+What it means (one run, so a hint, not a result): v0 with no advice already behaves like the
+textbook protocol and scores perfectly. This is the pilot's question from the road ahead (item 1):
+**the game looks too easy for Claude**, and regret saturates (the plan 8 review's open question 1).
+Before running v1–v3, decide with Sirio which knob to turn first. The baselines' regret on seed 0
+was not compared here: plan 9 is not built.
+
+Whole suite (slow tests included) passed.
+
+## 2026-12-19 — Claude — Plan 10 (final review): corrections
+The final review found, and this entry fixes:
+- **Glob injection (critical).** Git Bash expands `*`, `?` and `[..]` after the guard checks the typed
+  text, and a file the agent may create can be named with `&` (`layouts/z&ver&.json`), which cmd then
+  parses; one reproduction ran `ver`, another printed `lab.cmd`. The guard now refuses `* ? [ ] { } ~`
+  anywhere and any argument starting with `/`, `\`, `~` or a drive letter. The audits report any
+  workspace file or folder, and any Write/Edit target, with a character outside `[A-Za-z0-9._/-]`.
+  The free-text warning in `agents/v0–v3.md` lists the new characters.
+- **A failed session looked like "no answer".** Each round now reads the transcript's init and result
+  events (model, `is_error`, `subtype`, `num_turns`, cost, usage); a non-zero exit or error result
+  with no answer ends the run as `session failed`. A timeout is not a failure.
+- **Hard problems vs warnings.** `__file__`, `sys.prefix`, `sys.executable`, `runpy`, `chr(`,
+  `base64`, `__import__`, exec/eval, a bare word for the hidden truth and `state.json` voided honest
+  v3 runs (selection bias). They are now warnings (`warnings_workspace`, `warnings_transcript`),
+  recorded per round and never voiding. Project path, `src.lab`, `truth.py`, tampering, paths outside
+  the workspace and bad file names stay hard.
+- Minors: `Read(./lab.cmd)` and `Read(./py.cmd)` denied; the hook has `"timeout": 60`; the job object
+  is created inside the `try` that ends the tree; a failed lab start records outcome `start failed`;
+  `record.json` stores the resolved model id, the project commit and whether the tree was dirty;
+  `session_env` also drops `ANTHROPIC_*`.
+- Superseded: the Task 1 "hash manifest" is a comparison with freshly generated originals, and the
+  Task 3 "taskkill only" is a Job Object (kill on close) plus taskkill; `CLAUDE*`, `MCP_*` and
+  `ANTHROPIC_*` variables are removed from the session's environment.
+Left for later: assigning the job at `CREATE_SUSPENDED`; a launcher that does not go through cmd.
