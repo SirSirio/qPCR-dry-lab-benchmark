@@ -1,9 +1,11 @@
 # Handoff — where the project stands
 
 Last updated 2026-12-18. Read this first when picking the project up in a new session, then the
-tail of `docs/LOG.md`. Next step in one line: **plan 2 is complete** (all seven tasks ticked, final review done, its
-fixes in). Next: Sirio decides where to merge `02-digital-twin`, and researches which real sealer
-and qPCR machine to model (their shapes are placeholder boxes today).
+tail of `docs/LOG.md`. Next step in one line: **plan 2 (the digital twin) is complete and is `main`** (created
+2026-12-19 from `02-digital-twin`). The project's main line continues with `docs/PLAN.md` Task 3
+onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
+(`.claude/worktrees/`). Real sealer / qPCR shapes are a low-priority twin improvement, not the
+next plan: the benchmark does not depend on them.
 
 ## Working with Sirio
 
