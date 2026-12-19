@@ -37,8 +37,10 @@ different knobs and scoring.)
 `data/README.md`). Never downloaded at run time.
 
 **The two candidates**, both inside *bla* (NEB: `complement(1626..2486)`), both meeting
-ordinary qPCR design rules (18–24 nt, GC 40–60 %, a G or C at the 3′ end, Tm within 1 °C of
-each other, a 70–150 bp product, one perfect binding site each):
+ordinary qPCR design rules (18–24 nt, GC 40–60 %, Tm within 1 °C of each other, a 70–150 bp
+product, one perfect binding site each). `bla-1673` also has a G or C in its last two bases
+(a "GC clamp"); `bla-1778`'s reverse primer ends in `…AAA`, a second, minor flaw a primer
+designer would flag:
 
 | Name | Forward 5′→3′ | Reverse 5′→3′ | Product | How it was found |
 |---|---|---|---|---|

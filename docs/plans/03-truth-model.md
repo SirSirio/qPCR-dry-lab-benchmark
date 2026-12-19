@@ -77,7 +77,7 @@ Task 3 is superseded by this plan wherever they differ (spec §8).
   - `def product(pair: PrimerPair) -> tuple[int, int]` — the 1-based inclusive span from the
     forward primer's first base to the reverse primer's last base on the top strand
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 # tests/test_primers.py
@@ -123,23 +123,23 @@ def test_the_primers_follow_ordinary_qpcr_design_rules():
             assert p[-1] in "GC" or p[-2] in "GC"   # GC clamp within the last two bases
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_primers.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.primers'`
 
-- [ ] **Step 3: Implement `src/lab/primers.py`**
+- [x] **Step 3: Implement `src/lab/primers.py`**
 
 Module docstring: what the two pairs are, where they came from (spec §2), and that this module
 is **public** (the agent may read sequences; a real scientist has them) and must never import
 `truth`. Read the FASTA by skipping lines starting with `>`; cache with `functools.lru_cache`.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_primers.py -v`
 Expected: 6 passed
 
-- [ ] **Step 5: LOG, tick, commit**
+- [x] **Step 5: LOG, tick, commit**
 
 ```bash
 git add src/lab/primers.py tests/test_primers.py docs/LOG.md docs/plans/03-truth-model.md

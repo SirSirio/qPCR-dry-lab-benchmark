@@ -412,3 +412,14 @@ What changed from `docs/PLAN.md` Task 3, after an expert review of the primer ch
 Surprised us: a Primer3-designed pair on a small plasmid has no off-target sites worth the name,
 so "too cold is bad" does not come from the sequence for the clean pair; its good region is a
 plateau, which is why Phase 5 should score regret in cycles, not distance (spec §10).
+
+## 2026-12-19 — Claude — Plan 3 Task 1: template and candidate pairs
+
+`src/lab/primers.py` (public): pUC19 from `data/pUC19.fasta`, the two pairs under neutral names,
+`binding_sites`, `product`. 6 tests pass: the sequence's SHA-256 matches NEB's file, each primer
+binds exactly once (bla-1673: 1672 +, 1781 −; bla-1778: 1777 +, 1847 −), products 1673..1801
+(129 bp) and 1778..1865 (88 bp), both inside bla.
+
+Surprised us: the plan's design-rule test asserted a GC clamp for every primer, but bla-1778's
+reverse primer ends in AAA. Kept the real sequence; the test now asserts the clamp for bla-1673
+and the AAA ending as a known minor flaw; spec §2 corrected.
