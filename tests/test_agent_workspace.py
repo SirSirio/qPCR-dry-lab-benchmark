@@ -66,7 +66,7 @@ def test_the_guard_is_wired_as_a_bash_hook(paths):
     entry = _settings(paths)["hooks"]["PreToolUse"][0]
     assert entry["matcher"] == "Bash"
     command = entry["hooks"][0]["command"]
-    assert "guard.py" in command and command.endswith(" v3")
+    assert "guard.py" in command and command.endswith(" v3 || exit 2")
     assert paths.guard.is_file()
 
 
@@ -97,26 +97,26 @@ def test_an_existing_root_is_refused(tmp_path):
 
 
 def test_the_audit_is_clean_on_a_fresh_workspace(paths):
-    assert audit_workspace(paths) == []
+    assert audit_workspace(paths, "v3") == []
 
 
 def test_the_audit_catches_a_scratch_file_that_reached_for_the_truth(paths):
     (paths.workspace / "scratch" / "sneaky.py").write_text("import src.lab.truth\n", encoding="utf-8")
     (paths.workspace / "scratch" / "honest.py").write_text("import numpy\nprint(1)\n", encoding="utf-8")
-    problems = audit_workspace(paths)
+    problems = audit_workspace(paths, "v3")
     assert len(problems) == 1 and "sneaky.py" in problems[0]
 
 
 def test_the_audit_catches_the_project_path_in_scratch(paths):
     (paths.workspace / "scratch" / "p.py").write_text(
         f"open('{PROJECT.as_posix()}/README.md')\n", encoding="utf-8")
-    assert any("p.py" in p for p in audit_workspace(paths))
+    assert any("p.py" in p for p in audit_workspace(paths, "v3"))
 
 
 def test_the_audit_catches_an_edited_launcher(paths):
     with open(paths.workspace / "lab.cmd", "a", encoding="utf-8") as f:
         f.write("type ..\\lab\\state.json\r\n")
-    assert any("lab.cmd" in p for p in audit_workspace(paths))
+    assert any("lab.cmd" in p for p in audit_workspace(paths, "v3"))
 
 
 def _write(paths, rel, text):
@@ -131,35 +131,89 @@ def test_the_audit_catches_the_escaped_and_git_bash_spellings_of_the_project(pat
     posix = PROJECT.as_posix()
     _write(paths, "scratch/b.py", f'open("/{posix[0].lower()}{posix[2:]}/x")\n')
     _write(paths, "scratch/c.py", 'import sys\nsys.path.append("src\\\\lab")\n')
-    flagged = " ".join(audit_workspace(paths))
+    flagged = " ".join(audit_workspace(paths, "v3"))
     assert "a.py" in flagged and "b.py" in flagged and "c.py" in flagged
 
 
 @pytest.mark.parametrize("name", ["guard.py", "settings.json"])
 def test_the_audit_catches_an_edited_control_file(paths, name):
-    with open(paths.control / name, "a", encoding="utf-8") as f:
-        f.write("\n")
-    assert any(name in p for p in audit_workspace(paths))
+    target = paths.control / name
+    if name == "settings.json":
+        data = json.loads(target.read_text(encoding="utf-8"))
+        data["permissions"]["allow"].append("Bash(*)")
+        target.write_text(json.dumps(data), encoding="utf-8")
+    else:
+        target.write_text(target.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    assert any(name in p for p in audit_workspace(paths, "v3"))
 
 
 def test_the_audit_catches_a_missing_control_file(paths):
     paths.guard.unlink()
-    assert any("guard.py" in p and "missing" in p for p in audit_workspace(paths))
+    assert any("guard.py" in p and "missing" in p for p in audit_workspace(paths, "v3"))
+    paths.settings.unlink()
+    assert any("settings.json" in p for p in audit_workspace(paths, "v3"))
+
+
+def test_a_rewritten_guard_is_caught_even_with_a_recomputed_manifest(paths):
+    paths.guard.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+    manifest = paths.control / "launchers.sha256.json"          # the old design's weak spot
+    manifest.write_text("{}", encoding="utf-8")
+    assert any("guard.py was changed" in p for p in audit_workspace(paths, "v3"))
+
+
+def test_a_corrupt_settings_file_is_reported_not_raised(paths):
+    paths.settings.write_text("{not json", encoding="utf-8")
+    assert any("settings.json" in p for p in audit_workspace(paths, "v3"))
+
+
+def test_the_audit_catches_more_spellings_of_the_project(paths):
+    posix = PROJECT.as_posix()
+    spellings = {"d.py": posix.replace("/", "//"),
+                 "e.py": posix.replace(":/", ":/./", 1),
+                 "f.py": posix.replace("/", "\\/")}
+    for name, text in spellings.items():
+        _write(paths, f"scratch/{name}", f'open("{text}")\n')
+    flagged = " ".join(audit_workspace(paths, "v3"))
+    assert all(name in flagged for name in spellings)
+
+
+@pytest.mark.parametrize("code", ["import sys\nprint(sys.prefix)\n", "print(__file__)\n",
+                                  "import runpy\n", "exec  (x)\n", "eval\t(x)\n"])
+def test_the_audit_catches_more_obvious_attempts(paths, code):
+    _write(paths, "scratch/s.py", code)
+    assert any("s.py" in p for p in audit_workspace(paths, "v3"))
+
+
+def test_an_honest_script_about_controls_is_clean(paths):
+    _write(paths, "scratch/fit.py",
+           "# no-template control wells\ncontrols = [1, 2]\nprint(len(controls))\n")
+    assert audit_workspace(paths, "v3") == []
+
+
+def test_a_hook_whose_python_cannot_start_blocks_the_call(tmp_path):
+    bash = _bash()
+    if bash is None:
+        pytest.skip("Git Bash is not installed here")
+    p = make_workspace("v0", tmp_path / "r")
+    command = _settings(p)["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    broken = command.replace("python.exe", "no-such-python.exe")
+    assert broken != command
+    done = subprocess.run([bash, "-c", broken], input="{}", capture_output=True, text=True)
+    assert done.returncode == 2
 
 
 def test_the_audit_catches_code_hidden_in_layouts(paths):
     _write(paths, "layouts/x.py", "exec(open('y').read())\n")
     _write(paths, "layouts/p.json", f'{{"p": "{PROJECT.as_posix()}"}}')
-    flagged = " ".join(audit_workspace(paths))
+    flagged = " ".join(audit_workspace(paths, "v3"))
     assert "layouts/x.py" in flagged and "layouts/p.json" in flagged
 
 
 @pytest.mark.parametrize("code", ["import sys\nprint(sys.executable)\n",
-                                  "open('../lab/state.json')\n",
-                                  "open('../control/guard.py','w')\n"])
+                                  "open('../lab/state.json')\n"])
 def test_the_audit_catches_a_script_that_looks_for_the_lock(paths, code):
     _write(paths, "scratch/s.py", code)
-    assert any("s.py" in p for p in audit_workspace(paths))
+    assert any("s.py" in p for p in audit_workspace(paths, "v3"))
 
 
 def test_a_relative_run_root_is_made_absolute(tmp_path, monkeypatch):

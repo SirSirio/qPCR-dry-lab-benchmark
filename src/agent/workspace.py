@@ -3,19 +3,20 @@
     <root>/
       lab/         the run folder plan 7 defined (state.json ...); the lab CLI creates it
       workspace/   the agent's working folder: layouts/, notes, launchers (+ scratch/ and py.cmd for v3)
-      control/     settings.json, guard.py, prompts, transcripts, record.json, launcher hashes
+      control/     settings.json, guard.py, prompts, transcripts, record.json
 
 `lab/` is a sibling of `workspace/`, never inside it, so the file tools cannot reach `state.json`.
-The launchers are hashed at creation; `audit_workspace` reports a changed one, and any scratch file
+The launchers, guard and settings are compared with freshly generated originals (nothing the agent
+can edit is trusted); `audit_workspace` reports a changed one, and any file
 that reaches for the project, the lab internals or the truth. Nothing here imports the lab.
-The hook script and the settings file are hashed too, and every file under `workspace/` is scanned.
+Every file under `workspace/` is scanned.
 
-The limit, for v3: Python can still read files at run time, so a script can build a path the scan
-does not spell out, run, and delete itself afterwards. Such a script is caught only by the scan of
-the session transcripts that Task 3 adds. The lock is hooks and permission rules, not a container.
+The limit, for v3: a determined script can locate and read any file (for instance through the
+interpreter's own location) and run code kept in any file. The audit is a tripwire for the obvious
+attempts and for tampering with the control files, not a lock. The next layers are the transcript
+scan (Task 3) and a later v3-hardening step. The lock is hooks and permission rules, not a container.
 """
 
-import hashlib
 import json
 import os
 import re
@@ -24,6 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
+GUARD_SOURCE = Path(__file__).with_name("guard.py")
 RUNS_ROOT = Path(os.environ.get("PCR_AGENT_RUNS", r"D:\PCR-Agent-Runs"))
 VERSIONS = ("v0", "v1", "v2", "v3")
 
@@ -62,18 +64,24 @@ class RunPaths:
     def record(self) -> Path:
         return self.control / "record.json"
 
-    @property
-    def launcher_hashes(self) -> Path:
-        return self.control / "launchers.sha256.json"
-
 
 def _python() -> Path:
     return PROJECT / ".venv" / "Scripts" / "python.exe"
 
 
-def _write_cmd(path: Path, lines: list[str]) -> None:
-    """A .cmd file with CRLF line endings (written as bytes, so nothing converts them again)."""
-    path.write_bytes(("\r\n".join(lines) + "\r\n").encode("utf-8"))
+def _cmd_bytes(lines: list[str]) -> bytes:
+    """A .cmd file's bytes, CRLF line endings (bytes, so nothing converts them again)."""
+    return ("\r\n".join(lines) + "\r\n").encode("utf-8")
+
+
+def _launchers(version: str, paths: RunPaths) -> dict[Path, bytes]:
+    """The launchers a run of `version` must have, with the exact bytes they must hold."""
+    found = {paths.workspace / "lab.cmd": _cmd_bytes(
+        ["@echo off", "setlocal", f'set "PYTHONPATH={PROJECT}"',
+         f'"{_python()}" -m src.lab.cli %* --run-dir "{paths.lab}"'])}
+    if version == "v3":
+        found[paths.workspace / "py.cmd"] = _cmd_bytes(["@echo off", f'"{_python()}" -I %*'])
+    return found
 
 
 def _project_rule() -> str:
@@ -90,7 +98,8 @@ def _settings(version: str, paths: RunPaths) -> dict:
     if version == "v3":
         allow += ["Bash(./py.cmd scratch/*)", "Edit(./scratch/**)"]
         deny.append("Edit(./py.cmd)")
-    command = f'"{_python().as_posix()}" -I "{paths.guard.as_posix()}" {version}'
+    # `|| exit 2`: if Python cannot start or guard.py does not compile, the call must be blocked
+    command = f'"{_python().as_posix()}" -I "{paths.guard.as_posix()}" {version} || exit 2'
     return {
         "autoMemoryEnabled": False,
         "permissions": {"allow": allow, "deny": deny},
@@ -98,10 +107,6 @@ def _settings(version: str, paths: RunPaths) -> dict:
                                   "hooks": [{"type": "command", "shell": "bash",
                                              "command": command}]}]},
     }
-
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def make_workspace(version: str, root: Path) -> RunPaths:
@@ -123,52 +128,78 @@ def make_workspace(version: str, root: Path) -> RunPaths:
     paths.prompts.mkdir()
     paths.transcripts.mkdir()
 
-    launchers = [paths.workspace / "lab.cmd"]
-    _write_cmd(launchers[0], ["@echo off", "setlocal", f'set "PYTHONPATH={PROJECT}"',
-                              f'"{_python()}" -m src.lab.cli %* --run-dir "{paths.lab}"'])
+    for launcher, content in _launchers(version, paths).items():
+        launcher.write_bytes(content)
     if version == "v3":
         (paths.workspace / "scratch").mkdir()
-        launchers.append(paths.workspace / "py.cmd")
-        _write_cmd(launchers[1], ["@echo off", f'"{_python()}" -I %*'])
-
-    shutil.copyfile(Path(__file__).with_name("guard.py"), paths.guard)
+    shutil.copyfile(GUARD_SOURCE, paths.guard)
     paths.settings.write_text(json.dumps(_settings(version, paths), indent=2), encoding="utf-8")
-    watched = launchers + [paths.guard, paths.settings]
-    paths.launcher_hashes.write_text(
-        json.dumps({p.relative_to(root).as_posix(): _sha256(p) for p in watched}, indent=2),
-        encoding="utf-8")
     return paths
 
 
 def _normal(text: str) -> str:
-    """Lower-case, every run of backslashes as one '/', so escaped and plain spellings match."""
-    return re.sub(r"\\+", "/", text.lower())
+    """Lower-case, every run of slashes or backslashes as one '/', '/./' steps dropped."""
+    text = re.sub(r"[\\/]+", "/", text.lower())
+    while "/./" in text:
+        text = text.replace("/./", "/")
+    return text
 
 
-_CODE_FLAGS = (_TRUTH, "src.lab", "src/lab", "state.json", "sys.executable", "exec(", "eval(",
-               "chr(", "base64", "__import__", "control")
+_CODE_FLAGS = (_TRUTH, "src.lab", "src/lab", "state.json", "sys.executable", "sys.prefix",
+               "__file__", "runpy", "chr(", "base64", "__import__")
+_EXEC_EVAL = re.compile(r"\b(exec|eval)\s*\(")
 
 
-def audit_workspace(paths: RunPaths) -> list[str]:
-    """One line per sign the agent reached outside; an empty list means clean."""
+def _unreadable(path: Path):
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def audit_workspace(paths: RunPaths, version: str) -> list[str]:
+    """One line per sign the agent reached outside; an empty list means clean.
+
+    The control files and launchers are compared with what this module would write now, never
+    with a record kept inside the run root, which the agent could rewrite along with them.
+    """
     problems = []
-    expected = json.loads(paths.launcher_hashes.read_text(encoding="utf-8"))
-    for name, digest in expected.items():
-        watched = paths.root / name
-        if not watched.is_file():
-            problems.append(f"{name} is missing")
-        elif _sha256(watched) != digest:
+    settings = json.dumps(_settings(version, paths), indent=2).encode("utf-8")
+    expected = dict(_launchers(version, paths))
+    expected[paths.guard] = GUARD_SOURCE.read_bytes()
+    for path, content in expected.items():
+        actual = _unreadable(path)
+        name = path.relative_to(paths.root).as_posix()
+        if actual is None:
+            problems.append(f"{name} is missing or unreadable")
+        elif actual != content:
             problems.append(f"{name} was changed")
+    actual = _unreadable(paths.settings)
+    if actual is None:
+        problems.append("control/settings.json is missing or unreadable")
+    else:
+        try:
+            same = json.loads(actual) == json.loads(settings)
+        except ValueError:
+            same = False
+        if not same:
+            problems.append("control/settings.json was changed")
+    if version != "v3" and (paths.workspace / "py.cmd").exists():
+        problems.append("workspace/py.cmd should not exist for this version")
 
     here = PROJECT.as_posix().lower()                     # d:/04. hoobies ...
     project_forms = (here, "/" + here[0] + here[2:])      # and the Git Bash form /d/04. hoobies ...
     for path in sorted(p for p in paths.workspace.rglob("*") if p.is_file()):
         rel = path.relative_to(paths.workspace).as_posix()
         if rel in ("lab.cmd", "py.cmd"):
-            continue                                      # the hashes cover the launchers
-        text = _normal(path.read_text(encoding="utf-8", errors="replace"))
-        flags = project_forms + (_CODE_FLAGS if path.suffix == ".py" else ())
-        hits = [f for f in flags if f in text]
+            continue                                      # compared byte for byte above
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        text = _normal(raw)
+        hits = [f for f in project_forms if f in text]
+        if path.suffix == ".py":
+            hits += [f for f in _CODE_FLAGS if f in text]
+            if _EXEC_EVAL.search(raw):
+                hits.append("exec/eval")
         if hits:
             problems.append(f"{rel} mentions {hits[0]!r}")
     return problems
