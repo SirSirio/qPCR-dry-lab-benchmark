@@ -230,15 +230,31 @@ def _tool_calls(transcript: Path):
                 yield item.get("name"), item["input"]
 
 
-def audit_transcript(transcript: Path, version: str) -> list[str]:
-    """One line per tool call in a round's transcript that wrote or ran something reaching outside.
+def _leaves_workspace(target: str, paths: RunPaths) -> bool:
+    try:
+        resolved = (paths.workspace / target).resolve()   # an absolute target replaces the base
+        resolved.relative_to(paths.workspace.resolve())
+    except (OSError, ValueError):
+        return True
+    return False
+
+
+def audit_transcript(transcript: Path, paths: RunPaths, version: str) -> list[str]:
+    """One line per tool call in a round's transcript that wrote, read or ran something reaching outside.
 
     Catches what the file scan cannot: a script written, run and deleted within one round. Every
     Write/Edit text is scanned as `audit_workspace` scans a file at that path; every Bash command
-    is scanned for the project path. `version` is kept for symmetry with `audit_workspace`.
+    is scanned for the project path; every Read/Write/Edit whose `file_path` names the project or
+    resolves outside the workspace is flagged. `version` is kept for symmetry with `audit_workspace`.
     """
     problems = []
     for name, tool_input in _tool_calls(transcript):
+        if name in ("Read", "Write", "Edit"):
+            target = str(tool_input.get("file_path", ""))
+            if _red_flags(target, False):
+                problems.append(f"{transcript.name}: {name} of {target} names the project")
+            elif target and _leaves_workspace(target, paths):
+                problems.append(f"{transcript.name}: {name} of {target} is outside the workspace")
         if name in ("Write", "Edit"):
             target = str(tool_input.get("file_path", ""))
             for key in ("content", "new_string"):

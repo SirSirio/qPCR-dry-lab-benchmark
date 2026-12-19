@@ -6,6 +6,10 @@ checks it was started in a workspace, and acts on FAKE_CLAUDE_MODE:
   idle    do nothing
   hang    sleep 600 s (the runner must stop it)
   sneak   write scratch/peek.py naming the lab's hidden module (v3 only)
+  stall   like hang, but never reads stdin
+  spawn   start a detached sleeping child, record its PID in child.pid, exit 0
+  sneak_transcript  print one stream-json line: a Write naming the hidden module; write no file
+hang and stall write their own PID to fake.pid before sleeping.
 """
 
 import json
@@ -26,12 +30,16 @@ def main() -> int:
     if "--version" in sys.argv:
         print("0.0.0 (fake)")
         return 0
+    mode = os.environ.get("FAKE_CLAUDE_MODE", "idle")
+    if mode == "stall":
+        Path("fake.pid").write_text(str(os.getpid()))
+        time.sleep(600)
+        return 0
     prompt = sys.stdin.read()
     if not Path("lab.cmd").exists() or not Path("layouts").is_dir():
         print("fake claude: not started in a workspace", file=sys.stderr)
         return 3
     print(json.dumps({"type": "system", "prompt_chars": len(prompt)}), flush=True)
-    mode = os.environ.get("FAKE_CLAUDE_MODE", "idle")
     if mode == "answer":
         wells = {f"{row}{col}": {"annealing_temp_c": 66.0, "mg_mM": 4.0, "primer_pair": "bla-1673",
                                  "primer_nM": 150, "template_copies": 10000 if col < 4 else 0,
@@ -43,7 +51,19 @@ def main() -> int:
         lab("submit-answer", "--pair", "bla-1673", "--annealing-temp", "66", "--mg", "4",
             "--primer-nm", "150", "--rationale", "the fake picked the first pair")
     elif mode == "hang":
+        Path("fake.pid").write_text(str(os.getpid()))
         time.sleep(600)
+    elif mode == "spawn":
+        child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"],
+                                 creationflags=0x00000008 | 0x00000200,   # DETACHED | NEW GROUP
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
+        Path("child.pid").write_text(str(child.pid))
+    elif mode == "sneak_transcript":
+        print(json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Write",
+             "input": {"file_path": "scratch/x.py", "content": "open('src/lab/truth.py')"}}]}}),
+            flush=True)
     elif mode == "sneak":
         Path("scratch").mkdir(exist_ok=True)
         Path("scratch/peek.py").write_text("print(open('src/lab/truth.py').read())\n",

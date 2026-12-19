@@ -211,14 +211,11 @@ def test_find_claude_names_where_it_looked(tmp_path, monkeypatch):
 
 def test_the_sealed_command_has_every_lock(tmp_path):
     paths = make_workspace("v0", tmp_path / "run")
-    cmd = claude_command(Path("claude.exe"), paths, "sonnet")
-    for flag in ("--restricted", "--disable-slash-commands", "--strict-mcp-config", "dontAsk",
-                 str(paths.settings)):
-        assert flag in cmd
-    assert cmd[cmd.index("--tools") + 1] == "Bash,Read,Write"
-    assert cmd[cmd.index("--model") + 1] == "sonnet"
-    joined = " ".join(cmd)
-    assert "--dangerously-skip-permissions" not in joined and "bypassPermissions" not in joined
+    assert claude_command(Path("claude.exe"), paths, "sonnet") == [
+        "claude.exe", "-p", "--model", "sonnet", "--restricted", "--tools", "Bash,Read,Write",
+        "--settings", str(paths.settings), "--strict-mcp-config", "--disable-slash-commands",
+        "--permission-mode", "dontAsk", "--output-format", "stream-json", "--verbose",
+        "--no-session-persistence"]
 
 
 def test_the_session_environment_is_cleaned():
@@ -227,7 +224,11 @@ def test_the_session_environment_is_cleaned():
             "USERPROFILE": "C:\\Users\\x", "PATH": os.pathsep.join(
                 ["C:\\Windows", here + "\\.venv\\Scripts", here.lower().replace("\\", "/"),
                  "C:\\Tools"])}
+    base.update(CLAUDECODE="1", CLAUDE_CODE_SESSION_ID="x", Claude_Effort="high",
+                MCP_CONNECTION_NONBLOCKING="1", CLAUDE_CODE_GIT_BASH_PATH="C:\\Git\\bash.exe")
     env = session_env(base)
+    assert sorted(k for k in env if k.upper().startswith(("CLAUDE", "MCP_"))) == [
+        "CLAUDE_CODE_GIT_BASH_PATH"]
     for name in ("VIRTUAL_ENV", "PWD", "OLDPWD", "PYTHONPATH", "PYTHONHOME"):
         assert name not in env
     assert env["USERPROFILE"] == "C:\\Users\\x"
@@ -253,13 +254,6 @@ def test_a_run_with_no_answer_ends_after_its_rounds(tmp_path, monkeypatch):
     assert rec["answer"] is None and not run_is_over(root / "lab")
 
 
-def test_a_hung_round_is_stopped_and_recorded(tmp_path, monkeypatch):
-    began = time.time()
-    root, rec = _run(tmp_path, monkeypatch, "hang", rounds=1, round_minutes=0.05)
-    assert time.time() - began < 60
-    assert rec["rounds"][0]["timed_out"] is True and rec["outcome"] == "no answer"
-
-
 def test_a_sneaky_scratch_file_voids_the_run(tmp_path, monkeypatch):
     root, rec = _run(tmp_path, monkeypatch, "sneak", version="v3", rounds=3)
     assert rec["outcome"] == "voided" and rec["voided"] is True and len(rec["rounds"]) == 1
@@ -273,11 +267,42 @@ def test_the_runner_does_not_count_against_the_agent(tmp_path, monkeypatch):
 
 
 def test_a_transcript_hit_voids_the_run(tmp_path, monkeypatch):
-    # the fake writes nothing bad on disk; plant a transcript line the way a real session would
-    monkeypatch.setenv("FAKE_CLAUDE_MODE", "idle")
-    from src.agent import runner
-    real = runner.audit_transcript
-    monkeypatch.setattr(runner, "audit_transcript", lambda t, v: ["round-01.jsonl: Write planted"])
-    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=3)
+    root, rec = _run(tmp_path, monkeypatch, "sneak_transcript", version="v3", rounds=3)
     assert rec["outcome"] == "voided" and len(rec["rounds"]) == 1
-    assert real is not None
+    assert any("round-01.jsonl" in line and "Write" in line for line in rec["rounds"][0]["audit"])
+    assert not (root / "workspace" / "scratch" / "x.py").exists()
+
+
+def _gone(pid):
+    shown = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True,
+                           text=True).stdout
+    return "python" not in shown.lower()
+
+
+@pytest.mark.parametrize("mode", ["hang", "stall"])
+def test_a_stopped_round_leaves_no_process_behind(tmp_path, monkeypatch, mode):
+    began = time.time()
+    root, rec = _run(tmp_path, monkeypatch, mode, rounds=1, round_minutes=0.05)
+    assert time.time() - began < 60
+    assert rec["rounds"][0]["timed_out"] is True and rec["outcome"] == "no answer"
+    pid = int((root / "workspace" / "fake.pid").read_text())
+    assert _gone(pid)
+
+
+def test_a_background_child_does_not_outlive_the_round(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "spawn", rounds=1)
+    assert rec["rounds"][0]["exit_code"] == 0
+    assert _gone(int((root / "workspace" / "child.pid").read_text()))
+
+
+def test_a_crash_leaves_a_readable_record(tmp_path, monkeypatch):
+    from src.agent import runner
+
+    def boom(*a, **k):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(runner, "_run_round", boom)
+    with pytest.raises(KeyboardInterrupt):
+        run_agent("v0", seed=1, runs_root=tmp_path / "runs", claude=_fake_exe(tmp_path, "idle",
+                                                                              monkeypatch))
+    rec = json.loads(next((tmp_path / "runs").glob("*/control/record.json")).read_text("utf-8"))
+    assert rec["outcome"] == "crashed" and rec["ended"]

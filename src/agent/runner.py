@@ -92,22 +92,58 @@ def _claude_version(exe: Path, env: dict) -> str:
         return "unknown"
 
 
-def _run_round(command: list[str], prompt: str, paths: RunPaths, number: int, env: dict,
+def _job_for(proc: subprocess.Popen):
+    """A Windows job object holding `proc` (and so everything it starts), or None if that fails.
+    Ending the job kills descendants even after their parent exited, which `taskkill /T` cannot."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.windll.kernel32
+        kernel.CreateJobObjectW.restype = wintypes.HANDLE
+        kernel.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+        kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        job = kernel.CreateJobObjectW(None, None)
+        if job and kernel.AssignProcessToJobObject(job, int(proc._handle)):
+            return job
+    except (AttributeError, OSError, ImportError, ValueError):
+        pass
+    return None
+
+
+def _end_tree(proc: subprocess.Popen, job) -> None:
+    """Kill the session and everything it started; a process already gone is not an error."""
+    subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+    if job:
+        import ctypes
+        ctypes.windll.kernel32.TerminateJobObject(job, 1)
+        ctypes.windll.kernel32.CloseHandle(job)
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    proc.wait()
+
+
+def _run_round(command: list[str], paths: RunPaths, number: int, env: dict,
                minutes: float) -> RoundResult:
+    """One session. The prompt is the file already written, handed over as stdin, so a session that
+    never reads it cannot stall the clock; the tree is ended however the round finishes."""
+    prompt = paths.prompts / f"round-{number:02d}.md"
     out = paths.transcripts / f"round-{number:02d}.jsonl"
     err = paths.transcripts / f"round-{number:02d}.err.txt"
     began = time.monotonic()
     timed_out = False
-    with out.open("wb") as stdout, err.open("wb") as stderr:
-        proc = subprocess.Popen(command, cwd=paths.workspace, env=env, stdin=subprocess.PIPE,
+    with prompt.open("rb") as stdin, out.open("wb") as stdout, err.open("wb") as stderr:
+        proc = subprocess.Popen(command, cwd=paths.workspace, env=env, stdin=stdin,
                                 stdout=stdout, stderr=stderr)
+        job = _job_for(proc)
         try:
-            proc.communicate(prompt.encode("utf-8"), timeout=minutes * 60)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
-            proc.kill()
-            proc.communicate()
+            try:
+                proc.wait(timeout=minutes * 60)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+        finally:
+            _end_tree(proc, job)
     return RoundResult(number, round(time.monotonic() - began, 1),
                        None if timed_out else proc.returncode, timed_out)
 
@@ -136,18 +172,22 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
     if start.returncode != 0:
         raise RuntimeError(f"the lab did not start: {start.stdout}{start.stderr}")
 
-    for number in range(1, rounds + 1):
-        prompt = build_prompt(version, paths, number)
-        (paths.prompts / f"round-{number:02d}.md").write_text(prompt, encoding="utf-8")
-        result = _run_round(claude_command(exe, paths, model), prompt, paths, number, env,
-                            round_minutes)
-        result.audit = audit_workspace(paths, version) + audit_transcript(
-            paths.transcripts / f"round-{number:02d}.jsonl", version)
-        record["rounds"].append(asdict(result))
-        record["voided"] = bool(result.audit)
+    try:
+        for number in range(1, rounds + 1):
+            prompt = build_prompt(version, paths, number)
+            (paths.prompts / f"round-{number:02d}.md").write_text(prompt, encoding="utf-8")
+            result = _run_round(claude_command(exe, paths, model), paths, number, env, round_minutes)
+            result.audit = audit_workspace(paths, version) + audit_transcript(
+                paths.transcripts / f"round-{number:02d}.jsonl", paths, version)
+            record["rounds"].append(asdict(result))
+            record["voided"] = bool(result.audit)
+            _save(paths.record, record)
+            if result.audit or run_is_over(paths.lab):
+                break
+    except BaseException:                  # a crash or Ctrl+C still leaves a readable record
+        record.update(outcome="crashed", ended=datetime.now().isoformat(timespec="seconds"))
         _save(paths.record, record)
-        if result.audit or run_is_over(paths.lab):
-            break
+        raise
 
     state = _read_state(paths.lab) or {}
     record.update(answer=state.get("answer"), spend=state.get("spend"),
