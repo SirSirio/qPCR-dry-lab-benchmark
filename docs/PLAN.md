@@ -1025,7 +1025,7 @@ git commit -m "run state on disk, cost accounting, and the five CLI tools"
 
 `GaussianProcessBO` is written in numpy: RBF kernel over the three normalised dimensions (annealing temp, Mg, primer nM), noise term on the diagonal, `numpy.linalg.cholesky` to solve, expected improvement as the acquisition using `math.erf` for the normal CDF. Plate 1 is a space-filling design (a 8×12 Latin-hypercube-ish sweep); plates 2 and 3 are batches of 96 chosen by greedy EI with the already-chosen points added as fantasy observations. Hyperparameters (length scales, signal variance) are fitted by a coarse grid search on the marginal likelihood — no optimiser library is available.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_strategies.py
@@ -1074,21 +1074,21 @@ def test_no_strategy_imports_the_truth_for_its_own_decisions():
 
 `test_the_gp_beats_random_search_on_average_over_ten_seeds` is slow (60 simulated plates). Mark it `@pytest.mark.slow` and add `markers = ["slow"]` to the pytest config; the default `addopts` excludes it with `-m "not slow"`.
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_strategies.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.strategies.base'`
 
-- [ ] **Step 3: Implement `src/strategies/base.py`**
+- [x] **Step 3: Implement `src/strategies/base.py`**
 
-- [ ] **Step 4: Implement `RandomSearch`, then `TextbookProtocol`, then `GaussianProcessBO`**, running the test file after each so a failure names one strategy.
+- [x] **Step 4: Implement `RandomSearch`, then `TextbookProtocol`, then `GaussianProcessBO`**, running the test file after each so a failure names one strategy.
 
-- [ ] **Step 5: Run the tests, including the slow one, to verify they pass**
+- [x] **Step 5: Run the tests, including the slow one, to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_strategies.py -v -m ""`
 Expected: all passed. If the GP does not beat random search, that is a finding, not a bug — record the numbers in `docs/LOG.md` before changing anything, then check the EI implementation.
 
-- [ ] **Step 6: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 6: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/strategies tests/test_strategies.py docs/LOG.md docs/PLAN.md

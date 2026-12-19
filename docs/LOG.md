@@ -897,3 +897,56 @@ agent; saving waits out a reader that holds `state.json` open on Windows (up to 
 edited after its plate ran is refused instead of replayed as a free plate (fingerprint in
 `state.json`); calls with bad arguments are counted; the criteria record how many plates had been
 run and read when declared. Deferred minors in the final message. Suite 200 passed.
+
+## 2026-12-19 — Claude — Plan 8 (Task 8): the three non-LLM strategies
+
+Branch `08-strategies`. New: `src/strategies/base.py` (the `Strategy` shape and `run_strategy`,
+which opens the lab, runs and reads each plate, submits the answer and keeps the bill the way the
+CLI does), `random_search.py`, `textbook.py`, `gp.py`, and `src/scoring/score.py` with `regret`
+only (the rest is Task 9). Sirio's call: every strategy screens **both** primer pairs and picks
+one itself; the answer has four parts. All plates use 100 template copies (0 in controls) and 40
+cycles, the same as the scoring reference.
+
+- **Random search**: eight random row temperatures, six random conditions per row (pair, Mg,
+  primer amount on a log scale), each as a template well beside its no-template control; answers
+  the lowest Cq that passed.
+- **Textbook**: predicts Tm with its own primer3 call (58.4 °C for both pairs); plate 1 a gradient
+  of eight temperatures 2 °C apart around it × four Mg levels × both pairs, with a control
+  column per pair; plate 2 a factorial (8 temperatures × 3 Mg × 3 primer amounts, with controls)
+  around the best; plate 3 the top three in triplicate beside triplicate controls, judged by
+  criteria declared before plate 1.
+- **GP**: one Gaussian process per pair over (Ta, Mg, log primer), RBF, Cholesky, hyperparameters
+  by grid search on the marginal likelihood; plate 1 space-filling, plates 2–3 greedy expected
+  improvement with fantasy points, one temperature per row respected.
+
+Mean regret over the slow test's ten seeds (0–9), and over thirty more (10–39) as a check that
+nothing was tuned to the first ten:
+
+| Strategy | Seeds 0–9 | Seeds 10–39 | Pair picked |
+|---|---|---|---|
+| Random search | 0.034 | 0.452 (one 9.87 failure) | bla-1673, 40 of 40 |
+| Textbook | 0.000 | 0.015 | bla-1673, 40 of 40 |
+| GP | 0.000 | 0.034 | bla-1673, 40 of 40 |
+
+Surprises:
+- **Random search without controls fails every time.** The first version ran 96 random template
+  wells and answered the lowest clean Cq: regret 9.87 on all ten seeds. The lowest clean Cq is
+  always a well dimers have quietly helped along — the dimer-prone pair, or the good pair with
+  more than ~400 nM primer at cooler temperatures, where its own control lights up. So random search now runs a control beside
+  each condition, the same objective the GP gets; the comparison is about how points are chosen.
+- **The GP first lost to random search** (0.136 against 0.034, seeds 0–9: 0.23, 0, 0, 1.04, 0,
+  0.09, 0, 0, 0, 0). The fault was in expected improvement: a fantasy point is an observation at
+  the predicted mean, so it must also lower the incumbent; without that, a point predicted below
+  the best kept the same EI however often it was picked, and whole plates went to one condition
+  (48 of 48). Fixed, it tied (0.036). It still spent up to 35 of 48 picks on one point, so each
+  candidate may now be picked once per plate: 0.000.
+- **Regret saturates.** The good pair's optimum (Cq 30.13) is the warmest point of a plateau
+  whose coolest corner reads ~30.0, so most answers on the plateau score exactly 0 after the
+  clamp. Strategies differ mainly by rare failures: a control whose true Cq is 39.9 reads "none"
+  by noise once in a while (random search's 9.87 on seed 13).
+- **The textbook protocol had a bug** that seed 15 found: when all three candidates failed
+  confirmation (controls lit at ~39.5 in triplicate) it fell back to the gradient's best — one of
+  the candidates plate 3 had just disproved. It now judges with all three plates' controls.
+
+Tests: `tests/test_strategies.py`, 19 (one slow, about a minute). Suite 219 passed, slow
+test included.
