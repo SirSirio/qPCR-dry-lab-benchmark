@@ -100,3 +100,23 @@ def test_the_checker_also_catches_the_back_doors(tmp_path):
         (tmp_path / f"b{i}.py").write_text(code + "\n", encoding="utf-8")
     caught = {p.name for p in find_truth_imports(tmp_path.rglob("*.py"))}
     assert caught == {f"b{i}.py" for i in range(len(back_doors))}
+
+
+def test_src_agent_does_not_import_the_lab_internals():
+    """The agent side talks to the lab through the CLI and reads state.json as plain JSON."""
+    banned = ("src.lab.noise", "src.lab.run", "src.lab.state")
+    offenders = {}
+    for path in (ROOT / "src" / "agent").rglob("*.py"):
+        found = []
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                names = [mod] + [f"{mod}.{a.name}" for a in node.names]
+            else:
+                continue
+            found += [n for n in names for b in banned if n == b or n.startswith(b + ".")]
+        if found:
+            offenders[path.name] = found
+    assert offenders == {}

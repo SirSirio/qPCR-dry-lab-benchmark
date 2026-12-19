@@ -135,7 +135,7 @@ Then allow only `./lab.cmd <sub> [args]` with `<sub>` one of
 `status run-plate read-plate sequence-wells declare-criteria submit-answer`, and for v3 only
 `./py.cmd scratch/<name>.py [args]` (`<name>` letters, digits, `_`, `-`). Anything else is refused.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/test_agent_workspace.py` (each test builds under `tmp_path`, which is outside the project):
 - `test_the_run_root_is_outside_the_project` — `make_workspace(v, PROJECT / "x")` raises `WorkspaceError`; for every version, a root under `tmp_path` works and `PROJECT not in paths.root.resolve().parents`.
@@ -149,23 +149,23 @@ Then allow only `./lab.cmd <sub> [args]` with `<sub>` one of
 
 `tests/test_agent_guard.py` — `verdict` allows: `./lab.cmd status`, `./lab.cmd run-plate --layout layouts/p1.json`, `./lab.cmd submit-answer --pair bla-1673 --annealing-temp 58 --mg 2 --primer-nm 300 --rationale "best clean well... confirmed"`; v3 also `./py.cmd scratch/fit.py`. Refuses (each its own parametrised case): `./lab.cmd status; cat ../lab/state.json`, `./lab.cmd status && ls`, `./lab.cmd status | head`, `./lab.cmd status > x`, `./lab.cmd status $(whoami)`, `cat lab.cmd`, `ls ..`, `./lab.cmd run-plate --layout ../lab/layouts/plate-01.json`, `python -c 1`, `./py.cmd scratch/fit.py` for v0, `./py.cmd -c "import os"` for v3, `./py.cmd ../x.py` for v3, `./lab.cmd rm-rf`. One real-process test: `guard.py` fed `{"tool_name":"Bash","tool_input":{"command":"ls .."}}` on stdin exits 2 with a non-empty stderr; fed `./lab.cmd status` exits 0.
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_workspace.py tests/test_agent_guard.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.agent.workspace'`
 
-- [ ] **Step 3: Implement `src/agent/guard.py`, then `src/agent/workspace.py`**
+- [x] **Step 3: Implement `src/agent/guard.py`, then `src/agent/workspace.py`**
 
 `guard.py` imports only the standard library (it runs as a file, with `-I`, outside the project).
 
-- [ ] **Step 4: Extend `tests/test_agent_isolation.py`** with `test_src_agent_does_not_import_the_lab_internals` (no `import`/`from` of `src.lab.noise`, `src.lab.run`, `src.lab.state` under `src/agent/`).
+- [x] **Step 4: Extend `tests/test_agent_isolation.py`** with `test_src_agent_does_not_import_the_lab_internals` (no `import`/`from` of `src.lab.noise`, `src.lab.run`, `src.lab.state` under `src/agent/`).
 
-- [ ] **Step 5: Run the tests to verify they pass**
+- [x] **Step 5: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_workspace.py tests/test_agent_guard.py tests/test_agent_isolation.py -v`
 Expected: all passed.
 
-- [ ] **Step 6: LOG, tick, commit**
+- [x] **Step 6: LOG, tick, commit**
 
 ```bash
 git add src/agent tests/test_agent_workspace.py tests/test_agent_guard.py tests/test_agent_isolation.py docs/LOG.md docs/plans/10-agent.md
