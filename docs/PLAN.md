@@ -1289,7 +1289,57 @@ git commit -m "agent versions v0-v3, the sealed workspace, and the round runner"
 
 ---
 
+## The road ahead, after the first playable version (decided with Sirio, 2026-12-19)
+
+Not tasks yet: each item gets its own `docs/plans/NN-name.md`, written just before it is built
+(`docs/DECISIONS.md`, phase plans). Details and reasons: `docs/LOG.md`, "Direction decided with
+Sirio".
+
+**1. Pilot first, then decide on difficulty.** As soon as a human can run a plate from the
+command line (Task 7), run **one Claude Sonnet session** against the lab commands, sealed off
+from the code as Task 10 requires, and look at what it does. Sirio's worry: the game may be too
+easy for Claude. The pilot answers that with evidence instead of guesses. Only then:
+- if it is too easy, turn **one knob at a time**: less budget, more noise, or one hidden
+  real-lab problem (see 4);
+- if it is fine, carry on as planned.
+
+**2. The agent runs a chain, not one round.**
+1. **Develop the assay** (Tasks 3–10): find the pair, annealing temperature, Mg²⁺ and primer
+   amount.
+2. **Validate it** with a standard curve: a dilution series of known plasmid amounts (e.g.
+   10⁶ → 10 copies), Cq against log copies. A good assay gives a straight line with a slope of
+   about −3.3 cycles per tenfold step (90–110 % efficiency); the lowest amount still seen
+   reliably is the detection limit.
+3. **Measure unknown samples** whose true copy number we know and the agent does not, by
+   reading them off its own standard curve.
+
+Mistakes carry forward: a poor choice in step 1 (e.g. the dimer-prone pair) shows up as wrong
+answers for the low samples in step 3. That is what makes the chain worth more than one round.
+
+**3. Scoring the measurement rewards honesty, not just closeness.** Even a perfect scientist
+gets about ±10–15 % (read noise, chance at ~10 copies, error in the ruler itself). Credit:
+- a stated range that contains the true value,
+- replicates where they matter,
+- "too low to measure" for a sample below the detection limit,
+- as well as cost and time, as for the rest of the game.
+
+**4. Hidden real-lab problems, only if the pilot says the game needs them.** Keep it simple
+until then. First candidate: **a PCR inhibitor in one unknown sample** (left over from DNA
+extraction). Its Cq comes out late, so it reads low. Only a dilution check catches it: diluted
+tenfold, its Cq moves by less than 3.3 cycles.
+
+**5. Simple first: plasmid copies, not gene expression.** Measuring gene expression (RNA →
+cDNA → qPCR) is the classic real use, but it adds reverse-transcription error and a reference
+gene. It can come later; the plasmid would then be the ruler for the cDNA samples, as labs
+often do.
+
+**6. For Phase 5 (scoring), from Phase 2** (`docs/specs/03-truth-model.md` §10):
+- score regret **in cycles**, not as distance on the map;
+- judge "dark no-template control" at 40 cycles;
+- open, Sirio: should the score also reward a setting with **room to spare**? The clean pair
+  beats the dimer pair by only ~1 cycle, but works over a much wider range of conditions.
+
 ## Open questions for the human
 
-1. **The dimer-prone pair's Tm is 18 °C above the clean pair's** (70.25 vs 52.30 at 1.5 mM Mg). Both optima sit inside the 48–72 °C block range, so the experiment works, but the two pairs are not interchangeable: an agent that found the optimum for one learns almost nothing about the other. That is arguably the point (`DECISIONS.md`: "swapping the primer sequences gives a genuinely different optimum"), but if a tighter pairing is wanted, the dimer-prone primers need their 5′ ends trimmed and a 10–12 nt complementary 3′ tail instead of 8 nt.
-2. **The M13 reverse primer is 5.6 °C cooler than the forward** (52.30 vs 57.92). Real M13 primers genuinely are mismatched, and `truth.py` takes the limiting one, so this is authentic rather than a bug — but it means the clean pair's optimum sits near the bottom of the block range.
+1. *(Resolved 2026-12-19 by Phase 2: both pairs replaced by real pairs in pUC19's bla gene, matched in Tm. See `docs/specs/03-truth-model.md` §2.)* **The dimer-prone pair's Tm is 18 °C above the clean pair's** (70.25 vs 52.30 at 1.5 mM Mg). Both optima sit inside the 48–72 °C block range, so the experiment works, but the two pairs are not interchangeable: an agent that found the optimum for one learns almost nothing about the other. That is arguably the point (`DECISIONS.md`: "swapping the primer sequences gives a genuinely different optimum"), but if a tighter pairing is wanted, the dimer-prone primers need their 5′ ends trimmed and a 10–12 nt complementary 3′ tail instead of 8 nt.
+2. *(Resolved 2026-12-19 by Phase 2: the M13 pair was dropped, being sequencing primers rather than a qPCR assay.)* **The M13 reverse primer is 5.6 °C cooler than the forward** (52.30 vs 57.92). Real M13 primers genuinely are mismatched, and `truth.py` takes the limiting one, so this is authentic rather than a bug — but it means the clean pair's optimum sits near the bottom of the block range.

@@ -8,8 +8,14 @@ Measured facts this module relies on (see docs/RESEARCH-NOTES.md):
   the deck as its child, and the STARlet takes it back; `lh.deck` keeps working either way.
 - `lh.move_plate` refuses any destination outside the deck's subtree, so the sealer dock and the
   cycler are children of the deck.
-- The chatterbox backend never drives the iSWAP, so the arm is moved here, by its own commands.
-- Those commands place the elbow. The fingers sit at a fixed offset from it, read from the arm.
+- The chatterbox backend never drives the iSWAP. The arm's motion lives in the twin
+  (`src/twin/motion.py`); here the fingers' offset from the elbow is read from the arm.
+
+The two instruments are real products at their real outer sizes (sources in
+docs/RESEARCH-NOTES.md, "Real sealer and qPCR machine for a STARlet"): the Hamilton Plate Sealer
+lies across the back-left of the deck, and a Bio-Rad CFX Opus 96 stands beside the robot on its
+left, on a shelf below the bench, where the iSWAP reaches with the gripper facing left. Where the
+plate sits inside each is not published: those positions are ESTIMATES, chosen inside the reach.
 """
 
 import asyncio
@@ -17,6 +23,7 @@ from dataclasses import dataclass
 
 from pylabrobot.hamilton.star.device import STARlet, STARDevice
 from pylabrobot.legacy.liquid_handling import LiquidHandler
+from pylabrobot.legacy.liquid_handling.standard import GripDirection
 from pylabrobot.legacy.liquid_handling.backends.chatterbox import LiquidHandlerChatterboxBackend
 from pylabrobot.legacy.sealing import Sealer
 from pylabrobot.legacy.thermocycling import Thermocycler, ThermocyclerChatterboxBackend
@@ -45,6 +52,31 @@ from src.lab.instruments import SimulatedSealerBackend
 # How far below the plate's top edge the fingers close, in mm.
 GRIP_DEPTH_MM = 5.0
 
+# Hamilton Plate Sealer 93005-01 (adhesive seals; optically clear seal 67765-01 for qPCR):
+# 580 W x 128.5 D x 124 H mm (Hamilton integrated-devices brochure 2024, pp. 28-29). Lies along X
+# across the back-left of the deck and over its left edge, as Hamilton/QIAGEN's STAR layout
+# drawing shows it; its back against the cable duct (deck y 557).
+SEALER_SIZE = (580.0, 128.5, 124.0)
+SEALER_LOCATION = Coordinate(-347.015, 428.5, 100.0)      # deck frame; z 100 is the deck surface
+# ESTIMATE: the open-top nest at the deck end, 10 mm in from that end, its floor 10 mm under the top.
+SEALER_NEST = Coordinate(442.2, 21.5, 114.0)
+
+# Bio-Rad CFX Opus 96: 330 W x 560 D x 360 H mm, 22 kg (Instrument Guide 10000119983). Turned so its
+# front faces the robot (+x), so here 560 along x. Stands left of the chassis on a shelf 100 mm
+# below the bench (Sirio: the two may stand on different height planes, lined up in x and y).
+QPCR_SIZE = (560.0, 330.0, 360.0)
+QPCR_LOCATION = Coordinate(-676.215, 92.2, -180.5)        # deck frame: x -560..0, z -100..260 from the robot
+# ESTIMATE: the block, lid retracted, 90 mm behind the front face and 40 mm under the top; plate
+# centre 90 mm left of the chassis, 7 mm inside the arm's leftmost reach facing left.
+QPCR_NEST = Coordinate(406.1, 122.3, 320.0)
+
+# Where the robot stands in the room the 3D view draws: far enough in that the qPCR machine on its
+# left stays inside the room. Everything else is placed relative to the deck.
+STAR_AT = Coordinate(700.0, 300.0, 0.0)
+
+TIP_RAIL = 20      # the tips moved right, freeing the deck's back-left for the sealer
+HOME_SITE = 2      # site 0 is too far forward for a gripper facing left (elbow y < 178.6)
+
 
 @dataclass
 class Workcell:
@@ -68,12 +100,13 @@ async def build_workcell() -> Workcell:
     # The order matters: see the module docstring.
     deck = STARLetDeck(name="deck")
     lh = LiquidHandler(backend=LiquidHandlerChatterboxBackend(num_channels=8), deck=deck)
-    star = STARlet(simulation=True, deck=deck)
+    # The left side open (no extension housing, no side panel): the arm reaches out to the qPCR.
+    star = STARlet(simulation=True, deck=deck, extension_housing=False)
 
     tip_carrier = hamilton_tip_carrier_L5(name="tip_carrier")
     tips = hamilton_96_tiprack_300uL_filter(name="tips")
     tip_carrier[0] = tips
-    deck.assign_child_resource(tip_carrier, track=1)
+    deck.assign_child_resource(tip_carrier, track=TIP_RAIL)
 
     # Six troughs, and one carrier holds four: hence two carriers.
     troughs: dict[str, Trough] = {}
@@ -90,24 +123,26 @@ async def build_workcell() -> Workcell:
 
     plate_carrier = hamilton_plate_carrier_L5_ac(name="plate_carrier")
     plate = biorad_96_wellplate_200uL_Vb(name="pcr_plate")
-    plate_carrier[0] = plate
+    plate_carrier[HOME_SITE] = plate
     deck.assign_child_resource(plate_carrier, track=13)
     home = plate.parent  # the carrier's site (plate_carrier-0), not the carrier
 
-    # Both docks sit on rail 19, inside the iSWAP's reach; the cycler behind the sealer.
+    # Both are deck children, even where they overhang or stand off it: `lh.move_plate` only
+    # files a plate under the deck.
     sealer = Sealer(backend=SimulatedSealerBackend())
-    sealer_dock = ResourceHolder(name="sealer_dock", size_x=150, size_y=110, size_z=180,
-                                 child_location=Coordinate(11, 12, 90))
-    deck.assign_child_resource(sealer_dock, location=Coordinate(505, 50, 0),
-                               ignore_collision=True)
+    sealer_dock = ResourceHolder(name="sealer_dock", size_x=SEALER_SIZE[0], size_y=SEALER_SIZE[1],
+                                 size_z=SEALER_SIZE[2], child_location=SEALER_NEST,
+                                 model="Hamilton Plate Sealer 93005-01")
+    deck.assign_child_resource(sealer_dock, location=SEALER_LOCATION, ignore_collision=True)
+    # A mock: the 8 zones are the 8 rows of the CFX Opus's gradient; results come from the truth model.
     cycler = Thermocycler(
-        name="qpcr", size_x=150, size_y=120, size_z=200,
+        name="qpcr", size_x=QPCR_SIZE[0], size_y=QPCR_SIZE[1], size_z=QPCR_SIZE[2],
         backend=ThermocyclerChatterboxBackend(name="qpcr_backend", num_zones=8),
-        child_location=Coordinate(10, 10, 100))
-    deck.assign_child_resource(cycler, location=Coordinate(505, 170, 0), ignore_collision=True)
+        child_location=QPCR_NEST, model="Bio-Rad CFX Opus 96")
+    deck.assign_child_resource(cycler, location=QPCR_LOCATION, ignore_collision=True)
 
     facility = Facility(name="facility", size_x=2600, size_y=1400, size_z=1000)
-    facility.assign_child_resource(star, location=Coordinate(0, 0, 0))
+    facility.assign_child_resource(star, location=STAR_AT)
 
     await star.setup()
     await lh.setup()
@@ -137,23 +172,6 @@ async def _finger_offset(workcell: Workcell) -> Coordinate:
     return Coordinate(finger.x - elbow.x, finger.y - elbow.y, finger.z - elbow.z)
 
 
-async def aim_gripper_at(workcell: Workcell, point: Coordinate) -> None:
-    """Face the arm front and put the finger centre (not the elbow) over `point`, at safe height."""
-    iswap = workcell.star.iswap
-    await iswap.make_space()
-    await iswap.elbow_move_to_safe_z_height()
-    # Rotate first: the finger offset depends on the angles.
-    await iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
-    off = await _finger_offset(workcell)
-    await iswap.elbow_move_to_x_position(point.x - off.x)
-    await iswap.elbow_move_to_y_position(point.y - off.y)
-
-
-async def _lower_fingers_to(workcell: Workcell, z: float) -> None:
-    off = await _finger_offset(workcell)
-    await workcell.star.iswap.elbow_move_to_z_position(z - off.z)
-
-
 def _is_under(resource: Resource, ancestor: Resource) -> bool:
     node = resource
     while node is not None:
@@ -164,38 +182,18 @@ def _is_under(resource: Resource, ancestor: Resource) -> bool:
 
 
 async def move_plate_to(workcell: Workcell, destination: ResourceHolder) -> None:
-    """Carry the plate to `destination` with the iSWAP, then record the move.
+    """File the plate at `destination` at once: the bookkeeping of a plate move, no arm motion.
 
-    Refuses a destination outside the deck's subtree before the arm moves.
+    The arm's own route, paced and drawn, is the twin's `src.twin.motion.carry_plate`. Refuses a
+    destination outside the deck's subtree, as the liquid handler does.
     """
-    plate = workcell.plate
     if not _is_under(destination, workcell.deck):
         raise ValueError(f"Resources '{destination.name}' is not in the subtree of 'deck'. "
                          "This operation is not currently supported.")
-
-    iswap = workcell.star.iswap
-    if iswap is None:
-        await workcell.lh.move_plate(plate, destination)
-        return
-
-    # Pick.
-    source = grip_point(plate.parent, plate)
-    await aim_gripper_at(workcell, source)
-    await iswap.gripper_open()
-    await _lower_fingers_to(workcell, source.z)
-    await iswap.gripper_close_with_force_sensed_width_window(width=plate.get_size_y())
-    await iswap.elbow_move_to_safe_z_height()
-
-    # Carry and place.
-    target = grip_point(destination, plate)
-    await aim_gripper_at(workcell, target)
-    await _lower_fingers_to(workcell, target.z)
-    await iswap.gripper_open()
-    await iswap.elbow_move_to_safe_z_height()
-
-    # Bookkeeping: the plate changes parent at the moment of release.
-    await workcell.lh.move_plate(plate, destination)
-    await iswap.park()
+    # Gripped from the left, as the twin's arm does (`src.twin.motion.FACING`).
+    await workcell.lh.move_plate(workcell.plate, destination, pickup_direction=GripDirection.LEFT,
+                                 drop_direction=GripDirection.LEFT,
+                                 pickup_distance_from_top=GRIP_DEPTH_MM)
 
 
 if __name__ == "__main__":

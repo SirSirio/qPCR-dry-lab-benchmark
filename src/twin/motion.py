@@ -16,6 +16,7 @@ import asyncio
 import math
 from typing import Awaitable, Callable, Optional
 
+from pylabrobot.legacy.liquid_handling.standard import GripDirection
 from pylabrobot.resources.coordinate import Coordinate
 
 from src.lab.workcell import GRIP_DEPTH_MM, _finger_offset, _is_under, grip_point
@@ -28,7 +29,18 @@ SEGMENT_MM = 5.0
 PROFILE: dict[str, tuple[float, float]] = {"x": (200.0, 500.0), "y": (150.0, 500.0),
                                            "z": (60.0, 300.0)}
 JAW_SECONDS = 1.0       # opening or closing the gripper (illustrative)
-TURN_SECONDS = 1.5      # rotating the arm to face front (illustrative)
+TURN_SECONDS = 1.5      # rotating the arm to face left (illustrative)
+
+# Every carry grips from the left: the qPCR machine stands beside the robot on its left, the only
+# side a STARlet's iSWAP reaches out of (docs/RESEARCH-NOTES.md). The jaws close across the way
+# the gripper points (PyLabRobot's STAR backend: front/back grips take the plate's X size,
+# left/right its Y size), so facing left they close along Y, on the plate's 85.48 mm width.
+FACING = "left"
+
+# A real force-sensed close stops pressing into the plate: PyLabRobot measured a plate stated at
+# 85.5 mm held at 80.3 mm. The simulator's close feels nothing and leaves the jaws open, so the twin
+# drives them there itself (only when they still read open: on a real robot that is a no-op).
+GRIP_SQUEEZE_MM = 5.2
 CATCH_UP_LIMIT = 0.1    # s: further behind schedule than this (a pause), pacing restarts from now
 
 AXIS_MOVE = {"x": "elbow_move_to_x_position", "y": "elbow_move_to_y_position",
@@ -212,7 +224,7 @@ async def _raise(ctx, label: str) -> None:
 async def carry_plate(ctx, destination) -> None:
     """Carry the plate from where it is to `destination`, paced and announced.
 
-    The same route as `src.lab.workcell.move_plate_to`. If the run is stopped part-way, the plate
+    `src.lab.workcell.move_plate_to` files the plate the same way, with no motion. If the run is stopped part-way, the plate
     stays where the arm has it (in the gripper, or still on its holder): it is never filed at the
     destination unless it was really put down there.
     """
@@ -237,24 +249,30 @@ async def _carry(ctx, destination, source) -> None:
     plate, iswap = wc.plate, wc.star.iswap
 
     async def close_and_take():
-        await iswap.gripper_close_with_force_sensed_width_window(width=plate.get_size_y())
+        width = plate.get_size_y()
+        await iswap.gripper_close_with_force_sensed_width_window(width=width)
+        if await iswap.gripper_request_width() > width:          # nothing was felt: simulation
+            await iswap.gripper_move_to_jaw_position(width - GRIP_SQUEEZE_MM)
         arm.take()
 
     async def open_and_put_down():
         await iswap.gripper_open()
         arm.release()
-        await wc.lh.move_plate(plate, destination)   # the plate now belongs to its new holder
+        # The plate now belongs to its new holder, and the books say how it was held.
+        await wc.lh.move_plate(plate, destination, pickup_direction=GripDirection.LEFT,
+                               drop_direction=GripDirection.LEFT,
+                               pickup_distance_from_top=GRIP_DEPTH_MM)
         await arm.read()                             # where the simulator left the arm
 
     await announce(ctx, f"--- move the plate: {plate.parent.name} -> {destination.name} ---")
     await announce(ctx, "clear the pipetting channels out of the arm's way")
     await gripper_action(ctx, "make space", 0.0, iswap.make_space)
-    async def turn_to_face_front():
-        await iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
+    async def turn_to_face_left():
+        await iswap.rotate_to_angles(elbow_absolute_angle=FACING, gripper_absolute_angle=FACING)
         await arm.read()                             # the finger offset depends on the angles
 
-    await announce(ctx, "turn the gripper to face front")
-    await gripper_action(ctx, "turn to face front", TURN_SECONDS, turn_to_face_front)
+    await announce(ctx, "turn the gripper to face left")
+    await gripper_action(ctx, "turn to face left", TURN_SECONDS, turn_to_face_left)
     await announce(ctx, "raise the arm to safe height")
     await _raise(ctx, "raise")
 

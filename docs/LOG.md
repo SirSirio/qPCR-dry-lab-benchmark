@@ -740,3 +740,96 @@ they cannot drift apart. `primers.py` imports only the standard library. New tes
 guard reads only `src/agent/`'s text, and the agent will import this module); seen failing with
 a temporary `import src.lab.truth` added, passing without it. Task 5 text in `docs/PLAN.md`
 updated to match; 14 recipe tests. Whole suite 121 passed.
+
+## 2026-12-19 — Claude — Direction decided with Sirio: a multi-step experiment, pilot first
+
+Brainstormed after Phase 2. Sirio's decisions:
+
+- **The agent runs a chain, not one round:** (1) develop the assay (Phases 2–4 as planned);
+  (2) **validate** it with a standard curve — a dilution series of known plasmid amounts, Cq vs
+  log copies, slope ~3.3 cycles per tenfold, detection limit; (3) **use** it on samples whose
+  true copy number we know and the agent does not, and score how close it gets. Mistakes carry
+  forward: a poor step-1 choice (e.g. the dimer pair) shows up as wrong low samples in step 3.
+- **Simple version first:** counting plasmid copies, not gene expression from cDNA (RT and a
+  reference gene add error sources; can come later — the plasmid would then be the ruler).
+- **Scoring should reward honesty:** a correct range, replicates, and "too low to measure"
+  below the detection limit, not only closeness. Even a perfect scientist gets ±10–15 %
+  (read noise, Poisson scatter at ~10 copies, error in the ruler itself).
+- **Difficulty is a dial, not a redesign:** Sirio worries the game may be too easy for Claude.
+  Agreed approach: build the simplest playable version, **pilot it early with Sonnet**, then
+  turn one knob at a time if needed (less budget, more noise, or one hidden real-lab problem
+  such as a PCR inhibitor in one sample — caught only by a dilution check). Kept simple on
+  purpose: no hidden problems until the pilot says they are needed.
+
+Not yet in `docs/PLAN.md`: steps 2–3 need a plan of their own after Phase 4.
+
+## 2026-12-19 — Claude — Real sealer and qPCR machine in the twin (plan 2b)
+
+Sirio's decisions, in order: beside the robot is fine "as long as the Hamilton can move things
+there"; the Hamilton Plate Sealer, yes; keep it simple ("my goal is training an agent, not a
+digital twin"): the iSWAP carries the plate into a qPCR machine beside the robot and the machine
+stays a mock; the two may stand on different height planes, lined up in X and Y.
+
+Research first (three subagents in parallel, figures spot-checked; `docs/RESEARCH-NOTES.md`):
+on a STARlet the iSWAP reaches out of the robot only on the **left**, about 20 cm, at −10…+18 cm
+from the deck surface; the **Bio-Rad CFX Opus 96** is the one qPCR machine whose gradient runs
+across the rows (as the protocol needs, ≤ 24 °C span; ours is 21 °C); real labs either carry the
+plate by hand or add a second arm (Seegene STARlet-AIOS) — nobody documents the iSWAP loading a
+qPCR machine alone, so our layout is "possible per Hamilton's figures", not a copy of a known lab.
+Sirio asked about the common architecture and about a PyLabRobot driver (none for any qPCR
+machine; Bio-Rad offers an API) before choosing the simple version.
+
+Built on branch `02b-real-instruments`:
+- `src/lab/workcell.py`: Hamilton Plate Sealer 580 × 128.5 × 124 across the deck's back-left,
+  overhanging its left edge; CFX Opus 96 box 330 × 560 × 360 left of the chassis, on a shelf
+  100 mm below the bench; the left side open (no extension housing); tips to rail 20; the plate's
+  home on site 2; the robot moved into the 3D room. Nest positions are ESTIMATES in the code.
+- `move_plate_to` is bookkeeping only now: its front-facing arm path could not reach the new
+  spots. That also retires the old "frame mix" item. (Spec criterion 12 superseded.)
+- `src/twin/motion.py`: every carry turns the gripper to face left. Facing left, the jaws close
+  along Y on the plate's width, which PyLabRobot's own STAR backend confirms; my plan had it
+  backwards, the drawn pads settled it.
+- Panel limits note: "boxes at their real outer sizes; where the plate sits inside is estimated".
+
+Tests: workcell (real sizes, open left side, qPCR beside the robot, every plate spot within reach
+facing left, nothing overlaps the instruments), twin (the gripper reaches into the qPCR machine
+from the left; Restart after a stop there; obstacle tests moved to the gap between the troughs).
+Whole suite 112 passed. By eye in the browser: a full run at 8× with no collision, and the plate
+in the qPCR box at the PCR step.
+
+Found, not fixed: the drawn jaws never close in the simulator (open 140.7 mm while "holding"),
+facing front or left — older than this work, and possibly what Sirio meant by the gripper not
+closing. A twin-only fix would draw them shut at the plate's width; Sirio to decide.
+
+## 2026-12-19 — Claude — The jaws close; the 96-head sticking out on the left
+
+Sirio: "make them close a bit better", and asked whether the 96-head going outside the robot when
+the arm reaches left is accounted for, and whether another arm configuration would avoid it.
+
+- **Jaws.** The simulator's force-sensed close feels nothing, so the drawn jaws stayed fully open
+  while the model carried the plate. Now, when they still read open after the close, the twin
+  drives them to where a real grip ends (PyLabRobot measured 85.5 mm → 80.3 mm); on a real robot
+  that check is a no-op. Test `test_the_drawn_jaws_close_on_the_plate_while_it_is_held` (seen
+  failing at 136.7 mm between the pads' inner faces; now 83.3).
+- **96-head.** Real: Hamilton's manual lists a "Housing Extension MPH" (PN 188122, "can be mounted
+  on either side") for instruments with a 96/384 multi-probe head, i.e. the arm carries the head
+  past the chassis side; PyLabRobot draws that housing by default (we turned it off to make room
+  for the qPCR machine). Measured here: reaching into the qPCR machine takes the arm to within
+  ~7 mm of its leftmost X; the 96-head then stands ~190 mm past the chassis, toward the back, its
+  underside 424 mm above the bench: 120 mm above the sealer's overhang, 164 mm above the qPCR
+  machine's top and 41 mm behind it. No clash in the model; the collision checks do not cover the
+  arm's own parts, so `test_the_96_head_passes_clear_of_the_instruments_with_the_arm_at_its_leftmost`
+  pins it. The workflow never uses the 96-head. Not researched: the order of modules on the arm
+  (Hamilton fixes it per configuration; PyLabRobot has one); a STARlet without a 96-head is a common
+  real configuration and would remove the overhang (PyLabRobot ships only 96/384-head recordings).
+Suite 114 passed.
+
+## 2026-12-19 — Claude — Final review of plan 2b, and its fixes
+
+A fresh reviewer read the branch (verdict "ready with fixes") and recomputed every position: all
+match. Fixed, each test seen failing first: **I1** PyLabRobot was told every carry was a FRONT grip
+at 9.87 mm while the arm gripped from the left at 5 mm; now LEFT at the real depth, in the twin and
+in `move_plate_to` (`test_the_liquid_handler_records_each_carry_as_a_left_grip`). **I2** the grip
+width had no test of its own: the jaw test covers it (with the width wrongly set to the plate's
+length it fails at 125.6 mm); the reach test's docstring no longer claims it. Six minors deferred,
+listed in `docs/HANDOFF.md`. Suite 115 passed.

@@ -11,6 +11,10 @@ from src.twin.timeline import SimClock, Timeline
 from src.twin.workflow import RunContext, Runner, StepStatus
 from tests.conftest import run
 
+# A post in the gap between the two trough carriers (abs x 400-410, y 390-410): on the plate's
+# path from home to the sealer, and on its path from the qPCR machine back home.
+OBSTACLE_AT = Coordinate(283.8, 292.2, 0)
+
 
 def box(name, lo, hi):
     return Box(name, np.array(lo, dtype=float), np.array(hi, dtype=float))
@@ -38,8 +42,8 @@ def test_static_boxes_follow_the_frame_rule_and_leave_out_the_arm_and_the_exempt
     boxes = {b.name: b for b in static_boxes(wc.deck, exempt={"pcr_plate"})}
     carrier = boxes["plate_carrier"]                 # a carrier is solid only up to its sites
     assert carrier.hi[2] == wc.home.get_absolute_location().z
-    assert boxes["sealer_dock"].hi[2] == wc.sealer_dock.get_absolute_location().z + 180   # full box
-    assert boxes["qpcr"].hi[2] == wc.cycler.get_absolute_location().z + 200
+    assert boxes["sealer_dock"].hi[2] == wc.sealer_dock.get_absolute_location().z + 124   # full box
+    assert boxes["qpcr"].hi[2] == wc.cycler.get_absolute_location().z + 360
     assert "tips" in boxes and not any(n.startswith("tips_") for n in boxes)   # rack whole, no spots
     assert "pcr_plate" not in boxes                  # exempt
     assert not any(n.startswith("STARlet_") and "autoload" not in n for n in boxes)  # the arm moves
@@ -90,8 +94,8 @@ def test_the_normal_route_has_no_collision():
 def test_an_obstacle_in_the_carry_path_pauses_the_run():
     async def go():
         wc = await build_workcell()
-        wc.deck.assign_child_resource(Resource(name="obstacle", size_x=20, size_y=20, size_z=300),
-                                      location=Coordinate(520, 90, 0), ignore_collision=True)
+        wc.deck.assign_child_resource(Resource(name="obstacle", size_x=10, size_y=20, size_z=400),
+                                      location=OBSTACLE_AT, ignore_collision=True)
         events = []
         runner, gate = await runner_for(wc, events)
         result, pauses = await run_continuing(runner, gate)
@@ -109,10 +113,10 @@ def test_an_obstacle_in_the_carry_path_pauses_the_run():
     assert result is RunState.DONE                   # Play continued to the end
     carry = runner.workflow.steps[4]
     assert carry.status is StepStatus.WARNING        # the warning is kept
-    # The obstacle stands in the sealer dock, so lifting the plate out on the next carry hits it
-    # too: that carry warns as well. Nothing else does, and nothing fails.
+    # The plate passes the post again on its way from the qPCR machine back home: that carry
+    # warns as well. The carry from the sealer to the qPCR machine runs behind it, and nothing fails.
     warned = {s.label for s in runner.workflow.steps if s.status is StepStatus.WARNING}
-    assert warned == {"Carry the plate to the sealer", "Carry the plate to the cycler"}
+    assert warned == {"Carry the plate to the sealer", "Carry the plate home"}
     assert all(s.status in (StepStatus.DONE, StepStatus.WARNING) for s in runner.workflow.steps)
 
 
@@ -122,8 +126,8 @@ def test_an_obstacle_on_the_empty_approach_is_reported_too():
 
     async def go():
         wc = await build_workcell()
-        # Where the fingers start the approach: after the carry's first act, turning to face front.
-        await wc.star.iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
+        # Where the fingers start the approach: after the carry's first act, turning to face left.
+        await wc.star.iswap.rotate_to_angles(elbow_absolute_angle="left", gripper_absolute_angle="left")
         fingers = (await wc.star.iswap.request_pose()).gripper_center_location   # deck frame
         source = wc.home.get_absolute_location()
         deck = wc.deck.get_absolute_location()
@@ -154,7 +158,7 @@ def test_an_obstacle_on_the_empty_approach_is_reported_too():
         carry.result()
         return problems
     problems = run(go())
-    assert problems and problems[0] == ("fingers would hit post", "travel to the plate on plate_carrier-0")
+    assert problems and problems[0] == ("fingers would hit post", "travel to the plate on plate_carrier-2")
 
 
 def test_a_collision_names_the_3d_objects_to_outline():
@@ -164,8 +168,8 @@ def test_a_collision_names_the_3d_objects_to_outline():
 
     async def go():
         wc = await build_workcell()
-        wc.deck.assign_child_resource(Resource(name="obstacle", size_x=20, size_y=20, size_z=300),
-                                      location=Coordinate(520, 90, 0), ignore_collision=True)
+        wc.deck.assign_child_resource(Resource(name="obstacle", size_x=10, size_y=20, size_z=400),
+                                      location=OBSTACLE_AT, ignore_collision=True)
         gate = Gate()
         gate.set_speed(8.0)
         problems = []
@@ -188,3 +192,27 @@ def test_a_collision_names_the_3d_objects_to_outline():
     moving = {p["objects"][0]: p["resources"][0] for p in problems}
     assert moving.get("pcr_plate", "pcr_plate") == "pcr_plate"
     assert "fingers" not in moving or moving["fingers"] == wc.star.iswap.gripper.name
+
+
+def test_the_96_head_passes_clear_of_the_instruments_with_the_arm_at_its_leftmost():
+    """Reaching into the qPCR machine takes the arm almost to its leftmost X, where the 96-head
+    stands ~190 mm out past the chassis (Hamilton sells a side housing for exactly that). It must
+    not run into the sealer under it or the qPCR machine beside it. The collision checks do not
+    cover the arm's own parts, so this pins the layout instead."""
+    async def go():
+        wc = await build_workcell()
+        await wc.star.iswap.make_space()
+        pip = wc.star.driver.pipettes
+        await pip.move_to_x_position(95.0)          # the X-arm's travel starts at 95.0 mm (simulator)
+        head = next(r for r in wc.deck.get_all_children() if r.name.endswith("head96"))
+        return wc, head
+    wc, head = run(go())
+    at = head.get_absolute_location()
+    head_box = box("head96", (at.x, at.y, at.z),
+                   (at.x + head.get_size_x(), at.y + head.get_size_y(), at.z + head.get_size_z()))
+    assert head_box.lo[0] < wc.star.get_absolute_location().x            # it does stand outside
+    instruments = {b.name: b for b in static_boxes(wc.deck, exempt=set())
+                   if b.name in ("sealer_dock", "qpcr")}
+    for name, b in instruments.items():
+        assert not head_box.overlaps(b), name
+    assert head_box.lo[2] - instruments["sealer_dock"].hi[2] > 100.0       # well above the sealer

@@ -4,8 +4,9 @@ Last updated 2026-12-19 (twin session). Read this first when picking the project
 tail of `docs/LOG.md`. Next step in one line: **plan 2 (the digital twin) is complete and is `main`** (created
 2026-12-19 from `02-digital-twin`). The project's main line continues with `docs/PLAN.md` Task 3
 onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
-(`.claude/worktrees/`). Real sealer / qPCR shapes are a low-priority twin improvement, not the
-next plan: the benchmark does not depend on them.
+(`.claude/worktrees/`). **Twin, 2026-12-19: real instruments built on branch
+`02b-real-instruments`** (plan `docs/plans/02b-real-instruments.md`), waiting for Sirio's look,
+then merge into `main`.
 
 ## Working with Sirio
 
@@ -40,14 +41,21 @@ main branch; there is no remote.
 | `3ce975d` | final review fixes: Restart works after any run; step errors reach the panel |
 | `788f66c` | cone-shaped tips, carried on the channels |
 | `twin: run panel complete` | Task 6 done: collision outline in 3D, limits note, current step; NOTICE |
+| `399b3da` | (branch `02b-real-instruments`) plan 2b: real sealer and qPCR machine |
+| `ff97ee3` | plan 2b Task 1 — Hamilton sealer on the deck, CFX Opus beside the robot |
+| `34271b6` | plan 2b Task 2 — every carry grips from the left, into the qPCR machine |
 
-Whole suite: **69 passed** (about 2½ minutes)
+Whole suite on `02b-real-instruments`: **115 passed** (about 3½ minutes; truth-model tests included)
 
 ## What exists and works
 
-- **Phase 1 workcell** — `src/lab/workcell.py`: `build_workcell()`, `move_plate_to()` (fast, used by
-  tests), `grip_point()`, `aim_gripper_at()`. Six troughs, docks on rail 19 inside the arm's reach,
-  fingers aimed with the measured offset (0, −275.5, −13.0) mm.
+- **Workcell** — `src/lab/workcell.py`: `build_workcell()`, `move_plate_to()` (bookkeeping only,
+  no arm), `grip_point()`. Six troughs; tips on rail 20; the plate's home on `plate_carrier`
+  site 2. **Real instruments** (branch `02b-real-instruments`): Hamilton Plate Sealer
+  580 × 128.5 × 124 mm across the deck's back-left; Bio-Rad CFX Opus 96 (a mock, 8 zones = 8 rows)
+  330 × 560 × 360 mm beside the robot on its left, on a shelf 100 mm below the bench; the left side
+  open. Where the plate sits inside each is an ESTIMATE. The robot stands at (700, 300, 0) in the
+  3D room. Every carry grips from the left: grip = elbow + (−275.5, 0, −13) mm.
 - **Paced motion** — `src/twin/motion.py`: every arm move in segments of at most 5 mm on a
   trapezoid profile; the gate is asked before each; the plate hangs from the fingers in the
   model. `src/twin/timeline.py`: robot clock + run record `runs/<start>/timeline.jsonl`.
@@ -94,10 +102,21 @@ not from the master plan's older two-knob wording — the known stale spots were
 
 From `docs/plans/02-digital-twin.md`:
 
-1. **Fast `move_plate_to` frame mix** — `src/lab/workcell.py` still sends absolute grip points
-   as deck-frame commands (its arm path is off by the deck's origin; bookkeeping is right).
-   Spec criterion 12 keeps it unchanged: ask Sirio before fixing it.
-2. **Real instrument shapes — the twin's next piece of work** (Sirio, 2026-12-19: "reconstruct
+1. **Sirio looks at the real instruments** (the twin running on `02b-real-instruments`), then
+   merge into `main`. Jaws now drawn closed on the plate (Sirio asked). The 96-head stands
+   ~190 mm out past the chassis when the arm reaches left (real: Hamilton sells a side housing for
+   it); it clears both instruments, pinned by a test. Option if wanted: a STARlet without 96-head.
+   Final review (2026-12-19): "ready with fixes"; both Important findings fixed (carries now
+   recorded as LEFT grips; grip width covered). **Deferred minors:** the obstacle test stands on
+   the deck, not beside the robot (a post beside it was checked by hand and is reported); stale
+   comments from the old layout (`test_collisions.py` obstacle "abs" coordinates, the plan's layout
+   table frame, `workcell.py` "plate_carrier-0", `overlay.js` preview `plate_carrier-0`); the
+   `workcell.py` `__main__` demo now jumps the plate with no arm (point it at `slowmo`); a source
+   or destination instrument is exempt as a whole from collision checks, so a wrong nest estimate
+   would not be flagged; the room test checks x/y only (z −100 is fine on screen); the reach test
+   is arithmetic (the route tests drive the simulator).
+   (The old "fast `move_plate_to` frame mix" item is retired: `move_plate_to` has no arm path now.)
+2. **Done 2026-12-19 on `02b-real-instruments`, kept for the record: real instrument shapes** (Sirio, 2026-12-19: "reconstruct
    the shapes from real things, not improvise them"). The sealer dock (150 × 110 × 180 mm) and
    the qPCR box (150 × 120 × 200 mm) are made-up placeholders; the plate is put *inside* the
    sealer box. PyLabRobot has drivers for real sealers (Azenta a4S, KBiosystems UltraSeal, Thermo
@@ -198,3 +217,10 @@ spec `docs/specs/03-truth-model.md` (read the spec first: story, primers, equati
 - **For later phases** (spec §10): Phase 4's recipe takes pair names from `PRIMER_PAIRS`;
   `submit_answer` names the pair and the primer amount; Phase 5 scores regret in cycles, not distance; Phase 3
   reads `WellTruth.cq/.melt` (`dimer_share`, not `dimer_fraction`).
+
+## Direction (2026-12-19, Sirio)
+
+The agent will run a chain: develop the assay → validate it (standard curve) → measure samples of
+known (hidden) copy number. Plasmid copies first, not cDNA. Build the simplest playable version,
+pilot with Sonnet, then decide on difficulty. Details: `docs/LOG.md`, entry "Direction decided
+with Sirio". Steps 2–3 still need their own plan after Phase 4.

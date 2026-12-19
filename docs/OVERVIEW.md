@@ -16,6 +16,13 @@ for the routine readout.
 The trap built into the experiment: below a certain annealing temperature, yield goes
 **up** while specificity collapses. An agent optimising Cq alone walks off that cliff.
 
+**The bigger picture (decided 2026-12-19):** finding the conditions is step 1 of a chain.
+The agent then **validates** its assay with a standard curve (known plasmid dilutions) and
+**measures** samples whose true copy number is hidden, so a poor early choice shows up as a
+wrong measurement later. Plasmid copies first; gene expression from cDNA may come later.
+A pilot with Claude Sonnet comes first, to see whether the game is hard enough before adding
+anything. See `docs/PLAN.md`, "The road ahead".
+
 ## The stack
 
 ```
@@ -147,7 +154,8 @@ scientist updates too.
 | simulated lab time | cycling ~90 min, sequencing ~4 h — dominates everything |
 | LLM tokens and € | the agent's own cost |
 | tool calls | how much it flailed |
-| **regret** | distance from the true optimum — the headline number |
+| **regret** | how many cycles worse the agent's answer is than the true optimum (Phase 2: in cycles, not distance on the map) — the headline number |
+| measurement honesty | later stage: true value inside the agent's stated range; "too low to measure" when it is |
 
 Regret is then plotted against each cost. An agent 5 % better that took three times the
 lab time lost.
@@ -166,7 +174,9 @@ optimising harder. If that is what the results show, it is a real finding.
 3. Wiring: layout → robot → truth → measurement
 4. The agent and its tools
 5. Baselines and scoring
-6. Injected failures
-7. Orca replacing the hand-written coordinator; two plates in flight at once
+6. **Pilot:** one Claude Sonnet session plays; decide on difficulty from what it does
+7. Validation (standard curve) and measuring hidden samples
+8. Injected failures, one at a time, only if the pilot says the game is too easy
+9. Orca replacing the hand-written coordinator; two plates in flight at once
 
 Roughly ten hours of building, not counting learning time.

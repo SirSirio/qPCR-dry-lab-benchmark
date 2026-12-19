@@ -679,6 +679,13 @@ fine, as long as the STARlet's own iSWAP carries the plate there.
 - Inheco ODTC (on-deck cycler): no optics, so no Cq or melt by itself.
 - ✓ PyLabRobot 1.0.0b1 has **no qPCR driver** of any make.
 
+**Layout chosen (Sirio, 2026-12-19; plan 2b):** Hamilton Plate Sealer on the deck's back-left;
+CFX Opus 96 as a mock beside the robot on its left, on a lower shelf; every carry grips from the
+left. Facing left the jaws close along Y (PyLabRobot's STAR backend: front/back grips take the
+plate's X size, left/right its Y size). Simulator reach facing left: grip = elbow + (−275.5, 0,
+−13); grip X down to −213 mm in the deck frame (~97 mm left of the chassis). Exact positions in
+`src/lab/workcell.py`.
+
 For the truth model: with a CFX Opus the protocol's 48–69 °C rows (21 °C span) fit the 24 °C
 limit; the instrument computes the middle rows itself, so they may not be evenly spaced (to check).
 

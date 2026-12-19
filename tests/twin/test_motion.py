@@ -150,3 +150,91 @@ def test_drawn_gripper_is_at_the_fingers():
     assert len(gaps) > 100 and len(plate_gaps) > 50
     assert max(gaps) < 5.0            # the pads stand 3.7 mm off centre in Y by their own shape
     assert max(plate_gaps) < 5.0
+
+
+def test_the_gripper_reaches_into_the_qpcr_machine_from_the_left():
+    """The CFX Opus stands beside the robot, left of its chassis: the arm faces left (its jaws
+    then stand apart along Y) and sets the plate down off the deck. The grip width itself is
+    checked by `test_the_drawn_jaws_close_on_the_plate_while_it_is_held`."""
+    async def go():
+        wc = await build_workcell()
+        seen = {}
+
+        def at_release(event):
+            if event["type"] == "segment" and event.get("action") == "close the jaws":
+                seen["closed"] = pad_gaps()
+            if event["type"] == "segment" and event.get("action") == "release":
+                left_of_robot = ctx.arm.finger_centre().x - wc.star.get_absolute_location().x
+                seen[wc.plate.parent.name] = (left_of_robot, *pad_gaps())
+
+        def pad_gaps():
+            pads = [r for r in wc.deck.get_all_children()
+                    if r.name.endswith("_pad") and "iswap" in r.name]
+            a, b = [p.get_absolute_location(x="c", y="c", z="b") for p in pads]
+            return abs(a.x - b.x), abs(a.y - b.y)
+        ctx = playing_ctx(wc, 8.0, on_event=at_release)
+        await carry_plate(ctx, wc.sealer_dock)
+        await carry_plate(ctx, wc.cycler)
+        return wc, seen
+    wc, seen = run(go())
+    assert wc.plate.parent is wc.cycler
+    finger_x, _, _ = seen["qpcr"]
+    assert finger_x < 0.0                     # left of the robot's chassis
+    apart_x, apart_y = seen["closed"]
+    assert apart_y > apart_x                  # facing left: the jaws stand apart along Y
+
+
+def test_the_drawn_jaws_close_on_the_plate_while_it_is_held():
+    """The simulator's force-sensed close feels nothing, so its jaws would stay open (140.7 mm)
+    while the model carries the plate. The twin draws them shut at the width a real grip ends at
+    (PyLabRobot: a plate stated at 85.5 mm was held at 80.3 mm), and open again at release."""
+    async def go():
+        wc = await build_workcell()
+        held, after = [], []
+
+        def gap():
+            pads = [r for r in wc.deck.get_all_children()
+                    if r.name.endswith("_pad") and "iswap" in r.name]
+            a, b = [p.get_absolute_location(x="c", y="c", z="b") for p in pads]
+            # Facing left the jaws close along Y; the inner faces, a pad's thickness inside centres.
+            return abs(a.y - b.y) - pads[0].get_size_y()
+
+        def check(event):
+            if event["type"] == "segment":
+                (held if event["holding"] else after).append(gap())
+        ctx = playing_ctx(wc, 8.0, on_event=check)
+        await carry_plate(ctx, wc.sealer_dock)
+        return wc, held, after
+    wc, held, after = run(go())
+    width = wc.plate.get_size_y()
+    assert held and all(width - 15.0 < g < width for g in held), (min(held), max(held))
+    assert after[-1] > width                         # open again once the plate is put down
+
+
+def test_the_liquid_handler_records_each_carry_as_a_left_grip():
+    """The books must match the picture: PyLabRobot is told the plate was gripped from the left,
+    the way the arm turns, at the depth the fingers really close (a real backend would act on it)."""
+    from pylabrobot.legacy.liquid_handling.standard import GripDirection
+    from src.lab.workcell import GRIP_DEPTH_MM
+
+    async def go():
+        wc = await build_workcell()
+        seen = []
+        backend = wc.lh.backend
+        real_pick, real_drop = backend.pick_up_resource, backend.drop_resource
+
+        async def record_pick(pickup, **kw):
+            seen.append(("pick", pickup.direction, pickup.pickup_distance_from_top))
+            return await real_pick(pickup, **kw)
+
+        async def record_drop(drop, **kw):        # PyLabRobot checks the parameter's name
+            seen.append(("drop", drop.direction, drop.pickup_distance_from_top))
+            return await real_drop(drop, **kw)
+        backend.pick_up_resource, backend.drop_resource = record_pick, record_drop
+        ctx = playing_ctx(wc, 8.0)
+        for stop in (wc.sealer_dock, wc.cycler):
+            await carry_plate(ctx, stop)
+        return seen
+    seen = run(go())
+    assert len(seen) == 4
+    assert all(d is GripDirection.LEFT and depth == GRIP_DEPTH_MM for _, d, depth in seen), seen

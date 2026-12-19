@@ -29,9 +29,10 @@ CLEARANCE_MM = 1.0           # boxes must overlap by more than this: touching fa
 INSTRUMENTS = {"sealer_dock", "qpcr"}
 MACHINE_PARTS = {"STARlet_left_x_arm"}    # the moving arm with channels, 96-head and iSWAP
 
-# The fingers as one box: 20 mm (X) x 100 mm (Y, across the plate) x 40 mm (Z), centred on the
-# finger centre in X and Y, its top at the finger centre. APPROXIMATE: not measured from the
-# iSWAP's configuration (spec §5.4 VERIFY); the drawn pads are smaller.
+# The fingers as one box: 20 mm (X) x 100 mm (Y, along the jaws: the plate's 85.48 mm width plus a
+# pad each side) x 40 mm (Z), centred on the finger centre in X and Y, its top at the finger
+# centre. The gripper faces left on every carry (`motion.FACING`), so its jaws close along Y.
+# APPROXIMATE: not measured from the iSWAP's configuration (spec §5.4 VERIFY).
 FINGER_BOX_MM = (20.0, 100.0, 40.0)
 
 

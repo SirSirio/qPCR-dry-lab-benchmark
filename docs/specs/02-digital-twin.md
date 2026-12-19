@@ -242,6 +242,16 @@ The honest summary for an interview: v1 matches professional practice on **kinem
 and the process model**; it is deliberately simpler on **geometry, collisions and timing**; and it
 cannot claim **accuracy** until it is compared with a real robot.
 
+## Changes
+
+- **2026-12-19 — real instruments (plan `docs/plans/02b-real-instruments.md`).** The placeholder
+  sealer dock and cycler (§3, §5.4) are now real products at their real outer sizes: the Hamilton
+  Plate Sealer (580 × 128.5 × 124 mm) across the deck's back-left, and a Bio-Rad CFX Opus 96
+  (330 × 560 × 360 mm, a mock) beside the robot on its left, on a lower shelf. Where the plate sits
+  inside each is estimated. Every carry now grips from the left (§5.3 said nothing of direction).
+  Criterion 12 is superseded: the fast `move_plate_to` is now bookkeeping only, because its
+  front-facing arm path could not reach either instrument.
+
 ## 12. Build order (for the plan)
 
 1. Settle §6.1 (gripper drawing vs fingers) and §6.3 (channels) by measurement.
