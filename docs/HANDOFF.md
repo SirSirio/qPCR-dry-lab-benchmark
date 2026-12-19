@@ -198,3 +198,10 @@ spec `docs/specs/03-truth-model.md` (read the spec first: story, primers, equati
 - **For later phases** (spec §10): Phase 4's recipe takes pair names from `PRIMER_PAIRS`;
   `submit_answer` names the pair and the primer amount; Phase 5 scores regret in cycles, not distance; Phase 3
   reads `WellTruth.cq/.melt` (`dimer_share`, not `dimer_fraction`).
+
+## Direction (2026-12-19, Sirio)
+
+The agent will run a chain: develop the assay → validate it (standard curve) → measure samples of
+known (hidden) copy number. Plasmid copies first, not cDNA. Build the simplest playable version,
+pilot with Sonnet, then decide on difficulty. Details: `docs/LOG.md`, entry "Direction decided
+with Sirio". Steps 2–3 still need their own plan after Phase 4.

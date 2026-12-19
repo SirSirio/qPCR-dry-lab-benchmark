@@ -637,3 +637,25 @@ only, no code touched.
 One left for Sirio: `docs/DECISIONS.md` line 176 still says v3 gets "a model-fitting tool". Claude
 does not edit that file by project rule, and later entries there override earlier ones, so nothing
 is broken — a replacement entry is drafted in the chat for Sirio to paste.
+
+## 2026-12-19 — Claude — Direction decided with Sirio: a multi-step experiment, pilot first
+
+Brainstormed after Phase 2. Sirio's decisions:
+
+- **The agent runs a chain, not one round:** (1) develop the assay (Phases 2–4 as planned);
+  (2) **validate** it with a standard curve — a dilution series of known plasmid amounts, Cq vs
+  log copies, slope ~3.3 cycles per tenfold, detection limit; (3) **use** it on samples whose
+  true copy number we know and the agent does not, and score how close it gets. Mistakes carry
+  forward: a poor step-1 choice (e.g. the dimer pair) shows up as wrong low samples in step 3.
+- **Simple version first:** counting plasmid copies, not gene expression from cDNA (RT and a
+  reference gene add error sources; can come later — the plasmid would then be the ruler).
+- **Scoring should reward honesty:** a correct range, replicates, and "too low to measure"
+  below the detection limit, not only closeness. Even a perfect scientist gets ±10–15 %
+  (read noise, Poisson scatter at ~10 copies, error in the ruler itself).
+- **Difficulty is a dial, not a redesign:** Sirio worries the game may be too easy for Claude.
+  Agreed approach: build the simplest playable version, **pilot it early with Sonnet**, then
+  turn one knob at a time if needed (less budget, more noise, or one hidden real-lab problem
+  such as a PCR inhibitor in one sample — caught only by a dilution check). Kept simple on
+  purpose: no hidden problems until the pilot says they are needed.
+
+Not yet in `docs/PLAN.md`: steps 2–3 need a plan of their own after Phase 4.
