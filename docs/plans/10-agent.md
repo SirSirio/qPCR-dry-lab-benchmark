@@ -193,18 +193,18 @@ git commit -m "agent: the sealed run root, the command guard, the audit"
 | `v2.md` | v1 + the winner's curse (keep budget to confirm the best-looking condition) + call `declare-criteria` with a pass/fail rule before the first `run-plate`. |
 | `v3.md` | v2 + "you may write and run your own Python (numpy) in `scratch/` to analyse your data, however you like: write `scratch/<name>.py`, run it with `./py.cmd scratch/<name>.py`." No hint of which analysis. |
 
-- [ ] **Step 1: Write the failing tests** — the three tests from `docs/PLAN.md` Task 10 (`test_no_version_file_gives_the_answer_away` with the Global Constraints list, `test_the_versions_are_cumulative`, and the prompt test rewritten as below), plus:
+- [x] **Step 1: Write the failing tests** — the three tests from `docs/PLAN.md` Task 10 (`test_no_version_file_gives_the_answer_away` with the Global Constraints list, `test_the_versions_are_cumulative`, and the prompt test rewritten as below), plus:
   - `test_each_version_contains_the_one_before_it` — every non-empty line of `v(N-1).md` appears in `vN.md`.
   - `test_v0_names_both_pairs_and_every_command` — both names in `PRIMER_PAIR_NAMES` and the six subcommands appear in `v0.md`.
   - `test_the_prompt_carries_the_version_and_the_state` — after `make_workspace` and starting the run with `lab.cmd status --seed 1 --strategy v1`, `build_prompt("v1", paths, 1)` contains `run-plate`, `"plates_left": 3` and `layouts`; `build_prompt(..., 2)` contains "fresh session".
 
-- [ ] **Step 2: Run to verify they fail** — `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py -v`, expected `FileNotFoundError`/`ModuleNotFoundError`.
+- [x] **Step 2: Run to verify they fail** — `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py -v`, expected `FileNotFoundError`/`ModuleNotFoundError`.
 
-- [ ] **Step 3: Write `agents/v0.md`, then v1, v2, v3**, each by copying the previous and adding its section.
+- [x] **Step 3: Write `agents/v0.md`, then v1, v2, v3**, each by copying the previous and adding its section.
 
-- [ ] **Step 4: Implement `build_prompt`**; run the tests, expect all passed.
+- [x] **Step 4: Implement `build_prompt`**; run the tests, expect all passed.
 
-- [ ] **Step 5: LOG, tick, commit** — `git commit -m "agent: the four instruction files and the round prompt"`
+- [x] **Step 5: LOG, tick, commit** — `git commit -m "agent: the four instruction files and the round prompt"`
 
 ---
 

@@ -981,3 +981,26 @@ What happened / surprises:
 
 Tests: `tests/test_agent_workspace.py`, `tests/test_agent_guard.py`, plus the new import check in
 `tests/test_agent_isolation.py`.
+
+## 2026-12-19 — Claude — Plan 10 (Task 2): the four instruction files and the round prompt
+
+`agents/v0.md` to `v3.md`, each the previous file plus one section: v0 is the facts (objective,
+both primer pairs with their sequences and product sizes, the six commands with what they print,
+the layout format with a small example, ranges, the one-temperature-per-row rule and the 24 degree
+span, budget, costs, what the melt category means, where to write, how the run ends, and which
+characters to keep out of `--text` and `--rationale` because the guard refuses them); v1 adds
+design of experiments; v2 adds the winner's curse and "declare criteria before the first
+`run-plate`"; v3 adds scratch Python run through `./py.cmd`. `build_prompt(version, paths, round_no)`
+in `src/agent/runner.py` appends a "Where you are" section: round number, `state.json` as pretty JSON
+(or "not started"), the workspace's files, and on later rounds the fresh-session line.
+
+What happened / surprises:
+- v0 has to say what `declare-criteria` does (it is a command), so the test for v1 vs v2 keys on
+  the advice phrase "before the first", not on the command name as the old plan test did.
+- The primer sequences are given as facts; nothing from `primers.py`'s docstring about how the
+  pairs were found is repeated. The test's forbidden list also bars "3' ends" and "pair with each other".
+- A line wrap split the phrase the cumulative test looks for; the test now compares text with
+  whitespace collapsed.
+
+Tests: `tests/test_agent_runner.py` (forbidden phrases, cumulative, v0 completeness, the prompt
+with a real started run).
