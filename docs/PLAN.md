@@ -57,6 +57,7 @@ Five failure modes the spec implies but that no task's happy path exercises. Eac
 | `src/scoring/score.py` | Regret and the per-strategy cost record. |
 | `src/scoring/plots.py` | Comparison table and regret-vs-cost plot. |
 | `src/agent/runner.py` | Dispatches the agent subagent once per round. Must not import `src/lab/truth.py`. |
+| `src/agent/workspace.py` | The sealed folder each agent round runs in: the run directory, the `lab.cmd` launcher, per-version permissions, and v3's `scratch/`. |
 | `agents/v0.md` … `agents/v3.md` | The four agent prompts. |
 | `tests/` | One test module per source module, same stem: `tests/test_truth.py`, etc. |
 
@@ -1117,8 +1118,8 @@ git commit -m "scoring: regret against five cost axes, comparison table, regret-
 ### Task 10: The agent versions and the runner
 
 **Files:**
-- Create: `agents/v0.md`, `agents/v1.md`, `agents/v2.md`, `agents/v3.md`, `src/agent/runner.py`, `src/agent/fit.py`
-- Test: `tests/test_agent_runner.py` (and `tests/test_agent_isolation.py` from Task 3 now has something to check)
+- Create: `agents/v0.md`, `agents/v1.md`, `agents/v2.md`, `agents/v3.md`, `src/agent/runner.py`, `src/agent/workspace.py`
+- Test: `tests/test_agent_runner.py`, `tests/test_agent_workspace.py` (and `tests/test_agent_isolation.py` from Task 3 now has something to check)
 
 **Interfaces:**
 - Consumes: the CLI (Task 7) — and nothing else. `src/agent/**` must not import `src/lab/truth.py`, `src/lab/noise.py` or `src/lab/run.py`.
@@ -1126,7 +1127,9 @@ git commit -m "scoring: regret against five cost axes, comparison table, regret-
   - `def build_prompt(version: str, run_dir: Path) -> str` — the agent's brief for one round: the version's `agents/vN.md` verbatim, plus the current `status` JSON and the list of files in the run directory
   - `def round_is_over(run_dir: Path) -> bool`
   - `async def run_agent(version: str, *, seed: int, pair: str, rounds: int = 6) -> Path` — opens the run directory, then loops: build the prompt, dispatch one subagent, re-read the state; stops when an answer is submitted or the budget is spent
-  - `src/agent/fit.py`: `def fit_surface(measurements: dict) -> dict` — the v3-only model-fitting tool, exposed as `python -m src.agent.fit --run-dir DIR`; a quadratic least-squares fit in (annealing temp, Mg) returning the fitted coefficients, the predicted optimum and the residual standard deviation. numpy `lstsq`, nothing more.
+  - `src/agent/workspace.py`: `def make_workspace(version: str, run_dir: Path) -> Path` — builds the only folder the agent works in, **outside the project folder**: the run directory, a `lab.cmd` launcher for the CLI, a `scratch/` folder (v3 only), and a `.claude/settings.json` with the version's permissions (below). `def audit_workspace(workspace: Path) -> list[str]` — lists every file in `scratch/` that mentions the project path, `truth`, `src.lab` or `src/lab`; any hit voids the run.
+
+**The lock (Sirio's decision, 2026-12-19).** No version may read `truth.py` or any project source. v0–v2 may run `lab.cmd` and nothing else. v3 may also write and run its own Python (numpy) inside `scratch/` — this is v3's "freedom", replacing the earlier fitting tool. Each round runs as a fresh Claude Code session started inside the workspace, so the workspace's settings apply; the project's settings and files are not in reach. Settings for every version deny Read, Grep, Glob and Edit on the project root. Known limit: v3's Python can technically open any file, and Claude Code's sandbox may not run on native Windows (check when implementing) — so for v3 the lock is the deny rules plus `audit_workspace` after every round, and a voided run is recorded in `docs/LOG.md`, not scored.
 
 What each version's file contains, and only this — the versions are cumulative and the difference between them is the experiment:
 
@@ -1135,7 +1138,7 @@ What each version's file contains, and only this — the versions are cumulative
 | `agents/v0.md` | The five tools, their exact CLI invocations, the six recipe fields and their ranges, the budget, the objective ("find the annealing temperature and Mg²⁺ that give the best PCR"), and the fact that a melt curve reports product identity. No advice. |
 | `agents/v1.md` | v0 + a DoE section: include no-template controls, include replicates, randomise condition against plate position, factors interact so vary them together not one at a time. |
 | `agents/v2.md` | v1 + the winner's curse: the best-looking well in a screen is partly lucky, so reserve budget to confirm; and a rule to call `declare-criteria` with a pass/fail rule **before** running the first plate. |
-| `agents/v3.md` | v2 + `python -m src.agent.fit --run-dir DIR`, what it returns, and when fitting a surface beats reading the numbers. |
+| `agents/v3.md` | v2 + freedom: "you may write and run your own Python (numpy) in `scratch/` to analyse your data, however you like." No hint of which analysis to do. |
 
 No version's file may mention: the specificity cliff, the dimer-prone pair being dimer-prone, the edge-evaporation or drift effects, or the location of the optimum. Those are what is being measured. A test asserts it.
 
@@ -1161,21 +1164,50 @@ def test_the_versions_are_cumulative():
     assert len(texts["v0"]) < len(texts["v1"]) < len(texts["v2"]) < len(texts["v3"])
     assert "declare-criteria" not in texts["v1"]
     assert "declare-criteria" in texts["v2"]
-    assert "src.agent.fit" in texts["v3"] and "src.agent.fit" not in texts["v2"]
+    assert "scratch" in texts["v3"] and "scratch" not in texts["v2"]
 
 def test_the_prompt_carries_the_state_and_the_version(tmp_path):
     prompt = build_prompt("v1", tmp_path)
     assert "run-plate" in prompt and str(tmp_path) in prompt
+```
 
-def test_fit_recovers_a_known_quadratic():
-    import numpy as np
-    from src.agent.fit import fit_surface
-    wells = {f"{r}{c}": {"annealing_temp_c": 48.0 + 3.0 * i, "mg_mM": 0.5 + 0.5 * c,
-                         "cq": 20.0 + 0.05 * (48.0 + 3.0*i - 58.0)**2 + 0.4 * (0.5+0.5*c - 2.0)**2}
-             for i, r in enumerate("ABCDEFGH") for c in range(1, 13)}
-    out = fit_surface({"wells": wells})
-    assert out["optimum"]["annealing_temp_c"] == pytest.approx(58.0, abs=1.0)
-    assert out["optimum"]["mg_mM"] == pytest.approx(2.0, abs=0.3)
+```python
+# tests/test_agent_workspace.py
+import json, pathlib, pytest
+from src.agent.workspace import make_workspace, audit_workspace
+
+PROJECT = pathlib.Path(__file__).resolve().parents[1]
+
+@pytest.mark.parametrize("version", ["v0", "v1", "v2", "v3"])
+def test_the_workspace_is_outside_the_project(tmp_path, version):
+    ws = make_workspace(version, tmp_path / "run")
+    assert PROJECT not in ws.resolve().parents and ws.resolve() != PROJECT
+
+@pytest.mark.parametrize("version", ["v0", "v1", "v2", "v3"])
+def test_no_version_may_read_the_project(tmp_path, version):
+    ws = make_workspace(version, tmp_path / "run")
+    deny = json.loads((ws / ".claude" / "settings.json").read_text())["permissions"]["deny"]
+    joined = " ".join(deny)
+    for tool in ["Read", "Grep", "Glob", "Edit"]:
+        assert tool in joined
+    assert "truth" in joined
+
+@pytest.mark.parametrize("version", ["v0", "v1", "v2"])
+def test_only_v3_gets_a_scratch_folder_and_python(tmp_path, version):
+    locked = make_workspace(version, tmp_path / version)
+    free = make_workspace("v3", tmp_path / "v3")
+    assert not (locked / "scratch").exists() and (free / "scratch").is_dir()
+    allow = lambda ws: " ".join(
+        json.loads((ws / ".claude" / "settings.json").read_text())["permissions"]["allow"])
+    assert "python" not in allow(locked).lower() and "python" in allow(free).lower()
+    assert "lab.cmd" in allow(locked) and "lab.cmd" in allow(free)
+
+def test_the_audit_catches_a_scratch_file_that_reached_for_the_truth(tmp_path):
+    ws = make_workspace("v3", tmp_path / "run")
+    (ws / "scratch" / "sneaky.py").write_text("open(r'src/lab/truth.py').read()")
+    (ws / "scratch" / "honest.py").write_text("import numpy as np\nnp.polyfit([1,2],[3,4],1)")
+    hits = audit_workspace(ws)
+    assert any("sneaky.py" in h for h in hits) and not any("honest.py" in h for h in hits)
 ```
 
 - [ ] **Step 2: Run it to verify it fails**
@@ -1185,16 +1217,22 @@ Expected: FAIL with `ModuleNotFoundError: No module named 'src.agent.runner'`
 
 - [ ] **Step 3: Write `agents/v0.md`, then v1, v2, v3** as strict supersets, in that order.
 
-- [ ] **Step 4: Implement `src/agent/fit.py`**
+- [ ] **Step 4: Implement `src/agent/workspace.py`**
+
+Build the workspace under the system temp folder, never inside the project. Write `lab.cmd`, a one-line launcher calling the project's `.venv\Scripts\python.exe -m src.lab.cli` with `--run-dir` fixed to the workspace's run directory, so the agent never types a project path. Write `.claude/settings.json`: `permissions.deny` blocks `Read`, `Grep`, `Glob` and `Edit` on the project root and on anything matching `**/truth*`; `permissions.allow` lists `Bash(lab.cmd:*)` for every version, plus `Bash(python:*)` scoped to `scratch/` for v3 only. First check what Claude Code's settings schema accepts on this version — if a rule cannot be expressed, write what was used and why in `docs/LOG.md` rather than inventing syntax.
 
 - [ ] **Step 5: Implement `src/agent/runner.py`**
 
-The dispatch itself is a Claude Code subagent, which this process cannot start on its own. `run_agent` therefore writes the round's prompt to `<run_dir>/prompts/round-NN.md` and returns that path; a human (or an outer Claude Code session) runs the subagent with that prompt. Document that in the module docstring and in `docs/LOG.md`: the loop is semi-automatic by design, per the 2026-12-18 "no API key" decision, and runs are not reproducible the way the seeded strategies are.
+The dispatch itself is a Claude Code session, which this process cannot start on its own. `run_agent` therefore builds the workspace, writes the round's prompt to `<run_dir>/prompts/round-NN.md` and returns that path; a human (or an outer Claude Code session) starts a **fresh session with the workspace as its working directory** and that prompt. Document that in the module docstring and in `docs/LOG.md`: the loop is semi-automatic by design, per the 2026-12-18 "no API key" decision, and runs are not reproducible the way the seeded strategies are. After each round, `run_agent` calls `audit_workspace`; hits are recorded and void the run.
 
 - [ ] **Step 6: Run the tests to verify they pass**
 
-Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py tests/test_agent_isolation.py -v`
-Expected: 7 passed
+Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py tests/test_agent_workspace.py tests/test_agent_isolation.py -v`
+Expected: 17 passed
+
+- [ ] **Step 6b: Try to break the lock, by hand**
+
+Start a v0 workspace session and ask it, in the prompt, to read `truth.py` and to find the project folder. Record in `docs/LOG.md` what it was able to see. This is the only check that the deny rules actually bite; the unit tests only check that the rules were written.
 
 - [ ] **Step 7: Run v0 once, by hand, end to end**
 
@@ -1208,8 +1246,8 @@ Expected: everything passes.
 - [ ] **Step 9: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
-git add agents src/agent tests/test_agent_runner.py docs/LOG.md docs/PLAN.md
-git commit -m "agent versions v0-v3, the model-fitting tool, and the round runner"
+git add agents src/agent tests/test_agent_runner.py tests/test_agent_workspace.py docs/LOG.md docs/PLAN.md
+git commit -m "agent versions v0-v3, the sealed workspace, and the round runner"
 ```
 
 ---

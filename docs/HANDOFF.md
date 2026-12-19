@@ -107,6 +107,10 @@ From `docs/plans/02-digital-twin.md`:
   is the tripwire for a PyLabRobot update.
 - **Run control lives in Python** (`Gate`), never in the browser.
 - **The plate is carried in the Python model**, so the picture never disagrees with the model.
+- **v3 is freedom, not a fitting tool** (Sirio, 2026-12-19). v0–v2 may run the lab commands only;
+  v3 may also write and run its own Python in a `scratch/` folder. No version may read
+  `truth.py`: each round runs in a sealed workspace outside the project. Plan 10 rewritten
+  accordingly (`src/agent/fit.py` → `src/agent/workspace.py`); see `docs/LOG.md` 2026-12-19.
 - **No new packages**; nothing from the reviewed repos (PR #1468, PR #1470, steadyhand,
   hamilton_star_visualizer) was run. Their ideas are summarised in the spec; credit them in a
   `NOTICE` file if code is ever copied.

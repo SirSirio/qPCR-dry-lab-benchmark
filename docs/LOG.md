@@ -438,3 +438,36 @@ view (ORT) the hanging tip is centred on its hole; in its perspective view every
 untouched ones included, looks shifted from its hole by the same parallax, growing towards the
 edges. A tip's top (where its disc is drawn) stands 8 mm above the hole's rim; column 1 only stands
 out during the drop because its holes are empty and show white beside the tips. No code changed.
+
+## 2026-12-19 — Claude — Plan 10 changed: v3 is freedom, and the agent is locked out of `truth.py`
+
+Sirio asked what tools an agent normally gets and whether ours are right. Two findings from
+reading Task 10, and Sirio's decision on each.
+
+**The gap.** The five lab tools are well chosen (intent-level, clearly separate, each one tests
+something). But a Claude Code agent arrives with file reading and a shell *by default*. Started
+inside the project folder it could simply open `src/lab/truth.py` and read the answer off.
+`tests/test_agent_isolation.py` only checks that nothing under `src/agent/**` *imports* the
+truth — it says nothing about what the agent itself may open. Same door let v0–v2 write their own
+surface fit, blurring the one thing v3 was supposed to add.
+
+**Sirio's decision.** v3 is no longer "a tool to fit a model to its own data" but **freedom**: it
+may write and run its own Python (numpy) in a `scratch/` folder, with no hint of which analysis to
+do. v0–v2 may run the lab commands only. No version may read `truth.py`. Sirio's reasoning: the
+interesting question is what the model does when given room, not whether it can use our calculator.
+Kept one-thing-per-step so each comparison still has one answer (v0→v1 know-how, v1→v2 the
+warnings, v2→v3 freedom). Alternative noted and not taken: give v1–v3 freedom together, which
+would have confounded advice with freedom.
+
+**Written into the plan** (`docs/PLAN.md` Task 10, `docs/OVERVIEW.md` agent-versions table):
+`src/agent/fit.py` replaced by `src/agent/workspace.py` (`make_workspace`, `audit_workspace`);
+each round runs as a fresh session in a workspace *outside* the project, reached through a
+`lab.cmd` launcher so no project path is ever typed; per-version `.claude/settings.json` denies
+Read/Grep/Glob/Edit on the project and on `**/truth*`, and allows `python` in `scratch/` for v3
+only; new `tests/test_agent_workspace.py` (10 tests); new Step 6b tries to break the lock by hand,
+because the unit tests only check the rules were *written*, not that they bite.
+
+Honest about the limit: v3's own Python can technically open any path, and Claude Code's sandbox
+may not run on native Windows (to check when implementing). So for v3 the lock is deny rules plus
+`audit_workspace` after every round, which greps `scratch/` for the project path, `truth` or
+`src.lab`; a hit voids the run rather than scoring it. No code written — plan only.
