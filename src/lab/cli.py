@@ -31,6 +31,7 @@ import json
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 from src.lab.costs import plate_spend, sequencing_spend
@@ -40,6 +41,8 @@ from src.lab.state import BudgetExhausted, NoRunError, RunState
 
 LOCK_FILE = "state.lock"
 LOCK_TIMEOUT_S = 120.0
+# Tracebacks name the lab's source files and can name its troughs: they go here, never to the agent.
+ERROR_LOG = Path(__file__).resolve().parents[2] / "out" / "cli-errors.log"
 
 
 class CliError(ValueError):
@@ -110,6 +113,8 @@ def _read_layout(path: str) -> Layout:
         raise CliError(f"no layout file at {path}") from None
     except json.JSONDecodeError as e:
         raise CliError(f"{path} is not valid JSON: {e}") from None
+    except OSError as e:
+        raise CliError(f"cannot read the layout file {path}: {e.strerror}") from None
     if not isinstance(data, dict) or set(data) != {"wells"}:
         raise CliError(f'{path} must hold {{"wells": {{"A1": {{...recipe...}}, ...}}}}')
     layout = Layout.from_dict(data["wells"])
@@ -141,7 +146,12 @@ def _run_plate(args, state):
         lab = await open_lab(state.seed)
         return await run_plate(lab, layout, plate_index=plate_index)
 
-    result = asyncio.run(go())
+    try:
+        result = asyncio.run(go())
+    except Exception as e:
+        _log_internal(e)
+        raise CliError("the robot stopped during the run (internal error); nothing was charged") \
+            from None
     faults = [dataclasses.asdict(f) for f in result.faults]
     state.record_plate(result.run_id, layout.to_dict(), result.log, spend, faults)
     return {"run_id": result.run_id, "wells_used": result.wells_used, "faults": faults,
@@ -185,8 +195,8 @@ def _declare_criteria(args, state):
     _open_run(state)
     if state.criteria is not None:
         raise CliError(f"criteria are already declared and cannot change: {state.criteria!r}")
-    state.criteria = args.text
-    return {"criteria": state.criteria}
+    state.declare_criteria(args.text)
+    return {"criteria": state.criteria, "declared_after": state.criteria_declared_after}
 
 
 def _submit_answer(args, state):
@@ -252,6 +262,28 @@ else:
 
 # --- entry point -------------------------------------------------------------------------------
 
+def _log_internal(e: BaseException) -> None:
+    try:
+        ERROR_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(ERROR_LOG, "a", encoding="utf-8") as f:
+            f.write(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
+            f.write("".join(traceback.format_exception(type(e), e, e.__traceback__)))
+    except OSError:
+        pass
+
+
+def _count_failed_parse(argv: list[str] | None) -> None:
+    """A call with bad arguments is still a call: count it if --run-dir names a run."""
+    p = argparse.ArgumentParser(add_help=False)
+    p.add_argument("--run-dir")
+    known, _ = p.parse_known_args(argv)
+    if known.run_dir and (Path(known.run_dir) / "state.json").exists():
+        with _locked(Path(known.run_dir)):
+            state = RunState.load(known.run_dir)
+            state.count_call()
+            state.save()
+
+
 def _emit(obj: dict, code: int) -> int:
     print(json.dumps(obj, ensure_ascii=True))
     return code
@@ -286,7 +318,11 @@ def _run(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     try:
-        args = _parser().parse_args(argv)
+        try:
+            args = _parser().parse_args(argv)
+        except CliError:
+            _count_failed_parse(argv)
+            raise
         run_dir = Path(args.run_dir)
         if args.command == "status" and args.seed is not None:
             run_dir.mkdir(parents=True, exist_ok=True)
@@ -295,6 +331,9 @@ def main(argv: list[str] | None = None) -> int:
     except (CliError, LayoutError, UnknownRunError, NoRunError, BudgetExhausted,
             ValueError) as e:
         return _emit({"error": str(e)}, 1)
+    except Exception as e:                       # a bug or an OS hiccup: no traceback, no secrets
+        _log_internal(e)
+        return _emit({"error": f"internal error ({type(e).__name__}); nothing was charged"}, 1)
 
 
 if __name__ == "__main__":

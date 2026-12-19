@@ -15,17 +15,24 @@ No PyLabRobot and no `truth.py` here.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 from src.lab.costs import CostTable, Spend
 
 STATE_FILE = "state.json"
+REPLACE_TRIES = 40           # x 50 ms: on Windows a file someone has open cannot be replaced
 
 
 class BudgetExhausted(RuntimeError):
     """The strategy has used all its plates."""
+
+
+class LayoutChanged(ValueError):
+    """A plate's stored layout no longer matches what was run."""
 
 
 class NoRunError(FileNotFoundError):
@@ -42,11 +49,26 @@ def _write_atomic(path: Path, text: str) -> None:
         f.write(text)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    for attempt in range(REPLACE_TRIES):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == REPLACE_TRIES - 1:
+                raise
+            time.sleep(0.05)
+
+
+def _json_text(data) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
 
 def _write_json(path: Path, data) -> None:
-    _write_atomic(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    _write_atomic(path, _json_text(data))
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 class RunState:
@@ -58,6 +80,7 @@ class RunState:
         self.plates: list[dict] = []
         self.measurements: dict[str, dict] = {}
         self.criteria: str | None = None
+        self.criteria_declared_after: dict | None = None
         self.answer: dict | None = None
 
     # --- opening -------------------------------------------------------------------------------
@@ -90,6 +113,7 @@ class RunState:
         state.plates = data["plates"]
         state.measurements = data["measurements"]
         state.criteria = data["criteria"]
+        state.criteria_declared_after = data["criteria_declared_after"]
         state.answer = data["answer"]
         return state
 
@@ -101,6 +125,7 @@ class RunState:
             "spend": self.spend.to_dict(),
             "plates": self.plates,
             "criteria": self.criteria,
+            "criteria_declared_after": self.criteria_declared_after,
             "answer": self.answer,
             "measurements": self.measurements,
         }
@@ -141,18 +166,32 @@ class RunState:
             raise KeyError(run_id) from None
 
     def layout(self, run_id: str) -> dict:
-        self.plate_index(run_id)
-        data = json.loads((self.path / "layouts" / f"{run_id}.json").read_text(encoding="utf-8"))
-        return data["wells"]
+        """The layout plate `run_id` ran. `LayoutChanged` if its file was edited since: reading
+        an edited layout would replay a plate that never ran."""
+        plate = self.plates[self.plate_index(run_id)]
+        path = self.path / plate["layout"]
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if _sha256(text) != plate["layout_sha256"]:
+            raise LayoutChanged(f"{plate['layout']} is not the layout {run_id} ran (changed or "
+                                f"removed since); put it back as it was to read this plate")
+        return json.loads(text)["wells"]
+
+    def declare_criteria(self, text: str) -> None:
+        """Record the criteria, and how much of the data had been run and read at that point."""
+        self.criteria = text
+        self.criteria_declared_after = {"plates_run": len(self.plates),
+                                        "plates_read": list(self.measurements)}
 
     def record_plate(self, run_id: str, layout: dict, log: list[str], spend: Spend,
                      faults: list[dict] | None = None) -> None:
         """Charge a plate and write its layout and log. The caller then calls `save()`."""
         self.charge(spend)
-        _write_json(self.path / "layouts" / f"{run_id}.json", {"wells": layout})
+        layout_text = _json_text({"wells": layout})
+        _write_atomic(self.path / "layouts" / f"{run_id}.json", layout_text)
         _write_atomic(self.path / "logs" / f"{run_id}.txt", "".join(f"{line}\n" for line in log))
         self.plates.append({"run_id": run_id, "wells_used": spend.wells,
                             "faults": faults or [],
+                            "layout_sha256": _sha256(layout_text),
                             "layout": f"layouts/{run_id}.json", "log": f"logs/{run_id}.txt"})
 
     def record_read(self, run_id: str, wells: dict) -> None:

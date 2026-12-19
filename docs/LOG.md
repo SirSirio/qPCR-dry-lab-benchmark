@@ -882,9 +882,18 @@ truth. Calls the plan did not settle, decided here: the answer takes `--pair`; c
 answer can be given once, and the answer closes the run; undetermined wells read `cq: null`; a
 plate refused for budget changes nothing, not even the call count.
 
-Surprise: two `run-plate` commands started together both became `plate-02`-style twins of each
-other (same id, budget passed twice), because both read the folder before either wrote it. Agents
+Surprise: two `run-plate` commands started together took the same plate number and both passed
+the budget check, because both read the folder before either wrote it. Agents
 do run tool calls in parallel, so the CLI now holds a lock on the run folder for each command; the
 test fails with the lock switched off and passes with it.
 Tests: 35 new (costs 6, state 11, run 1, cli 17; 4 of the CLI tests run real processes). Suite
 194 passed.
+
+**Final review of Task 7** (fresh reviewer, "ready with fixes"; no leak of the truth found, the five
+Review Focus points hold). Fixed, each test seen failing first: an unexpected error printed a raw
+traceback (naming the lab's source files) instead of JSON, now a generic error and the traceback in
+`out/cli-errors.log`; a robot error's own text (which could name a trough) no longer reaches the
+agent; saving waits out a reader that holds `state.json` open on Windows (up to 2 s); a layout file
+edited after its plate ran is refused instead of replayed as a free plate (fingerprint in
+`state.json`); calls with bad arguments are counted; the criteria record how many plates had been
+run and read when declared. Deferred minors in the final message. Suite 200 passed.

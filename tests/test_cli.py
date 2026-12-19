@@ -229,3 +229,51 @@ def test_an_answer_outside_the_ranges_is_refused_by_name(tmp_path, capsys):
                      "--rationale", "x")
     assert code == 1 and "mg_mM" in out["error"]
     assert call(capsys, "status", "--run-dir", d)[1]["answer"] is None
+
+
+# --- final review fixes ------------------------------------------------------------------------
+
+def test_an_unexpected_failure_still_answers_in_json(tmp_path, capsys):
+    d = started(capsys, tmp_path)
+    code, out = call(capsys, "run-plate", "--run-dir", d, "--layout", str(tmp_path))  # a folder
+    assert code == 1 and "error" in out
+
+
+def test_a_robot_error_does_not_pass_its_message_to_the_agent(tmp_path, capsys, monkeypatch):
+    """PyLabRobot errors can name the lab's troughs, which would say which pair is the bad one."""
+    async def broken(*a, **k):
+        raise ValueError("trough primers_dimer is empty")
+    monkeypatch.setattr("src.lab.cli.run_plate", broken)
+    d = started(capsys, tmp_path)
+    code, out = call(capsys, "run-plate", "--run-dir", d,
+                     "--layout", write_layout(tmp_path / "l.json", {"A1": well()}))
+    assert code == 1 and "primers_dimer" not in out["error"] and "nothing was charged" in out["error"]
+    assert call(capsys, "status", "--run-dir", d)[1]["spend"]["plates"] == 0
+
+
+def test_a_layout_edited_after_its_plate_ran_is_not_read_again(tmp_path, capsys):
+    """Re-reading an edited layout would be a free plate that never ran."""
+    d = started(capsys, tmp_path)
+    call(capsys, "run-plate", "--run-dir", d,
+         "--layout", write_layout(tmp_path / "l.json", {"A1": well()}))
+    write_layout(pathlib.Path(d) / "layouts" / "plate-01.json", gradient_wells())
+    for command in (["read-plate"], ["sequence-wells", "--wells", "A1"]):
+        code, out = call(capsys, *command, "--run-dir", d, "--run-id", "plate-01")
+        assert code == 1 and "layouts/plate-01.json" in out["error"]
+
+
+def test_a_call_with_bad_arguments_is_counted(tmp_path, capsys):
+    d = started(capsys, tmp_path)
+    assert call(capsys, "run-plate", "--run-dir", d)[0] == 1                 # no --layout
+    assert call(capsys, "submit-answer", "--run-dir", d, "--mg", "lots")[0] == 1
+    assert call(capsys, "status", "--run-dir", d)[1]["spend"]["tool_calls"] == 4
+
+
+def test_the_criteria_record_how_much_had_been_seen_when_declared(tmp_path, capsys):
+    d = started(capsys, tmp_path)
+    call(capsys, "run-plate", "--run-dir", d,
+         "--layout", write_layout(tmp_path / "l.json", {"A1": well()}))
+    call(capsys, "read-plate", "--run-dir", d, "--run-id", "plate-01")
+    call(capsys, "declare-criteria", "--run-dir", d, "--text", "Cq < 32")
+    assert call(capsys, "status", "--run-dir", d)[1]["criteria_declared_after"] == {
+        "plates_run": 1, "plates_read": ["plate-01"]}

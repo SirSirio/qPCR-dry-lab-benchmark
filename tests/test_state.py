@@ -89,3 +89,13 @@ def test_reopening_a_run_with_another_seed_is_refused(tmp_path):
     assert RunState.open(tmp_path / "r", seed=5, strategy="v0").seed == 5
     with pytest.raises(ValueError, match="seed"):
         RunState.open(tmp_path / "r", seed=6, strategy="v0")
+
+
+def test_saving_waits_out_a_reader_that_holds_the_file_open(tmp_path):
+    """On Windows a file another process has open cannot be replaced for that moment."""
+    import threading, time
+    s = RunState.open(tmp_path / "r", seed=5, strategy="v0")
+    held = open(tmp_path / "r" / "state.json", "rb")
+    threading.Thread(target=lambda: (time.sleep(0.3), held.close())).start()
+    s.count_call(); s.save()
+    assert RunState.load(tmp_path / "r").spend.tool_calls == 1
