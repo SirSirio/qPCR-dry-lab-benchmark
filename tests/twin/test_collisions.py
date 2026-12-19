@@ -192,3 +192,27 @@ def test_a_collision_names_the_3d_objects_to_outline():
     moving = {p["objects"][0]: p["resources"][0] for p in problems}
     assert moving.get("pcr_plate", "pcr_plate") == "pcr_plate"
     assert "fingers" not in moving or moving["fingers"] == wc.star.iswap.gripper.name
+
+
+def test_the_96_head_passes_clear_of_the_instruments_with_the_arm_at_its_leftmost():
+    """Reaching into the qPCR machine takes the arm almost to its leftmost X, where the 96-head
+    stands ~190 mm out past the chassis (Hamilton sells a side housing for exactly that). It must
+    not run into the sealer under it or the qPCR machine beside it. The collision checks do not
+    cover the arm's own parts, so this pins the layout instead."""
+    async def go():
+        wc = await build_workcell()
+        await wc.star.iswap.make_space()
+        pip = wc.star.driver.pipettes
+        await pip.move_to_x_position(95.0)          # the X-arm's travel starts at 95.0 mm (simulator)
+        head = next(r for r in wc.deck.get_all_children() if r.name.endswith("head96"))
+        return wc, head
+    wc, head = run(go())
+    at = head.get_absolute_location()
+    head_box = box("head96", (at.x, at.y, at.z),
+                   (at.x + head.get_size_x(), at.y + head.get_size_y(), at.z + head.get_size_z()))
+    assert head_box.lo[0] < wc.star.get_absolute_location().x            # it does stand outside
+    instruments = {b.name: b for b in static_boxes(wc.deck, exempt=set())
+                   if b.name in ("sealer_dock", "qpcr")}
+    for name, b in instruments.items():
+        assert not head_box.overlaps(b), name
+    assert head_box.lo[2] - instruments["sealer_dock"].hi[2] > 100.0       # well above the sealer

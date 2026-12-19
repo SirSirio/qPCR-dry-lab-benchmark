@@ -182,3 +182,30 @@ def test_the_gripper_reaches_into_the_qpcr_machine_from_the_left():
     assert finger_x < 0.0                     # left of the robot's chassis
     apart_x, apart_y = seen["closed"]
     assert apart_y > apart_x                  # the jaws close along Y, across the plate's width
+
+
+def test_the_drawn_jaws_close_on_the_plate_while_it_is_held():
+    """The simulator's force-sensed close feels nothing, so its jaws would stay open (140.7 mm)
+    while the model carries the plate. The twin draws them shut at the width a real grip ends at
+    (PyLabRobot: a plate stated at 85.5 mm was held at 80.3 mm), and open again at release."""
+    async def go():
+        wc = await build_workcell()
+        held, after = [], []
+
+        def gap():
+            pads = [r for r in wc.deck.get_all_children()
+                    if r.name.endswith("_pad") and "iswap" in r.name]
+            a, b = [p.get_absolute_location(x="c", y="c", z="b") for p in pads]
+            # Facing left the jaws close along Y; the inner faces, a pad's thickness inside centres.
+            return abs(a.y - b.y) - pads[0].get_size_y()
+
+        def check(event):
+            if event["type"] == "segment":
+                (held if event["holding"] else after).append(gap())
+        ctx = playing_ctx(wc, 8.0, on_event=check)
+        await carry_plate(ctx, wc.sealer_dock)
+        return wc, held, after
+    wc, held, after = run(go())
+    width = wc.plate.get_size_y()
+    assert held and all(width - 15.0 < g < width for g in held), (min(held), max(held))
+    assert after[-1] > width                         # open again once the plate is put down

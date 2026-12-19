@@ -35,6 +35,11 @@ TURN_SECONDS = 1.5      # rotating the arm to face left (illustrative)
 # the gripper points (PyLabRobot's STAR backend: front/back grips take the plate's X size,
 # left/right its Y size), so facing left they close along Y, on the plate's 85.48 mm width.
 FACING = "left"
+
+# A real force-sensed close stops pressing into the plate: PyLabRobot measured a plate stated at
+# 85.5 mm held at 80.3 mm. The simulator's close feels nothing and leaves the jaws open, so the twin
+# drives them there itself (only when they still read open: on a real robot that is a no-op).
+GRIP_SQUEEZE_MM = 5.2
 CATCH_UP_LIMIT = 0.1    # s: further behind schedule than this (a pause), pacing restarts from now
 
 AXIS_MOVE = {"x": "elbow_move_to_x_position", "y": "elbow_move_to_y_position",
@@ -243,7 +248,10 @@ async def _carry(ctx, destination, source) -> None:
     plate, iswap = wc.plate, wc.star.iswap
 
     async def close_and_take():
-        await iswap.gripper_close_with_force_sensed_width_window(width=plate.get_size_y())
+        width = plate.get_size_y()
+        await iswap.gripper_close_with_force_sensed_width_window(width=width)
+        if await iswap.gripper_request_width() > width:          # nothing was felt: simulation
+            await iswap.gripper_move_to_jaw_position(width - GRIP_SQUEEZE_MM)
         arm.take()
 
     async def open_and_put_down():
