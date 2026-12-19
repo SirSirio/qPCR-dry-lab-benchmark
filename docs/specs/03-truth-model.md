@@ -62,9 +62,11 @@ sequences (which a real scientist has; they ordered them) is showing expert skil
 allowed.
 
 Off-target binding, checked by scanning both strands of pUC19 (excluding each primer's own
-site): every primer's strongest off-target site holds only below ~31 °C. So **mispriming on
-this template is negligible across the 48–72 °C block**, and the model has no mispriming term
-(§8, D3).
+site): every primer's strongest off-target site holds only below ~31 °C. That alone does not
+rule mispriming out (§3.5 argues dimers form above their Tm too). **Numbers do:** a misprime
+needs a template molecule, and a well holds ~100 of them; a dimer needs a partner primer, and
+a well holds ~3.8 × 10¹² of them. At the same binding strength mispriming is ~10¹⁰ times
+rarer, so on pure plasmid it is negligible and the model has no mispriming term (§8, D4).
 
 ## 3. The physics
 
@@ -137,7 +139,9 @@ If `E == 0`, or `N0 + a == 0`, or `Cq > cycles`: the well never crosses. It repo
 `cq = cycles` and `melt = "none"` ("undetermined"). Otherwise the melt curve shows what
 dominated the product: `"clean"` if `dimer_share < 0.10`, `"dimer"` if `> 0.90`, else `"mixed"`.
 
-This one mechanism gives: a NTC that lights up only for the dimer-prone pair; dimers that win
+This one mechanism gives: a NTC that lights up within 40 cycles only for the dimer-prone pair
+(any pair's NTC can show a very late dimer signal if run longer, or with much more primer: the
+clean pair's lights at ~41.7 cycles at its optimum, as in real labs); dimers that win
 at low template and hide at high template; a melt curve that turns "mixed" as Ta drops.
 
 ## 4. Constants
@@ -166,7 +170,8 @@ applies it at the reference conditions `primer_nM = 250`, `template_copies = 100
 `cycles = 40`, over the grid Ta 48.0–72.0 step 0.5, Mg²⁺ 0.5–6.0 step 0.05:
 
 1. Keep grid points where the 100-copy well's melt is `"clean"` **and** the NTC at the same
-   (Ta, Mg²⁺) reports `"none"`.
+   (Ta, Mg²⁺) reports `"none"`, both judged at `REFERENCE_CYCLES = 40` ("dark" means no signal
+   within 40 cycles).
 2. Among them find the minimum Cq.
 3. Of the points within `ROBUST_CQ_TOL = 0.25` cycles of it, take the highest Ta; ties → the
    lowest Mg²⁺.
@@ -222,7 +227,7 @@ Taken with Sirio on 2026-12-19 unless marked "on Sirio's behalf".
 | D1 | Story: qPCR assay development counting pUC19 through *bla* | Counting an inserted gene (an insert sequence to choose and defend, nothing gained); a clone-checking game (different benchmark) |
 | D2 | Clean pair from Primer3 with qPCR settings inside *bla*, replacing the M13 primers | M13 (sequencing primers, Tm 5.6 °C apart, 17 nt, Tm 52 °C: not a qPCR assay). Sirio first chose "keep M13", then reversed after the expert review |
 | D3 | Dimer-prone pair found in the real template, replacing the 3′-tailed M13 pair | The tailed pair's 3′ tails do not match pUC19 (template reads GAATTC… there), so a real lab would get no product; a longer tail (still unmatched) |
-| D4 | No mispriming term | A hand-made low-Ta penalty (chosen first, then measured: off-target sites hold only below ~31 °C, so a penalty would be invented, not physics) |
+| D4 | No mispriming term | A hand-made low-Ta penalty (chosen first). Measured instead: a misprime needs one of ~100 template molecules, a dimer one of ~3.8 × 10¹² partner primers, so at equal binding strength mispriming is ~10¹⁰ times rarer (§2); a penalty would be invented, not physics |
 | D5 | Dimers from 3′-end stability as a rate (§3.5) | `PLAN.md`'s sigmoid on the heterodimer Tm: dimer Tm 40 °C is below the 48 °C block floor, so dimers would vanish; real dimers form above their Tm by extension of brief contacts |
 | D6 | `dntp_conc = 0.8` | `PLAN.md`'s 0.2: primer3 reads it as the *total* of four dNTPs, so 0.2 means 50 µM each, not a standard mix |
 | D7 | Free-Mg²⁺ polymerase term (§3.3) | `PLAN.md`'s Gaussian: with any width that keeps 3 mM working it leaves 0.5 mM working too; free Mg²⁺ explains why low Mg²⁺ kills a PCR |
@@ -249,7 +254,8 @@ Taken with Sirio on 2026-12-19 unless marked "on Sirio's behalf".
 - **Phase 4 (`submit_answer`):** the answer must name the primer pair as well as Ta and Mg²⁺;
   choosing the pair is part of the job.
 - **Phase 5 (scoring):** score regret in **cycles** (true Cq at the agent's answer minus the
-  best clean Cq, with a failed NTC or unclean melt scored as undetermined), not as distance in
+  best clean Cq, with a failed NTC or unclean melt scored as undetermined, both judged at 40
+  cycles as in §5), not as distance in
   (Ta, Mg²⁺): the clean pair's optimum sits on a plateau where distance punishes equally good
   answers.
 - **Phase 3 (noise):** consumes `WellTruth.cq` and `.melt`; `WellTruth.dimer_fraction` is now

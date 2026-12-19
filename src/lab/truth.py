@@ -47,6 +47,11 @@ def pair_named(name: str) -> PrimerPair:
                          f"{', '.join(sorted(PRIMER_PAIRS))}") from None
 
 
+def _key(x: float) -> float:
+    """Cache key: six significant figures, so a trace amount never rounds to zero."""
+    return float(f"{x:.6g}")
+
+
 def _buffer(mg_mM: float, primer_nM: float) -> dict:
     return dict(mv_conc=MV_MM, dv_conc=mg_mM, dntp_conc=DNTP_TOTAL_MM, dna_conc=primer_nM)
 
@@ -60,7 +65,7 @@ def _tm(name: str, mg_mM: float, primer_nM: float) -> float:
 
 def primer_tm(pair: PrimerPair, mg_mM: float, primer_nM: float) -> float:
     """Tm of the limiting (cooler) primer, deg C."""
-    return _tm(pair.name, round(mg_mM, 4), round(primer_nM, 3))
+    return _tm(pair.name, _key(mg_mM), _key(primer_nM))
 
 
 @lru_cache(maxsize=None)
@@ -76,7 +81,7 @@ def _end_duplexes(name: str, mg_mM: float, primer_nM: float) -> tuple:
 
 def dimer_end_dg(pair: PrimerPair, mg_mM: float, primer_nM: float) -> float:
     """cal/mol: the more stable of the two 3'-end primer-primer duplexes."""
-    return min(dg for dg, _, _ in _end_duplexes(pair.name, round(mg_mM, 4), round(primer_nM, 3)))
+    return min(dg for dg, _, _ in _end_duplexes(pair.name, _key(mg_mM), _key(primer_nM)))
 
 
 def dimer_occupancy(pair: PrimerPair, annealing_temp_c: float, mg_mM: float,
@@ -87,7 +92,7 @@ def dimer_occupancy(pair: PrimerPair, annealing_temp_c: float, mg_mM: float,
     t_kelvin = annealing_temp_c + 273.15
     conc_m = primer_nM * 1e-9
     best = 0.0
-    for _, dh, ds in _end_duplexes(pair.name, round(mg_mM, 4), round(primer_nM, 3)):
+    for _, dh, ds in _end_duplexes(pair.name, _key(mg_mM), _key(primer_nM)):
         exponent = min(-(dh - t_kelvin * ds) / (GAS_CONSTANT * t_kelvin), 700.0)
         k_conc = math.exp(exponent) * conc_m
         best = max(best, k_conc / (1.0 + k_conc))
@@ -156,7 +161,9 @@ def well_truth(contents: WellContents) -> WellTruth:
     a = seeds / e
     if contents.template_copies + a <= 0.0:
         return undetermined
-    cq = math.log((THRESHOLD_COPIES + a) / (contents.template_copies + a)) / math.log1p(e)
+    # log1p keeps the precision when a (dimer seeds / efficiency) dwarfs the threshold.
+    cq = (math.log1p((THRESHOLD_COPIES - contents.template_copies) / (contents.template_copies + a))
+          / math.log1p(e))
     if cq > contents.cycles:
         return undetermined
     true_product = contents.template_copies * math.exp(cq * math.log1p(e))

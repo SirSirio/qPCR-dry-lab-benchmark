@@ -471,3 +471,25 @@ passed.
 What the pictures show: the clean pair works over a broad block (Ta up to ~61 °C, Mg²⁺ 1–6 mM)
 with its star 2.3 °C below Tm; the dimer pair works only in a narrow band at 58–62 °C, because
 colder its no-template control lights up. Not yet seen by Sirio (Step 5 open).
+
+## 2026-12-19 — Claude — Plan 3 final review and its fixes
+
+A fresh reviewer read the whole branch: equations match the spec line by line, every spec
+number reproduces; verdict "with fixes". Fixed (each test seen failing first):
+
+- **A trace of primer looked perfect.** A well with 0 < primer < 0.0005 nM (or at an absurd
+  200 °C) reported Cq 0.0 — the best possible — because the cache rounded the primer amount to
+  zero and the Cq formula lost precision. Now cache keys keep six significant figures and Cq
+  uses `log1p`; such wells are undetermined. Tests: `test_a_trace_of_primer_is_undetermined_not_a_perfect_result`,
+  `test_an_absurdly_hot_well_is_undetermined`.
+- **The isolation guard had back doors** (my Task 2 ruling made it miss what the plan's version
+  caught): `importlib.util` by file path, `src.lab.truth` as an attribute chain, `getattr` with
+  glued strings, `sys.modules`, `runpy`, `open('src/lab/truth.py')`. The guard is now strict:
+  any import, attribute chain or code text naming truth counts; docstrings do not. Test:
+  `test_the_checker_also_catches_the_back_doors`.
+
+Corrected in the spec: "dark no-template control" is judged at 40 cycles (the clean pair's NTC
+shows a very late dimer signal at ~41.7 cycles if run to 45, which is realistic); and the reason
+there is no mispriming term is numbers, not melting points — a misprime needs one of ~100
+template molecules, a dimer one of ~3.8 × 10¹² partner primers (my earlier note above gave the
+melting-point reason, which contradicts the dimer argument).

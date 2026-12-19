@@ -70,3 +70,15 @@ def test_well_truth_is_a_pure_function():
 def test_an_unknown_pair_is_refused():
     with pytest.raises(ValueError, match="bla-1673"):
         well_truth(WellContents(55.0, 1.75, "nonsense", 250.0, 100.0, 40))
+
+
+def test_a_trace_of_primer_is_undetermined_not_a_perfect_result():
+    for nM in (1e-6, 4.99e-4):
+        t = well_truth(WellContents(55.0, 1.75, "bla-1673", nM, 100.0, 40))
+        assert t.melt == "none" and t.cq == 40.0, (nM, t)
+
+
+def test_an_absurdly_hot_well_is_undetermined():
+    for name in ("bla-1673", "bla-1778"):
+        t = well_truth(WellContents(200.0, 1.75, name, 250.0, 100.0, 40))
+        assert t.melt == "none" and t.cq == 40.0, (name, t)

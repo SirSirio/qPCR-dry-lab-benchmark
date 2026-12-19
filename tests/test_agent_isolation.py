@@ -17,32 +17,52 @@ def _docstrings(tree: ast.AST) -> set[int]:
     return ids
 
 
+def _text(node: ast.AST):
+    """The text a string expression spells, gluing pieces together ('tru' + 'th'), else None."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _text(node.left), _text(node.right)
+        return None if left is None or right is None else left + right
+    if isinstance(node, ast.JoinedStr):
+        parts = [_text(v) for v in node.values if isinstance(v, ast.Constant)]
+        return "".join(p for p in parts if p is not None)
+    return None
+
+
+def _dotted(node: ast.AST) -> str:
+    names = []
+    while isinstance(node, ast.Attribute):
+        names.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        names.append(node.id)
+    return ".".join(reversed(names))
+
+
 def find_truth_imports(paths) -> dict[pathlib.Path, list[str]]:
     """Every file among `paths` that reaches truth.py, with how it does.
 
-    Static imports are read from the syntax tree. A dynamic import is any string literal in
-    the code (not a docstring or comment) that mentions truth, in a file that can import by
-    name (importlib or __import__).
+    Strict on purpose: an import, an attribute chain (src.lab.truth...) or any text in the code
+    (a string, or strings glued together) that names truth counts. Docstrings and comments do
+    not: they describe, they cannot reach anything.
     """
     offenders = {}
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         docstrings = _docstrings(tree)
-        found, strings, can_import_by_name = [], [], False
+        found = []
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 found += [a.name for a in node.names if "truth" in a.name]
-                can_import_by_name |= any(a.name == "importlib" for a in node.names)
             elif isinstance(node, ast.ImportFrom):
                 found += [n for n in [node.module or ""] + [a.name for a in node.names] if "truth" in n]
-                can_import_by_name |= (node.module or "").startswith("importlib")
-            elif isinstance(node, ast.Name) and node.id == "__import__":
-                can_import_by_name = True
-            elif (isinstance(node, ast.Constant) and isinstance(node.value, str)
-                  and id(node) not in docstrings):
-                strings.append(node.value)
-        if any("truth" in s for s in strings) and (can_import_by_name or any("lab.truth" in s for s in strings)):
-            found.append("dynamic reference to truth")
+            elif isinstance(node, ast.Attribute) and node.attr == "truth":
+                found.append(_dotted(node))
+            elif id(node) not in docstrings:
+                text = _text(node)
+                if text is not None and "truth" in text:
+                    found.append(f"text {text!r}")
         if found:
             offenders[path] = found
     return offenders
@@ -65,3 +85,18 @@ def test_the_checker_catches_every_way_of_reaching_the_truth(tmp_path):
 def test_the_public_lab_modules_do_not_reach_the_truth():
     public = [ROOT / "src" / "lab" / name for name in ("primers.py", "contents.py")]
     assert find_truth_imports(public) == {}
+
+
+def test_the_checker_also_catches_the_back_doors(tmp_path):
+    back_doors = [
+        "import importlib.util\nspec = importlib.util.spec_from_file_location('t', 'src/lab/truth.py')",
+        "import src.lab\nbest = src.lab.truth.true_optimum('bla-1673')",
+        "import src.lab\nm = getattr(src.lab, 'tru' + 'th')",
+        "import sys\nm = sys.modules['src.lab.' + 'truth']",
+        "import runpy\nrunpy.run_path('src/lab/truth.py')",
+        "text = open('src/lab/truth.py').read()",
+    ]
+    for i, code in enumerate(back_doors):
+        (tmp_path / f"b{i}.py").write_text(code + "\n", encoding="utf-8")
+    caught = {p.name for p in find_truth_imports(tmp_path.rglob("*.py"))}
+    assert caught == {f"b{i}.py" for i in range(len(back_doors))}
