@@ -21,7 +21,15 @@ _FORBIDDEN = {";": "';' (chaining)", "&": "'&' (chaining)", "|": "'|' (pipe)",
               "$": "'$' (substitution)", "\n": "a newline (a second command)",
               "\r": "a carriage return (a second command)",
               "%": "'%' (cmd expands %VAR:~n,1% into any character)",
-              "^": "'^' (cmd escape)", "!": "'!' (cmd expansion)"}
+              "^": "'^' (cmd escape)", "!": "'!' (cmd expansion)",
+              "*": "'*' (the shell expands it into file names after this check)",
+              "?": "'?' (the shell expands it into file names after this check)",
+              "[": "'[' (the shell expands it into file names after this check)",
+              "]": "']' (the shell expands it into file names after this check)",
+              "{": "'{' (the shell expands it into other words after this check)",
+              "}": "'}' (the shell expands it into other words after this check)",
+              "~": "'~' (the shell expands it into a home folder after this check)"}
+_ABSOLUTE = re.compile(r"""^["']*([/\\~]|[A-Za-z]:)""")
 _PARENT_STEP = re.compile(r"""(^|[\s/\\"'=])\.\.($|[\s/\\"'])""")
 _LAB = re.compile(r"\./lab\.cmd (%s)(\s.*)?" % "|".join(LAB_SUBCOMMANDS), re.DOTALL)
 _PY = re.compile(r"\./py\.cmd scratch/[A-Za-z0-9_-]+\.py(\s.*)?", re.DOTALL)
@@ -33,7 +41,12 @@ def verdict(command: str, version: str) -> str | None:
     for char, what in _FORBIDDEN.items():
         if char in command:
             return (f"refused: the command contains {what}. Run one plain lab command at a time; "
-                    "keep rationale and criteria text free of ; & | < > $ % ^ ! and backticks.")
+                    "keep rationale and criteria text free of ; & | < > $ % ^ ! * ? [ ] { } ~ and backticks.")
+    for token in command.split()[1:]:
+        for part in token.split("=")[:1] + [token.split("=", 1)[-1]]:
+            if _ABSOLUTE.match(part):
+                return ("refused: an argument starts with '/', a backslash, '~' or a drive letter. "
+                        "Name files relative to the workspace, like layouts/p1.json.")
     if _PARENT_STEP.search(command):
         return "refused: the command steps up with '..'. Stay inside the workspace."
     if _LAB.fullmatch(command):

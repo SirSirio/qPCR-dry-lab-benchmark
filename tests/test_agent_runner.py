@@ -225,9 +225,10 @@ def test_the_session_environment_is_cleaned():
                 ["C:\\Windows", here + "\\.venv\\Scripts", here.lower().replace("\\", "/"),
                  "C:\\Tools"])}
     base.update(CLAUDECODE="1", CLAUDE_CODE_SESSION_ID="x", Claude_Effort="high",
+                ANTHROPIC_API_KEY="k", anthropic_base_url="u",
                 MCP_CONNECTION_NONBLOCKING="1", CLAUDE_CODE_GIT_BASH_PATH="C:\\Git\\bash.exe")
     env = session_env(base)
-    assert sorted(k for k in env if k.upper().startswith(("CLAUDE", "MCP_"))) == [
+    assert sorted(k for k in env if k.upper().startswith(("CLAUDE", "MCP_", "ANTHROPIC_"))) == [
         "CLAUDE_CODE_GIT_BASH_PATH"]
     for name in ("VIRTUAL_ENV", "PWD", "OLDPWD", "PYTHONPATH", "PYTHONHOME"):
         assert name not in env
@@ -321,3 +322,79 @@ def test_a_missing_job_object_is_recorded_and_the_tree_still_ends(tmp_path, monk
 def test_a_normal_round_records_that_it_ran_in_a_job(tmp_path, monkeypatch):
     root, rec = _run(tmp_path, monkeypatch, "idle", rounds=1)
     assert rec["rounds"][0]["job"] is True and rec["rounds"][0]["job_error"] is None
+
+
+def test_a_failed_session_is_not_recorded_as_no_answer(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "fail", rounds=3)
+    assert rec["outcome"] == "session failed" and len(rec["rounds"]) == 1
+    first = rec["rounds"][0]
+    assert first["exit_code"] == 1 and first["is_error"] is True
+    assert first["subtype"] == "error_during_execution" and first["num_turns"] == 0
+    assert rec["session_failed"] is True and rec["voided"] is False
+
+
+def test_the_final_result_event_is_recorded(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "answer")
+    first = rec["rounds"][0]
+    assert first["num_turns"] == 7 and first["is_error"] is False and first["subtype"] == "success"
+    assert first["total_cost_usd"] == 0.0123 and first["usage"]["output_tokens"] == 22
+    assert first["model"] == "fake-model-1"
+    assert rec["session_failed"] is False
+
+
+def test_a_round_with_no_result_event_stores_nothing_invented(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "hang", rounds=1, round_minutes=0.05)
+    first = rec["rounds"][0]
+    assert first["num_turns"] is None and first["is_error"] is None and first["usage"] is None
+    assert rec["outcome"] == "no answer"                  # a timeout is not a failed session
+
+
+def test_the_record_names_the_project_commit_and_whether_it_was_dirty(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=1)
+    assert len(rec["project_commit"]) == 40 or rec["project_commit"] == "unknown"
+    assert isinstance(rec["project_dirty"], bool) or rec["project_dirty"] is None
+
+
+def test_the_commit_is_unknown_when_git_fails(tmp_path, monkeypatch):
+    from src.agent import runner
+    monkeypatch.setattr(runner, "_git", lambda *a: None)
+    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=1)
+    assert rec["project_commit"] == "unknown" and rec["project_dirty"] is None
+
+
+def test_a_failed_lab_start_is_recorded_before_it_raises(tmp_path, monkeypatch):
+    from src.agent import runner
+    real = subprocess.run
+
+    def broken(cmd, *a, **k):
+        if cmd[:3] == ["cmd", "/c", ".\\lab.cmd"]:
+            return subprocess.CompletedProcess(cmd, 1, "", "no lab today")
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(runner.subprocess, "run", broken)
+    with pytest.raises(RuntimeError):
+        run_agent("v0", seed=1, runs_root=tmp_path / "runs",
+                  claude=_fake_exe(tmp_path, "idle", monkeypatch))
+    rec = json.loads(next((tmp_path / "runs").glob("*/control/record.json")).read_text("utf-8"))
+    assert rec["outcome"] == "start failed" and rec["ended"]
+
+
+def test_a_job_object_exception_still_ends_the_tree(tmp_path, monkeypatch):
+    from src.agent import runner
+    monkeypatch.setattr(runner, "_kernel", lambda: (_ for _ in ()).throw(RuntimeError("odd")))
+    root, rec = _run(tmp_path, monkeypatch, "hang", rounds=1, round_minutes=0.05)
+    first = rec["rounds"][0]
+    assert first["job"] is False and "odd" in first["job_error"]
+    assert _gone(int((root / "workspace" / "fake.pid").read_text()))
+
+
+def test_a_bad_file_name_voids_the_run_and_warnings_do_not(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "glob", rounds=2)
+    assert rec["outcome"] == "voided" and len(rec["rounds"]) == 1
+    assert any("z&ver&" in line for line in rec["rounds"][0]["audit"])
+
+
+def test_warnings_are_recorded_and_never_void(tmp_path, monkeypatch):
+    monkeypatch.setattr("src.agent.runner.warnings_workspace", lambda paths, version: ["x.py mentions '__file__'"])
+    root, rec = _run(tmp_path, monkeypatch, "answer", version="v3")
+    assert rec["outcome"] == "answered" and rec["voided"] is False
+    assert rec["rounds"][0]["warnings"] == ["x.py mentions '__file__'"]

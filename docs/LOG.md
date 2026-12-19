@@ -1068,3 +1068,28 @@ Before running v1–v3, decide with Sirio which knob to turn first. The baseline
 was not compared here: plan 9 is not built.
 
 Whole suite (slow tests included) passed.
+
+## 2026-12-19 — Claude — Plan 10 (final review): corrections
+The final review found, and this entry fixes:
+- **Glob injection (critical).** Git Bash expands `*`, `?` and `[..]` after the guard checks the typed
+  text, and a file the agent may create can be named with `&` (`layouts/z&ver&.json`), which cmd then
+  parses; one reproduction ran `ver`, another printed `lab.cmd`. The guard now refuses `* ? [ ] { } ~`
+  anywhere and any argument starting with `/`, `\`, `~` or a drive letter. The audits report any
+  workspace file or folder, and any Write/Edit target, with a character outside `[A-Za-z0-9._/-]`.
+  The free-text warning in `agents/v0–v3.md` lists the new characters.
+- **A failed session looked like "no answer".** Each round now reads the transcript's init and result
+  events (model, `is_error`, `subtype`, `num_turns`, cost, usage); a non-zero exit or error result
+  with no answer ends the run as `session failed`. A timeout is not a failure.
+- **Hard problems vs warnings.** `__file__`, `sys.prefix`, `sys.executable`, `runpy`, `chr(`,
+  `base64`, `__import__`, exec/eval, a bare word for the hidden truth and `state.json` voided honest
+  v3 runs (selection bias). They are now warnings (`warnings_workspace`, `warnings_transcript`),
+  recorded per round and never voiding. Project path, `src.lab`, `truth.py`, tampering, paths outside
+  the workspace and bad file names stay hard.
+- Minors: `Read(./lab.cmd)` and `Read(./py.cmd)` denied; the hook has `"timeout": 60`; the job object
+  is created inside the `try` that ends the tree; a failed lab start records outcome `start failed`;
+  `record.json` stores the resolved model id, the project commit and whether the tree was dirty;
+  `session_env` also drops `ANTHROPIC_*`.
+- Superseded: the Task 1 "hash manifest" is a comparison with freshly generated originals, and the
+  Task 3 "taskkill only" is a Job Object (kill on close) plus taskkill; `CLAUDE*`, `MCP_*` and
+  `ANTHROPIC_*` variables are removed from the session's environment.
+Left for later: assigning the job at `CREATE_SUSPENDED`; a launcher that does not go through cmd.

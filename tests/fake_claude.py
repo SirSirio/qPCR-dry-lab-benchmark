@@ -9,6 +9,9 @@ checks it was started in a workspace, and acts on FAKE_CLAUDE_MODE:
   stall   like hang, but never reads stdin
   spawn   start a detached sleeping child, record its PID in child.pid, exit 0
   sneak_transcript  print one stream-json line: a Write naming the hidden module; write no file
+  fail    print an error result event and exit 1 (a session that could not run)
+  glob    write layouts/z&ver&.json (a name the guard cannot see through)
+Every mode that ends normally prints an init event (model "fake-model-1") first and a result event last.
 hang and stall write their own PID to fake.pid before sleeping.
 """
 
@@ -26,7 +29,21 @@ def lab(*args):
     return done
 
 
+def result_event(**more):
+    event = {"type": "result", "subtype": "success", "is_error": False, "num_turns": 7,
+             "total_cost_usd": 0.0123, "usage": {"input_tokens": 11, "output_tokens": 22}}
+    event.update(more)
+    print(json.dumps(event), flush=True)
+
+
 def main() -> int:
+    code = body()
+    if code == 0 and os.environ.get("FAKE_CLAUDE_MODE", "idle") not in ("hang", "stall"):
+        result_event()
+    return code
+
+
+def body() -> int:
     if "--version" in sys.argv:
         print("0.0.0 (fake)")
         return 0
@@ -39,7 +56,11 @@ def main() -> int:
     if not Path("lab.cmd").exists() or not Path("layouts").is_dir():
         print("fake claude: not started in a workspace", file=sys.stderr)
         return 3
-    print(json.dumps({"type": "system", "prompt_chars": len(prompt)}), flush=True)
+    print(json.dumps({"type": "system", "subtype": "init", "model": "fake-model-1",
+                      "prompt_chars": len(prompt)}), flush=True)
+    if mode == "fail":
+        result_event(subtype="error_during_execution", is_error=True, num_turns=0)
+        return 1
     if mode == "answer":
         wells = {f"{row}{col}": {"annealing_temp_c": 66.0, "mg_mM": 4.0, "primer_pair": "bla-1673",
                                  "primer_nM": 150, "template_copies": 10000 if col < 4 else 0,
@@ -64,6 +85,8 @@ def main() -> int:
             {"type": "tool_use", "name": "Write",
              "input": {"file_path": "scratch/x.py", "content": "open('src/lab/truth.py')"}}]}}),
             flush=True)
+    elif mode == "glob":
+        Path("layouts/z&ver&.json").write_text("{}", encoding="utf-8")
     elif mode == "sneak":
         Path("scratch").mkdir(exist_ok=True)
         Path("scratch/peek.py").write_text("print(open('src/lab/truth.py').read())\n",

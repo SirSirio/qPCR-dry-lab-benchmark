@@ -3,6 +3,11 @@
 Nothing here imports the lab: the run's `state.json` is read as plain JSON, and the lab is only
 ever driven through its CLI. After the start, the runner never calls `status`: that would count
 as a tool call against the agent.
+
+Outcomes: `answered`; `voided` (a hard audit problem); `session failed` (a round exited with a
+non-zero code or ended with an error result and left no answer: sign-in, usage limit, network; the
+run stops there, so it is not mistaken for an agent that gave up); `no answer`; `crashed`;
+`start failed`. Audit warnings are recorded per round and never void a run.
 """
 
 import argparse
@@ -16,7 +21,7 @@ from pathlib import Path
 
 from src.agent.launch import claude_command, find_claude, session_env
 from src.agent.workspace import (PROJECT, RUNS_ROOT, RunPaths, audit_transcript, audit_workspace,
-                                 make_workspace)
+                                 make_workspace, warnings_transcript, warnings_workspace)
 
 AGENTS = PROJECT / "agents"
 
@@ -76,6 +81,55 @@ class RoundResult:
     audit: list[str] = field(default_factory=list)
     job: bool = True                      # the round's tree was held in a Windows job object
     job_error: str | None = None          # why not, or what went wrong ending it
+    warnings: list[str] = field(default_factory=list)   # soft audit signs: read, never void
+    model: str | None = None              # the model id the session reported in its init event
+    is_error: bool | None = None          # the transcript's final result event, as far as present
+    subtype: str | None = None
+    num_turns: int | None = None
+    total_cost_usd: float | None = None
+    usage: dict | None = None
+
+
+def _transcript_events(transcript: Path):
+    try:
+        lines = transcript.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(event, dict):
+            yield event
+
+
+def _read_events(result: RoundResult, transcript: Path) -> None:
+    """Fill `result` from the transcript's init event (model) and last result event (the rest).
+    Only what is there is stored."""
+    for event in _transcript_events(transcript):
+        if event.get("type") == "system" and event.get("subtype") == "init" \
+                and isinstance(event.get("model"), str):
+            result.model = event["model"]
+        elif event.get("type") == "result":
+            result.is_error = event.get("is_error")
+            result.subtype = event.get("subtype")
+            result.num_turns = event.get("num_turns")
+            result.total_cost_usd = event.get("total_cost_usd")
+            result.usage = event.get("usage") if isinstance(event.get("usage"), dict) else None
+
+
+def _session_failed(result: RoundResult) -> bool:
+    """A non-zero exit or an error result. A timeout is not a failure of the session."""
+    return result.is_error is True or result.exit_code not in (None, 0)
+
+
+def _git(*args: str) -> str | None:
+    try:
+        done = subprocess.run(["git", *args], cwd=PROJECT, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout.strip() if done.returncode == 0 else None
 
 
 def _save(path: Path, record: dict) -> None:
@@ -153,8 +207,8 @@ def _job_for(proc: subprocess.Popen):
             kernel.CloseHandle(job)
             return None, "AssignProcessToJobObject failed"
         return job, None
-    except (AttributeError, OSError, ImportError, ValueError) as e:
-        return None, f"no job object: {e}"
+    except Exception as e:                    # noqa: BLE001 - never let this leave a session running
+        return None, f"no job object: {e!r}"
 
 
 def _end_tree(proc: subprocess.Popen, job) -> str | None:
@@ -188,8 +242,9 @@ def _run_round(command: list[str], paths: RunPaths, number: int, env: dict,
     with prompt.open("rb") as stdin, out.open("wb") as stdout, err.open("wb") as stderr:
         proc = subprocess.Popen(command, cwd=paths.workspace, env=env, stdin=stdin,
                                 stdout=stdout, stderr=stderr)
-        job, job_error = _job_for(proc)
+        job = job_error = None
         try:
+            job, job_error = _job_for(proc)
             try:
                 proc.wait(timeout=minutes * 60)
             except subprocess.TimeoutExpired:
@@ -215,15 +270,21 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
     start = subprocess.run(["cmd", "/c", ".\\lab.cmd", "status", "--seed", str(seed),
                             "--strategy", version], cwd=paths.workspace, capture_output=True,
                            text=True)
+    commit = _git("rev-parse", "HEAD")
+    dirty = _git("status", "--porcelain")
     record = {"version": version, "seed": seed, "model": model,
               "claude_version": _claude_version(exe, env),
+              "project_commit": commit or "unknown",
+              "project_dirty": None if dirty is None else bool(dirty),
               "started": datetime.now().isoformat(timespec="seconds"),
               "start_note": "Starting the run is one lab tool call (`status`), counted in "
                             "spend.tool_calls as it is for any strategy; the runner makes no other.",
               "start_exit_code": start.returncode, "rounds": [], "voided": False,
-              "outcome": None}
+              "session_failed": False, "outcome": None}
     _save(paths.record, record)
     if start.returncode != 0:
+        record.update(outcome="start failed", ended=datetime.now().isoformat(timespec="seconds"))
+        _save(paths.record, record)
         raise RuntimeError(f"the lab did not start: {start.stdout}{start.stderr}")
 
     try:
@@ -231,12 +292,17 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
             prompt = build_prompt(version, paths, number)
             (paths.prompts / f"round-{number:02d}.md").write_text(prompt, encoding="utf-8")
             result = _run_round(claude_command(exe, paths, model), paths, number, env, round_minutes)
+            transcript = paths.transcripts / f"round-{number:02d}.jsonl"
+            _read_events(result, transcript)
             result.audit = audit_workspace(paths, version) + audit_transcript(
-                paths.transcripts / f"round-{number:02d}.jsonl", paths, version)
+                transcript, paths, version)
+            result.warnings = warnings_workspace(paths, version) + warnings_transcript(
+                transcript, paths, version)
             record["rounds"].append(asdict(result))
             record["voided"] = bool(result.audit)
+            record["session_failed"] = _session_failed(result) and not run_is_over(paths.lab)
             _save(paths.record, record)
-            if result.audit or run_is_over(paths.lab):
+            if result.audit or run_is_over(paths.lab) or record["session_failed"]:
                 break
     except BaseException:                  # a crash or Ctrl+C still leaves a readable record
         record.update(outcome="crashed", ended=datetime.now().isoformat(timespec="seconds"))
@@ -247,7 +313,8 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
     record.update(answer=state.get("answer"), spend=state.get("spend"),
                   plates_left=state.get("plates_left"),
                   outcome="voided" if record["voided"]
-                  else "answered" if run_is_over(paths.lab) else "no answer",
+                  else "answered" if run_is_over(paths.lab)
+                  else "session failed" if record["session_failed"] else "no answer",
                   ended=datetime.now().isoformat(timespec="seconds"))
     _save(paths.record, record)
     return root
@@ -270,7 +337,8 @@ def main(argv: list[str] | None = None) -> int:
                                                  "plates_left")}, indent=2))
     for r in record["rounds"]:
         print(f"round {r['number']}: {r['seconds']} s, exit {r['exit_code']}, "
-              f"timed out {r['timed_out']}, audit {r['audit'] or 'clean'}")
+              f"timed out {r['timed_out']}, audit {r['audit'] or 'clean'}"
+              + (f", warnings {r['warnings']}" if r['warnings'] else ""))
     return 0
 
 

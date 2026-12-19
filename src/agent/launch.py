@@ -58,15 +58,16 @@ def _slashed(text: str) -> str:
 def session_env(base: Mapping[str, str]) -> dict[str, str]:
     """`base` without what links the session to the project or to the Claude Code session that
     started the runner: `VIRTUAL_ENV`, `PWD`, `OLDPWD`, `PYTHONPATH`, `PYTHONHOME`, every variable
-    named `CLAUDE...` or `MCP_...` (except `CLAUDE_CODE_GIT_BASH_PATH`, which finds Git Bash), and
-    every PATH entry naming the project. Claude Code's sign-in lives in the user profile, not here."""
+    named `CLAUDE...`, `MCP_...` or `ANTHROPIC_...` (except `CLAUDE_CODE_GIT_BASH_PATH`, which finds
+    Git Bash), and every PATH entry naming the project. The project uses no API key: Claude Code's
+    sign-in lives in the user profile, not here."""
     env = {}
     for key, value in base.items():
         name = key.upper()
         if name in ("VIRTUAL_ENV", "PWD", "OLDPWD", "PYTHONPATH", "PYTHONHOME"):
             continue
         if (name.startswith("CLAUDE") and name != "CLAUDE_CODE_GIT_BASH_PATH") \
-                or name.startswith("MCP_"):
+                or name.startswith(("MCP_", "ANTHROPIC_")):
             continue
         env[key] = value
     project = _slashed(str(PROJECT))

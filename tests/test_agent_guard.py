@@ -36,7 +36,19 @@ REFUSED = [
     ("./lab.cmd status %PATH%", "v0"),
     ("./lab.cmd status ^& dir", "v0"),
     ("./lab.cmd status !PATH!", "v0"),
+    ("./lab.cmd run-plate --layout layouts/q*", "v0"),
+    ("./lab.cmd status /d/04*/27*/src/lab/truth.py", "v0"),
+    ("./lab.cmd status /d/PCR-Agent-Runs/*", "v0"),
+    ("./lab.cmd status D:/x", "v0"),
+    ("./lab.cmd status d:\\x", "v0"),
+    ("./lab.cmd status ~/x", "v0"),
+    ("./lab.cmd status /x", "v0"),
+    ("./lab.cmd status --layout=/x", "v0"),
+    ('./lab.cmd status "/x"', "v0"),
+    ("./lab.cmd status \\x", "v0"),
 ]
+
+GLOB_CHARS = ["*", "?", "[", "]", "{", "}", "~"]
 
 
 @pytest.mark.parametrize("command", ALLOWED)
@@ -80,3 +92,13 @@ def test_a_command_that_is_not_text_is_blocked():
     garbage = subprocess.run([sys.executable, "-I", str(GUARD), "v0"], input="not json",
                              capture_output=True, text=True)
     assert garbage.returncode == 2
+
+
+@pytest.mark.parametrize("char", GLOB_CHARS)
+def test_every_glob_character_is_refused(char):
+    reason = verdict(f"./lab.cmd run-plate --layout layouts/q{char}", "v0")
+    assert reason and reason.startswith("refused") and f"'{char}'" in reason
+
+
+def test_ordinary_words_with_colons_and_slashes_inside_pass():
+    assert verdict('./lab.cmd submit-answer --rationale "Note: a/b ok"', "v0") is None
