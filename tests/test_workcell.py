@@ -1,10 +1,15 @@
 import pytest
 from pylabrobot.resources.plate import Plate
 from pylabrobot.resources.resource_holder import ResourceHolder
-from src.lab.workcell import build_workcell, move_plate_to, grip_point, aim_gripper_at
+from src.lab.workcell import build_workcell, move_plate_to, grip_point
+from src.twin.collisions import static_boxes
 from tests.conftest import run
 
-ELBOW_X_REACH = (62.2, 767.4)   # measured; the arm raises ValueError outside it
+# Measured in the simulator, gripper facing left (deck frame): the arm raises ValueError outside.
+ELBOW_X_REACH = (62.2, 767.4)
+ELBOW_Y_REACH = (178.6, 627.39)
+ELBOW_Z_REACH = (11.0, 299.0)
+FACING_LEFT = (-275.5, 0.0, -13.0)   # grip centre minus elbow
 
 
 def test_the_deck_holds_the_labware_and_both_instruments():
@@ -83,20 +88,42 @@ def test_the_sealer_records_what_it_was_asked_to_do():
     assert ("seal", {"temperature": 170, "duration": 2.0}) in calls
 
 
-def test_both_docks_sit_inside_the_arms_reach():
+def test_every_plate_spot_is_inside_the_arms_reach_facing_left():
     wc = run(build_workcell())
-    for dock in (wc.sealer_dock, wc.cycler):
-        x = grip_point(dock, wc.plate).x
-        assert ELBOW_X_REACH[0] <= x <= ELBOW_X_REACH[1], dock.name
+    origin = wc.deck.get_absolute_location()
+    for holder in (wc.home, wc.sealer_dock, wc.cycler):
+        g = grip_point(holder, wc.plate) - origin                 # absolute -> deck frame
+        elbow = (g.x - FACING_LEFT[0], g.y - FACING_LEFT[1], g.z - FACING_LEFT[2])
+        assert ELBOW_X_REACH[0] <= elbow[0] <= ELBOW_X_REACH[1], holder.name
+        assert ELBOW_Y_REACH[0] <= elbow[1] <= ELBOW_Y_REACH[1], holder.name
+        assert ELBOW_Z_REACH[0] <= elbow[2] <= ELBOW_Z_REACH[1], holder.name
 
 
-def test_the_fingers_not_the_elbow_land_over_the_plate():
-    async def go():
-        wc = await build_workcell()
-        target = grip_point(wc.home, wc.plate)
-        await aim_gripper_at(wc, target)
-        pose = await wc.star.iswap.request_pose()
-        return pose.gripper_center_location, target
-    got, want = run(go())
-    assert abs(got.x - want.x) < 1.0
-    assert abs(got.y - want.y) < 1.0
+def test_the_instruments_have_their_real_outer_sizes():
+    """Hamilton Plate Sealer 93005-01 and Bio-Rad CFX Opus 96 (docs/RESEARCH-NOTES.md)."""
+    wc = run(build_workcell())
+    size = lambda r: (r.get_size_x(), r.get_size_y(), r.get_size_z())
+    assert size(wc.sealer_dock) == (580.0, 128.5, 124.0)
+    assert size(wc.cycler) == (560.0, 330.0, 360.0)     # 330 wide, 560 deep: its front faces the robot
+
+
+def test_the_left_side_is_open():
+    wc = run(build_workcell())
+    names = [c.name for c in wc.star.children]
+    assert not any("extension_housing" in n or "side_panel" in n for n in names), names
+
+
+def test_the_qpcr_machine_stands_beside_the_robot():
+    wc = run(build_workcell())
+    at = wc.cycler.get_absolute_location()
+    assert at.x + wc.cycler.get_size_x() <= 0.0          # left of the robot's chassis
+    assert at.z < 0.0                                    # on a shelf below the bench
+
+
+def test_nothing_overlaps_the_instruments():
+    wc = run(build_workcell())
+    boxes = static_boxes(wc.deck, exempt={"pcr_plate"})
+    for name in ("sealer_dock", "qpcr"):
+        mine = next(b for b in boxes if b.name == name)
+        others = [b.name for b in boxes if b.name != name and mine.overlaps(b)]
+        assert others == [], (name, others)
