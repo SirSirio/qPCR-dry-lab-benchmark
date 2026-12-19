@@ -535,7 +535,7 @@ Expected: every test passes (the 62 existing ones plus 34 new). If the twin's se
 collide with a running twin on another branch (ports), re-run them once the other run stops;
 do not change them.
 
-- [ ] **Step 5: By eye, with Sirio** (pictures made 2026-12-19; awaiting Sirio's look)
+- [x] **Step 5: By eye, with Sirio** (seen 2026-12-19: both maps and the curves; Sirio noted the 1-cycle gap is small and the clean pair's wider working area is its real advantage)
 
 Run `.venv\Scripts\python.exe -m src.lab.truth_plot` and show the three pictures. Check with
 Sirio, in plain words: the clean pair has a broad good region with its star a few degrees

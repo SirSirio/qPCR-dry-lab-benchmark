@@ -502,3 +502,11 @@ dimer pair 55.5 °C / 1.70 mM / **50 nM** / Cq 31.24 — cutting the primer resc
 (the textbook fix), which with primer fixed at 250 nM needed 60 °C and Cq 33.47. The clean pair
 still wins by ~1.1 cycles. Maps are drawn at each pair's best primer amount. Search: ~2.3 s per
 pair, cached.
+
+## 2026-12-19 — Claude — Plan 3: seen with Sirio
+
+Sirio looked at both Cq maps and the temperature curves. Their reading: the clean pair wins by
+only ~1 cycle, but works over a much wider range of conditions, which is its real advantage.
+Open for Phase 5: should the score reward a setting with room to spare (robustness), not only
+the Cq? Also noted for Phase 4: the agent must run sealed off from the code, or it could read
+`truth.py` directly.
