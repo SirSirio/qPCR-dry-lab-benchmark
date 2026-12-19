@@ -383,3 +383,32 @@ Set aside on purpose (rulings): the fast `move_plate_to` frame mix (criterion 12
 websocket takes local clients with no Origin and no token (loopback only, simulated robot; revisit
 before real hardware); two tabs pressing Restart at once (one user); the illustrative speeds and
 durations; replay and channel/arm collisions (v2).
+
+## 2026-12-19 — Claude — Plan 3 (Phase 2, the truth model) written with Sirio
+
+Written on branch `03-truth-model` (worktree), in parallel with Plan 2's Task 6 on
+`02-digital-twin`. Spec `docs/specs/03-truth-model.md`, plan `docs/plans/03-truth-model.md`,
+template `data/pUC19.fasta` (NEB, provenance in `data/README.md`).
+
+What changed from `docs/PLAN.md` Task 3, after an expert review of the primer choice with Sirio
+(spec §8 has every decision with its alternatives):
+
+- **Story:** qPCR assay development, counting pUC19 through its ampicillin-resistance gene
+  (*bla*), starting from two candidate primer pairs. Cloning/colony checking was considered and
+  set aside (a different benchmark).
+- **Primers:** the M13 pair was dropped (sequencing primers, not a qPCR assay); the 3′-tailed
+  "dimer" pair was dropped because its tails do not match pUC19 (checked against NEB's sequence:
+  the template reads GAATTC… after the M13 forward site), so a real lab would get no product.
+  New pairs, both inside *bla*: `bla-1673` (Primer3's top pick, clean) and `bla-1778` (found by
+  searching pUC19 for matched-Tm pairs with complementary 3′ ends; 3′ dimer −8.27 kcal/mol).
+- **Physics:** dimers as a rate from 3′-end stability (the heterodimer Tm, 40 °C, is below the
+  48 °C block floor, so a melting-point rule would make them vanish); free-Mg²⁺ polymerase
+  term; `dntp_conc` 0.8 (primer3 reads the total of four dNTPs; 0.2 meant 50 µM each); no
+  mispriming term (measured: off-target sites hold below ~31 °C on this template).
+- **Best conditions:** the warmest Ta within 0.25 cycles of the lowest clean Cq with a dark
+  no-template control. Prototype: clean pair 55.5 °C / 1.70 mM / Cq 30.1; dimer pair
+  60.0 °C / 2.00 mM / Cq 33.5.
+
+Surprised us: a Primer3-designed pair on a small plasmid has no off-target sites worth the name,
+so "too cold is bad" does not come from the sequence for the clean pair; its good region is a
+plateau, which is why Phase 5 should score regret in cycles, not distance (spec §10).
