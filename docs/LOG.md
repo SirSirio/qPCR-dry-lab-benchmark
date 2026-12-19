@@ -866,3 +866,25 @@ Tasks 7–9 in `docs/PLAN.md` for the four-part answer. Nine minors deferred (li
 message; the honest ones: the log says "sealed at 170 °C" on an adhesive sealer and "with melt
 curve" with no melt step programmed; template volumes far below what the robot can pipette).
 Suite 159 passed.
+
+## 2026-12-19 — Claude — Plan 7 (Task 7): the run folder, costs and the command line
+
+Branch `07-run-state-cli`, from `main` after plan 6. New: `src/lab/costs.py` (prices and
+`Spend`), `src/lab/state.py` (the run folder: `state.json`, `layouts/`, `logs/`, `reads/`,
+`sequencing/`, every file written to a `.tmp` and swapped in), `src/lab/cli.py` (six commands:
+status, run-plate, read-plate, sequence-wells, declare-criteria, submit-answer; JSON out, exit 0 or
+1). `run_plate` now takes `plate_index=` (a fresh process is told which plate it runs), and
+`make_answer` checks an answer without a robot.
+
+Each command is its own process, so the lab is rebuilt every time: readings and sequencing come
+from the seed, the plate's number and its stored layout (`plate_outcome`), never from a stored
+truth. Calls the plan did not settle, decided here: the answer takes `--pair`; criteria and the
+answer can be given once, and the answer closes the run; undetermined wells read `cq: null`; a
+plate refused for budget changes nothing, not even the call count.
+
+Surprise: two `run-plate` commands started together both became `plate-02`-style twins of each
+other (same id, budget passed twice), because both read the folder before either wrote it. Agents
+do run tool calls in parallel, so the CLI now holds a lock on the run folder for each command; the
+test fails with the lock switched off and passes with it.
+Tests: 35 new (costs 6, state 11, run 1, cli 17; 4 of the CLI tests run real processes). Suite
+194 passed.

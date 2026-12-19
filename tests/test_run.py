@@ -208,3 +208,13 @@ def test_a_plate_s_readings_can_be_rebuilt_from_the_seed_and_its_number():
     outcome = plate_outcome(gradient_plate(pair="bla-1778", template=100.0), seed=21, plate_index=1)
     assert outcome.measured == measured
     assert {w: outcome.truth[w].melt for w in ("A1", "E1")} == sequenced
+
+def test_a_fresh_lab_can_be_told_which_plate_it_is_running():
+    """The CLI is one process per command: plate 3 runs in a lab that has run nothing yet."""
+    async def go():
+        lab = await open_lab(seed=31)
+        result = await run_plate(lab, gradient_plate(), plate_index=2)
+        return result.run_id, read_plate(lab, result.run_id)
+    run_id, measured = run(go())
+    assert run_id == "plate-03"
+    assert measured == plate_outcome(gradient_plate(), 31, 2).measured

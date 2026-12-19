@@ -880,7 +880,7 @@ runs/<strategy>-seed<N>/
 
 `state.json` must be written atomically: serialise to `state.json.tmp` in the same directory, then `os.replace`. A reader must never see a partial file.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 # tests/test_costs.py
@@ -972,27 +972,27 @@ def test_the_cli_never_prints_the_truth(tmp_path):
     ...  # assert "efficiency" not in combined stdout and no well_truth field leaks
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_costs.py tests/test_state.py tests/test_cli.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.costs'`
 
-- [ ] **Step 3: Implement `src/lab/costs.py`**
+- [x] **Step 3: Implement `src/lab/costs.py`**
 
-- [ ] **Step 4: Implement `src/lab/state.py`**
+- [x] **Step 4: Implement `src/lab/state.py`**
 
 `charge(spend)` validates against `PLATES_PER_STRATEGY` **before** mutating anything, and raises `BudgetExhausted` naming the limit. `tool_calls` increments on every CLI invocation, including ones that fail.
 
-- [ ] **Step 5: Implement `src/lab/cli.py`**
+- [x] **Step 5: Implement `src/lab/cli.py`**
 
 Each subcommand: load or open the state, `await` the Task 6 function inside one `asyncio.run`, charge the spend, save, print JSON. The viewer is off by default; `--viewer` turns it on.
 
-- [ ] **Step 6: Run the tests to verify they pass**
+- [x] **Step 6: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_costs.py tests/test_state.py tests/test_cli.py -v`
 Expected: 11 passed
 
-- [ ] **Step 7: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 7: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/state.py src/lab/costs.py src/lab/cli.py tests docs/LOG.md docs/PLAN.md
