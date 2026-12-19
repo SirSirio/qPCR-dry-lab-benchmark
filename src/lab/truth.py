@@ -9,10 +9,12 @@ Deterministic: same input, same output. No random numbers here, ever (noise is P
 """
 
 import math
+from dataclasses import dataclass
 from functools import lru_cache
 
 import primer3
 
+from src.lab.contents import WellContents
 from src.lab.primers import PRIMER_PAIRS, PrimerPair
 
 # --- The five hand-tuned constants (spec section 4). Nothing else in this file is tunable. ---
@@ -90,3 +92,79 @@ def dimer_occupancy(pair: PrimerPair, annealing_temp_c: float, mg_mM: float,
         k_conc = math.exp(exponent) * conc_m
         best = max(best, k_conc / (1.0 + k_conc))
     return best
+
+
+# --- The reaction (spec sections 3.3 to 3.6). ---
+
+def _sigmoid(x: float) -> float:
+    if x >= 0:
+        return 1.0 / (1.0 + math.exp(-x))
+    e = math.exp(x)
+    return e / (1.0 + e)
+
+
+def _activity_of_free_mg(free_mM: float) -> float:
+    return free_mM / (free_mM + MG_HALF_FREE_MM) * math.exp(-free_mM / MG_INHIBIT_MM)
+
+
+_FREE_MG_PEAK_MM = (-MG_HALF_FREE_MM
+                    + math.sqrt(MG_HALF_FREE_MM ** 2 + 4.0 * MG_HALF_FREE_MM * MG_INHIBIT_MM)) / 2.0
+
+
+def polymerase_activity(mg_mM: float) -> float:
+    """Relative polymerase activity, 1.0 at its peak. dNTPs bind Mg2+ one-to-one, so only the
+    free Mg2+ (total minus the dNTPs) feeds the enzyme; 0.0 at or below DNTP_TOTAL_MM."""
+    free = max(mg_mM - DNTP_TOTAL_MM, 0.0)
+    return _activity_of_free_mg(free) / _activity_of_free_mg(_FREE_MG_PEAK_MM)
+
+
+def efficiency(contents: WellContents) -> float:
+    """Fraction of templates copied per cycle, in [0, 1] (spec 3.4)."""
+    if contents.primer_nM <= 0:
+        return 0.0
+    tm = primer_tm(pair_named(contents.primer_pair), contents.mg_mM, contents.primer_nM)
+    priming = _sigmoid(-(contents.annealing_temp_c - tm - TA_OFFSET_C) / TA_WIDTH_C)
+    return priming * polymerase_activity(contents.mg_mM)
+
+
+def dimer_seeds_per_cycle(contents: WellContents) -> float:
+    """New primer-dimer molecules started each cycle (spec 3.5)."""
+    if contents.primer_nM <= 0:
+        return 0.0
+    occupancy = dimer_occupancy(pair_named(contents.primer_pair), contents.annealing_temp_c,
+                                contents.mg_mM, contents.primer_nM)
+    primer_molecules = contents.primer_nM * 1e-9 * REACTION_UL * 1e-6 * AVOGADRO
+    return DIMER_RATE * primer_molecules * occupancy
+
+
+@dataclass(frozen=True)
+class WellTruth:
+    cq: float
+    melt: str            # "clean", "mixed", "dimer" or "none" (never crossed the threshold)
+    efficiency: float
+    dimer_share: float   # share of the product that is primer dimer when the threshold is crossed
+
+
+def well_truth(contents: WellContents) -> WellTruth:
+    """What the well would really give: Cq and the melt curve's verdict (spec 3.6)."""
+    pair_named(contents.primer_pair)
+    e = efficiency(contents)
+    seeds = dimer_seeds_per_cycle(contents)
+    undetermined = WellTruth(float(contents.cycles), "none", e, 0.0)
+    if e <= 0.0:
+        return undetermined
+    a = seeds / e
+    if contents.template_copies + a <= 0.0:
+        return undetermined
+    cq = math.log((THRESHOLD_COPIES + a) / (contents.template_copies + a)) / math.log1p(e)
+    if cq > contents.cycles:
+        return undetermined
+    true_product = contents.template_copies * math.exp(cq * math.log1p(e))
+    share = min(max((THRESHOLD_COPIES - true_product) / THRESHOLD_COPIES, 0.0), 1.0)
+    if share < CLEAN_MAX_DIMER_SHARE:
+        melt = "clean"
+    elif share > DIMER_MIN_SHARE:
+        melt = "dimer"
+    else:
+        melt = "mixed"
+    return WellTruth(cq, melt, e, share)

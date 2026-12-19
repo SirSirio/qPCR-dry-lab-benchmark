@@ -312,7 +312,7 @@ git commit -m "truth: primer Tm and 3'-end dimer occupancy from primer3; isolati
     when `melt == "none"`
   - `def well_truth(contents: WellContents) -> WellTruth` — spec §3.6
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 # tests/test_truth_reaction.py
@@ -377,24 +377,24 @@ def test_an_unknown_pair_is_refused():
         well_truth(WellContents(55.0, 1.75, "nonsense", 250.0, 100.0, 40))
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_truth_reaction.py -v`
 Expected: FAIL with `ImportError: cannot import name 'efficiency'`
 
-- [ ] **Step 3: Implement the reaction in `src/lab/truth.py`**
+- [x] **Step 3: Implement the reaction in `src/lab/truth.py`**
 
 Follow spec §3.3–3.6 exactly. Undetermined (`cq = float(cycles)`, `melt = "none"`,
 `dimer_share = 0.0`) when `efficiency == 0`, when `template_copies + seeds/efficiency == 0`, or
 when the computed Cq exceeds `cycles`. Write the sigmoid so it cannot overflow for large
 arguments (e.g. via `math.exp(-abs(x))`).
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_truth_reaction.py tests/test_truth_physics.py -v`
 Expected: 18 passed
 
-- [ ] **Step 5: LOG, tick, commit**
+- [x] **Step 5: LOG, tick, commit**
 
 ```bash
 git add src/lab/truth.py tests/test_truth_reaction.py docs/LOG.md docs/plans/03-truth-model.md

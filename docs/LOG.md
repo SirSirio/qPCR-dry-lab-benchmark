@@ -436,3 +436,13 @@ Surprised us: the plan's guard searched raw source text, so it flagged the publi
 their own warning docstrings ("must never import src.lab.truth"). It now reads string literals
 in code only; it still catches `import`, `from … import truth`, `importlib.import_module(...)`
 and `__import__(...)` (the last checked by hand).
+
+## 2026-12-19 — Claude — Plan 3 Task 3: the reaction
+
+`src/lab/truth.py` now computes each well: `polymerase_activity` (free Mg²⁺ = total − 0.8 mM
+dNTPs), `efficiency`, `dimer_seeds_per_cycle`, and `well_truth` → `WellTruth(cq, melt,
+efficiency, dimer_share)`. 11 new tests pass (18 with Task 2's): the clean pair's no-template
+control stays dark at every block temperature; the dimer pair's lights up (Cq < 35 at 52 °C);
+its melt is mixed at 50 °C with 100 copies, clean at 58 °C, and clean at 50 °C with 10 000
+copies (the trap hides under lots of template); a tenfold dilution costs 3.2–3.5 cycles; Mg²⁺
+0.5 mM fails, 1.0 mM is ≥ 3 cycles late, 3.0 mM within 3 cycles; no primer → undetermined.
