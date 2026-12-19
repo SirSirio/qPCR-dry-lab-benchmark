@@ -1025,7 +1025,7 @@ git commit -m "run state on disk, cost accounting, and the five CLI tools"
 
 `GaussianProcessBO` is written in numpy: RBF kernel over the three normalised dimensions (annealing temp, Mg, primer nM), noise term on the diagonal, `numpy.linalg.cholesky` to solve, expected improvement as the acquisition using `math.erf` for the normal CDF. Plate 1 is a space-filling design (a 8×12 Latin-hypercube-ish sweep); plates 2 and 3 are batches of 96 chosen by greedy EI with the already-chosen points added as fantasy observations. Hyperparameters (length scales, signal variance) are fitted by a coarse grid search on the marginal likelihood — no optimiser library is available.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_strategies.py
@@ -1074,21 +1074,21 @@ def test_no_strategy_imports_the_truth_for_its_own_decisions():
 
 `test_the_gp_beats_random_search_on_average_over_ten_seeds` is slow (60 simulated plates). Mark it `@pytest.mark.slow` and add `markers = ["slow"]` to the pytest config; the default `addopts` excludes it with `-m "not slow"`.
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_strategies.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.strategies.base'`
 
-- [ ] **Step 3: Implement `src/strategies/base.py`**
+- [x] **Step 3: Implement `src/strategies/base.py`**
 
-- [ ] **Step 4: Implement `RandomSearch`, then `TextbookProtocol`, then `GaussianProcessBO`**, running the test file after each so a failure names one strategy.
+- [x] **Step 4: Implement `RandomSearch`, then `TextbookProtocol`, then `GaussianProcessBO`**, running the test file after each so a failure names one strategy.
 
-- [ ] **Step 5: Run the tests, including the slow one, to verify they pass**
+- [x] **Step 5: Run the tests, including the slow one, to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_strategies.py -v -m ""`
 Expected: all passed. If the GP does not beat random search, that is a finding, not a bug — record the numbers in `docs/LOG.md` before changing anything, then check the EI implementation.
 
-- [ ] **Step 6: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 6: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/strategies tests/test_strategies.py docs/LOG.md docs/PLAN.md
@@ -1176,6 +1176,11 @@ git commit -m "scoring: regret against five cost axes, comparison table, regret-
 ---
 
 ### Task 10: The agent versions and the runner
+
+> **Superseded where they differ by `docs/plans/10-agent.md` (2026-12-19):** rounds start
+> themselves through the Claude Code program bundled with the VS Code extension (headless, on the
+> subscription); each run has its own root on D: with `lab/`, `workspace/` and `control/`; v3 is
+> confined by a command guard hook plus the audit. The list of changes is in that plan.
 
 **Files:**
 - Create: `agents/v0.md`, `agents/v1.md`, `agents/v2.md`, `agents/v3.md`, `src/agent/runner.py`, `src/agent/workspace.py`
@@ -1361,6 +1366,20 @@ often do.
 - judge "dark no-template control" at 40 cycles;
 - open, Sirio: should the score also reward a setting with **room to spare**? The clean pair
   beats the dimer pair by only ~1 cycle, but works over a much wider range of conditions.
+
+**7. An agent that writes its own next version: A0 → A1 → … (Sirio, 2026-12-19).** After its
+runs, A0 (v0's instructions) reads its own records and writes improved instructions; that file is
+A1, which plays and then writes A2. Nothing is trained: the model stays the same, only its written
+advice changes (known as "reflection" or "prompt optimisation"). The experiment: does advice the
+agent writes for itself beat the advice a human expert wrote (v1–v3)?
+- What it sees: everything it measured (Cq, melt, faults, spend). Whether it is also shown its
+  score is a choice to make when this is planned.
+- **The trap:** the seed only changes the noise; the hidden best setting is fixed per primer pair.
+  An A1 tested on the pair A0 learned on can win by remembering the answer, not by doing better
+  science. Rule: **learn on one primer pair, test on another**, and keep the forbidden-phrase test
+  on every A-file (no temperatures, no "the answer is"). With only two pairs today, one of them
+  the trap, a fair test needs a few more pairs first.
+- When: its own plan, after the v0 pilot (plan 10), once we know what a run looks like.
 
 ## Open questions for the human
 
