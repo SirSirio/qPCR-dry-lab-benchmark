@@ -637,3 +637,53 @@ only, no code touched.
 One left for Sirio: `docs/DECISIONS.md` line 176 still says v3 gets "a model-fitting tool". Claude
 does not edit that file by project rule, and later entries there override earlier ones, so nothing
 is broken — a replacement entry is drafted in the chat for Sirio to paste.
+
+## 2026-12-19 — Claude — Plan 4 (master Task 4): noise and faults
+
+Branch `04-noise` (worktree `.claude/worktrees/04-noise`), from `main` d8a90cc.
+`src/lab/noise.py`: `NoiseModel` (3 % dispense CV, Cq read σ 0.15, 1-in-200 tip failures, 8 %
+edge-well volume loss, plate drift σ 0.4 °C), `Fault`, `perturb_contents`, `perturb_reading`.
+Draw order fixed (drift, then per-well volume error, then per-well tip faults), wells visited
+A1…A12, B1…H12. Only tip failures are reported; the other four are silent. `tests/test_noise.py`:
+7 passed (the plan's 6 + 1). Whole suite: 114 passed.
+
+Three departures from the plan's text, each for a reason:
+- **Primer names.** The plan's tests say `"clean"`; the real pairs (plan 3) are `bla-1673` and
+  `bla-1778`, deliberately neutral so the agent can't tell the trap from the name. Tests use
+  `bla-1673`. Noise itself does not care which pair it is.
+- **The edge-well test** checked A1 alone on seed 3. Measured over 1000 seeds, 3 % dispense scatter
+  pushes a single edge well below the test's 1.05× line 13 % of the time, and seed 3 is one of
+  those (A1 = 1.006×, while edge wells average 1.093× and centre wells 1.0007× — the code is right).
+  The test now compares averages over the 36 edge and 60 centre wells, which checks the same claim
+  without depending on one draw. Choosing a lucky seed instead would have hidden the fragility.
+- **Added:** a well that never lit up (melt "none", Cq reported as the cycle count) gets no read
+  noise. A real instrument reports "undetermined", not 40 ± 0.15; jittering it would make an empty
+  well look like a weak signal.
+
+Evaporation concentrates Mg and primer but not template copies (a count of molecules, not a
+concentration). A failed tip leaves Mg in the well, as the plan specifies only primer and template
+go to zero.
+
+**Found for Task 6, not fixed here:** branch `05-recipe` hard-codes the primer pair names as
+`("clean", "dimer")` (per the master plan's Task 5 text), but the real names are `bla-1673` and
+`bla-1778`. A recipe naming a real pair will be rejected by the validator, and one it accepts will
+be rejected by `truth.py`. Must be reconciled before or at Task 6, when the two meet.
+
+**Final review of plan 4 (fresh reviewer, Opus) and its fixes.** No critical findings; the five
+effects were confirmed by probe (factor mean 1.00001 / CV 0.0300, tip rate 1/195.5, drift σ 0.397,
+36 edge wells at ×1.086, insertion order irrelevant). Three important findings, fixed:
+- **A read could exceed the run.** A well with true Cq 39.89 read above 40 on 22 % of draws, still
+  with a melt. `perturb_reading` now takes `cycles=` and reports `(cycles, "none")` when the
+  jittered Cq passes the last cycle.
+- **Readings must be drawn once.** Drawing on every `read_plate` would give fresh numbers on a
+  second read (a free repeat). Written into Task 6 as a "read first" note, with the `cycles=`
+  call, the primer-name clash with `05-recipe`, and the Mg-on-failed-tip quirk.
+- **Tests too weak.** Several broken versions passed all seven. Added five tests (no Cq past the
+  run, layout order irrelevant, dispense mean 1 and CV 3 %, drift σ 0.4, tip rate and only its own
+  well). Then broke the code seven ways on purpose: six are now caught. The survivor makes the
+  dispense error's *median* 1 instead of its mean — a 0.045 % bias, below anything the experiment
+  can detect; a test tight enough to catch it would be flaky. `tests/test_noise.py`: 12 passed.
+  Whole suite passes.
+Deferred minors: a failed tip keeps its Mg (the plan's sentence lists only primer and template);
+`"A01"` is accepted as a well id alongside `"A1"` (Task 5's validator should reject it);
+`plate_index` only labels faults; the 3 % error is applied to total Mg rather than only a top-up.

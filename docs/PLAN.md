@@ -490,7 +490,7 @@ git commit -m "truth: nearest-neighbour Tm, heterodimer dimers, calibrated effic
 
 Volume error perturbs the *concentrations* in `WellContents`, not a volume field: a 3 % under-dispense of the Mg stock means `mg_mM * 0.97`. A failed tip pickup yields `template_copies=0.0` and `primer_nM=0.0` for that well.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_noise.py
@@ -550,21 +550,21 @@ def test_read_noise_moves_cq_but_not_far():
     assert melt == truth.melt
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_noise.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.noise'`
 
-- [ ] **Step 3: Implement `src/lab/noise.py`**
+- [x] **Step 3: Implement `src/lab/noise.py`**
 
 Draw in a fixed order — plate drift, then per-well volume error, then evaporation, then tip faults — so the stream is reproducible. Iterate wells in sorted order (`A1, A2, ... H12`), never over a dict's insertion order.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_noise.py -v`
 Expected: 6 passed
 
-- [ ] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/noise.py tests/test_noise.py docs/LOG.md docs/PLAN.md
@@ -686,6 +686,21 @@ git commit -m "recipe: six-field well recipe and the layout validator"
 ---
 
 ### Task 6: Wiring — layout → robot → truth → measurement
+
+> **Read first — what Task 4 left for this task (2026-12-19, from Task 4's final review):**
+> 1. **Draw every reading inside `run_plate`, once, in plate order, and store it.** `read_plate`
+>    only returns what was stored. Drawing in `read_plate` would give fresh numbers on a second
+>    read (a free repeat measurement for the agent) and make results depend on call order.
+> 2. `perturb_reading` takes `cycles=` (keyword): `perturb_reading(truth, rng, model,
+>    cycles=contents.cycles)`. A jittered Cq past the last cycle reads `(cycles, "none")`, so
+>    the gradient test's `20 <= cq <= 40` holds; a `"none"` well reads exactly `cycles`.
+> 3. **Primer pair names.** The tests below say `"clean"` / `"dimer"`; the real pairs are
+>    `bla-1673` (well-behaved) and `bla-1778` (dimer-prone), see `src/lab/primers.py`. Branch
+>    `05-recipe` hard-codes `("clean", "dimer")` in `src/lab/recipe.py`: reconcile it with the
+>    real names before wiring, or every layout is rejected by one side or the other.
+> 4. A failed tip leaves Mg in the well's contents but the robot dispenses nothing there, so
+>    the volume tracker shows 0 µL. Harmless to the result (no primer → melt "none"); don't
+>    compare the two.
 
 **Files:**
 - Create: `src/lab/run.py`
