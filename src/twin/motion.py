@@ -28,7 +28,13 @@ SEGMENT_MM = 5.0
 PROFILE: dict[str, tuple[float, float]] = {"x": (200.0, 500.0), "y": (150.0, 500.0),
                                            "z": (60.0, 300.0)}
 JAW_SECONDS = 1.0       # opening or closing the gripper (illustrative)
-TURN_SECONDS = 1.5      # rotating the arm to face front (illustrative)
+TURN_SECONDS = 1.5      # rotating the arm to face left (illustrative)
+
+# Every carry grips from the left: the qPCR machine stands beside the robot on its left, the only
+# side a STARlet's iSWAP reaches out of (docs/RESEARCH-NOTES.md). The jaws close across the way
+# the gripper points (PyLabRobot's STAR backend: front/back grips take the plate's X size,
+# left/right its Y size), so facing left they close along Y, on the plate's 85.48 mm width.
+FACING = "left"
 CATCH_UP_LIMIT = 0.1    # s: further behind schedule than this (a pause), pacing restarts from now
 
 AXIS_MOVE = {"x": "elbow_move_to_x_position", "y": "elbow_move_to_y_position",
@@ -249,12 +255,12 @@ async def _carry(ctx, destination, source) -> None:
     await announce(ctx, f"--- move the plate: {plate.parent.name} -> {destination.name} ---")
     await announce(ctx, "clear the pipetting channels out of the arm's way")
     await gripper_action(ctx, "make space", 0.0, iswap.make_space)
-    async def turn_to_face_front():
-        await iswap.rotate_to_angles(elbow_absolute_angle="front", gripper_absolute_angle="front")
+    async def turn_to_face_left():
+        await iswap.rotate_to_angles(elbow_absolute_angle=FACING, gripper_absolute_angle=FACING)
         await arm.read()                             # the finger offset depends on the angles
 
-    await announce(ctx, "turn the gripper to face front")
-    await gripper_action(ctx, "turn to face front", TURN_SECONDS, turn_to_face_front)
+    await announce(ctx, "turn the gripper to face left")
+    await gripper_action(ctx, "turn to face left", TURN_SECONDS, turn_to_face_left)
     await announce(ctx, "raise the arm to safe height")
     await _raise(ctx, "raise")
 

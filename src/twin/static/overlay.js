@@ -78,7 +78,7 @@
           <p id="twin-no-problems" class="twin-empty">No problems. Collisions and errors are listed here, with a link to the step.</p>
           <p class="twin-sub twin-limits"><strong>What the collision check can see:</strong> boxes, not real shapes, and only the
             gripper's fingers and the plate it carries. The arm's links and the pipetting channels are not checked.
-            The sealer and the PCR machine are placeholder boxes, not their real shapes.</p>
+            The sealer and the qPCR machine are boxes at their real outer sizes; where the plate sits inside them is estimated.</p>
         </div>
         <div id="twin-pane-log" role="tabpanel" aria-labelledby="twin-tab-log" hidden><ol id="twin-log" class="twin-log"></ol></div>
       </div>

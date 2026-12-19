@@ -132,6 +132,29 @@ def test_reset_after_a_stop_puts_the_plate_home_and_empties_the_wells():
     assert wc.plate.get_item("A1").tracker.get_used_volume() == 0.0
 
 
+def test_restart_after_a_stop_in_the_qpcr_machine_brings_the_plate_home():
+    """The qPCR machine stands off the deck; Restart still brings the plate home and runs again."""
+    async def go():
+        wc = await build_workcell()
+
+        def stop_at_pcr(event):
+            if event["type"] == "step_started" and event["label"] == "Run the PCR gradient":
+                gate.stop()
+        runner, gate = await runner_for(wc, stop_at_pcr)
+        gate.play()
+        await runner.run()
+        was_in = wc.plate.parent
+        runner, gate = await runner_for(wc, lambda e: None)      # resets the workcell first
+        reset_home, wells = wc.plate.parent, wc.plate.get_item("A1").tracker.get_used_volume()
+        gate.play()
+        again = await runner.run()
+        return wc, was_in, reset_home, wells, again
+    wc, was_in, reset_home, wells, again = run(go())
+    assert was_in is wc.cycler
+    assert reset_home is wc.home and wells == 0.0
+    assert again is RunState.DONE and wc.plate.parent is wc.home
+
+
 def test_pause_inside_a_carry_holds_the_arm():
     async def go():
         wc = await build_workcell()

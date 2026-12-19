@@ -150,3 +150,34 @@ def test_drawn_gripper_is_at_the_fingers():
     assert len(gaps) > 100 and len(plate_gaps) > 50
     assert max(gaps) < 5.0            # the pads stand 3.7 mm off centre in Y by their own shape
     assert max(plate_gaps) < 5.0
+
+
+def test_the_gripper_reaches_into_the_qpcr_machine_from_the_left():
+    """The CFX Opus stands beside the robot, left of its chassis: the arm faces left, grips the
+    plate across its width (the jaws close across the way the gripper points: along Y) and sets
+    it down off the deck."""
+    async def go():
+        wc = await build_workcell()
+        seen = {}
+
+        def at_release(event):
+            if event["type"] == "segment" and event.get("action") == "close the jaws":
+                seen["closed"] = pad_gaps()
+            if event["type"] == "segment" and event.get("action") == "release":
+                seen[wc.plate.parent.name] = (ctx.arm.finger_centre().x, *pad_gaps())
+
+        def pad_gaps():
+            pads = [r for r in wc.deck.get_all_children()
+                    if r.name.endswith("_pad") and "iswap" in r.name]
+            a, b = [p.get_absolute_location(x="c", y="c", z="b") for p in pads]
+            return abs(a.x - b.x), abs(a.y - b.y)
+        ctx = playing_ctx(wc, 8.0, on_event=at_release)
+        await carry_plate(ctx, wc.sealer_dock)
+        await carry_plate(ctx, wc.cycler)
+        return wc, seen
+    wc, seen = run(go())
+    assert wc.plate.parent is wc.cycler
+    finger_x, _, _ = seen["qpcr"]
+    assert finger_x < 0.0                     # left of the robot's chassis
+    apart_x, apart_y = seen["closed"]
+    assert apart_y > apart_x                  # the jaws close along Y, across the plate's width
