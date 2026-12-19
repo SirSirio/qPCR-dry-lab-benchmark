@@ -2,8 +2,10 @@
 
 ## The experiment being simulated
 
-Find the annealing temperature and Mg²⁺ concentration that give the best PCR for a
-given primer pair: high yield **and** the right product.
+Find the annealing temperature, Mg²⁺ concentration and primer amount that give the best
+PCR for a given primer pair: high yield **and** the right product. (Primer amount joined
+the answer on 2026-12-19, Sirio's decision — cutting the primer is the textbook fix for a
+dimer-prone pair, so leaving it fixed hid a real route to the optimum. See `docs/LOG.md`.)
 
 Readout is **qPCR**: a real-time thermocycler measures fluorescence every cycle, so it
 reports a Cq value (how early the product became detectable — lower means more starting

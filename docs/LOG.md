@@ -614,3 +614,26 @@ only ~1 cycle, but works over a much wider range of conditions, which is its rea
 Open for Phase 5: should the score reward a setting with room to spare (robustness), not only
 the Cq? Also noted for Phase 4: the agent must run sealed off from the code, or it could read
 `truth.py` directly.
+
+## 2026-12-19 — Claude — Docs swept after the parallel sessions
+
+Sirio: "make sure things are updated, I am not tracking these things." Three sessions had been
+running at once (twin, plan 3, plan 5), so the master docs had drifted. Read the state first:
+`main` now holds plans 1–3; `05-recipe` has the recipe and validator done but unmerged; plan 4 has
+not started.
+
+Fixed four places still describing the **two-knob** answer, stale since plan 3 Task 6 made primer
+amount part of it: `docs/OVERVIEW.md` §"The experiment being simulated" (the project's goal line),
+master Task 10's v0 objective, Task 7's `submit-answer` (now takes `--primer-nm`), and Task 8's GP
+("three normalised dimensions"). Extended the superseded banner on master Task 3 with the three
+real differences from its text (`primers.py`; `dimer_share` not `dimer_fraction`; `Optimum` over
+three knobs, not a 2-tuple) and the note that `WellContents` matches exactly, so Task 4 is safe to
+write as it stands. Added a "which plan can start when" table to `docs/HANDOFF.md`.
+
+Checked, not guessed: `WellContents` on `main` has the same six fields in the same order as Task
+4's tests expect, and `well_truth` returns `.cq` and `.melt`, so plan 4 needs no rewrite. Docs
+only, no code touched.
+
+One left for Sirio: `docs/DECISIONS.md` line 176 still says v3 gets "a model-fitting tool". Claude
+does not edit that file by project rule, and later entries there override earlier ones, so nothing
+is broken — a replacement entry is drafted in the chat for Sirio to paste.

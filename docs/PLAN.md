@@ -282,6 +282,12 @@ git commit -m "workcell: STARlet deck, labware, docked sealer and cycler, iSWAP 
 ### Task 3: `truth.py` — the hidden physics
 
 > Superseded by `docs/plans/03-truth-model.md` and `docs/specs/03-truth-model.md` (2026-12-19).
+> Done and merged into `main`; the code there is the authority. Three differences from the text
+> below, which is kept for history only: primer sequences live in `src/lab/primers.py`, not
+> `truth.py`; `WellTruth.dimer_fraction` is called `dimer_share`; and `true_optimum` returns an
+> `Optimum` over **three** knobs (annealing temp, Mg, primer amount), not a 2-tuple. Later tasks
+> should read the three-knob answer from the code, not from this task's text. `WellContents` is
+> exactly as described, so Task 4 can be written against it as it stands.
 
 **Files:**
 - Create: `src/lab/contents.py`, `src/lab/truth.py`
@@ -818,7 +824,7 @@ git commit -m "wiring: run_plate pipettes, seals, cycles; read_plate returns noi
   - `def plate_spend(wells_used: int) -> Spend` and `def sequencing_spend(n_wells: int) -> Spend`
   - `class RunState` with `open(path, *, seed, strategy) -> RunState`, `load(path) -> RunState`, `save() -> None` (atomic), and attributes `seed`, `strategy`, `spend: Spend`, `plates: list[dict]`, `measurements: dict[str, dict]`, `criteria: str | None`, `answer: dict | None`
   - `class BudgetExhausted(RuntimeError)`
-  - `src/lab/cli.py` with five subcommands: `run-plate --run-dir DIR --layout FILE.json`, `read-plate --run-dir DIR --run-id ID`, `sequence-wells --run-dir DIR --run-id ID --wells A1,H1`, `declare-criteria --run-dir DIR --text TEXT`, `submit-answer --run-dir DIR --annealing-temp T --mg MG --rationale TEXT`; plus `status --run-dir DIR`. Every subcommand prints JSON to stdout and exits 0, or prints `{"error": "..."}` and exits 1.
+  - `src/lab/cli.py` with five subcommands: `run-plate --run-dir DIR --layout FILE.json`, `read-plate --run-dir DIR --run-id ID`, `sequence-wells --run-dir DIR --run-id ID --wells A1,H1`, `declare-criteria --run-dir DIR --text TEXT`, `submit-answer --run-dir DIR --annealing-temp T --mg MG --primer-nm NM --rationale TEXT`; plus `status --run-dir DIR`. Every subcommand prints JSON to stdout and exits 0, or prints `{"error": "..."}` and exits 1.
 
 The run directory layout, which is the whole interface the LLM agent sees:
 
@@ -969,7 +975,7 @@ git commit -m "run state on disk, cost accounting, and the five CLI tools"
 
 `TextbookProtocol` is the only one with domain knowledge hard-coded, and it must follow `OVERVIEW.md`'s four steps literally: plate 1 is a gradient of eight annealing temperatures centred on the predicted Tm — which it predicts with its **own** `primer3.calc_tm` call, not by importing `truth.py` — crossed with four Mg levels, with one column of no-template controls; plate 2 is a factorial around the best region; plate 3 is triplicate confirmation of the top three candidates against criteria it declared before plate 1.
 
-`GaussianProcessBO` is written in numpy: RBF kernel over the two normalised dimensions, noise term on the diagonal, `numpy.linalg.cholesky` to solve, expected improvement as the acquisition using `math.erf` for the normal CDF. Plate 1 is a space-filling design (a 8×12 Latin-hypercube-ish sweep); plates 2 and 3 are batches of 96 chosen by greedy EI with the already-chosen points added as fantasy observations. Hyperparameters (length scales, signal variance) are fitted by a coarse grid search on the marginal likelihood — no optimiser library is available.
+`GaussianProcessBO` is written in numpy: RBF kernel over the three normalised dimensions (annealing temp, Mg, primer nM), noise term on the diagonal, `numpy.linalg.cholesky` to solve, expected improvement as the acquisition using `math.erf` for the normal CDF. Plate 1 is a space-filling design (a 8×12 Latin-hypercube-ish sweep); plates 2 and 3 are batches of 96 chosen by greedy EI with the already-chosen points added as fantasy observations. Hyperparameters (length scales, signal variance) are fitted by a coarse grid search on the marginal likelihood — no optimiser library is available.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -1137,7 +1143,7 @@ What each version's file contains, and only this — the versions are cumulative
 
 | File | Contents |
 |---|---|
-| `agents/v0.md` | The five tools, their exact CLI invocations, the six recipe fields and their ranges, the budget, the objective ("find the annealing temperature and Mg²⁺ that give the best PCR"), and the fact that a melt curve reports product identity. No advice. |
+| `agents/v0.md` | The five tools, their exact CLI invocations, the six recipe fields and their ranges, the budget, the objective ("find the annealing temperature, Mg²⁺ and primer amount that give the best PCR"), and the fact that a melt curve reports product identity. No advice. |
 | `agents/v1.md` | v0 + a DoE section: include no-template controls, include replicates, randomise condition against plate position, factors interact so vary them together not one at a time. |
 | `agents/v2.md` | v1 + the winner's curse: the best-looking well in a screen is partly lucky, so reserve budget to confirm; and a rule to call `declare-criteria` with a pass/fail rule **before** running the first plate. |
 | `agents/v3.md` | v2 + freedom: "you may write and run your own Python (numpy) in `scratch/` to analyse your data, however you like." No hint of which analysis to do. |

@@ -72,6 +72,24 @@ Whole suite: **69 passed** (about 2½ minutes)
   robot-clock times (bookkeeping only); the PCR is shown for at most 3 s at 1x.
 - **Launcher** — `.venv\Scripts\python.exe -m src.twin` opens the browser on the twin.
 
+## Which plan can start when (master `docs/PLAN.md`)
+
+Checked 2026-12-19. Tasks 1–3 are done and on `main`; Task 5 is done on `05-recipe`, not merged.
+
+| Task | State | Waits for |
+|---|---|---|
+| 4 Noise and faults | **can start now** — `WellContents` and `well_truth` are on `main` and match the plan | nothing |
+| 5 Recipe + layout check | done on `05-recipe`, to merge | — |
+| 6 Wiring | blocked | 4, and 5 merged |
+| 7 Run folder, costs, CLI | blocked | 6 |
+| 8 Three non-LLM strategies | blocked | 7 |
+| 9 Scoring and plots | blocked | 8 |
+| 10 Agent versions | blocked | 7 |
+
+Tasks 6–10 must read the **three-knob** answer (annealing temp, Mg, primer amount) from the code,
+not from the master plan's older two-knob wording — the known stale spots were fixed on
+2026-12-19, but check against `src/lab/truth.py` when in doubt.
+
 ## What is left (in order)
 
 From `docs/plans/02-digital-twin.md`:
