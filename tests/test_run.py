@@ -2,7 +2,7 @@
 import asyncio, pytest
 from src.lab.recipe import Recipe, Layout, LayoutError
 from src.lab.run import (open_lab, run_plate, read_plate, sequence_wells, declare_criteria,
-                         submit_answer, Answer, UnknownRunError)
+                         submit_answer, Answer, UnknownRunError, plate_outcome)
 
 def run(coro): return asyncio.run(coro)
 
@@ -176,3 +176,35 @@ def test_an_answer_outside_the_lab_s_ranges_is_refused():
                           primer_nM=250.0, rationale="")
         return lab
     assert run(go()).answer is None
+
+
+# --- Final review fixes. ---
+
+def test_a_run_that_fails_half_way_leaves_the_lab_usable_and_its_numbers_unchanged():
+    async def go():
+        lab = await open_lab(seed=11)
+        real_dispense = lab.workcell.lh.dispense
+        async def broken(*a, **k):
+            raise RuntimeError("simulated channel error")
+        lab.workcell.lh.dispense = broken
+        with pytest.raises(RuntimeError):
+            await run_plate(lab, gradient_plate())
+        lab.workcell.lh.dispense = real_dispense
+        result = await run_plate(lab, gradient_plate())     # tips left on the channels must not stop it
+        fresh = await open_lab(seed=11)
+        again = await run_plate(fresh, gradient_plate())
+        return read_plate(lab, result.run_id), read_plate(fresh, again.run_id)
+    after_failure, fresh = run(go())
+    assert after_failure == fresh
+
+def test_a_plate_s_readings_can_be_rebuilt_from_the_seed_and_its_number():
+    # Task 7's CLI runs each command in a new process: it rebuilds a plate from (seed, number, layout).
+    async def go():
+        lab = await open_lab(seed=21)
+        await run_plate(lab, gradient_plate())
+        second = await run_plate(lab, gradient_plate(pair="bla-1778", template=100.0))
+        return read_plate(lab, second.run_id), sequence_wells(lab, second.run_id, ["A1", "E1"])
+    measured, sequenced = run(go())
+    outcome = plate_outcome(gradient_plate(pair="bla-1778", template=100.0), seed=21, plate_index=1)
+    assert outcome.measured == measured
+    assert {w: outcome.truth[w].melt for w in ("A1", "E1")} == sequenced

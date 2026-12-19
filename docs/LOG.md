@@ -855,3 +855,14 @@ Surprises, and the calls made (all in the plan's ledger):
   the agent which pair is the trap). `run.py` swallows that output; a test checks the run prints
   nothing and the log names no trough.
 Tests: `tests/test_run.py`, 16 (the plan's 7 + 9). Suite 157 passed.
+
+**Final review of Task 6** (fresh reviewer, "ready with fixes"). Fixed, each test seen failing
+first: a run that failed half-way left tips on the channels, so every later plate failed, and it
+shifted the noise of later plates; now leftover tips are discarded and **each plate draws from its
+own generator, built from the seed and the plate's number**, through the new public
+`plate_outcome(layout, seed, plate_index)`. That also lets Task 7's CLI (one process per command)
+rebuild a plate's readings from the seed and the layouts, never storing the truth. Notes added to
+Tasks 7–9 in `docs/PLAN.md` for the four-part answer. Nine minors deferred (listed in the final
+message; the honest ones: the log says "sealed at 170 °C" on an adhesive sealer and "with melt
+curve" with no melt step programmed; template volumes far below what the robot can pipette).
+Suite 159 passed.

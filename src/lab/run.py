@@ -85,10 +85,43 @@ class Answer:
     rationale: str
 
 
+@dataclass(frozen=True)
+class PlateOutcome:
+    """Everything one plate's randomness decides. `real`, `truth` are hidden; `measured` is what
+    the qPCR machine reports; `faults` are what the run log reports."""
+    real: dict[str, WellContents]
+    faults: list[Fault]
+    truth: dict[str, WellTruth]
+    measured: dict[str, Measurement]
+
+
+def plate_outcome(layout: Layout, seed: int, plate_index: int,
+                  noise_model: NoiseModel | None = None) -> PlateOutcome:
+    """What plate number `plate_index` (0-based) of the lab opened with `seed` gives for `layout`.
+
+    The replay contract: a plate's outcome depends only on (seed, plate_index, layout), through its
+    own generator `default_rng([seed, plate_index])`. So a run that fails half-way cannot shift the
+    noise of later plates, and a process that kept only the seed and the layouts (Task 7's CLI)
+    can rebuild every plate's readings and truth without driving the robot.
+    """
+    model = noise_model or NoiseModel.default()
+    rng = np.random.default_rng([seed, plate_index])
+    wells = sorted(layout.wells, key=_plate_order)
+    cycles = layout.wells[wells[0]].cycles
+    intended = {w: WellContents(**layout.wells[w].to_dict()) for w in wells}
+    real, faults = perturb_contents(intended, rng, model, plate_index)
+    truth = {w: well_truth(real[w]) for w in wells}
+    measured = {}
+    for w in wells:                              # drawn once, in plate order
+        cq, melt = perturb_reading(truth[w], rng, model, cycles=cycles)
+        measured[w] = Measurement(cq=cq, melt=melt)
+    return PlateOutcome(real=real, faults=faults, truth=truth, measured=measured)
+
+
 @dataclass
 class Lab:
     workcell: Workcell
-    rng: np.random.Generator
+    seed: int
     noise_model: NoiseModel
     _truth_by_run: dict[str, dict[str, WellTruth]] = field(default_factory=dict, repr=False)
     _measurements: dict[str, dict[str, Measurement]] = field(default_factory=dict, repr=False)
@@ -102,10 +135,11 @@ def _quiet():
 
 
 async def open_lab(seed: int) -> Lab:
-    """A fresh workcell and a random generator built from `seed`: everything random draws from it."""
+    """A fresh workcell; every random draw comes from generators built from `seed` (see
+    `plate_outcome`)."""
     with _quiet():
         workcell = await build_workcell()
-    return Lab(workcell=workcell, rng=np.random.default_rng(seed), noise_model=NoiseModel.default())
+    return Lab(workcell=workcell, seed=seed, noise_model=NoiseModel.default())
 
 
 def _plate_order(well: str) -> tuple[int, int]:
@@ -173,13 +207,17 @@ async def run_plate(lab: Lab, layout: Layout) -> RunResult:
 
     wells = sorted(layout.wells, key=_plate_order)
     intended = {w: WellContents(**layout.wells[w].to_dict()) for w in wells}
-    real, faults = perturb_contents(intended, lab.rng, lab.noise_model, plate_index)
+    outcome = plate_outcome(layout, lab.seed, plate_index, lab.noise_model)
+    faults = outcome.faults
     cycles = layout.wells[wells[0]].cycles
     row_temps = _row_temperatures(layout)
 
     log = [f"{run_id}: {len(wells)} wells"]
     with _quiet():
-        if wc.plate.parent is not wc.home:      # a run stopped half-way left it elsewhere
+        # A run stopped half-way may have left tips on the channels and the plate elsewhere.
+        if any(wc.lh.head[ch].has_tip for ch in wc.lh.head):
+            await wc.lh.discard_tips()
+        if wc.plate.parent is not wc.home:
             await move_plate_to(wc, wc.home)
         for well in wc.plate.get_all_items():   # the simulated plate is reused: start it empty
             well.tracker.set_volume(0.0)
@@ -206,13 +244,8 @@ async def run_plate(lab: Lab, layout: Layout) -> RunResult:
         await move_plate_to(wc, wc.home)
         log.append("plate back on its carrier")
 
-    truth = {w: well_truth(real[w]) for w in wells}
-    measured = {}
-    for w in wells:                              # drawn once, in plate order
-        cq, melt = perturb_reading(truth[w], lab.rng, lab.noise_model, cycles=cycles)
-        measured[w] = Measurement(cq=cq, melt=melt)
-    lab._truth_by_run[run_id] = truth
-    lab._measurements[run_id] = measured
+    lab._truth_by_run[run_id] = outcome.truth
+    lab._measurements[run_id] = outcome.measured
 
     return RunResult(run_id=run_id, wells_used=len(wells), faults=list(faults), log=log)
 
