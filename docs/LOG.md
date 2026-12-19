@@ -967,6 +967,11 @@ Agent Lab/**`; `Read(...)` governs Grep and Glob too, and `Edit(...)` covers Wri
 that fails validation is silently ignored in `claude -p`, so only these forms are used. Task 4 checks
 that they bite.
 
+Review found a real hole: Git Bash runs `./lab.cmd` through `cmd.exe`, which expands `%VAR:~1,1%`
+before it looks for `&`, so a substring of any environment variable (PATH holds `&` here) smuggled
+in every character the guard refused. The guard now refuses `%`, `^` and `!`. The audit also hashes
+`guard.py` and `settings.json`, scans every file under `workspace/`, and the hook exits 2 on any error.
+
 What happened / surprises:
 - `cmd /c lab.cmd` does not find a launcher in the current folder on this machine; the test calls
   `.\lab.cmd`, as the agent's `./lab.cmd` does through Git Bash. With `&` and spaces in the path

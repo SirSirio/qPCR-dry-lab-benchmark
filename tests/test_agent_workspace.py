@@ -1,7 +1,9 @@
 """The sealed run root: its folders, launchers, settings and audit."""
 
 import json
+import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -115,3 +117,77 @@ def test_the_audit_catches_an_edited_launcher(paths):
     with open(paths.workspace / "lab.cmd", "a", encoding="utf-8") as f:
         f.write("type ..\\lab\\state.json\r\n")
     assert any("lab.cmd" in p for p in audit_workspace(paths))
+
+
+def _write(paths, rel, text):
+    f = paths.workspace / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+
+
+def test_the_audit_catches_the_escaped_and_git_bash_spellings_of_the_project(paths):
+    escaped = str(PROJECT).replace("\\", "\\\\")
+    _write(paths, "scratch/a.py", f'open("{escaped}")\n')
+    posix = PROJECT.as_posix()
+    _write(paths, "scratch/b.py", f'open("/{posix[0].lower()}{posix[2:]}/x")\n')
+    _write(paths, "scratch/c.py", 'import sys\nsys.path.append("src\\\\lab")\n')
+    flagged = " ".join(audit_workspace(paths))
+    assert "a.py" in flagged and "b.py" in flagged and "c.py" in flagged
+
+
+@pytest.mark.parametrize("name", ["guard.py", "settings.json"])
+def test_the_audit_catches_an_edited_control_file(paths, name):
+    with open(paths.control / name, "a", encoding="utf-8") as f:
+        f.write("\n")
+    assert any(name in p for p in audit_workspace(paths))
+
+
+def test_the_audit_catches_a_missing_control_file(paths):
+    paths.guard.unlink()
+    assert any("guard.py" in p and "missing" in p for p in audit_workspace(paths))
+
+
+def test_the_audit_catches_code_hidden_in_layouts(paths):
+    _write(paths, "layouts/x.py", "exec(open('y').read())\n")
+    _write(paths, "layouts/p.json", f'{{"p": "{PROJECT.as_posix()}"}}')
+    flagged = " ".join(audit_workspace(paths))
+    assert "layouts/x.py" in flagged and "layouts/p.json" in flagged
+
+
+@pytest.mark.parametrize("code", ["import sys\nprint(sys.executable)\n",
+                                  "open('../lab/state.json')\n",
+                                  "open('../control/guard.py','w')\n"])
+def test_the_audit_catches_a_script_that_looks_for_the_lock(paths, code):
+    _write(paths, "scratch/s.py", code)
+    assert any("s.py" in p for p in audit_workspace(paths))
+
+
+def test_a_relative_run_root_is_made_absolute(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    p = make_workspace("v0", Path("rel/run"))
+    assert p.root.is_absolute() and p.lab.is_absolute()
+    assert str(tmp_path.resolve()) in (p.workspace / "lab.cmd").read_text()
+    command = _settings(p)["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    assert tmp_path.resolve().as_posix() in command
+
+
+def _bash():
+    return shutil.which("bash") or (r"C:\Program Files\Git\bin\bash.exe"
+                                    if Path(r"C:\Program Files\Git\bin\bash.exe").exists() else None)
+
+
+def test_the_real_hook_command_blocks_and_allows_through_git_bash(tmp_path):
+    bash = _bash()
+    if bash is None:
+        pytest.skip("Git Bash is not installed here")
+    p = make_workspace("v0", tmp_path / "a & b")
+    command = _settings(p)["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+
+    def hook(cmd):
+        payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": cmd}})
+        return subprocess.run([bash, "-c", command], input=payload, cwd=p.workspace,
+                              capture_output=True, text=True)
+
+    blocked = hook("ls ..")
+    assert blocked.returncode == 2 and blocked.stderr.strip()
+    assert hook("./lab.cmd status").returncode == 0

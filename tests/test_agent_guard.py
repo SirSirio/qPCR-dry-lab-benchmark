@@ -32,6 +32,10 @@ REFUSED = [
     ('./py.cmd -c "import os"', "v3"),
     ("./py.cmd ../x.py", "v3"),
     ("./lab.cmd rm-rf", "v0"),
+    ("./lab.cmd status %XV:~1,1%echo INJECTED", "v0"),
+    ("./lab.cmd status %PATH%", "v0"),
+    ("./lab.cmd status ^& dir", "v0"),
+    ("./lab.cmd status !PATH!", "v0"),
 ]
 
 
@@ -66,3 +70,13 @@ def test_the_hook_process_blocks_with_exit_2_and_a_reason():
     blocked = _run_guard("ls ..")
     assert blocked.returncode == 2 and blocked.stderr.strip()
     assert _run_guard("./lab.cmd status").returncode == 0
+
+
+def test_a_command_that_is_not_text_is_blocked():
+    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": 5}})
+    done = subprocess.run([sys.executable, "-I", str(GUARD), "v0"], input=payload,
+                          capture_output=True, text=True)
+    assert done.returncode == 2 and done.stderr.strip()
+    garbage = subprocess.run([sys.executable, "-I", str(GUARD), "v0"], input="not json",
+                             capture_output=True, text=True)
+    assert garbage.returncode == 2

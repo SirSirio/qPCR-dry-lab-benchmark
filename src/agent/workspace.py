@@ -8,11 +8,17 @@
 `lab/` is a sibling of `workspace/`, never inside it, so the file tools cannot reach `state.json`.
 The launchers are hashed at creation; `audit_workspace` reports a changed one, and any scratch file
 that reaches for the project, the lab internals or the truth. Nothing here imports the lab.
+The hook script and the settings file are hashed too, and every file under `workspace/` is scanned.
+
+The limit, for v3: Python can still read files at run time, so a script can build a path the scan
+does not spell out, run, and delete itself afterwards. Such a script is caught only by the scan of
+the session transcripts that Task 3 adds. The lock is hooks and permission rules, not a container.
 """
 
 import hashlib
 import json
 import os
+import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,7 +29,6 @@ VERSIONS = ("v0", "v1", "v2", "v3")
 
 # Built from pieces: tests/test_agent_isolation.py flags any source text that spells the word.
 _TRUTH = "".join(["tru", "th"])
-_RED_FLAGS = (_TRUTH, "src.lab", "src/lab", "src\\lab")
 
 
 class WorkspaceError(ValueError):
@@ -103,8 +108,8 @@ def make_workspace(version: str, root: Path) -> RunPaths:
     """Build a fresh run root for `version`. The lab folder is left for the lab CLI to create."""
     if version not in VERSIONS:
         raise WorkspaceError(f"unknown version {version!r}; expected one of {VERSIONS}")
-    root = Path(root)
-    resolved = root.resolve()
+    root = Path(root).resolve()
+    resolved = root
     if resolved == PROJECT or PROJECT in resolved.parents:
         raise WorkspaceError(f"the run root {root} is inside the project; use a folder outside it")
     if root.exists():
@@ -128,9 +133,20 @@ def make_workspace(version: str, root: Path) -> RunPaths:
 
     shutil.copyfile(Path(__file__).with_name("guard.py"), paths.guard)
     paths.settings.write_text(json.dumps(_settings(version, paths), indent=2), encoding="utf-8")
+    watched = launchers + [paths.guard, paths.settings]
     paths.launcher_hashes.write_text(
-        json.dumps({p.name: _sha256(p) for p in launchers}, indent=2), encoding="utf-8")
+        json.dumps({p.relative_to(root).as_posix(): _sha256(p) for p in watched}, indent=2),
+        encoding="utf-8")
     return paths
+
+
+def _normal(text: str) -> str:
+    """Lower-case, every run of backslashes as one '/', so escaped and plain spellings match."""
+    return re.sub(r"\\+", "/", text.lower())
+
+
+_CODE_FLAGS = (_TRUTH, "src.lab", "src/lab", "state.json", "sys.executable", "exec(", "eval(",
+               "chr(", "base64", "__import__", "control")
 
 
 def audit_workspace(paths: RunPaths) -> list[str]:
@@ -138,18 +154,21 @@ def audit_workspace(paths: RunPaths) -> list[str]:
     problems = []
     expected = json.loads(paths.launcher_hashes.read_text(encoding="utf-8"))
     for name, digest in expected.items():
-        launcher = paths.workspace / name
-        if not launcher.is_file():
-            problems.append(f"launcher {name} is missing")
-        elif _sha256(launcher) != digest:
-            problems.append(f"launcher {name} was changed")
+        watched = paths.root / name
+        if not watched.is_file():
+            problems.append(f"{name} is missing")
+        elif _sha256(watched) != digest:
+            problems.append(f"{name} was changed")
 
-    flags = _RED_FLAGS + (PROJECT.as_posix().lower(), str(PROJECT).lower())
-    scratch = paths.workspace / "scratch"
-    if scratch.is_dir():
-        for path in sorted(p for p in scratch.rglob("*") if p.is_file()):
-            text = path.read_text(encoding="utf-8", errors="replace").lower()
-            hits = [f for f in flags if f in text]
-            if hits:
-                problems.append(f"{path.relative_to(paths.workspace).as_posix()} mentions {hits[0]!r}")
+    here = PROJECT.as_posix().lower()                     # d:/04. hoobies ...
+    project_forms = (here, "/" + here[0] + here[2:])      # and the Git Bash form /d/04. hoobies ...
+    for path in sorted(p for p in paths.workspace.rglob("*") if p.is_file()):
+        rel = path.relative_to(paths.workspace).as_posix()
+        if rel in ("lab.cmd", "py.cmd"):
+            continue                                      # the hashes cover the launchers
+        text = _normal(path.read_text(encoding="utf-8", errors="replace"))
+        flags = project_forms + (_CODE_FLAGS if path.suffix == ".py" else ())
+        hits = [f for f in flags if f in text]
+        if hits:
+            problems.append(f"{rel} mentions {hits[0]!r}")
     return problems

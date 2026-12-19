@@ -19,7 +19,9 @@ LAB_SUBCOMMANDS = ("status", "run-plate", "read-plate", "sequence-wells",
 _FORBIDDEN = {";": "';' (chaining)", "&": "'&' (chaining)", "|": "'|' (pipe)",
               ">": "'>' (redirect)", "<": "'<' (redirect)", "`": "a backtick (substitution)",
               "$": "'$' (substitution)", "\n": "a newline (a second command)",
-              "\r": "a carriage return (a second command)"}
+              "\r": "a carriage return (a second command)",
+              "%": "'%' (cmd expands %VAR:~n,1% into any character)",
+              "^": "'^' (cmd escape)", "!": "'!' (cmd expansion)"}
 _PARENT_STEP = re.compile(r"""(^|[\s/\\"'=])\.\.($|[\s/\\"'])""")
 _LAB = re.compile(r"\./lab\.cmd (%s)(\s.*)?" % "|".join(LAB_SUBCOMMANDS), re.DOTALL)
 _PY = re.compile(r"\./py\.cmd scratch/[A-Za-z0-9_-]+\.py(\s.*)?", re.DOTALL)
@@ -31,7 +33,7 @@ def verdict(command: str, version: str) -> str | None:
     for char, what in _FORBIDDEN.items():
         if char in command:
             return (f"refused: the command contains {what}. Run one plain lab command at a time; "
-                    "keep rationale and criteria text free of ; & | < > $ and backticks.")
+                    "keep rationale and criteria text free of ; & | < > $ % ^ ! and backticks.")
     if _PARENT_STEP.search(command):
         return "refused: the command steps up with '..'. Stay inside the workspace."
     if _LAB.fullmatch(command):
@@ -43,19 +45,29 @@ def verdict(command: str, version: str) -> str | None:
     return f"refused: only {allowed} is allowed (subcommands: {', '.join(LAB_SUBCOMMANDS)})."
 
 
-def main() -> int:
+def _main() -> int:
     version = sys.argv[1] if len(sys.argv) > 1 else ""
-    try:
-        call = json.load(sys.stdin)
-        command = call["tool_input"]["command"]
-    except (ValueError, KeyError, TypeError):
-        print("refused: the hook could not read the command.", file=sys.stderr)
-        return 2
+    call = json.load(sys.stdin)
+    command = call["tool_input"]["command"]
+    if not isinstance(command, str):
+        raise TypeError("the command is not text")
     reason = verdict(command, version)
     if reason is None:
         return 0
     print(reason, file=sys.stderr)
     return 2
+
+
+def main() -> int:
+    """Any failure blocks: Claude Code lets a call through on every exit code but 2."""
+    try:
+        return _main()
+    except BaseException as error:           # noqa: BLE001 - fail closed, whatever it was
+        try:
+            print(f"refused: the hook could not judge the command ({error!r}).", file=sys.stderr)
+        except Exception:
+            pass
+        return 2
 
 
 if __name__ == "__main__":
