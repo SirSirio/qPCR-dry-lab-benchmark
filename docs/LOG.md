@@ -983,3 +983,40 @@ passing; fragile below 0.5 °C, the CFX Opus 96's rated ±0.2 °C accuracy + ±0
 (Bio-Rad Bulletins 7299, 3309). Checked: clean optimum margin 1.6 °C, dimer optimum 0.2 °C
 (fragile: fails 0.3 °C cooler). `docs/PLAN.md` Task 9 rewritten; `SPECIFICITY_PENALTY` dropped.
 Task 9 is ready to build on a new branch `09-scoring`.
+
+## 2026-12-19 — Claude — Task 9 built
+
+The referee is done. `src/scoring/score.py` now grades an answer four ways: **success** (the
+recipe passes the assay checks and is within 0.25 cycles of the best), **cost** (plates, wells,
+EUR, simulated minutes, tool calls), **regret** in cycles (unchanged) and the **Ta margin**
+(how far the annealing temperature can drift either way, in 0.1 °C steps up to 3.0, before the
+recipe stops passing; 0.0 if it fails). An answer is **fragile** if it succeeds but its margin is
+under 0.5 °C. `src/scoring/plots.py` draws regret against each of the five cost axes (successes,
+fragile successes and failures get different markers; the tool-calls axis says it is a lower
+bound). `python -m src.scoring` runs the three strategies over seeds 0–19 (60 runs, about 1.5
+minutes), prints the table and writes `comparison.md` plus five PNGs to `out/scoring/` (git-ignored,
+so regenerate rather than look for them in the repo).
+
+First real comparison (a "failure" here is any run that is not a success):
+
+| strategy | runs | success rate | failures | fragile | median regret | mean regret | median Ta margin (C) | median plates | median wells | median EUR | median minutes | median tool calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| random_search | 20 | 80% | 4 | 0 | 0.00 | 0.62 | 3.0 | 3 | 288 | 115.20 | 321 | 7 |
+| textbook | 20 | 100% | 0 | 0 | 0.00 | 0.00 | 3.0 | 3 | 194 | 77.60 | 306 | 8 |
+| gp | 20 | 100% | 0 | 0 | 0.00 | 0.00 | 3.0 | 3 | 288 | 115.20 | 321 | 7 |
+
+What it shows: random search fails 4 times in 20; the textbook protocol and the Gaussian process
+never fail. Median regret is 0 for all three, which is why success rate and failures carry the
+ranking now. The textbook protocol is the cheapest (194 wells, EUR 77.60 against 115.20).
+
+Surprises:
+- No strategy produced a fragile answer, and median margins sit at the 3.0 cap. The true optimum
+  is the *warmest* point of its plateau, so its own margin is only about 1.6 °C; the strategies
+  answer on the plateau's interior, which is more robust than the "optimum" itself. The cap hides
+  how much more, so the margin column may need a higher cap if agents turn out to differ here.
+- The dimer pair's own optimum does not count as a success (regret 1.11 cycles against the clean
+  pair's best), so a fragile success could only be built from the clean pair near its cool edge
+  (about 1.4 °C below its optimum, margin 0.2 °C). The test fixture uses that.
+- `tests/test_cli.py` runs `.venv\Scripts\python.exe` by a relative path, so in a git worktree
+  with no `.venv` its tests fail with "file not found". I put a junction to the main `.venv`
+  in the worktree (git-ignored) to run them; they pass. Not changed in the tests.

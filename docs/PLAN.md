@@ -1163,7 +1163,7 @@ git commit -m "strategies: random search, textbook protocol, numpy Gaussian-proc
 
 `src/scoring/score.py` imports `truth.py` — that is correct and intended; the scorer is the referee, not a player. Note it in the module docstring so nobody "fixes" it.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_score.py
@@ -1207,27 +1207,27 @@ def test_the_table_has_one_row_per_strategy_and_reports_success_and_fragility(so
 
 Build the fixtures in `tests/conftest.py` from `StrategyResult` directly — do not run a strategy to produce them.
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_score.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.scoring.score'`
 
-- [ ] **Step 3: Implement `src/scoring/score.py`**
+- [x] **Step 3: Implement `src/scoring/score.py`**
 
-- [ ] **Step 4: Implement `src/scoring/plots.py`**
+- [x] **Step 4: Implement `src/scoring/plots.py`**
 
 `matplotlib.use("Agg")` at import — nothing here opens a window.
 
-- [ ] **Step 5: Run the tests to verify they pass**
+- [x] **Step 5: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_score.py -v`
 Expected: 7 passed
 
-- [ ] **Step 6: Produce the first real comparison**
+- [x] **Step 6: Produce the first real comparison**
 
 Run the three non-LLM strategies over seeds 0–19 (each strategy screens both pairs itself), write the table and the five PNGs to `out/scoring/`, and paste the table into `docs/LOG.md`.
 
-- [ ] **Step 7: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 7: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/scoring tests/test_score.py out docs/LOG.md docs/PLAN.md
