@@ -1,0 +1,92 @@
+"""THE HIDDEN GROUND TRUTH. Nothing under src/agent/ may import this module.
+
+tests/test_agent_isolation.py enforces that. This module says what a real qPCR well would give
+(Cq and melt curve) for a recipe, from primer3's nearest-neighbour thermodynamics plus five
+hand-tuned constants. The agent only ever sees the instrument's (noisy) readout of it.
+
+Design, equations and the reasons behind every choice: docs/specs/03-truth-model.md.
+Deterministic: same input, same output. No random numbers here, ever (noise is Phase 3).
+"""
+
+import math
+from functools import lru_cache
+
+import primer3
+
+from src.lab.primers import PRIMER_PAIRS, PrimerPair
+
+# --- The five hand-tuned constants (spec section 4). Nothing else in this file is tunable. ---
+TA_OFFSET_C = 4.5        # Ta - Tm at which priming efficiency is half
+TA_WIDTH_C = 1.5         # how sharply efficiency falls as Ta rises past that
+MG_HALF_FREE_MM = 0.1    # free Mg2+ at which the polymerase reaches half activity
+MG_INHIBIT_MM = 9.0      # how gently excess free Mg2+ slows the polymerase
+DIMER_RATE = 1e-8        # chance a 3'-paired primer duplex is extended into a dimer, per cycle
+
+# --- Fixed by definition, not tuned. ---
+MV_MM = 50.0                  # monovalent cations, mM
+DNTP_TOTAL_MM = 0.8           # sum of all four dNTPs (0.2 mM each); primer3 reads the total
+REACTION_UL = 25.0            # reaction volume
+THRESHOLD_COPIES = 1e11       # product copies at which SYBR fluorescence crosses the threshold
+CLEAN_MAX_DIMER_SHARE = 0.10  # below this the melt curve shows one peak
+DIMER_MIN_SHARE = 0.90        # above this it shows only the dimer peak
+GAS_CONSTANT = 1.98720425864083   # cal / (mol K)
+AVOGADRO = 6.02214076e23
+
+# The labels exist only here; the public names do not say which pair is the trap.
+CLEAN_PAIR = PRIMER_PAIRS["bla-1673"]
+DIMER_PAIR = PRIMER_PAIRS["bla-1778"]
+
+
+def pair_named(name: str) -> PrimerPair:
+    try:
+        return PRIMER_PAIRS[name]
+    except KeyError:
+        raise ValueError(f"unknown primer pair {name!r}; valid pairs: "
+                         f"{', '.join(sorted(PRIMER_PAIRS))}") from None
+
+
+def _buffer(mg_mM: float, primer_nM: float) -> dict:
+    return dict(mv_conc=MV_MM, dv_conc=mg_mM, dntp_conc=DNTP_TOTAL_MM, dna_conc=primer_nM)
+
+
+@lru_cache(maxsize=None)
+def _tm(name: str, mg_mM: float, primer_nM: float) -> float:
+    pair = PRIMER_PAIRS[name]
+    return min(primer3.calc_tm(pair.forward, **_buffer(mg_mM, primer_nM)),
+               primer3.calc_tm(pair.reverse, **_buffer(mg_mM, primer_nM)))
+
+
+def primer_tm(pair: PrimerPair, mg_mM: float, primer_nM: float) -> float:
+    """Tm of the limiting (cooler) primer, deg C."""
+    return _tm(pair.name, round(mg_mM, 4), round(primer_nM, 3))
+
+
+@lru_cache(maxsize=None)
+def _end_duplexes(name: str, mg_mM: float, primer_nM: float) -> tuple:
+    """(dg, dh, ds) of each primer's 3' end against the other, both orientations."""
+    pair = PRIMER_PAIRS[name]
+    out = []
+    for a, b in ((pair.forward, pair.reverse), (pair.reverse, pair.forward)):
+        r = primer3.calc_end_stability(a, b, **_buffer(mg_mM, primer_nM))
+        out.append((r.dg, r.dh, r.ds))
+    return tuple(out)
+
+
+def dimer_end_dg(pair: PrimerPair, mg_mM: float, primer_nM: float) -> float:
+    """cal/mol: the more stable of the two 3'-end primer-primer duplexes."""
+    return min(dg for dg, _, _ in _end_duplexes(pair.name, round(mg_mM, 4), round(primer_nM, 3)))
+
+
+def dimer_occupancy(pair: PrimerPair, annealing_temp_c: float, mg_mM: float,
+                    primer_nM: float) -> float:
+    """Fraction of primers whose 3' ends are paired with the other primer at Ta (spec 3.5)."""
+    if primer_nM <= 0:
+        return 0.0
+    t_kelvin = annealing_temp_c + 273.15
+    conc_m = primer_nM * 1e-9
+    best = 0.0
+    for _, dh, ds in _end_duplexes(pair.name, round(mg_mM, 4), round(primer_nM, 3)):
+        exponent = min(-(dh - t_kelvin * ds) / (GAS_CONSTANT * t_kelvin), 700.0)
+        k_conc = math.exp(exponent) * conc_m
+        best = max(best, k_conc / (1.0 + k_conc))
+    return best

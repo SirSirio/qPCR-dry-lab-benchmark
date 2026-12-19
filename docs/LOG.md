@@ -423,3 +423,16 @@ binds exactly once (bla-1673: 1672 +, 1781 −; bla-1778: 1777 +, 1847 −), pro
 Surprised us: the plan's design-rule test asserted a GC clamp for every primer, but bla-1778's
 reverse primer ends in AAA. Kept the real sequence; the test now asserts the clamp for bla-1673
 and the AAA ending as a known minor flaw; spec §2 corrected.
+
+## 2026-12-19 — Claude — Plan 3 Task 2: primer physics and the isolation guard
+
+`src/lab/contents.py` (`WellContents`) and the first part of `src/lab/truth.py`: the constants
+block, `pair_named`, `primer_tm` (limiting primer), `dimer_end_dg` and `dimer_occupancy` (3'-end
+duplex from primer3's end stability, both orientations). `tests/test_agent_isolation.py` guards
+that nothing under `src/agent/` (and neither public lab module) reaches `truth`. 10 tests pass;
+the primer3 numbers match the spec to 0.05 °C / 5 cal/mol.
+
+Surprised us: the plan's guard searched raw source text, so it flagged the public modules for
+their own warning docstrings ("must never import src.lab.truth"). It now reads string literals
+in code only; it still catches `import`, `from … import truth`, `importlib.import_module(...)`
+and `__import__(...)` (the last checked by hand).

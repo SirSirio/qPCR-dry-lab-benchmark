@@ -178,7 +178,7 @@ git commit -m "truth: pUC19 template and two candidate bla primer pairs"
   - `tests/test_agent_isolation.py`: `def find_truth_imports(paths: Iterable[Path]) ->
     dict[Path, list[str]]` (a test helper, kept in the test module) and the tests below
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```python
 # tests/test_truth_physics.py
@@ -258,19 +258,19 @@ def test_the_public_lab_modules_do_not_reach_the_truth():
     assert find_truth_imports(public) == {}
 ```
 
-- [ ] **Step 2: Run them to verify they fail**
+- [x] **Step 2: Run them to verify they fail**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_truth_physics.py tests/test_agent_isolation.py -v`
 Expected: `test_truth_physics.py` FAILS with `ModuleNotFoundError: No module named 'src.lab.truth'`;
 `test_the_public_lab_modules_do_not_reach_the_truth` FAILS with `FileNotFoundError` for
 `contents.py`; the other two isolation tests pass (they guard; they need no new code)
 
-- [ ] **Step 3: Implement `src/lab/contents.py`**
+- [x] **Step 3: Implement `src/lab/contents.py`**
 
 The frozen dataclass and its docstring ("what is really in one well; rows and plates belong to
 the layout"). No methods.
 
-- [ ] **Step 4: Implement this task's part of `src/lab/truth.py`**
+- [x] **Step 4: Implement this task's part of `src/lab/truth.py`**
 
 File header, in plain words: this module is the hidden ground truth; nothing under
 `src/agent/` may import it; `tests/test_agent_isolation.py` enforces that; the design is
@@ -280,12 +280,12 @@ primer3 keyword arguments. Memoise `primer_tm` and the two end-stability results
 search calls them thousands of times. `dimer_occupancy` computes `ΔG(T) = dH − T·dS` at
 `T = annealing_temp_c + 273.15`; clamp the exponent at 700 to avoid overflow.
 
-- [ ] **Step 5: Run the tests to verify they pass**
+- [x] **Step 5: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_truth_physics.py tests/test_agent_isolation.py -v`
 Expected: 10 passed
 
-- [ ] **Step 6: LOG, tick, commit**
+- [x] **Step 6: LOG, tick, commit**
 
 ```bash
 git add src/lab/contents.py src/lab/truth.py tests/test_truth_physics.py tests/test_agent_isolation.py docs/LOG.md docs/plans/03-truth-model.md
