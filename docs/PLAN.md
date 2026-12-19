@@ -591,7 +591,7 @@ Every rejection the validator must make, each with its own message:
 | Fewer than 1 or more than 96 wells | the count |
 | Row temperatures spanning more than `TA_SPAN_MAX` | the span and the limit |
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_recipe.py
@@ -653,21 +653,21 @@ def test_round_trip_through_dict():
     assert Layout.from_dict(layout.to_dict()) == layout
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_recipe.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.recipe'`
 
-- [ ] **Step 3: Implement `src/lab/recipe.py`**
+- [x] **Step 3: Implement `src/lab/recipe.py`**
 
 Check in the order the table lists, and raise on the first failure — a validator that reports one clear reason is more useful to an agent than one that reports seven.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_recipe.py -v`
 Expected: 11 passed
 
-- [ ] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/recipe.py tests/test_recipe.py docs/LOG.md docs/PLAN.md

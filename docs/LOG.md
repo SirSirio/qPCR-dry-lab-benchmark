@@ -428,3 +428,26 @@ selected and framed by itself when the sample collision arrived). Whole suite 69
 
 `NOTICE` lists the four reviewed projects and the ideas taken from each (no code was copied).
 Plan 2 is complete: all seven tasks ticked.
+
+## 2026-12-19 — Claude — Task 5 (docs/PLAN.md): the recipe and the layout validator
+
+Worked in worktree `.claude/worktrees/05-recipe`, branch `05-recipe`, from `02-digital-twin`.
+`src/lab/recipe.py`: the six-field `Recipe`, `Layout` (well id → recipe), both with
+`from_dict`/`to_dict`; `LayoutError(ValueError)`; `validate_layout`, which stops at the first
+problem; and the range constants from the plan. Primer pair names are the literal
+`("clean", "dimer")`; nothing is imported from `truth.py` (which does not exist on this branch
+yet; Task 3 runs in parallel). `from_dict` also turns a missing or unknown field, or a
+non-number, into a `LayoutError` naming the well, because the agent will send JSON.
+
+Tests: `tests/test_recipe.py`, the plan's 11, seen failing first (`ModuleNotFoundError`),
+then 11 passed. Whole suite 80 passed.
+
+**Surprise, and one change from the plan's order.** The plan says to check in the table's
+order, which puts "any field outside its range" before "row temperatures spanning more than
+24 °C". But `TA_RANGE` (48–72 °C) is exactly `TA_SPAN_MAX` (24 °C) wide, so any span over
+24 °C must put some well out of range: in that order the span check can never fire, and the
+plan's own span test (row H at 72.5 °C) got the range message instead. The span check now runs
+right after the one-temperature-per-row check, with the other temperature rule; everything else
+is in the table's order. Related: "more than 96 wells" also cannot happen once every id is a
+valid A1–H12 key, so in practice the count check only catches an empty layout. It stays, as
+the plan lists it.
