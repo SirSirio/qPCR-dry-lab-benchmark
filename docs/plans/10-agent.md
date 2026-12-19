@@ -278,3 +278,37 @@ usage, not money.
 - [x] **Step 5: Whole suite** — `.venv\Scripts\python.exe -m pytest -v -m ""`, expect all passed.
 - [x] **Step 6: LOG, tick here and in `docs/PLAN.md` Task 10, update `docs/HANDOFF.md`, commit**
   — `git commit -m "agent: live lock checks and the first v0 pilot run"`
+
+---
+
+## Rulings made during execution, and what is left (2026-12-19)
+
+Decisions taken on Sirio's behalf while building, each with what it costs if wrong. The full
+working ledger was local scratch; this is its durable copy.
+
+**Rulings**
+1. Hook and launcher paths always double-quoted; hook paths with forward slashes. If wrong: the hook would not fire (checked live: it fires).
+2. Permission rules use only documented forms (`Read(...)`, `Edit(...)`, absolute paths as `//d/...`), because `claude -p` silently ignores a settings file that fails validation. If wrong: rules don't bite; `--restricted` confines the file tools anyway (checked live).
+3. The audit compares launchers and control files against freshly generated originals (no hash manifest inside the run root, which a v3 script could rewrite). If wrong: none known.
+4. v3's text scan is a tripwire for obvious attempts, not a lock against a determined script (Sirio's "hooks, not a container"). If wrong: a determined v3 script reads the truth unnoticed; transcript scan and a later v3-hardening step are the next layers.
+5. Sessions start with a cleaned environment: no `VIRTUAL_ENV`, `PWD`, `OLDPWD`, `PYTHON*`, PATH entries naming the project, and no `CLAUDE*`, `MCP_*`, `ANTHROPIC_*` variables (except `CLAUDE_CODE_GIT_BASH_PATH`). If wrong: sign-in or Bash fails in the session; restore the one needed by name.
+6. **Agents are given both primer pairs' sequences and product sizes** (open question 4 in `docs/PLAN.md`): a real scientist has them, and the textbook strategy reads them. Nothing about how either pair was found. If wrong: delete one paragraph of `agents/v0.md`.
+7. "Readings carry measurement error" stays in v0: a fact, not advice. If wrong: v0 vs v1 contrast slightly smaller.
+8. Agent-facing wording fixes (two dots, v3 "In addition", no "takes no arguments") went into the fix rounds because the agent reads them as instructions.
+9. Every background child of a round is ended (Windows Job Object with kill-on-close, plus `taskkill /T`), also after a normal exit, so nothing writes after the audit.
+10. Final review fixes: the guard refuses wildcards and absolute-path arguments; any workspace file with an odd name voids the run; a failed Claude session is recorded as `session failed`; v3's harmless habits (`__file__`, a comment saying "truth", `eval`) are warnings, not voids.
+
+**Parked, must fix before running batches**
+- The guard's drive-letter check can be dodged with quote tricks (`"D":/x`, `D\:/x`): an agent could test whether a file exists outside its folder via `--layout`, and run another layout-shaped JSON as its own plate. No file content leaks and the project cannot be named. Fix: split the command the way bash does (`shlex`) and check only path-valued arguments, which also stops free text like "Option A:" in a rationale being refused.
+
+**Deferred minors** (none affects a run's result)
+- A cmd-free launcher (`./lab` shell script) would remove the whole cmd-metacharacter class for good.
+- Job assignment race: a child started in the first milliseconds escapes the job (taskkill still ends it); `CREATE_SUSPENDED` would close it.
+- `workspace.py` spells "truth" in pieces to pass the isolation test; a named exemption in the test would be clearer.
+- Deny-rule test repeats the code's own formula; the import test misses relative imports.
+- A failed `make_workspace` leaves a partial run root; a run root containing `%` would be expanded by cmd.
+- The real-hook test may pick WSL's `bash` before Git Bash on some machines; `_gone()` could flake on a slow machine.
+- The workspace scan does not catch a locked file's read error.
+- Prompt tests have assertions already satisfied by the brief text; no test of the round line.
+- The prompt shows lab-side paths and a layout fingerprint; the state may get long after three plates.
+- Tidying: test re-imports, `main` repeats the version list, run-root names collide within one second.
