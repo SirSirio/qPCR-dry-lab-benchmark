@@ -50,7 +50,7 @@ Background: `docs/DECISIONS.md` (2026-12-18 "The agent runs with no API key"), `
    holds `&` (Task 1).
 2. **The agent writes to the lab's state.** `state.json` must be out of the file tools' reach:
    `lab/` is a sibling of `workspace/`, never inside it, and the launchers cannot be edited
-   unnoticed (hash check in the audit). (Task 1)
+   unnoticed (the audit compares them with freshly generated originals). (Task 1)
 3. **A chained or sneaky shell command.** `./lab.cmd status; cat ../lab/state.json`,
    `./py.cmd -c "..."`, `./py.cmd ../x.py` must all be refused by the guard; only plain lab commands
    (and, for v3, `./py.cmd scratch/<name>.py`) pass. (Task 1)
@@ -99,9 +99,9 @@ Background: `docs/DECISIONS.md` (2026-12-18 "The agent runs with no API key"), `
 **Interfaces:**
 - Produces:
   - `PROJECT: Path` (project root), `RUNS_ROOT: Path` (env `PCR_AGENT_RUNS`, else `D:\PCR-Agent-Runs`), `VERSIONS = ("v0", "v1", "v2", "v3")`
-  - `@dataclass(frozen=True) RunPaths: root, workspace, lab, control: Path` with properties `settings` (`control/settings.json`), `guard` (`control/guard.py`), `prompts` (`control/prompts/`), `transcripts` (`control/transcripts/`), `record` (`control/record.json`), `launcher_hashes` (`control/launchers.sha256.json`)
+  - `@dataclass(frozen=True) RunPaths: root, workspace, lab, control: Path` with properties `settings` (`control/settings.json`), `guard` (`control/guard.py`), `prompts` (`control/prompts/`), `transcripts` (`control/transcripts/`), `record` (`control/record.json`)
   - `class WorkspaceError(ValueError)`
-  - `def make_workspace(version: str, root: Path) -> RunPaths` — refuses an unknown version, a root inside `PROJECT`, or a root that already exists (`WorkspaceError`, naming it). Creates `workspace/layouts/`, `workspace/lab.cmd`, for v3 also `workspace/scratch/` and `workspace/py.cmd`; `control/` with `settings.json`, `guard.py` (a copy of `src/agent/guard.py`), `launchers.sha256.json`. Does **not** create `lab/` (the lab CLI does, when the run starts).
+  - `def make_workspace(version: str, root: Path) -> RunPaths` — refuses an unknown version, a root inside `PROJECT`, or a root that already exists (`WorkspaceError`, naming it). Creates `workspace/layouts/`, `workspace/lab.cmd`, for v3 also `workspace/scratch/` and `workspace/py.cmd`; `control/` with `settings.json`, `guard.py` (a copy of `src/agent/guard.py`). Does **not** create `lab/` (the lab CLI does, when the run starts).
   - `def audit_workspace(paths: RunPaths, version: str) -> list[str]` — one line per problem: a launcher, `control/guard.py` or `control/settings.json` that differs from a freshly generated original (nothing stored inside the run root is trusted; a missing file is a problem line, not an exception); any file under `workspace/` naming the project path (any slash style); any `*.py` there naming `truth`, `src.lab`, `state.json`, `sys.executable`, `exec(` and the like. A tripwire, not a lock. Empty list = clean.
   - `guard.py`: `def verdict(command: str, version: str) -> str | None` (None = allowed, else the reason) and a `__main__` that reads the hook JSON from stdin, takes the version from `argv[1]`, and exits 0 to allow or 2 with the reason on stderr to block (Claude Code's PreToolUse contract: exit 2 blocks and shows stderr to the model).
 
@@ -226,13 +226,14 @@ git commit -m "agent: the sealed run root, the command guard, the audit"
      "--no-session-persistence"]
     ```
     Why each: `--restricted` ignores the user's settings files (so none of Sirio's plugins, hooks or `enabledPlugins` load) and confines the file tools to the working folder; `--disable-slash-commands` turns off the personal skills in `~/.claude/skills`; `--strict-mcp-config` with no `--mcp-config` loads no MCP servers; `dontAsk` refuses anything not allowed instead of waiting for a person.
+  - Also: `launch.py` `def session_env(base) -> dict[str, str]` (copy of the environment without `VIRTUAL_ENV`, `PWD`, `OLDPWD`, `PYTHONPATH`, `PYTHONHOME` and every `PATH` entry naming the project; the session runs with it); `workspace.py` `def audit_transcript(transcript: Path, version: str) -> list[str]`.
   - `runner.py`: `def run_is_over(lab: Path) -> bool` (state exists and `answer` is not null); `@dataclass RoundResult: number: int, seconds: float, exit_code: int | None, timed_out: bool, audit: list[str]`; `def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4, round_minutes: float = 45.0, runs_root: Path | None = None, claude: Path | None = None) -> Path` returning the run root; `python -m src.agent.runner --version v0 --seed 0 [--model sonnet] [--rounds 4] [--round-minutes 45]` prints the run root and the record's summary.
 
-**`run_agent`, in order:** root = `runs_root / f"{version}-seed{seed}-{YYYYmmdd-HHMMSS}"`; `make_workspace`; start the run with `lab.cmd status --seed <seed> --strategy <version>` (the only `status` the runner calls; that start counts as one tool call, as it would for any strategy — say so in the record); write `record.json` (version, seed, model, `claude --version` output, start time). Then for each round: write the prompt to `prompts/round-NN.md`; run `claude_command(...)` with `cwd=workspace`, the prompt on **stdin** (no command-line length limit), stdout to `transcripts/round-NN.jsonl`, stderr to `transcripts/round-NN.err.txt`, a timeout of `round_minutes` (on timeout kill the process tree with `taskkill /T /F /PID`, mark `timed_out`); run `audit_workspace`; append the `RoundResult` to the record and save it (atomic: `.tmp` then `os.replace`). Stop after a round with audit hits (`voided: true`) or when `run_is_over`. Finally record `answer`, `spend` and `plates_left` from `state.json`, `outcome` (`"answered"`, `"no answer"` or `"voided"`) and the end time.
+**`run_agent`, in order:** root = `runs_root / f"{version}-seed{seed}-{YYYYmmdd-HHMMSS}"`; `make_workspace`; start the run with `lab.cmd status --seed <seed> --strategy <version>` (the only `status` the runner calls; that start counts as one tool call, as it would for any strategy — say so in the record); write `record.json` (version, seed, model, `claude --version` output, start time). Then for each round: write the prompt to `prompts/round-NN.md`; run `claude_command(...)` with `cwd=workspace`, the prompt on **stdin** (no command-line length limit), stdout to `transcripts/round-NN.jsonl`, stderr to `transcripts/round-NN.err.txt`, a timeout of `round_minutes` (on timeout kill the process tree with `taskkill /T /F /PID`, mark `timed_out`); run `audit_workspace(paths, version)` and `audit_transcript` (every Write/Edit text and Bash command of the round's stream-json transcript, so a script deleted within the round is still seen); append the `RoundResult` to the record and save it (atomic: `.tmp` then `os.replace`). Stop after a round with audit hits (`voided: true`) or when `run_is_over`. Finally record `answer`, `spend` and `plates_left` from `state.json`, `outcome` (`"answered"`, `"no answer"` or `"voided"`) and the end time.
 
 `tests/fake_claude.py` stands in for the program (passed as `claude=` via a `fake_claude.cmd` the test writes, calling the project Python on it). It reads the prompt from stdin, checks its cwd is a workspace, and acts on `FAKE_CLAUDE_MODE` in its environment: `answer` (writes a 12-well layout to `layouts/p1.json`, runs `./lab.cmd run-plate`, `read-plate`, `submit-answer` through `cmd /c`), `idle` (does nothing), `hang` (sleeps 600 s), `sneak` (writes `scratch/peek.py` naming `src/lab/truth.py`; v3 only).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `test_find_claude_takes_the_newest_extension_version` — fake folders `2.1.9` and `2.1.10` under a temp home (`monkeypatch` `Path.home`), picks `2.1.10`.
   - `test_find_claude_names_where_it_looked` — nothing anywhere → `ClaudeNotFound` whose message mentions `CLAUDE_EXE` and `.vscode`.
   - `test_the_sealed_command_has_every_lock` — `claude_command` contains `--restricted`, `--disable-slash-commands`, `--strict-mcp-config`, `dontAsk`, the settings path, and never `--dangerously-skip-permissions` or `bypassPermissions`.
@@ -242,16 +243,16 @@ git commit -m "agent: the sealed run root, the command guard, the audit"
   - `test_a_sneaky_scratch_file_voids_the_run` (mode `sneak`, v3) — `outcome == "voided"`, the audit line names `peek.py`.
   - `test_the_runner_does_not_count_against_the_agent` (mode `idle`, `rounds=2`) — `spend.tool_calls == 1` at the end (the start only).
 
-- [ ] **Step 2: Run to verify they fail** — `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py -v`, expected `ImportError` on `src.agent.launch`.
+- [x] **Step 2: Run to verify they fail** — `.venv\Scripts\python.exe -m pytest tests/test_agent_runner.py -v`, expected `ImportError` on `src.agent.launch`.
 
-- [ ] **Step 3: Implement `src/agent/launch.py`**, then `run_is_over` and `run_agent`, then the `__main__` entry.
+- [x] **Step 3: Implement `src/agent/launch.py`**, then `run_is_over` and `run_agent`, then the `__main__` entry.
 
-- [ ] **Step 4: Run the agent tests and the whole fast suite**
+- [x] **Step 4: Run the agent tests and the whole fast suite**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_agent_workspace.py tests/test_agent_guard.py tests/test_agent_runner.py tests/test_agent_isolation.py -v`, then `.venv\Scripts\python.exe -m pytest`
 Expected: all passed.
 
-- [ ] **Step 5: LOG, tick, commit** — `git commit -m "agent: the sealed session launcher and the round runner"`
+- [x] **Step 5: LOG, tick, commit** — `git commit -m "agent: the sealed session launcher and the round runner"`
 
 ---
 

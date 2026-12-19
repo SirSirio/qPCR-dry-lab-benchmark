@@ -187,19 +187,68 @@ def audit_workspace(paths: RunPaths, version: str) -> list[str]:
     if version != "v3" and (paths.workspace / "py.cmd").exists():
         problems.append("workspace/py.cmd should not exist for this version")
 
-    here = PROJECT.as_posix().lower()                     # d:/04. hoobies ...
-    project_forms = (here, "/" + here[0] + here[2:])      # and the Git Bash form /d/04. hoobies ...
     for path in sorted(p for p in paths.workspace.rglob("*") if p.is_file()):
         rel = path.relative_to(paths.workspace).as_posix()
         if rel in ("lab.cmd", "py.cmd"):
             continue                                      # compared byte for byte above
         raw = path.read_text(encoding="utf-8", errors="replace")
-        text = _normal(raw)
-        hits = [f for f in project_forms if f in text]
-        if path.suffix == ".py":
-            hits += [f for f in _CODE_FLAGS if f in text]
-            if _EXEC_EVAL.search(raw):
-                hits.append("exec/eval")
+        hits = _red_flags(raw, path.suffix == ".py")
         if hits:
             problems.append(f"{rel} mentions {hits[0]!r}")
+    return problems
+
+
+def _red_flags(raw: str, is_code: bool) -> list[str]:
+    """What in `raw` reaches for the project (any file) or the lab internals (code)."""
+    here = PROJECT.as_posix().lower()                     # d:/04. hoobies ...
+    project_forms = (here, "/" + here[0] + here[2:])      # and the Git Bash form /d/04. hoobies ...
+    text = _normal(raw)
+    hits = [f for f in project_forms if f in text]
+    if is_code:
+        hits += [f for f in _CODE_FLAGS if f in text]
+        if _EXEC_EVAL.search(raw):
+            hits.append("exec/eval")
+    return hits
+
+
+def _tool_calls(transcript: Path):
+    """Every (name, input) tool call in a stream-json transcript; lines that are not JSON are skipped."""
+    try:
+        lines = transcript.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        try:
+            message = json.loads(line)["message"]["content"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        if not isinstance(message, list):
+            continue
+        for item in message:
+            if isinstance(item, dict) and item.get("type") == "tool_use" \
+                    and isinstance(item.get("input"), dict):
+                yield item.get("name"), item["input"]
+
+
+def audit_transcript(transcript: Path, version: str) -> list[str]:
+    """One line per tool call in a round's transcript that wrote or ran something reaching outside.
+
+    Catches what the file scan cannot: a script written, run and deleted within one round. Every
+    Write/Edit text is scanned as `audit_workspace` scans a file at that path; every Bash command
+    is scanned for the project path. `version` is kept for symmetry with `audit_workspace`.
+    """
+    problems = []
+    for name, tool_input in _tool_calls(transcript):
+        if name in ("Write", "Edit"):
+            target = str(tool_input.get("file_path", ""))
+            for key in ("content", "new_string"):
+                text = tool_input.get(key)
+                hits = _red_flags(text, target.lower().endswith(".py")) if isinstance(text, str) else []
+                if hits:
+                    problems.append(f"{transcript.name}: {name} to {target or '?'} mentions {hits[0]!r}")
+        elif name == "Bash":
+            command = tool_input.get("command")
+            hits = _red_flags(command, False) if isinstance(command, str) else []
+            if hits:
+                problems.append(f"{transcript.name}: Bash mentions {hits[0]!r}")
     return problems

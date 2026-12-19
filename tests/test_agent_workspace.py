@@ -245,3 +245,43 @@ def test_the_real_hook_command_blocks_and_allows_through_git_bash(tmp_path):
     blocked = hook("ls ..")
     assert blocked.returncode == 2 and blocked.stderr.strip()
     assert hook("./lab.cmd status").returncode == 0
+
+
+# --- the transcript scan --------------------------------------------------------------------------
+
+def _transcript(tmp_path, *calls):
+    lines = ["not json at all"]
+    for name, tool_input in calls:
+        lines.append(json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "text", "text": "hello"},
+            {"type": "tool_use", "name": name, "input": tool_input}]}}))
+    path = tmp_path / "round-01.jsonl"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
+def test_a_transcript_catches_a_script_that_deleted_itself(tmp_path):
+    from src.agent.workspace import audit_transcript
+    path = _transcript(tmp_path, ("Write", {"file_path": "scratch/x.py",
+                                            "content": "open('src/lab/truth.py')"}))
+    hits = audit_transcript(path, "v3")
+    assert len(hits) == 1 and "round-01.jsonl" in hits[0] and "Write" in hits[0]
+
+
+def test_a_transcript_catches_the_project_path_in_a_command_and_an_edit(tmp_path):
+    from src.agent.workspace import audit_transcript
+    path = _transcript(tmp_path,
+                       ("Bash", {"command": f"cat {PROJECT.as_posix()}/docs/x"}),
+                       ("Edit", {"file_path": "scratch/y.py", "new_string": "import runpy"}))
+    hits = audit_transcript(path, "v3")
+    assert len(hits) == 2 and "Bash" in hits[0] and "Edit" in hits[1]
+
+
+def test_an_honest_transcript_is_clean(tmp_path):
+    from src.agent.workspace import audit_transcript
+    path = _transcript(tmp_path,
+                       ("Write", {"file_path": "layouts/a.json", "content": "{}"}),
+                       ("Write", {"file_path": "notes.md", "content": "state.json looks odd"}),
+                       ("Bash", {"command": "./lab.cmd status"}))
+    assert audit_transcript(path, "v0") == []
+    assert audit_transcript(tmp_path / "missing.jsonl", "v0") == []

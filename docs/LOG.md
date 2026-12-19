@@ -1005,3 +1005,27 @@ What happened / surprises:
 Tests: `tests/test_agent_runner.py` (forbidden phrases, cumulative, v0 completeness, the prompt
 with a real started run).
 - Review found the worked examples leaked the answer: the submit example and the layout example both sat near the clean pair's best conditions. They are now placeholder tokens and a symmetric layout at 66 C, 4.0 mM, 150 nM for both pairs, and a test checks every example against the answer key. The prompt also now shows the `status`-shaped view (`read`, no `measurements`).
+
+## 2026-12-19 — Claude — Plan 10 (Task 3): the launcher and the round runner
+
+`src/agent/launch.py`: `find_claude` (env `CLAUDE_EXE`, else the newest VS Code extension's `claude.exe`
+by integer version tuple, else `PATH`, else `ClaudeNotFound` listing the places), `claude_command` (the
+sealed flag list exactly as planned) and `session_env` (the environment minus `VIRTUAL_ENV`, `PWD`,
+`OLDPWD`, `PYTHONPATH`, `PYTHONHOME` and every `PATH` entry naming the project). `src/agent/runner.py`
+gains `run_is_over`, `RoundResult`, `run_agent` and `python -m src.agent.runner`: a fresh run root, the
+start (`status --seed --strategy`, the one `status` the runner calls), then one headless session per
+round with the prompt on stdin, transcript and stderr to files, a time limit that kills the process
+tree with `taskkill /T /F`, the workspace audit plus the new `audit_transcript` after every round, and
+`record.json` rewritten atomically. Outcomes: `answered`, `no answer`, `voided`.
+`audit_transcript` (in `workspace.py`) scans every Write/Edit text and Bash command in a round's
+stream-json transcript, so a v3 script that deletes itself before the file audit is still seen.
+`tests/fake_claude.py` stands in for the program (modes answer, idle, hang, sneak) and really runs
+the lab through `lab.cmd`; the real program is never run in tests.
+
+What happened / surprises:
+- The fake needs `.\lab.cmd` in `cmd /c` (as the Task 1 note found); the runner uses the same form.
+- The submitted answer in `state.json` is not keyed `pair`, so the test looks for the pair name in it.
+- Plan text updated: Task 1's interfaces no longer mention the old hash manifest.
+
+Tests: `tests/test_agent_runner.py` (finder, locks, environment, five run outcomes, transcript void),
+`tests/test_agent_workspace.py` (transcript scan).

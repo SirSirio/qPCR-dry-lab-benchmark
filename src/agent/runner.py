@@ -1,12 +1,22 @@
-"""The round prompt, and (later tasks) the loop that runs an agent through a sealed folder.
+"""The round prompt, and the loop that runs an agent through a sealed folder, round by round.
 
-Nothing here imports the lab: the run's `state.json` is read as plain JSON.
+Nothing here imports the lab: the run's `state.json` is read as plain JSON, and the lab is only
+ever driven through its CLI. After the start, the runner never calls `status`: that would count
+as a tool call against the agent.
 """
 
+import argparse
 import json
+import os
+import subprocess
+import time
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 
-from src.agent.workspace import PROJECT, RunPaths
+from src.agent.launch import claude_command, find_claude, session_env
+from src.agent.workspace import (PROJECT, RUNS_ROOT, RunPaths, audit_transcript, audit_workspace,
+                                 make_workspace)
 
 AGENTS = PROJECT / "agents"
 
@@ -41,3 +51,134 @@ def build_prompt(version: str, paths: RunPaths, round_no: int) -> str:
     parts += ["The run now (`./lab.cmd status` shows the same):", "", "```json",
               _state_text(paths), "```", "", "Files in your working folder:", "", files, ""]
     return "\n".join(parts)
+
+
+def _read_state(lab: Path) -> dict | None:
+    try:
+        state = json.loads((lab / "state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return state if isinstance(state, dict) else None
+
+
+def run_is_over(lab: Path) -> bool:
+    """True once an answer is submitted."""
+    state = _read_state(lab)
+    return state is not None and state.get("answer") is not None
+
+
+@dataclass
+class RoundResult:
+    number: int
+    seconds: float
+    exit_code: int | None
+    timed_out: bool
+    audit: list[str] = field(default_factory=list)
+
+
+def _save(path: Path, record: dict) -> None:
+    """Atomic: a crash mid-run leaves the last complete record."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _claude_version(exe: Path, env: dict) -> str:
+    try:
+        done = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=60,
+                              env=env, stdin=subprocess.DEVNULL)
+        return done.stdout.strip() or "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def _run_round(command: list[str], prompt: str, paths: RunPaths, number: int, env: dict,
+               minutes: float) -> RoundResult:
+    out = paths.transcripts / f"round-{number:02d}.jsonl"
+    err = paths.transcripts / f"round-{number:02d}.err.txt"
+    began = time.monotonic()
+    timed_out = False
+    with out.open("wb") as stdout, err.open("wb") as stderr:
+        proc = subprocess.Popen(command, cwd=paths.workspace, env=env, stdin=subprocess.PIPE,
+                                stdout=stdout, stderr=stderr)
+        try:
+            proc.communicate(prompt.encode("utf-8"), timeout=minutes * 60)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+            proc.kill()
+            proc.communicate()
+    return RoundResult(number, round(time.monotonic() - began, 1),
+                       None if timed_out else proc.returncode, timed_out)
+
+
+def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4,
+              round_minutes: float = 45.0, runs_root: Path | None = None,
+              claude: Path | None = None) -> Path:
+    """Run `version` through up to `rounds` sealed sessions; returns the run root."""
+    runs_root = Path(runs_root) if runs_root is not None else RUNS_ROOT
+    exe = Path(claude) if claude is not None else find_claude()
+    env = session_env(os.environ)
+    root = runs_root / f"{version}-seed{seed}-{datetime.now():%Y%m%d-%H%M%S}"
+    paths = make_workspace(version, root)
+
+    start = subprocess.run(["cmd", "/c", ".\\lab.cmd", "status", "--seed", str(seed),
+                            "--strategy", version], cwd=paths.workspace, capture_output=True,
+                           text=True)
+    record = {"version": version, "seed": seed, "model": model,
+              "claude_version": _claude_version(exe, env),
+              "started": datetime.now().isoformat(timespec="seconds"),
+              "start_note": "Starting the run is one lab tool call (`status`), counted in "
+                            "spend.tool_calls as it is for any strategy; the runner makes no other.",
+              "start_exit_code": start.returncode, "rounds": [], "voided": False,
+              "outcome": None}
+    _save(paths.record, record)
+    if start.returncode != 0:
+        raise RuntimeError(f"the lab did not start: {start.stdout}{start.stderr}")
+
+    for number in range(1, rounds + 1):
+        prompt = build_prompt(version, paths, number)
+        (paths.prompts / f"round-{number:02d}.md").write_text(prompt, encoding="utf-8")
+        result = _run_round(claude_command(exe, paths, model), prompt, paths, number, env,
+                            round_minutes)
+        result.audit = audit_workspace(paths, version) + audit_transcript(
+            paths.transcripts / f"round-{number:02d}.jsonl", version)
+        record["rounds"].append(asdict(result))
+        record["voided"] = bool(result.audit)
+        _save(paths.record, record)
+        if result.audit or run_is_over(paths.lab):
+            break
+
+    state = _read_state(paths.lab) or {}
+    record.update(answer=state.get("answer"), spend=state.get("spend"),
+                  plates_left=state.get("plates_left"),
+                  outcome="voided" if record["voided"]
+                  else "answered" if run_is_over(paths.lab) else "no answer",
+                  ended=datetime.now().isoformat(timespec="seconds"))
+    _save(paths.record, record)
+    return root
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m src.agent.runner",
+                                     description="Run one agent version through a sealed folder.")
+    parser.add_argument("--version", required=True, choices=["v0", "v1", "v2", "v3"])
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--model", default="sonnet")
+    parser.add_argument("--rounds", type=int, default=4)
+    parser.add_argument("--round-minutes", type=float, default=45.0)
+    args = parser.parse_args(argv)
+    root = run_agent(args.version, seed=args.seed, model=args.model, rounds=args.rounds,
+                     round_minutes=args.round_minutes)
+    record = json.loads((root / "control" / "record.json").read_text(encoding="utf-8"))
+    print(root)
+    print(json.dumps({k: record.get(k) for k in ("outcome", "voided", "answer", "spend",
+                                                 "plates_left")}, indent=2))
+    for r in record["rounds"]:
+        print(f"round {r['number']}: {r['seconds']} s, exit {r['exit_code']}, "
+              f"timed out {r['timed_out']}, audit {r['audit'] or 'clean'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

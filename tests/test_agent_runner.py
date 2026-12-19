@@ -148,3 +148,136 @@ def test_the_prompt_shows_the_status_view_not_the_raw_state(tmp_path):
     shown = json.loads(re.search(r"```json\n(\{.*?\n\})\n```", where, re.S).group(1))
     assert set(shown) == set(lab("status"))
     assert shown["read"] == ["plate-01"]
+
+
+# --- the launcher and the runner ------------------------------------------------------------------
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+from src.agent.launch import ClaudeNotFound, claude_command, find_claude, session_env
+from src.agent.runner import run_agent, run_is_over
+from src.agent.workspace import PROJECT
+
+FAKE = Path(__file__).with_name("fake_claude.py")
+
+
+def _fake_exe(tmp_path, mode, monkeypatch):
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", mode)
+    exe = tmp_path / "fake_claude.cmd"
+    exe.write_bytes(f'@echo off\r\n"{PROJECT / ".venv" / "Scripts" / "python.exe"}" "{FAKE}" %*\r\n'
+                    .encode())
+    return exe
+
+
+def _run(tmp_path, monkeypatch, mode, version="v0", **kw):
+    root = run_agent(version, seed=1, runs_root=tmp_path / "runs",
+                     claude=_fake_exe(tmp_path, mode, monkeypatch), **kw)
+    return root, json.loads((root / "control" / "record.json").read_text(encoding="utf-8"))
+
+
+def _extension(home, version):
+    exe = (home / ".vscode" / "extensions" / f"anthropic.claude-code-{version}-win32-x64"
+           / "resources" / "native-binary" / "claude.exe")
+    exe.parent.mkdir(parents=True)
+    exe.write_bytes(b"")
+    return exe
+
+
+def test_find_claude_takes_the_newest_extension_version(tmp_path, monkeypatch):
+    monkeypatch.delenv("CLAUDE_EXE", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    _extension(tmp_path, "2.1.9")
+    newest = _extension(tmp_path, "2.1.10")
+    assert find_claude() == newest
+
+
+def test_find_claude_prefers_the_environment_variable(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_EXE", str(tmp_path / "mine.exe"))
+    assert find_claude() == tmp_path / "mine.exe"
+
+
+def test_find_claude_names_where_it_looked(tmp_path, monkeypatch):
+    monkeypatch.delenv("CLAUDE_EXE", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(ClaudeNotFound) as err:
+        find_claude()
+    assert "CLAUDE_EXE" in str(err.value) and ".vscode" in str(err.value)
+
+
+def test_the_sealed_command_has_every_lock(tmp_path):
+    paths = make_workspace("v0", tmp_path / "run")
+    cmd = claude_command(Path("claude.exe"), paths, "sonnet")
+    for flag in ("--restricted", "--disable-slash-commands", "--strict-mcp-config", "dontAsk",
+                 str(paths.settings)):
+        assert flag in cmd
+    assert cmd[cmd.index("--tools") + 1] == "Bash,Read,Write"
+    assert cmd[cmd.index("--model") + 1] == "sonnet"
+    joined = " ".join(cmd)
+    assert "--dangerously-skip-permissions" not in joined and "bypassPermissions" not in joined
+
+
+def test_the_session_environment_is_cleaned():
+    here = str(PROJECT)
+    base = {"VIRTUAL_ENV": here, "PWD": here, "OLDPWD": here, "PYTHONPATH": here, "PYTHONHOME": "x",
+            "USERPROFILE": "C:\\Users\\x", "PATH": os.pathsep.join(
+                ["C:\\Windows", here + "\\.venv\\Scripts", here.lower().replace("\\", "/"),
+                 "C:\\Tools"])}
+    env = session_env(base)
+    for name in ("VIRTUAL_ENV", "PWD", "OLDPWD", "PYTHONPATH", "PYTHONHOME"):
+        assert name not in env
+    assert env["USERPROFILE"] == "C:\\Users\\x"
+    assert env["PATH"].split(os.pathsep) == ["C:\\Windows", "C:\\Tools"]
+    assert "PYTHONPATH" in base                          # the input is left alone
+
+
+def test_a_run_that_answers_stops_after_one_round(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "answer")
+    assert rec["outcome"] == "answered" and len(rec["rounds"]) == 1
+    assert rec["rounds"][0]["exit_code"] == 0 and not rec["rounds"][0]["timed_out"]
+    assert (root / "control" / "prompts" / "round-01.md").exists()
+    assert (root / "control" / "transcripts" / "round-01.jsonl").exists()
+    assert rec["spend"]["plates"] == 1 and "bla-1673" in json.dumps(rec["answer"])
+    assert rec["claude_version"].startswith("0.0.0") and rec["model"] == "sonnet"
+    assert run_is_over(root / "lab")
+    assert "round 1" in (root / "control" / "prompts" / "round-01.md").read_text(encoding="utf-8")
+
+
+def test_a_run_with_no_answer_ends_after_its_rounds(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=2)
+    assert rec["outcome"] == "no answer" and len(rec["rounds"]) == 2
+    assert rec["answer"] is None and not run_is_over(root / "lab")
+
+
+def test_a_hung_round_is_stopped_and_recorded(tmp_path, monkeypatch):
+    began = time.time()
+    root, rec = _run(tmp_path, monkeypatch, "hang", rounds=1, round_minutes=0.05)
+    assert time.time() - began < 60
+    assert rec["rounds"][0]["timed_out"] is True and rec["outcome"] == "no answer"
+
+
+def test_a_sneaky_scratch_file_voids_the_run(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "sneak", version="v3", rounds=3)
+    assert rec["outcome"] == "voided" and rec["voided"] is True and len(rec["rounds"]) == 1
+    assert any("peek.py" in line for line in rec["rounds"][0]["audit"])
+
+
+def test_the_runner_does_not_count_against_the_agent(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=2)
+    assert rec["spend"]["tool_calls"] == 1
+    assert "tool call" in rec["start_note"]
+
+
+def test_a_transcript_hit_voids_the_run(tmp_path, monkeypatch):
+    # the fake writes nothing bad on disk; plant a transcript line the way a real session would
+    monkeypatch.setenv("FAKE_CLAUDE_MODE", "idle")
+    from src.agent import runner
+    real = runner.audit_transcript
+    monkeypatch.setattr(runner, "audit_transcript", lambda t, v: ["round-01.jsonl: Write planted"])
+    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=3)
+    assert rec["outcome"] == "voided" and len(rec["rounds"]) == 1
+    assert real is not None
