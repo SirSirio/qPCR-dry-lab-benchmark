@@ -83,8 +83,9 @@ From `docs/plans/02-digital-twin.md`:
    real sealers (Azenta a4S, KBiosystems UltraSeal, Thermo ALPS) and the Inheco ODTC cycler, but
    no shapes or sizes: those come from datasheets. The project's readout is qPCR (DECISIONS.md),
    so the cycler must also read fluorescence. Sirio is researching which to model.
-   Also open: Sirio saw the tips go back into the rack "not perfectly aligned" (tests say within
-   0.6 mm; ask for a close-up).
+   Settled 2026-12-19: the tips going back "not perfectly aligned" is the viewer's perspective
+   camera (a tip's top stands 8 mm above its hole's rim); with ORT (no perspective) they line up.
+   The model is within 0.07 mm. Not a bug.
 3. **Small items from the final review** (none breaks the demo; listed in `docs/LOG.md`): collision
    exemptions wider than the spec (whole carry, not only pick/place); no `run_state` events in the
    run record; `run_to` accepts a step past the end; run server port 8766 has no fallback (a second
