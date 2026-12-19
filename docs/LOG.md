@@ -464,3 +464,9 @@ Once both branches are merged it could read the keys from `primers.py`, which is
 Tests: the plan's 11 now use the new names, plus one new test (two cases) that `"clean"` and
 `"dimer"` are rejected; seen failing first, then 13 passed. Whole suite 82 passed.
 The Task 5 text in `docs/PLAN.md` was left as written; only its boxes are ticked.
+
+Then, with Sirio's go-ahead, `docs/PLAN.md` updated to match: every primer pair name in Tasks 4–10
+is now `bla-1673` (was `"clean"`) or `bla-1778` (was `"dimer"`); melt results (`"clean"`,
+`"dimer"`, `"mixed"`) are unchanged. Task 5's text now names `PRIMER_PAIR_NAMES`, explains the
+span check's place in the order, includes the neutral-names test and expects 13 passed. The
+Task 3 section was left alone: `docs/plans/03-truth-model.md` replaces it.
