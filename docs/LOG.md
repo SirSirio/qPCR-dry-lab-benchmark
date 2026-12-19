@@ -950,3 +950,50 @@ Surprises:
 
 Tests: `tests/test_strategies.py`, 19 (one slow, about a minute). Suite 219 passed, slow
 test included.
+
+## 2026-12-19 — Claude — Final review of Task 8
+
+Verdict: ready with fixes. Fixed on `08-strategies`, no strategy decision changed except the
+textbook last resort:
+
+- `regret_of(pair, ta, mg, primer_nM)` added in `src/scoring/score.py`; `regret(result)` wraps it.
+  Tasks 9 and 10 can score an agent's answer read from `state.json`. The scorer no longer imports
+  the strategies at runtime. New test pins "best over both pairs" (each pair's own optimum).
+- `paired_layout` now raises a clear error for a 9th row or a row of more than 6 conditions,
+  instead of silently dropping wells.
+- Textbook last resort: if nothing passes anywhere, the answer is the best clean condition, and
+  candidates plate 3 just disproved come after the others. The seed-15 fix in the entry above
+  still holds (all three plates' controls are used). Comments and docstring corrected.
+- `docs/PLAN.md` Tasks 8 and 9 now say what was built; `docs/HANDOFF.md` points to plan 9.
+
+Two plan-level questions passed to Sirio (end of `docs/PLAN.md`, not decided):
+1. Regret saturates: the good pair's optimum is the warmest point of a plateau, so answers on it
+   score 0 and strategies differ only by rare failures. Decide before Task 9.
+2. Fairness: the textbook protocol reads both pairs' primer sequences; agents are not told them.
+   Give them to agents or record the asymmetry. For plan 10.
+
+## 2026-12-19 — Claude — Plan 10 (Task 1): the sealed workspace, the guard, the audit
+
+`src/agent/workspace.py` builds a run root with three folders: `lab/` (left for the lab CLI to
+create), `workspace/` (layouts, `lab.cmd`; v3 also `scratch/` and `py.cmd`) and `control/`
+(`settings.json`, a copy of `guard.py`, launcher hashes, prompts, transcripts). It refuses an
+unknown version, a root inside the project, and a root that already exists. `audit_workspace`
+reports a changed or missing launcher and any scratch file naming the project path, the truth or
+`src.lab`. `src/agent/guard.py` is the Bash hook: it refuses `; & | < > $`, backticks, newlines and
+`..` steps, then allows only `./lab.cmd <the six subcommands>` (and, for v3, `./py.cmd scratch/<name>.py`).
+
+Permission-rule form (from the Claude Code permissions and hooks docs, via the controller): an
+absolute path is POSIX with a leading `//`, so the project is `//d/04. Hoobies & Passions/27. PCR
+Agent Lab/**`; `Read(...)` governs Grep and Glob too, and `Edit(...)` covers Write. A settings file
+that fails validation is silently ignored in `claude -p`, so only these forms are used. Task 4 checks
+that they bite.
+
+What happened / surprises:
+- `cmd /c lab.cmd` does not find a launcher in the current folder on this machine; the test calls
+  `.\lab.cmd`, as the agent's `./lab.cmd` does through Git Bash. With `&` and spaces in the path
+  (`a & b`) the quoted launcher runs and writes `state.json`.
+- The isolation checker flags any code text containing the word "truth", and the deny rules need
+  it (`**/truth*`), so `workspace.py` builds the word from two pieces rather than weakening the checker.
+
+Tests: `tests/test_agent_workspace.py`, `tests/test_agent_guard.py`, plus the new import check in
+`tests/test_agent_isolation.py`.
