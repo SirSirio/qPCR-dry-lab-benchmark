@@ -61,3 +61,11 @@ def test_descriptive_pair_names_are_not_valid(name):
     # The names are neutral on purpose: "clean"/"dimer" would tell the agent the answer.
     with pytest.raises(LayoutError, match=name):
         validate_layout(Layout({"A1": r(primer_pair=name)}))
+
+def test_importing_the_recipe_never_loads_the_hidden_model():
+    # src/agent/ imports this module, so nothing it pulls in may load src.lab.truth*.
+    import subprocess, sys
+    code = ("import sys; import src.lab.recipe; "
+            "print([m for m in sys.modules if m.startswith('src.lab.truth')])")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"

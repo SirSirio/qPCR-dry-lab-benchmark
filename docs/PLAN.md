@@ -580,7 +580,7 @@ git commit -m "noise: dispense error, read noise, tip faults, edge evaporation, 
 - Test: `tests/test_recipe.py`
 
 **Interfaces:**
-- Consumes: `PRIMER_PAIRS` keys (from `src/lab/primers.py`) — but **by name only**, as the literal tuple `PRIMER_PAIR_NAMES = ("bla-1673", "bla-1778")`, because `src/agent/` eventually imports this module and must not reach `truth.py`. The names are neutral on purpose: `"clean"`/`"dimer"` would tell the agent which pair is the bad one.
+- Consumes: `PRIMER_PAIRS` keys from the public `src/lab/primers.py`, as `PRIMER_PAIR_NAMES = tuple(PRIMER_PAIRS)` (`("bla-1673", "bla-1778")`) — never from `truth.py`, because `src/agent/` eventually imports this module and must not reach it. The names are neutral on purpose: `"clean"`/`"dimer"` would tell the agent which pair is the bad one.
 - Produces:
   - `@dataclass(frozen=True) Recipe: annealing_temp_c: float, mg_mM: float, primer_pair: str, primer_nM: float, template_copies: float, cycles: int`, plus `from_dict`/`to_dict`
   - `@dataclass(frozen=True) Layout: wells: dict[str, Recipe]`, plus `from_dict`/`to_dict`
@@ -666,6 +666,14 @@ def test_descriptive_pair_names_are_not_valid(name):
     # The names are neutral on purpose: "clean"/"dimer" would tell the agent the answer.
     with pytest.raises(LayoutError, match=name):
         validate_layout(Layout({"A1": r(primer_pair=name)}))
+
+def test_importing_the_recipe_never_loads_the_hidden_model():
+    # src/agent/ imports this module, so nothing it pulls in may load src.lab.truth*.
+    import subprocess, sys
+    code = ("import sys; import src.lab.recipe; "
+            "print([m for m in sys.modules if m.startswith('src.lab.truth')])")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
 ```
 
 - [x] **Step 2: Run it to verify it fails**
@@ -680,7 +688,7 @@ Check in the order the table lists, and raise on the first failure — a validat
 - [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_recipe.py -v`
-Expected: 13 passed
+Expected: 14 passed
 
 - [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 

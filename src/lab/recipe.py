@@ -1,7 +1,7 @@
 """The well recipe, the plate layout, and the validator that rejects impossible layouts.
 
 Pure data and validation: no PyLabRobot, and no `truth.py`. `src/agent/` will import this
-module, so the primer pair names are written out here as literals rather than read from the
+module, so the primer pair names come from the public `src/lab/primers.py`, never from the
 hidden model.
 """
 from __future__ import annotations
@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass, fields
 from typing import Any, Mapping
+
+from src.lab.primers import PRIMER_PAIRS
 
 ROWS = "ABCDEFGH"
 COLUMNS = tuple(range(1, 13))
@@ -20,9 +22,9 @@ PRIMER_RANGE_NM = (50.0, 1000.0)
 TEMPLATE_RANGE = (0.0, 1e6)
 CYCLES_RANGE = (20, 45)
 
-# Neutral names on purpose: "clean"/"dimer" would tell the agent which pair is the bad one.
-# They must match the keys of PRIMER_PAIRS in src/lab/primers.py (built on 03-truth-model).
-PRIMER_PAIR_NAMES = ("bla-1673", "bla-1778")
+# Neutral names (bla-1673, bla-1778) on purpose: "clean"/"dimer" would tell the agent which
+# pair is the bad one.
+PRIMER_PAIR_NAMES = tuple(PRIMER_PAIRS)
 MAX_WELLS = len(ROWS) * len(COLUMNS)
 
 _RANGES = {

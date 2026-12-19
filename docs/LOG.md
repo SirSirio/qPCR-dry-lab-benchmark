@@ -679,3 +679,14 @@ is now `bla-1673` (was `"clean"`) or `bla-1778` (was `"dimer"`); melt results (`
 `"dimer"`, `"mixed"`) are unchanged. Task 5's text now names `PRIMER_PAIR_NAMES`, explains the
 span check's place in the order, includes the neutral-names test and expects 13 passed. The
 Task 3 section was left alone: `docs/plans/03-truth-model.md` replaces it.
+
+## 2026-12-19 — Claude — Task 5: pair names read from `primers.py`
+
+Plan 3 was merged into `main` (41833a4), so `main` was merged into `05-recipe` (one conflict, at
+the end of this file; both sides kept). `recipe.py` now takes `PRIMER_PAIR_NAMES =
+tuple(PRIMER_PAIRS)` from the public `src/lab/primers.py` instead of writing the names out, so
+they cannot drift apart. `primers.py` imports only the standard library. New test: importing
+`src.lab.recipe` in a fresh interpreter loads nothing under `src.lab.truth*` (the isolation
+guard reads only `src/agent/`'s text, and the agent will import this module); seen failing with
+a temporary `import src.lab.truth` added, passing without it. Task 5 text in `docs/PLAN.md`
+updated to match; 14 recipe tests. Whole suite 121 passed.
