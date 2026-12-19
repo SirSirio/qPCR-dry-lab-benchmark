@@ -8,8 +8,8 @@ onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
 `02b-real-instruments`** (plan `docs/plans/02b-real-instruments.md`), **merged into `main`**
 (`1d38e28`, suite 141 passed). Next on the main line: plan 6 (wiring); its interface to the
 workcell (`build_workcell`, `move_plate_to`, the field names, 8 row zones) is unchanged.
-**Plan 6 (wiring) merged. Plan 7 (run folder, costs, CLI) built on branch `07-run-state-cli`,
-reviewed and fixed, suite 200 passed; not yet merged.** Next: plan 8 (three non-LLM strategies).
+**Plan 6 (wiring) merged. Plan 7 (run folder, costs, CLI) merged into `main`
+(`b671cb4`), reviewed and fixed, suite 200 passed.** Next: plan 8 (three non-LLM strategies).
 For plan 10: the agent's run folder must be read-only to it (it could edit `state.json`).
 
 ## Working with Sirio
