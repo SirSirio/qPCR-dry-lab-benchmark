@@ -498,7 +498,7 @@ git commit -m "truth: true optimum by the warmest-clean-Ta rule; calibration pin
     their paths
   - `python -m src.lab.truth_plot` → `plot_all(Path("out/truth"))`, prints the paths
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_truth_plot.py
@@ -513,12 +513,12 @@ def test_the_three_pictures_are_written(tmp_path):
         assert p.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and p.stat().st_size > 10_000
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_truth_plot.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.truth_plot'`
 
-- [ ] **Step 3: Implement `src/lab/truth_plot.py`**
+- [x] **Step 3: Implement `src/lab/truth_plot.py`**
 
 Force the `Agg` backend at import. Maps: x = Ta, y = Mg²⁺, colour = Cq (lower = better, one
 sequential colour scale shared by both maps, colour bar labelled "Cq (cycles)"); points where
@@ -528,21 +528,21 @@ drawn at 40 with a dashed line labelled "undetermined". Titles say the pair name
 small print, "hidden truth — never shown to the agent". Use the `dataviz` skill's guidance for
 colours and labels.
 
-- [ ] **Step 4: Run the whole suite**
+- [x] **Step 4: Run the whole suite**
 
 Run: `.venv\Scripts\python.exe -m pytest -p no:cacheprovider -q`
 Expected: every test passes (the 62 existing ones plus 34 new). If the twin's server tests
 collide with a running twin on another branch (ports), re-run them once the other run stops;
 do not change them.
 
-- [ ] **Step 5: By eye, with Sirio**
+- [ ] **Step 5: By eye, with Sirio** (pictures made 2026-12-19; awaiting Sirio's look)
 
 Run `.venv\Scripts\python.exe -m src.lab.truth_plot` and show the three pictures. Check with
 Sirio, in plain words: the clean pair has a broad good region with its star a few degrees
 below Tm; the dimer pair's good region starts higher and its NTC glows on the cold side; too
 little Mg²⁺ fails. Record what Sirio saw and said in `docs/LOG.md`.
 
-- [ ] **Step 6: Docs, tick, commit**
+- [x] **Step 6: Docs, tick, commit**
 
 - `docs/HANDOFF.md`: a "Phase 2 — truth model" section (what exists, the two optima, spec §10's
   consequences for later phases, open questions).

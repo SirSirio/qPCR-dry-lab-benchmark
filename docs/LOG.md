@@ -460,3 +460,14 @@ Mg²⁺) over Ta 48–72 step 0.5 × Mg²⁺ 0.5–6.0 step 0.05. Results, ident
 
 All calibration targets of spec §6 pass with the five constants unchanged (4.5, 1.5, 0.1, 9.0,
 1e-8). 33 truth tests pass.
+
+## 2026-12-19 — Claude — Plan 3 Task 5: the pictures
+
+`src/lab/truth_plot.py` writes `out/truth/cq_map_bla-1673.png`, `cq_map_bla-1778.png` (Cq over
+Ta × Mg²⁺, failing settings hatched, optimum starred) and `ta_curves.png` (one panel per pair:
+100 copies, 10 000 copies, no template; never-crossing wells drawn as gaps). Whole suite: 96
+passed.
+
+What the pictures show: the clean pair works over a broad block (Ta up to ~61 °C, Mg²⁺ 1–6 mM)
+with its star 2.3 °C below Tm; the dimer pair works only in a narrow band at 58–62 °C, because
+colder its no-template control lights up. Not yet seen by Sirio (Step 5 open).
