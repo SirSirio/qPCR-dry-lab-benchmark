@@ -64,10 +64,14 @@ SEALER_NEST = Coordinate(442.2, 21.5, 114.0)
 # front faces the robot (+x), so here 560 along x. Stands left of the chassis on a shelf 100 mm
 # below the bench (Sirio: the two may stand on different height planes, lined up in x and y).
 QPCR_SIZE = (560.0, 330.0, 360.0)
-QPCR_LOCATION = Coordinate(-676.215, 92.2, -180.5)        # deck frame -> abs x -560..0, z -100..260
+QPCR_LOCATION = Coordinate(-676.215, 92.2, -180.5)        # deck frame: x -560..0, z -100..260 from the robot
 # ESTIMATE: the block, lid retracted, 90 mm behind the front face and 40 mm under the top; plate
-# centre at abs (-90, 355), 7 mm inside the arm's leftmost reach facing left.
+# centre 90 mm left of the chassis, 7 mm inside the arm's leftmost reach facing left.
 QPCR_NEST = Coordinate(406.1, 122.3, 320.0)
+
+# Where the robot stands in the room the 3D view draws: far enough in that the qPCR machine on its
+# left stays inside the room. Everything else is placed relative to the deck.
+STAR_AT = Coordinate(700.0, 300.0, 0.0)
 
 TIP_RAIL = 20      # the tips moved right, freeing the deck's back-left for the sealer
 HOME_SITE = 2      # site 0 is too far forward for a gripper facing left (elbow y < 178.6)
@@ -137,7 +141,7 @@ async def build_workcell() -> Workcell:
     deck.assign_child_resource(cycler, location=QPCR_LOCATION, ignore_collision=True)
 
     facility = Facility(name="facility", size_x=2600, size_y=1400, size_z=1000)
-    facility.assign_child_resource(star, location=Coordinate(0, 0, 0))
+    facility.assign_child_resource(star, location=STAR_AT)
 
     await star.setup()
     await lh.setup()

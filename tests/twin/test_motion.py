@@ -164,7 +164,8 @@ def test_the_gripper_reaches_into_the_qpcr_machine_from_the_left():
             if event["type"] == "segment" and event.get("action") == "close the jaws":
                 seen["closed"] = pad_gaps()
             if event["type"] == "segment" and event.get("action") == "release":
-                seen[wc.plate.parent.name] = (ctx.arm.finger_centre().x, *pad_gaps())
+                left_of_robot = ctx.arm.finger_centre().x - wc.star.get_absolute_location().x
+                seen[wc.plate.parent.name] = (left_of_robot, *pad_gaps())
 
         def pad_gaps():
             pads = [r for r in wc.deck.get_all_children()

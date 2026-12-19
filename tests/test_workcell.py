@@ -115,9 +115,10 @@ def test_the_left_side_is_open():
 
 def test_the_qpcr_machine_stands_beside_the_robot():
     wc = run(build_workcell())
-    at = wc.cycler.get_absolute_location()
-    assert at.x + wc.cycler.get_size_x() <= 0.0          # left of the robot's chassis
-    assert at.z < 0.0                                    # on a shelf below the bench
+    at, robot = wc.cycler.get_absolute_location(), wc.star.get_absolute_location()
+    assert at.x + wc.cycler.get_size_x() <= robot.x      # left of the robot's chassis
+    assert at.z < robot.z                                # on a shelf below the bench
+    assert at.x >= 0.0 and at.y >= 0.0                   # inside the room the 3D view draws
 
 
 def test_nothing_overlaps_the_instruments():
