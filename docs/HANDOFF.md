@@ -45,7 +45,7 @@ main branch; there is no remote.
 | `ff97ee3` | plan 2b Task 1 — Hamilton sealer on the deck, CFX Opus beside the robot |
 | `34271b6` | plan 2b Task 2 — every carry grips from the left, into the qPCR machine |
 
-Whole suite on `02b-real-instruments`: **112 passed** (about 3½ minutes; truth-model tests included)
+Whole suite on `02b-real-instruments`: **114 passed** (about 3½ minutes; truth-model tests included)
 
 ## What exists and works
 
@@ -103,9 +103,9 @@ not from the master plan's older two-knob wording — the known stale spots were
 From `docs/plans/02-digital-twin.md`:
 
 1. **Sirio looks at the real instruments** (the twin running on `02b-real-instruments`), then
-   merge into `main`. Open choice found while building: **the drawn jaws never close** in the
-   simulator (open 140.7 mm while "holding" the plate), facing front or left, older than this
-   work; a twin-only fix would draw them shut at the plate's width. Sirio to decide.
+   merge into `main`. Jaws now drawn closed on the plate (Sirio asked). The 96-head stands
+   ~190 mm out past the chassis when the arm reaches left (real: Hamilton sells a side housing for
+   it); it clears both instruments, pinned by a test. Option if wanted: a STARlet without 96-head.
    (The old "fast `move_plate_to` frame mix" item is retired: `move_plate_to` has no arm path now.)
 2. **Done 2026-12-19 on `02b-real-instruments`, kept for the record: real instrument shapes** (Sirio, 2026-12-19: "reconstruct
    the shapes from real things, not improvise them"). The sealer dock (150 × 110 × 180 mm) and
@@ -185,7 +185,6 @@ From `docs/plans/02-digital-twin.md`:
 
 ## Open questions for Sirio (skipped during the session)
 
-- Should the twin draw the jaws closed on the plate? (they never close in the simulator)
 - When pressing Play, does the plate visibly ride with the gripper? (closes Phase 1 Step 9;
   Sirio said "it works now" on 2026-12-19 but did not answer this one point.)
 - Learning questions left unanswered: why a version-check test is worth having; why the twin must

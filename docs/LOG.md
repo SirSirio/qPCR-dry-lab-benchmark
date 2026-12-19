@@ -697,3 +697,26 @@ in the qPCR box at the PCR step.
 Found, not fixed: the drawn jaws never close in the simulator (open 140.7 mm while "holding"),
 facing front or left — older than this work, and possibly what Sirio meant by the gripper not
 closing. A twin-only fix would draw them shut at the plate's width; Sirio to decide.
+
+## 2026-12-19 — Claude — The jaws close; the 96-head sticking out on the left
+
+Sirio: "make them close a bit better", and asked whether the 96-head going outside the robot when
+the arm reaches left is accounted for, and whether another arm configuration would avoid it.
+
+- **Jaws.** The simulator's force-sensed close feels nothing, so the drawn jaws stayed fully open
+  while the model carried the plate. Now, when they still read open after the close, the twin
+  drives them to where a real grip ends (PyLabRobot measured 85.5 mm → 80.3 mm); on a real robot
+  that check is a no-op. Test `test_the_drawn_jaws_close_on_the_plate_while_it_is_held` (seen
+  failing at 136.7 mm between the pads' inner faces; now 83.3).
+- **96-head.** Real: Hamilton's manual lists a "Housing Extension MPH" (PN 188122, "can be mounted
+  on either side") for instruments with a 96/384 multi-probe head, i.e. the arm carries the head
+  past the chassis side; PyLabRobot draws that housing by default (we turned it off to make room
+  for the qPCR machine). Measured here: reaching into the qPCR machine takes the arm to within
+  ~7 mm of its leftmost X; the 96-head then stands ~190 mm past the chassis, toward the back, its
+  underside 424 mm above the bench: 120 mm above the sealer's overhang, 164 mm above the qPCR
+  machine's top and 41 mm behind it. No clash in the model; the collision checks do not cover the
+  arm's own parts, so `test_the_96_head_passes_clear_of_the_instruments_with_the_arm_at_its_leftmost`
+  pins it. The workflow never uses the 96-head. Not researched: the order of modules on the arm
+  (Hamilton fixes it per configuration; PyLabRobot has one); a STARlet without a 96-head is a common
+  real configuration and would remove the overhang (PyLabRobot ships only 96/384-head recordings).
+Suite 114 passed.
