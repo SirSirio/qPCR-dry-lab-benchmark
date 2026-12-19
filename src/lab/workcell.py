@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 from pylabrobot.hamilton.star.device import STARlet, STARDevice
 from pylabrobot.legacy.liquid_handling import LiquidHandler
+from pylabrobot.legacy.liquid_handling.standard import GripDirection
 from pylabrobot.legacy.liquid_handling.backends.chatterbox import LiquidHandlerChatterboxBackend
 from pylabrobot.legacy.sealing import Sealer
 from pylabrobot.legacy.thermocycling import Thermocycler, ThermocyclerChatterboxBackend
@@ -189,7 +190,10 @@ async def move_plate_to(workcell: Workcell, destination: ResourceHolder) -> None
     if not _is_under(destination, workcell.deck):
         raise ValueError(f"Resources '{destination.name}' is not in the subtree of 'deck'. "
                          "This operation is not currently supported.")
-    await workcell.lh.move_plate(workcell.plate, destination)
+    # Gripped from the left, as the twin's arm does (`src.twin.motion.FACING`).
+    await workcell.lh.move_plate(workcell.plate, destination, pickup_direction=GripDirection.LEFT,
+                                 drop_direction=GripDirection.LEFT,
+                                 pickup_distance_from_top=GRIP_DEPTH_MM)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ import asyncio
 import math
 from typing import Awaitable, Callable, Optional
 
+from pylabrobot.legacy.liquid_handling.standard import GripDirection
 from pylabrobot.resources.coordinate import Coordinate
 
 from src.lab.workcell import GRIP_DEPTH_MM, _finger_offset, _is_under, grip_point
@@ -223,7 +224,7 @@ async def _raise(ctx, label: str) -> None:
 async def carry_plate(ctx, destination) -> None:
     """Carry the plate from where it is to `destination`, paced and announced.
 
-    The same route as `src.lab.workcell.move_plate_to`. If the run is stopped part-way, the plate
+    `src.lab.workcell.move_plate_to` files the plate the same way, with no motion. If the run is stopped part-way, the plate
     stays where the arm has it (in the gripper, or still on its holder): it is never filed at the
     destination unless it was really put down there.
     """
@@ -257,7 +258,10 @@ async def _carry(ctx, destination, source) -> None:
     async def open_and_put_down():
         await iswap.gripper_open()
         arm.release()
-        await wc.lh.move_plate(plate, destination)   # the plate now belongs to its new holder
+        # The plate now belongs to its new holder, and the books say how it was held.
+        await wc.lh.move_plate(plate, destination, pickup_direction=GripDirection.LEFT,
+                               drop_direction=GripDirection.LEFT,
+                               pickup_distance_from_top=GRIP_DEPTH_MM)
         await arm.read()                             # where the simulator left the arm
 
     await announce(ctx, f"--- move the plate: {plate.parent.name} -> {destination.name} ---")

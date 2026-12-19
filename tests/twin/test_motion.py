@@ -153,9 +153,9 @@ def test_drawn_gripper_is_at_the_fingers():
 
 
 def test_the_gripper_reaches_into_the_qpcr_machine_from_the_left():
-    """The CFX Opus stands beside the robot, left of its chassis: the arm faces left, grips the
-    plate across its width (the jaws close across the way the gripper points: along Y) and sets
-    it down off the deck."""
+    """The CFX Opus stands beside the robot, left of its chassis: the arm faces left (its jaws
+    then stand apart along Y) and sets the plate down off the deck. The grip width itself is
+    checked by `test_the_drawn_jaws_close_on_the_plate_while_it_is_held`."""
     async def go():
         wc = await build_workcell()
         seen = {}
@@ -181,7 +181,7 @@ def test_the_gripper_reaches_into_the_qpcr_machine_from_the_left():
     finger_x, _, _ = seen["qpcr"]
     assert finger_x < 0.0                     # left of the robot's chassis
     apart_x, apart_y = seen["closed"]
-    assert apart_y > apart_x                  # the jaws close along Y, across the plate's width
+    assert apart_y > apart_x                  # facing left: the jaws stand apart along Y
 
 
 def test_the_drawn_jaws_close_on_the_plate_while_it_is_held():
@@ -209,3 +209,32 @@ def test_the_drawn_jaws_close_on_the_plate_while_it_is_held():
     width = wc.plate.get_size_y()
     assert held and all(width - 15.0 < g < width for g in held), (min(held), max(held))
     assert after[-1] > width                         # open again once the plate is put down
+
+
+def test_the_liquid_handler_records_each_carry_as_a_left_grip():
+    """The books must match the picture: PyLabRobot is told the plate was gripped from the left,
+    the way the arm turns, at the depth the fingers really close (a real backend would act on it)."""
+    from pylabrobot.legacy.liquid_handling.standard import GripDirection
+    from src.lab.workcell import GRIP_DEPTH_MM
+
+    async def go():
+        wc = await build_workcell()
+        seen = []
+        backend = wc.lh.backend
+        real_pick, real_drop = backend.pick_up_resource, backend.drop_resource
+
+        async def record_pick(pickup, **kw):
+            seen.append(("pick", pickup.direction, pickup.pickup_distance_from_top))
+            return await real_pick(pickup, **kw)
+
+        async def record_drop(drop, **kw):        # PyLabRobot checks the parameter's name
+            seen.append(("drop", drop.direction, drop.pickup_distance_from_top))
+            return await real_drop(drop, **kw)
+        backend.pick_up_resource, backend.drop_resource = record_pick, record_drop
+        ctx = playing_ctx(wc, 8.0)
+        for stop in (wc.sealer_dock, wc.cycler):
+            await carry_plate(ctx, stop)
+        return seen
+    seen = run(go())
+    assert len(seen) == 4
+    assert all(d is GripDirection.LEFT and depth == GRIP_DEPTH_MM for _, d, depth in seen), seen
