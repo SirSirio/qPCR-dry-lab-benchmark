@@ -1,6 +1,7 @@
 """The sealed run root: its folders, launchers, settings and audit."""
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -66,7 +67,7 @@ def test_the_guard_is_wired_as_a_bash_hook(paths):
     entry = _settings(paths)["hooks"]["PreToolUse"][0]
     assert entry["matcher"] == "Bash"
     command = entry["hooks"][0]["command"]
-    assert "guard.py" in command and command.endswith(" v3 || exit 2")
+    assert "guard.cmd" in command and command.endswith(" v3 || exit 2")
     assert paths.guard.is_file()
 
 
@@ -196,9 +197,10 @@ def test_a_hook_whose_python_cannot_start_blocks_the_call(tmp_path):
         pytest.skip("Git Bash is not installed here")
     p = make_workspace("v0", tmp_path / "r")
     command = _settings(p)["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
-    broken = command.replace("python.exe", "no-such-python.exe")
-    assert broken != command
-    done = subprocess.run([bash, "-c", broken], input="{}", capture_output=True, text=True)
+    text = p.guard_cmd.read_text(encoding="utf-8")
+    p.guard_cmd.write_text(text.replace("python.exe", "no-such-python.exe"), encoding="utf-8")
+    assert "no-such-python" in p.guard_cmd.read_text(encoding="utf-8")
+    done = subprocess.run([bash, "-c", command], input="{}", capture_output=True, text=True)
     assert done.returncode == 2
 
 
@@ -316,3 +318,17 @@ def test_git_bash_drive_spellings_are_understood(tmp_path):
     path = _transcript(tmp_path, ("Read", {"file_path": git_bash}), ("Read", {"file_path": outside}))
     hits = audit_transcript(path, paths, "v3")
     assert len(hits) == 1 and "not-the-workspace" in hits[0] and "outside" in hits[0]
+
+
+def test_the_hook_command_does_not_tell_the_agent_where_the_project_is(paths):
+    command = _settings(paths)["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    text = re.sub(r"[\\/]+", "/", command.lower())
+    here = PROJECT.as_posix().lower()
+    assert here not in text and "/" + here[0] + here[2:] not in text
+    assert ".venv" not in text and "guard.cmd" in text
+
+
+def test_a_changed_guard_cmd_is_caught(paths):
+    with open(paths.guard_cmd, "a", encoding="utf-8") as f:
+        f.write("exit 0\r\n")
+    assert any("guard.cmd was changed" in p for p in audit_workspace(paths, "v3"))

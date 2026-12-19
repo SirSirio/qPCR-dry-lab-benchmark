@@ -49,6 +49,10 @@ class RunPaths:
         return self.control / "settings.json"
 
     @property
+    def guard_cmd(self) -> Path:
+        return self.control / "guard.cmd"
+
+    @property
     def guard(self) -> Path:
         return self.control / "guard.py"
 
@@ -79,6 +83,10 @@ def _launchers(version: str, paths: RunPaths) -> dict[Path, bytes]:
     found = {paths.workspace / "lab.cmd": _cmd_bytes(
         ["@echo off", "setlocal", f'set "PYTHONPATH={PROJECT}"',
          f'"{_python()}" -m src.lab.cli %* --run-dir "{paths.lab}"'])}
+    # The hook runs this, not python.exe directly: Claude Code shows the agent the hook's command
+    # line when it refuses a call, and that line must not name the project.
+    found[paths.guard_cmd] = _cmd_bytes(
+        ["@echo off", f'"{_python()}" -I "{paths.guard}" %*'])
     if version == "v3":
         found[paths.workspace / "py.cmd"] = _cmd_bytes(["@echo off", f'"{_python()}" -I %*'])
     return found
@@ -99,7 +107,8 @@ def _settings(version: str, paths: RunPaths) -> dict:
         allow += ["Bash(./py.cmd scratch/*)", "Edit(./scratch/**)"]
         deny.append("Edit(./py.cmd)")
     # `|| exit 2`: if Python cannot start or guard.py does not compile, the call must be blocked
-    command = f'"{_python().as_posix()}" -I "{paths.guard.as_posix()}" {version} || exit 2'
+    # cd first, then cmd with a relative name: Git Bash cannot start a .cmd whose own path holds '&'
+    command = (f'cd "{paths.control.as_posix()}" && cmd //c ".\\guard.cmd" {version} || exit 2')
     return {
         "autoMemoryEnabled": False,
         "permissions": {"allow": allow, "deny": deny},
