@@ -15,11 +15,13 @@ FRESH_SESSION = ("This is a fresh session: your earlier rounds' thinking is gone
 
 
 def _state_text(paths: RunPaths) -> str:
-    """The run's state as pretty JSON, or "not started" while there is no state.json."""
+    """The run's state as `status` shows it (pretty JSON), or "not started" while there is no state.json."""
     try:
         state = json.loads((paths.lab / "state.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return "not started"
+    if isinstance(state, dict):                      # the view `./lab.cmd status` prints
+        state["read"] = list(state.pop("measurements", {}))
     return json.dumps(state, indent=2)
 
 

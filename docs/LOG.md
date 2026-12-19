@@ -1004,3 +1004,4 @@ What happened / surprises:
 
 Tests: `tests/test_agent_runner.py` (forbidden phrases, cumulative, v0 completeness, the prompt
 with a real started run).
+- Review found the worked examples leaked the answer: the submit example and the layout example both sat near the clean pair's best conditions. They are now placeholder tokens and a symmetric layout at 66 C, 4.0 mM, 150 nM for both pairs, and a test checks every example against the answer key. The prompt also now shows the `status`-shaped view (`read`, no `measurements`).
