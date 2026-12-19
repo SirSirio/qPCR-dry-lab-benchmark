@@ -306,3 +306,18 @@ def test_a_crash_leaves_a_readable_record(tmp_path, monkeypatch):
                                                                               monkeypatch))
     rec = json.loads(next((tmp_path / "runs").glob("*/control/record.json")).read_text("utf-8"))
     assert rec["outcome"] == "crashed" and rec["ended"]
+
+
+def test_a_missing_job_object_is_recorded_and_the_tree_still_ends(tmp_path, monkeypatch):
+    from src.agent import runner
+    monkeypatch.setattr(runner, "_assign_job", lambda kernel, job, proc: False)
+    root, rec = _run(tmp_path, monkeypatch, "hang", rounds=1, round_minutes=0.05)
+    first = rec["rounds"][0]
+    assert first["timed_out"] is True and first["job"] is False
+    assert "AssignProcessToJobObject" in first["job_error"]
+    assert _gone(int((root / "workspace" / "fake.pid").read_text()))
+
+
+def test_a_normal_round_records_that_it_ran_in_a_job(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "idle", rounds=1)
+    assert rec["rounds"][0]["job"] is True and rec["rounds"][0]["job_error"] is None

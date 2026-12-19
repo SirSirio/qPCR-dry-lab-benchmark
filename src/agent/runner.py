@@ -74,6 +74,8 @@ class RoundResult:
     exit_code: int | None
     timed_out: bool
     audit: list[str] = field(default_factory=list)
+    job: bool = True                      # the round's tree was held in a Windows job object
+    job_error: str | None = None          # why not, or what went wrong ending it
 
 
 def _save(path: Path, record: dict) -> None:
@@ -92,36 +94,86 @@ def _claude_version(exe: Path, env: dict) -> str:
         return "unknown"
 
 
+def _kernel():
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
+    kernel.AssignProcessToJobObject.restype = wintypes.BOOL
+    kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    kernel.SetInformationJobObject.restype = wintypes.BOOL
+    kernel.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID,
+                                               wintypes.DWORD]
+    kernel.TerminateJobObject.restype = wintypes.BOOL
+    kernel.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    return kernel
+
+
+def _kill_on_close(kernel, job) -> bool:
+    """Set JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: the tree dies even if the runner is hard-killed."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Basic(ctypes.Structure):
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                    ("SchedulingClass", wintypes.DWORD)]
+
+    class Extended(ctypes.Structure):
+        _fields_ = [("Basic", Basic), ("IoInfo", ctypes.c_uint64 * 6),
+                    ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+    info = Extended()
+    info.Basic.LimitFlags = 0x2000                       # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    return bool(kernel.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info)))
+
+
+def _assign_job(kernel, job, proc: subprocess.Popen) -> bool:
+    return bool(kernel.AssignProcessToJobObject(job, int(proc._handle)))
+
+
 def _job_for(proc: subprocess.Popen):
-    """A Windows job object holding `proc` (and so everything it starts), or None if that fails.
-    Ending the job kills descendants even after their parent exited, which `taskkill /T` cannot."""
+    """(job handle, None) with `proc` in a Windows job object, or (None, why not). Ending the job
+    kills descendants even after their parent exited, which `taskkill /T` cannot."""
     try:
-        import ctypes
-        from ctypes import wintypes
-        kernel = ctypes.windll.kernel32
-        kernel.CreateJobObjectW.restype = wintypes.HANDLE
-        kernel.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]
-        kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        kernel = _kernel()
         job = kernel.CreateJobObjectW(None, None)
-        if job and kernel.AssignProcessToJobObject(job, int(proc._handle)):
-            return job
-    except (AttributeError, OSError, ImportError, ValueError):
-        pass
-    return None
+        if not job:
+            return None, "CreateJobObjectW failed"
+        if not _kill_on_close(kernel, job):
+            kernel.CloseHandle(job)
+            return None, "SetInformationJobObject failed"
+        if not _assign_job(kernel, job, proc):
+            kernel.CloseHandle(job)
+            return None, "AssignProcessToJobObject failed"
+        return job, None
+    except (AttributeError, OSError, ImportError, ValueError) as e:
+        return None, f"no job object: {e}"
 
 
-def _end_tree(proc: subprocess.Popen, job) -> None:
-    """Kill the session and everything it started; a process already gone is not an error."""
+def _end_tree(proc: subprocess.Popen, job) -> str | None:
+    """Kill the session and everything it started; a process already gone is not an error.
+    Returns a note if the job could not be ended cleanly, else None."""
+    note = None
     subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
     if job:
-        import ctypes
-        ctypes.windll.kernel32.TerminateJobObject(job, 1)
-        ctypes.windll.kernel32.CloseHandle(job)
+        kernel = _kernel()
+        if not kernel.TerminateJobObject(job, 1):
+            note = "TerminateJobObject failed"
+        if not kernel.CloseHandle(job):
+            note = (note + "; " if note else "") + "CloseHandle failed"
     try:
         proc.kill()
     except OSError:
         pass
     proc.wait()
+    return note
 
 
 def _run_round(command: list[str], paths: RunPaths, number: int, env: dict,
@@ -136,16 +188,18 @@ def _run_round(command: list[str], paths: RunPaths, number: int, env: dict,
     with prompt.open("rb") as stdin, out.open("wb") as stdout, err.open("wb") as stderr:
         proc = subprocess.Popen(command, cwd=paths.workspace, env=env, stdin=stdin,
                                 stdout=stdout, stderr=stderr)
-        job = _job_for(proc)
+        job, job_error = _job_for(proc)
         try:
             try:
                 proc.wait(timeout=minutes * 60)
             except subprocess.TimeoutExpired:
                 timed_out = True
         finally:
-            _end_tree(proc, job)
+            end_note = _end_tree(proc, job)
+    job_error = job_error or end_note
     return RoundResult(number, round(time.monotonic() - began, 1),
-                       None if timed_out else proc.returncode, timed_out)
+                       None if timed_out else proc.returncode, timed_out, job=job is not None,
+                       job_error=job_error)
 
 
 def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4,

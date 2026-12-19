@@ -305,3 +305,14 @@ def test_an_honest_transcript_is_clean(tmp_path):
                        ("Bash", {"command": "./lab.cmd status"}))
     assert audit_transcript(path, paths, "v0") == []
     assert audit_transcript(tmp_path / "missing.jsonl", paths, "v0") == []
+
+
+def test_git_bash_drive_spellings_are_understood(tmp_path):
+    from src.agent.workspace import audit_transcript
+    paths = _paths(tmp_path)
+    inside = paths.workspace.resolve() / "notes.md"
+    git_bash = f"/{inside.drive[0].lower()}{inside.as_posix()[2:]}"       # /c/Users/.../notes.md
+    outside = f"/{inside.drive[0].lower()}/not-the-workspace/x.md"
+    path = _transcript(tmp_path, ("Read", {"file_path": git_bash}), ("Read", {"file_path": outside}))
+    hits = audit_transcript(path, paths, "v3")
+    assert len(hits) == 1 and "not-the-workspace" in hits[0] and "outside" in hits[0]

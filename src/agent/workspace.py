@@ -231,6 +231,7 @@ def _tool_calls(transcript: Path):
 
 
 def _leaves_workspace(target: str, paths: RunPaths) -> bool:
+    target = re.sub(r"^/([A-Za-z])/", lambda m: m.group(1).upper() + ":/", target)  # Git Bash /d/...
     try:
         resolved = (paths.workspace / target).resolve()   # an absolute target replaces the base
         resolved.relative_to(paths.workspace.resolve())
