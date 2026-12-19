@@ -637,3 +637,34 @@ only, no code touched.
 One left for Sirio: `docs/DECISIONS.md` line 176 still says v3 gets "a model-fitting tool". Claude
 does not edit that file by project rule, and later entries there override earlier ones, so nothing
 is broken — a replacement entry is drafted in the chat for Sirio to paste.
+
+## 2026-12-19 — Claude — Plan 4 (master Task 4): noise and faults
+
+Branch `04-noise` (worktree `.claude/worktrees/04-noise`), from `main` d8a90cc.
+`src/lab/noise.py`: `NoiseModel` (3 % dispense CV, Cq read σ 0.15, 1-in-200 tip failures, 8 %
+edge-well volume loss, plate drift σ 0.4 °C), `Fault`, `perturb_contents`, `perturb_reading`.
+Draw order fixed (drift, then per-well volume error, then per-well tip faults), wells visited
+A1…A12, B1…H12. Only tip failures are reported; the other four are silent. `tests/test_noise.py`:
+7 passed (the plan's 6 + 1). Whole suite: 114 passed.
+
+Three departures from the plan's text, each for a reason:
+- **Primer names.** The plan's tests say `"clean"`; the real pairs (plan 3) are `bla-1673` and
+  `bla-1778`, deliberately neutral so the agent can't tell the trap from the name. Tests use
+  `bla-1673`. Noise itself does not care which pair it is.
+- **The edge-well test** checked A1 alone on seed 3. Measured over 1000 seeds, 3 % dispense scatter
+  pushes a single edge well below the test's 1.05× line 13 % of the time, and seed 3 is one of
+  those (A1 = 1.006×, while edge wells average 1.093× and centre wells 1.0007× — the code is right).
+  The test now compares averages over the 36 edge and 60 centre wells, which checks the same claim
+  without depending on one draw. Choosing a lucky seed instead would have hidden the fragility.
+- **Added:** a well that never lit up (melt "none", Cq reported as the cycle count) gets no read
+  noise. A real instrument reports "undetermined", not 40 ± 0.15; jittering it would make an empty
+  well look like a weak signal.
+
+Evaporation concentrates Mg and primer but not template copies (a count of molecules, not a
+concentration). A failed tip leaves Mg in the well, as the plan specifies only primer and template
+go to zero.
+
+**Found for Task 6, not fixed here:** branch `05-recipe` hard-codes the primer pair names as
+`("clean", "dimer")` (per the master plan's Task 5 text), but the real names are `bla-1673` and
+`bla-1778`. A recipe naming a real pair will be rejected by the validator, and one it accepts will
+be rejected by `truth.py`. Must be reconciled before or at Task 6, when the two meet.

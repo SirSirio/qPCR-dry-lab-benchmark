@@ -490,7 +490,7 @@ git commit -m "truth: nearest-neighbour Tm, heterodimer dimers, calibrated effic
 
 Volume error perturbs the *concentrations* in `WellContents`, not a volume field: a 3 % under-dispense of the Mg stock means `mg_mM * 0.97`. A failed tip pickup yields `template_copies=0.0` and `primer_nM=0.0` for that well.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_noise.py
@@ -550,21 +550,21 @@ def test_read_noise_moves_cq_but_not_far():
     assert melt == truth.melt
 ```
 
-- [ ] **Step 2: Run it to verify it fails**
+- [x] **Step 2: Run it to verify it fails**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_noise.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'src.lab.noise'`
 
-- [ ] **Step 3: Implement `src/lab/noise.py`**
+- [x] **Step 3: Implement `src/lab/noise.py`**
 
 Draw in a fixed order — plate drift, then per-well volume error, then evaporation, then tip faults — so the stream is reproducible. Iterate wells in sorted order (`A1, A2, ... H12`), never over a dict's insertion order.
 
-- [ ] **Step 4: Run the tests to verify they pass**
+- [x] **Step 4: Run the tests to verify they pass**
 
 Run: `.venv\Scripts\python.exe -m pytest tests/test_noise.py -v`
 Expected: 6 passed
 
-- [ ] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
+- [x] **Step 5: Append to `docs/LOG.md`, tick boxes, commit**
 
 ```bash
 git add src/lab/noise.py tests/test_noise.py docs/LOG.md docs/PLAN.md
