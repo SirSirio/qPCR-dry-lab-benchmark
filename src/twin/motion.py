@@ -278,8 +278,7 @@ async def _carry(ctx, destination, source) -> None:
 # by the liquid handler's simulator; this only shows the channels going there, paced like the arm.
 # Like the iSWAP, the drives answer in the deck frame: absolute target - deck origin.
 
-CHANNEL_CLEARANCE_MM = 10.0     # illustrative: channels stop this far above the target's top,
-                                # as no tips are drawn on them
+CHANNEL_CLEARANCE_MM = 10.0     # illustrative: a channel without a tip stops this far above
 TROUGH_SPACING_MM = 9.0         # eight channels side by side in one trough
 
 
@@ -345,14 +344,15 @@ async def channels_up(ctx, label: Optional[str] = None) -> None:
     await move_channels(ctx, "z", {ch: top for ch in range(8)}, label)
 
 
-async def channels_to(ctx, targets: list, label: Optional[str] = None) -> None:
-    """Up, over (X, then each channel's Y), and down to just above `targets`: eight absolute
-    points, row A (back) on channel 0."""
+async def channels_to(ctx, targets: list, label: Optional[str] = None,
+                      above: float = CHANNEL_CLEARANCE_MM) -> None:
+    """Up, over (X, then each channel's Y), and down until the shafts' ends are `above` mm over
+    `targets`: eight absolute points, row A (back) on channel 0."""
     origin = ctx.workcell.deck.get_absolute_location()
     await channels_up(ctx, label)
     await move_channels(ctx, "x", targets[0].x - origin.x, label)
     await move_channels(ctx, "y", {ch: t.y - origin.y for ch, t in enumerate(targets)}, label)
-    await move_channels(ctx, "z", {ch: t.z - origin.z + CHANNEL_CLEARANCE_MM
+    await move_channels(ctx, "z", {ch: t.z - origin.z + above
                                    for ch, t in enumerate(targets)}, label)
 
 

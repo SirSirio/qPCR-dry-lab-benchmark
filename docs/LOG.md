@@ -383,3 +383,20 @@ Set aside on purpose (rulings): the fast `move_plate_to` frame mix (criterion 12
 websocket takes local clients with no Origin and no token (loopback only, simulated robot; revisit
 before real hardware); two tabs pressing Restart at once (one user); the illustrative speeds and
 durations; replay and channel/arm collisions (v2).
+
+## 2026-12-19 — Claude — Tips in the 3D view: cone-shaped, carried on the channels
+
+Sirio watched the twin (it works) and asked for the tips to be shown, cone-shaped.
+`src/twin/tips.py`: a tip-shaped mesh generated as a `.glb` file (fine point, long taper,
+shoulder, collar; translucent white; illustrative shape at the tip's own size), declared on every
+pipetting tip through the viewer's own `mesh` field, so PyLabRobot's files stay untouched. The
+launcher writes it to `out/models/`. After the liquid handler picks tips up, each tip is taken
+out of its spot and mounted on its channel's shaft (as the STAR's own driver does); the shafts
+come down to the spots, where a tip's top already stands, so nothing jumps. With tips on, the
+channels stop with the tips' points 3 mm into the trough and the wells. Dropped (or on Restart),
+the tips go back to their spots. The STAR's teaching needles keep their plain shape.
+
+Tests: `tests/twin/test_tips.py`, 5 (the mesh is a cone of the tip's size, in metres; every tip
+declares it; tips ride on the channels at aspirate and dispense, the rack's column empty, and are
+back in their seats after the drop; Restart returns tips left on the channels; the viewer's own
+scene carries the cone for tips in the rack and on a channel). Whole suite 67 passed.

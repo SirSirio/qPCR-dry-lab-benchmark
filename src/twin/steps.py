@@ -14,7 +14,9 @@ from typing import Awaitable, Callable
 
 from src.lab.workcell import Workcell
 from src.twin.gate import StopRun
-from src.twin.motion import carry_plate, channels_to, channels_up, column_tops, trough_tops
+from src.twin.motion import (CHANNEL_CLEARANCE_MM, carry_plate, channels_to, channels_up,
+                             column_tops, trough_tops)
+from src.twin.tips import DIP_MM, mount_tips, return_tips, shafts
 from src.twin.workflow import RunContext, Step, Workflow
 
 PIPETTE_SECONDS = 4.0             # one 8-channel pick-up, aspirate, dispense or drop
@@ -71,10 +73,20 @@ def move_plate_step(dest_name: str, label: str) -> Step:
     return step
 
 
+def _into(wc) -> float:
+    """How high over a well's or trough's top the shafts stop: low enough for the tips' points
+    to dip `DIP_MM` in, or a plain clearance with no tips on."""
+    shaft = shafts(wc)[0]
+    if not shaft.has_tip():
+        return CHANNEL_CLEARANCE_MM
+    tip = shaft.tip
+    return tip.get_size_z() - tip.fitting_depth - DIP_MM
+
+
 async def _pipette_at(ctx: RunContext, targets: list, name: str,
-                      do: Callable[[], Awaitable[None]]) -> None:
+                      do: Callable[[], Awaitable[None]], above: float) -> None:
     """Bring the drawn channels down over `targets`, do it, and take them up again."""
-    await channels_to(ctx, targets, name)
+    await channels_to(ctx, targets, name, above)
     await timed_action(ctx, name, PIPETTE_SECONDS, do)
     await channels_up(ctx, name)
 
@@ -83,7 +95,12 @@ def pick_up_tips_step(column: int) -> Step:
     async def action(ctx: RunContext) -> None:
         wc = ctx.workcell
         tips = wc.tips[_column(column)]
-        await _pipette_at(ctx, column_tops(tips), "pick up tips", lambda: wc.lh.pick_up_tips(tips))
+
+        async def pick_up():                  # the books, then the picture: tips onto the shafts
+            await wc.lh.pick_up_tips(tips)
+            mount_tips(wc, tips, range(8))
+        # Shafts down to the spots: a tip's top stands its fitting depth above its spot.
+        await _pipette_at(ctx, column_tops(tips), "pick up tips", pick_up, above=0.0)
     return Step(id=f"pick_up_tips_{column}", label=f"Pick up tips (column {column})",
                 kind="pick_up_tips", params={"tips": f"A{column}–H{column}"}, action=action)
 
@@ -92,7 +109,8 @@ def aspirate_step(trough: str, volume: float) -> Step:
     async def action(ctx: RunContext) -> None:
         wc = ctx.workcell
         await _pipette_at(ctx, trough_tops(wc.troughs[trough]), "aspirate", lambda: wc.lh.aspirate(
-            [wc.troughs[trough]] * 8, vols=[volume] * 8, use_channels=list(range(8))))
+            [wc.troughs[trough]] * 8, vols=[volume] * 8, use_channels=list(range(8))),
+            above=_into(wc))
     name = "master mix" if trough == "mastermix" else trough
     return Step(id=f"aspirate_{trough}", label=f"Draw {volume:g} µL {name}", kind="aspirate",
                 params={"trough": trough, "volume": f"{volume:g} µL x 8"}, action=action)
@@ -103,7 +121,7 @@ def dispense_step(column: int, volume: float) -> Step:
         wc = ctx.workcell
         wells = wc.plate[_column(column)]
         await _pipette_at(ctx, column_tops(wells), "dispense",
-                          lambda: wc.lh.dispense(wells, vols=[volume] * 8))
+                          lambda: wc.lh.dispense(wells, vols=[volume] * 8), above=_into(wc))
     return Step(id=f"dispense_{column}", label=f"Dispense into column {column}", kind="dispense",
                 params={"wells": f"A{column}–H{column}", "volume": f"{volume:g} µL"}, action=action)
 
@@ -112,7 +130,11 @@ def drop_tips_step(column: int) -> Step:
     async def action(ctx: RunContext) -> None:
         wc = ctx.workcell
         tips = wc.tips[_column(column)]
-        await _pipette_at(ctx, column_tops(tips), "drop tips", lambda: wc.lh.drop_tips(tips))
+
+        async def drop():                     # the books, then the picture: tips into the rack
+            await wc.lh.drop_tips(tips)
+            return_tips(wc, tips, range(8))
+        await _pipette_at(ctx, column_tops(tips), "drop tips", drop, above=0.0)
     return Step(id=f"drop_tips_{column}", label="Drop tips back in the rack", kind="drop_tips",
                 params={"tips": f"A{column}–H{column}"}, action=action)
 
@@ -176,6 +198,7 @@ async def reset_workcell(wc: Workcell) -> None:
     if loaded:
         spots = wc.tips[_column(1)]
         await wc.lh.drop_tips([spots[ch] for ch in loaded], use_channels=loaded)
+    return_tips(wc, wc.tips[_column(1)], range(8))     # and in the picture
     if plate.parent is not wc.home:
         plate.unassign()
         wc.home.assign_child_resource(plate)

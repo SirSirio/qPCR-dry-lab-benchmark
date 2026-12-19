@@ -9,6 +9,7 @@ import asyncio
 import logging
 import sys
 import webbrowser
+from pathlib import Path
 
 from pylabrobot.visualizer3D.server import Viewer3D
 
@@ -18,6 +19,7 @@ from src.twin.overlay import OverlayServer
 from src.twin.server import TwinServer
 from src.twin.steps import demo_workflow, reset_workcell
 from src.twin.timeline import SimClock, Timeline
+from src.twin.tips import dress_tips
 from src.twin.workflow import RunContext, Runner
 
 
@@ -33,6 +35,7 @@ async def main() -> None:
         ctx = RunContext(workcell=wc, gate=Gate(), clock=clock, timeline=Timeline.for_run(clock))
         return Runner(demo_workflow(wc), ctx), ctx
 
+    dress_tips(wc, Path("out") / "models")     # cone-shaped tips; before the viewer reads the scene
     viewer = Viewer3D(wc.facility, name="PCR Agent Lab", open_browser=False)
     await viewer.start()
     server = TwinServer(make_run)
