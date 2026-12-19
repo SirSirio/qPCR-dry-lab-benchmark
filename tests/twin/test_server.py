@@ -244,3 +244,26 @@ def test_a_collision_marks_the_step_as_soon_as_the_run_pauses():
     marked, state = run(go())
     assert marked["problems"] == ["fingers would hit post"]
     assert state == "paused"
+
+
+def test_a_problem_reaches_the_page_with_the_objects_to_outline():
+    async def hits(ctx):
+        await ctx.gate.allow()
+        ctx.flag("fingers would hit post", objects=["fingers", "post"],
+                 resources=["STARlet_iswap_gripper", "post"])
+        await ctx.gate.allow()
+
+    async def go():
+        server = TwinServer(one_step_run(hits), port=0, allowed_origins={PAGE})
+        await server.start()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "play"}))
+                problem = await until(ws, lambda m: m["type"] == "problem")
+                await ws.send(json.dumps({"cmd": "stop"}))
+                return problem
+        finally:
+            await server.stop()
+    problem = run(go())
+    assert problem["resources"] == ["STARlet_iswap_gripper", "post"]

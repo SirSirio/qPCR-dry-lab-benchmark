@@ -262,18 +262,24 @@ with a fixed simulated duration (`PIPETTE_SECONDS = 4.0`, `SEAL_SECONDS = 2.0` +
 **Files:** Create `src/twin/static/index.html`, `app.css`, `app.js`, `src/twin/__main__.py`,
 `NOTICE`.
 
-- [ ] **Step 1: Design** with the `ui-ux-pro-max` skill, from spec §4: left workflow panel, centre
+- [x] **Step 1: Design** with the `ui-ux-pro-max` skill, from spec §4: left workflow panel, centre
   iframe for `viewer_url`, top run bar, bottom collapsible problems + log. Record the chosen
   palette, type and spacing at the top of `app.css`. Accessibility: keyboard shortcuts (Space
   play/pause, → step, Esc stop), visible focus, status shown by icon **and** text, not colour alone.
-- [ ] **Step 2: Build** the page against Task 5's protocol; it never computes robot state itself.
-- [ ] **Step 3:** `src/twin/__main__.py`: build `make_run` from `build_workcell` + `demo_workflow`,
+- [x] **Step 2: Build** the page against Task 5's protocol; it never computes robot state itself.
+- [x] **Step 3:** `src/twin/__main__.py`: build `make_run` from `build_workcell` + `demo_workflow`,
   start `Viewer3D(open_browser=False)`, start `TwinServer`, open its URL in the browser, wait.
   `VERIFY:` the viewer accepts being framed from `127.0.0.1:8765`; if not, fall back to opening
   the viewer beside the panel and say so in the page.
-- [ ] **Step 4: By eye** — run `.venv\Scripts\python.exe -m src.twin`; check spec criteria 10 and
+- [x] **Step 4: By eye** — run `.venv\Scripts\python.exe -m src.twin`; check spec criteria 10 and
   11 and that each control does what §4 says; record what was seen in `docs/LOG.md`.
-- [ ] **Step 5:** Whole suite green; LOG, tick, commit `twin: run panel page`.
+- [x] **Step 5:** Whole suite green; LOG, tick, commit `twin: run panel page`.
+
+> **As built (2026-12-18/19):** Sirio chose to put the panel inside PyLabRobot's own viewer page
+> instead of a separate page with an iframe, so `src/twin/overlay.py` + `static/overlay.{css,js}`
+> replace `index.html`/`app.*`, and Step 3's iframe `VERIFY:` no longer applies. The final review
+> added three spec items (collision outline in 3D, limits help text, current step in the top bar);
+> built 2026-12-19. By eye: see `docs/LOG.md` 2026-12-19.
 
 ---
 

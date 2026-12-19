@@ -155,3 +155,36 @@ def test_an_obstacle_on_the_empty_approach_is_reported_too():
         return problems
     problems = run(go())
     assert problems and problems[0] == ("fingers would hit post", "travel to the plate on plate_carrier-0")
+
+
+def test_a_collision_names_the_3d_objects_to_outline():
+    """Spec §4: the colliding objects are outlined in the 3D view. The page can only outline what
+    the viewer knows by name: the drawn gripper for "fingers", the plate, the obstacle."""
+    from src.twin.motion import carry_plate
+
+    async def go():
+        wc = await build_workcell()
+        wc.deck.assign_child_resource(Resource(name="obstacle", size_x=20, size_y=20, size_z=300),
+                                      location=Coordinate(520, 90, 0), ignore_collision=True)
+        gate = Gate()
+        gate.set_speed(8.0)
+        problems = []
+        ctx = RunContext(workcell=wc, gate=gate, clock=SimClock(), timeline=None,
+                         on_event=lambda e: problems.append(e) if e["type"] == "problem" else None)
+        gate.play()
+        carry = asyncio.create_task(carry_plate(ctx, wc.sealer_dock))
+        while not carry.done():
+            await asyncio.sleep(0.02)
+            if gate.state is RunState.PAUSED:
+                gate.play()
+        carry.result()
+        names = {r.name for r in wc.facility.get_all_children()}
+        return problems, names, wc
+    problems, names, wc = run(go())
+    assert problems
+    for p in problems:
+        assert len(p["resources"]) == 2 and p["resources"][1] == "obstacle"
+        assert all(name in names for name in p["resources"])        # the viewer can find them
+    moving = {p["objects"][0]: p["resources"][0] for p in problems}
+    assert moving.get("pcr_plate", "pcr_plate") == "pcr_plate"
+    assert "fingers" not in moving or moving["fingers"] == wc.star.iswap.gripper.name

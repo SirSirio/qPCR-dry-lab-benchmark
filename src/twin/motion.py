@@ -160,7 +160,8 @@ async def move_axis(ctx, axis: str, target: float, label: Optional[str] = None) 
         if hit is not None:                      # the segment waits: the run pauses itself
             moving, obstacle = hit
             f = arm.finger_centre()
-            ctx.flag(f"{moving} would hit {obstacle}", objects=[moving, obstacle], axis=axis,
+            ctx.flag(f"{moving} would hit {obstacle}", objects=[moving, obstacle],
+                     resources=[_drawn(ctx, moving), obstacle], axis=axis,
                      to=value, at={"x": round(f.x, 1), "y": round(f.y, 1), "z": round(f.z, 1)})
             await ctx.gate.allow()               # Play: carry on (the warning stays); Stop: StopRun
         await move(value)
@@ -171,6 +172,15 @@ async def move_axis(ctx, axis: str, target: float, label: Optional[str] = None) 
         arm.follow()
         ctx.emit("segment", axis=axis, to=value, dt=dt, holding=arm.holding, label=label)
         await pacer.wait(dt / ctx.gate.speed)
+
+
+def _drawn(ctx, part: str) -> str:
+    """The 3D view's name for a moving part, so the page can outline it: the finger box is drawn
+    as the iSWAP's gripper; the plate is drawn as itself."""
+    if part == "fingers":
+        gripper = getattr(ctx.workcell.star.iswap, "gripper", None)
+        return gripper.name if gripper is not None else part
+    return part
 
 
 async def gripper_action(ctx, name: str, seconds: float,
@@ -278,8 +288,7 @@ async def _carry(ctx, destination, source) -> None:
 # by the liquid handler's simulator; this only shows the channels going there, paced like the arm.
 # Like the iSWAP, the drives answer in the deck frame: absolute target - deck origin.
 
-CHANNEL_CLEARANCE_MM = 10.0     # illustrative: channels stop this far above the target's top,
-                                # as no tips are drawn on them
+CHANNEL_CLEARANCE_MM = 10.0     # illustrative: a channel without a tip stops this far above
 TROUGH_SPACING_MM = 9.0         # eight channels side by side in one trough
 
 
@@ -345,14 +354,15 @@ async def channels_up(ctx, label: Optional[str] = None) -> None:
     await move_channels(ctx, "z", {ch: top for ch in range(8)}, label)
 
 
-async def channels_to(ctx, targets: list, label: Optional[str] = None) -> None:
-    """Up, over (X, then each channel's Y), and down to just above `targets`: eight absolute
-    points, row A (back) on channel 0."""
+async def channels_to(ctx, targets: list, label: Optional[str] = None,
+                      above: float = CHANNEL_CLEARANCE_MM) -> None:
+    """Up, over (X, then each channel's Y), and down until the shafts' ends are `above` mm over
+    `targets`: eight absolute points, row A (back) on channel 0."""
     origin = ctx.workcell.deck.get_absolute_location()
     await channels_up(ctx, label)
     await move_channels(ctx, "x", targets[0].x - origin.x, label)
     await move_channels(ctx, "y", {ch: t.y - origin.y for ch, t in enumerate(targets)}, label)
-    await move_channels(ctx, "z", {ch: t.z - origin.z + CHANNEL_CLEARANCE_MM
+    await move_channels(ctx, "z", {ch: t.z - origin.z + above
                                    for ch, t in enumerate(targets)}, label)
 
 

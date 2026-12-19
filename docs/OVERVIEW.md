@@ -120,7 +120,10 @@ The agent's domain knowledge is the experimental variable. Same seed, same budge
 | v0 | Tools only, no guidance — the baseline |
 | v1 | + DoE knowledge: controls, replicates, randomise against position, interactions |
 | v2 | + the winner's curse, and a rule to pre-register acceptance criteria |
-| v3 | + a tool to fit a model to its own data |
+| v3 | + freedom: may write and run its own analysis code in a scratch folder |
+
+v0–v2 may run the lab commands only; v3 adds freedom, so each step adds one thing. No version
+may read `truth.py` (Sirio's decision, 2026-12-19).
 
 ## Baselines
 

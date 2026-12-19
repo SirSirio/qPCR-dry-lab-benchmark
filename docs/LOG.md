@@ -384,6 +384,110 @@ websocket takes local clients with no Origin and no token (loopback only, simula
 before real hardware); two tabs pressing Restart at once (one user); the illustrative speeds and
 durations; replay and channel/arm collisions (v2).
 
+## 2026-12-19 — Claude — Tips in the 3D view: cone-shaped, carried on the channels
+
+Sirio watched the twin (it works) and asked for the tips to be shown, cone-shaped.
+`src/twin/tips.py`: a tip-shaped mesh generated as a `.glb` file (fine point, long taper,
+shoulder, collar; translucent white; illustrative shape at the tip's own size), declared on every
+pipetting tip through the viewer's own `mesh` field, so PyLabRobot's files stay untouched. The
+launcher writes it to `out/models/`. After the liquid handler picks tips up, each tip is taken
+out of its spot and mounted on its channel's shaft (as the STAR's own driver does); the shafts
+come down to the spots, where a tip's top already stands, so nothing jumps. With tips on, the
+channels stop with the tips' points 3 mm into the trough and the wells. Dropped (or on Restart),
+the tips go back to their spots. The STAR's teaching needles keep their plain shape.
+
+Tests: `tests/twin/test_tips.py`, 5 (the mesh is a cone of the tip's size, in metres; every tip
+declares it; tips ride on the channels at aspirate and dispense, the rack's column empty, and are
+back in their seats after the drop; Restart returns tips left on the channels; the viewer's own
+scene carries the cone for tips in the rack and on a channel). Whole suite 67 passed.
+
+## 2026-12-19 — Claude — Task 6 finished: the run panel, by eye, and NOTICE
+
+By eye (Sirio, in their browser, the new twin): "it works now"; later "much better", tips seen
+and liked. Sirio did not tick criteria 10 and 11 one by one; "it works" covered the run as a whole.
+Two things Sirio saw that are not right yet: the tips go back into the rack "not perfectly
+aligned" (the tests measure within 0.6 mm, so something else may be off; a close-up is asked
+for), and the sealer and the qPCR machine are made-up boxes, with the plate drawn *inside* the
+sealer's box. Sirio wants real instruments' shapes, not improvised ones, and is researching which.
+
+Built the three spec items the final review found missing:
+- **Collisions outlined in the 3D view (§4).** A problem now names the 3D objects (`resources`:
+  the drawn gripper for "fingers", the plate, the obstacle). When the run pauses on one, the panel
+  selects the obstacle through the viewer's own `window.plrViewer.focus(name)`: the viewer draws
+  its outline box and turns the camera to it. Each object has a "Show … in 3D" button. The viewer
+  outlines one object at a time, so both are offered, the obstacle first.
+- **The limits help text (§5.4)**, under the problems: boxes not shapes; fingers and plate only;
+  arm links and channels not checked; the sealer and qPCR machine are placeholder boxes.
+- **The current step in the top bar (§4):** "Step 5 of 10 · Carry the plate to the sealer".
+
+Tests: `test_a_collision_names_the_3d_objects_to_outline`,
+`test_a_problem_reaches_the_page_with_the_objects_to_outline` (both seen failing first). The
+panel's JavaScript has no test harness here: checked with `node --check` and in a headless
+browser in preview mode (top bar label, both Show buttons, the limits note, and the sealer dock
+selected and framed by itself when the sample collision arrived). Whole suite 69 passed.
+
+`NOTICE` lists the four reviewed projects and the ideas taken from each (no code was copied).
+Plan 2 is complete: all seven tasks ticked.
+
+## 2026-12-19 — Claude — "Tips go back misaligned": perspective, not position
+
+Sirio saw the tips land off their holes when dropped (fine at pick-up). Measured first: at pick-up
+and drop every channel's shaft is within 0.07 mm of its spot. Then two throwaway viewers on other
+ports, frozen at the bottom of the drop, photographed from above: in the viewer's orthographic top
+view (ORT) the hanging tip is centred on its hole; in its perspective view every tip in the rack,
+untouched ones included, looks shifted from its hole by the same parallax, growing towards the
+edges. A tip's top (where its disc is drawn) stands 8 mm above the hole's rim; column 1 only stands
+out during the drop because its holes are empty and show white beside the tips. No code changed.
+
+## 2026-12-19 — Claude — Plan 10 changed: v3 is freedom, and the agent is locked out of `truth.py`
+
+Sirio asked what tools an agent normally gets and whether ours are right. Two findings from
+reading Task 10, and Sirio's decision on each.
+
+**The gap.** The five lab tools are well chosen (intent-level, clearly separate, each one tests
+something). But a Claude Code agent arrives with file reading and a shell *by default*. Started
+inside the project folder it could simply open `src/lab/truth.py` and read the answer off.
+`tests/test_agent_isolation.py` only checks that nothing under `src/agent/**` *imports* the
+truth — it says nothing about what the agent itself may open. Same door let v0–v2 write their own
+surface fit, blurring the one thing v3 was supposed to add.
+
+**Sirio's decision.** v3 is no longer "a tool to fit a model to its own data" but **freedom**: it
+may write and run its own Python (numpy) in a `scratch/` folder, with no hint of which analysis to
+do. v0–v2 may run the lab commands only. No version may read `truth.py`. Sirio's reasoning: the
+interesting question is what the model does when given room, not whether it can use our calculator.
+Kept one-thing-per-step so each comparison still has one answer (v0→v1 know-how, v1→v2 the
+warnings, v2→v3 freedom). Alternative noted and not taken: give v1–v3 freedom together, which
+would have confounded advice with freedom.
+
+**Written into the plan** (`docs/PLAN.md` Task 10, `docs/OVERVIEW.md` agent-versions table):
+`src/agent/fit.py` replaced by `src/agent/workspace.py` (`make_workspace`, `audit_workspace`);
+each round runs as a fresh session in a workspace *outside* the project, reached through a
+`lab.cmd` launcher so no project path is ever typed; per-version `.claude/settings.json` denies
+Read/Grep/Glob/Edit on the project and on `**/truth*`, and allows `python` in `scratch/` for v3
+only; new `tests/test_agent_workspace.py` (10 tests); new Step 6b tries to break the lock by hand,
+because the unit tests only check the rules were *written*, not that they bite.
+
+Honest about the limit: v3's own Python can technically open any path, and Claude Code's sandbox
+may not run on native Windows (to check when implementing). So for v3 the lock is deny rules plus
+`audit_workspace` after every round, which greps `scratch/` for the project path, `truth` or
+`src.lab`; a hit voids the run rather than scoring it. No code written — plan only.
+
+## 2026-12-19 — Claude — Twin session closes: `main` created; the instrument research, proposed
+
+`main` was created from `02-digital-twin` at Sirio's request (local only, no remote). Plan 2 is
+complete; its scratch ledger was deleted, its rulings being in this log.
+
+Sirio asked whether the instrument shapes are "the next plan". Corrected: they are not. The
+project's main line is `docs/PLAN.md` Task 3 onward (truth model, recipe: already in progress on
+their own branches); the benchmark does not depend on what the sealer and qPCR machine look like.
+Real shapes are the twin's next piece of work, and may also inform the truth model's readout and
+the run costs.
+
+Discussed, nothing done: a research subagent to find a plate sealer and a qPCR machine that really
+fit a Hamilton STARlet, then Claude spot-checks the numbers, then the twin is rebuilt from them.
+The brief and the open question (on-deck only, or beside the robot too?) are in
+`docs/HANDOFF.md` → "What is left" item 2.
+
 ## 2026-12-19 — Claude — Plan 3 (Phase 2, the truth model) written with Sirio
 
 Written on branch `03-truth-model` (worktree), in parallel with Plan 2's Task 6 on

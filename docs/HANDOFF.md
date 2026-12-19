@@ -1,9 +1,11 @@
 # Handoff — where the project stands
 
-Last updated 2026-12-18. Read this first when picking the project up in a new session, then the
-tail of `docs/LOG.md`. Next step in one line: **Task 6's look at the panel in the browser with Sirio** (every task of
-`docs/plans/02-digital-twin.md` is built, the final review is done and its fixes are in), then
-finish the branch (merge or keep, Sirio decides).
+Last updated 2026-12-19 (twin session). Read this first when picking the project up in a new session, then the
+tail of `docs/LOG.md`. Next step in one line: **plan 2 (the digital twin) is complete and is `main`** (created
+2026-12-19 from `02-digital-twin`). The project's main line continues with `docs/PLAN.md` Task 3
+onward: `03-truth-model` and `05-recipe` are in progress in their own worktrees
+(`.claude/worktrees/`). Real sealer / qPCR shapes are a low-priority twin improvement, not the
+next plan: the benchmark does not depend on them.
 
 ## Working with Sirio
 
@@ -35,9 +37,11 @@ main branch; there is no remote.
 | `c2c4faf` | twin Task 4 — box collision checks that pause the run (`collisions.py`) |
 | `85a9c17` | twin Task 7a — drawn gripper lined up with the fingers (deck vs facility frame) |
 | `8bcd665` | twin Task 7b — the drawn channels move for pipetting |
-| `twin: final review fixes` | Restart works after any run; step errors reach the panel |
+| `3ce975d` | final review fixes: Restart works after any run; step errors reach the panel |
+| `788f66c` | cone-shaped tips, carried on the channels |
+| `twin: run panel complete` | Task 6 done: collision outline in 3D, limits note, current step; NOTICE |
 
-Whole suite: **62 passed** (about 2½ minutes) (`.venv\Scripts\python.exe -m pytest`).
+Whole suite: **69 passed** (about 2½ minutes)
 
 ## What exists and works
 
@@ -75,24 +79,39 @@ From `docs/plans/02-digital-twin.md`:
 1. **Fast `move_plate_to` frame mix** — `src/lab/workcell.py` still sends absolute grip points
    as deck-frame commands (its arm path is off by the deck's origin; bookkeeping is right).
    Spec criterion 12 keeps it unchanged: ask Sirio before fixing it.
-2. **Task 6 — see the panel in the browser with Sirio** (`python -m src.twin`). Check: nothing
-   moves until Play; Pause/Step/Stop; **Restart after a finished run and after a Stop** (the final
-   review found both broken; fixed and tested, not yet seen by eye); a collision warning. Three
-   spec items the panel does not have yet (found by the final review, to build here):
-   - colliding objects outlined in the 3D view (spec §4);
-   - the honest-limits help text: "boxes, not shapes; fingers and plate only; arm links and
-     channels not checked" (spec §5.4);
-   - the current step's label in the top bar (spec §4).
+2. **Real instrument shapes — the twin's next piece of work** (Sirio, 2026-12-19: "reconstruct
+   the shapes from real things, not improvise them"). The sealer dock (150 × 110 × 180 mm) and
+   the qPCR box (150 × 120 × 200 mm) are made-up placeholders; the plate is put *inside* the
+   sealer box. PyLabRobot has drivers for real sealers (Azenta a4S, KBiosystems UltraSeal, Thermo
+   ALPS) and the Inheco ODTC cycler, but no shapes or sizes: those come from datasheets. The
+   project's readout is qPCR (DECISIONS.md), so the machine must also read fluorescence.
+   **Proposed, not started (discussed with Sirio, nothing done):** one research subagent, then
+   Claude spot-checks its key numbers before anything is built. Its brief should answer, with
+   sources and a confidence per number: (a) does it physically fit and can the iSWAP reach it
+   (elbow X 62–767 mm) — a qPCR machine may not fit on a STARlet deck at all, and real labs may
+   put it off-deck with another arm, or use an on-deck cycler plus a separate reader, which would
+   change the twin's layout and maybe the "one machine cycles and reads" assumption; (b) where the
+   plate goes (drawer/stage position and height, how it is handed over); (c) real dimensions, and
+   whether a CAD/3D file exists to draw it from; (d) PyLabRobot driver support; (e) evidence of
+   real Hamilton integrations. **Open question for Sirio:** on-deck only, or also
+   beside-the-robot setups? When built: on a new branch from `main` (it edits
+   `src/lab/workcell.py`), and tell the truth-model work if the qPCR choice bears on the readout
+   (dye channels, melt resolution).
+   Settled 2026-12-19: the tips going back "not perfectly aligned" is the viewer's perspective
+   camera (a tip's top stands 8 mm above its hole's rim); with ORT (no perspective) they line up.
+   The model is within 0.07 mm. Not a bug.
 3. **Small items from the final review** (none breaks the demo; listed in `docs/LOG.md`): collision
    exemptions wider than the spec (whole carry, not only pick/place); no `run_state` events in the
    run record; `run_to` accepts a step past the end; run server port 8766 has no fallback (a second
    launch crashes); a run that fails mid-carry records no `plate_in_gripper`; `slowmo.py` (lab)
    imports `src.twin`; reset leaves the sealer/cycler call logs; no test drives Pause through a real
-   gripper action; a `NOTICE` file for the borrowed ideas.
+   gripper action. The panel's JavaScript has no automated tests (checked in a browser).
 4. **Phase 1 leftovers** — `docs/plans/01-repo-and-workcell.md` Task 2 Step 9 ("see it in 3D") is
    unticked until Sirio confirms by eye that the plate rides with the gripper.
 5. **Later** — contribute the run panel to PyLabRobot upstream (forum users asked for playback
-   controls); Phase 2 (`truth.py`) per `docs/PLAN.md`.
+   controls). The project's main line (`docs/PLAN.md` Task 3 onward) is not twin work: it runs on
+   its own branches and worktrees (`03-truth-model`, `05-recipe`), and another session also
+   commits plan changes to `main` in this folder — check `git status`/`git log` before committing.
 
 ## Decisions (see the spec §9 for alternatives)
 
@@ -102,6 +121,10 @@ From `docs/plans/02-digital-twin.md`:
   is the tripwire for a PyLabRobot update.
 - **Run control lives in Python** (`Gate`), never in the browser.
 - **The plate is carried in the Python model**, so the picture never disagrees with the model.
+- **v3 is freedom, not a fitting tool** (Sirio, 2026-12-19). v0–v2 may run the lab commands only;
+  v3 may also write and run its own Python in a `scratch/` folder. No version may read
+  `truth.py`: each round runs in a sealed workspace outside the project. Plan 10 rewritten
+  accordingly (`src/agent/fit.py` → `src/agent/workspace.py`); see `docs/LOG.md` 2026-12-19.
 - **No new packages**; nothing from the reviewed repos (PR #1468, PR #1470, steadyhand,
   hamilton_star_visualizer) was run. Their ideas are summarised in the spec; credit them in a
   `NOTICE` file if code is ever copied.
@@ -112,6 +135,16 @@ From `docs/plans/02-digital-twin.md`:
   use, so a page can talk to the wrong viewer ("server not reachable"). Close old demos first, or
   start test viewers on explicit other ports (`fs_port=11338, ws_port=12122`).
 - The simulated iSWAP never registers a grip (no force sensor); "held" is decided by our model.
+- **Something looks misaligned in 3D? Check perspective first.** The viewer's perspective camera
+  shifts things at different heights against each other (a tip's top is 8 mm above its hole's
+  rim); the **ORT** button (left rail) shows true positions. Then measure in Python before
+  changing code.
+- **To inspect one moment of a run**, run a throwaway second `Viewer3D` on other ports
+  (`fs_port=11338, ws_port=12122`), pause the gate from `on_event` at the moment wanted, and open
+  it in Playwright. Load `about:blank` before a new token URL: a change of `#token=` alone does not
+  reload the page, which then retries the old token (403s in the console).
+- `python -m src.twin` writes the tip mesh to `out/models/` (git-ignored) and a run record per
+  run/Restart to `runs/` (git-ignored).
 - **The drawn channels** move only because the twin drives them (`motion.channels_to`);
   the chatterbox liquid handler itself still moves none of them.
 - Run everything with `.venv\Scripts\python.exe` from the project root; never edit
@@ -121,7 +154,9 @@ From `docs/plans/02-digital-twin.md`:
 
 ## Open questions for Sirio (skipped during the session)
 
-- When pressing Play, does the plate visibly ride with the gripper? (closes Phase 1 Step 9)
+- When pressing Play, does the plate visibly ride with the gripper? (closes Phase 1 Step 9;
+  Sirio said "it works now" on 2026-12-19 but did not answer this one point.)
+- For the instrument research: on-deck only, or also beside-the-robot setups?
 - Learning questions left unanswered: why a version-check test is worth having; why the twin must
   never show something different from the Python model.
 
