@@ -1,5 +1,28 @@
 # Handoff — where the project stands
 
+## Now (2026-12-20) — read this block first; everything below it is older history
+
+- **Plans 11 and 12 are built** (`docs/plans/11-guard-before-batches.md`, `docs/plans/12-levels.md`).
+  Plan 11 closed the guard hole parked in plan 10 (merged). Plan 12 adds **levels**: start a run with
+  `--level 2` or `3`. Level 2: develop (≤ 3 plates), `submit-answer` locks the condition and
+  releases samples S1–S6, validate with a standard curve and measure (2 more plates + unused ones),
+  `report-samples` with 95 % ranges closes the run. Level 3: one sample also carries a PCR inhibitor.
+  The agent sees the task, never the level. Scored with the interval score (`src/scoring/quant.py`).
+- **Poisson sampling of template molecules now applies at every level** (decision 1 of plan 12):
+  level-1 baseline numbers in the README predate it and should be re-run (`python -m src.scoring`).
+- **Level 3 pilot:** v0 Sonnet seed 0, `D:\PCR-Agent-Runs\v0-level3-seed0-20261220-141025`:
+  6/6 right, caught the inhibitor by dilution, spikes, Poisson positive fraction for the trace
+  sample; 186 s, 5 plates, €107.20. **Level 3 is still too easy for Claude.**
+- **Recommended next knob (one at a time, Sirio's rule), as a level 4:** cut the measuring budget to
+  **one plate, no carry-over**, so the agent must choose between replicates, dilutions and spikes —
+  the pilot's success rested on spending 5 plates. Then, if still easy: a weaker inhibitor that a
+  1:10 dilution only half relieves; or a sample contaminated with genomic DNA that the melt curve
+  shows. Also worth running before deciding: v0 at level 3 on 3–5 seeds (one run is a hint), and
+  the cost columns, where agents and baselines may differ even when both succeed.
+- Aborted run (stopped within a minute, its brief had a leaking example):
+  `D:\PCR-Agent-Runs-aborted\`.
+
+
 Last updated 2026-12-19 (twin session). Read this first when picking the project up in a new session, then the
 tail of `docs/LOG.md`. Next step in one line: **plan 2 (the digital twin) is complete and is `main`** (created
 2026-12-19 from `02-digital-twin`). The project's main line continues with `docs/PLAN.md` Task 3

@@ -46,15 +46,20 @@ melt curve and no-template controls are there to catch it.
 | 8 Three strategies | Random search, textbook protocol, Gaussian-process Bayesian optimisation | Done |
 | 9 Scoring and plots | Success rate, regret, Ta margin and five cost axes; table and plots | Done |
 | 10 Agent versions v0–v3 | Claude agents with growing guidance, each run in a sealed workspace | Done |
+| 11 Guard before batches | The command guard splits commands like bash and checks only paths | Done |
+| 12 Levels | Level 2: validate with a standard curve and measure six hidden samples; level 3: one sample carries a PCR inhibitor | Done |
 
 **First results.** Baselines: textbook protocol 100 % success (€77.60), Gaussian process 95 %,
 random search 65 %. The first v0 pilot (Claude Sonnet, seed 0, no advice) planned like the
-textbook protocol unprompted, dropped the dimer-prone pair from its controls, and scored
-**regret 0.0** in 111 s: the game is too easy for Claude as it stands.
+textbook protocol unprompted and scored **regret 0.0** in 111 s: level 1 is too easy for Claude.
 
-**Next:** decide how to make the game harder before running v1–v3. The candidate is a longer chain
-in which the agent validates its assay with a standard curve and measures samples of hidden copy
-number. Details: `docs/PLAN.md`, "The road ahead".
+**Level 3 pilot (2026-12-20).** v0 Sonnet, seed 0, no advice: **6 of 6 samples right** in 186 s
+(mean interval score 0.40, coverage 100 %, median fold error 1.07). Unprompted, it ran each sample
+in a dilution series and caught the inhibited one, checked the others with plasmid spikes, and
+estimated the trace sample from the fraction of positive wells. It used all 5 plates (€107.20).
+Level 3 is still too easy for Claude.
+
+**Next:** harder knobs, one at a time (see `docs/HANDOFF.md`), and the baselines at levels 2–3.
 
 ## Running it
 
@@ -66,6 +71,9 @@ Windows, Python 3.10, from the project root:
 .venv\Scripts\python.exe -m src.lab.truth_plot   # pictures of the hidden physics, to out/truth/
 .venv\Scripts\python.exe -m src.scoring          # baselines' comparison table and plots, to out/scoring/
 .venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0   # one sealed Claude agent run
+.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0 --level 3   # the same, at level 3
+.venv\Scripts\python.exe -m src.scoring --level 2      # baselines at level 2, to out/scoring/level-2/
+.venv\Scripts\python.exe -m src.scoring.agents         # score every agent run, to out/scoring/agents.md
 ```
 
 Everything runs offline and simulated: no hardware, no network, no API key. The agent runner

@@ -90,6 +90,80 @@ async def run_strategy(strategy: Strategy, *, seed: int) -> StrategyResult:
                           rationale=rationale, spend=spend, history=history)
 
 
+# --- Levels 2-3: develop, then measure (plan 12) ---
+
+@dataclass(frozen=True)
+class ChainResult:
+    """A development strategy chained to a quantification strategy. `spend` is the whole bill;
+    `dev_spend` the part up to and including the submitted answer."""
+    strategy: str                               # "<development>+<quantification>"
+    seed: int
+    level: int
+    answer: tuple[str, float, float, float]
+    rationale: str
+    report: dict                                # as `report_samples` stored it (normalised)
+    spend: Spend
+    dev_spend: Spend
+    dev_history: list[PlateRecord]
+    quant_history: list[PlateRecord]
+
+
+async def run_chain(dev: Strategy, quant, *, seed: int, level: int) -> ChainResult:
+    """Develop with `dev` exactly as `run_strategy` does (criteria, at most PLATES_PER_STRATEGY
+    plates, the answer, which locks the condition and releases the samples), then measure with
+    `quant` (a `src.strategies.quant.QuantStrategy`) while it asks for plates and the budget allows
+    (PLATES_PER_STRATEGY + MEASURE_PLATES in all), then report the samples."""
+    if level < 2:
+        raise ValueError(f"a chain measures samples, which exist from level 2; got level {level}")
+    from src.lab.run import report_samples   # levels 2-3 only; kept out of level 1's imports
+
+    lab = await open_lab(seed, level)
+    spend = Spend()
+    calls = Spend(tool_calls=1)
+
+    criteria = getattr(dev, "criteria", None)
+    text = criteria() if callable(criteria) else None
+    if text:
+        declare_criteria(lab, text)
+        spend += calls
+
+    async def plate(layout: Layout) -> PlateRecord:
+        nonlocal spend
+        result = await run_plate(lab, layout)
+        spend += plate_spend(result.wells_used) + calls
+        measurements = read_plate(lab, result.run_id)
+        spend += calls
+        return PlateRecord(result.run_id, layout, measurements, list(result.faults))
+
+    dev_history: list[PlateRecord] = []
+    while len(dev_history) < CostTable.PLATES_PER_STRATEGY:
+        layout = dev.next_layout(dev_history)
+        if layout is None:
+            break
+        dev_history.append(await plate(layout))
+
+    pair, ta, mg, primer_nM, rationale = dev.answer(dev_history)
+    submit_answer(lab, pair, ta, mg, primer_nM, rationale)
+    spend += calls
+    dev_spend = spend
+    answer = (pair, ta, mg, primer_nM)
+    samples = tuple(lab.samples)
+
+    budget = CostTable.PLATES_PER_STRATEGY + CostTable.MEASURE_PLATES - len(dev_history)
+    quant_history: list[PlateRecord] = []
+    while len(quant_history) < budget:
+        layout = quant.next_layout(answer, samples, quant_history)
+        if layout is None:
+            break
+        quant_history.append(await plate(layout))
+
+    stored = report_samples(lab, quant.report(answer, samples, quant_history))
+    spend += calls
+    return ChainResult(strategy=f"{dev.name}+{quant.name}", seed=seed, level=level, answer=answer,
+                       rationale=rationale, report=stored, spend=spend, dev_spend=dev_spend,
+                       dev_history=dev_history, quant_history=quant_history)
+
+
 # --- Shared helpers ---
 
 def recipe(condition: Condition, *, template: bool) -> Recipe:

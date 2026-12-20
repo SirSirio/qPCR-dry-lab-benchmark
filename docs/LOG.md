@@ -1243,3 +1243,73 @@ agents and strategies).
 
 Surprise: the strategies already import `noise.Fault` (the record a run log reports), so the new
 isolation check bans only `samples` and `truth` for strategies.
+
+## 2026-12-20 — Claude — Plan 12 Tasks 5, 7, 8: the referee, the agent side, scoring agent runs
+
+Built by two subagents in parallel with the lab core, reviewed by the controller.
+
+- **Referee** `src/scoring/quant.py`: `interval_of`, `interval_score` (Gneiting & Raftery, 95 %, log10),
+  `sample_right`, `true_efficiency`, `score_report` -> `QuantRow`, `quant_table`. Choices: both ends
+  of a range are clamped to the 0.1 copies/µL floor (a range reaching to 1e-6 pays nothing for the
+  part below the floor); a number for the blank is always wrong; no report scores 9.0 per sample
+  (log10 of 1e8/0.1). 17 tests.
+- **Agent runs** `src/scoring/agents.py` (`python -m src.scoring.agents`): scores every run root
+  with a `record.json`, one section per level, voided runs listed apart. Rows are labelled by
+  version only; mixing models would need `version (model)`.
+- **Agent side**: development briefs end neutrally ("How the run ends" is the last section);
+  `agents/end-develop.md` (level 1) or `agents/measure/vN.md` (levels 2–3, cumulative, "inhibit"
+  first appears at v2, a test checks that) completes the brief. Guard allows `report-samples`;
+  workspaces get `reports/`; `run_agent(level=...)`, `--level`; record.json keeps `level` and
+  `report`; a run with a locked condition and no report ends **`no report`**; level-2 and level-3
+  prompts are byte-identical (tested). Fake Claude mode `measure` plays a level-2 chain through the
+  real runner.
+- **Fixed by the controller after review:** the v0 example layout put the same sample undiluted and
+  at 1:10 side by side — that is the inhibitor check itself, handed to the facts-only version. It
+  now dilutes a different sample. A pilot started with the old text was stopped within a minute and
+  its folder moved to `D:\PCR-Agent-Runs-aborted\`.
+
+## 2026-12-20 — Claude — Plan 12 Task 9: the level-3 pilot
+
+v0 (facts only), Claude Sonnet, seed 0, level 3, `D:\PCR-Agent-Runs\v0-level3-seed0-20261220-141025`:
+one round, **186.5 s**, exit 0, audit clean, 15 tool calls, 5 plates, 268 wells, EUR 107.20,
+502 simulated minutes. Locked bla-1673, 55.5 C, 1.7 mM, 400 nM (passes; the clean pair).
+
+Scored with `src/scoring/quant.py`: **success, 6 of 6 samples right**, mean interval score 0.40,
+coverage 100 %, median fold error 1.07, inhibited sample right, efficiency claim off by 1.7 points.
+
+| sample | kind | truth (copies/µL) | reported |
+|---|---|---|---|
+| S1 | trace | 0.35 | 0.30 (0.12–0.75) |
+| S2 | blank | 0 | below 0.5 |
+| S3 | high | 168 468 | 182 000 (145 000–230 000) |
+| S4 | mid, inhibited | 19 587 | 20 500 (16 000–26 000) |
+| S5 | low | 17.8 | 19.5 (14.5–26) |
+| S6 | mid | 304 | 320 (250–410) |
+
+What it did, unprompted: dilution series for every sample, and it named S4 as inhibited and used
+only its 1:10–1:100 readings; plasmid spikes in S1 and S2 to rule out inhibition there; S1 estimated
+from the Poisson fraction of positive wells (8 of 18) — digital-PCR reasoning; the per-well to per-µL
+conversion right. It also wrote a `layouts/gen.py` it could not run (v0 has no Python); harmless.
+
+What it means (one run, a hint): **level 3 is still too easy for Claude**, even with no advice.
+Its success rested on spending all 5 plates. Recommended next knob (HANDOFF): one measuring plate,
+no carry-over.
+
+## 2026-12-20 — Claude — Plan 12 Task 6: the quantification baselines
+
+Built by a subagent. `src/strategies/quant.py`: `fit_curve`, `inverse_predict` (the calibration
+interval, t table in the module, optional `sample_sd`), `combine`, `TextbookQuant` (39 wells:
+standards 10–10⁶ in triplicate, 3 NTC, samples undiluted in triplicate) and `CarefulQuant`
+(57 wells: also every sample at 1:10). `base.run_chain(dev, quant, seed=, level=)` -> `ChainResult`
+(with `dev_spend`, the bill up to the answer). `python -m src.scoring --level 2|3 [--seeds K]`
+writes `out/scoring/level-N/quant.md` and `development.md` (no plots yet at levels 2–3).
+
+Changed from the plan, because the planned version failed: careful combines the two dilutions by
+inverse-variance weighting (the planned overlap of ranges missed 14 of 120 samples); replicate
+error is the larger of the observed spread and curve-plus-Poisson error; below 10 copies per well
+(the lowest standard) a sample is reported "below".
+
+20-seed sweep (scratch script): level 2 — textbook+textbook 2 of 120 samples wrong (each just
+outside its range), textbook+careful and random+careful none; level 3 — textbook misses the
+inhibited sample on **all 20 seeds** (reads ~10× low), careful none. The bracket the plan expected.
+16 tests, slowest chain 3.5 s.

@@ -1,7 +1,7 @@
 # Plan 12 — Levels: develop, validate, measure: implementation plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this
-> plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** make the game hard enough to separate the agent versions, by building the chain decided
 with Sirio on 2026-12-19 (`docs/PLAN.md`, "The road ahead", items 2–4) as **difficulty levels** a
@@ -77,7 +77,11 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 9. **Two quantification baselines bracket the agents:** `textbook` (standards 10–10⁶ in triplicate
    beside the samples undiluted in triplicate, one plate, least squares, the calibration interval)
    and `careful` (the same plus every sample at 1:10; a tenfold step that moves Cq by less than
-   |slope| − 1 cycles marks inhibition, and then the 1:10 value is used). Expected: both near 100 % at
+   |slope| − 1 cycles marks inhibition, and then the 1:10 value is used). *As built:* the two
+   dilutions are combined by inverse-variance weighting (the overlap of the two ranges, first
+   planned, was too narrow: 14 of 120 samples missed), replicate error is the larger of the observed
+   spread and curve-plus-Poisson error, and a sample under 10 copies per well (the lowest standard)
+   is reported as "below". Expected: both near 100 % at
    level 2; at level 3 textbook fails on the inhibited sample, careful does not. Both develop with
    the textbook protocol; `careful` also after random search, to show a poor first step carrying
    forward.
@@ -117,36 +121,36 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 **Files:** `src/lab/contents.py`, `src/lab/truth.py`, `src/lab/noise.py`, `src/lab/samples.py` (new),
 `tests/test_truth_reaction.py`, `tests/test_noise.py`, `tests/test_samples.py` (new)
 
-- [ ] `WellContents` gains `inhibitor: float = 0.0`. `truth.efficiency` and `dimer_seeds_per_cycle`
+- [x] `WellContents` gains `inhibitor: float = 0.0`. `truth.efficiency` and `dimer_seeds_per_cycle`
       multiply by `inhibition_factor(c) = 1 / (1 + c²)`.
-- [ ] `noise.sample_template(contents, rng)` draws Poisson copies (and is the only use of the second
+- [x] `noise.sample_template(contents, rng)` draws Poisson copies (and is the only use of the second
       generator); `noise.dilution_error` one lognormal factor per diluted sample well.
-- [ ] `samples.sample_set(seed, level) -> dict[str, HiddenSample]` (`copies_per_ul`, `inhibitor_load`,
+- [x] `samples.sample_set(seed, level) -> dict[str, HiddenSample]` (`copies_per_ul`, `inhibitor_load`,
       `kind`); `{}` at level 1. Tests: six names S1–S6; same values at levels 2 and 3; exactly one
       inhibited sample at level 3, a mid one; kinds in range; deterministic.
-- [ ] Test the inhibitor's signature on the truth model: undiluted ~+3–5 cycles; a tenfold dilution
+- [x] Test the inhibitor's signature on the truth model: undiluted ~+3–5 cycles; a tenfold dilution
       moves Cq by < 1.5 cycles inhibited, ~3.3 clean.
 
 ## Task 2: the recipe and the layout rules for samples and the lock
 
 **Files:** `src/lab/recipe.py`, `tests/test_recipe.py`
 
-- [ ] `Recipe` gains optional `sample: str | None = None` and `dilution: float = 1.0`;
+- [x] `Recipe` gains optional `sample: str | None = None` and `dilution: float = 1.0`;
       `from_dict` accepts the six fields plus these two; `to_dict` omits them when unused.
-- [ ] `validate_layout`: dilution in 1–10 000, a dilution only with a sample, sample ids `S1`–`S9`.
-- [ ] `validate_phase(layout, *, locked, samples)`: samples only once released, only released names;
+- [x] `validate_layout`: dilution in 1–10 000, a dilution only with a sample, sample ids `S1`–`S9`.
+- [x] `validate_phase(layout, *, locked, samples)`: samples only once released, only released names;
       after the lock every well uses the locked pair, Ta, Mg and primer amount.
 
 ## Task 3: the deck and the plate — sample tubes, pipetting, the outcome
 
 **Files:** `src/lab/workcell.py`, `src/lab/run.py`, `tests/test_workcell.py`, `tests/test_run.py`
 
-- [ ] A Hamilton SMP_CAR_32_A00 sample carrier with Eppendorf 1.5 mL inserts
+- [x] A Hamilton SMP_CAR_32_A00 sample carrier with Eppendorf 1.5 mL inserts
       (`hamilton_tube_carrier_32_a00_insert_eppendorf_1_5mL`, PyLabRobot's caliper-checked definition)
       on track 26, right of the tips, holding six 1.5 mL tubes `S1`–`S6`. Real product, no new size
       invented.
-- [ ] `_pipette` adds a sample well's 2 µL from its tube (channel by channel), water reduced to match.
-- [ ] `plate_outcome(layout, seed, plate_index, noise_model=None, *, samples=None)`: resolves each
+- [x] `_pipette` adds a sample well's 2 µL from its tube (channel by channel), water reduced to match.
+- [x] `plate_outcome(layout, seed, plate_index, noise_model=None, *, samples=None)`: resolves each
       sample well to copies and inhibitor, applies the dilution error, then Poisson for every well.
       `open_lab(seed, level=1)`; `Lab.samples`.
 
@@ -154,20 +158,20 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 
 **Files:** `src/lab/state.py`, `src/lab/cli.py`, `tests/test_state.py`, `tests/test_cli.py`
 
-- [ ] `RunState` keeps `level`, `samples` (released names) and `report`; `task` and `phase` are derived;
+- [x] `RunState` keeps `level`, `samples` (released names) and `report`; `task` and `phase` are derived;
       the budget follows decision 5; `closed` = answer (level 1) or report (level ≥ 2).
-- [ ] `status --level L` at the start (default 1; 1–3). The status view drops `level`.
-- [ ] `submit-answer` at level ≥ 2 locks and releases: prints the samples and the plates left.
-- [ ] `run-plate` applies `validate_phase`; `read-plate` and `sequence-wells` rebuild with the samples.
-- [ ] `report-samples --report FILE`: validates decision 7's format, stores it, closes the run.
+- [x] `status --level L` at the start (default 1; 1–3). The status view drops `level`.
+- [x] `submit-answer` at level ≥ 2 locks and releases: prints the samples and the plates left.
+- [x] `run-plate` applies `validate_phase`; `read-plate` and `sequence-wells` rebuild with the samples.
+- [x] `report-samples --report FILE`: validates decision 7's format, stores it, closes the run.
 
 ## Task 5: the referee for the measurements
 
 **Files:** `src/scoring/quant.py` (new), `tests/test_quant_score.py` (new)
 
-- [ ] `interval_of(entry)`, `interval_score(l, u, truth)`, `sample_right(...)`,
+- [x] `interval_of(entry)`, `interval_score(l, u, truth)`, `sample_right(...)`,
       `score_report(strategy, seed, level, answer, report, spend) -> QuantRow`, `quant_table(rows)`.
-- [ ] Tests: a perfect report scores ~its widths and succeeds; a narrow miss costs more than a wide
+- [x] Tests: a perfect report scores ~its widths and succeeds; a narrow miss costs more than a wide
       hit; "below" on the blank is right; a number for the blank is wrong; the unit trap (per well
       instead of per µL) fails; no report is a fail with the worst score.
 
@@ -176,11 +180,11 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 **Files:** `src/strategies/quant.py` (new), `src/strategies/base.py`, `src/scoring/__main__.py`,
 `tests/test_quant_strategies.py` (new)
 
-- [ ] `fit_curve`, `inverse_predict` (the calibration interval), `TextbookQuant`, `CarefulQuant`.
-- [ ] `run_chain(dev_strategy, quant_strategy, *, seed, level)` in `base.py`: development as
+- [x] `fit_curve`, `inverse_predict` (the calibration interval), `TextbookQuant`, `CarefulQuant`.
+- [x] `run_chain(dev_strategy, quant_strategy, *, seed, level)` in `base.py`: development as
       `run_strategy`, then the lock, then the quant strategy's plates and its report, with the bill.
-- [ ] `python -m src.scoring --level 2` (and 3): the chain table and plots to `out/scoring/level-N/`.
-- [ ] Tests: at level 2 both baselines report every sample right on a few seeds; at level 3 careful
+- [x] `python -m src.scoring --level 2` (and 3): the chain table and plots to `out/scoring/level-N/`.
+- [x] Tests: at level 2 both baselines report every sample right on a few seeds; at level 3 careful
       flags the inhibited sample and textbook does not.
 
 ## Task 7: the agents at levels 2 and 3
@@ -188,24 +192,24 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 **Files:** `agents/v0.md`–`v3.md`, `agents/measure/v0.md`–`v3.md` (new), `agents/end-develop.md` (new),
 `src/agent/guard.py`, `src/agent/workspace.py`, `src/agent/runner.py`, `tests/fake_claude.py`, tests
 
-- [ ] The development briefs lose their two "the answer ends the run" sentences; the ending is a
+- [x] The development briefs lose their two "the answer ends the run" sentences; the ending is a
       separate file per level: `end-develop.md` (level 1) or `measure/vN.md` (levels 2–3, cumulative
       like the development files, forbidden-phrase tested, never mentioning inhibitors at v0/v1).
-- [ ] The guard allows `report-samples` with a path-checked `--report`; the workspace has `reports/`
+- [x] The guard allows `report-samples` with a path-checked `--report`; the workspace has `reports/`
       and its Edit rule.
-- [ ] `run_agent(..., level=1)`, `--level` on the command line; `run_is_over` reads the level from
+- [x] `run_agent(..., level=1)`, `--level` on the command line; `run_is_over` reads the level from
       `state.json`; the prompt's state view drops `level`; `record.json` keeps it.
-- [ ] `fake_claude` mode `measure` plays a whole level-2 chain; a test runs it through the runner.
+- [x] `fake_claude` mode `measure` plays a whole level-2 chain; a test runs it through the runner.
 
 ## Task 8: scoring agent runs
 
 **Files:** `src/scoring/agents.py` (new), `tests/test_score_agents.py` (new)
 
-- [ ] `python -m src.scoring.agents [RUNS_ROOT]`: every run root with a `record.json`, scored with
+- [x] `python -m src.scoring.agents [RUNS_ROOT]`: every run root with a `record.json`, scored with
       `score_answer` (development) and `score_report` (levels ≥ 2), voided runs listed apart; the
       table to `out/scoring/agents.md`.
 
 ## Task 9: run it
 
-- [ ] Baselines at levels 1–3 (`python -m src.scoring --level N`), tables into `docs/LOG.md`.
-- [ ] One live v0 run at level 3 with Sonnet, scored; then the README and handoff.
+- [x] Baselines at levels 1–3 (`python -m src.scoring --level N`), tables into `docs/LOG.md`.
+- [x] One live v0 run at level 3 with Sonnet, scored; then the README and handoff.
