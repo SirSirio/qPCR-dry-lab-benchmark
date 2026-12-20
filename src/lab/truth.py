@@ -23,6 +23,7 @@ TA_WIDTH_C = 1.5         # how sharply efficiency falls as Ta rises past that
 MG_HALF_FREE_MM = 0.1    # free Mg2+ at which the polymerase reaches half activity
 MG_INHIBIT_MM = 9.0      # how gently excess free Mg2+ slows the polymerase
 DIMER_RATE = 1e-8        # chance a 3'-paired primer duplex is extended into a dimer, per cycle
+INHIBITOR_HILL = 2.0     # plan 12: steepness of the inhibitor's Hill curve (half activity at 1.0)
 
 # --- Fixed by definition, not tuned. ---
 MV_MM = 50.0                  # monovalent cations, mM
@@ -123,13 +124,19 @@ def polymerase_activity(mg_mM: float) -> float:
     return _activity_of_free_mg(free) / _activity_of_free_mg(_FREE_MG_PEAK_MM)
 
 
+def inhibition_factor(inhibitor: float) -> float:
+    """How much of the polymerase's activity a PCR inhibitor leaves: a Hill curve with half
+    activity at 1.0 (plan 12, decision 2). 1.0 with no inhibitor."""
+    return 1.0 / (1.0 + max(inhibitor, 0.0) ** INHIBITOR_HILL)
+
+
 def efficiency(contents: WellContents) -> float:
-    """Fraction of templates copied per cycle, in [0, 1] (spec 3.4)."""
+    """Fraction of templates copied per cycle, in [0, 1] (spec 3.4), slowed by any inhibitor."""
     if contents.primer_nM <= 0:
         return 0.0
     tm = primer_tm(pair_named(contents.primer_pair), contents.mg_mM, contents.primer_nM)
     priming = _sigmoid(-(contents.annealing_temp_c - tm - TA_OFFSET_C) / TA_WIDTH_C)
-    return priming * polymerase_activity(contents.mg_mM)
+    return priming * polymerase_activity(contents.mg_mM) * inhibition_factor(contents.inhibitor)
 
 
 def dimer_seeds_per_cycle(contents: WellContents) -> float:
@@ -139,7 +146,7 @@ def dimer_seeds_per_cycle(contents: WellContents) -> float:
     occupancy = dimer_occupancy(pair_named(contents.primer_pair), contents.annealing_temp_c,
                                 contents.mg_mM, contents.primer_nM)
     primer_molecules = contents.primer_nM * 1e-9 * REACTION_UL * 1e-6 * AVOGADRO
-    return DIMER_RATE * primer_molecules * occupancy
+    return DIMER_RATE * primer_molecules * occupancy * inhibition_factor(contents.inhibitor)
 
 
 @dataclass(frozen=True)

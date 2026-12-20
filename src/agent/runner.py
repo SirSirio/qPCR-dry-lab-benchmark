@@ -4,8 +4,14 @@ Nothing here imports the lab: the run's `state.json` is read as plain JSON, and 
 ever driven through its CLI. After the start, the runner never calls `status`: that would count
 as a tool call against the agent.
 
-Outcomes: `answered`; `voided` (a hard audit problem); `session failed` (a round exited with a
-non-zero code or ended with an error result and left no answer: sign-in, usage limit, network; the
+Levels (plan 12): a run is started at level 1 (develop the assay; the answer closes the run) or
+2-3 (develop, then measure six samples; the sample report closes the run). The level picks the
+brief's last section and is kept in `record.json`, but the agent never sees it: the prompt's state
+view shows only `task`, the same at levels 2 and 3.
+
+Outcomes: `answered` (the run was closed: the answer at level 1, the sample report at 2-3);
+`no report` (levels 2-3: the condition was submitted, no report was sent); `voided` (a hard
+audit problem); `session failed` (a round exited with a non-zero code or ended with an error result and left no answer: sign-in, usage limit, network; the
 run stops there, so it is not mistaken for an agent that gave up); `no answer`; `crashed`;
 `start failed`. Audit warnings are recorded per round and never void a run.
 """
@@ -25,9 +31,22 @@ from src.agent.workspace import (PROJECT, RUNS_ROOT, VERSIONS, RunPaths, audit_t
                                  warnings_workspace)
 
 AGENTS = PROJECT / "agents"
+MEASURE = AGENTS / "measure"
+LEVELS = (1, 2, 3)
 
 FRESH_SESSION = ("This is a fresh session: your earlier rounds' thinking is gone; `notes.md` "
                  "and the files here are what you kept.")
+
+
+def _level(state: dict) -> int:
+    """The run's level as state.json keeps it; a run from before plan 12 has none and is level 1."""
+    level = state.get("level", 1)
+    return level if isinstance(level, int) else 1
+
+
+def task_of(level: int) -> str:
+    """What `status` calls the run's task: the same words at levels 2 and 3, so the level stays hidden."""
+    return "develop" if level <= 1 else "develop and measure"
 
 
 def _state_text(paths: RunPaths) -> str:
@@ -37,7 +56,10 @@ def _state_text(paths: RunPaths) -> str:
     except (OSError, ValueError):
         return "not started"
     if isinstance(state, dict):                      # the view `./lab.cmd status` prints
+        task = task_of(_level(state))
+        state.pop("level", None)
         state["read"] = list(state.pop("measurements", {}))
+        state = {"task": task, **{k: v for k, v in state.items() if k != "task"}}
     return json.dumps(state, indent=2)
 
 
@@ -46,9 +68,17 @@ def _files(paths: RunPaths) -> list[str]:
                   for p in paths.workspace.rglob("*") if p.is_file())
 
 
-def build_prompt(version: str, paths: RunPaths, round_no: int) -> str:
-    """The agent's brief for one round: the version's file verbatim, then where the run stands."""
-    brief = (AGENTS / f"{version}.md").read_text(encoding="utf-8")
+def brief_text(version: str, level: int = 1) -> str:
+    """The version's brief: its development file, then the ending for the level (level 1:
+    `end-develop.md`; levels 2-3: `measure/<version>.md`, the same file at both)."""
+    ending = AGENTS / "end-develop.md" if level <= 1 else MEASURE / f"{version}.md"
+    return "\n".join([(AGENTS / f"{version}.md").read_text(encoding="utf-8").rstrip("\n"), "",
+                      ending.read_text(encoding="utf-8")])
+
+
+def build_prompt(version: str, paths: RunPaths, round_no: int, level: int = 1) -> str:
+    """The agent's brief for one round: the version's files verbatim, then where the run stands."""
+    brief = brief_text(version, level)
     files = "\n".join(f"- {name}" for name in _files(paths)) or "- (none)"
     parts = [brief.rstrip("\n"), "", "---", "", "## Where you are", "",
              f"This is round {round_no}.", ""]
@@ -68,9 +98,12 @@ def _read_state(lab: Path) -> dict | None:
 
 
 def run_is_over(lab: Path) -> bool:
-    """True once an answer is submitted."""
+    """True once the run is closed: the answer at level 1 (or no level: before plan 12), the
+    sample report at levels 2-3."""
     state = _read_state(lab)
-    return state is not None and state.get("answer") is not None
+    if state is None:
+        return False
+    return state.get("answer" if _level(state) <= 1 else "report") is not None
 
 
 @dataclass
@@ -269,20 +302,23 @@ def _fresh_root(root: Path) -> Path:
 
 def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4,
               round_minutes: float = 45.0, runs_root: Path | None = None,
-              claude: Path | None = None) -> Path:
-    """Run `version` through up to `rounds` sealed sessions; returns the run root."""
+              claude: Path | None = None, level: int = 1) -> Path:
+    """Run `version` at `level` through up to `rounds` sealed sessions; returns the run root."""
+    if level not in LEVELS:
+        raise ValueError(f"unknown level {level!r}; expected one of {LEVELS}")
     runs_root = Path(runs_root) if runs_root is not None else RUNS_ROOT
     exe = Path(claude) if claude is not None else find_claude()
     env = session_env(os.environ)
-    root = _fresh_root(runs_root / f"{version}-seed{seed}-{datetime.now():%Y%m%d-%H%M%S}")
+    tag = "" if level == 1 else f"-level{level}"         # level 1 roots are named as before
+    root = _fresh_root(runs_root / f"{version}{tag}-seed{seed}-{datetime.now():%Y%m%d-%H%M%S}")
     paths = make_workspace(version, root)
 
     start = subprocess.run(["cmd", "/c", ".\\lab.cmd", "status", "--seed", str(seed),
-                            "--strategy", version], cwd=paths.workspace, capture_output=True,
-                           text=True)
+                            "--strategy", version, "--level", str(level)], cwd=paths.workspace,
+                           capture_output=True, text=True)
     commit = _git("rev-parse", "HEAD")
     dirty = _git("status", "--porcelain")
-    record = {"version": version, "seed": seed, "model": model,
+    record = {"version": version, "seed": seed, "level": level, "model": model,
               "claude_version": _claude_version(exe, env),
               "project_commit": commit or "unknown",
               "project_dirty": None if dirty is None else bool(dirty),
@@ -299,7 +335,7 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
 
     try:
         for number in range(1, rounds + 1):
-            prompt = build_prompt(version, paths, number)
+            prompt = build_prompt(version, paths, number, level)
             (paths.prompts / f"round-{number:02d}.md").write_text(prompt, encoding="utf-8")
             result = _run_round(claude_command(exe, paths, model), paths, number, env, round_minutes)
             transcript = paths.transcripts / f"round-{number:02d}.jsonl"
@@ -320,11 +356,13 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
         raise
 
     state = _read_state(paths.lab) or {}
-    record.update(answer=state.get("answer"), spend=state.get("spend"),
-                  plates_left=state.get("plates_left"),
+    record.update(answer=state.get("answer"), report=state.get("report"),
+                  spend=state.get("spend"), plates_left=state.get("plates_left"),
                   outcome="voided" if record["voided"]
                   else "answered" if run_is_over(paths.lab)
-                  else "session failed" if record["session_failed"] else "no answer",
+                  else "session failed" if record["session_failed"]
+                  else "no report" if state.get("answer") is not None
+                  else "no answer",
                   ended=datetime.now().isoformat(timespec="seconds"))
     _save(paths.record, record)
     return root
@@ -338,13 +376,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--round-minutes", type=float, default=45.0)
+    parser.add_argument("--level", type=int, default=1, choices=list(LEVELS),
+                        help="1 develop; 2 develop and measure; 3 as 2 with one real-lab problem")
     args = parser.parse_args(argv)
     root = run_agent(args.version, seed=args.seed, model=args.model, rounds=args.rounds,
-                     round_minutes=args.round_minutes)
+                     round_minutes=args.round_minutes, level=args.level)
     record = json.loads((root / "control" / "record.json").read_text(encoding="utf-8"))
     print(root)
-    print(json.dumps({k: record.get(k) for k in ("outcome", "voided", "answer", "spend",
-                                                 "plates_left")}, indent=2))
+    print(json.dumps({k: record.get(k) for k in ("level", "outcome", "voided", "answer",
+                                                 "report", "spend", "plates_left")}, indent=2))
     for r in record["rounds"]:
         print(f"round {r['number']}: {r['seconds']} s, exit {r['exit_code']}, "
               f"timed out {r['timed_out']}, audit {r['audit'] or 'clean'}"

@@ -430,3 +430,214 @@ def test_the_command_line_offers_exactly_the_workspace_versions():
         with pytest.raises(SystemExit):
             runner.main(["--help"])
     assert list(captured["choices"]) == list(VERSIONS)
+
+
+# --- plan 12: the endings per level, the measure briefs, the level kept from the agent ------------
+
+from src.agent.runner import MEASURE
+
+INHIBIT = ("inhibit",)                    # "inhibitor", "inhibition", "inhibits"...
+
+
+def _measure(version):
+    return (MEASURE / f"{version}.md").read_text(encoding="utf-8")
+
+
+def _end_develop():
+    return (AGENTS / "end-develop.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_the_development_briefs_leave_the_ending_to_the_level(version):
+    text = " ".join(_text(version).split())
+    assert "ends the whole run" not in text and "closes the run" not in text
+    assert "How the run ends" in text                     # the submit bullet points at the ending
+
+
+def test_the_level_1_ending_says_the_answer_closes_the_run():
+    text = " ".join(_end_develop().split())
+    assert text.startswith("## How the run ends")
+    assert "closes the run" in text and "submit-answer" in text
+    assert "report-samples" not in text and "S1" not in text
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_no_measure_brief_gives_the_answer_away(version):
+    text = _measure(version).lower()
+    for phrase in FORBIDDEN:
+        assert phrase not in text, (version, phrase)
+    assert "## How the run ends" in _measure(version)
+
+
+def test_the_measure_briefs_are_cumulative():
+    texts = {v: " ".join(_measure(v).lower().split()) for v in VERSIONS}
+    assert len(texts["v0"]) < len(texts["v1"]) < len(texts["v2"]) < len(texts["v3"])
+    assert "./lab.cmd report-samples" in texts["v0"] and "reports/" in texts["v0"]
+    assert "no-template" not in texts["v0"] and "no-template" in texts["v1"]
+    assert "two dilutions" not in texts["v1"] and "two dilutions" in texts["v2"]
+    assert "scratch" not in texts["v2"] and "scratch" in texts["v3"]
+
+
+@pytest.mark.parametrize("older,newer", list(zip(VERSIONS, VERSIONS[1:])))
+def test_each_measure_version_contains_the_one_before_it(older, newer):
+    newer_lines = set(_measure(newer).splitlines())
+    missing = [l for l in _measure(older).splitlines() if l.strip() and l not in newer_lines]
+    assert missing == []
+
+
+@pytest.mark.parametrize("version", ["v0", "v1"])
+def test_the_facts_and_the_design_advice_never_mention_inhibition(version):
+    assert not any(word in _measure(version).lower() for word in INHIBIT)
+
+
+@pytest.mark.parametrize("version", ["v2", "v3"])
+def test_the_experts_checks_test_for_inhibition(version):
+    text = " ".join(_measure(version).lower().split())
+    assert "inhibit" in text and "two dilutions" in text and "below" in text
+
+
+@pytest.mark.parametrize("version", VERSIONS)
+def test_no_measure_brief_names_a_sample_as_odd(version):
+    import re
+    for line in _measure(version).splitlines():
+        low = line.lower()
+        if any(w in low for w in ("inhibit", "odd", "slows", "blank", "dirty")):
+            assert not re.search(r"\bS[1-6]\b", line), (version, line)
+
+
+def test_the_measure_facts_name_the_rules_and_units():
+    text = " ".join(_measure("v0").split())
+    for fact in ("S1", "S6", "2 µL", "per µL", '"sample"', '"dilution"', "locks", "5 plates",
+                 "At most 3", "copies_per_ul", '"below"', "standard_curve", "slope",
+                 "efficiency_percent", "lod_copies_per_well", "rationale", "placeholder",
+                 "closes the run"):
+        assert fact in text, fact
+
+
+def _blocks(text):
+    import re
+    return [json.loads(b) for b in re.findall(r"```json\n(.*?)```", text, re.S)]
+
+
+def test_the_measure_layout_example_is_far_from_the_best_condition_and_uses_samples():
+    from src.lab.truth import true_optimum
+    layouts = [b for v in VERSIONS for b in _blocks(_measure(v)) if "wells" in b]
+    assert layouts
+    for block in layouts:
+        assert any("sample" in r for r in block["wells"].values())
+        for well, r in block["wells"].items():
+            best = true_optimum(r["primer_pair"])
+            assert (r["annealing_temp_c"], r["mg_mM"], r["primer_nM"]) == (66.0, 4.0, 150), well
+            assert abs(r["annealing_temp_c"] - best.annealing_temp_c) >= 5.0
+
+
+def test_the_measure_examples_pass_the_labs_own_checks():
+    # Needs the lab core of plan 12 (src/lab/report.py, Recipe.sample, validate_phase).
+    from src.lab.recipe import SAMPLE_NAMES, Layout, validate_layout, validate_phase
+    from src.lab.report import check_report
+    blocks = _blocks(_measure("v0"))
+    layout = next(b for b in blocks if "wells" in b)
+    report = next(b for b in blocks if "samples" in b)
+    parsed = Layout.from_dict(layout["wells"])
+    validate_layout(parsed)
+    pair = next(iter(layout["wells"].values()))["primer_pair"]
+    validate_phase(parsed, locked=(pair, 66.0, 4.0, 150.0), samples=SAMPLE_NAMES)
+    assert set(report["samples"]) == set(SAMPLE_NAMES)
+    check_report(report, SAMPLE_NAMES)
+
+
+def _state(paths, **fields):
+    """A state.json written by hand: the runner reads it as plain JSON, never through the lab."""
+    paths.lab.mkdir(parents=True, exist_ok=True)
+    state = {"seed": 1, "strategy": "v0", "plates_left": 3, "plates": [], "criteria": None,
+             "answer": None, "measurements": {}, "spend": {"plates": 0}}
+    state.update(fields)
+    (paths.lab / "state.json").write_text(json.dumps(state), encoding="utf-8")
+
+
+def test_a_level_2_prompt_carries_the_measure_brief_and_not_the_level_1_ending(tmp_path):
+    paths = make_workspace("v2", tmp_path / "run")
+    _state(paths, level=2, samples=[], report=None)
+    two = build_prompt("v2", paths, 1, level=2)
+    assert _text("v2") in two and _measure("v2") in two and _end_develop() not in two
+    one = build_prompt("v2", paths, 1)
+    assert _text("v2") in one and _end_develop() in one and _measure("v0") not in one
+    assert two.index(_measure("v2")) < two.index("Where you are")
+
+
+@pytest.mark.parametrize("level,task", [(None, "develop"), (1, "develop"),
+                                        (2, "develop and measure"), (3, "develop and measure")])
+def test_the_prompt_view_shows_the_task_and_never_the_level(tmp_path, level, task):
+    import re
+    paths = make_workspace("v0", tmp_path / "run")
+    _state(paths, **({} if level is None else {"level": level}))
+    where = build_prompt("v0", paths, 1, level=level or 1).split("Where you are")[1]
+    shown = json.loads(re.search(r"```json\n(\{.*?\n\})\n```", where, re.S).group(1))
+    assert shown["task"] == task and "level" not in shown
+    assert '"level"' not in where and "measurements" not in shown and shown["read"] == []
+
+
+def test_levels_2_and_3_give_the_same_prompt(tmp_path):
+    prompts = []
+    for level in (2, 3):
+        paths = make_workspace("v1", tmp_path / f"run{level}")
+        _state(paths, level=level, samples=["S1", "S2", "S3", "S4", "S5", "S6"], report=None,
+               answer={"primer_pair": "bla-1673"})
+        prompts.append(build_prompt("v1", paths, 2, level=level))
+    assert prompts[0] == prompts[1]
+
+
+def test_run_is_over_follows_the_level(tmp_path):
+    lab = tmp_path / "lab"
+    lab.mkdir()
+
+    def over(**state):
+        (lab / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        return run_is_over(lab)
+
+    answer = {"primer_pair": "bla-1673"}
+    assert not over(answer=None) and over(answer=answer)                    # old runs: level 1
+    assert over(level=1, answer=answer) and not over(level=1, answer=None)
+    for level in (2, 3):
+        assert not over(level=level, answer=answer, report=None)
+        assert over(level=level, answer=answer, report={"samples": {}})
+
+
+def test_a_level_2_run_ends_when_the_samples_are_reported(tmp_path, monkeypatch):
+    # Needs the lab core of plan 12 (`status --level`, `report-samples`).
+    root, rec = _run(tmp_path, monkeypatch, "measure", level=2)
+    assert rec["level"] == 2 and rec["outcome"] == "answered" and len(rec["rounds"]) == 1
+    assert rec["spend"]["plates"] == 2 and rec["answer"] is not None
+    assert set(rec["report"]["samples"]) == {f"S{i}" for i in range(1, 7)}
+    assert run_is_over(root / "lab")
+    prompt = (root / "control" / "prompts" / "round-01.md").read_text(encoding="utf-8")
+    assert "report-samples" in prompt and '"level"' not in prompt
+
+
+def test_a_level_2_run_that_only_answers_is_not_over(tmp_path, monkeypatch):
+    # Needs the lab core of plan 12 (`status --level`).
+    root, rec = _run(tmp_path, monkeypatch, "answer", level=2, rounds=1)
+    assert rec["level"] == 2 and rec["outcome"] == "no report"
+    assert rec["answer"] is not None and rec["report"] is None
+
+
+def test_a_level_1_run_records_its_level(tmp_path, monkeypatch):
+    root, rec = _run(tmp_path, monkeypatch, "answer")
+    assert rec["level"] == 1 and rec["outcome"] == "answered"
+
+
+def test_the_command_line_offers_levels_1_to_3():
+    import argparse
+    import unittest.mock
+    from src.agent import runner
+    captured = {}
+    real = argparse.ArgumentParser.add_argument
+
+    def spy(self, *args, **kw):
+        if "--level" in args:
+            captured.update(kw)
+        return real(self, *args, **kw)
+    with unittest.mock.patch.object(argparse.ArgumentParser, "add_argument", spy):
+        with pytest.raises(SystemExit):
+            runner.main(["--help"])
+    assert list(captured["choices"]) == [1, 2, 3] and captured["default"] == 1

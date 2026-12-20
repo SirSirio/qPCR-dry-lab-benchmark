@@ -277,3 +277,104 @@ def test_the_criteria_record_how_much_had_been_seen_when_declared(tmp_path, caps
     call(capsys, "declare-criteria", "--run-dir", d, "--text", "Cq < 32")
     assert call(capsys, "status", "--run-dir", d)[1]["criteria_declared_after"] == {
         "plates_run": 1, "plates_read": ["plate-01"]}
+
+
+# --- plan 12: levels --------------------------------------------------------------------------
+
+LOCK = ("bla-1673", 56.0, 1.65, 400.0)
+
+
+def _level_run(capsys, tmp_path, level, seed=9):
+    d = str(tmp_path / f"run{level}")
+    code, shown = call(capsys, "status", "--run-dir", d, "--seed", str(seed), "--strategy", "v0",
+                       "--level", str(level))
+    assert code == 0
+    return d, shown
+
+
+def _submit(capsys, d):
+    pair, ta, mg, nm = LOCK
+    return call(capsys, "submit-answer", "--run-dir", d, "--pair", pair, "--annealing-temp", str(ta),
+                "--mg", str(mg), "--primer-nm", str(nm), "--rationale", "locked")
+
+
+def test_levels_two_and_three_look_alike_in_status(capsys, tmp_path):
+    _, two = _level_run(capsys, tmp_path, 2)
+    _, three = _level_run(capsys, tmp_path, 3)
+    _, one = _level_run(capsys, tmp_path, 1)
+    assert "level" not in two and set(two) == set(three) == set(one)
+    assert two["task"] == three["task"] == "develop and measure" and one["task"] == "develop"
+    raw = json.loads((tmp_path / "run3" / "state.json").read_text(encoding="utf-8"))
+    assert raw["level"] == 3
+
+
+def test_the_lock_releases_samples_and_holds_every_later_plate(capsys, tmp_path):
+    d, _ = _level_run(capsys, tmp_path, 2)
+    pair, ta, mg, nm = LOCK
+    early = write_layout(tmp_path / "e.json", {"A1": {**well(ta, mg, pair, nm, 0), "sample": "S1"}})
+    code, out = call(capsys, "run-plate", "--run-dir", d, "--layout", early)
+    assert code == 1 and "released" in out["error"]
+    code, out = _submit(capsys, d)
+    assert code == 0 and out["samples"] == ["S1", "S2", "S3", "S4", "S5", "S6"]
+    assert out["plates_left"] == 5
+    off = write_layout(tmp_path / "o.json", {"A1": well(ta + 1, mg, pair, nm, 10)})
+    code, out = call(capsys, "run-plate", "--run-dir", d, "--layout", off)
+    assert code == 1 and "locked" in out["error"]
+    good = {f"B{c}": {**well(ta, mg, pair, nm, 0), "sample": f"S{c}"} for c in range(1, 7)}
+    good["C1"] = well(ta, mg, pair, nm, 1000)
+    code, out = call(capsys, "run-plate", "--run-dir", d, "--layout",
+                     write_layout(tmp_path / "g.json", good))
+    assert code == 0 and out["plates_left"] == 4
+    code, read = call(capsys, "read-plate", "--run-dir", d, "--run-id", out["run_id"])
+    assert code == 0 and set(read["wells"]) == set(good)
+    code, again = _submit(capsys, d)
+    assert code == 1 and "locked" in again["error"]
+
+
+def test_a_report_closes_a_level_two_run_and_a_bad_one_changes_nothing(capsys, tmp_path):
+    d, _ = _level_run(capsys, tmp_path, 2)
+    report = {"samples": {f"S{i}": {"copies_per_ul": 100, "low": 80, "high": 120} for i in range(1, 7)},
+              "standard_curve": {"slope": -3.3, "efficiency_percent": 101, "lod_copies_per_well": 5},
+              "rationale": "made up; 50 % sure"}
+    path = tmp_path / "r.json"
+    path.write_text(json.dumps(report), encoding="utf-8")
+    code, out = call(capsys, "report-samples", "--run-dir", d, "--report", str(path))
+    assert code == 1 and "first" in out["error"]
+    _submit(capsys, d)
+    bad = dict(report, samples={k: v for k, v in report["samples"].items() if k != "S4"})
+    (tmp_path / "b.json").write_text(json.dumps(bad), encoding="utf-8")
+    code, out = call(capsys, "report-samples", "--run-dir", d, "--report", str(tmp_path / "b.json"))
+    assert code == 1 and "S4" in out["error"]
+    code, out = call(capsys, "report-samples", "--run-dir", d, "--report", str(path))
+    assert code == 0 and out["closed"] is True
+    code, out = call(capsys, "status", "--run-dir", d)
+    assert out["report"]["samples"]["S1"]["low"] == 80.0
+    code, out = call(capsys, "run-plate", "--run-dir", d, "--layout",
+                     write_layout(tmp_path / "x.json",
+                                  {"A1": well(ta=LOCK[1], mg=LOCK[2], pair=LOCK[0], nm=LOCK[3])}))
+    assert code == 1 and "closed" in out["error"]
+
+
+def test_report_samples_is_refused_at_level_one(capsys, tmp_path):
+    d, _ = _level_run(capsys, tmp_path, 1)
+    (tmp_path / "r.json").write_text("{}", encoding="utf-8")
+    code, out = call(capsys, "report-samples", "--run-dir", d, "--report", str(tmp_path / "r.json"))
+    assert code == 1 and "no samples" in out["error"]
+
+
+def test_at_most_three_plates_before_the_lock_and_unused_ones_carry_over(capsys, tmp_path):
+    d, _ = _level_run(capsys, tmp_path, 3)
+    pair, ta, mg, nm = LOCK
+    one = write_layout(tmp_path / "1.json", {"A1": well(ta, mg, pair, nm, 100)})
+    for _ in range(3):
+        assert call(capsys, "run-plate", "--run-dir", d, "--layout", one)[0] == 0
+    before = folder_bytes(d)
+    code, out = call(capsys, "run-plate", "--run-dir", d, "--layout", one)
+    assert code == 1 and "submit the condition" in out["error"]
+    assert folder_bytes(d) == before
+    code, out = _submit(capsys, d)
+    assert out["plates_left"] == 2
+
+    d2, _ = _level_run(capsys, tmp_path / "b", 2)
+    assert call(capsys, "run-plate", "--run-dir", d2, "--layout", one)[0] == 0
+    assert _submit(capsys, d2)[1]["plates_left"] == 4

@@ -146,3 +146,13 @@ def test_the_internals_check_resolves_relative_imports(tmp_path):
     (tmp_path / "ok.py").write_text("from .guard import verdict\nfrom ..lab import recipe\n",
                                     encoding="utf-8")
     assert sorted(find_internal_imports(tmp_path.rglob("*.py"))) == [f"r{i}.py" for i in range(5)]
+
+
+def test_the_hidden_samples_stay_hidden_from_agents_and_strategies():
+    """Plan 12: the sample values and the inhibitor are the referee's, never a player's."""
+    hidden = ("src.lab.samples", "src.lab.truth", "src.lab.noise")
+    players = list((ROOT / "src" / "agent").rglob("*.py"))
+    strategies = list((ROOT / "src" / "strategies").rglob("*.py"))
+    assert find_internal_imports(players, hidden) == {}
+    # Strategies may import noise.Fault (the record the run log reports), never the values.
+    assert find_internal_imports(strategies, hidden[:2], package="src.strategies") == {}

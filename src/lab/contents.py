@@ -14,3 +14,4 @@ class WellContents:
     primer_nM: float      # each primer
     template_copies: float
     cycles: int
+    inhibitor: float = 0.0   # PCR inhibitor in the well, relative: 1.0 halves the enzyme's activity

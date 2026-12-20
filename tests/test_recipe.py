@@ -69,3 +69,59 @@ def test_importing_the_recipe_never_loads_the_hidden_model():
             "print([m for m in sys.modules if m.startswith('src.lab.truth')])")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
+
+
+# --- plan 12: sample wells, dilutions, and the locked condition -----------------------------------
+
+from src.lab.recipe import SAMPLE_NAMES, validate_phase  # noqa: E402
+
+_BASE = {"annealing_temp_c": 60.0, "mg_mM": 2.0, "primer_pair": "bla-1673", "primer_nM": 250,
+         "template_copies": 0, "cycles": 40}
+_LOCK = ("bla-1673", 60.0, 2.0, 250.0)
+
+
+def test_a_level_one_recipe_round_trips_without_the_new_fields():
+    r = Recipe.from_dict(_BASE)
+    assert r.sample is None and r.dilution == 1.0
+    assert set(r.to_dict()) == set(_BASE)
+
+
+def test_a_sample_well_keeps_its_sample_and_dilution():
+    r = Recipe.from_dict({**_BASE, "sample": "S3", "dilution": 10})
+    assert r.sample == "S3" and r.dilution == 10.0
+    assert r.to_dict()["sample"] == "S3" and Recipe.from_dict(r.to_dict()) == r
+
+
+@pytest.mark.parametrize("extra,word", [({"dilution": 10}, "sample well only"),
+                                        ({"sample": "X1"}, "not a sample name"),
+                                        ({"sample": "S1", "dilution": 0.5}, "dilution"),
+                                        ({"sample": "S1", "dilution": 1e5}, "dilution")])
+def test_bad_sample_fields_are_refused(extra, word):
+    with pytest.raises(LayoutError, match=word):
+        validate_layout(Layout.from_dict({"A1": {**_BASE, **extra}}))
+
+
+def test_samples_before_release_are_refused():
+    layout = Layout.from_dict({"A1": {**_BASE, "sample": "S1"}})
+    with pytest.raises(LayoutError, match="released"):
+        validate_phase(layout, locked=None, samples=())
+    validate_phase(layout, locked=_LOCK, samples=SAMPLE_NAMES)
+
+
+def test_an_unknown_sample_is_refused_by_name():
+    layout = Layout.from_dict({"A1": {**_BASE, "sample": "S9"}})
+    with pytest.raises(LayoutError, match="S9"):
+        validate_phase(layout, locked=_LOCK, samples=SAMPLE_NAMES)
+
+
+@pytest.mark.parametrize("field,value", [("annealing_temp_c", 61.0), ("mg_mM", 2.5),
+                                         ("primer_nM", 300), ("primer_pair", "bla-1778")])
+def test_after_the_lock_every_well_uses_the_locked_condition(field, value):
+    layout = Layout.from_dict({"B2": {**_BASE, field: value}})
+    with pytest.raises(LayoutError, match="B2.*locked"):
+        validate_phase(layout, locked=_LOCK, samples=SAMPLE_NAMES)
+
+
+def test_cycles_stay_free_after_the_lock():
+    validate_phase(Layout.from_dict({"A1": {**_BASE, "cycles": 45}}), locked=_LOCK,
+                   samples=SAMPLE_NAMES)

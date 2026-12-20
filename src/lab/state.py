@@ -72,10 +72,13 @@ def _sha256(text: str) -> str:
 
 
 class RunState:
-    def __init__(self, path: Path, *, seed: int, strategy: str) -> None:
+    def __init__(self, path: Path, *, seed: int, strategy: str, level: int = 1) -> None:
         self.path = Path(path)
         self.seed = seed
         self.strategy = strategy
+        self.level = level                       # hidden from the agent's views (plan 12)
+        self.samples: list[str] = []             # released names, levels 2-3, after the answer
+        self.report: dict | None = None
         self.spend = Spend()
         self.plates: list[dict] = []
         self.measurements: dict[str, dict] = {}
@@ -86,17 +89,19 @@ class RunState:
     # --- opening -------------------------------------------------------------------------------
 
     @classmethod
-    def open(cls, path, *, seed: int, strategy: str) -> "RunState":
-        """Start a run in `path`, or pick up the one already there if it has this seed and
-        strategy."""
+    def open(cls, path, *, seed: int, strategy: str, level: int = 1) -> "RunState":
+        """Start a run in `path`, or pick up the one already there if it has this seed, strategy
+        and level."""
         path = Path(path)
+        if level not in (1, 2, 3):
+            raise ValueError(f"level must be 1, 2 or 3, got {level}")
         if (path / STATE_FILE).exists():
             state = cls.load(path)
-            if (state.seed, state.strategy) != (seed, strategy):
-                raise ValueError(f"{path} already holds a run with seed {state.seed} and "
-                                 f"strategy {state.strategy!r}, not seed {seed} and {strategy!r}")
+            if (state.seed, state.strategy, state.level) != (seed, strategy, level):
+                raise ValueError(f"{path} already holds a different run (seed {state.seed}, "
+                                 f"strategy {state.strategy!r}); start a new one in a new folder")
             return state
-        state = cls(path, seed=seed, strategy=strategy)
+        state = cls(path, seed=seed, strategy=strategy, level=level)
         state.save()
         return state
 
@@ -108,7 +113,10 @@ class RunState:
         except FileNotFoundError:
             raise NoRunError(f"no run in {path}; start one with "
                              f"`status --run-dir {path} --seed N --strategy NAME`") from None
-        state = cls(path, seed=data["seed"], strategy=data["strategy"])
+        state = cls(path, seed=data["seed"], strategy=data["strategy"],
+                    level=data.get("level", 1))
+        state.samples = data.get("samples", [])
+        state.report = data.get("report")
         state.spend = Spend.from_dict(data["spend"])
         state.plates = data["plates"]
         state.measurements = data["measurements"]
@@ -121,14 +129,40 @@ class RunState:
         return {
             "seed": self.seed,
             "strategy": self.strategy,
+            "level": self.level,
             "plates_left": self.plates_left,
             "spend": self.spend.to_dict(),
             "plates": self.plates,
             "criteria": self.criteria,
             "criteria_declared_after": self.criteria_declared_after,
             "answer": self.answer,
+            "samples": self.samples,
+            "report": self.report,
             "measurements": self.measurements,
         }
+
+    def view(self) -> dict:
+        """What `status` shows: no level (2 and 3 look alike), the task, plates read by id."""
+        shown = self.to_dict()
+        del shown["level"]
+        shown = {"task": self.task, **shown}
+        shown["read"] = list(shown.pop("measurements"))
+        return shown
+
+    @property
+    def task(self) -> str:
+        return "develop" if self.level == 1 else "develop and measure"
+
+    @property
+    def locked(self) -> tuple[str, float, float, float] | None:
+        if self.level < 2 or self.answer is None:
+            return None
+        a = self.answer
+        return (a["primer_pair"], a["annealing_temp_c"], a["mg_mM"], a["primer_nM"])
+
+    @property
+    def closed(self) -> bool:
+        return self.answer is not None if self.level == 1 else self.report is not None
 
     def save(self) -> None:
         _write_json(self.path / STATE_FILE, self.to_dict())
@@ -136,14 +170,27 @@ class RunState:
     # --- budget --------------------------------------------------------------------------------
 
     @property
+    def plate_cap(self) -> int:
+        """Plates the run may have used by now: 3, or after the lock (levels 2-3) 3 + 2."""
+        if self.level >= 2 and self.answer is not None:
+            return CostTable.PLATES_PER_STRATEGY + CostTable.MEASURE_PLATES
+        return CostTable.PLATES_PER_STRATEGY
+
+    @property
     def plates_left(self) -> int:
-        return CostTable.PLATES_PER_STRATEGY - self.spend.plates
+        """Plates that can run now."""
+        return self.plate_cap - self.spend.plates
 
     def check_budget(self, spend: Spend) -> None:
         """Raise `BudgetExhausted` if `spend` would go past the plate budget. Changes nothing."""
-        if self.spend.plates + spend.plates > CostTable.PLATES_PER_STRATEGY:
-            raise BudgetExhausted(f"the budget is {CostTable.PLATES_PER_STRATEGY} plates and all "
-                                  f"{self.spend.plates} are used; submit an answer")
+        if self.spend.plates + spend.plates > self.plate_cap:
+            if self.level >= 2 and self.answer is None:
+                raise BudgetExhausted(
+                    f"at most {CostTable.PLATES_PER_STRATEGY} plates run before the assay condition "
+                    f"is submitted, and all are used; submit the condition to go on to the samples")
+            what = "send the sample report" if self.level >= 2 else "submit an answer"
+            raise BudgetExhausted(f"the budget is {self.plate_cap} plates and all "
+                                  f"{self.spend.plates} are used; {what}")
 
     def charge(self, spend: Spend) -> None:
         self.check_budget(spend)

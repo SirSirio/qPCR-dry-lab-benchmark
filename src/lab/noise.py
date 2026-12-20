@@ -18,6 +18,11 @@ Reproducibility: every draw comes from the `Generator` passed in, in a fixed ord
 then volume error per well, then tip faults per well — and wells are always visited in plate order
 A1, A2, ..., A12, B1, ..., H12, never in a dict's insertion order.
 
+Plan 12 adds two draws from the plate's SECOND generator (`default_rng([seed, plate_index, 1])`),
+so every draw above is unchanged: a diluted sample's dilution error (one lognormal factor, the same
+CV) and Poisson sampling of the template molecules each well really receives (`sample_template`).
+A well asked for 10 copies gets Poisson(10) of them.
+
 Nothing under src/agent/ may import this module: the size of each effect is part of what the agent
 is measured on discovering.
 """
@@ -134,3 +139,18 @@ def perturb_reading(truth: "WellTruth", rng: Generator, model: NoiseModel,
     if cq >= cycles:
         return float(cycles), "none"
     return cq, truth.melt
+
+
+def dilution_error(rng: Generator, model: NoiseModel) -> float:
+    """The factor a sample's dilution in water is off by: one pipetting step, the dispense CV."""
+    return _lognormal_factor(rng, model.dispense_cv)
+
+
+def sample_template(real: dict[str, WellContents], rng: Generator) -> dict[str, WellContents]:
+    """Each well's template as a whole number of molecules: Poisson around what was dispensed.
+    Wells in plate order; one draw per well."""
+    out = {}
+    for well in sorted(real, key=_well_key):
+        c = real[well]
+        out[well] = replace(c, template_copies=float(rng.poisson(max(c.template_copies, 0.0))))
+    return out

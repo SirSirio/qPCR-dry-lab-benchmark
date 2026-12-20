@@ -37,14 +37,17 @@ from pylabrobot.resources.hamilton import (
     hamilton_96_tiprack_300uL_filter,
     hamilton_plate_carrier_L5_ac,
     hamilton_tip_carrier_L5,
+    hamilton_tube_carrier_32_a00_insert_eppendorf_1_5mL,
 )
 from pylabrobot.resources.hamilton.hamilton_decks import HamiltonSTARDeck
 from pylabrobot.resources.biorad import biorad_96_wellplate_200uL_Vb
+from pylabrobot.resources.eppendorf import eppendorf_tube_1500uL_Vb
 from pylabrobot.resources.plate import Plate
 from pylabrobot.resources.resource import Resource
 from pylabrobot.resources.resource_holder import ResourceHolder
 from pylabrobot.resources.tip_rack import TipRack
 from pylabrobot.resources.trough import Trough
+from pylabrobot.resources.tube import Tube
 from pylabrobot.visualizer3D.facility import Facility
 
 from src.lab.instruments import SimulatedSealerBackend
@@ -76,6 +79,11 @@ STAR_AT = Coordinate(700.0, 300.0, 0.0)
 
 TIP_RAIL = 20      # the tips moved right, freeing the deck's back-left for the sealer
 HOME_SITE = 2      # site 0 is too far forward for a gripper facing left (elbow y < 178.6)
+# Levels 2-3 (plan 12): the unknown samples, in 1.5 mL Eppendorf tubes on a Hamilton SMP_CAR_32_A00
+# sample carrier (cat. 173410, inserts 187350; PyLabRobot's caliper-checked definition), one track
+# wide, right of the tips. Tubes in the carrier's front positions, one per sample.
+SAMPLE_RAIL = 26
+SAMPLE_TUBES = ("S1", "S2", "S3", "S4", "S5", "S6")
 
 
 @dataclass
@@ -91,6 +99,7 @@ class Workcell:
     sealer_dock: ResourceHolder
     cycler: Thermocycler
     home: PlateHolder
+    sample_tubes: dict[str, Tube]
 
 
 async def build_workcell() -> Workcell:
@@ -127,6 +136,13 @@ async def build_workcell() -> Workcell:
     deck.assign_child_resource(plate_carrier, track=13)
     home = plate.parent  # the carrier's site (plate_carrier-0), not the carrier
 
+    sample_carrier = hamilton_tube_carrier_32_a00_insert_eppendorf_1_5mL(name="sample_carrier")
+    sample_tubes: dict[str, Tube] = {}
+    for site, name in enumerate(SAMPLE_TUBES):
+        sample_tubes[name] = eppendorf_tube_1500uL_Vb(name=f"sample_{name}")
+        sample_carrier[site] = sample_tubes[name]
+    deck.assign_child_resource(sample_carrier, track=SAMPLE_RAIL)
+
     # Both are deck children, even where they overhang or stand off it: `lh.move_plate` only
     # files a plate under the deck.
     sealer = Sealer(backend=SimulatedSealerBackend())
@@ -151,7 +167,7 @@ async def build_workcell() -> Workcell:
 
     return Workcell(facility=facility, star=star, lh=lh, deck=deck, plate=plate, tips=tips,
                     troughs=troughs, sealer=sealer, sealer_dock=sealer_dock, cycler=cycler,
-                    home=home)
+                    home=home, sample_tubes=sample_tubes)
 
 
 def grip_point(holder: ResourceHolder, plate: Plate) -> Coordinate:

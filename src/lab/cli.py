@@ -7,6 +7,11 @@
     python -m src.lab.cli declare-criteria --run-dir DIR --text TEXT
     python -m src.lab.cli submit-answer    --run-dir DIR --pair P --annealing-temp T --mg MG
                                            --primer-nm NM --rationale TEXT
+    python -m src.lab.cli report-samples   --run-dir DIR --report FILE.json   (levels 2-3)
+
+`status --level L` (1-3, default 1) chooses the level when the run starts (plan 12). At levels 2-3
+`submit-answer` locks the condition and releases the samples; `report-samples` ends the run. The
+level itself is never printed: `status` shows the task instead.
 
 `status` with `--seed` and `--strategy` starts a run in DIR (or picks up the same one). Every
 command prints one JSON object on stdout and exits 0, or prints {"error": "..."} and exits 1.
@@ -35,8 +40,11 @@ import traceback
 from pathlib import Path
 
 from src.lab.costs import plate_spend, sequencing_spend
-from src.lab.recipe import Layout, LayoutError, validate_layout
-from src.lab.run import UnknownRunError, make_answer, open_lab, plate_outcome, run_plate
+from src.lab.recipe import SAMPLE_NAMES, Layout, LayoutError, validate_layout, validate_phase
+from src.lab.report import ReportError, check_report
+from src.lab.run import (Answer, UnknownRunError, make_answer, open_lab, plate_outcome,
+                         run_plate)
+from src.lab.samples import sample_set
 from src.lab.state import BudgetExhausted, NoRunError, RunState
 
 LOCK_FILE = "state.lock"
@@ -66,6 +74,7 @@ def _parser() -> argparse.ArgumentParser:
     c = command("status", "show the run; with --seed and --strategy, start it")
     c.add_argument("--seed", type=int)
     c.add_argument("--strategy")
+    c.add_argument("--level", type=int, choices=(1, 2, 3))
     c = command("run-plate", "pipette, seal and run one plate from a layout file")
     c.add_argument("--layout", required=True)
     c = command("read-plate", "the qPCR report of a plate: Cq and melt per well")
@@ -81,6 +90,8 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--mg", type=float, required=True)
     c.add_argument("--primer-nm", type=float, required=True)
     c.add_argument("--rationale", required=True)
+    c = command("report-samples", "the measured samples (levels 2-3); closes the run")
+    c.add_argument("--report", required=True)
     return p
 
 
@@ -93,8 +104,13 @@ def _need(state: RunState | None, run_dir: str) -> RunState:
 
 
 def _open_run(state: RunState) -> None:
-    if state.answer is not None:
-        raise CliError("the answer was already submitted; this run is closed")
+    if state.closed:
+        what = "the answer was already submitted" if state.level == 1 else "the report was sent"
+        raise CliError(f"{what}; this run is closed")
+
+
+def _samples(state: RunState):
+    return sample_set(state.seed, state.level)
 
 
 def _plate_index(state: RunState, run_id: str) -> int:
@@ -129,21 +145,23 @@ def _stored_layout(state: RunState, run_id: str) -> Layout:
 # --- the commands ------------------------------------------------------------------------------
 
 def _status(args, state):
-    shown = _need(state, args.run_dir).to_dict()
-    shown["read"] = list(shown.pop("measurements"))
-    return shown
+    return _need(state, args.run_dir).view()
 
 
 def _run_plate(args, state):
     layout = _read_layout(args.layout)
     state = _need(state, args.run_dir)
     _open_run(state)
+    validate_phase(layout, locked=state.locked, samples=tuple(state.samples))
     spend = plate_spend(len(layout.wells))
     state.check_budget(spend)
     plate_index = len(state.plates)
 
     async def go():
-        lab = await open_lab(state.seed)
+        lab = await open_lab(state.seed, state.level)
+        if state.answer is not None:
+            lab.answer = Answer(**state.answer)
+            lab.samples = tuple(state.samples)
         return await run_plate(lab, layout, plate_index=plate_index)
 
     try:
@@ -163,7 +181,7 @@ def _read_plate(args, state):
     index = _plate_index(state, args.run_id)
     layout = _stored_layout(state, args.run_id)
     cycles = next(iter(layout.wells.values())).cycles
-    measured = plate_outcome(layout, state.seed, index).measured
+    measured = plate_outcome(layout, state.seed, index, samples=_samples(state)).measured
     wells = {w: {"cq": None if m.melt == "none" else round(m.cq, 2), "melt": m.melt}
              for w, m in measured.items()}
     state.record_read(args.run_id, wells)
@@ -184,7 +202,7 @@ def _sequence_wells(args, state):
     if missing:
         raise CliError(f"{args.run_id} has no well {', '.join(missing)}; "
                        f"it used {len(layout.wells)} wells")
-    truth = plate_outcome(layout, state.seed, index).truth
+    truth = plate_outcome(layout, state.seed, index, samples=_samples(state)).truth
     results = {w: truth[w].melt for w in wells}
     state.record_sequencing(args.run_id, results, sequencing_spend(len(wells)))
     return {"run_id": args.run_id, "wells": results}
@@ -202,14 +220,40 @@ def _declare_criteria(args, state):
 def _submit_answer(args, state):
     state = _need(state, args.run_dir)
     _open_run(state)
+    if state.answer is not None:
+        raise CliError("the condition was already submitted and is locked; it cannot change")
     answer = make_answer(args.pair, args.annealing_temp, args.mg, args.primer_nm, args.rationale)
     state.answer = dataclasses.asdict(answer)
-    return {"answer": state.answer}
+    if state.level == 1:
+        return {"answer": state.answer}
+    state.samples = list(SAMPLE_NAMES)
+    return {"answer": state.answer, "samples": state.samples, "plates_left": state.plates_left,
+            "note": "the condition is locked: every plate from now on must use it; the samples "
+                    "are released; the run ends when you send report-samples"}
+
+
+def _report_samples(args, state):
+    state = _need(state, args.run_dir)
+    _open_run(state)
+    if state.level == 1:
+        raise CliError("this run has no samples to report; it ends with submit-answer")
+    if state.answer is None:
+        raise CliError("submit the assay condition first; the samples are released then")
+    try:
+        data = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise CliError(f"no report file at {args.report}") from None
+    except json.JSONDecodeError as e:
+        raise CliError(f"{args.report} is not valid JSON: {e}") from None
+    except OSError as e:
+        raise CliError(f"cannot read the report file {args.report}: {e.strerror}") from None
+    state.report = check_report(data, tuple(state.samples))
+    return {"report": state.report, "closed": True}
 
 
 COMMANDS = {"status": _status, "run-plate": _run_plate, "read-plate": _read_plate,
             "sequence-wells": _sequence_wells, "declare-criteria": _declare_criteria,
-            "submit-answer": _submit_answer}
+            "submit-answer": _submit_answer, "report-samples": _report_samples}
 
 
 # --- one command at a time per run folder ------------------------------------------------------
@@ -291,10 +335,13 @@ def _emit(obj: dict, code: int) -> int:
 
 def _run(args) -> int:
     run_dir = Path(args.run_dir)
-    if args.command == "status" and (args.seed is not None or args.strategy is not None):
+    starting = args.command == "status" and (args.seed is not None or args.strategy is not None
+                                             or args.level is not None)
+    if starting:
         if args.seed is None or args.strategy is None:
-            raise CliError("to start a run give both --seed and --strategy")
-        state = RunState.open(run_dir, seed=args.seed, strategy=args.strategy)
+            raise CliError("to start a run give both --seed and --strategy (and optionally --level)")
+        state = RunState.open(run_dir, seed=args.seed, strategy=args.strategy,
+                              level=args.level or 1)
     else:
         try:
             state = RunState.load(run_dir)
@@ -328,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
             run_dir.mkdir(parents=True, exist_ok=True)
         with _locked(run_dir):
             return _run(args)
-    except (CliError, LayoutError, UnknownRunError, NoRunError, BudgetExhausted,
+    except (CliError, LayoutError, ReportError, UnknownRunError, NoRunError, BudgetExhausted,
             ValueError) as e:
         return _emit({"error": str(e)}, 1)
     except Exception as e:                       # a bug or an OS hiccup: no traceback, no secrets

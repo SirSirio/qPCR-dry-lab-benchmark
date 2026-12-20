@@ -2,7 +2,7 @@
 
     <root>/
       lab/         the run folder plan 7 defined (state.json ...); the lab CLI creates it
-      workspace/   the agent's working folder: layouts/, notes, launchers (+ scratch/ and py.cmd for v3)
+      workspace/   the agent's working folder: layouts/, reports/, notes, launchers (+ scratch/ and py.cmd for v3)
       control/     settings.json, guard.py + guard.cmd, prompts, transcripts, record.json
 
 `lab/` is a sibling of `workspace/`, never inside it, so the file tools cannot reach `state.json`.
@@ -109,7 +109,7 @@ def _project_rule() -> str:
 
 def _settings(version: str, paths: RunPaths) -> dict:
     project = _project_rule()
-    allow = ["Bash(./lab.cmd *)", "Edit(./layouts/**)", "Edit(./notes.md)"]
+    allow = ["Bash(./lab.cmd *)", "Edit(./layouts/**)", "Edit(./notes.md)", "Edit(./reports/**)"]
     deny = [f"Read({project})", f"Edit({project})", f"Read(**/{_TRUTH}*)", f"Edit(**/{_TRUTH}*)",
             "Edit(./lab.cmd)", "Read(./lab.cmd)", "Read(./py.cmd)"]
     if version == "v3":
@@ -142,6 +142,7 @@ def make_workspace(version: str, root: Path) -> RunPaths:
                      control=root / "control")
     paths.workspace.mkdir(parents=True)
     (paths.workspace / "layouts").mkdir()
+    (paths.workspace / "reports").mkdir()           # the sample report (levels 2-3; plan 12)
     paths.control.mkdir()
     paths.prompts.mkdir()
     paths.transcripts.mkdir()

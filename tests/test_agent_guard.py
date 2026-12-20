@@ -157,3 +157,27 @@ def test_a_quoted_subcommand_is_judged_as_bash_would_run_it():
 
 def test_a_lone_parent_step_outside_free_text_is_still_refused():
     assert verdict("./lab.cmd read-plate --run-id ..", "v0").startswith("refused")
+
+
+# --- plan 12: the sample report -----------------------------------------------------------------
+
+@pytest.mark.parametrize("version", ["v0", "v3"])
+def test_report_samples_passes_with_a_workspace_path(version):
+    assert verdict("./lab.cmd report-samples --report reports/r.json", version) is None
+    assert verdict("./lab.cmd report-samples --report=reports/results-1.json", version) is None
+
+
+@pytest.mark.parametrize("command", [
+    './lab.cmd report-samples --report "D":/x.json',
+    "./lab.cmd report-samples --report /x.json",
+    "./lab.cmd report-samples --report ../lab/r.json",
+    './lab.cmd report-samples --report="D:/x.json"',
+    "./lab.cmd report-samples --report reports/r.json; ls",
+])
+def test_report_samples_with_a_path_outside_is_refused(command):
+    reason = verdict(command, "v0")
+    assert reason and reason.startswith("refused"), command
+
+
+def test_the_refusal_lists_report_samples_among_the_subcommands():
+    assert "report-samples" in verdict("./lab.cmd rm-rf", "v0")

@@ -133,3 +133,38 @@ concentration, template copies, cycles.
 
 **Arm** (in scoring) — One contestant: an agent version, or a baseline. Borrowed from
 clinical-trial usage, nothing to do with robot arms.
+
+**Level** — How hard a run is, chosen when it starts (plan 12). 1: develop the assay. 2: develop,
+validate with a standard curve, measure six unknown samples. 3: as 2, with one sample carrying a
+PCR inhibitor. The agent is told the task, never whether it plays 2 or 3.
+
+**Lock** — At levels 2–3, `submit-answer` fixes the assay condition (pair, Ta, Mg²⁺, primer
+amount); every later plate must use it, and the samples are released.
+
+## Measuring samples (plan 12)
+
+**Standard curve** — Cq plotted against log10 of known copy numbers (a dilution series of the
+plasmid). A straight line; its slope says how efficient the PCR is (−3.32 cycles per tenfold step
+is 100 %). Unknown samples are read off it.
+
+**Efficiency (from the slope)** — 10^(−1/slope) − 1. 90–110 % is the usual acceptance range.
+
+**Limit of detection (LOD)** — The fewest copies a well can hold and still be detected reliably
+(95 % of wells). Near one copy the limit is set by chance: a well asked for 3 copies gets none 5 %
+of the time (Poisson sampling).
+
+**Poisson sampling** — Molecules land in a well by chance: asked for λ copies, a well gets k with
+probability λᵏe^(−λ)/k!. Negligible at thousands of copies, dominant below ~20.
+
+**PCR inhibitor** — A substance left over from DNA extraction (humic acid, heparin, ethanol...)
+that slows the polymerase, so the Cq comes late and the sample reads low. Diluting the sample
+dilutes the inhibitor: a tenfold dilution that moves Cq by much less than the slope gives it away.
+
+**Spike** — A known amount of plasmid added to a sample well; if it comes out late, the sample
+inhibits the PCR.
+
+**Interval score** — The scoring rule for a stated 95 % range (Gneiting & Raftery 2007): the
+range's width plus 40× how far the truth falls outside it, on log10 copies. Lower is better; it
+rewards a range that is as narrow as the data allow and no narrower.
+
+**Copies per µL of sample** — The unit of a sample report: copies in the well × dilution ÷ 2 µL.

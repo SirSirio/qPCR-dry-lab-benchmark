@@ -218,3 +218,91 @@ def test_a_fresh_lab_can_be_told_which_plate_it_is_running():
     run_id, measured = run(go())
     assert run_id == "plate-03"
     assert measured == plate_outcome(gradient_plate(), 31, 2).measured
+
+
+# --- plan 12: levels, samples, the lock, the report ----------------------------------------------
+
+from src.lab.recipe import SAMPLE_NAMES, Layout, LayoutError, Recipe  # noqa: E402
+import numpy as np  # noqa: E402
+import pytest  # noqa: E402
+
+from src.lab.run import report_samples  # noqa: E402
+from src.lab.samples import sample_set  # noqa: E402
+from src.lab.truth import true_optimum  # noqa: E402
+
+
+def _lock_args():
+    o = true_optimum("bla-1673")
+    return ("bla-1673", o.annealing_temp_c, o.mg_mM, o.primer_nM)
+
+
+def _at(cond, **kw):
+    pair, ta, mg, primer = cond
+    base = dict(annealing_temp_c=ta, mg_mM=mg, primer_pair=pair, primer_nM=primer,
+                template_copies=0.0, cycles=40)
+    base.update(kw)
+    return Recipe(**base)
+
+
+def test_level_one_never_releases_samples():
+    async def go():
+        lab = await open_lab(seed=3)
+        submit_answer(lab, *_lock_args(), "x")
+        assert lab.samples == () and lab.locked is None
+        with pytest.raises(LayoutError, match="released"):
+            await run_plate(lab, Layout({"A1": _at(_lock_args(), sample="S1")}))
+    run(go())
+
+
+def test_level_three_locks_releases_and_shows_the_inhibitor_through_dilution():
+    cond = _lock_args()
+    hidden = sample_set(5, 3)
+    bad = next(n for n, h in hidden.items() if h.inhibitor_load > 0)
+    good = next(n for n, h in hidden.items() if h.kind == "mid" and h.inhibitor_load == 0)
+
+    async def go():
+        lab = await open_lab(seed=5, level=3)
+        with pytest.raises(LayoutError, match="released"):
+            await run_plate(lab, Layout({"A1": _at(cond, sample="S1")}))
+        submit_answer(lab, *cond, "x")
+        assert lab.samples == SAMPLE_NAMES
+        with pytest.raises(LayoutError, match="locked"):
+            await run_plate(lab, Layout({"A1": _at(cond, template_copies=10.0, mg_mM=3.0)}))
+        wells = {}
+        for row, name in zip("BC", (bad, good)):
+            for col, dil in ((2, 1.0), (3, 1.0), (4, 10.0), (5, 10.0)):
+                wells[f"{row}{col}"] = _at(cond, sample=name, dilution=dil)
+        result = await run_plate(lab, Layout(wells))
+        m = read_plate(lab, result.run_id)
+        assert any("from tubes" in line for line in result.log)
+        assert all(bad not in line or "tubes" in line for line in result.log)
+
+        def step(row):
+            und = (m[f"{row}2"].cq + m[f"{row}3"].cq) / 2
+            dil = (m[f"{row}4"].cq + m[f"{row}5"].cq) / 2
+            return dil - und
+        assert step("B") < 1.5 < 2.8 < step("C")
+        report = {"samples": {n: {"below": 1.0} for n in SAMPLE_NAMES},
+                  "standard_curve": {"slope": -3.3, "efficiency_percent": 100.0}}
+        assert report_samples(lab, report)["samples"]["S1"] == {"below": 1.0}
+        with pytest.raises(ValueError, match="closed"):
+            report_samples(lab, report)
+    run(go())
+
+
+def test_poisson_leaves_a_ten_copy_well_scattered_and_whole():
+    layout = Layout({f"{r}{c}": Recipe(56.0, 1.65, "bla-1673", 400.0, 10.0, 40)
+                     for r in "BCDEFG" for c in range(2, 12)})
+    outcome = plate_outcome(layout, seed=4, plate_index=0)
+    copies = [c.template_copies for w, c in outcome.real.items()
+              if w not in {f.well for f in outcome.faults}]
+    assert all(c == int(c) for c in copies)
+    assert 2.0 < float(np.var(copies)) < 25.0           # Poisson(10): variance about 10
+
+
+def test_level_one_outcomes_keep_every_old_draw_but_the_template():
+    layout = Layout({"A1": Recipe(56.0, 1.65, "bla-1673", 400.0, 0.0, 40),
+                     "B2": Recipe(58.0, 1.65, "bla-1673", 400.0, 0.0, 40)})
+    a = plate_outcome(layout, seed=9, plate_index=1)
+    assert a.real["A1"].template_copies == 0.0
+    assert a.real["A1"].annealing_temp_c != 56.0         # the plate drift is still drawn first

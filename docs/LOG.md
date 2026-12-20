@@ -1211,3 +1211,35 @@ Surprise: the old test case `./lab.cmd status \x` expected a refusal, but bash t
 into plain `x`, which is harmless; the test now uses the quoted form `'\x'`, which keeps the backslash.
 Not live-tested against a real session (the split matches bash for every character the first layer
 lets through).
+
+## 2026-12-20 — Claude — Plan 12 Tasks 1–4: the lab core for levels
+
+Built by the controller while three subagents worked in parallel on disjoint files (agent side,
+referee, baselines; Sirio asked for more parallel work with one hour available).
+
+- **Physics.** `WellContents.inhibitor`; `truth.inhibition_factor(c) = 1/(1 + c²)` multiplies the
+  polymerase's efficiency and the dimer seeding. Measured on the clean optimum, 2000 copies: Cq
+  25.77 clean, 29.53 with the level-3 load (0.45), and at 1:10 (200 copies, load 0.045) 29.16 —
+  the tenfold dilution moves Cq by −0.4 cycles instead of +3.35. Exactly the roadmap's signature.
+- **Poisson** (`noise.sample_template`) and the dilution error (`noise.dilution_error`) draw from a
+  second generator `default_rng([seed, plate_index, 1])`; every earlier draw is unchanged (pinned:
+  plate drift and faults are the same as before).
+- **Hidden samples** `src/lab/samples.py`: six per run (high, two mid, low, trace, blank), names
+  shuffled per seed, values identical at levels 2 and 3; at level 3 one mid sample has the inhibitor.
+- **Recipe**: optional `sample` and `dilution`; `to_dict` leaves them out when unused, so level-1
+  layouts hash as before. `validate_phase` enforces "samples only once released" and the lock.
+- **Deck**: a Hamilton SMP_CAR_32_A00 sample carrier with six Eppendorf 1.5 mL tubes on track 26
+  (PyLabRobot's caliper-checked definition; no size invented). Sample wells get their 2 µL from the
+  tube, one channel at a time, water reduced to match.
+- **Lab API / state / CLI**: `open_lab(seed, level)`, `status --level`, `report-samples --report`;
+  `submit-answer` at levels 2–3 locks the condition and releases S1–S6; at most 3 plates before the
+  lock, then 5 minus used; the status view shows `task`, never `level`; `src/lab/report.py` checks
+  the report's format.
+
+Tests: recipe (sample fields, the lock), run (the inhibitor seen through the real robot path:
+tenfold step < 1.5 cycles inhibited vs > 2.8 clean; Poisson variance at 10 copies), CLI (levels 2
+and 3 look alike, the lock, the report, the budget carry-over), isolation (samples hidden from
+agents and strategies).
+
+Surprise: the strategies already import `noise.Fault` (the record a run log reports), so the new
+isolation check bans only `samples` and `truth` for strategies.

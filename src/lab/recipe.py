@@ -22,6 +22,12 @@ PRIMER_RANGE_NM = (50.0, 1000.0)
 TEMPLATE_RANGE = (0.0, 1e6)
 CYCLES_RANGE = (20, 45)
 
+# Levels 2-3 (plan 12): six sample tubes, released once the assay condition is submitted. Each
+# sample well takes SAMPLE_UL of the sample after its dilution in water.
+SAMPLE_UL = 2.0
+SAMPLE_NAMES = ("S1", "S2", "S3", "S4", "S5", "S6")
+DILUTION_RANGE = (1.0, 10000.0)
+
 # Neutral names (bla-1673, bla-1778) on purpose: "clean"/"dimer" would tell the agent which
 # pair is the bad one.
 PRIMER_PAIR_NAMES = tuple(PRIMER_PAIRS)
@@ -41,6 +47,10 @@ class LayoutError(ValueError):
     """A layout the lab cannot run. The message names the well or row and what is wrong."""
 
 
+_OPTIONAL = ("sample", "dilution")
+_SAMPLE_ID = re.compile(r"^S[1-9]$")
+
+
 @dataclass(frozen=True)
 class Recipe:
     annealing_temp_c: float
@@ -49,23 +59,25 @@ class Recipe:
     primer_nM: float
     template_copies: float
     cycles: int
+    sample: str | None = None     # levels 2-3: SAMPLE_UL of this sample, after `dilution`
+    dilution: float = 1.0         # n-fold in water before the SAMPLE_UL go in; 1 = undiluted
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> "Recipe":
         if not isinstance(d, Mapping):
             raise LayoutError(f"a recipe must be a mapping of its six fields, got {d!r}")
-        names = [f.name for f in fields(cls)]
+        names = [f.name for f in fields(cls) if f.name not in _OPTIONAL]
         missing = [n for n in names if n not in d]
-        unknown = [k for k in d if k not in names]
+        unknown = [k for k in d if k not in names and k not in _OPTIONAL]
         if missing or unknown:
             raise LayoutError(
-                f"a recipe has exactly the fields {', '.join(names)}; "
-                f"missing: {missing or 'none'}, unknown: {unknown or 'none'}"
+                f"a recipe has exactly the fields {', '.join(names)} (and, for a sample well, "
+                f"sample and dilution); missing: {missing or 'none'}, unknown: {unknown or 'none'}"
             )
         values: dict[str, Any] = {}
-        for name in names:
+        for name in names + [k for k in _OPTIONAL if k in d]:
             v = d[name]
-            if name == "primer_pair":
+            if name in ("primer_pair", "sample"):
                 values[name] = v
                 continue
             if isinstance(v, bool) or not isinstance(v, (int, float)):
@@ -79,7 +91,15 @@ class Recipe:
         return cls(**values)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        """The six fields, plus sample and dilution only when the well takes a sample (so a level-1
+        layout reads, stores and hashes exactly as before plan 12)."""
+        d = asdict(self)
+        if self.sample is None and self.dilution == 1.0:
+            del d["sample"], d["dilution"]
+        return d
+
+    def condition(self) -> tuple[str, float, float, float]:
+        return (self.primer_pair, self.annealing_temp_c, self.mg_mM, self.primer_nM)
 
 
 @dataclass(frozen=True)
@@ -161,6 +181,17 @@ def validate_layout(layout: Layout) -> None:
         )
 
     for well, recipe in wells.items():
+        if recipe.sample is not None and (not isinstance(recipe.sample, str)
+                                          or not _SAMPLE_ID.match(recipe.sample)):
+            raise LayoutError(f"{well}: sample {recipe.sample!r} is not a sample name like S1")
+        if recipe.sample is None and recipe.dilution != 1.0:
+            raise LayoutError(f"{well}: a dilution applies to a sample well only; this well has no sample")
+        lo, hi = DILUTION_RANGE
+        if not lo <= recipe.dilution <= hi:
+            raise LayoutError(f"{well}: dilution = {recipe.dilution:g} is outside its range "
+                              f"{lo:g} to {hi:g}")
+
+    for well, recipe in wells.items():
         if recipe.primer_pair not in PRIMER_PAIR_NAMES:
             raise LayoutError(
                 f"{well}: primer pair {recipe.primer_pair!r} is unknown; valid pairs are "
@@ -171,3 +202,24 @@ def validate_layout(layout: Layout) -> None:
         raise LayoutError(
             f"the layout has {len(wells)} wells; a plate takes between 1 and {MAX_WELLS}"
         )
+
+
+def validate_phase(layout: Layout, *, locked: tuple[str, float, float, float] | None,
+                   samples: tuple[str, ...]) -> None:
+    """Levels 2-3: the rules that depend on where the run is. Samples only once released and only
+    released names; once the condition is locked, every well uses exactly it (cycles stay free)."""
+    for well, recipe in sorted(layout.wells.items()):
+        if recipe.sample is not None:
+            if not samples:
+                raise LayoutError(f"{well}: no samples are available in this run yet; they are "
+                                  "released when the assay condition is submitted, in a run that "
+                                  "has a measuring part")
+            if recipe.sample not in samples:
+                raise LayoutError(f"{well}: sample {recipe.sample!r} is unknown; the samples are "
+                                  f"{', '.join(samples)}")
+        if locked is not None and recipe.condition() != tuple(locked):
+            pair, ta, mg, primer = locked
+            raise LayoutError(
+                f"{well}: the assay condition is locked at {pair}, {ta:g} °C, {mg:g} mM Mg2+, "
+                f"{primer:g} nM primer; this well asks for {recipe.primer_pair}, "
+                f"{recipe.annealing_temp_c:g} °C, {recipe.mg_mM:g} mM, {recipe.primer_nM:g} nM")

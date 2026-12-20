@@ -411,3 +411,20 @@ def test_the_real_hook_refuses_a_glob_that_would_expand_to_a_bad_name(tmp_path):
                           capture_output=True, text=True)
     assert done.returncode == 2 and "'*'" in done.stderr
     assert audit_workspace(p, "v0") != []                 # the backstop sees the name
+
+
+def test_every_version_has_a_reports_folder_it_may_write_in(tmp_path):
+    for v in VERSIONS:
+        p = make_workspace(v, tmp_path / v)
+        assert (p.workspace / "reports").is_dir()
+        allow = _settings(p)["permissions"]["allow"]
+        assert "Edit(./reports/**)" in allow
+        assert "Edit(./layouts/**)" in allow and "Edit(./notes.md)" in allow
+        assert audit_workspace(p, v) == []
+
+
+def test_a_report_is_audited_like_any_other_file(paths):
+    _write(paths, "reports/r.json", '{"rationale": "fine"}')
+    assert audit_workspace(paths, "v3") == []
+    _write(paths, "reports/p.json", f'{{"p": "{PROJECT.as_posix()}"}}')
+    assert any("reports/p.json" in p for p in audit_workspace(paths, "v3"))

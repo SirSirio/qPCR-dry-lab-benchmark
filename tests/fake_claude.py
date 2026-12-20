@@ -3,6 +3,9 @@
 Run as `python tests/fake_claude.py <the flags the runner passes>`. It reads the prompt from stdin,
 checks it was started in a workspace, and acts on FAKE_CLAUDE_MODE:
   answer  write a 12-well layout, run run-plate, read-plate and submit-answer through lab.cmd
+  measure play a level-2 chain: as answer (locking bla-1673 at 66 C, 4 mM, 150 nM), then one
+          plate of standards, a no-template control and S1-S6 at that condition, read it,
+          write reports/r.json and send it with report-samples
   idle    do nothing
   hang    sleep 600 s (the runner must stop it)
   sneak   write scratch/peek.py naming the lab's hidden module (v3 only)
@@ -36,6 +39,28 @@ def result_event(**more):
     print(json.dumps(event), flush=True)
 
 
+def measure() -> None:
+    """After the lock: one plate at the locked condition, read, then the report that closes the run."""
+    locked = {"annealing_temp_c": 66.0, "mg_mM": 4.0, "primer_pair": "bla-1673", "primer_nM": 150,
+              "cycles": 40}
+    wells = {f"A{col}": dict(locked, template_copies=copies)
+             for col, copies in enumerate([10, 1000, 100000, 0], start=1)}
+    wells.update({f"B{i}": dict(locked, template_copies=0, sample=f"S{i}") for i in range(1, 7)})
+    wells["C1"] = dict(locked, template_copies=0, sample="S1", dilution=10)
+    Path("layouts/p2.json").write_text(json.dumps({"wells": wells}), encoding="utf-8")
+    lab("run-plate", "--layout", "layouts/p2.json")
+    lab("read-plate", "--run-id", "plate-02")
+    samples = {f"S{i}": {"copies_per_ul": 100.0 * i, "low": 50.0 * i, "high": 200.0 * i}
+               for i in range(1, 6)}
+    samples["S6"] = {"below": 5.0}
+    report = {"samples": samples,
+              "standard_curve": {"slope": -3.3, "efficiency_percent": 100.9,
+                                 "lod_copies_per_well": 10.0},
+              "rationale": "the fake's numbers; any characters are fine here: 50% & <ok>"}
+    Path("reports/r.json").write_text(json.dumps(report), encoding="utf-8")
+    lab("report-samples", "--report", "reports/r.json")
+
+
 def main() -> int:
     code = body()
     if code == 0 and os.environ.get("FAKE_CLAUDE_MODE", "idle") not in ("hang", "stall"):
@@ -61,7 +86,7 @@ def body() -> int:
     if mode == "fail":
         result_event(subtype="error_during_execution", is_error=True, num_turns=0)
         return 1
-    if mode == "answer":
+    if mode in ("answer", "measure"):
         wells = {f"{row}{col}": {"annealing_temp_c": 66.0, "mg_mM": 4.0, "primer_pair": "bla-1673",
                                  "primer_nM": 150, "template_copies": 10000 if col < 4 else 0,
                                  "cycles": 35}
@@ -71,6 +96,8 @@ def body() -> int:
         lab("read-plate", "--run-id", "plate-01")
         lab("submit-answer", "--pair", "bla-1673", "--annealing-temp", "66", "--mg", "4",
             "--primer-nm", "150", "--rationale", "the fake picked the first pair")
+    if mode == "measure":
+        measure()
     elif mode == "hang":
         Path("fake.pid").write_text(str(os.getpid()))
         time.sleep(600)

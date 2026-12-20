@@ -18,7 +18,8 @@ class CostTable:
     SEQUENCING_BATCH_MIN = 240.0
     EUR_PER_WELL = 0.40             # reagents
     EUR_PER_WELL_SEQUENCED = 15.00
-    PLATES_PER_STRATEGY = 3
+    PLATES_PER_STRATEGY = 3         # level 1, and the most before the condition is locked
+    MEASURE_PLATES = 2              # levels 2-3: after the lock, plus any development plate not used
     WELLS_PER_PLATE = 96
 
 

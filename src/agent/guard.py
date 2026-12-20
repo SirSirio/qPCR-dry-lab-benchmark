@@ -13,6 +13,8 @@ Then the words, split the way bash splits them (quotes removed, as the program w
 every argument except the free text after `--text` and `--rationale` is a possible path and must
 not start at a root, a home folder or a drive letter, nor step up with `..`. Checking the words, not
 the raw text, is what stops `"D":/x` (and the same with a backslash before the colon), and what lets a rationale say "Option A: ...".
+The sample report's `--report FILE` (plan 12) is a path like any other; its free text lives inside
+the JSON file, which no shell ever reads.
 """
 
 import json
@@ -21,7 +23,7 @@ import shlex
 import sys
 
 LAB_SUBCOMMANDS = ("status", "run-plate", "read-plate", "sequence-wells",
-                   "declare-criteria", "submit-answer")
+                   "declare-criteria", "submit-answer", "report-samples")
 
 _FORBIDDEN = {";": "';' (chaining)", "&": "'&' (chaining)", "|": "'|' (pipe)",
               ">": "'>' (redirect)", "<": "'<' (redirect)", "`": "a backtick (substitution)",
