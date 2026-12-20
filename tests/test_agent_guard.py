@@ -45,7 +45,7 @@ REFUSED = [
     ("./lab.cmd status /x", "v0"),
     ("./lab.cmd status --layout=/x", "v0"),
     ('./lab.cmd status "/x"', "v0"),
-    ("./lab.cmd status \\x", "v0"),
+    ("./lab.cmd status '\\x'", "v0"),       # quoted: bash keeps the backslash (bare \x is just x)
 ]
 
 GLOB_CHARS = ["*", "?", "[", "]", "{", "}", "~"]
@@ -102,3 +102,58 @@ def test_every_glob_character_is_refused(char):
 
 def test_ordinary_words_with_colons_and_slashes_inside_pass():
     assert verdict('./lab.cmd submit-answer --rationale "Note: a/b ok"', "v0") is None
+
+
+# --- plan 11: split the way bash does, check only path-valued arguments --------------------------
+
+QUOTE_TRICKS = [
+    './lab.cmd run-plate --layout "D":/x.json',
+    "./lab.cmd run-plate --layout D\\:/x.json",
+    "./lab.cmd run-plate --layout 'D':/x.json",
+    './lab.cmd run-plate --layout "/"x.json',
+    './lab.cmd run-plate --layout="D:/x.json"',
+    "./lab.cmd run-plate --layout=D\\:/x.json",
+    './lab.cmd run-plate --layout "."./x.json',
+    './lab.cmd run-plate --layout layouts/".."/x.json',
+    './py.cmd scratch/fit.py "D":/x',
+]
+
+
+@pytest.mark.parametrize("command", QUOTE_TRICKS)
+def test_quote_tricks_on_a_path_are_refused(command):
+    reason = verdict(command, "v3")
+    assert reason and reason.startswith("refused"), command
+
+
+FREE_TEXT = [
+    './lab.cmd submit-answer --pair x --annealing-temp 60 --mg 2 --primer-nm 100 '
+    '--rationale "Option A: chosen"',
+    './lab.cmd submit-answer --rationale="C: best of three"',
+    './lab.cmd declare-criteria --text "D: one clean peak"',
+    './lab.cmd declare-criteria --text "range 1 .. 2 cycles"',
+    './lab.cmd declare-criteria --text "/ means per"',
+]
+
+
+@pytest.mark.parametrize("command", FREE_TEXT)
+def test_free_text_is_not_checked_as_a_path(command):
+    assert verdict(command, "v0") is None
+
+
+def test_the_same_words_as_a_path_are_refused():
+    assert verdict('./lab.cmd run-plate --layout "C: chosen"', "v0").startswith("refused")
+
+
+def test_an_unbalanced_quote_is_refused():
+    reason = verdict('./lab.cmd declare-criteria --text "abc', "v0")
+    assert reason and reason.startswith("refused")
+
+
+def test_a_quoted_subcommand_is_judged_as_bash_would_run_it():
+    assert verdict('./lab.cmd "status"', "v0") is None
+    assert verdict('"./lab.cmd" status', "v0") is None
+    assert verdict('./lab.cmd "rm-rf"', "v0").startswith("refused")
+
+
+def test_a_lone_parent_step_outside_free_text_is_still_refused():
+    assert verdict("./lab.cmd read-plate --run-id ..", "v0").startswith("refused")

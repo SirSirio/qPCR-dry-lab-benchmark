@@ -398,3 +398,35 @@ def test_warnings_are_recorded_and_never_void(tmp_path, monkeypatch):
     root, rec = _run(tmp_path, monkeypatch, "answer", version="v3")
     assert rec["outcome"] == "answered" and rec["voided"] is False
     assert rec["rounds"][0]["warnings"] == ["x.py mentions '__file__'"]
+
+
+def test_two_runs_started_in_the_same_second_get_their_own_folders(tmp_path, monkeypatch):
+    from src.agent import runner
+
+    class Frozen(runner.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 20, 12, 0, 0)
+    monkeypatch.setattr(runner, "datetime", Frozen)
+    exe = _fake_exe(tmp_path, "idle", monkeypatch)
+    first = run_agent("v0", seed=1, runs_root=tmp_path / "runs", claude=exe, rounds=1)
+    second = run_agent("v0", seed=1, runs_root=tmp_path / "runs", claude=exe, rounds=1)
+    assert first != second and second.name == first.name + "-2"
+
+
+def test_the_command_line_offers_exactly_the_workspace_versions():
+    import argparse
+    from src.agent import runner
+    from src.agent.workspace import VERSIONS
+    captured = {}
+    real = argparse.ArgumentParser.add_argument
+
+    def spy(self, *args, **kw):
+        if "--version" in args:
+            captured["choices"] = kw.get("choices")
+        return real(self, *args, **kw)
+    import unittest.mock
+    with unittest.mock.patch.object(argparse.ArgumentParser, "add_argument", spy):
+        with pytest.raises(SystemExit):
+            runner.main(["--help"])
+    assert list(captured["choices"]) == list(VERSIONS)

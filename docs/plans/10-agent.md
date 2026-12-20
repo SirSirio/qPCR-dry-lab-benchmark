@@ -299,7 +299,7 @@ working ledger was local scratch; this is its durable copy.
 10. Final review fixes: the guard refuses wildcards and absolute-path arguments; any workspace file with an odd name voids the run; a failed Claude session is recorded as `session failed`; v3's harmless habits (`__file__`, a comment saying "truth", `eval`) are warnings, not voids.
 
 **Parked, must fix before running batches**
-- The guard's drive-letter check can be dodged with quote tricks (`"D":/x`, `D\:/x`): an agent could test whether a file exists outside its folder via `--layout`, and run another layout-shaped JSON as its own plate. No file content leaks and the project cannot be named. Fix: split the command the way bash does (`shlex`) and check only path-valued arguments, which also stops free text like "Option A:" in a rationale being refused.
+- *(Fixed 2026-12-20, plan 11.)* The guard's drive-letter check could be dodged with quote tricks; it now splits the command as bash does and checks only path-valued arguments.
 
 **Deferred minors** (none affects a run's result)
 - A cmd-free launcher (`./lab` shell script) would remove the whole cmd-metacharacter class for good.

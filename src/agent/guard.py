@@ -7,10 +7,17 @@ stdin; exit 0 allows the command, exit 2 blocks it and shows stderr to the model
 Only plain lab commands pass, `./lab.cmd <subcommand> [args]`, and for v3 also
 `./py.cmd scratch/<name>.py [args]`. Anything that chains, redirects, substitutes or climbs out of
 the workspace is refused, whatever else it says.
+
+Two layers. First the raw text: any shell or cmd metacharacter refuses the call, wherever it is.
+Then the words, split the way bash splits them (quotes removed, as the program will receive them):
+every argument except the free text after `--text` and `--rationale` is a possible path and must
+not start at a root, a home folder or a drive letter, nor step up with `..`. Checking the words, not
+the raw text, is what stops `"D":/x` (and the same with a backslash before the colon), and what lets a rationale say "Option A: ...".
 """
 
 import json
 import re
+import shlex
 import sys
 
 LAB_SUBCOMMANDS = ("status", "run-plate", "read-plate", "sequence-wells",
@@ -29,10 +36,22 @@ _FORBIDDEN = {";": "';' (chaining)", "&": "'&' (chaining)", "|": "'|' (pipe)",
               "{": "'{' (the shell expands it into other words after this check)",
               "}": "'}' (the shell expands it into other words after this check)",
               "~": "'~' (the shell expands it into a home folder after this check)"}
-_ABSOLUTE = re.compile(r"""^["']*([/\\~]|[A-Za-z]:)""")
-_PARENT_STEP = re.compile(r"""(^|[\s/\\"'=])\.\.($|[\s/\\"'])""")
-_LAB = re.compile(r"\./lab\.cmd (%s)(\s.*)?" % "|".join(LAB_SUBCOMMANDS), re.DOTALL)
-_PY = re.compile(r"\./py\.cmd scratch/[A-Za-z0-9_-]+\.py(\s.*)?", re.DOTALL)
+_ABSOLUTE = re.compile(r"^([/\\~]|[A-Za-z]:)")
+_PARENT_STEP = re.compile(r"(^|[/\\])\.\.($|[/\\])")
+_FREE_TEXT = ("--text", "--rationale")
+_SCRIPT = re.compile(r"scratch/[A-Za-z0-9_-]+\.py")
+
+
+def _path_problem(word: str) -> str | None:
+    """Why `word`, as a path, is refused; None if it stays inside the workspace."""
+    parts = word.split("=", 1) if "=" in word else [word]
+    for part in parts:
+        if _ABSOLUTE.match(part):
+            return ("refused: an argument starts with '/', a backslash, '~' or a drive letter. "
+                    "Name files relative to the workspace, like layouts/p1.json.")
+        if _PARENT_STEP.search(part):
+            return "refused: an argument steps up with '..'. Stay inside the workspace."
+    return None
 
 
 def verdict(command: str, version: str) -> str | None:
@@ -42,16 +61,27 @@ def verdict(command: str, version: str) -> str | None:
         if char in command:
             return (f"refused: the command contains {what}. Run one plain lab command at a time; "
                     "keep rationale and criteria text free of ; & | < > $ % ^ ! * ? [ ] { } ~ and backticks.")
-    for token in command.split()[1:]:
-        for part in token.split("=")[:1] + [token.split("=", 1)[-1]]:
-            if _ABSOLUTE.match(part):
-                return ("refused: an argument starts with '/', a backslash, '~' or a drive letter. "
-                        "Name files relative to the workspace, like layouts/p1.json.")
-    if _PARENT_STEP.search(command):
-        return "refused: the command steps up with '..'. Stay inside the workspace."
-    if _LAB.fullmatch(command):
+    try:
+        words = shlex.split(command, posix=True)
+    except ValueError:
+        return "refused: a quote is not closed. Put free text in one pair of double quotes."
+    program, args = (words[0], words[1:]) if words else ("", [])
+    free_text_next = False
+    for word in args:
+        if free_text_next:                 # the value of --text / --rationale: words, not a path
+            free_text_next = False
+            continue
+        if word in _FREE_TEXT:
+            free_text_next = True
+            continue
+        if word.split("=", 1)[0] in _FREE_TEXT and "=" in word:
+            continue
+        problem = _path_problem(word)
+        if problem:
+            return problem
+    if program == "./lab.cmd" and args and args[0] in LAB_SUBCOMMANDS:
         return None
-    if version == "v3" and _PY.fullmatch(command):
+    if version == "v3" and program == "./py.cmd" and args and _SCRIPT.fullmatch(args[0]):
         return None
     allowed = "./lab.cmd <subcommand> [args]" + (
         " or ./py.cmd scratch/<name>.py [args]" if version == "v3" else "")
