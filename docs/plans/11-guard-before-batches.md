@@ -1,7 +1,7 @@
 # Plan 11 — The guard, fixed before batch runs: implementation plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this
-> plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** close the one item plan 10 parked as "must fix before running batches", and the small
 deferred items that cost minutes, so that many agent runs can be started back to back.
@@ -34,25 +34,25 @@ proposes — split the command the way bash does and check only path-valued argu
 
 **Files:** `src/agent/guard.py`, `tests/test_agent_guard.py`
 
-- [ ] Write failing tests: the quote tricks above are refused; colons in `--rationale`/`--text`
+- [x] Write failing tests: the quote tricks above are refused; colons in `--rationale`/`--text`
       values pass (both `--x value` and `--x=value` forms); an unbalanced quote is refused; a `..`
       standing alone inside free text passes, as a path it is refused.
-- [ ] `verdict`: after the metacharacter check, split with `shlex.split(command, posix=True)`
+- [x] `verdict`: after the metacharacter check, split with `shlex.split(command, posix=True)`
       (a `ValueError` is a refusal). The first word must be `./lab.cmd` or (v3) `./py.cmd`. Walk the
       arguments: the value after `--text` or `--rationale` (or joined with `=`) is free text and is
       not path-checked; every other argument (and the part after `=`) is checked for an absolute
       start (`/`, `\`, `~`, a drive letter `X:`) and a `..` step.
-- [ ] The allow patterns (`_LAB`, `_PY`) are matched on the split words, so quoting a subcommand
+- [x] The allow patterns (`_LAB`, `_PY`) are matched on the split words, so quoting a subcommand
       (`./lab.cmd "status"`) behaves as bash would.
 
 ## Task 2: small deferred items
 
 **Files:** `src/agent/runner.py`, `tests/test_agent_isolation.py`, tests
 
-- [ ] Run-root names no longer collide within one second: a `-2`, `-3`... suffix when the folder
+- [x] Run-root names no longer collide within one second: a `-2`, `-3`... suffix when the folder
       exists.
-- [ ] `main` takes its version list from `workspace.VERSIONS`.
-- [ ] The isolation test also catches a relative import (`from .truth import x`,
+- [x] `main` takes its version list from `workspace.VERSIONS`.
+- [x] The isolation test also catches a relative import (`from .truth import x`,
       `from ..lab import truth`).
 
 ## Not in this plan (still deferred, unchanged)

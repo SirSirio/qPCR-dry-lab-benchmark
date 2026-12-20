@@ -102,21 +102,47 @@ def test_the_checker_also_catches_the_back_doors(tmp_path):
     assert caught == {f"b{i}.py" for i in range(len(back_doors))}
 
 
-def test_src_agent_does_not_import_the_lab_internals():
-    """The agent side talks to the lab through the CLI and reads state.json as plain JSON."""
-    banned = ("src.lab.noise", "src.lab.run", "src.lab.state")
+LAB_INTERNALS = ("src.lab.noise", "src.lab.run", "src.lab.state")
+
+
+def _absolute(module: str, level: int, package: str) -> str:
+    """`from ..lab import x` inside `package` (e.g. src.agent) names src.lab: resolve it."""
+    if level == 0:
+        return module
+    base = package.split(".")
+    base = base[:len(base) - (level - 1)] if level > 1 else base
+    return ".".join(base + ([module] if module else []))
+
+
+def find_internal_imports(paths, banned=LAB_INTERNALS, package="src.agent") -> dict[str, list[str]]:
+    """Every file among `paths` importing a banned module, relative imports resolved."""
     offenders = {}
-    for path in (ROOT / "src" / "agent").rglob("*.py"):
+    for path in paths:
         found = []
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
                 names = [a.name for a in node.names]
             elif isinstance(node, ast.ImportFrom):
-                mod = node.module or ""
+                mod = _absolute(node.module or "", node.level, package)
                 names = [mod] + [f"{mod}.{a.name}" for a in node.names]
             else:
                 continue
             found += [n for n in names for b in banned if n == b or n.startswith(b + ".")]
         if found:
             offenders[path.name] = found
-    assert offenders == {}
+    return offenders
+
+
+def test_src_agent_does_not_import_the_lab_internals():
+    """The agent side talks to the lab through the CLI and reads state.json as plain JSON."""
+    assert find_internal_imports((ROOT / "src" / "agent").rglob("*.py")) == {}
+
+
+def test_the_internals_check_resolves_relative_imports(tmp_path):
+    lines = ["from ..lab import noise", "from ..lab.run import plate_outcome", "from ..lab import state",
+             "import src.lab.run", "from src.lab import noise"]
+    for i, line in enumerate(lines):
+        (tmp_path / f"r{i}.py").write_text(line + "\n", encoding="utf-8")
+    (tmp_path / "ok.py").write_text("from .guard import verdict\nfrom ..lab import recipe\n",
+                                    encoding="utf-8")
+    assert sorted(find_internal_imports(tmp_path.rglob("*.py"))) == [f"r{i}.py" for i in range(5)]

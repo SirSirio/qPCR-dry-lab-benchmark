@@ -20,8 +20,9 @@ from datetime import datetime
 from pathlib import Path
 
 from src.agent.launch import claude_command, find_claude, session_env
-from src.agent.workspace import (PROJECT, RUNS_ROOT, RunPaths, audit_transcript, audit_workspace,
-                                 make_workspace, warnings_transcript, warnings_workspace)
+from src.agent.workspace import (PROJECT, RUNS_ROOT, VERSIONS, RunPaths, audit_transcript,
+                                 audit_workspace, make_workspace, warnings_transcript,
+                                 warnings_workspace)
 
 AGENTS = PROJECT / "agents"
 
@@ -257,6 +258,15 @@ def _run_round(command: list[str], paths: RunPaths, number: int, env: dict,
                        job_error=job_error)
 
 
+def _fresh_root(root: Path) -> Path:
+    """`root`, or `root-2`, `root-3`... if runs started in the same second already took it."""
+    candidate, n = root, 1
+    while candidate.exists():
+        n += 1
+        candidate = root.with_name(f"{root.name}-{n}")
+    return candidate
+
+
 def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4,
               round_minutes: float = 45.0, runs_root: Path | None = None,
               claude: Path | None = None) -> Path:
@@ -264,7 +274,7 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
     runs_root = Path(runs_root) if runs_root is not None else RUNS_ROOT
     exe = Path(claude) if claude is not None else find_claude()
     env = session_env(os.environ)
-    root = runs_root / f"{version}-seed{seed}-{datetime.now():%Y%m%d-%H%M%S}"
+    root = _fresh_root(runs_root / f"{version}-seed{seed}-{datetime.now():%Y%m%d-%H%M%S}")
     paths = make_workspace(version, root)
 
     start = subprocess.run(["cmd", "/c", ".\\lab.cmd", "status", "--seed", str(seed),
@@ -323,7 +333,7 @@ def run_agent(version: str, *, seed: int, model: str = "sonnet", rounds: int = 4
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m src.agent.runner",
                                      description="Run one agent version through a sealed folder.")
-    parser.add_argument("--version", required=True, choices=["v0", "v1", "v2", "v3"])
+    parser.add_argument("--version", required=True, choices=list(VERSIONS))
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--model", default="sonnet")
     parser.add_argument("--rounds", type=int, default=4)

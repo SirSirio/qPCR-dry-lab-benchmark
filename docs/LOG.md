@@ -1193,3 +1193,21 @@ The final review found, and this entry fixes:
   Task 3 "taskkill only" is a Job Object (kill on close) plus taskkill; `CLAUDE*`, `MCP_*` and
   `ANTHROPIC_*` variables are removed from the session's environment.
 Left for later: assigning the job at `CREATE_SUSPENDED`; a launcher that does not go through cmd.
+
+## 2026-12-20 — Claude — Plan 11: the guard fixed before batch runs
+
+The item plan 10 parked as "must fix before running batches" is closed. The guard keeps its first
+layer (any shell or cmd metacharacter anywhere refuses the call) and now splits the command the way
+bash does (`shlex`, posix) before the path checks: every argument except the free text after
+`--text` / `--rationale` must not start at a root, a home folder or a drive letter, nor contain a
+`..` step. `"D":/x`, `D\:/x`, `'D':/x`, `--layout="D:/x"` and `layouts/".."/x` are refused;
+`--rationale "Option A: chosen"` now passes. An unclosed quote is refused.
+
+Small deferred items done: run roots started in the same second get `-2`, `-3` suffixes; the
+runner's `--version` choices come from `workspace.VERSIONS`; the lab-internals import check resolves
+relative imports (`from ..lab import noise`).
+
+Surprise: the old test case `./lab.cmd status \x` expected a refusal, but bash turns an unquoted `\x`
+into plain `x`, which is harmless; the test now uses the quoted form `'\x'`, which keeps the backslash.
+Not live-tested against a real session (the split matches bash for every character the first layer
+lets through).
