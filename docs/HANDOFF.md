@@ -19,6 +19,14 @@
   1:10 dilution only half relieves; or a sample contaminated with genomic DNA that the melt curve
   shows. Also worth running before deciding: v0 at level 3 on 3–5 seeds (one run is a hint), and
   the cost columns, where agents and baselines may differ even when both succeed.
+- **PAUSED here at Sirio's request (2026-12-20). Resume in this order:**
+  1. Branch `12-levels` holds plan 12, committed, **not merged**. Plan 11 is merged into `main`.
+  2. Run the whole suite on `12-levels` (`.venv\Scripts\python.exe -m pytest`, ~6–8 min). Each part
+     passed its own test files, but the full run was stopped at the pause, so the whole branch has no
+     full pass yet. Then merge into `main`.
+  3. Run the baseline tables: `python -m src.scoring --level 2`, `--level 3` (a few minutes each),
+     and `python -m src.scoring` for level 1 again (Poisson changed it). Put the tables in `docs/LOG.md`.
+  4. `python -m src.scoring.agents` scores the agent runs (the v0 level-3 pilot is already scored in LOG).
 - Aborted run (stopped within a minute, its brief had a leaking example):
   `D:\PCR-Agent-Runs-aborted\`.
 

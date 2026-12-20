@@ -211,5 +211,5 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 
 ## Task 9: run it
 
-- [x] Baselines at levels 1–3 (`python -m src.scoring --level N`), tables into `docs/LOG.md`.
+- [ ] Baselines at levels 1–3 (`python -m src.scoring --level N`), tables into `docs/LOG.md`.
 - [x] One live v0 run at level 3 with Sonnet, scored; then the README and handoff.
