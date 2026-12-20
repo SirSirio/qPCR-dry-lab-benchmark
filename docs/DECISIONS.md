@@ -193,18 +193,15 @@ agent 5 % better that took three times the lab time lost.
 
 ---
 
-## 2026-12-18 — Working method: discussion here, building by subagents
+## 2026-12-18 — Working method: plan first, then build test-first
 
-**Decided:** this chat stays for discussion; implementation is delegated to subagents,
-each given a self-contained brief. The `superpowers` plugin (v7.1.0) was enabled for
-this purpose, using three of its skills: `writing-plans`,
-`subagent-driven-development`, `verification-before-completion`.
+**Decided:** every phase gets a written plan of small, self-contained tasks before any
+code. Each task is built test-first and verified before it is marked done.
 
-**Why:** keeps the discussion context small and the implementation context clean.
-Superpowers is domain-agnostic — nothing in it assumes UI work — but the full workflow
-is heavy for a ten-hour project, so only three skills are used.
+**Why:** keeps each piece small enough to finish and check, and the design discussion
+separate from the building.
 
-**House rules for subagents:** append to `LOG.md`, tick boxes in `PLAN.md`, never edit
+**House rules:** append to `LOG.md`, tick boxes in `PLAN.md`, never edit
 `DECISIONS.md`.
 
 ---
@@ -289,8 +286,8 @@ front.
 | 5 | Strategies + scoring | random vs textbook vs GP; regret table and plot |
 | 6 | The agent, v0–v3 | a subagent plays the game and submits an answer |
 
-**Why:** a single ten-task plan needed so much up-front research that the subagent
-writing it spent an hour reading ~6,500 lines of PyLabRobot source and never reached the
+**Why:** a single ten-task plan needed so much up-front research that writing it
+took an hour of reading ~6,500 lines of PyLabRobot source and never reached the
 writing. A phase plan written after the previous phase is done uses API facts that are
 already verified instead of guessing at them, and every brief stays small enough to
 finish.

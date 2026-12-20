@@ -1,8 +1,5 @@
 # Plan 12 — Levels: develop, validate, measure: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this
-> plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
-
 **Goal:** make the game hard enough to separate the agent versions, by building the chain decided
 with Sirio on 2026-12-19 (`docs/PLAN.md`, "The road ahead", items 2–4) as **difficulty levels** a
 run is started at:
@@ -29,7 +26,7 @@ A new referee module `src/scoring/quant.py` scores the report with a proper scor
 
 **Tech stack:** unchanged (Python 3.10, numpy, primer3, PyLabRobot 1.0.0b1). No new packages.
 
-## Decisions taken on Sirio's behalf (Sirio delegated plan reviews), with the alternatives
+## Decisions, with the alternatives
 
 1. **Poisson sampling of template molecules, at every level.** A well asked for 10 copies really
    gets Poisson(10): 0 copies 0.005 % of the time, 6 or fewer 13 %. Without it the truth model

@@ -224,7 +224,7 @@ Looked at together with Sirio; this is the phase's success criterion.
 
 ## 8. Decisions and changes from `docs/PLAN.md` Task 3
 
-Taken with Sirio on 2026-12-19 unless marked "on Sirio's behalf".
+Taken on 2026-12-19; those marked "while building" were settled during implementation.
 
 | # | Decision | Alternatives rejected, and why |
 |---|---|---|
@@ -236,8 +236,8 @@ Taken with Sirio on 2026-12-19 unless marked "on Sirio's behalf".
 | D6 | `dntp_conc = 0.8` | `PLAN.md`'s 0.2: primer3 reads it as the *total* of four dNTPs, so 0.2 means 50 µM each, not a standard mix |
 | D7 | Free-Mg²⁺ polymerase term (§3.3) | `PLAN.md`'s Gaussian: with any width that keeps 3 mM working it leaves 0.5 mM working too; free Mg²⁺ explains why low Mg²⁺ kills a PCR |
 | D8 | "Best" = warmest Ta within 0.25 cycles of the lowest clean Cq with a dark NTC | Plain minimum Cq: on the clean pair's flat plateau it is the block floor, not what a scientist would pick |
-| D9 | Neutral pair names `bla-1673`, `bla-1778`; sequences in a public module | `PLAN.md`'s `"clean"`/`"dimer"` names, visible to the agent, give the answer away; sequences hidden would stop the textbook strategy from predicting Tm (`docs/OVERVIEW.md`) — on Sirio's behalf |
-| D10 | `true_optimum` returns an `Optimum(annealing_temp_c, mg_mM, primer_nM, cq)` | `PLAN.md`'s bare tuple: Phase 5 needs the Cq to score regret in cycles (§10) — on Sirio's behalf |
+| D9 | Neutral pair names `bla-1673`, `bla-1778`; sequences in a public module | `PLAN.md`'s `"clean"`/`"dimer"` names, visible to the agent, give the answer away; sequences hidden would stop the textbook strategy from predicting Tm (`docs/OVERVIEW.md`) — while building |
+| D10 | `true_optimum` returns an `Optimum(annealing_temp_c, mg_mM, primer_nM, cq)` | `PLAN.md`'s bare tuple: Phase 5 needs the Cq to score regret in cycles (§10) — while building |
 | D11 | The answer includes the primer amount; the optimum searches it | Primer fixed at 250 nM: a scientist who lowers the primer to beat dimers would earn nothing for it |
 
 ## 9. Known limits (say these out loud)

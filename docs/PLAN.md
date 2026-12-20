@@ -1,7 +1,5 @@
 # PCR Agent Lab Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Build a fully simulated PCR workcell (Hamilton STARlet + sealer + qPCR cycler) with a hidden thermodynamic truth model, so that LLM agents and non-LLM strategies can design, run and interpret PCR optimisation experiments under an identical budget and be scored against each other.
 
 **Architecture:** PyLabRobot supplies the deck, resources, volume tracking and the iSWAP; a legacy `LiquidHandler` with a chatterbox backend does the pipetting on that same deck. A hidden `src/lab/truth.py` turns the *real* (noise-perturbed) contents of each well into a Cq and a melt-peak description using `primer3` nearest-neighbour thermodynamics. A run directory on disk is the only interface the LLM agent sees: five CLI commands read and write it, so a Claude Code subagent can act as the agent with no API key.

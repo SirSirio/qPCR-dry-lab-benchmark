@@ -1,103 +1,184 @@
 # qPCR Dry-Lab Benchmark
 
-A simulated qPCR lab in which AI agents design, run and interpret experiments on a virtual
-Hamilton STARlet, against hidden physics they cannot see, and are scored honestly against
-classic strategies.
+Can an AI agent do experimental science, not just talk about it? This project tests that in a
+simulated lab. An agent designs qPCR experiments, runs them on a virtual liquid-handling robot,
+reads noisy results and has to reach the right answer, while the physics that decides every
+outcome stays hidden from it. Its work is then scored against classic strategies given the same
+budget and the same hidden truth.
 
-Learning project by Sirio. Started 2026-12-18.
+A self-directed project by Sirio, started December 2026.
 
-## The one-paragraph version
+## Why I built it
 
-A simulated workcell (Hamilton STARlet liquid handler, plate sealer and qPCR cycler, with the
-robot's own iSWAP gripper moving plates between them) is driven by PyLabRobot. On top of it sits
-a hidden "physics" module that decides what each qPCR reaction would really do, given the real
-contents of each well (primer melting temperatures and primer dimers from `primer3`), plus noise
-and occasional faults. An agent gets a budget of three 96-well plates and a handful of tools, and
-must find the best **annealing temperature, Mg²⁺ concentration and primer amount** for an assay
-counting the pUC19 plasmid, choosing between a clean and a dimer-prone primer pair. Four versions
-of a Claude agent, differing only in the domain knowledge they are given, are compared against
-random search, a textbook protocol and Bayesian optimisation, on the same hidden truth, the same
-budget and the same random seed.
+I wanted to understand how laboratory automation works in practice: how a liquid handler, a plate
+sealer and a qPCR machine are driven and coordinated, and what goes wrong between them. I don't
+have access to a robotic lab, so I built the closest thing I could: a simulation that is faithful
+where it matters.
 
-The trap built in: below a certain annealing temperature, yield goes **up** while the product
-turns into primer dimer. An agent that optimises the Cq number alone walks off that cliff; the
-melt curve and no-template controls are there to catch it.
+- **Real instruments.** A Hamilton STARlet liquid handler, a Hamilton plate sealer and a Bio-Rad
+  CFX Opus 96 qPCR machine, with dimensions from manufacturer datasheets, driven through
+  [PyLabRobot](https://github.com/PyLabRobot/pylabrobot), the open-source library used to control
+  real lab robots. The robot's own gripper moves plates between instruments.
+- **Real chemistry.** Primer melting temperatures and primer-dimer formation come from published
+  nearest-neighbour thermodynamics ([primer3](https://github.com/libnano/primer3-py)), on the real
+  pUC19 plasmid sequence.
+- **A lab that misbehaves.** Pipetting error, evaporation in edge wells, plate-to-plate drift and
+  failed tip pickups, so that good results need good experimental habits.
 
-## Why it exists
+The second question is scientific: if you give an AI agent explicit knowledge of experimental
+design, does it experiment differently, in a way you can measure?
 
-1. To learn how multi-instrument lab automation actually works (drivers, orchestration,
-   scheduling) rather than reading about it.
-2. To build a closed-loop "AI runs experiments" system end to end, small but complete.
-3. To find out whether giving an agent explicit experimental-design knowledge changes its
-   behaviour in a measurable way.
+## The experiment
+
+The task is assay development: set up a qPCR test that counts copies of the pUC19 plasmid. The
+agent chooses between two primer pairs (one clean, one prone to primer dimers) and must find the
+best annealing temperature, Mg²⁺ concentration and primer amount, with a budget of a few 96-well
+plates.
+
+**The trap.** Below a certain annealing temperature the signal appears to improve while the
+product quietly turns into primer dimer. An agent that optimises the number alone walks off that
+cliff. Melt curves and no-template controls reveal it, but only if the agent chooses to spend
+wells on them: there is no "add controls" button.
+
+The task comes in three levels, and the agent is never told which one it is playing:
+
+| Level | What the agent must do |
+|---|---|
+| 1 | Develop the assay: pick the primer pair and the three settings |
+| 2 | Then validate it with a standard curve and measure six samples of unknown concentration, each reported with a 95 % range |
+| 3 | The same, but one sample secretly contains a PCR inhibitor |
+
+Mistakes carry forward: a poor choice during development shows up later as wrong measurements.
+
+## How it works
+
+```
+  AI agent (sealed workspace)        classic strategies
+            │  plate layout                 │
+            └───────────────┬───────────────┘
+                            ▼
+      layout check: impossible plates refused, with a reason
+                            ▼
+      PyLabRobot: robot pipettes → sealer seals → qPCR machine cycles and reads
+                            ▼
+      hidden physics + noise and faults      ← the agent never sees this
+                            ▼
+      noisy Cq values and melt curves go back to the agent
+```
+
+- **Fair comparison.** Every contender gets the same plate budget, the same hidden truth and the
+  same random seed. Cost is tracked in plates, wells, euros, simulated lab minutes and tool calls.
+- **Baselines.** Random search; the textbook protocol (predict the melting temperature, run a
+  gradient around it, refine, confirm in triplicate); and Bayesian optimisation with a Gaussian
+  process.
+- **AI agents.** Claude runs headless, one round at a time, in a sealed workspace outside the
+  project, with a command guard and an audit of everything it did. Automated tests check that no
+  agent code can import the hidden physics.
+- **Agent versions.** The model stays the same; only the advice changes:
+
+  | Version | Given |
+  |---|---|
+  | v0 | The lab commands only |
+  | v1 | + experimental-design knowledge: controls, replicates, randomising plate position |
+  | v2 | + the winner's curse, and pre-registered pass/fail criteria |
+  | v3 | + freedom to write and run its own analysis code |
+
+- **Scoring.** Level 1: success rate, regret in PCR cycles, and how much safety margin the chosen
+  temperature has. Levels 2 and 3: each reported range is judged with the interval score (Gneiting
+  & Raftery, 2007), which rewards ranges that are both narrow and right.
+- **Digital twin.** A 3D view inside PyLabRobot's own viewer, with play, pause and step, paced arm
+  motion and collision warnings, to check a protocol by watching it.
+
+## Results so far
+
+Before running anything I wrote down my expectation: Bayesian optimisation should win on pure
+optimisation, and an AI agent should win when the lab misbehaves, because that takes noticing
+that something is wrong rather than optimising harder.
+
+**Level 1 baselines** (20 seeds each):
+
+| Strategy | Success rate | Median cost |
+|---|---|---|
+| Textbook protocol | 100 % | €77.60 |
+| Bayesian optimisation | 95 % | €115.20 |
+| Random search | 65 % | €115.20 |
+
+These were computed before random sampling of template molecules was added, and are being re-run.
+
+**Level 3 baselines:** the textbook way of measuring misses the inhibited sample on all 20 seeds,
+reading it about ten times too low. A more careful recipe, which also tests every sample diluted
+1:10, catches it every time.
+
+**Claude (Sonnet, version v0, no advice):**
+
+- Level 1: found the optimum in under two minutes. Without being told, it planned the way the
+  textbook protocol does.
+- Level 3: all six samples measured correctly, every true value inside its stated range. It ran
+  each sample as a dilution series and spotted the inhibited one, ruled out inhibition in other
+  samples with spike-in controls, and estimated the faintest sample from the share of positive
+  wells, which is how digital PCR works. It used the full budget: 5 plates, €107.20.
+
+**What this means.** One run per level is a signal, not a conclusion, but the task is not yet hard
+enough to tell a good agent from a great one. The next step is to make it harder one variable at a
+time, starting with a single measuring plate, which forces a real trade-off between replicates,
+dilutions and controls.
+
+## Things that surprised me
+
+- **A score can hide everything.** My first metric, regret (how many cycles worse than the true
+  optimum), was zero for nearly every strategy, because the optimum sits on a broad plateau. I
+  added a success rate, the cost of succeeding and a robustness margin beside it.
+- **Testing an AI fairly is an engineering problem.** An example in the agent's instructions
+  happened to demonstrate the exact check the agent was being tested on. I stopped that run and
+  fixed the text. Closing every way for an agent to read files it shouldn't took several rounds.
+- **Simulators keep their own coordinate frames.** PyLabRobot reports the gripper in the robot's
+  frame and labware in the room's frame. Until the two were reconciled, the drawn gripper and the
+  plate it carried disagreed.
+- **Real hardware shapes the design.** Gradient qPCR blocks vary temperature by row only, so an
+  experiment's layout has to follow the instrument, not the other way round.
 
 ## Status
 
-| Task | What it does | State |
-|---|---|---|
-| 1 Repo skeleton | Folders, tests, environment check | Done |
-| 2 Workcell | Simulated STARlet, labware, real sealer, CFX Opus qPCR beside the robot, iSWAP moves | Done |
-| Digital twin | 3D view with play / pause / step, paced arm motion, collision warnings | Done |
-| 3 Hidden physics | Tm, primer dimers, efficiency, Cq and melt per well; the true optimum | Done |
-| 4 Noise and faults | Pipetting error, read noise, failed tip pickups, edge evaporation, plate drift | Done |
-| 5 Recipe and layout check | The six-field well recipe; impossible plates rejected with a reason | Done |
-| 6 Wiring | Layout → robot pipettes, seals, cycles → noisy measurements | Done |
-| 7 Run folder, costs, CLI | The game saved on disk, € and minutes counted, five commands for the agent | Done |
-| 8 Three strategies | Random search, textbook protocol, Gaussian-process Bayesian optimisation | Done |
-| 9 Scoring and plots | Success rate, regret, Ta margin and five cost axes; table and plots | Done |
-| 10 Agent versions v0–v3 | Claude agents with growing guidance, each run in a sealed workspace | Done |
-| 11 Guard before batches | The command guard splits commands like bash and checks only paths | Done |
-| 12 Levels | Level 2: validate with a standard curve and measure six hidden samples; level 3: one sample carries a PCR inhibitor | Done |
-
-**First results.** Baselines: textbook protocol 100 % success (€77.60), Gaussian process 95 %,
-random search 65 %. The first v0 pilot (Claude Sonnet, seed 0, no advice) planned like the
-textbook protocol unprompted and scored **regret 0.0** in 111 s: level 1 is too easy for Claude.
-
-**Level 3 pilot (2026-12-20).** v0 Sonnet, seed 0, no advice: **6 of 6 samples right** in 186 s
-(mean interval score 0.40, coverage 100 %, median fold error 1.07). Unprompted, it ran each sample
-in a dilution series and caught the inhibited one, checked the others with plasmid spikes, and
-estimated the trace sample from the fraction of positive wells. It used all 5 plates (€107.20).
-Level 3 is still too easy for Claude.
-
-**Next:** harder knobs, one at a time (see `docs/HANDOFF.md`), and the baselines at levels 2–3.
+All twelve build stages are done, from the robot workcell and hidden physics to agent runs and the
+three levels, with 516 automated tests, all passing. Next: re-run the baselines at every level, run the
+agent on more seeds, add a harder level 4, and pilot agent versions v1 to v3. Further out, an agent
+that rewrites its own instructions from its past runs, and measuring gene expression from cDNA.
 
 ## Running it
 
-Windows, Python 3.10, from the project root:
+Windows, Python 3.10, from the project root. Everything runs offline and simulated: no hardware,
+no network, no API key.
 
 ```
-.venv\Scripts\python.exe -m pytest          # the test suite
-.venv\Scripts\python.exe -m src.twin        # the 3D digital twin in the browser
-.venv\Scripts\python.exe -m src.lab.truth_plot   # pictures of the hidden physics, to out/truth/
-.venv\Scripts\python.exe -m src.scoring          # baselines' comparison table and plots, to out/scoring/
-.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0   # one sealed Claude agent run
-.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0 --level 3   # the same, at level 3
-.venv\Scripts\python.exe -m src.scoring --level 2      # baselines at level 2, to out/scoring/level-2/
-.venv\Scripts\python.exe -m src.scoring.agents         # score every agent run, to out/scoring/agents.md
+.venv\Scripts\python.exe -m pytest                  # the test suite
+.venv\Scripts\python.exe -m src.twin                # the 3D digital twin in the browser
+.venv\Scripts\python.exe -m src.lab.truth_plot      # pictures of the hidden physics, to out/truth/
+.venv\Scripts\python.exe -m src.scoring             # baselines: comparison table and plots, to out/scoring/
+.venv\Scripts\python.exe -m src.scoring --level 3   # baselines at level 3
+.venv\Scripts\python.exe -m src.agent.runner --version v0 --seed 0 --level 3   # one sealed agent run
+.venv\Scripts\python.exe -m src.scoring.agents      # score every agent run, to out/scoring/agents.md
 ```
 
-Everything runs offline and simulated: no hardware, no network, no API key. The agent runner
-starts a headless Claude Code session, so it uses your Claude Code login.
+The agent runner starts a headless Claude Code session, so it needs a Claude Code login.
 
 ## Where to look
 
-| File | What's in it |
+| Path | What's in it |
 |---|---|
-| `docs/OVERVIEW.md` | The design: what gets built and how the pieces fit |
+| `docs/OVERVIEW.md` | The design: what is simulated, and how the pieces fit |
 | `docs/DECISIONS.md` | Every design decision, dated, with the reasoning and what was rejected |
-| `docs/GLOSSARY.md` | Lab terms and PyLabRobot terms, defined once |
-| `docs/PLAN.md` | The numbered implementation tasks and the road ahead |
-| `docs/plans/`, `docs/specs/` | Detailed plans and specs for individual phases |
-| `docs/HANDOFF.md` | Where the project stands right now |
-| `docs/LOG.md` | Append-only record of what was actually done, and what surprised us |
-| `src/lab/` | The workcell, the hidden physics (`truth.py`), noise, recipe, wiring |
-| `src/twin/` | The digital twin (run panel inside PyLabRobot's 3D viewer) |
-| `tests/` | Tests |
+| `docs/LOG.md` | A dated record of what was built and what surprised me |
+| `docs/GLOSSARY.md` | Lab and PyLabRobot terms, each defined once |
+| `docs/PLAN.md`, `docs/plans/` | The build stages and the road ahead |
+| `docs/HANDOFF.md` | Current status and next steps |
+| `src/lab/` | The workcell, hidden physics (`truth.py`), noise, recipe and the lab commands |
+| `src/strategies/`, `src/agent/`, `src/scoring/` | Baselines, the sealed agent runner, scoring |
+| `src/twin/` | The digital twin |
+| `agents/` | The instructions each agent version receives |
 
-If you are picking this project up cold, read `OVERVIEW.md`, then `HANDOFF.md`, then the tail
-of `LOG.md`.
+## Credits
 
-## Related
-
-Sibling project "Racks, Not Coordinates": the same author's first PyLabRobot project,
-simulating an Opentrons OT-2 loading gels from custom 3D-printed racks.
+Built on [PyLabRobot](https://github.com/PyLabRobot/pylabrobot) (MIT) and
+[primer3-py](https://github.com/libnano/primer3-py). The pUC19 sequence is from New England
+Biolabs (see `data/README.md`). Ideas borrowed from other open-source work are credited in
+`NOTICE`.

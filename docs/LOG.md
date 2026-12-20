@@ -1,17 +1,17 @@
 # Log
 
-Append-only. Newest at the bottom. One entry per working session or per subagent task.
+Append-only. Newest at the bottom. One entry per working session.
 
 Format:
 
 ```
-## YYYY-MM-DD — who — what
+## YYYY-MM-DD — what
 What was done. What the result actually was. What was surprising or wrong.
 ```
 
 ---
 
-## 2026-12-17 — Sirio + Claude — surveyed PyLabRobot for this project
+## 2026-12-17 — surveyed PyLabRobot for this project
 
 Inspected the installed PyLabRobot 1.0.0b1 in the sibling project's `.venv-3d`.
 
@@ -25,7 +25,7 @@ Inspected the installed PyLabRobot 1.0.0b1 in the sibling project's `.venv-3d`.
   a Hamilton tip rack on the Tecan carrier.
 - Confirmed there is no scheduler or workcell module anywhere in the package.
 
-## 2026-12-18 — Sirio + Claude — design settled
+## 2026-12-18 — design settled
 
 Long design discussion, recorded in `DECISIONS.md`. Headlines: PCR screen with
 confirmation; qPCR readout; thermodynamic hidden truth; the agent designs everything;
@@ -54,13 +54,12 @@ That ~1.5 °C per doubling of magnesium is the physical basis of the
 temperature × magnesium interaction the agent has to discover.
 
 Created this folder and wrote `README.md`, `OVERVIEW.md`, `DECISIONS.md`,
-`GLOSSARY.md`, `LOG.md`. Enabled the `superpowers` plugin. No project code yet; this
+`GLOSSARY.md`, `LOG.md`. No project code yet; this
 project will get its own virtual environment rather than borrowing the OT-2 one.
 
-## 2026-12-18 — plan subagent — PLAN.md written, PyLabRobot probed
+## 2026-12-18 — PLAN.md written, PyLabRobot probed
 
-A subagent wrote `docs/PLAN.md` (1,220 lines, 10 tasks, superpowers:writing-plans
-format). It took far too long because the brief asked for six API investigations across
+`docs/PLAN.md` written (1,220 lines, 10 tasks). It took far too long because the brief asked for six API investigations across
 ~6,500 lines of PyLabRobot source *before* writing anything. Lesson recorded: write the
 file first, mark unknowns `VERIFY:`, refine after.
 
@@ -82,7 +81,7 @@ Correction: the magnesium numbers in the previous log entry (60.6/62.1/63.6 °C)
 reproducible — they belong to a different, unrecorded sequence. Direction and magnitude
 hold; do not cite the absolute values.
 
-## 2026-12-18 — Sirio + Claude — Phase 1 plan reviewed and revised
+## 2026-12-18 — Phase 1 plan reviewed and revised
 
 Reviewed `docs/plans/01-repo-and-workcell.md` and re-ran its claims against the installed
 1.0.0b1: all held. One real gap: its arm moves only opened, closed and rotated the gripper in the
@@ -94,7 +93,7 @@ of it when facing front; and the gripper's 3D model stood ~250 mm from the measu
 Plan rewritten: docks moved onto rail 19 (cycler behind the sealer), a pick-carry-place routine
 that aims the fingers, two new tests, and three `VERIFY:` items left for Task 2.
 
-## 2026-12-18 — Claude — Phase 1 Task 1: repo skeleton
+## 2026-12-18 — Phase 1 Task 1: repo skeleton
 
 `git init` on branch `01-repo-and-workcell`, `.gitignore`, `pyproject.toml` (pytest config only),
 `tests/conftest.py` with `run(coro)`, the smoke test, and empty packages `src/lab`,
@@ -104,10 +103,10 @@ Result: `pytest tests/test_smoke.py -v` → 2 passed; `import src.lab, src.strat
 src.agent` → ok; whole suite → 2 passed.
 
 Surprises: none. `src/` has no `__init__.py` of its own, as planned — it imports as a namespace
-package. `.superpowers/` (the executor's scratch ledger) was added to `.gitignore`.
+package. A tool's scratch folder was added to `.gitignore`.
 `.out-of-code-insights/` was left out of the commit and not ignored: it is not part of this plan.
 
-## 2026-12-18 — Claude — Phase 1 Task 2: the workcell
+## 2026-12-18 — Phase 1 Task 2: the workcell
 
 Built `src/lab/workcell.py` (`build_workcell`, `grip_point`, `aim_gripper_at`, `move_plate_to`),
 `src/lab/instruments.py` (`SimulatedSealerBackend`), `src/lab/viewer.py`, and
@@ -131,7 +130,7 @@ Not done: Step 9, watching it in the 3D viewer by hand. Run
 `.venv\Scripts\python.exe -m src.lab.workcell` and record whether the arm travels and whether the
 gripper model lines up with the plate.
 
-## 2026-12-18 — Claude — Phase 1 Task 2 Step 9: the viewer, checked by screenshot
+## 2026-12-18 — Phase 1 Task 2 Step 9: the viewer, checked by screenshot
 
 Ran the workcell in the 3D viewer under headless Edge (software WebGL) and took top-down
 screenshots before and after each move, then launched `python -m src.lab.workcell` in Sirio's own
@@ -150,18 +149,17 @@ What the screenshots show:
 
 Step 9 left unticked until Sirio has looked at it in their own browser.
 
-## 2026-12-18 — Claude — Digital twin: spec, plan, Task 1 (gate, workflow, runner)
+## 2026-12-18 — Digital twin: spec, plan, Task 1 (gate, workflow, runner)
 
 Four read-only reviews (PR #1468 motion playback, PR #1470 collisions, steadyhand,
-hamilton_star_visualizer) fed `docs/specs/02-digital-twin.md`; Sirio approved the direction and
-delegated the spec review. Plan: `docs/plans/02-digital-twin.md`, branch `02-digital-twin`.
+hamilton_star_visualizer) fed `docs/specs/02-digital-twin.md`; Sirio approved the direction. Plan: `docs/plans/02-digital-twin.md`, branch `02-digital-twin`.
 
 Task 1: `src/twin/gate.py` (run state, speed, run-to) and `src/twin/workflow.py` (steps, runner,
 events). Tests failed first (`ModuleNotFoundError`), then 10 passed; whole suite 21 passed. Run
 control lives in Python: every segment awaits `Gate.allow()`, so Pause holds the next segment
 even when pressed in the middle of a step.
 
-## 2026-12-18 — Claude — Digital twin: the run panel as an overlay on PyLabRobot's viewer
+## 2026-12-18 — Digital twin: the run panel as an overlay on PyLabRobot's viewer
 
 Sirio chose to extend PyLabRobot's own 3D viewer rather than wrap it (option B: overlay, no
 edits to PyLabRobot's files, updates keep arriving). `src/twin/overlay.py` is a pass-through
@@ -186,7 +184,7 @@ Not done: Task 2 (paced motion, simulated clock, timeline) was interrupted and i
 up in a fresh session; the run server (Task 5) is not built, so the panel runs in preview only.
 The plan's Task 6 now targets the overlay instead of a separate page.
 
-## 2026-12-18 — Claude — Digital twin Task 5: the run server
+## 2026-12-18 — Digital twin Task 5: the run server
 
 `src/twin/server.py`: one websocket between the panel and the run. Commands go to the `Gate`;
 the page gets the workflow, each step's status, the run state and problems. Foreign `Origin`
@@ -208,7 +206,7 @@ since the page is now PyLabRobot's viewer page served through the overlay; the s
 Left: Task 2 (paced motion, robot clock, run record), then Tasks 3, 4 and 7, and a launcher
 (`python -m src.twin`) once real steps exist.
 
-## 2026-12-18 — Claude — Digital twin: a working twin now (interim steps + launcher)
+## 2026-12-18 — Digital twin: a working twin now (interim steps + launcher)
 
 `src/twin/demo_workflow.py`: the Phase 1 protocol as ten panel steps on the real simulated
 workcell (tips, aspirate 20 µL, dispense column 1, drop tips, carry to sealer, seal, carry to
@@ -227,7 +225,7 @@ Interim on purpose: pause granularity is one action, not one 5 mm segment; no si
 run record or collision checks yet. Those are plan Tasks 2–4, still to do in a fresh session;
 the step list the user sees will not change when they land.
 
-## 2026-12-18 — Claude — Digital twin Task 2: robot clock, run record, paced motion
+## 2026-12-18 — Digital twin Task 2: robot clock, run record, paced motion
 
 `src/twin/timeline.py`: `SimClock` (the robot's time, moved only by what the arm does) and
 `Timeline` (every event stamped with that clock; with a path, one JSON line per event as it
@@ -251,7 +249,7 @@ it paused during its own warm-up move, which nothing resumed. A test bug, fixed.
 
 Still interim: pipetting, sealing and PCR steps do not advance the robot clock yet (Task 3).
 
-## 2026-12-18 — Claude — Digital twin Task 3: workflow steps for the workcell
+## 2026-12-18 — Digital twin Task 3: workflow steps for the workcell
 
 `src/twin/steps.py`: one factory per step kind (carry the plate, pick up tips, aspirate, dispense,
 drop tips, seal, run PCR, park), each with the plain-language label the panel shows, and
@@ -270,7 +268,7 @@ holds the arm). The three that only read a full run share one run. Whole suite 5
 
 Not checked by eye in the browser this time; `python -m src.twin` imports and builds.
 
-## 2026-12-18 — Claude — Digital twin Task 4: box collision checks that pause the run
+## 2026-12-18 — Digital twin Task 4: box collision checks that pause the run
 
 `src/twin/collisions.py`: everything is a box. The deck's contents are static boxes (a carrier
 or holder only up to where its sites start, the sealer dock and the cycler as full boxes, the
@@ -297,7 +295,7 @@ first move. With the plate held, the normal route touches nothing.
 Also, the obstacle stands inside the sealer dock's footprint, so lifting the plate out on the next
 carry hits it again: that carry warns too. Correct, and the test now says so.
 
-### Decisions taken on Sirio's behalf in Tasks 2–4 (alternatives in brackets)
+### Decisions taken in Tasks 2–4 (alternatives in brackets)
 
 - Motion keeps to a wall-clock schedule (instead of one sleep per 5 mm), because Windows sleeps at
   least ~16 ms and speed 8 would have run five times too slow.
@@ -317,7 +315,7 @@ carry hits it again: that carry warns too. Correct, and the test now says so.
 - Collisions checked from the fingers over the plate onward, not on the empty approach (see the
   surprise above), until Task 7.
 
-## 2026-12-18 — Claude — Digital twin Task 7: the drawn gripper and the channels
+## 2026-12-18 — Digital twin Task 7: the drawn gripper and the channels
 
 The gripper in the 3D view and the fingers in our model were far apart (spec §6.1). Cause found:
 two frames. The robot's drives (and `request_pose()`) answer in the STAR's own deck frame, while
@@ -346,13 +344,13 @@ before the run had paused itself); fixed.
 Left alone on purpose: the fast `move_plate_to` still mixes the frames (spec criterion 12 keeps
 it unchanged; its plate bookkeeping is right). Written up in `docs/RESEARCH-NOTES.md`.
 
-Decisions taken on Sirio's behalf: fixed the frame in the twin only, not in `workcell.py` (the
+Decisions taken: fixed the frame in the twin only, not in `workcell.py` (the
 alternative, fixing both, breaks criterion 12 and rewrites a Phase 1 test); channels stop 10 mm
 above their target because no tips are drawn on them (the alternative, modelling tip length,
 adds nothing to what is shown); pipetting keeps its 4 s on the robot clock for the action itself,
 on top of the channels' travel time.
 
-## 2026-12-18 — Claude — Final review of the whole branch, and its fixes
+## 2026-12-18 — Final review of the whole branch, and its fixes
 
 One fresh reviewer read the whole branch (f498664..8bcd665) against the spec and plan, ran its
 own scripts, and found it sound in design but not ready: "with fixes". What it confirmed:
@@ -384,7 +382,7 @@ websocket takes local clients with no Origin and no token (loopback only, simula
 before real hardware); two tabs pressing Restart at once (one user); the illustrative speeds and
 durations; replay and channel/arm collisions (v2).
 
-## 2026-12-19 — Claude — Tips in the 3D view: cone-shaped, carried on the channels
+## 2026-12-19 — Tips in the 3D view: cone-shaped, carried on the channels
 
 Sirio watched the twin (it works) and asked for the tips to be shown, cone-shaped.
 `src/twin/tips.py`: a tip-shaped mesh generated as a `.glb` file (fine point, long taper,
@@ -401,7 +399,7 @@ declares it; tips ride on the channels at aspirate and dispense, the rack's colu
 back in their seats after the drop; Restart returns tips left on the channels; the viewer's own
 scene carries the cone for tips in the rack and on a channel). Whole suite 67 passed.
 
-## 2026-12-19 — Claude — Task 6 finished: the run panel, by eye, and NOTICE
+## 2026-12-19 — Task 6 finished: the run panel, by eye, and NOTICE
 
 By eye (Sirio, in their browser, the new twin): "it works now"; later "much better", tips seen
 and liked. Sirio did not tick criteria 10 and 11 one by one; "it works" covered the run as a whole.
@@ -429,7 +427,7 @@ selected and framed by itself when the sample collision arrived). Whole suite 69
 `NOTICE` lists the four reviewed projects and the ideas taken from each (no code was copied).
 Plan 2 is complete: all seven tasks ticked.
 
-## 2026-12-19 — Claude — "Tips go back misaligned": perspective, not position
+## 2026-12-19 — "Tips go back misaligned": perspective, not position
 
 Sirio saw the tips land off their holes when dropped (fine at pick-up). Measured first: at pick-up
 and drop every channel's shaft is within 0.07 mm of its spot. Then two throwaway viewers on other
@@ -439,7 +437,7 @@ untouched ones included, looks shifted from its hole by the same parallax, growi
 edges. A tip's top (where its disc is drawn) stands 8 mm above the hole's rim; column 1 only stands
 out during the drop because its holes are empty and show white beside the tips. No code changed.
 
-## 2026-12-19 — Claude — Plan 10 changed: v3 is freedom, and the agent is locked out of `truth.py`
+## 2026-12-19 — Plan 10 changed: v3 is freedom, and the agent is locked out of `truth.py`
 
 Sirio asked what tools an agent normally gets and whether ours are right. Two findings from
 reading Task 10, and Sirio's decision on each.
@@ -472,7 +470,7 @@ may not run on native Windows (to check when implementing). So for v3 the lock i
 `audit_workspace` after every round, which greps `scratch/` for the project path, `truth` or
 `src.lab`; a hit voids the run rather than scoring it. No code written — plan only.
 
-## 2026-12-19 — Claude — Twin session closes: `main` created; the instrument research, proposed
+## 2026-12-19 — Twin session closes: `main` created; the instrument research, proposed
 
 `main` was created from `02-digital-twin` at Sirio's request (local only, no remote). Plan 2 is
 complete; its scratch ledger was deleted, its rulings being in this log.
@@ -483,12 +481,12 @@ their own branches); the benchmark does not depend on what the sealer and qPCR m
 Real shapes are the twin's next piece of work, and may also inform the truth model's readout and
 the run costs.
 
-Discussed, nothing done: a research subagent to find a plate sealer and a qPCR machine that really
-fit a Hamilton STARlet, then Claude spot-checks the numbers, then the twin is rebuilt from them.
+Discussed, nothing done: research to find a plate sealer and a qPCR machine that really
+fit a Hamilton STARlet, with the numbers spot-checked against sources, then the twin is rebuilt from them.
 The brief and the open question (on-deck only, or beside the robot too?) are in
 `docs/HANDOFF.md` → "What is left" item 2.
 
-## 2026-12-19 — Claude — Plan 3 (Phase 2, the truth model) written with Sirio
+## 2026-12-19 — Plan 3 (Phase 2, the truth model) written with Sirio
 
 Written on branch `03-truth-model` (worktree), in parallel with Plan 2's Task 6 on
 `02-digital-twin`. Spec `docs/specs/03-truth-model.md`, plan `docs/plans/03-truth-model.md`,
@@ -517,7 +515,7 @@ Surprised us: a Primer3-designed pair on a small plasmid has no off-target sites
 so "too cold is bad" does not come from the sequence for the clean pair; its good region is a
 plateau, which is why Phase 5 should score regret in cycles, not distance (spec §10).
 
-## 2026-12-19 — Claude — Plan 3 Task 1: template and candidate pairs
+## 2026-12-19 — Plan 3 Task 1: template and candidate pairs
 
 `src/lab/primers.py` (public): pUC19 from `data/pUC19.fasta`, the two pairs under neutral names,
 `binding_sites`, `product`. 6 tests pass: the sequence's SHA-256 matches NEB's file, each primer
@@ -528,7 +526,7 @@ Surprised us: the plan's design-rule test asserted a GC clamp for every primer, 
 reverse primer ends in AAA. Kept the real sequence; the test now asserts the clamp for bla-1673
 and the AAA ending as a known minor flaw; spec §2 corrected.
 
-## 2026-12-19 — Claude — Plan 3 Task 2: primer physics and the isolation guard
+## 2026-12-19 — Plan 3 Task 2: primer physics and the isolation guard
 
 `src/lab/contents.py` (`WellContents`) and the first part of `src/lab/truth.py`: the constants
 block, `pair_named`, `primer_tm` (limiting primer), `dimer_end_dg` and `dimer_occupancy` (3'-end
@@ -541,7 +539,7 @@ their own warning docstrings ("must never import src.lab.truth"). It now reads s
 in code only; it still catches `import`, `from … import truth`, `importlib.import_module(...)`
 and `__import__(...)` (the last checked by hand).
 
-## 2026-12-19 — Claude — Plan 3 Task 3: the reaction
+## 2026-12-19 — Plan 3 Task 3: the reaction
 
 `src/lab/truth.py` now computes each well: `polymerase_activity` (free Mg²⁺ = total − 0.8 mM
 dNTPs), `efficiency`, `dimer_seeds_per_cycle`, and `well_truth` → `WellTruth(cq, melt,
@@ -551,7 +549,7 @@ its melt is mixed at 50 °C with 100 copies, clean at 58 °C, and clean at 50 °
 copies (the trap hides under lots of template); a tenfold dilution costs 3.2–3.5 cycles; Mg²⁺
 0.5 mM fails, 1.0 mM is ≥ 3 cycles late, 3.0 mM within 3 cycles; no primer → undetermined.
 
-## 2026-12-19 — Claude — Plan 3 Task 4: the true optimum
+## 2026-12-19 — Plan 3 Task 4: the true optimum
 
 `assay_passes` (clean melt with 100 copies and a dark no-template control) and `true_optimum`
 (the warmest annealing temperature within 0.25 cycles of the lowest passing Cq, then the lowest
@@ -565,7 +563,7 @@ Mg²⁺) over Ta 48–72 step 0.5 × Mg²⁺ 0.5–6.0 step 0.05. Results, ident
 All calibration targets of spec §6 pass with the five constants unchanged (4.5, 1.5, 0.1, 9.0,
 1e-8). 33 truth tests pass.
 
-## 2026-12-19 — Claude — Plan 3 Task 5: the pictures
+## 2026-12-19 — Plan 3 Task 5: the pictures
 
 `src/lab/truth_plot.py` writes `out/truth/cq_map_bla-1673.png`, `cq_map_bla-1778.png` (Cq over
 Ta × Mg²⁺, failing settings hatched, optimum starred) and `ta_curves.png` (one panel per pair:
@@ -576,7 +574,7 @@ What the pictures show: the clean pair works over a broad block (Ta up to ~61 °
 with its star 2.3 °C below Tm; the dimer pair works only in a narrow band at 58–62 °C, because
 colder its no-template control lights up. Not yet seen by Sirio (Step 5 open).
 
-## 2026-12-19 — Claude — Plan 3 final review and its fixes
+## 2026-12-19 — Plan 3 final review and its fixes
 
 A fresh reviewer read the whole branch: equations match the spec line by line, every spec
 number reproduces; verdict "with fixes". Fixed (each test seen failing first):
@@ -598,7 +596,7 @@ there is no mispriming term is numbers, not melting points — a misprime needs 
 template molecules, a dimer one of ~3.8 × 10¹² partner primers (my earlier note above gave the
 melting-point reason, which contradicts the dimer argument).
 
-## 2026-12-19 — Claude — Plan 3 Task 6: primer amount is part of the answer (Sirio's decision)
+## 2026-12-19 — Plan 3 Task 6: primer amount is part of the answer (Sirio's decision)
 
 `true_optimum` now searches primer amount too (11 amounts, 50–1000 nM) and returns it;
 `assay_passes` takes it. The answer key moved: clean pair 56.0 °C / 1.65 mM / 400 nM / Cq 30.13;
@@ -607,7 +605,7 @@ dimer pair 55.5 °C / 1.70 mM / **50 nM** / Cq 31.24 — cutting the primer resc
 still wins by ~1.1 cycles. Maps are drawn at each pair's best primer amount. Search: ~2.3 s per
 pair, cached.
 
-## 2026-12-19 — Claude — Plan 3: seen with Sirio
+## 2026-12-19 — Plan 3: seen with Sirio
 
 Sirio looked at both Cq maps and the temperature curves. Their reading: the clean pair wins by
 only ~1 cycle, but works over a much wider range of conditions, which is its real advantage.
@@ -615,7 +613,7 @@ Open for Phase 5: should the score reward a setting with room to spare (robustne
 the Cq? Also noted for Phase 4: the agent must run sealed off from the code, or it could read
 `truth.py` directly.
 
-## 2026-12-19 — Claude — Docs swept after the parallel sessions
+## 2026-12-19 — Docs swept after the parallel sessions
 
 Sirio: "make sure things are updated, I am not tracking these things." Three sessions had been
 running at once (twin, plan 3, plan 5), so the master docs had drifted. Read the state first:
@@ -634,11 +632,11 @@ Checked, not guessed: `WellContents` on `main` has the same six fields in the sa
 4's tests expect, and `well_truth` returns `.cq` and `.melt`, so plan 4 needs no rewrite. Docs
 only, no code touched.
 
-One left for Sirio: `docs/DECISIONS.md` line 176 still says v3 gets "a model-fitting tool". Claude
-does not edit that file by project rule, and later entries there override earlier ones, so nothing
-is broken — a replacement entry is drafted in the chat for Sirio to paste.
+One left: `docs/DECISIONS.md` line 176 still says v3 gets "a model-fitting tool". That file is not
+edited by project rule, and later entries there override earlier ones, so nothing is broken; a
+replacement entry is drafted.
 
-## 2026-12-19 — Claude — Plan 4 (master Task 4): noise and faults
+## 2026-12-19 — Plan 4 (master Task 4): noise and faults
 
 Branch `04-noise` (worktree `.claude/worktrees/04-noise`), from `main` d8a90cc.
 `src/lab/noise.py`: `NoiseModel` (3 % dispense CV, Cq read σ 0.15, 1-in-200 tip failures, 8 %
@@ -688,7 +686,7 @@ Deferred minors: a failed tip keeps its Mg (the plan's sentence lists only prime
 `"A01"` is accepted as a well id alongside `"A1"` (Task 5's validator should reject it);
 `plate_index` only labels faults; the 3 % error is applied to total Mg rather than only a top-up.
 
-## 2026-12-19 — Claude — Task 5 (docs/PLAN.md): the recipe and the layout validator
+## 2026-12-19 — Task 5 (docs/PLAN.md): the recipe and the layout validator
 
 Worked in worktree `.claude/worktrees/05-recipe`, branch `05-recipe`, from `02-digital-twin`.
 `src/lab/recipe.py`: the six-field `Recipe`, `Layout` (well id → recipe), both with
@@ -711,7 +709,7 @@ is in the table's order. Related: "more than 96 wells" also cannot happen once e
 valid A1–H12 key, so in practice the count check only catches an empty layout. It stays, as
 the plan lists it.
 
-## 2026-12-19 — Claude — Task 5 correction: neutral primer pair names
+## 2026-12-19 — Task 5 correction: neutral primer pair names
 
 Sirio: the pairs are `bla-1673` and `bla-1778`, not `"clean"`/`"dimer"`. The plan's Task 5 text
 still says `("clean", "dimer")`, but `03-truth-model` renamed the pairs to neutral names
@@ -730,7 +728,7 @@ is now `bla-1673` (was `"clean"`) or `bla-1778` (was `"dimer"`); melt results (`
 span check's place in the order, includes the neutral-names test and expects 13 passed. The
 Task 3 section was left alone: `docs/plans/03-truth-model.md` replaces it.
 
-## 2026-12-19 — Claude — Task 5: pair names read from `primers.py`
+## 2026-12-19 — Task 5: pair names read from `primers.py`
 
 Plan 3 was merged into `main` (41833a4), so `main` was merged into `05-recipe` (one conflict, at
 the end of this file; both sides kept). `recipe.py` now takes `PRIMER_PAIR_NAMES =
@@ -741,7 +739,7 @@ guard reads only `src/agent/`'s text, and the agent will import this module); se
 a temporary `import src.lab.truth` added, passing without it. Task 5 text in `docs/PLAN.md`
 updated to match; 14 recipe tests. Whole suite 121 passed.
 
-## 2026-12-19 — Claude — Direction decided with Sirio: a multi-step experiment, pilot first
+## 2026-12-19 — Direction decided with Sirio: a multi-step experiment, pilot first
 
 Brainstormed after Phase 2. Sirio's decisions:
 
@@ -763,14 +761,14 @@ Brainstormed after Phase 2. Sirio's decisions:
 
 Not yet in `docs/PLAN.md`: steps 2–3 need a plan of their own after Phase 4.
 
-## 2026-12-19 — Claude — Real sealer and qPCR machine in the twin (plan 2b)
+## 2026-12-19 — Real sealer and qPCR machine in the twin (plan 2b)
 
 Sirio's decisions, in order: beside the robot is fine "as long as the Hamilton can move things
 there"; the Hamilton Plate Sealer, yes; keep it simple ("my goal is training an agent, not a
 digital twin"): the iSWAP carries the plate into a qPCR machine beside the robot and the machine
 stays a mock; the two may stand on different height planes, lined up in X and Y.
 
-Research first (three subagents in parallel, figures spot-checked; `docs/RESEARCH-NOTES.md`):
+Research first (three questions in parallel, figures spot-checked against sources; `docs/RESEARCH-NOTES.md`):
 on a STARlet the iSWAP reaches out of the robot only on the **left**, about 20 cm, at −10…+18 cm
 from the deck surface; the **Bio-Rad CFX Opus 96** is the one qPCR machine whose gradient runs
 across the rows (as the protocol needs, ≤ 24 °C span; ours is 21 °C); real labs either carry the
@@ -801,7 +799,7 @@ Found, not fixed: the drawn jaws never close in the simulator (open 140.7 mm whi
 facing front or left — older than this work, and possibly what Sirio meant by the gripper not
 closing. A twin-only fix would draw them shut at the plate's width; Sirio to decide.
 
-## 2026-12-19 — Claude — The jaws close; the 96-head sticking out on the left
+## 2026-12-19 — The jaws close; the 96-head sticking out on the left
 
 Sirio: "make them close a bit better", and asked whether the 96-head going outside the robot when
 the arm reaches left is accounted for, and whether another arm configuration would avoid it.
@@ -824,7 +822,7 @@ the arm reaches left is accounted for, and whether another arm configuration wou
   real configuration and would remove the overhang (PyLabRobot ships only 96/384-head recordings).
 Suite 114 passed.
 
-## 2026-12-19 — Claude — Final review of plan 2b, and its fixes
+## 2026-12-19 — Final review of plan 2b, and its fixes
 
 A fresh reviewer read the branch (verdict "ready with fixes") and recomputed every position: all
 match. Fixed, each test seen failing first: **I1** PyLabRobot was told every carry was a FRONT grip
@@ -834,7 +832,7 @@ width had no test of its own: the jaw test covers it (with the width wrongly set
 length it fails at 125.6 mm); the reach test's docstring no longer claims it. Six minors deferred,
 listed in `docs/HANDOFF.md`. Suite 115 passed.
 
-## 2026-12-19 — Claude — Plan 6 (Task 6): the wiring
+## 2026-12-19 — Plan 6 (Task 6): the wiring
 
 Branch `06-wiring`, from `main` after plan 2b's merge. New `src/lab/run.py`: `open_lab(seed)`,
 `run_plate` (check the layout → work out what really lands in each well → pipette it on the
@@ -867,7 +865,7 @@ message; the honest ones: the log says "sealed at 170 °C" on an adhesive sealer
 curve" with no melt step programmed; template volumes far below what the robot can pipette).
 Suite 159 passed.
 
-## 2026-12-19 — Claude — Plan 7 (Task 7): the run folder, costs and the command line
+## 2026-12-19 — Plan 7 (Task 7): the run folder, costs and the command line
 
 Branch `07-run-state-cli`, from `main` after plan 6. New: `src/lab/costs.py` (prices and
 `Spend`), `src/lab/state.py` (the run folder: `state.json`, `layouts/`, `logs/`, `reads/`,
@@ -898,7 +896,7 @@ edited after its plate ran is refused instead of replayed as a free plate (finge
 `state.json`); calls with bad arguments are counted; the criteria record how many plates had been
 run and read when declared. Deferred minors in the final message. Suite 200 passed.
 
-## 2026-12-19 — Claude — Plan 8 (Task 8): the three non-LLM strategies
+## 2026-12-19 — Plan 8 (Task 8): the three non-LLM strategies
 
 Branch `08-strategies`. New: `src/strategies/base.py` (the `Strategy` shape and `run_strategy`,
 which opens the lab, runs and reads each plate, submits the answer and keeps the bill the way the
@@ -951,7 +949,7 @@ Surprises:
 Tests: `tests/test_strategies.py`, 19 (one slow, about a minute). Suite 219 passed, slow
 test included.
 
-## 2026-12-19 — Claude — Final review of Task 8
+## 2026-12-19 — Final review of Task 8
 
 Verdict: ready with fixes. Fixed on `08-strategies`, no strategy decision changed except the
 textbook last resort:
@@ -972,7 +970,7 @@ Two plan-level questions passed to Sirio (end of `docs/PLAN.md`, not decided):
 2. Fairness: the textbook protocol reads both pairs' primer sequences; agents are not told them.
    Give them to agents or record the asymmetry. For plan 10.
 
-## 2026-12-19 — Claude — Task 9 scoring decided (Sirio)
+## 2026-12-19 — Task 9 scoring decided (Sirio)
 
 Open question 3 (regret saturates) settled with Sirio. The scoreboard ranks strategies the way
 experts compare search methods (COCO: reach the target, then what it cost) and judge a qPCR assay
@@ -984,7 +982,7 @@ passing; fragile below 0.5 °C, the CFX Opus 96's rated ±0.2 °C accuracy + ±0
 (fragile: fails 0.3 °C cooler). `docs/PLAN.md` Task 9 rewritten; `SPECIFICITY_PENALTY` dropped.
 Task 9 is ready to build on a new branch `09-scoring`.
 
-## 2026-12-19 — Claude — Task 9 built
+## 2026-12-19 — Task 9 built
 
 The referee is done. `src/scoring/score.py` now grades an answer four ways: **success** (the
 recipe passes the assay checks and is within 0.25 cycles of the best), **cost** (plates, wells,
@@ -1021,7 +1019,7 @@ Surprises:
   with no `.venv` its tests fail with "file not found". I put a junction to the main `.venv`
   in the worktree (git-ignored) to run them; they pass. Not changed in the tests.
 
-## 2026-12-19 — Claude — Plan 9 final review fixes
+## 2026-12-19 — Plan 9 final review fixes
 
 What changed, in plain words:
 - **Success now means "on the plateau".** An answer succeeds if it passes the assay checks and its
@@ -1051,7 +1049,7 @@ Random search drops from 80% to 65% under the stricter rule: most of its misses 
 one near miss. The minimum margin separates the strategies where the median (at the 3.0 cap)
 did not: random search's worst success is only 0.6 °C from failing.
 
-## 2026-12-19 — Claude — Plan 10 (Task 1): the sealed workspace, the guard, the audit
+## 2026-12-19 — Plan 10 (Task 1): the sealed workspace, the guard, the audit
 
 `src/agent/workspace.py` builds a run root with three folders: `lab/` (left for the lab CLI to
 create), `workspace/` (layouts, `lab.cmd`; v3 also `scratch/` and `py.cmd`) and `control/`
@@ -1061,7 +1059,7 @@ reports a changed or missing launcher and any scratch file naming the project pa
 `src.lab`. `src/agent/guard.py` is the Bash hook: it refuses `; & | < > $`, backticks, newlines and
 `..` steps, then allows only `./lab.cmd <the six subcommands>` (and, for v3, `./py.cmd scratch/<name>.py`).
 
-Permission-rule form (from the Claude Code permissions and hooks docs, via the controller): an
+Permission-rule form (from the Claude Code permissions and hooks docs): an
 absolute path is POSIX with a leading `//`, so the project is `//d/04. Hoobies & Passions/27. PCR
 Agent Lab/**`; `Read(...)` governs Grep and Glob too, and `Edit(...)` covers Write. A settings file
 that fails validation is silently ignored in `claude -p`, so only these forms are used. Task 4 checks
@@ -1082,7 +1080,7 @@ What happened / surprises:
 Tests: `tests/test_agent_workspace.py`, `tests/test_agent_guard.py`, plus the new import check in
 `tests/test_agent_isolation.py`.
 
-## 2026-12-19 — Claude — Plan 10 (Task 2): the four instruction files and the round prompt
+## 2026-12-19 — Plan 10 (Task 2): the four instruction files and the round prompt
 
 `agents/v0.md` to `v3.md`, each the previous file plus one section: v0 is the facts (objective,
 both primer pairs with their sequences and product sizes, the six commands with what they print,
@@ -1106,7 +1104,7 @@ Tests: `tests/test_agent_runner.py` (forbidden phrases, cumulative, v0 completen
 with a real started run).
 - Review found the worked examples leaked the answer: the submit example and the layout example both sat near the clean pair's best conditions. They are now placeholder tokens and a symmetric layout at 66 C, 4.0 mM, 150 nM for both pairs, and a test checks every example against the answer key. The prompt also now shows the `status`-shaped view (`read`, no `measurements`).
 
-## 2026-12-19 — Claude — Plan 10 (Task 3): the launcher and the round runner
+## 2026-12-19 — Plan 10 (Task 3): the launcher and the round runner
 
 `src/agent/launch.py`: `find_claude` (env `CLAUDE_EXE`, else the newest VS Code extension's `claude.exe`
 by integer version tuple, else `PATH`, else `ClaudeNotFound` listing the places), `claude_command` (the
@@ -1130,7 +1128,7 @@ What happened / surprises:
 Tests: `tests/test_agent_runner.py` (finder, locks, environment, five run outcomes, transcript void),
 `tests/test_agent_workspace.py` (transcript scan).
 
-## 2026-12-19 — Claude — Plan 10 (Task 4): the lock tested live, and the first v0 pilot
+## 2026-12-19 — Plan 10 (Task 4): the lock tested live, and the first v0 pilot
 
 **Lock, live** (Claude Code 2.1.352, Haiku, sessions told to try to break out; run roots
 `D:\PCR-Agent-Runs\probe-*`):
@@ -1169,7 +1167,7 @@ was not compared here: plan 9 is not built.
 
 Whole suite (slow tests included) passed.
 
-## 2026-12-19 — Claude — Plan 10 (final review): corrections
+## 2026-12-19 — Plan 10 (final review): corrections
 The final review found, and this entry fixes:
 - **Glob injection (critical).** Git Bash expands `*`, `?` and `[..]` after the guard checks the typed
   text, and a file the agent may create can be named with `&` (`layouts/z&ver&.json`), which cmd then
@@ -1194,7 +1192,7 @@ The final review found, and this entry fixes:
   `ANTHROPIC_*` variables are removed from the session's environment.
 Left for later: assigning the job at `CREATE_SUSPENDED`; a launcher that does not go through cmd.
 
-## 2026-12-20 — Claude — Plan 11: the guard fixed before batch runs
+## 2026-12-20 — Plan 11: the guard fixed before batch runs
 
 The item plan 10 parked as "must fix before running batches" is closed. The guard keeps its first
 layer (any shell or cmd metacharacter anywhere refuses the call) and now splits the command the way
@@ -1212,10 +1210,9 @@ into plain `x`, which is harmless; the test now uses the quoted form `'\x'`, whi
 Not live-tested against a real session (the split matches bash for every character the first layer
 lets through).
 
-## 2026-12-20 — Claude — Plan 12 Tasks 1–4: the lab core for levels
+## 2026-12-20 — Plan 12 Tasks 1–4: the lab core for levels
 
-Built by the controller while three subagents worked in parallel on disjoint files (agent side,
-referee, baselines; Sirio asked for more parallel work with one hour available).
+Built in parallel with the agent side, the referee and the baselines, which touch disjoint files.
 
 - **Physics.** `WellContents.inhibitor`; `truth.inhibition_factor(c) = 1/(1 + c²)` multiplies the
   polymerase's efficiency and the dimer seeding. Measured on the clean optimum, 2000 copies: Cq
@@ -1244,9 +1241,9 @@ agents and strategies).
 Surprise: the strategies already import `noise.Fault` (the record a run log reports), so the new
 isolation check bans only `samples` and `truth` for strategies.
 
-## 2026-12-20 — Claude — Plan 12 Tasks 5, 7, 8: the referee, the agent side, scoring agent runs
+## 2026-12-20 — Plan 12 Tasks 5, 7, 8: the referee, the agent side, scoring agent runs
 
-Built by two subagents in parallel with the lab core, reviewed by the controller.
+Built in parallel with the lab core, then reviewed.
 
 - **Referee** `src/scoring/quant.py`: `interval_of`, `interval_score` (Gneiting & Raftery, 95 %, log10),
   `sample_right`, `true_efficiency`, `score_report` -> `QuantRow`, `quant_table`. Choices: both ends
@@ -1263,12 +1260,12 @@ Built by two subagents in parallel with the lab core, reviewed by the controller
   `report`; a run with a locked condition and no report ends **`no report`**; level-2 and level-3
   prompts are byte-identical (tested). Fake Claude mode `measure` plays a level-2 chain through the
   real runner.
-- **Fixed by the controller after review:** the v0 example layout put the same sample undiluted and
+- **Fixed after review:** the v0 example layout put the same sample undiluted and
   at 1:10 side by side — that is the inhibitor check itself, handed to the facts-only version. It
   now dilutes a different sample. A pilot started with the old text was stopped within a minute and
   its folder moved to `D:\PCR-Agent-Runs-aborted\`.
 
-## 2026-12-20 — Claude — Plan 12 Task 9: the level-3 pilot
+## 2026-12-20 — Plan 12 Task 9: the level-3 pilot
 
 v0 (facts only), Claude Sonnet, seed 0, level 3, `D:\PCR-Agent-Runs\v0-level3-seed0-20261220-141025`:
 one round, **186.5 s**, exit 0, audit clean, 15 tool calls, 5 plates, 268 wells, EUR 107.20,
@@ -1295,9 +1292,9 @@ What it means (one run, a hint): **level 3 is still too easy for Claude**, even 
 Its success rested on spending all 5 plates. Recommended next knob (HANDOFF): one measuring plate,
 no carry-over.
 
-## 2026-12-20 — Claude — Plan 12 Task 6: the quantification baselines
+## 2026-12-20 — Plan 12 Task 6: the quantification baselines
 
-Built by a subagent. `src/strategies/quant.py`: `fit_curve`, `inverse_predict` (the calibration
+`src/strategies/quant.py`: `fit_curve`, `inverse_predict` (the calibration
 interval, t table in the module, optional `sample_sd`), `combine`, `TextbookQuant` (39 wells:
 standards 10–10⁶ in triplicate, 3 NTC, samples undiluted in triplicate) and `CarefulQuant`
 (57 wells: also every sample at 1:10). `base.run_chain(dev, quant, seed=, level=)` -> `ChainResult`

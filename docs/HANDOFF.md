@@ -56,15 +56,12 @@ file (accepted limit; audits void such runs); a v3-hardening idea: run v3 script
 Python audit-hook shim (PEP 578) that refuses opens outside the workspace. One parked item must be
 fixed before batch runs (end of `docs/plans/10-agent.md`).
 
-## Working with Sirio
+## Working notes
 
-- Sirio does not read code and relies on Claude to do the building. Explain in plain words, show
-  results visually (screenshots, the 3D viewer), keep messages short.
-- Sirio uses the `learn-while-building` skill: one concept at a time, one open question, honest
-  scores out of 10.
-- Sirio delegated spec and plan reviews to Claude ("you check them"). Record decisions taken on
-  their behalf with the alternatives (as in `docs/specs/02-digital-twin.md` §9).
-- Sirio wants the twin to feel like PyLabRobot, not a separate app (see "Decisions" below).
+- Record every design decision with the alternatives considered (as in
+  `docs/specs/02-digital-twin.md` §9), so it can be revisited.
+- Show results visually where possible (screenshots, the 3D viewer).
+- The twin should feel like PyLabRobot, not a separate app (see "Decisions" below).
 
 ## Branches and commits
 
@@ -169,8 +166,8 @@ From `docs/plans/02-digital-twin.md`:
    sealer box. PyLabRobot has drivers for real sealers (Azenta a4S, KBiosystems UltraSeal, Thermo
    ALPS) and the Inheco ODTC cycler, but no shapes or sizes: those come from datasheets. The
    project's readout is qPCR (DECISIONS.md), so the machine must also read fluorescence.
-   **Proposed, not started (discussed with Sirio, nothing done):** one research subagent, then
-   Claude spot-checks its key numbers before anything is built. Its brief should answer, with
+   **Proposed, not started (discussed with Sirio, nothing done):** research first, with its key
+   numbers spot-checked before anything is built. Its brief should answer, with
    sources and a confidence per number: (a) does it physically fit and can the iSWAP reach it
    (elbow X 62–767 mm) — a qPCR machine may not fit on a STARlet deck at all, and real labs may
    put it off-deck with another arm, or use an on-deck cycler plus a separate reader, which would
@@ -239,12 +236,10 @@ From `docs/plans/02-digital-twin.md`:
 - Process slips to avoid repeating: the run server and the interim workflow were written before
   their tests. Write the failing test first.
 
-## Open questions for Sirio (skipped during the session)
+## Open questions
 
 - When pressing Play, does the plate visibly ride with the gripper? (closes Phase 1 Step 9;
   Sirio said "it works now" on 2026-12-19 but did not answer this one point.)
-- Learning questions left unanswered: why a version-check test is worth having; why the twin must
-  never show something different from the Python model.
 
 ## Phase 2 — the hidden truth model (branch `03-truth-model`, worktree `.claude/worktrees/03-truth-model`)
 

@@ -1,7 +1,5 @@
 # Phase 1 — Repo and workcell: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** A git repo with a working test runner, and a simulated Hamilton STARlet workcell —
 deck, tip rack, six troughs, a 96-well PCR plate, a docked sealer and a docked qPCR
 thermocycler — whose iSWAP visibly carries the plate from its carrier to the sealer to the

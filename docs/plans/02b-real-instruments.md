@@ -1,7 +1,5 @@
 # Real sealer and qPCR machine in the twin — implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** Replace the twin's two made-up instrument boxes with real products at their real outer
 sizes, the Hamilton Plate Sealer on the deck and a Bio-Rad CFX Opus 96 standing beside the
 STARlet on its left, and have the iSWAP carry the plate to both from the left.
@@ -172,5 +170,5 @@ retires HANDOFF "What is left" item 1 (the frame mix). Tell Sirio.
   machine stood outside the 3D view's room. Tests now measure "beside" from the robot.
 - **Finding, not fixed:** the drawn jaws never close in the simulator (a force-sensed close with
   nothing sensed leaves them open, 140.7 mm), facing front or left. It predates this plan.
-- Whole suite: 112 passed (3 min 21 s). By eye (Claude, Playwright): full run at 8×, no collision,
+- Whole suite: 112 passed (3 min 21 s). By eye (Playwright screenshots): full run at 8×, no collision,
   step 10 of 10, robot time 51:38; the plate sits in the qPCR box beside the robot at step 8.

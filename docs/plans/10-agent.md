@@ -1,7 +1,5 @@
 # Plan 10 — The agent versions, the sealed run, and the runner: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** An LLM agent (Claude Sonnet, through the Claude Code program already installed with
 the VS Code extension) plays the PCR game on its own, in a sealed folder outside the project, from
 one of four instruction files (v0–v3), and every run leaves a record a person can audit.
@@ -283,7 +281,7 @@ usage, not money.
 
 ## Rulings made during execution, and what is left (2026-12-19)
 
-Decisions taken on Sirio's behalf while building, each with what it costs if wrong. The full
+Decisions taken while building, each with what it costs if wrong. The full
 working ledger was local scratch; this is its durable copy.
 
 **Rulings**

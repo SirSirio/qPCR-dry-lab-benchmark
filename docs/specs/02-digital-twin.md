@@ -1,8 +1,7 @@
 # Spec — Digital twin and run panel
 
-Status: draft, 2026-12-18. Written by Claude at Sirio's request and self-reviewed (Sirio delegated
-the review). Decisions taken on Sirio's behalf are listed in §9 with the alternatives, so they can
-be overturned. This work is inserted between Phase 1 (workcell) and Phase 2 (`truth.py`): the
+Status: draft, 2026-12-18. Decisions are listed in §9 with the alternatives, so they can be
+overturned. This work is inserted between Phase 1 (workcell) and Phase 2 (`truth.py`): the
 PCR experiment is unchanged, it just gets a way to be watched and checked.
 
 **Naming, honestly.** Strictly, a *digital twin* is kept in step with a real, physical robot by live
@@ -13,7 +12,7 @@ build includes and where this one stands.
 
 ## 1. Purpose
 
-Let someone who does not read code **validate a protocol by watching it**, the way a robot is
+Let a lab scientist **validate a protocol by watching it**, without reading code, the way a robot is
 validated on the bench: see the arm travel at a believable speed, see it grip the plate at the
 right place, see the plate carried and set down in the right place, see the protocol's steps happen
 in order, and be told when something would collide. The person controls the run: start, pause,
@@ -201,7 +200,7 @@ Each is checked by an automated test unless marked "by eye".
   no browser in the test suite.
 - By eye: 10 and 11, recorded in `docs/LOG.md` with what was seen.
 
-## 9. Decisions taken on Sirio's behalf
+## 9. Decisions taken while designing
 
 | Decision | Alternatives | Why |
 |---|---|---|

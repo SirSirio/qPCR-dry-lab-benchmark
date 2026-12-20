@@ -1,8 +1,5 @@
 # Plan 11 — The guard, fixed before batch runs: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this
-> plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
-
 **Goal:** close the one item plan 10 parked as "must fix before running batches", and the small
 deferred items that cost minutes, so that many agent runs can be started back to back.
 
@@ -12,7 +9,7 @@ its own plate. The same fix stops honest free text like `"Option A: ..."` in a r
 refused, which today wastes the agent's tool calls.
 
 **Spec:** `docs/plans/10-agent.md`, "Parked, must fix before running batches" and "Deferred
-minors". Decided on Sirio's behalf (Sirio delegated plan reviews): the fix the parked note itself
+minors". Decided: the fix the parked note itself
 proposes — split the command the way bash does and check only path-valued arguments.
 
 ## Global Constraints

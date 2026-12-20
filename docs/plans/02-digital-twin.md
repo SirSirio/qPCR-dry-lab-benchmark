@@ -1,7 +1,5 @@
 # Digital twin and run panel — implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** A browser page where the Phase 1 workcell runs a named workflow under Play / Pause /
 Step / Stop / Run-to-here / speed control, with paced motion, the plate carried in the model,
 box collision checks that pause the run, and a recorded timeline.

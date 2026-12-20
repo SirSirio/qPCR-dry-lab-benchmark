@@ -1,7 +1,5 @@
 # Phase 2 — The hidden truth model: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 **Goal:** A deterministic `src/lab/truth.py` that says what a real qPCR well would give (Cq and
 melt curve) for any recipe, for two real candidate primer pairs on pUC19's ampicillin-resistance
 gene, plus the plots that show its optimum lands where the literature says.

@@ -616,8 +616,8 @@ pipetting steps inside one liquid handler.
 
 ## Real sealer and qPCR machine for a STARlet (researched 2026-12-19)
 
-Three research subagents (iSWAP reach, sealer, qPCR) in parallel; Claude spot-checked the
-figures marked ✓ against the source text. Confidence: high = maker's manual or datasheet,
+Three questions researched in parallel (iSWAP reach, sealer, qPCR); the figures marked ✓ were
+spot-checked against the source text. Confidence: high = maker's manual or datasheet,
 medium = distributor / snippet / integrator, low = inferred. Scope (Sirio): beside the robot is
 fine, as long as the STARlet's own iSWAP carries the plate there.
 
@@ -880,7 +880,5 @@ contradiction, but **do not cite the LOG numbers as a reference value**.
 
 ## Probe scripts
 
-Four throwaway probes, in
-`C:\Users\Sirio\AppData\Local\Temp\claude\s\854953185323\scratchpad\probe1.py` …
-`probe4.py`. Scratch directory — they can vanish on reboot, and everything they
+Four throwaway probes, `probe1.py` … `probe4.py`, in a temporary scratch folder — they can vanish on reboot, and everything they
 established is written above.
