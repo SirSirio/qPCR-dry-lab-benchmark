@@ -127,6 +127,11 @@ Rated full or mostly, with no request for hardware testing. Machines from sectio
 
 ## Still missing
 
-- **Sizes.** `size_mm` in `equipment.json` is filled only for the CFX Opus 96. The others need a
-  manufacturer's figure before they go into a container layout.
+- **Sizes.** `size_mm` in `equipment.json` is filled for nine machines, each with its source. Any
+  other machine needs a manufacturer's figure before it goes into a container layout.
 - **Where a robot hands over a plate** on each machine, needed to check that the arm can reach it.
+  Only the Cytomat 2 LiN has a published figure: at the rear, the plate centre sits 105 mm out,
+  654 mm up and 224.5 mm from one side. For every other machine the hand-over point would be our
+  own estimate, as it already is for the sealer and the qPCR machine in the current twin.
+- **Reach beats floor space.** The PF400 arm cannot use its linear rail in simulation, so every
+  machine must stand within about 730 mm of it. That, not the container, sets the layout.
