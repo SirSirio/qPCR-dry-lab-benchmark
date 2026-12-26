@@ -2,8 +2,11 @@
 
 import asyncio
 import json
+import socket
+import struct
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -202,3 +205,36 @@ async def test_tell_does_not_wait_for_an_answer(start_module):
     assert await soon(waiting) == {"gate": "A"}
     await client.close()
     client.tell("open", gate="A")       # no error: there is nobody to tell any more
+
+
+def reset_until_it_ends(process, port: int) -> str:
+    """Clients that are gone again before the server has let them in, until it has had enough. Returns how it reacts."""
+    end = time.monotonic() + LIMIT
+    while process.poll() is None and time.monotonic() < end:
+        client = socket.socket()
+        client.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh", 1, 0))     # close = reset
+        try:
+            client.connect(("127.0.0.1", port))
+        except OSError:
+            time.sleep(0.01)            # it does not listen any more
+        client.close()
+    return "ended" if process.poll() is not None else "lives on and lets nobody in"
+
+
+async def test_a_server_that_cannot_listen_any_more_ends_and_says_so(start_module, tmp_path):
+    process, port = start_module(SERVER)
+    assert reset_until_it_ends(process, port) == "ended"
+    assert process.returncode == 1
+    assert "no new client can connect" in next(tmp_path.glob("*net_server.log")).read_text()
+
+
+@pytest.mark.parametrize("machine", [("cytomat", "--name", "incubator"), ("microspin",)])
+async def test_a_mock_does_the_same(start_module, tmp_path, machine):
+    """Not the arm: it listens anew for every client."""
+    _, clock_port = start_module("src.cell.clock.server", "--speed", "200")
+    _, world_port = start_module("src.cell.world.server", secret={"token": "secret", "room": "g"})
+    name, *args = machine
+    process, port = start_module(f"src.cell.mocks.{name}", *args,
+                                 secret={"clock_port": clock_port, "world_port": world_port, "token": "secret"})
+    assert reset_until_it_ends(process, port) == "ended"
+    assert "no new client can connect" in next(tmp_path.glob(f"*{name}.log")).read_text()

@@ -119,7 +119,7 @@ class World:
             return held
         spot, _ = self._spot_near(x, y, z - GRIP_ABOVE_SEAT)
         plate = self.at(spot.name) if spot else None
-        if plate is None or _off(self._direction[plate], yaw, 90) > NEAR_TURN:      # 90: along or across the plate
+        if plate is None or not _off(self._direction[plate], yaw, 90) <= NEAR_TURN:  # 90: along or across the plate
             self._note("grip", None, None, None, NOTHING, t, x, y, z, yaw)
             return None
         ahead, left = _turned(spot.x - x, spot.y - y, -yaw)
@@ -198,7 +198,8 @@ class World:
         shut = False
         for name in self.room.places():
             spot = self.room.spot(name)
-            if not spot.grips or max(abs(spot.x - x), abs(spot.y - y), abs(spot.seat - seat)) > NEAR:
+            off = spot.x - x, spot.y - y, spot.seat - seat
+            if not spot.grips or not all(abs(d) <= NEAR for d in off):      # "not a number" is near nothing
                 continue
             door = next((station for station, places in DOORS.items() if name in places), None)
             if door is None or self._open[door] == name:

@@ -1,10 +1,12 @@
 """The arm control: its start, the moments the caller hears of, and what it refuses to begin."""
 
+import asyncio
+
 import pytest
 from pylabrobot.brooks.precise_flex import PreciseFlexAxis as Axis
 
 from src.cell.control.arm import ArmControl, NotReady
-from tests_cell.arm_bench import bench  # noqa: F401  a fixture
+from tests_cell.arm_bench import bench, on_the_way  # noqa: F401  `bench` is a fixture
 
 
 async def test_start_homes_and_folds_once(bench):
@@ -97,3 +99,18 @@ async def test_never_home_if_there_may_be_a_plate(bench, monkeypatch):
     with pytest.raises(NotReady, match="may be a plate"):
         await bench.arm.start()
     assert not bench.log("home", "move", "release")
+
+
+async def test_a_second_trip_at_the_same_time_is_refused(bench):
+    arm, world, room = bench.arm, bench.world, bench.room
+    await world.put("P1", "turn.middle")
+    await arm.start()
+    first = asyncio.create_task(arm.pick("P1", room.spot("turn.middle"), "long"))
+    await on_the_way(bench, 2)
+    before = arm.state()["state"]
+    with pytest.raises(NotReady, match="busy: taking P1"):
+        await arm.pick("P2", room.spot("turn.right"), "long")
+    assert arm.state()["state"] == before == "taking P1 from turn.middle"
+    await first
+    assert await world.where("P1") == "arm" and bench.is_folded() and arm.state()["state"] == "ready"
+    assert not bench.log("unsafe-move")

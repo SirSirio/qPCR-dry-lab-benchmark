@@ -196,3 +196,27 @@ async def test_a_command_that_forgets_a_cancellation_still_ends(start_clock, mon
         with pytest.raises(TooSlow):
             await asyncio.wait_for(within(clock, 20, "a forgetful driver", forgetful()), 5)
     assert forgotten
+
+
+@pytest.mark.parametrize("words", ["OK!", ValueError("Error 1: imbalance")])
+async def test_what_the_machine_says_in_the_moment_of_the_limit_counts(words):
+    """The alarm rings first, and the answer comes before anybody has looked."""
+    now = asyncio.Event()
+
+    class ClockThatRingsNow:
+        async def join(self): pass
+        async def now(self): return 0
+        async def sleep_until(self, t): await now.wait()
+
+    async def machine():
+        await asyncio.sleep(0)          # so that the alarm waits first, and wakes first
+        await now.wait()
+        if isinstance(words, Exception):
+            raise words
+        return words
+
+    command = asyncio.create_task(within(ClockThatRingsNow(), 10, "a test", machine()))
+    await asyncio.sleep(0.05)
+    now.set()
+    [result] = await asyncio.gather(command, return_exceptions=True)
+    assert result is words

@@ -30,12 +30,16 @@ async def within(clock, seconds: float, what: str, coroutine):
     makes an answer 20 lab seconds late, at 200 times speed. So be generous with `seconds`. But if a
     machine is silent and no other one works, the limit passes in real seconds: 300 are five minutes.
     """
+    ended = False                       # the command itself; `answer` is done a little later, after its alarm
+
     async def command():
+        nonlocal ended
         await clock.join()
         try:
             return await coroutine
         finally:                        # first end the alarm, then leave the clock: an alarm that is
             limit.cancel()              # asleep alone makes the clock jump to it
+            ended = True
             await asyncio.wait({limit})
 
     async def alarm():
@@ -44,7 +48,7 @@ async def within(clock, seconds: float, what: str, coroutine):
     answer, limit = asyncio.create_task(command()), asyncio.create_task(alarm())
     try:
         await asyncio.wait({answer, limit}, return_when=asyncio.FIRST_COMPLETED)
-        if answer.done() or limit.cancelled():
+        if answer.done() or ended:
             return await answer         # or its exception, as the driver raised it
         limit.result()                  # raises ConnectionError if the clock is gone
         raise TooSlow(what, seconds)

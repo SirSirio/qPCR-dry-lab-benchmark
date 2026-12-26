@@ -83,9 +83,9 @@ async def test_mistakes_of_ours_and_refusals_of_the_machine(bench):
             await wrong
     assert cf.state() == before, "nothing was sent"
     await cf.driver.backend.abort()
-    with pytest.raises(MicroSpinError):
+    with pytest.raises(MicroSpinError) as error:
         await cf.present(2)
-    assert (cf.state()["state"], cf.state()["door"]) == ("failed: turning bucket 2 to the door", "not known")
+    assert (cf.state()["state"], cf.state()["door"]) == (f"failed: turning bucket 2 to the door: {error.value}", "not known")
 
 
 async def test_start_homes_only_if_needed(bench):

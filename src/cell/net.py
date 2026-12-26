@@ -18,6 +18,7 @@ answers may come back in any order:
 import asyncio
 import itertools
 import json
+import os
 import sys
 import traceback
 
@@ -48,6 +49,21 @@ def announce(name: str, port: int) -> None:
     print(json.dumps({"ready": name, "port": port}), flush=True)
 
 
+def end_if_deaf() -> None:
+    """End this process, with a line in its log, when it cannot listen any more. For every server.
+
+    Python 3.10 on Windows stops listening for good if a client is gone again before it was let in. The old
+    connections go on, so the server would look healthy and refuse every new client.
+    """
+    def notice(loop, context):
+        loop.default_exception_handler(context)
+        if context.get("message") == "Accept failed on a socket":       # asyncio's own words
+            print("no new client can connect to this server any more, so it ends", file=sys.stderr, flush=True)
+            os._exit(1)     # at once: tidying up could wait for a client
+
+    asyncio.get_running_loop().set_exception_handler(notice)
+
+
 async def serve_json(handle, name: str) -> None:
     """Answer questions on a free port of 127.0.0.1 until the process is stopped.
 
@@ -62,6 +78,7 @@ async def serve_json(handle, name: str) -> None:
     async def serve_client(reader, writer):
         await _serve_client(handle, reader, writer)
 
+    end_if_deaf()
     server = await asyncio.start_server(serve_client, "127.0.0.1", 0, limit=LINE_LIMIT)
     announce(name, server.sockets[0].getsockname()[1])
     await server.serve_forever()

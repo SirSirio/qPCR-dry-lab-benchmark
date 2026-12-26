@@ -1,5 +1,7 @@
 """IncubatorControl after an error of the machine: nothing moves until a person has read and cleared it."""
 
+import asyncio
+
 import pytest
 from pylabrobot.legacy.storage.cytomat.errors import CytomatBusyError, CytomatNoMtpLoadedOnHandlerShovelError
 
@@ -102,3 +104,34 @@ async def test_the_first_error_stays_when_the_line_dies_after_it(start_module):
         assert WORDS not in str(second.value)
         assert control.state()["state"] == FIRST
         await control.stop()
+
+
+async def test_a_dead_line_is_noticed_by_the_climate_too(start_module):
+    async with bench(start_module) as lab:
+        control = IncubatorControl("incubator", lab.address, lab.clock)
+        await control.start({})
+        lab.process.kill()
+        lab.process.wait()
+        with pytest.raises(Exception):
+            await control.climate()
+        assert control.state()["state"].startswith("error while reading the climate: ")
+        await control.stop()
+
+
+@pytest.mark.parametrize("cancelled", [False, True])
+async def test_stop_in_the_middle_of_a_fetch(start_module, cancelled):
+    """Who waits for the fetch hears why it ended. Only somebody who was cancelled gets a cancellation."""
+    async with bench(start_module, plates={"P1": "incubator.slot1"}) as lab:
+        control = IncubatorControl("incubator", lab.address, lab.clock)
+        await control.start({1: "P1"})
+        await lab.clock.pause()
+        fetch = asyncio.create_task(control.fetch("P1"))
+        while not any("mv:st" in line for line in control.state()["last_messages"]):
+            await asyncio.sleep(0.005)
+        if cancelled:
+            fetch.cancel()
+        await control.stop()
+        with pytest.raises(asyncio.CancelledError if cancelled else ConnectionError) as error:
+            await asyncio.wait_for(asyncio.shield(fetch), 10)
+        assert cancelled or "stopped while fetching P1" in str(error.value)
+        assert control.state()["state"] == "not connected"

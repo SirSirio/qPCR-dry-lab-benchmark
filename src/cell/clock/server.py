@@ -13,7 +13,8 @@ Who takes part is a "member": one asyncio task of one program. A member is awake
 Only sleep can be jumped over. A member that was just woken is awake until it says something else,
 so it always gets its turn before the next jump.
 
-The answers hold the time, and `state` also how fast it runs. Who sleeps or works is a secret of the lab.
+The answers hold the time, and `state` also how fast it runs. That tells whether anybody works, but not who: that is a
+secret of the lab.
 """
 
 import argparse

@@ -91,8 +91,8 @@ class CentrifugeControl:
         except ValueError:                  # the driver refused our numbers and sent nothing
             self._state, self._door = before
             raise
-        except BaseException:
-            self._state, self._door = f"failed: {doing}", "not known"
+        except BaseException as error:
+            self._state, self._door = f"failed: {doing}: {str(error) or type(error).__name__}", "not known"
             raise
 
 

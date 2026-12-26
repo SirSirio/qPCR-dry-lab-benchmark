@@ -272,7 +272,12 @@ class IncubatorControl:
         """What the machine measures now: {"temperature": °C, "co2": %, "humidity": %}. Waits for a running move."""
         async with self._line:
             self._check_started()
-            return dict(await within(self._clock, LIMIT, f"{self.name}: reading the climate", self._read_climate()))
+            try:
+                return dict(await self._limited("reading the climate", self._read_climate))
+            except Exception as error:          # not a cancellation: a page that stops asking is no error
+                if not self._failed:
+                    self._note_failure("reading the climate", error)
+                raise
 
     async def _read_climate(self) -> dict:
         self._climate = {"temperature": await self._driver.get_temperature(),
@@ -299,7 +304,7 @@ class IncubatorControl:
     async def _move(self, what: str, action) -> None:
         """`_do`, but only if the machine is ready for it. If not, an earlier error stays in `state`: it is the cause."""
         try:
-            await within(self._clock, LIMIT, f"{self.name}: {what}", self._look_first())
+            await self._limited(what, self._look_first)
         except BaseException as error:
             if not self._failed:
                 self._note_failure(what, error)
@@ -310,13 +315,28 @@ class IncubatorControl:
         """Run `action()` with our time limit, and keep `state` right."""
         self._state = what
         try:
-            await within(self._clock, LIMIT, f"{self.name}: {what}", action())
+            await self._limited(what, action)
         except BaseException as error:
             self._note_failure(what, error)
             raise
         self._state, self._failed = "ready", False
 
+    async def _limited(self, what: str, action):
+        """`action()` with our time limit. If `stop` closes the line under it, the driver raises "cancelled", although
+        nobody cancelled our caller. So the caller gets a ConnectionError."""
+        async def unless_stopped():
+            try:
+                return await action()
+            except BaseException as error:
+                if self._driver:
+                    raise
+                raise ConnectionError(f"{self.name}: stopped while {what}") from error
+
+        return await within(self._clock, LIMIT, f"{self.name}: {what}", unless_stopped())
+
     def _note_failure(self, what: str, error: BaseException) -> None:
+        if not self._driver:
+            return                  # `stop` was called, and it says "not connected"
         self._state, self._failed = f"error while {what}: {str(error) or type(error).__name__}", True
 
     async def _wait_on(self, error: TimeoutError) -> None:

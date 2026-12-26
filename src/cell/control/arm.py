@@ -14,6 +14,7 @@ import contextlib
 
 from pylabrobot.brooks.precise_flex import PreciseFlex400, PreciseFlexAxis as Axis, PreciseFlexDriver
 from pylabrobot.brooks.precise_flex.data_ids import DataID
+from pylabrobot.brooks.precise_flex.driver.errors import PreciseFlexError
 from pylabrobot.brooks.precise_flex.kinematics import fk
 
 from ..rooms.room import GRIP_ABOVE_SEAT, JAW_OPEN_MORE, JAW_WIDTH, LIFT, Room, Spot, Way, driver_joints, way_in
@@ -32,6 +33,7 @@ NAMES = {Axis.BASE: "z", Axis.SHOULDER: "shoulder", Axis.ELBOW: "elbow", Axis.WR
 NEAR = {Axis.BASE: 1, Axis.SHOULDER: 0.2, Axis.ELBOW: 0.2, Axis.WRIST: 0.2, Axis.GRIPPER: 2, Axis.RAIL: 1}
 
 STRAIGHT_STEPS = 10     # with 5 the gripper leaves the straight line by up to 2.6 mm
+LINE_CLOSED = -1        # the driver's own code for an empty answer: the line was closed while it waited
 AT_ONCE = 0.2           # real seconds: then `joints` gives the last known values
 
 
@@ -390,6 +392,8 @@ class ArmControl:
         """Keeps `state` right, also when something goes wrong."""
         if self._broken:
             raise NotReady("this line to the arm is out of order since an earlier failure. Stop it and make a new ArmControl")
+        if self._at_work:                       # its moves would mix with ours
+            raise NotReady(f"the arm is busy: {self._state}. Nothing was sent")
         before, self._state, self._at_work = self._state, what, asyncio.current_task()
         try:
             yield
@@ -400,8 +404,8 @@ class ArmControl:
         except NotReady:
             self._state = before
             raise
-        except BaseException:
-            self._state = f"failed: {self._state}"
+        except BaseException as error:
+            self._state = f"failed: {self._state}: {str(error) or type(error).__name__}"
             raise
         finally:
             self._at_work = None
@@ -433,6 +437,10 @@ class ArmControl:
             return await within(self._clock, self._limits[limit], f"the arm, {self._state},", patiently())
         except (TooSlow, asyncio.CancelledError, OSError):
             self._broken = True
+            raise
+        except PreciseFlexError as error:
+            if error.replycode == LINE_CLOSED:
+                self._broken = True
             raise
 
 

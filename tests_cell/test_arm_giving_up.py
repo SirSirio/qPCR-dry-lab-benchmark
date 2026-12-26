@@ -3,6 +3,7 @@
 import asyncio
 
 import pytest
+from pylabrobot.brooks.precise_flex.driver.errors import PreciseFlexError
 
 from src.cell.control.arm import ArmControl, NotReady
 from src.cell.control.limits import TooSlow
@@ -29,7 +30,7 @@ async def test_our_own_limit_ends_the_waiting_and_nothing_is_sent_again(bench):
     arm = bench.arm = bench.new_arm(limits={"move": 0.2})
     with pytest.raises(TooSlow, match="the arm, folding, took longer than 0.2 lab seconds"):
         await arm.start()
-    assert arm.state()["state"] == "failed: folding" and arm.state()["last_messages"]
+    assert arm.state()["state"].startswith("failed: folding: the arm, folding, took longer") and arm.state()["last_messages"]
     sent = len(bench.log("move", "halt"))
     with pytest.raises(NotReady, match="new ArmControl"):
         await arm.pick("P1", bench.room.spot("tecan"), "short")
@@ -59,3 +60,20 @@ async def test_an_arm_that_never_answers(bench):
         await asyncio.wait_for(arm.stop(), LIMIT)
     server.close()
     assert not any(word in line for line in heard for word in ("home", "move")), heard
+
+
+async def test_a_line_that_closes_while_an_answer_is_awaited_is_out_of_order(bench):
+    """The driver then raises its own error -1 ("Empty reply"), not one of the network."""
+    async def serve(reader, writer):
+        await reader.readline()
+        writer.close()
+
+    server = await asyncio.start_server(serve, "127.0.0.1", 0)
+    arm = ArmControl(f"127.0.0.1:{server.sockets[0].getsockname()[1]}", bench.clock, bench.room)
+    with pytest.raises(PreciseFlexError, match="Empty reply"):
+        await arm.start()
+    assert "Empty reply" in arm.state()["state"]
+    with pytest.raises(NotReady, match="new ArmControl"):
+        await arm.fold()
+    await asyncio.wait_for(arm.stop(), LIMIT)
+    server.close()

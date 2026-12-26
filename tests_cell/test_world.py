@@ -3,6 +3,7 @@
 import asyncio
 import collections
 import json
+import math
 import random
 
 import pytest
@@ -62,6 +63,31 @@ def test_an_inexact_grip_is_carried_along_to_the_release(world):
         world.put(result, "tecan")
         assert world.grip(*beside(pose(world, "tecan"), dx=1.5)) == result
         assert world.release(*beside(pose(world, "tecan"), dx=error)) == result
+
+
+@pytest.mark.parametrize("error, result", [(-1.5, "fell"), (1.5, "placed")])
+def test_an_inexact_grip_turns_with_the_gripper(world, error, result):
+    """Gripped 1.5 mm off in x at the turning place (gripper to 0 degrees), put down in y (gripper to 90): there it is off in y."""
+    start, end = pose(world, "turn.middle", "long"), pose(world, "camera_reader")
+    assert (round(start[3]) % 360, round(end[3]) % 360) == (0, 90)
+    world.put("P1", "turn.middle")
+    assert world.grip(*beside(start, dx=1.5)) == "P1"
+    assert world.release(*beside(end, dy=error)) == result
+
+
+@pytest.mark.parametrize("error, result", [(-1.5, "placed"), (1.5, "fell")])
+def test_a_plate_gripped_too_low_stands_higher_in_the_jaws(world, error, result):
+    world.put("P1", "tecan")
+    assert world.grip(*beside(pose(world, "tecan"), dz=-1.5)) == "P1"
+    assert world.release(*beside(pose(world, "sealer"), dz=error)) == result
+
+
+@pytest.mark.parametrize("axis", range(4))
+def test_a_position_that_is_no_number_takes_nothing(world, axis):
+    world.put("P1", "incubator")
+    at = list(pose(world, "incubator"))
+    at[axis] = math.nan
+    assert world.grip(*at) is None and world.at("incubator") == "P1"
 
 
 def test_a_second_grip_does_not_change_what_the_jaws_hold(world):

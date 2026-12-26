@@ -38,6 +38,7 @@ UNKNOWN = "SIM-UNVERIFIED"
 MOTIONS = {"home": 0, "open": 1, "spin": 4}     # and how many parameters each one needs
 
 DOOR_SHUT, DOOR_OPEN = -258, 19242              # recorded; invented: PyLabRobot's mock has it
+DOOR_BETWEEN = 9492                             # invented: where an abort leaves a door that was closing
 # inferred: 1958 is in an example of PyLabRobot's documentation, and 8192 counts are taken as one turn.
 # Which bucket stands there is not known.
 BUCKETS = {1: 1958, 2: 1958 + 4096}
@@ -179,7 +180,8 @@ class MicroSpinMock(plr.MicroSpinMockServer):
         """Every motion begins with this. The world hears it first: nobody can reach in from now on."""
         self.state.at_bucket = None
         await self._world.expose(STATION, None, t)
-        if self.state.door_position == DOOR_OPEN:
+        if self.state.door_position != DOOR_SHUT:
+            self.state.door_position = DOOR_BETWEEN     # nobody asks meanwhile; an abort leaves it so
             t = await self._clock.work(self._times["door"], since=t)
             self.state.door_position = DOOR_SHUT
             common.log(t, "door shut")

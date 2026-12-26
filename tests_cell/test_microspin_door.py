@@ -5,6 +5,7 @@ import asyncio
 import pytest
 from pylabrobot.legacy.centrifuge.highres.microspin_backend import MicroSpinAbortedError, MicroSpinError
 
+from src.cell.mocks.microspin import DOOR_OPEN, DOOR_SHUT
 from src.cell.rooms.room import GRIP_ABOVE_SEAT, Room
 from tests_cell.microspin_bench import DAY, bench, homed, until     # noqa: F401 (bench and homed are fixtures)
 
@@ -84,3 +85,29 @@ async def test_an_aborted_home_is_no_home(bench):
     with pytest.raises(MicroSpinAbortedError):
         await home
     assert not await second.backend.is_homed()
+
+
+async def test_an_abort_while_the_door_closes_leaves_it_between_open_and_shut(homed):
+    """The world and `status` must tell the same: nobody can reach in, and the door is not open."""
+    await homed.cf.go_to_bucket1()
+    await homed.world.put("P1", "centrifuge.bucket1")
+    second = await homed.driver()
+    await homed.clock.pause()
+    turning = asyncio.create_task(homed.cf.go_to_bucket2())
+    await until_turning_again(homed)
+    await second.backend.abort()
+    with pytest.raises(MicroSpinAbortedError):
+        await turning
+    await homed.clock.resume()
+    assert await homed.world.grip(*gripper()) is None
+    position = int((await second.backend.request_status())["Door Position"])
+    assert DOOR_SHUT + 1000 < position < DOOR_OPEN - 1000
+    await second.backend.clear_button_abort()
+    await second.go_to_bucket1()
+    assert homed.log("door shut"), "the next motion first closes it"
+    assert await homed.world.grip(*gripper()) == "P1"
+
+
+async def until_turning_again(bench):
+    while len(bench.log("turning")) < 2:
+        await asyncio.sleep(0.005)
