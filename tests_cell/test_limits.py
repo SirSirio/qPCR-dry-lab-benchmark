@@ -176,3 +176,23 @@ async def test_a_lost_clock_is_not_a_slow_machine(start_clock):
     await clock.close()
     with pytest.raises(ConnectionError):
         await asyncio.wait_for(waiting, REAL_LIMIT)
+
+
+async def test_a_command_that_forgets_a_cancellation_still_ends(start_clock, monkeypatch):
+    """`asyncio.wait_for` of Python 3.10 forgets it if an answer arrives in the same moment; PyLabRobot uses it."""
+    monkeypatch.setattr("src.cell.control.limits.CANCEL_AGAIN", 0.05)
+    clock, forgotten = await start_clock(200), []
+
+    async def forgetful():
+        while True:
+            try:
+                await asyncio.sleep(REAL_LIMIT)
+            except asyncio.CancelledError:
+                if forgotten:
+                    raise
+                forgotten.append("the first one")
+
+    async with another_machine_works(clock):
+        with pytest.raises(TooSlow):
+            await asyncio.wait_for(within(clock, 20, "a forgetful driver", forgetful()), 5)
+    assert forgotten

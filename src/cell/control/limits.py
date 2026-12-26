@@ -6,6 +6,8 @@ come far too late, and at speed 1, or with a pause in the middle, they can end a
 
 import asyncio
 
+CANCEL_AGAIN = 5    # real seconds. A driver that tidies up needs less, the arm's the longest: about 2
+
 
 class TooSlow(Exception):
     """A machine did not answer in time. It may still work on the command, so nothing was sent again."""
@@ -47,7 +49,9 @@ async def within(clock, seconds: float, what: str, coroutine):
         limit.result()                  # raises ConnectionError if the clock is gone
         raise TooSlow(what, seconds)
     finally:
-        answer.cancel()
         limit.cancel()
+        while not answer.done():        # once is not always enough: in Python 3.10 `asyncio.wait_for`, which the
+            answer.cancel()             # drivers use, forgets it if an answer arrives in the same moment
+            await asyncio.wait({answer}, timeout=CANCEL_AGAIN)
         await asyncio.gather(answer, limit, return_exceptions=True)
         coroutine.close()               # for a command that was cancelled before it began
