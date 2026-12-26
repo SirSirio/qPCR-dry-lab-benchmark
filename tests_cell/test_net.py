@@ -190,3 +190,15 @@ def test_the_ready_line_is_exactly_as_agreed():
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, cwd=ROOT, timeout=LIMIT)
     assert json.loads(result.stdout) == {"ready": "clock", "port": 5701}
     assert result.stdout.count(b"\n") == 1
+
+
+async def test_tell_does_not_wait_for_an_answer(start_module):
+    _, port = start_module(SERVER)
+    client = await JsonClient.connect(port)
+    waiting = asyncio.create_task(client.call("wait", gate="A"))
+    await asyncio.sleep(0)              # the question is on its way
+    client.tell("fail", text="nobody hears this")
+    client.tell("open", gate="A")
+    assert await soon(waiting) == {"gate": "A"}
+    await client.close()
+    client.tell("open", gate="A")       # no error: there is nobody to tell any more

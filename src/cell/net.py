@@ -143,6 +143,14 @@ class JsonClient:
             raise RemoteError(answer["error"])
         return answer
 
+    def tell(self, op: str, **fields) -> None:
+        """Send without waiting for an answer. An error, or a closed connection, goes unnoticed.
+
+        For cleaning up where a program cannot wait: in a cancelled task, or in a callback.
+        """
+        if self._open:
+            self._writer.write(_line({"op": op, **fields}))
+
     async def close(self) -> None:
         """End the connection. Calls that still wait get ConnectionError."""
         self._reading.cancel()

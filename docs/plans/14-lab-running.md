@@ -198,10 +198,10 @@ class Clock:
 Rules: the clock starts paused. It jumps to the next wake-up only when every joined task sleeps and no machine works. Its answers
 contain the time and nothing else.
 
-- [ ] Failing tests: a day passes in under 2 s when everybody sleeps; `work(300)` at speed 200 takes 1.5 s real within 0.2 s and is
+- [x] Failing tests: a day passes in under 2 s when everybody sleeps; `work(300)` at speed 200 takes 1.5 s real within 0.2 s and is
       not jumped; two tasks wake in the right order; nothing moves before `resume`; **speed changed from 20 to 200 in the middle of
       `work(300)`: total lab time is 300 within 2 %, and `now()` never goes back**; a client that disappears no longer blocks the jump.
-- [ ] Implement, pass, commit.
+- [x] Implement, pass, commit.
 
 ### Task 3: the supervisor
 
