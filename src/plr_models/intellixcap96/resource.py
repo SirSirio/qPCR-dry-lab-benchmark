@@ -61,11 +61,19 @@ class ScrewCap(Resource):
 
 
 class LvlTube(Tube):
-    """One LVL SAFE MX500 tube."""
+    """One LVL SAFE MX500 tube.
 
-    def __init__(self, *args, **more):
-        super().__init__(*args, **more)
+    PyLabRobot's viewer draws everything that has a `max_volume` as a plain block in the colour of its liquid and never looks
+    at its model. So `serialize`, which the viewer reads, leaves the volume empty; a tube made from saved data takes it from
+    spec.json again. The price: the liquid in the tube is not seen.
+    """
+
+    def __init__(self, *args, max_volume: Optional[float] = None, **more):
+        super().__init__(*args, max_volume=max_volume or values(load_spec(FOLDER))["tube working volume"], **more)
         self.mesh = mesh(FOLDER / "tube.glb")
+
+    def serialize(self) -> dict:
+        return {**super().serialize(), "max_volume": None}
 
 
 class LvlTubeRack(TubeRack):
@@ -207,7 +215,7 @@ def lvl_mx500_rack(name: str, capped: bool = True) -> LvlTubeRack:
     rack = LvlTubeRack(name, size_x, size_y, size_z, ordered_items=holders)
     cap_x, cap_y, cap_z = _labware("cap")
     for position, holder in holders.items():
-        tube = LvlTube(f"{name}_tube_{position}", tube_x, tube_y, tube_z, max_volume=v["tube working volume"],
+        tube = LvlTube(f"{name}_tube_{position}", tube_x, tube_y, tube_z,
                        material_z_thickness=v["tube bottom thickness"], model="LVL SAFE MX500 tube", bottom_type=TubeBottomType.U)
         holder.assign_child_resource(tube)
         if capped:

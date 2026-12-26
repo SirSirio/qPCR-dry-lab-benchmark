@@ -155,7 +155,7 @@ def test_lamp_and_screen_show_one_picture_at_a_time(machine):
         assert set(part.colours) == set(names)
         for name in names:
             part.show(name)
-            assert [n for n, p in part.colours.items() if p.location.vector() == [0, 0, 0] or tuple(p.location.vector()) == (0, 0, 0)] == [name]
+            assert [n for n, p in part.colours.items() if tuple(p.location.vector()) == (0, 0, 0)] == [name]
 
 
 def test_a_saved_machine_comes_back_with_its_caps(loaded):
@@ -166,5 +166,6 @@ def test_a_saved_machine_comes_back_with_its_caps(loaded):
     assert len(again.caps) == 95 and again.rack.capped() == ["B2"]
     assert middle(again.caps["H12"]) == pytest.approx(middle(loaded.caps["H12"]), abs=0.01)
     assert again.rack.get_tube("A1").mesh and again.caps["A1"].mesh and again.rack.mesh
+    assert again.rack.get_tube("A1").max_volume == 500
     again.door.open_to(0.5)
     assert again.door.value == pytest.approx(84.3 / 2)

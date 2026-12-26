@@ -31,6 +31,7 @@ DECK = bt.paint("deck_black", (0.016, 0.016, 0.017), roughness=0.50, shine=0.4)
 SILL = bt.paint("sill_grey", (0.13, 0.125, 0.12), metallic=0.4, roughness=0.5)
 WALL = bt.paint("inner_wall", (0.50, 0.47, 0.42), roughness=0.60)
 CAVE = bt.paint("inner_dark", (0.030, 0.030, 0.032), roughness=0.80, shine=0)
+POCKET = bt.paint("rear_pocket", (0.030, 0.030, 0.034), roughness=0.7, shine=0.2)
 REAR = bt.paint("rear_grey", (0.070, 0.070, 0.077), roughness=0.55, shine=0.5)
 SHEET = bt.paint("sheet_metal", (0.50, 0.485, 0.45), metallic=0.35, roughness=0.42)
 SHEET_LIGHT = bt.paint("sheet_light", (0.62, 0.595, 0.55), metallic=0.35, roughness=0.42)
@@ -191,11 +192,11 @@ rear = span("rear panel", (left - 0.2, right + 0.2), (rear_y - 3, rear_y), (bott
 step_x, step_z, floor_z = px0 + 0.60 * (px1 - px0), pz0 + 0.53 * (pz1 - pz0), pz0 + 0.28 * (pz1 - pz0)
 pocket = [(px0, pz1), (px0, step_z), (step_x, step_z), (step_x, floor_z), (px1, floor_z), (px1, pz1)]
 (hx0, hx1), (hz0, hz1) = v["rear hand slot x"], v["rear hand slot z"]
-bt.cut(rear, bt.extrude("pocket", pocket, 10, (0, rear_y - 6, 0), "y"), inside=REAR)
+bt.cut(rear, bt.extrude("pocket", pocket, 10, (0, rear_y - 6, 0), "y"), inside=POCKET)
 bt.cut(rear, bt.plate("hand slot", (hx1 - hx0, 10, hz1 - hz0), (hx0, rear_y - 6, hz0), 8, 0, "y"), inside=REAR)
 body.append(rear)
 box = span("pocket box", (px0 - 3, px1 + 3), (rear_y - 30, rear_y - 2.5), (floor_z - 3, pz1 + 3), material=REAR)
-bt.cut(box, bt.extrude("hollow", pocket, 30, (0, rear_y - 27, 0), "y"), inside=REAR)
+bt.cut(box, bt.extrude("hollow", pocket, 30, (0, rear_y - 27, 0), "y"), inside=POCKET)
 body.append(box)
 hand = span("hand box", (hx0 - 2, hx1 + 2), (rear_y - 28, rear_y - 2.5), (hz0 - 2, hz1 + 2), material="dark_grey")
 bt.cut(hand, bt.plate("hollow", (hx1 - hx0, 30, hz1 - hz0), (hx0, rear_y - 25, hz0), 8, 0, "y"), inside="dark_inside")
@@ -213,7 +214,9 @@ for x, z in ((-6, -11.5), (0, -7.5), (6, -11.5)):
     body.append(span("pin", (inlet_x + x - 1, inlet_x + x + 1), (rear_y + 1, rear_y + 2.6), (inlet_z + z - 2, inlet_z + z + 2), material="brushed_steel"))
 (lx0, lx1), (lz0, lz1) = v["rear label x"], v["rear label z"]
 body.append(bt.panel("rear label", lx1 - lx0, lz1 - lz0, ((lx0 + lx1) / 2, rear_y, (lz0 + lz1) / 2), "y", thick=0.3, corner=4, material="print_white"))
-body.append(bt.panel("type plate", 44, 24, (163, rear_y, 157), "y", thick=0.3, corner=1, material="dark_metal"))
+body.append(bt.panel("type plate", 44, 24, (163, rear_y, 157), "y", thick=0.3, corner=1, material="black_plastic"))
+for i, long_line in enumerate((34, 26, 30, 18)):        # the print on it cannot be read in any picture: only lines
+    body.append(span("line", (182 - long_line, 182), (rear_y + 0.25, rear_y + 0.4), (163 - 4 * i, 164 - 4 * i), material="light_grey"))
 for x, z in ((23, 294), (233, 294), (209, 236), (47, 236), (229, 150), (23, 150), (229, 18), (200, 18), (56, 18), (23, 18)):
     body.append(bt.screw((x, rear_y, z), "y", 3.2, 0.8))
 
@@ -424,22 +427,20 @@ tall, shoulder = v["tube height"], v["tube shoulder height"]
 r_out, r_neck, r_foot, r_in = v["tube outer width"] / 2, v["tube neck width"] / 2, v["tube foot width"] / 2, v["tube inner width top"] / 2
 r_low, round_r, under = v["tube inner width bottom"] / 2, v["tube inner bottom radius"], v["tube bottom thickness"]
 outside = [(0, 0), (r_foot - 0.3, 0), (r_foot, 0.6), (r_foot + 0.75, 4.8), (r_out, shoulder - 1), (r_out, shoulder), (r_neck, shoulder), (r_neck, tall)]
-hollow = [(r_in, tall), (r_in - 0.05, 10), (r_low, under + round_r)]
-hollow += [(round_r * math.cos(math.radians(a)), under + round_r - round_r * math.sin(math.radians(a))) for a in (30, 60)] + [(0, under)]
-tube = [bt.revolve("tube", outside + hollow, sides=14, material=CLEAR)]
-tube.append(bt.cylinder("code foot", r_foot + 0.1, 0.9, (0, 0, 0), sides=16, top_radius=r_foot + 0.2, material="print_black"))
-tube.append(bt.revolve("label", [(r_foot + 0.95, 5.2), (r_out + 0.0, shoulder - 3), (r_out - 0.2, shoulder - 3), (r_foot + 0.75, 5.2)], sides=16, material="print_black"))
-tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.05, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=14, material=CLEAR))
+hollow = [(r_in, tall), (r_low, under + round_r), (0.75 * round_r, under + 0.35 * round_r), (0, under)]
+tube = [bt.revolve("tube", outside + hollow, sides=12, material=CLEAR)]
+tube.append(bt.revolve("label", [(r_foot + 0.95, 5.2), (r_out + 0.0, shoulder - 3), (r_out - 0.2, shoulder - 3), (r_foot + 0.75, 5.2)], sides=12, material="print_black"))
+tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.05, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=12, material=CLEAR))
 
 r_cap, ribs, cap_tall = v["cap width"] / 2, v["cap ribs"], v["cap height"]
 outline = [((r_cap - (0.28 if i % 2 else 0)) * math.cos(math.pi * i / ribs), (r_cap - (0.28 if i % 2 else 0)) * math.sin(math.pi * i / ribs)) for i in range(2 * ribs)]
-cap = bt.extrude("cap", outline, cap_tall, edge=0.25, material=CAP)
+cap = bt.extrude("cap", outline, cap_tall, material=CAP)
 narrow, star = v["cap socket width"][0] / 2, []
 for i in range(16):
     r = narrow + 0.4 if i % 2 else narrow - 0.35
     star.append((r * math.cos(math.pi * i / 8), r * math.sin(math.pi * i / 8)))
 bt.cut(cap, bt.extrude("socket", star, 10, (0, 0, cap_tall - v["cap socket depth"])), inside=CAP)
-bt.cut(cap, bt.tube("ring for the tube", r_neck + 0.15, r_in - 0.15, 10, (0, 0, cap_tall - 1.0 - 10), sides=16), inside=CAP)
+bt.cut(cap, bt.tube("ring for the tube", r_neck + 0.25, r_in - 0.25, 10, (0, 0, cap_tall - 1.0 - 10), sides=12), inside=CAP)
 cap = [cap]
 
 # ---------------------------------------------------------------------------------------------------- files
