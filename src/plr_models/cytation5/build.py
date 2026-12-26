@@ -25,6 +25,7 @@ bt.start()
 WHITE = bt.paint("shell_white", (0.72, 0.72, 0.71), roughness=0.5, shine=0.7)
 SOFT = bt.paint("white_in_hollow", (0.60, 0.60, 0.595), roughness=0.6, shine=0.4)       # the viewer knows no shadow: hollows are painted
 SHADOW = bt.paint("white_in_shadow", (0.42, 0.42, 0.42), roughness=0.7, shine=0.2)      # a little darker, steps and gaps more
+DEEP_SHADOW = bt.paint("white_in_deep_shadow", (0.20, 0.20, 0.20), roughness=0.8, shine=0.1)      # around the flap: shows as a dark gap when it is shut
 GAP = bt.paint("gap", (0.035, 0.035, 0.037), roughness=0.9, shine=0.0)
 GLASS = bt.paint("aperture_glass", (0.55, 0.60, 0.62), roughness=0.15)
 BLUE = bt.paint("maker_blue", bt.from_hex("#1b8fd0"), roughness=0.5)
@@ -174,7 +175,7 @@ def frame_y(z):
 
 frame = bt.plate("frame", (f1 - f0, 140, fz1 - fz0), (f0, -60, fz0), corner=2.5, axis="y", edge=0)
 bt.common(frame, bt.extrude("slanted", [(-70, fz0 - 5), (floor_low, fz0 - 5), (floor_high, fz1 + 5), (-70, fz1 + 5)], 200, (f0 - 20, 0, 0), "x"))
-bt.cut(shell, frame, inside=SHADOW)
+bt.cut(shell, frame, inside=DEEP_SHADOW)
 q0, q1, qz0, qz1, rim_y = v["opening rim"]
 rim = bt.plate("rim", (q1 - q0, 18, qz1 - qz0), (q0, rim_y, qz0), corner=9, axis="y", edge=2, material=WHITE)
 bt.cut(shell, bt.box("chamber", (130, 215, oz1 - oz0 + 6), (o0 - 5, 44, oz0 - 3)), inside=ROOM)
@@ -214,7 +215,7 @@ bar = bt.extrude("blue bar", [(front_y(z) + SUNK - 0.35, z) for z in (bz0, high,
 
 def printed(words, width, left, z, y, material):
     """Bold narrow letters, as wide as in the maker's photo."""
-    line = bt.text(words, v["print capital"], (left, y, z), slope(z), align="left", bold=0.17, material=material, font="Inter.woff2")
+    line = bt.text(words, v["print capital"], (left, y, z), slope(z), align="left", bold=0.30, material=material, font="Inter.woff2")
     (x_from, _, _), (x_to, _, _) = bt.bounds(line)
     return bt.scale(line, (width / (x_to - x_from), 1, 1), (x_from, 0, 0))
 

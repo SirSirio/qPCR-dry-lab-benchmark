@@ -71,7 +71,7 @@ In the maker's own photos the carrier is only partly out (its front 73 mm before
 
 ## Differences that remain between the pictures and the model
 
-- The maker's sign (the star) in the blue bar is left out on purpose. The letters are the free font "Inter", made bold and narrow.
+- The maker's sign (the star) in the blue bar is left out on purpose. The letters are the free font "Inter", made bold and narrow; still a little lighter than the real print.
 - Steps and hollows are painted a little darker than the shell, because the viewer has no shadows.
 - The rim around the opening is a plain frame; the real one runs back like a funnel. The corner blocks of the carrier have slanted faces in reality.
 - Stickers on the back and the text on the type plates are missing or simplified.
@@ -79,7 +79,7 @@ In the maker's own photos the carrier is only partly out (its front 73 mm before
 ## Checked
 
 Carrier and flap every 2 mm, both doors in steps, the slide every 14 mm: no part cuts another (`build.py -- --check`).
-Overlays on nine pictures. In the one from above, the camera comes only from the wells of the plate and not from numbers of this model. PyLabRobot's viewer draws
+Overlays on eight pictures. In the two from above, the camera comes only from the wells of the plate and not from numbers of this model. PyLabRobot's viewer draws
 all parts where the resource tree has them.
 
 ## Sources (opened 2026-12-26; pictures and videos belong to their owners and are only linked)

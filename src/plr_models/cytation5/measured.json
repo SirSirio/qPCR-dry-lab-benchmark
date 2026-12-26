@@ -2,7 +2,7 @@
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
   "carrier.glb": "8c27c9dbacc1b17c46374e86e5e4829d12c991d75328567eb2cb44d4e7ee7e98",
-  "body.glb": "7111c5fd1243f48f411deeef65812adb3a4014a812e1a09e339fd37694e9d361"
+  "body.glb": "f0be2f5b16fb2e25f887c7731a45b50726056277f6ebe1d4a5bf7ebeee078176"
  },
  "probes": [
   {
@@ -338,7 +338,7 @@
    "hit": [
     240.0,
     14.0,
-    233.01
+    233.0
    ]
   },
   {
