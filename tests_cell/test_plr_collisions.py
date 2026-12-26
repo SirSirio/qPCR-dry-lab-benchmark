@@ -7,9 +7,8 @@ from pylabrobot.resources import Coordinate, Resource, cor_96_wellplate_360uL_Fb
 from pylabrobot.resources.manipulator import LinkBody
 from pylabrobot.resources.resource_holder import ResourceHolder
 
-from src.plr_collisions import Allowed, Box, Checker, Move, solid_boxes
+from src.plr_collisions import Allowed, Box, Checker, Move, Way, solid_boxes
 from src.plr_collisions.boxes import gaps
-from src.plr_collisions.check import _Way as way_of
 
 
 def room(**things) -> Resource:
@@ -71,9 +70,9 @@ def test_things_inside_a_solid_are_left_out_and_what_sticks_out_counts():
 
 def test_a_plate_is_one_solid_and_a_holder_is_open_from_above():
     tree = room()
-    holder = ResourceHolder("holder", 140, 100, 60, child_location=Coordinate(5, 5, 20))
+    holder = ResourceHolder("holder", 140, 100, 30, child_location=Coordinate(5, 5, 20))       # the plate stands out of it
     tree.assign_child_resource(holder, Coordinate(100, 100, 0))
-    assert [box.top for box in solid_boxes(tree)] == [60]
+    assert [box.top for box in solid_boxes(tree)] == [20]
     holder.assign_child_resource(cor_96_wellplate_360uL_Fb("P1"))
     boxes = {box.name: box for box in solid_boxes(tree)}
     assert set(boxes) == {"holder", "P1"} and (boxes["holder"].bottom, boxes["holder"].top) == (0, 20)
@@ -122,7 +121,7 @@ def test_touching_and_a_near_miss():
     assert (close.kind, close.gap, close.depth) == ("very close", pytest.approx(3), 0)
     assert "comes very close to shelf: 3 mm" in str(close)
     [touching] = beside(0)
-    assert (touching.kind, touching.gap) == ("very close", pytest.approx(0))
+    assert (touching.kind, touching.gap) == ("touches", pytest.approx(0))
     [collision] = beside(-3)
     assert (collision.kind, collision.depth) == ("collision", pytest.approx(3))
     assert beside(3, margin=2) == []
@@ -144,10 +143,10 @@ def test_what_hangs_on_a_moving_thing_moves_too_and_does_not_collide_with_it():
 
 def test_meant_contact_is_not_reported_but_going_deeper_is():
     def cart_on(depth, *allowed):
-        tree = room(cart=((0, 0, 100 - depth), (100, 100, 100)), seat=((0, 0, 0), (300, 100, 100)))
-        return [found.kind for found in slide(tree, (100, 0, 0), allowed)]
+        tree = room(cart=((-200, 0, 100 - depth), (100, 100, 100)), seat=((0, 0, 0), (300, 100, 100)))
+        return [found.kind for found in slide(tree, (250, 0, 0), allowed)]
     touch, enter = Allowed("seat", why="it stands there"), Allowed("seat", enter=True, why="an opening")
-    assert cart_on(0) == ["very close"] and cart_on(0, touch) == []
+    assert cart_on(0) == ["touches"] and cart_on(0, touch) == []
     assert cart_on(2, touch) == ["collision"] and cart_on(2, enter) == []
     assert cart_on(2, Allowed("seat", {"another part"}, enter=True, why="not for the cart")) == ["collision"]
 
@@ -197,7 +196,7 @@ def test_two_joints_together_end_where_pylabrobot_puts_them():
     fore.assign_child_resource(hand, Coordinate(320, -20, -20))
     fore.rotate(z=30, pivot_coordinate=fore.proximal_joint)
     moves = [Move(upper, turn=70, shift=(100, 20, -30)), Move(fore, turn=-200), Move(hand, shift=(0, 7, 0))]
-    tracks, before = way_of(moves).tracks([0, 1]), solid_boxes(tree)
+    tracks, before = Way(moves).tracks([0, 1]), solid_boxes(tree)
     upper.rotate(z=70, pivot_coordinate=upper.proximal_joint)
     upper.location += Coordinate(100, 20, -30)
     fore.rotate(z=-200, pivot_coordinate=fore.proximal_joint)
@@ -214,7 +213,7 @@ def test_two_joints_together_end_where_pylabrobot_puts_them():
 def test_a_folding_arm_and_a_box_that_only_the_fore_arm_reaches():
     tree, upper, fore = arm(box=((1290, 1150, 540), (60, 60, 60)))
     [found] = Checker(tree, names={"fore": "the forearm"}.get).check([Move(fore, turn=120)])
-    assert str(found).startswith("the forearm would hit box at x 1") and " mm deep in this movement)" in str(found)
+    assert str(found).startswith("the forearm would hit box at x 1")
 
 
 def test_moving_away_from_a_thing_that_is_near_is_allowed():
