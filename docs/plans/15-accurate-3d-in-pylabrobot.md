@@ -28,8 +28,9 @@ The Hamilton STARlet and the PF400 arm come from PyLabRobot itself.
 | A newer Blender, and the skill sets text-to-cad, blender-skills (EL4CTEO), blender-to-web and blender-anything where they help | owner |
 | Blender 5.2 LTS, used only by script. Skill sets are pinned copies to read; the program of text-to-cad is not run, because it sends usage data and updates itself. Its library build123d may be used alone | builder |
 | Learning PyLabRobot goes on in a separate chat that changes no code of the lab | owner |
+| Direction: machines in 3D and collision reports together, as a better simulation environment that can stand in for a physical lab. A contribution to PyLabRobot is wanted | owner |
 
-Open: does PyLabRobot's viewer replace our own page? A contribution, and in which form?
+Open: does PyLabRobot's viewer replace our own page? In which form and size to contribute? Each post there still needs the owner's yes.
 
 ## Rules for the models
 
@@ -46,4 +47,4 @@ Open: does PyLabRobot's viewer replace our own page? A contribution, and in whic
 3. Collision check with the new shapes, first boxes, later finer shapes.
 4. Decide with the owner: does PyLabRobot's viewer replace our own page? Should it also show the version with the mock servers?
 5. Then faults and recovery, with the notes in `13-cell-workcell-state.md`.
-6. Prepare a contribution to PyLabRobot, if the owner wants it.
+6. Prepare the contribution to PyLabRobot: first look at what exists there (pull requests 1470 and 1484), then a proposal for the owner.
