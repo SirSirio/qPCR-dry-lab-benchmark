@@ -34,7 +34,7 @@ Faults, player actions, scoring and the AI are **not** in this plan (plans 15 an
 |---|---|---|
 | Rail position (mm, driver) | shoulder x in the room minus 1452 | `layout_e.py`: shoulder 452 to 2452 = rail -1000 to +1000 |
 | Z joint (mm) | grip height above the floor minus 152.52 | 126.2 + 77.57 - 51.25, `pf400.md` §5 |
-| Wrist joint (degrees) | gripper direction in the room minus shoulder minus elbow | `src/cell/screen/page/src/app.js` |
+| Wrist joint (degrees) | gripper direction in the room minus shoulder minus elbow, **+ 360** (else the first move after `setup()` is refused; `plr-simulation.md` §3) | `src/cell/screen/page/src/app.js` |
 | Fold pose (shoulder, elbow, direction) | `home` in the paths file, (-36, 186, 0) | `paths_g.json` |
 | Grip line above the plate seat | 20 mm | `layout_e.py` |
 | Lift at the place | 10 mm | design §6 |
@@ -88,7 +88,8 @@ fresh reviewer checks the whole branch at the end, not every task.
 | D | 8 moving the arm; 12a the page moved and its live mode against a scripted server | 7; 4 |
 | E | 9 hand-over, journal, locks | 5, 6, 8 |
 | F | 10 stand-ins; 12b the live server on `Lab` | 9 |
-| G | 11 experiments; 13 learning page | 10, 12 |
+| G | 11 experiments; 14 the same lab inside PyLabRobot | 10, 12 |
+| H | 13 learning page and end check | 11, 14 |
 
 ## Shared rules between the parts (added before the build)
 
@@ -440,3 +441,19 @@ there); create `src/cell/screen/server.py`, `page/src/live.js`, `tests_cell/test
 - [ ] `README.md`: install, run, stop, where the logs are, what is a mock server and what only a stand-in.
 - [ ] Success check 1 of the design in both rooms; the whole `tests_cell` suite; the 516 old tests in `.venv`. Write the numbers
       into `docs/LOG.md`. Stop here: Sirio starts and changes an experiment alone, before plan 15 (faults) is written.
+
+### Task 14: the same lab simulated inside PyLabRobot (added on 2026-12-26, wish of the project owner; built before Task 13)
+
+Facts and limits: [plr-simulation.md](../equipment/deep-dive/plr-simulation.md). Mock servers stay the main version.
+
+**Files:** `src/cell/control/simulated.py`, `tests_cell/test_simulated.py`; modify `src/cell/workflow/run.py`, `src/cell/__main__.py`. Start from
+`prototypes/plr-simulation/`.
+
+**Interfaces, produces:** PyLabRobot-only versions of `ArmControl`, `IncubatorControl` and `CentrifugeControl` with the same methods, on one PyLabRobot
+resource tree of the room. Chosen by `python -m src.cell run EXPERIMENT --simulated`. `Lab`, journal, locks, rooms, clock, page and experiments
+are shared and do not know which version runs. `--viewer` also opens PyLabRobot's own 3D viewer. The start text says what this version cannot
+show: machine messages, silence, lost answers.
+
+- [ ] Failing tests: `spin_rounds` and `tour` run unchanged with `--simulated` and end with the same plate table as with the mock servers; after
+      every step the plate's parent in PyLabRobot's tree is the place in the journal; an occupied place is refused.
+- [ ] Implement, pass, commit.
