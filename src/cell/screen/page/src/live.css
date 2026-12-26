@@ -1,0 +1,66 @@
+/* live mode: only the page of a run has this part. It hides the controls of the tour and adds clock, plates and alarms */
+#versions fieldset,#compare-open,#app #move{display:none}
+#notices{grid-area:notices;min-width:0}
+#link{padding:7px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+#alarms{padding:8px 16px;background:var(--warn-bg);color:var(--warn);border-bottom:1px solid var(--warn);max-height:26dvh;overflow:auto}
+#alarms h2{font-size:15px}
+#alarms li{margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
+#run{grid-area:run;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);display:grid;gap:7px;min-width:0}
+#run .between{justify-content:flex-start;gap:8px 20px}
+#clock b{font-size:22px;font-weight:650;line-height:1.3}
+#clock span{color:var(--ink2);font-size:14px}
+#run-button{min-width:92px}
+#run-speed{display:flex;align-items:center;gap:5px}
+#run-speed legend{float:left;color:var(--ink2);font-size:14px;margin-right:2px;padding:0}
+#run-speed label{position:relative;display:inline-flex}
+#run-speed input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#run-speed span{min-width:42px;min-height:34px;padding:0 6px;display:grid;place-items:center;border:1px solid var(--ctl);border-radius:var(--r)}
+#run-speed input:checked+span{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+#run-speed input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+#run-speed input:disabled+span{color:var(--ink2);border-color:var(--line)}
+#run-speed input:disabled{cursor:not-allowed}
+#run-now{min-height:24px;overflow-wrap:anywhere}
+#run-now b{font-weight:650;margin-right:6px}
+#run-message{overflow-wrap:anywhere;min-height:23px}
+#run-message.failed{color:var(--warn);font-weight:600}
+#plates{grid-area:info;overflow:auto;padding:16px 18px 24px;background:var(--panel);border-left:1px solid var(--line)}
+#plates h2{font-size:19px;line-height:1.3;margin-bottom:6px}
+#plates table{width:100%;border-collapse:collapse}
+#plates th,#plates td{text-align:left;vertical-align:top;padding:5px 8px 5px 0;font-size:14px;line-height:1.4;font-weight:400;border-bottom:1px solid var(--line)}
+#plates thead th{color:var(--ink2);font-size:13px;white-space:nowrap}
+#plates tbody th{word-break:normal;font-weight:650;overflow-wrap:break-word;max-width:96px}
+#plates td:nth-child(n+3){white-space:nowrap}
+#plates th:last-child,#plates td:last-child{padding-right:0}
+#plates .late{color:var(--warn);font-weight:650}
+#plates .past *{color:var(--ink2);font-weight:400}
+#plates .fine{margin-top:12px}
+#plates .tag,#machine-now .tag{display:inline-block}
+#list [data-m] small,#list [data-m] .tag{display:inline}
+#list .tag{margin-left:6px;padding:0 5px;color:var(--ink2);font-weight:400;font-size:12px;line-height:17px}
+#list li p{padding:2px 11px;line-height:1.3}
+#list li p small{display:block;font-size:12.5px;color:var(--ink2)}
+#machine-now{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r)}
+#machine-now h3{margin:0 0 4px}
+#machine-now ol{list-style:none;margin:6px 0 0;padding:0}
+#machine-now li{padding:3px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.label.plate{pointer-events:none;border-color:var(--ink2);font-weight:650}
+.label.plate.unsure{background:var(--warn-bg);color:var(--warn);border:1px dashed var(--warn)}
+@media (min-width:1400px){
+ #app{grid-template:"head head head" auto "notices notices notices" auto "list tools info" auto "list stage info" minmax(0,1fr) "list run info" auto / 212px minmax(0,1fr) 336px}
+ [data-sel=""] #info,#app:not([data-sel=""]) #plates{display:none}
+}
+@media (max-width:1399px){
+ #app{grid-template:"head" auto "notices" auto "stage" minmax(180px,32%) "run" auto "tabs" auto "side" minmax(0,1fr) / minmax(0,1fr)}
+ #plates{padding:12px 16px 20px}
+ [data-tab=move] #plates{display:block}
+ #run-speed span{min-height:44px;min-width:46px}
+ #run{padding:8px 12px;gap:4px}
+ #run-button{margin-left:auto}
+ #alarms{max-height:18dvh}
+ #run-message:empty{display:none}
+}
+@media (min-width:760px) and (max-width:1399px){
+ #app{grid-template:"head head" auto "notices notices" auto "stage tabs" auto "stage side" minmax(0,1fr) "run side" auto / minmax(0,1fr) 356px}
+ #run-button{margin-left:0}
+}
+@media (max-width:759px){#versions,#title p{display:none}#link,#alarms{padding-inline:12px}#clock b{font-size:20px}}

@@ -1,0 +1,28 @@
+{
+ "both rooms": {
+  "incubator":          {"station": "Cytomat warm, above", "machine": "warm", "name": "Incubator", "spot": "outside shelf"},
+  "cold":               {"station": "Cytomat cold, below", "machine": "cold", "name": "Cold store", "spot": "outside shelf"},
+  "centrifuge.bucket1": {"station": "MicroSpin", "machine": "spin", "name": "Centrifuge", "spot": "bucket 1", "behind_door": true},
+  "centrifuge.bucket2": {"station": "MicroSpin", "machine": "spin", "name": "Centrifuge", "spot": "bucket 2", "behind_door": true},
+  "tecan":              {"station": "Tecan reader", "machine": "tecan", "name": "Tecan reader"},
+  "sealer":             {"station": "Sealer a4S", "machine": "sealer", "name": "Plate sealer"},
+  "capper":             {"station": "IntelliXcap 96", "machine": "capper", "name": "Tube capper"},
+  "freezer":            {"station": "Freezer STX44-DF", "machine": "freezer", "name": "Freezer"},
+  "stacker":            {"station": "BenchCel nest", "machine": "benchcel", "name": "Plate stacker"},
+  "waste":              {"station": "waste bin", "machine": "bin", "name": "Waste bin", "plate_lies_at": 12},
+  "rescue":             {"station": "rescue place, front", "machine": "rescue", "name": "Rescue place"},
+  "turn.left":          {"station": "turning place, left", "machine": "turnL", "name": "Turning place", "spot": "left"},
+  "turn.middle":        {"station": "turning place, middle", "machine": "turnM", "name": "Turning place", "spot": "middle"},
+  "turn.right":         {"station": "turning place, right", "machine": "turnR", "name": "Turning place", "spot": "right"}
+ },
+ "room g": {
+  "robot.in":           {"station": "pipetting robot, spot A", "machine": "starlet", "name": "Pipetting robot", "spot": "spot A (in)"},
+  "robot.out":          {"station": "pipetting robot, spot B", "machine": "starlet", "name": "Pipetting robot", "spot": "spot B (out)"},
+  "camera_reader":      {"station": "Cytation 5", "machine": "reader", "name": "Picture reader"}
+ },
+ "room f": {
+  "robot.in":           {"station": "STARlet nest", "machine": "starlet", "name": "Pipetting robot", "spot": "plate spot"},
+  "robot.out":          {"station": "STARlet nest", "machine": "starlet", "name": "Pipetting robot", "spot": "plate spot"},
+  "camera_reader":      {"tray": "reader_tray", "machine": "reader", "name": "Picture reader"}
+ }
+}

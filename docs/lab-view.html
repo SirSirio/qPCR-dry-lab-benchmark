@@ -5050,6 +5050,8 @@ const CARRY = new Part('carry', MID), plateMesh = new T.Group(), LOAD = {}; plat
 for (const k of ['plate', 'tips', 'plates', 'empty tubes', 'filled tubes', 'supply']) { LOAD[k] = item(CARRY, k); if (k !== 'plate') LOAD[k].children[0].material = CARRY.mat('plate'); plateMesh.add(LOAD[k]); }
 world.add(plateMesh);
 
+/* the live mode (live.js) puts its own functions here; in the tour this stays empty */
+const hooks = {};
 const sim = { steps: [], i: 0, t: 0, playing: false, speed: 1, done: false, job: [], turns: [], hold: 0 };
 /* current state of the arm and the plate */
 const HOMEZ = 1000 + GRIP_ABOVE_SEAT;
@@ -5185,11 +5187,12 @@ function layoutLabels() {
   const note = $('#hidden-note'); if (!note.hidden) placed.push([note.offsetLeft - 4, note.offsetTop - 4, note.offsetWidth + 8, note.offsetHeight + 8]);
   const active = sim.steps.length ? [...sim.job.map(s => PLACES.find(p => p[0] === s)[2]), 'arm', ...sim.turns] : [];
   const show = l => {
+    if (l.show) return l.show();
     if (l.id[0] === 'r' && l.e.classList.contains('tick')) return on.ruler && !(sel && heightsOf(machine(sel)).some(h => Math.abs(h - l.id.slice(1)) < 90));
     if (l.id.startsWith('lv')) return on.ruler && selected && heightsOf(machine(selected))[+l.id[2]] !== undefined;
     if (l.id === sel || active.includes(l.id)) return PARTS[l.id].g.visible;
     if (!on.labels || (sim.steps.length && !sim.done && !sel)) return false; if (l.id === 'door') return !small && hiddenSide === null;
-    if (hiddenSide && !PARTS[l.id].g.visible) return false; if (small && !sel && ['rescue', 'bin', 'chiller', 'cabinet', 'turnL', 'turnM', 'turnR', 'buffer', 'supply', 'shelves', 'lowshelf', 'corner'].includes(l.id)) return false; return !(sel && !on.xray && PARTS[l.id].aim < .5) && !covered(l.id);
+    if (hiddenSide && !PARTS[l.id].g.visible) return false; if (small && !sel && hooks.quiet?.(l.id)) return false; if (small && !sel && ['rescue', 'bin', 'chiller', 'cabinet', 'turnL', 'turnM', 'turnR', 'buffer', 'supply', 'shelves', 'lowshelf', 'corner'].includes(l.id)) return false; return !(sel && !on.xray && PARTS[l.id].aim < .5) && !covered(l.id);
   };
   cam3.copy(camera.position).applyMatrix4(world.matrixWorld.clone().invert());
   const list = LABELS.map(l => { const o = { l, ok: show(l) }; if (o.ok) { const p = l.at(); toViewIn(p); v3.project(camera); o.x = (v3.x + 1) / 2 * W; o.y = (1 - v3.y) / 2 * H; o.d = v3.z; o.ok = v3.z < 1 && o.x > -20 && o.x < W + 20 && o.y > -20 && o.y < H + 20; } return o; });
@@ -5216,7 +5219,7 @@ const armBoxes = () => { const v = (x, y, z) => new T.Vector3(x, y, z), s = pose
 function updateFade() {
   const cam = camera.position.clone().applyMatrix4(world.matrixWorld.clone().invert()), goals = [], keep = new Set();
   if (selected) { const c = boxNow(selected).getCenter(new T.Vector3()), s = boxNow(selected).getSize(new T.Vector3()).multiplyScalar(.46); goals.push(c); for (let i = 0; i < 8; i++) goals.push(new T.Vector3(c.x + (i & 1 ? s.x : -s.x), c.y + (i & 2 ? s.y : -s.y), c.z + (i & 4 ? s.z : -s.z))); keep.add(selected); }
-  if (sim.steps.length && !sim.done) { const c = fk(pose); goals.length = 0; keep.clear(); if (sim.steps[sim.i].swap) goals.push(new T.Vector3(SWAP_X + pose.sw.x, pose.sw.y, pose.sw.z + 20)); else goals.push(new T.Vector3(...c), new T.Vector3(pose.s, rail.y, pose.z + 120)); }
+  if ((sim.steps.length && !sim.done) || hooks.working?.()) { const c = fk(pose); goals.length = 0; keep.clear(); if (sim.steps[sim.i]?.swap) goals.push(new T.Vector3(SWAP_X + pose.sw.x, pose.sw.y, pose.sw.z + 20)); else goals.push(new T.Vector3(...c), new T.Vector3(pose.s, rail.y, pose.z + 120)); }
   const B = SOLIDBOX, ray = new T.Ray(), hit = new T.Vector3(); let busy = false;
   for (const p of Object.values(PARTS)) {
     if (LOOSE.includes(p.id)) continue; let aim = on.xray && p.id !== 'arm' ? .16 : 1;
@@ -5359,6 +5362,7 @@ function showPanel() {
     ${m.faults.length ? `<h3>What can go wrong</h3><ul class="faults">${m.faults.map(([k, t]) => `<li><span class="tag ${k}">${KIND[k]}</span><span>${t}</span></li>`).join('')}</ul>${m.faults.some(f => f[0] === 'silent') ? '<p class="small">Silent: no error is reported.</p>' : ''}` : ''}
     <h3>Published or our proposal</h3><dl class="basis">${m.basis.map(([a, b]) => row(a, BASIS[b])).join('')}</dl>${m.note ? `<p class="note">${m.note}</p>` : ''}`;
   p.innerHTML = p.innerHTML.replace(/(\d) (mm|kg|bar|°C)/g, '$1\u00a0$2');
+  hooks.panel?.(m);
   listen($('#close'), 'click', () => { const id = selected; select(null); $(`[data-m="${id}"]`)?.focus(); });
 }
 function select(id, fromScene) {
@@ -5382,6 +5386,7 @@ function invalidate() { if (!queued && alive) { queued = true; requestAnimationF
 function frame(now) {
   queued = false; if (!alive) return; const dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now; let more = false;
   if (sim.playing) { tick(dt); more = true; }
+  if (hooks.frame?.(now)) more = true;
   if (fly) { fly.t = Math.min(1, fly.t + dt / .75); const e = ease(fly.t); camera.position.lerpVectors(fly.a, fly.b, e); controls.target.lerpVectors(fly.c, fly.d, e); camera.lookAt(controls.target); if (fly.t >= 1) { fly = null; controls.update(); LABELS.forEach(l => { l.off = null; }); } more = true; }
   if (updateFade()) more = true;
   if (renderer) { camera.updateMatrixWorld(); renderer.render(scene, camera); layoutLabels(); }
@@ -5433,7 +5438,8 @@ const watch = new ResizeObserver(resize); watch.observe(stage); resize();
 if (carried.camera && controls && !VIEWS[carried.view]) { view = null; camera.position.copy(carried.camera[0]); controls.target.copy(carried.camera[1]); controls.update(); pressView(null); } else setView(carried.view && carried.view !== 'run' ? carried.view : 'reset', false);
 if (carried.selected && machine(carried.selected)) select(carried.selected);
 /* small door for tests: read the pose and the plan, run without waiting */
-window.labView = { version, sim, pose, legs, withSpots, OWN, SWAP, SWAP_X, HOME, BIN, fk, plan, start, stop, tick, select, setView, stations, OPTIONS, PLACES, ROUTES, MACHINES, LABELS, PARTS, RIG, world, camera, plateMesh };
+window.labView = { version, sim, pose, legs, withSpots, OWN, SWAP, SWAP_X, HOME, BIN, fk, plan, start, stop, tick, select, setView, stations, OPTIONS, PLACES, ROUTES, MACHINES, LABELS, PARTS, RIG, world, camera, plateMesh,
+  hooks, on, Part, LOOSE, item, lineMaterial, plateYaw, applyPose, invalidate, makeLabel, measureLabels };   // the second line is for live.js
 return {
   setTheme,
   state: () => ({ selected, view, on, stopped: sim.steps.length > 0 && !sim.done, camera: controls && [camera.position.clone(), controls.target.clone()], from: $('#from').selectedOptions[0].textContent, to: $('#to').selectedOptions[0].textContent }),

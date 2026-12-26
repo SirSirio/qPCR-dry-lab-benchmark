@@ -161,7 +161,7 @@ header p{color:var(--ink2);font-size:14px;line-height:1.4}
 @media (min-width:1400px){#side{display:contents}#ready{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#ready .btn{padding:5px 10px}#move select{width:158px}#play{min-width:88px}.pair{display:flex;align-items:center;gap:6px}}
 @media (min-width:760px) and (max-width:1399px){#app{grid-template:"head head" auto "stage tabs" auto "stage side" minmax(0,1fr) / minmax(0,1fr) 356px}#tabs,#side{border-left:1px solid var(--line)}#tabs{border-top:0}header{flex-wrap:nowrap}#title{width:190px;flex:none}#versions{order:0;flex-basis:auto}#versions fieldset{display:inline-grid;grid-template-columns:auto auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+@@LIVE_STYLE@@</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>@@ICONS@@</defs></svg>
@@ -177,7 +177,7 @@ header p{color:var(--ink2);font-size:14px;line-height:1.4}
  <p id="hidden-note" class="float" hidden></p><p id="reach-note" class="float" hidden>Reach of the arm: 734 mm from the shoulder, 155 to 1315 mm above the floor.</p>
  <div id="tip" hidden></div><p id="no3d" hidden>This browser cannot show 3D pictures. The list of machines still works.</p>
 </section>
-<div id="tabs" role="tablist" aria-label="Panels"><button role="tab" data-tab-b="machines">Machines</button><button role="tab" data-tab-b="move">Move a plate</button><button role="tab" data-tab-b="view">View</button></div>
+@@LIVE_BODY@@<div id="tabs" role="tablist" aria-label="Panels"><button role="tab" data-tab-b="machines">Machines</button><button role="tab" data-tab-b="move">Move a plate</button><button role="tab" data-tab-b="view">View</button></div>
 <div id="side">
 <div id="tools">
  <div class="row" role="group" aria-label="View of the room"><span class="cap">View</span><button class="btn" data-view="top" aria-pressed="false">Top</button><button class="btn" data-view="front" aria-pressed="false">Front wall</button><button class="btn" data-view="back" aria-pressed="false">Back wall</button><button class="btn" data-view="reset" aria-pressed="true">Reset</button></div>
@@ -210,5 +210,5 @@ Icons: Phosphor Icons, MIT License, Copyright (c) 2023 Phosphor Icons -->
 @@APP@@
 @@SHELL@@
 </script>
-</body>
+@@LIVE_SCRIPT@@</body>
 </html>
