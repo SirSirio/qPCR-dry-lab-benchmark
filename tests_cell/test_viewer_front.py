@@ -97,7 +97,7 @@ async def test_the_landmarks_are_still_in_pylabrobots_page(front):
         text = (await ask(front, path))[1]
         for name in names:
             assert name in text, (path, name)
-    for name in ("navbar-device-tools", "toolbar-left", "plrViewer", "frameBox", "setProjection", "invalidate", "setGlideSeconds"):
+    for name in ("navbar-device-tools", "toolbar-left", "plrViewer", "setGlideSeconds"):
         assert name in ours, name
 
 

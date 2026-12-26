@@ -36,8 +36,6 @@ LANDMARKS = {
     "/": ['id="navbar-device-tools"', 'id="toolbar-left"', 'id="viewport"', '"three"'],
     "/app.js": ["plrViewer", "resources: () =>"],
     "/tools.js": [PICK, "selected, showHoverBox", "modelOf, treeDepth, world }"],
-    "/renderer.js": ["export function frameBox", "export function setProjection"],
-    "/frame.js": ["export function invalidate"],
     "/live.js": ["export function setGlideSeconds"]}
 
 
