@@ -1,0 +1,709 @@
+{
+ "name": "HighRes Biosolutions MicroSpin",
+ "variant": "current model (3000 g, 43 kg), look of the maker's present front picture",
+ "size": [
+  406,
+  406,
+  381
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   406,
+   400,
+   381
+  ],
+  "why": "the round body is 400 mm deep; nothing is known of what stands out at the back, so the last 6 mm of the published depth stay empty"
+ },
+ "features": [
+  {
+   "what": "width with side vents",
+   "value": 406,
+   "unit": "mm",
+   "source": "https://www.highres.com/lab-instruments/microspin-centrifuge",
+   "label": "published",
+   "uncertainty": "rounded from 16 inches"
+  },
+  {
+   "what": "depth",
+   "value": 406,
+   "unit": "mm",
+   "source": "https://www.highres.com/lab-instruments/microspin-centrifuge",
+   "label": "published",
+   "uncertainty": "rounded from 16 inches; the round body itself is about 400 deep"
+  },
+  {
+   "what": "height with feet",
+   "value": 381,
+   "unit": "mm",
+   "source": "https://www.highres.com/lab-instruments/microspin-centrifuge",
+   "label": "published",
+   "uncertainty": "rounded from 15 inches"
+  },
+  {
+   "what": "largest plate height",
+   "value": 65,
+   "unit": "mm",
+   "source": "https://www.highres.com/lab-instruments/microspin-centrifuge",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "radius R of the maker",
+   "value": 119.78,
+   "unit": "mm",
+   "source": "https://www.highres.com/lab-instruments/microspin-centrifuge, g = 1.12 x R x (rpm/1000)^2; the maker does not say where R ends",
+   "label": "published",
+   "uncertainty": "our plate seat swings out to 116, so R probably ends about 4 mm below the seat"
+  },
+  {
+   "what": "body radius",
+   "value": 200,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size; width 406 minus the side vents",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "foot height",
+   "value": 7.5,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size; height 381 minus the body",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "skirt side bottom",
+   "value": 17.4,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "skirt lip half angle",
+   "value": 62,
+   "unit": "deg",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "skirt top",
+   "value": 76.4,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "cover thickness",
+   "value": 8,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "opening half width",
+   "value": 86.7,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "opening bottom",
+   "value": 256.6,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "opening back from axis",
+   "value": 44.5,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "opening corner radius",
+   "value": 12,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "seam strip angle",
+   "value": 60.1,
+   "unit": "deg",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "seam strip width",
+   "value": 3.1,
+   "unit": "deg",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "screw angle inside",
+   "value": 56.8,
+   "unit": "deg",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "screw angle outside",
+   "value": 64.0,
+   "unit": "deg",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "screw heights",
+   "value": [
+    104.0,
+    224.6,
+    344.9
+   ],
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "vent count",
+   "value": 6,
+   "unit": "pieces",
+   "source": "counted in both pictures: camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "0"
+  },
+  {
+   "what": "vent lowest edge",
+   "value": 135,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "vent pitch",
+   "value": 12.2,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "vent depth",
+   "value": 6,
+   "unit": "mm",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "vent angles",
+   "value": [
+    [
+     79.4,
+     103
+    ],
+    [
+     112,
+     136
+    ]
+   ],
+   "unit": "deg",
+   "source": "camera fitted to maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and to maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, scale from the published size; the first edge is measured, the others are where they vanish behind the round body",
+   "label": "measured",
+   "uncertainty": "first edge 1, others 6"
+  },
+  {
+   "what": "print height HighRes",
+   "value": 15,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "print span HighRes",
+   "value": [
+    -91,
+    -20
+   ],
+   "unit": "mm along the curve, from the middle",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "print height MicroSpin",
+   "value": 9,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "print span MicroSpin",
+   "value": [
+    43.6,
+    90.4
+   ],
+   "unit": "mm along the curve, from the middle",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "print centre height",
+   "value": 234,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "panel dot",
+   "value": [
+    -46.8,
+    101
+   ],
+   "unit": "deg and mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg (angle, height); a small round grey spot, its use is unknown",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "wall thickness",
+   "value": 3,
+   "unit": "mm",
+   "source": "sheet metal as the edge in maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp",
+   "label": "estimate",
+   "uncertainty": "1"
+  },
+  {
+   "what": "chamber outer radius",
+   "value": 183,
+   "unit": "mm",
+   "source": "the door must pass between chamber and body",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "chamber inner radius",
+   "value": 163,
+   "unit": "mm",
+   "source": "a swung bucket needs 147 mm; the lip in maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "chamber top",
+   "value": 361.5,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg, below the door plate",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "chamber floor",
+   "value": 220,
+   "unit": "mm",
+   "source": "black in all pictures; a swinging bucket needs everything above 224",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "door plate top",
+   "value": 371.5,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg, directly under the cover",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door plate thickness",
+   "value": 8,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door screw radius",
+   "value": 180,
+   "unit": "mm",
+   "source": "maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door screw angles",
+   "value": [
+    -25.6,
+    -8.6,
+    8.6,
+    25.6
+   ],
+   "unit": "deg",
+   "source": "maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames; the seller's older picture shows three",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door back corner",
+   "value": [
+    14,
+    40
+   ],
+   "unit": "mm",
+   "source": "the slanted edge runs on under the cover; its line is measured, its end is not",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "door side corner",
+   "value": [
+    102,
+    -39
+   ],
+   "unit": "mm",
+   "source": "maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames (x, y from the axis)",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "door waist",
+   "value": [
+    93.5,
+    -138
+   ],
+   "unit": "mm",
+   "source": "maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames (x, y from the axis where the narrow side begins behind the front flange)",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "door front half angle",
+   "value": 35,
+   "unit": "deg",
+   "source": "maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames; last screw plus 7.3 deg",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "door front radius",
+   "value": 193,
+   "unit": "mm",
+   "source": "maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames gives 191 to 196",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "door bottom",
+   "value": 250,
+   "unit": "mm",
+   "source": "hidden behind the lower edge of the opening",
+   "label": "estimate",
+   "uncertainty": "5"
+  },
+  {
+   "what": "rotor beam bottom",
+   "value": 284,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rotor beam top",
+   "value": 305,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "shaft radius",
+   "value": 12.3,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "bucket pin height",
+   "value": 296.5,
+   "unit": "mm",
+   "source": "the same points seen in two pictures with fitted cameras, https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "bucket pin from axis",
+   "value": 70,
+   "unit": "mm",
+   "source": "the same points seen in two pictures with fitted cameras, https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp (68 to 70); a plate in maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 12.0 s, gives 72",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "bucket pin radius",
+   "value": 10.5,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "plate seat height",
+   "value": 250.5,
+   "unit": "mm",
+   "source": "the same points seen in two pictures with fitted cameras, https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp (250.7); in maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 12.0 s, the wells of the plate have their true distance of 9.00 mm at 250",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "bucket loop inner side",
+   "value": 91,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg: the pin heads end at 84 to 89",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "bucket loop thickness",
+   "value": 7,
+   "unit": "mm",
+   "source": "maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "bucket loop width",
+   "value": 34,
+   "unit": "mm",
+   "source": "maker's picture of the open machine https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "bucket floor size",
+   "value": [
+    138,
+    96,
+    8
+   ],
+   "unit": "mm",
+   "source": "https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp, around a plate of 127.76 x 85.48",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "bucket pad size",
+   "value": [
+    104,
+    70
+   ],
+   "unit": "mm",
+   "source": "the same points seen in two pictures with fitted cameras, https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "corner tab height",
+   "value": 8,
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "bucket floor holes",
+   "value": [
+    -32,
+    -13,
+    13,
+    32
+   ],
+   "unit": "mm",
+   "source": "maker's front picture https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg (four holes along the middle)",
+   "label": "measured",
+   "uncertainty": "2"
+  }
+ ],
+ "parts": [
+  {
+   "name": "door",
+   "glb": "door.glb",
+   "at": [
+    89.3,
+    7.0,
+    250.0
+   ],
+   "size": [
+    221.4,
+    233.0,
+    122.5
+   ]
+  },
+  {
+   "name": "rotor",
+   "glb": "rotor.glb",
+   "at": [
+    88.5,
+    117.0,
+    240.5
+   ],
+   "size": [
+    223.0,
+    166.0,
+    71.5
+   ]
+  },
+  {
+   "name": "bucket_1",
+   "glb": "bucket_1.glb",
+   "on": "rotor",
+   "at": [
+    102.0,
+    82.0,
+    242.5
+   ],
+   "size": [
+    196.0,
+    96.0,
+    71.0
+   ]
+  },
+  {
+   "name": "bucket_2",
+   "glb": "bucket_2.glb",
+   "on": "rotor",
+   "at": [
+    102.0,
+    222.0,
+    242.5
+   ],
+   "size": [
+    196.0,
+    96.0,
+    71.0
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "door",
+   "kind": "turn",
+   "axis": "-z",
+   "pivot": [
+    200,
+    200,
+    363.5
+   ],
+   "from": 0,
+   "to": 135,
+   "unit": "deg",
+   "seconds": 0.65,
+   "source": "patent US9492828B2 https://patents.google.com/patent/US9492828B2/en (way of moving); maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 10.3 to 12.0 s; camera fitted to the opening and the blue strip, door outline read in five frames",
+   "label": "measured",
+   "uncertainty": "angle 5 deg, time 0.1 s"
+  },
+  {
+   "part": "rotor",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    200,
+    200,
+    284
+   ],
+   "from": 0,
+   "to": 360,
+   "endless": true,
+   "unit": "deg",
+   "seconds": 0.0127,
+   "source": "one turn at the largest speed of 4729 rpm, https://www.highres.com/lab-instruments/microspin-centrifuge",
+   "label": "published"
+  },
+  {
+   "part": "bucket_1",
+   "kind": "turn",
+   "axis": "-x",
+   "pivot": [
+    200,
+    130,
+    296.5
+   ],
+   "from": 0,
+   "to": 90,
+   "unit": "deg",
+   "seconds": 2,
+   "source": "swings freely; the angle follows the speed: tan(angle) = g",
+   "label": "estimate"
+  },
+  {
+   "part": "bucket_2",
+   "kind": "turn",
+   "axis": "x",
+   "pivot": [
+    200,
+    270,
+    296.5
+   ],
+   "from": 0,
+   "to": 90,
+   "unit": "deg",
+   "seconds": 2,
+   "source": "as bucket_1",
+   "label": "estimate"
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "plate_1",
+   "on": "bucket_1",
+   "at": [
+    200,
+    130,
+    250.5
+   ],
+   "turn": 0,
+   "source": "the same points seen in two pictures with fitted cameras, https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg and https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp (250.7); in maker's video, top loading https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4, 12.0 s, the wells of the plate have their true distance of 9.00 mm at 250; long side to the front as in that video",
+   "label": "measured",
+   "uncertainty": "2 mm in height, 3 mm in depth"
+  },
+  {
+   "name": "plate_2",
+   "on": "bucket_2",
+   "at": [
+    200,
+    270,
+    250.5
+   ],
+   "turn": 180,
+   "source": "as bucket_1, after half a turn of the rotor",
+   "label": "measured",
+   "uncertainty": "as bucket_1"
+  }
+ ]
+}
