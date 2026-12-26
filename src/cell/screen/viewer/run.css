@@ -1,0 +1,109 @@
+/* The run panel in PyLabRobot's 3D viewer. Same look as the panel of the older qPCR model (src/twin), which took its values from the
+ * viewer's own main.css: #333 text, #f8f9fa panels, #ced4da borders, #1a4b8c accent, #cfe2ff selection. A status is always an icon and a
+ * word, never only a colour. All names begin with `lab-`, so nothing of the viewer's own style is touched. */
+
+:root {
+  --lab-text: #333;
+  --lab-text-2: #555;
+  --lab-text-3: #5c666e;
+  --lab-panel: #f8f9fa;
+  --lab-card: #fff;
+  --lab-border: #dee2e6;
+  --lab-border-2: #ced4da;
+  --lab-accent: #1a4b8c;
+  --lab-select: #cfe2ff;
+  --lab-ok: #15803d;
+  --lab-warn: #b45309;
+  --lab-fail: #b91c1c;
+  --lab-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+.lab-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#lab-run :focus-visible, #lab-workflow :focus-visible, #lab-workflow-btn:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 2px; }
+
+/* ---- in the top bar */
+#lab-run { display: flex; align-items: center; gap: 6px; height: 100%; margin-left: 12px; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+.lab-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--lab-border-2);
+  border-radius: 4px; background: var(--lab-card); color: var(--lab-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; flex: none;
+}
+.lab-btn:hover:not(:disabled) { background: #e9ecef; }
+.lab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.lab-btn-primary { min-width: 86px; border-color: var(--lab-accent); background: var(--lab-accent); color: #fff; }
+.lab-btn-primary:hover:not(:disabled) { background: #153d72; }
+.lab-btn svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.lab-speed { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--lab-text-2); flex: none; }
+.lab-speed select {
+  height: 32px; padding: 0 4px; border: 1px solid var(--lab-border-2); border-radius: 4px; background: var(--lab-card); font-family: var(--lab-mono);
+  font-size: 13px; color: var(--lab-text);
+}
+.lab-readout { display: inline-flex; flex-direction: column; margin-left: 6px; line-height: 1.2; flex: none; }
+.lab-readout-label { font-size: 11px; color: var(--lab-text-3); }
+.lab-readout-value { font-size: 14px; font-weight: 600; color: var(--lab-text); }
+.lab-current { flex: 0 1 230px; min-width: 90px; }
+.lab-current > * { overflow: hidden; text-overflow: ellipsis; }
+.lab-current .lab-readout-value { font-weight: 500; }
+.lab-mono { font-family: var(--lab-mono); font-variant-numeric: tabular-nums; }
+.lab-pill {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 3px 10px; border-radius: 999px; background: #e9ecef; font-size: 12px;
+  font-weight: 600; color: var(--lab-text); flex: none;
+}
+.lab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lab-text-3); }
+.lab-pill[data-state="running"] .lab-dot, .lab-pill[data-state="stepping"] .lab-dot { background: var(--lab-accent); }
+.lab-pill[data-state="paused"] .lab-dot { background: var(--lab-warn); }
+.lab-pill[data-state="failed"] .lab-dot, .lab-pill[data-state="gone"] .lab-dot { background: var(--lab-fail); }
+.lab-pill[data-state="finished"] .lab-dot { background: var(--lab-ok); }
+
+/* ---- the list, a column of its own between the tools and the 3D picture, so it covers nothing */
+#lab-workflow-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#lab-workflow {
+  display: flex; flex: none; flex-direction: column; width: 300px; height: 100%; min-height: 0; background: var(--lab-panel);
+  border-right: 1px solid var(--lab-border-2); color: var(--lab-text); font-size: 14px;
+}
+#lab-workflow[hidden] { display: none; }
+.lab-head { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--lab-border); }
+.lab-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.lab-sub { font-size: 12px; color: var(--lab-text-3); }
+.lab-note { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--lab-border); background: #fff3cd; color: #664d03; font-size: 12px; overflow-wrap: anywhere; }
+.lab-steps { flex: 1 1 auto; min-height: 0; margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
+.lab-step {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 6px; width: 100%; margin-bottom: 2px; padding: 6px 8px;
+  border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 4px; background: transparent; color: inherit; font: inherit;
+  text-align: left; cursor: pointer;
+}
+.lab-step:hover { background: #e9ecef; }
+.lab-step[aria-current="step"] { background: var(--lab-select); border-left-color: var(--lab-accent); }
+.lab-step[aria-expanded="true"] { border-color: var(--lab-border-2); }
+.lab-num { grid-row: span 2; font-family: var(--lab-mono); color: var(--lab-text-3); }
+.lab-label { font-weight: 600; overflow-wrap: anywhere; }
+.lab-status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--lab-text-3); }
+.lab-status svg { width: 13px; height: 13px; }
+.lab-status[data-status="running"] { color: var(--lab-accent); }
+.lab-status[data-status="done"] { color: var(--lab-ok); }
+.lab-status[data-status="warning"] { color: var(--lab-warn); }
+.lab-status[data-status="failed"] { color: var(--lab-fail); }
+.lab-details { margin: 0 6px 6px; padding: 10px; border: 1px solid var(--lab-border-2); border-radius: 4px; background: var(--lab-card); max-height: 45%; overflow-y: auto; flex: none; }
+.lab-details h3 { margin: 0 0 6px; font-size: 14px; }
+.lab-details dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0 0 8px; font-size: 12px; }
+.lab-details dt { color: var(--lab-text-3); }
+.lab-details dd { margin: 0; font-family: var(--lab-mono); overflow-wrap: anywhere; }
+.lab-details p { margin: 0 0 8px; font-size: 12px; overflow-wrap: anywhere; }
+.lab-problem { color: var(--lab-fail); }
+.lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }
+.lab-hint kbd { padding: 0 4px; border: 1px solid var(--lab-border-2); border-bottom-width: 2px; border-radius: 3px; background: var(--lab-card); font-family: var(--lab-mono); }
+
+/* A smaller window: first the name of the scene goes, then the words that only explain. */
+body.lab-panel #source-filename { flex: 0 1 auto; margin-right: 0; }
+@media (max-width: 1350px) {
+  body.lab-panel #source-filename, body.lab-panel #status-label, .lab-speed > span { display: none; }
+  .lab-current { flex-basis: 170px; }
+  #lab-workflow { width: 260px; }
+}
+/* Beside the list, the 3D picture is narrow: PyLabRobot's box with numbers about the page would lie on its scale. */
+@media (max-width: 1540px) { body.lab-list-open #stats-panel { display: none; } }
+@media (max-width: 1240px) { body.lab-panel #stats-panel { display: none; } }
+/* PyLabRobot's picture of a gripper opens at the top. The collision report then goes below it. */
+main:has(.dt-panel) #collisions { top: 165px; }
+@media (max-width: 1180px) {
+  body.lab-panel .navbar-brand { font-size: 0; }
+  body.lab-panel .brand-tag { font-size: 15px; }
+}

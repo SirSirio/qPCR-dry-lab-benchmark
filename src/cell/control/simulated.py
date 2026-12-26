@@ -85,12 +85,14 @@ class Simulation:
                 **{name: SimulatedIncubator(name, self.room, clock) for name in STORES},
                 "arm": self._arm, **others}
 
-    async def open_viewer(self) -> CollisionView:
+    async def open_viewer(self, *addons) -> CollisionView:
         """PyLabRobot's own 3D picture of the tree, as a web page at `viewer.url`. Collisions are marked in it. End it with
         `await viewer.stop()`."""
         viewer = CollisionView(Viewer3D(self.room.tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
         if self.watch:
-            viewer.found, viewer.say = self.watch.findings, self.watch.text
+            viewer.found, viewer.say, viewer.step_of = self.watch.findings, self.watch.text, self.watch.step_of
+        for addon in addons:                # screen/run_panel.py
+            viewer.add(addon)
         self._arm.watched = True
         with contextlib.redirect_stdout(io.StringIO()):         # it prints its address; who opens the browser does that
             await viewer.start()

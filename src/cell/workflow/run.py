@@ -52,7 +52,7 @@ class Workflow:
         self.over = False                   # the experiment has ended, and the table is printed
         self.stop = asyncio.Event()         # the user pressed Ctrl-C
         self.never_done: list[tuple[str, int]] = []     # steps without `await`: file and line
-        self.simulation = None
+        self.simulation = self.steps = None
         if wanted.simulated:
             from ..control.simulated import Simulation          # here: it loads many parts of PyLabRobot
             self.simulation = Simulation(self.journal.with_name("collisions.jsonl"), self.experiment.obstacles)
@@ -88,11 +88,14 @@ class Workflow:
     async def _with_page(self, main, lab: Lab) -> int:
         from ..screen.server import PageServer, open_in_browser     # here: a run without the page does not need it
         page = await PageServer.start(lab, self.simulation.NOTE if self.simulation else "")
-        viewer = await self.simulation.open_viewer() if self.wanted.viewer else None
+        viewer = None
+        if self.wanted.viewer:
+            from ..screen.run_panel import LOOK, run_panel
+            page.steps = self.steps = self.list_of_steps(lab)
+            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps))
         try:
             if viewer:
-                viewer.state, viewer.order = page.short_state, page.order_from_a_thread
-                open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # it has a play button of its own
+                open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # with a play button of its own
                 print(f"The lab is shown at {page.url}\nPress Play in the viewer, or Start on the page.")
             else:
                 open_in_browser(page.url)           # prints the address, too
@@ -108,13 +111,29 @@ class Workflow:
                 await viewer.stop()
             await page.close()
 
+    def list_of_steps(self, lab: Lab) -> "Steps":
+        """For the run panel: all steps from a rehearsal; or none yet, and the list grows while the experiment runs."""
+        from .rehearsal import RehearsalFailed, rehearse
+        from .steps import STEP, Steps
+        try:
+            steps = Steps(lab, rehearse(self.experiment, self.wanted.room))
+        except RehearsalFailed as error:
+            steps = Steps(lab, note=f"The steps appear as they happen. There is no list before the run: {error}")
+        watch = self.simulation.watch
+        watch.step, watch.tell = STEP.get, lambda said: said["kind"] != "collision" and steps.problem(said["step"], said["text"])
+        return steps
+
     async def _experiment(self, main, lab: Lab) -> tuple[int, str]:
         """Exit code, and what went wrong."""
         code, message = DONE, ""
+        if self.steps:
+            from .steps import StepLab
         try:
-            await main(lab)
+            await main(StepLab(lab, self.steps) if self.steps else lab)
         except Exception as error:
             code, message = explain(error, self.experiment.path, read_journal(self.journal))
+        if self.steps:
+            self.steps.finish()
         gc.collect()                        # Python notices a forgotten `await` when it throws the step away
         if self.never_done and code == DONE:
             code, message = MISTAKE, ("The experiment has a mistake: `await` is missing. Without `await`, Python only prepares "

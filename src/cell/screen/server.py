@@ -9,7 +9,7 @@
 
 The page gets what `Lab.state()` says plus "run" and "message", and nothing else: first everything
 ({"type": "state", ...}), then only the keys that changed ({"type": "change", ...}). It may send {"type": "start"},
-"pause", "resume" and {"type": "speed", "value": 20}.
+"pause", "resume" and {"type": "speed", "value": 20}. With `steps` (workflow/steps.py) also "step", and {"type": "run_to", "step": 7}.
 
 The run never waits for a page. One task looks at the lab: at once when the journal has a new line, else about 20
 times a second while somebody watches. Every page has a task of its own that sends. If a page is slow, its news pile up
@@ -47,6 +47,7 @@ class PageServer:
 
     def __init__(self, lab, note: str = ""):
         self.url, self._note = "", note
+        self.steps = None                   # workflow/steps.py; then a player can stop between two steps
         self._lab = lab
         self._run, self._message = "waiting", "The lab is ready."
         self._state: dict = {}              # the last answer of the lab; it stays when the lab is gone
@@ -164,25 +165,40 @@ class PageServer:
             sending.cancel()
             await asyncio.gather(sending, return_exceptions=True)
 
-    async def _obey(self, text: str | bytes) -> None:
-        """Do what a page asks for. Whatever it sends, the run goes on."""
+    async def _obey(self, text: str | bytes) -> str:
+        """Do what a page asks for. Whatever it sends, the run goes on. Returns why it was not done, or nothing."""
+        why = ""
         try:
             order = json.loads(text)
             if not await self._do(order["type"], order):
-                log.warning("message of a page ignored, it does not fit now (%s): %.80r", self._run, text)
+                why = f"this does not fit now, the run is {self._run}"
         except Exception as error:
-            log.warning("message of a page ignored: %.80r (%s: %s)", text, type(error).__name__, error)
+            why = str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
+        if why:
+            log.warning("message of a page ignored: %.80r (%s)", text, why)
         self._look_now.set()
+        return why
 
     async def _do(self, kind: str, order: dict) -> bool:
         """False if it makes no sense now."""
         clock = self._lab.clock
         if kind == "start" and self._run != "waiting":
             return True                     # two pages pressed it at the same time
-        if kind == "start":
+        if kind in ("step", "run_to"):
+            if not self.steps or self._run in OVER:
+                return False
+            if kind == "step":
+                self.steps.one_step()
+            else:
+                self.steps.run_to(order["step"])
+        elif kind in ("start", "resume") and self.steps:
+            self.steps.play()
+        if kind in ("start", "step", "run_to") and self._run == "waiting":
             await clock.resume()            # first: if it fails, somebody can press Start again
             self._run, self._message = "running", ""
             self._started.set()
+        elif kind in ("step", "run_to"):
+            await clock.resume()
         elif kind == "speed" and self._run not in OVER:
             await clock.set_speed(_checked_speed(order["value"]))
         elif kind == "pause" and self._run == "running":
@@ -193,14 +209,15 @@ class PageServer:
             return False
         return True
 
-    # ---- for the play button in PyLabRobot's viewer (src/plr_collisions/viewer.py). Both are called from another thread
+    # ---- for the run panel in PyLabRobot's viewer (run_panel.py). Both are called from another thread
 
     def short_state(self) -> dict:
         self._loop.call_soon_threadsafe(self._look_now.set)         # a fresh look, for the next question
         return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
 
-    def order_from_a_thread(self, order: dict) -> None:
-        asyncio.run_coroutine_threadsafe(self._obey(json.dumps(order)), self._loop).result(5)
+    def order_from_a_thread(self, order: dict) -> str:
+        """Why it was not done, or nothing."""
+        return asyncio.run_coroutine_threadsafe(self._obey(json.dumps(order)), self._loop).result(5)
 
     # ---- plain web requests
 

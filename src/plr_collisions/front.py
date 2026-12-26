@@ -1,0 +1,161 @@
+"""Additions to the page of PyLabRobot's 3D viewer, without changing a file of PyLabRobot.
+
+    front = Front(Viewer3D(tree, open_browser=False), [Addon("collisions", FOLDER, data={"findings.json": findings})])
+    await front.start()             # open `front.url` in a browser, not the address of the viewer itself
+    await front.stop()
+
+A small server stands in front of the viewer's own one and hands everything on. The main page gets two more lines for every addition:
+its style and its script. The idea comes from the older qPCR model of this project.
+"""
+
+from __future__ import annotations
+
+import http.server
+import json
+import mimetypes
+import threading
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable, Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
+
+from pylabrobot.visualizer3D import Viewer3D
+
+OWN_NAMES = {"127.0.0.1", "localhost"}
+LONGEST_ORDER = 1000        # bytes
+
+
+@dataclass(frozen=True)
+class Addon:
+    """`NAME.js` and, if there is one, `NAME.css` in `folder` go into the page. All that belongs to it is under the address /NAME/."""
+    name: str
+    folder: Path
+    data: Dict[str, Callable[[], object]] = field(default_factory=dict)     # file name -> what the page gets when it asks for it
+    order: Optional[Callable[[dict], object]] = None                        # gets what the page sends to "order"; its result is the answer
+    changes: Dict[str, Tuple[str, str]] = field(default_factory=dict)       # file of PyLabRobot's page -> a text in it, and the new text
+
+
+class Front:
+    """`data`, `order` and `changes` of the additions are called from another thread."""
+
+    def __init__(self, viewer: Viewer3D, addons: Optional[List[Addon]] = None, port: int = 0):
+        self.viewer, self.addons = viewer, list(addons or [])
+        self._port = port
+        self._server: Optional[http.server.ThreadingHTTPServer] = None
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self._server.server_address[1]}/#token={self.viewer.token}"
+
+    async def start(self) -> None:
+        await self.viewer.start()
+        self._server = http.server.ThreadingHTTPServer(("127.0.0.1", self._port), _handler(self))
+        self._server.daemon_threads = True
+        self._server.handle_error = lambda *_: None         # a browser that leaves in the middle is no error of ours
+        threading.Thread(target=self._server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True, name="viewer front").start()
+
+    async def stop(self) -> None:
+        if self._server:
+            self._server.shutdown()
+            self._server.server_close()
+            self._server = None
+        await self.viewer.stop()
+
+    def page(self, body: bytes) -> bytes:
+        """PyLabRobot's main page with our lines."""
+        for addon in self.addons:
+            if (addon.folder / f"{addon.name}.css").is_file():
+                line = f'<link rel="stylesheet" href="/{addon.name}/{addon.name}.css">\n'
+                body = body.replace(b"</head>", line.encode() + b"</head>", 1)
+            line = f'<script type="module" src="/{addon.name}/{addon.name}.js"></script>\n'
+            body = body.replace(b"</body>", line.encode() + b"</body>", 1)
+        return body
+
+    def fresh_scene(self) -> None:
+        """A page that is opened now must get a scene of its own.
+
+        PyLabRobot keeps the first scene and moves plates in it. After a plate has gone to a part that comes later in the tree, a new
+        page cannot read this kept scene and stays empty. So we let PyLabRobot forget it, and it builds one for the new page. To take
+        this out: when `_moves` in visualizer3D/server.py keeps parents before their children.
+        """
+        loop = self.viewer._live_loop()
+        if loop:
+            loop.call_soon_threadsafe(setattr, self.viewer, "_scene_payload", None)
+
+
+def _handler(front: Front) -> type:
+    class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        timeout = 30.0
+
+        def log_message(self, *_) -> None:
+            pass
+
+        def do_GET(self) -> None:
+            path = urlsplit(self.path).path
+            if urlsplit(f"//{self.headers.get('Host', '')}").hostname not in OWN_NAMES:
+                return self.answer(403)                     # a page from elsewhere must not read ours under another name
+            addon, name = self.of_an_addon(path)
+            if addon is None:
+                self.hand_on(path)
+            elif name in addon.data:
+                self.answer(200, json.dumps(addon.data[name]()).encode(), "application/json")
+            else:
+                file = addon.folder / name
+                if file.resolve().parent == addon.folder.resolve() and file.suffix in (".js", ".css") and file.is_file():
+                    self.answer(200, file.read_bytes(), mimetypes.types_map.get(file.suffix, "text/plain") + "; charset=utf-8")
+                else:
+                    self.answer(404)
+
+        def do_POST(self) -> None:
+            """Only our own page may steer: a browser always says where such a request comes from."""
+            host, length = self.headers.get("Host", ""), self.headers.get("Content-Length", "")
+            addon, name = self.of_an_addon(self.path)
+            self.close_connection = True                    # what we do not read must not be taken for the next request
+            if urlsplit(f"//{host}").hostname not in OWN_NAMES or self.headers.get("Origin") != f"http://{host}":
+                return self.answer(403)
+            if addon is None or addon.order is None or name != "order":
+                return self.answer(404)
+            if not length.isdigit() or int(length) > LONGEST_ORDER:
+                return self.answer(413)
+            try:
+                order = json.loads(self.rfile.read(int(length)))
+            except ValueError:
+                order = None
+            if not isinstance(order, dict):
+                return self.answer(400)
+            self.answer(200, json.dumps(addon.order(order)).encode(), "application/json")
+
+        def of_an_addon(self, path: str) -> Tuple[Optional[Addon], str]:
+            _, first, *rest = path.split("/", 2)
+            return next((addon for addon in front.addons if rest and addon.name == first), None), rest[0] if rest else ""
+
+        def hand_on(self, path: str) -> None:
+            """The answer of PyLabRobot's own server."""
+            main = path in ("/", "/index.html")
+            if main:
+                front.fresh_scene()
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{front.viewer.fs_port}{self.path}", timeout=30) as answer:
+                    body, kind = answer.read(), answer.headers.get("Content-Type", "application/octet-stream")
+            except urllib.error.HTTPError as error:
+                return self.answer(error.code)
+            except OSError:
+                return self.answer(502)
+            for addon in front.addons:
+                if path in addon.changes:
+                    old, new = addon.changes[path]
+                    body = body.replace(old.encode(), new.encode(), 1)
+            self.answer(200, front.page(body) if main else body, kind)
+
+        def answer(self, status: int, body: bytes = b"", kind: str = "text/plain") -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+    return Handler

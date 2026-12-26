@@ -12,8 +12,6 @@ const AROUND = 350; // mm shown around the two things
 while (!window.plrViewer) await new Promise((done) => setTimeout(done, 100));
 const { view, frameBox, setProjection } = await import("/renderer.js");
 const { invalidate } = await import("/frame.js");
-const { setGlideSeconds } = await import("/live.js");
-setGlideSeconds(0.06); // the program sends about 20 positions a second; the page draws the way between two of them
 
 const marks = new THREE.Group();
 view.add(marks);
@@ -76,6 +74,8 @@ function show(findings) {
       element("span", k ? finding.thing : `${finding.part}, ${finding.kind === "collision" ? "where it would meet it" : "where it is nearest"}`, legend);
     });
     element("button", "Look at it", panel).addEventListener("click", () => lookAt(finding));
+    if (finding.step !== null && window.showStep)
+      element("button", "Show its step", panel).addEventListener("click", () => window.showStep(finding.step));
   }
   element("button", "Hide", panel).addEventListener("click", () => {
     panel.remove();
@@ -85,51 +85,6 @@ function show(findings) {
   marks.visible = true;
 }
 
-// ---- play, pause and speed, in the middle of PyLabRobot's top bar
-
-const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200];
-const send = (order) => fetch("/collisions/order", { method: "POST", body: JSON.stringify(order) });
-let run = null; // the last state that the program told us
-
-const bar = document.createElement("div");
-bar.id = "lab-run";
-bar.hidden = true;
-const play = element("button", "Play", bar, "play");
-const speed = element("select", "", bar);
-speed.setAttribute("aria-label", "Speed");
-for (const value of SPEEDS) element("option", `${value}x`, speed).value = value;
-const doing = element("span", "", bar);
-document.getElementById("viewport").parentElement.append(bar);
-play.addEventListener("click", async () => {
-  await send({ type: run.run === "waiting" ? "start" : run.paused ? "resume" : "pause" });
-  await ask();
-});
-speed.addEventListener("change", () => send({ type: "speed", value: Number(speed.value) }));
-
-function showRun(state) {
-  run = state;
-  bar.hidden = !state;
-  if (!state) return;
-  const over = !["waiting", "running"].includes(state.run);
-  play.textContent = state.run === "waiting" ? "\u25B6 Play" : state.paused ? "\u25B6 Go on" : "\u275A\u275A Pause";
-  play.disabled = speed.disabled = over;
-  if (![...speed.options].some((option) => Number(option.value) === state.speed)) element("option", `${state.speed}x`, speed).value = state.speed;
-  if (document.activeElement !== speed) speed.value = state.speed;
-  const minutes = Math.floor(state.time / 60);
-  doing.textContent = over ? `Finished (${state.run})` : `${minutes} min ${String(Math.floor(state.time % 60)).padStart(2, "0")} s in the lab`;
-}
-
-async function ask() {
-  showRun(await (await fetch("/collisions/run.json")).json());
-}
-
-// TEMPORARY, for the owner's look at the centrifuge: the camera starts in front of it.
-setTimeout(() => {
-  setProjection("perspective");
-  frameBox(new THREE.Box3(new THREE.Vector3(1080, 300, 380), new THREE.Vector3(1540, 760, 830)), new THREE.Vector3(0.75, 0.8, 1.15));
-  invalidate();
-}, 2500);
-
 for (;;) {
   try {
     const text = await (await fetch("/collisions/findings.json")).text();
@@ -137,7 +92,6 @@ for (;;) {
       shown = text;
       show(JSON.parse(text));
     }
-    await ask();
   } catch {
     // The program has ended. The page keeps its last picture.
   }

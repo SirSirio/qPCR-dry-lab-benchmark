@@ -39,6 +39,8 @@ class ArmWatch:
         self.checks = 0
         self.reported: list[dict] = []          # every pair of things once: the collision, or the nearest place
         self.findings: list[Finding] = []       # the same, with the boxes for a picture
+        self.step = lambda: None                # gives the number of the step that runs, see workflow/steps.py
+        self.tell = lambda said: None           # gets every new line of `reported`
 
     def add_arm(self, device) -> None:
         """As soon as the arm hangs in the tree."""
@@ -58,6 +60,9 @@ class ArmWatch:
     def text(self, hit: Finding) -> str:
         """The finding with its time and its step, for the terminal, the alarm and the journal."""
         return _text(self.reported[self.findings.index(hit)])
+
+    def step_of(self, finding: Finding) -> int | None:
+        return self.reported[self.findings.index(finding)]["step"]
 
     def _moves(self, known: dict, goal: dict) -> list[Move]:
         """The way of each joint, as PyLabRobot's parts of the arm know it."""
@@ -110,12 +115,13 @@ class ArmWatch:
         if old is not None and finding.kind != "collision" and finding.gap > self.findings[old].gap - 0.1:
             return                              # the same trip once more
         said = {"t": round(t, 1), "kind": finding.kind, "part": finding.part, "thing": finding.thing, "at": [round(v, 1) for v in finding.at],
-                "depth": round(finding.depth, 1), "gap": round(finding.gap, 1), "during": during, "trip": self._trip(), "text": str(finding)}
+                "depth": round(finding.depth, 1), "gap": round(finding.gap, 1), "during": during, "trip": self._trip(), "step": self.step(), "text": str(finding)}
         if old is None:
             self.findings.append(finding)
             self.reported.append(said)
         else:
             self.findings[old], self.reported[old] = finding, said
+        self.tell(said)
         if self._report:
             with open(self._report, "a", encoding="utf-8", newline="\n") as file:
                 file.write(json.dumps(said, ensure_ascii=False) + "\n")
