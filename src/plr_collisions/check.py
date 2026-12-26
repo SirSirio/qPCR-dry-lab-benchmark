@@ -99,11 +99,14 @@ class Checker:
     `machine`: what belongs together, like a whole arm with its column. Its parts are not checked against each other. If it is
     not given, it is what moves. `walls`: the sides of `root` are walls. `names`: PyLabRobot's name of a thing -> a readable one,
     or None. `Allowed` always uses PyLabRobot's names. `leave_out`: resources that are only a picture, with all that hangs on them.
+    `unseen`: a second tree of the same space, with things that are solid and that nobody shall see in the picture.
     """
 
     def __init__(self, root: Resource, machine: Optional[Resource] = None, *, margin: float = MARGIN, walls: bool = False,
-                 names: Callable[[str], Optional[str]] = lambda name: None, leave_out: Iterable[Resource] = ()):
+                 names: Callable[[str], Optional[str]] = lambda name: None, leave_out: Iterable[Resource] = (),
+                 unseen: Optional[Resource] = None):
         self.root, self.machine, self.margin, self.names = root, machine, margin, names
+        self._roots = [root] + ([unseen] if unseen else [])
         self._leave_out = {id(resource) for resource in leave_out}
         self._walls = list(walls_of(root)) if walls else []
         self._seen: Optional[list] = None       # how the still things stood at the last check, and their boxes
@@ -156,9 +159,9 @@ class Checker:
     def _still_things(self, moves: Sequence[Move]) -> _Still:
         """All that stands still. It is worked out again only if something in the tree has changed its place: that is the slow part."""
         moving = {id(move.resource) for move in moves} | ({id(self.machine)} if self.machine else set()) | self._leave_out
-        now = list(_places(self.root, moving))
+        now = [place for root in self._roots for place in _places(root, moving)]
         if now != self._seen:
-            self._seen, self._still = now, _Still(solid_boxes(self.root, moving) + self._walls)
+            self._seen, self._still = now, _Still([box for root in self._roots for box in solid_boxes(root, moving)] + self._walls)
         return self._still
 
 

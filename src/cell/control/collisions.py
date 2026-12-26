@@ -44,7 +44,7 @@ class ArmWatch:
         """As soon as the arm hangs in the tree."""
         self._device = device
         self.checker = Checker(self._room.tree, device, walls=True, names=self._readable,
-                               leave_out=[self._room.centrifuge])      # "centrifuge_shell" stands for it, with a real opening
+                               leave_out=[self._room.centrifuge], unseen=self._room.unseen)       # in there it has its real opening
 
     def look(self, known: dict, goal: dict, motion: Motion, during: str) -> Finding | None:
         """The first collision on the straight way of all joints from `known` to `goal`, or None."""
@@ -91,7 +91,7 @@ class ArmWatch:
                 # TO DO: the lip is 6 mm above the seat of the plate (measured, 2 mm uncertain), the fingers reach down to 3.5 mm above
                 # it. So they would scrape over it, 2.6 mm deep. The arm must grip all plates higher: GRIP_ABOVE_SEAT in rooms/room.py.
                 allowed += [Allowed(part.name, parts, enter=part.name == "centrifuge_lip", why="the hand goes in through the open door")
-                            for part in self._room.tree.get_resource("centrifuge_shell").children]
+                            for part in self._room.solid_centrifuge.children]
         return allowed
 
     def _spots_at_this_height(self, known: dict, goal: dict) -> list[tuple]:

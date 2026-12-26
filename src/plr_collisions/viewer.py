@@ -33,8 +33,27 @@ OWN_NAMES = {"127.0.0.1", "localhost"}
 LANDMARKS = {
     "/": ['id="viewport"', '"three"'],
     "/app.js": ["plrViewer"],
+    "/tools.js": ["export function pick(event) {", "selected, showHoverBox", "import { modelOf, treeDepth, world }"],
     "/renderer.js": ["export const view", "export function frameBox", "export function setProjection"],
-    "/frame.js": ["export function invalidate"]}
+    "/frame.js": ["export function invalidate"],
+    "/live.js": ["export function setGlideSeconds"]}
+
+
+# A click takes a whole machine, or a plate. When the machine is selected already, the next click takes the part under the mouse.
+PICK = "export function pick(event) {"
+PICK_WHOLE = """export function pick(event) {
+  const hit = pickPart(event);
+  if (!hit) return hit;
+  let whole = hit.index;
+  for (let at = whole; world.parentOf[at] >= 0; at = world.parentOf[at]) {
+    if (at === selected && modelOf(at).category !== "plate") return hit;
+    whole = at;
+    if (modelOf(at).category === "plate") break;
+  }
+  return { index: whole };
+}
+
+function pickPart(event) {"""
 
 
 class CollisionView:
@@ -118,6 +137,8 @@ def _handler(view: CollisionView) -> type:
                 return self.answer(error.code)
             except OSError:
                 return self.answer(502)
+            if path == "/tools.js":
+                body = body.replace(PICK.encode(), PICK_WHOLE.encode(), 1)
             if path in ("/", "/index.html"):
                 body = body.replace(b"</head>", HEAD.encode() + b"</head>", 1).replace(b"</body>", BODY.encode() + b"</body>", 1)
             self.answer(200, body, kind)

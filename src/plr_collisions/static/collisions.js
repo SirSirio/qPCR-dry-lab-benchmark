@@ -12,6 +12,8 @@ const AROUND = 350; // mm shown around the two things
 while (!window.plrViewer) await new Promise((done) => setTimeout(done, 100));
 const { view, frameBox, setProjection } = await import("/renderer.js");
 const { invalidate } = await import("/frame.js");
+const { setGlideSeconds } = await import("/live.js");
+setGlideSeconds(0.06); // the program sends about 20 positions a second; the page draws the way between two of them
 
 const marks = new THREE.Group();
 view.add(marks);

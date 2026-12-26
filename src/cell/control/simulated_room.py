@@ -136,15 +136,15 @@ class SimulatedRoom:
         x, y, z, w, d, _ = self.solids["microspin_frame (box)"]
         self.solids["microspin_frame (box)"] = (x, y, z, w, d, corner.z - z)
         shell = Resource("centrifuge_shell", wide, deep, 0)
+        self.solid_centrifuge = shell               # not in the tree: nobody shall see or select these boxes
         for name, (*at, w, d, h) in _solid_parts(model).items():
             part = Resource(f"centrifuge_{name}", w, d, h)
             shell.assign_child_resource(part, Coordinate(*at))
             if name == "door":
                 self._door, self._door_shut = part, at
-        for part in (shell, *shell.children):
-            part.mesh = mesh(NOTHING)
         shell.rotate_to(z=model.rotation.z)
-        self.tree.assign_child_resource(shell, corner + model.location)
+        self.unseen = Facility("unseen", *self.room.size)       # the same space once more, only for the collision check
+        self.unseen.assign_child_resource(shell, corner + model.location)
         centrifuge.backend.model = model                # it moves the door, the rotor and the buckets: simulated.py
         return model
 
@@ -199,13 +199,19 @@ class SimulatedRoom:
 
     def grip(self, x: float, y: float, height: float, direction: float) -> float | None:
         """The jaws close here. A plate between them now hangs in the hand. Returns its width there, None without a plate."""
+        plate, width = self.between_jaws(x, y, height, direction)
+        if plate:
+            self._hang(plate)
+        return width
+
+    def between_jaws(self, x: float, y: float, height: float, direction: float) -> tuple[Plate | None, float | None]:
+        """The plate that jaws at this place would grip, and its width there."""
         for place in self._reachable():
             plate = self.plate_at(place)
             if plate and _near(plate, x, y, height - GRIP_ABOVE_SEAT):
                 along = round((plate.get_absolute_rotation().z - direction) / 90) % 2 == 0
-                self._hang(plate)
-                return JAW_WIDTH["long" if along else "short"]
-        return None
+                return plate, JAW_WIDTH["long" if along else "short"]
+        return None, None
 
     def let_go(self) -> None:
         """The jaws open. The plate now stands at the place where the arm has brought it."""

@@ -43,8 +43,8 @@ from .standins import stand_ins
 
 MARK = "(simulated) "
 RAIL_LIMITS, Z_LIMITS = [-1000, 1000], [1.5, 1161.5]    # mm, of our arm; the one recorded in PyLabRobot has no rail and a short column
-PICTURE = 0.04                                          # real seconds from one position of a moving part to the next
-MOST_TURN = 37                                          # degrees between two of them: a faster rotor would seem to stand or to turn back
+PICTURE = 0.033                                         # real seconds from one position of a moving part to the next
+MOST_TURN = 31                                          # degrees between two of them: a faster rotor would seem to stand or to turn back
 FULLY_SHUT = 2                                          # mm from the end of the jaws' way, as in PyLabRobot's `sense_fully_closed`
 
 
@@ -65,6 +65,7 @@ class Simulation:
         self._report, self._obstacles, self._check = report, obstacles, check_collisions
         self.room: SimulatedRoom | None = None
         self.watch: ArmWatch | None = None
+        self._arm: SimulatedArm | None = None
 
     def machines(self, lab, plates: dict[str, str]) -> dict:
         """All machines, for `Lab.connect`. `plates`: the exact place of each plate at the start."""
@@ -79,9 +80,10 @@ class Simulation:
         for machine in others.values():
             machine.connect = StandInsInTheRoom(self.room, clock).connect
             machine._messages.mark = MARK
+        self._arm = SimulatedArm(self.room, clock, self.watch)
         return {"centrifuge": SimulatedCentrifuge(self.room, clock),
                 **{name: SimulatedIncubator(name, self.room, clock) for name in STORES},
-                "arm": SimulatedArm(self.room, clock, self.watch), **others}
+                "arm": self._arm, **others}
 
     async def open_viewer(self) -> CollisionView:
         """PyLabRobot's own 3D picture of the tree, as a web page at `viewer.url`. Collisions are marked in it. End it with
@@ -89,6 +91,7 @@ class Simulation:
         viewer = CollisionView(Viewer3D(self.room.tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
         if self.watch:
             viewer.found, viewer.say = self.watch.findings, self.watch.text
+        self._arm.watched = True
         with contextlib.redirect_stdout(io.StringIO()):         # it prints its address; who opens the browser does that
             await viewer.start()
         return viewer
@@ -290,6 +293,7 @@ class SimulatedArm(ArmControl):
     def __init__(self, room: SimulatedRoom, clock, watch: ArmWatch | None = None):
         self._tree, self._times, self.watch = room, timing("pf400"), watch
         self._motion = None                     # the move that runs now
+        self.watched = False                    # True: somebody looks at the tree, so it follows the arm also in the middle of a move
         super().__init__("", clock, room.room)
 
     def _build(self, address: str):
@@ -373,6 +377,8 @@ class SimulatedArm(ArmControl):
                 goal = {axis: value + (goal[axis] - value) * hit.stop for axis, value in self._known.items()}
                 self._motion = motion()
                 passing = asyncio.create_task(self._clock.work(self._motion.seconds, since=start))
+            if self.watched:
+                await self._follow(passing, closing)
             if jaws:                            # and at 200 times speed that is as long as the move itself
                 await passing
             if closing:                         # a plate stops the jaws; PyLabRobot's simulator does not know that
@@ -387,6 +393,18 @@ class SimulatedArm(ArmControl):
             passing.cancel()                    # does nothing, unless the move was refused
         if hit:
             raise CollisionAhead(f"Collision: {self.watch.text(hit)}")
+
+    async def _follow(self, passing: asyncio.Task, closing: bool) -> None:
+        """Stand the arm in the tree where it is now, again and again until the move is over. PyLabRobot's simulator knows only the end."""
+        gripper, narrowest = self.device.gripper, 0.0
+        if closing:
+            narrowest = self._tree.between_jaws(*self._gripper())[1] or 0.0
+        while not passing.done():
+            now = dict(zip(self._known, self._motion.at(await self._clock.now())))
+            self.device.arm.update_joint_state(now)
+            gripper.update_width(max(gripper._firmware_units_to_mm(now[Axis.GRIPPER]), narrowest))
+            self._tree.move_arm(now[Axis.RAIL])
+            await asyncio.wait({passing}, timeout=PICTURE)
 
     def _gripper(self) -> tuple[float, float, float, float]:
         """The middle of the jaws in the room, and where they point."""
