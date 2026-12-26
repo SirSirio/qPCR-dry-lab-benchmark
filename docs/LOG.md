@@ -1347,3 +1347,19 @@ Interactive page: `docs/lab-view.html`. Decided by Sirio: IntelliXcap instead of
 **Design approved, plan written (same day):** `docs/plans/13-cell-workcell-design.md` and the build plan for stages 0 to 3,
 `docs/plans/14-lab-running.md`. Sirio wants the lab running soon, with different experiments, then faults, then an AI that runs it.
 Two room versions are kept: G (both readers on shelves, built first) and F (Cytation beside the STARlet).
+
+## 2026-12-26 — The cell workcell runs its first PyLabRobot program (plan 14, Tasks 1 to 5)
+
+**What works.** The new package `src/cell/` has its own environment (`.venv-cell`, PyLabRobot `main` d176232), a lab clock, a supervisor
+that starts and stops all processes, a hidden world that knows where every plate really is, room data for both versions, and the first
+mock server: the MicroSpin centrifuge. `docs/cell/01-first-program.py` homes it and spins it with PyLabRobot's unmodified driver, in 25 lines.
+
+**Measured.** A 300 s spin at 200 times speed lasts 300 s of lab time within 2 %. 223 tests in 15 files. The 516 old tests still pass in `.venv`.
+
+**What was surprising.** The drivers' own time limits are in real seconds and would end healthy commands at speed 1 or during a pause, so our program
+sets its own limits in lab time. The first version of that limit let the clock jump ahead to the limit itself; a test found it.
+A process started from a virtual environment is two processes; a Windows job object ends both.
+
+**Changed in the plan.** One master session and one builder per task, side by side where tasks do not depend on each other. All stand-ins share one
+small process, because the control program may not touch the hidden world. New Task 14: the same experiments run in a version
+simulated only inside PyLabRobot (`docs/equipment/deep-dive/plr-simulation.md`).
