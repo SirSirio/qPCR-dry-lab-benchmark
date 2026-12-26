@@ -1,6 +1,6 @@
 # Deep dives: the machines of the cell workcell
 
-Research reports, written on 2026-12-26 by one agent each (eight written, two in progress), for the **digital model** of a
+Research reports, written on 2026-12-26 by one agent each (ten reports), for the **digital model** of a
 multi-machine lab (see [../../plans/13-cell-workcell-state.md](../../plans/13-cell-workcell-state.md)).
 Nothing here is built yet. Every report follows the same shape, and every number carries a source and
 one of these labels: `published`, `reseller`, `code`, `measured`, `estimate`, `not found`.
@@ -16,9 +16,9 @@ Each report has a `.md` for people and a `.json` with the same numbers for code 
 | [mock-servers](mock-servers.md) | The shared mock-server and fault system | done |
 | [integration-3d](integration-3d.md) | Several machines in one 3D scene; moving a plate | done |
 | [container-room](container-room.md) | The shipping container as the room | done, layouts A to D |
-| [pf400](pf400.md) | Brooks PreciseFlex 400 arm and its rail | done; last changes may follow |
-| plate-sealer (file not there yet) | Automated plate sealer: which one, and how it behaves | being written |
-| tube-capper (file not there yet) | LVL Technologies SAFE capper/decapper for tube racks | being written |
+| [pf400](pf400.md) | Brooks PreciseFlex 400 arm and its rail | done |
+| [plate-sealer](plate-sealer.md) | Azenta a4S roll heat sealer | done |
+| [tube-capper](tube-capper.md) | LVL SAFE CAP and Azenta IntelliXcap 96 capper/decapper | done |
 
 ## The seven findings that change the design
 
@@ -47,6 +47,9 @@ Each report has a `.md` for people and a `.json` with the same numbers for code 
 | Hamilton STAR | about 18 lines of glue, then `STARDriver(io=...)` | ran: tips, aspirate, dispense, clog, open cover, lost link |
 | Cytomat | serial; one start-up line on Windows | ran over a pty on Linux, and with the Windows seam |
 | Cytation 5 | serial plus a stand-in camera object | ran: tray, three read types, shaking, heating, imaging |
+| PF400 arm | TCP, no glue | ran: home, move, pick, place, crash, lost link; our own pick on a rail |
+| a4S sealer | serial; one start-up line on Windows | ran: setup, close, open, seal, stop |
+| IntelliXcap 96 | TCP, no glue | ran: 12 healthy and faulty runs |
 
 Prototypes from this research are kept in [../../../prototypes/](../../../prototypes/). They are throwaway
 proofs, not the build.

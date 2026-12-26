@@ -1,0 +1,1221 @@
+{
+  "id": "tube-capper",
+  "name": "LVL Technologies SAFE CAP 96 Channel XT (named machine); Azenta FluidX IntelliXcap 96 (recommended for the mock)",
+  "snapshot": "2026-12-26",
+  "recommendation": {
+    "mock_and_driver": "Azenta FluidX IntelliXcap 96",
+    "cartridge": "48-8013-10, LVL Technologies external thread",
+    "tubes": "LVL SAFE MX500",
+    "needs_user_decision": true,
+    "reason": "LVL's command set is not public; the IntelliXcap messages are known from PyLabRobot code and it has a cartridge for LVL tubes"
+  },
+  "size_mm": {
+    "note": "LVL, housing with feet, rack holder in. LVL's web table swaps the axes; the drawing is right",
+    "w": {
+      "value": 387,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png"
+    },
+    "d": {
+      "value": 236,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png"
+    },
+    "h": {
+      "value": 416,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png"
+    }
+  },
+  "size_open_mm": {
+    "d": {
+      "value": 385,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png (rack holder out, rear socket included)"
+    }
+  },
+  "weight_kg": {
+    "value": 23,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://lvl-technologies.com/en/cappers/96-xt-version/"
+  },
+  "clearance_mm": {
+    "value": null,
+    "unit": "mm",
+    "label": "not found",
+    "source": "LVL pages, flyers, FAQ, drawing"
+  },
+  "utilities": {
+    "voltage": {
+      "value": "110/230",
+      "unit": "V",
+      "label": "published",
+      "source": "https://lvl-technologies.com/en/cappers/96-xt-version/"
+    },
+    "power": {
+      "value": null,
+      "unit": "W",
+      "label": "not found",
+      "source": "LVL pages and flyers"
+    },
+    "gas": {
+      "value": "none mentioned",
+      "unit": null,
+      "label": "published",
+      "source": "https://lvl-technologies.com/en/cappers/96-xt-version/"
+    },
+    "noise": {
+      "value": null,
+      "unit": "dB(A)",
+      "label": "not found",
+      "source": "LVL pages"
+    },
+    "data": {
+      "value": null,
+      "unit": null,
+      "label": "not found",
+      "source": "LVL pages, FAQ, flyers, web search"
+    }
+  },
+  "intellixcap96": {
+    "size_mm": {
+      "w": {
+        "value": 256,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      },
+      "d": {
+        "value": 464,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      },
+      "h": {
+        "value": 340,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24, with emergency stop"
+      }
+    },
+    "weight_kg": {
+      "value": 22,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+    },
+    "tray_out": {
+      "value": 121,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+    },
+    "tray_out_extended": {
+      "value": 207,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+    },
+    "tray_width": {
+      "value": 138,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+    },
+    "power_max": {
+      "value": 500,
+      "unit": "W",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.26"
+    },
+    "power_idle": {
+      "value": 100,
+      "unit": "W",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.26"
+    },
+    "noise_max": {
+      "value": 70,
+      "unit": "dB(A)",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.26"
+    },
+    "cartridge_life": {
+      "value": 5000,
+      "unit": "cycles",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.87"
+    },
+    "hydrogen_peroxide_gas_allowed": false,
+    "frozen_tubes_allowed": false
+  },
+  "handover": {
+    "lvl": {
+      "seat_height": {
+        "value": 149.2,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png"
+      },
+      "rack_centre_from_left": {
+        "value": 216,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png (180.08 + 72.2/2)"
+      },
+      "rack_centre_in_front": {
+        "value": 69,
+        "unit": "mm",
+        "label": "measured",
+        "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/Screenshot-2024-06-06-105846.png"
+      },
+      "rack_long_side": "points away from the front",
+      "grip": "long sides"
+    },
+    "intellixcap96": {
+      "seat_height": {
+        "value": 31.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      },
+      "rack_centre_from_left": {
+        "value": 128,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf fig. 3-1, middle"
+      },
+      "rack_centre_in_front": {
+        "value": 69,
+        "unit": "mm",
+        "label": "measured",
+        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf fig. 3-1; the 3D file says 68"
+      },
+      "rack_long_side": "along the front",
+      "grip": "short sides"
+    },
+    "first_choice": {
+      "where": "rack 2",
+      "intellixcap96": {
+        "low_corner": {
+          "x": {
+            "value": 1272,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 80,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "z": {
+            "value": 700,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "rack_centre": {
+          "x": {
+            "value": 1400,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 613,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "seat_height": {
+          "value": 731.5,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "shelf height plus published seat height"
+        },
+        "grip_height": {
+          "value": 751.5,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "seat + 20"
+        },
+        "shoulder_x_standard_arm": {
+          "min": {
+            "value": 1066,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 1616,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "shoulder_x_extended_arm": {
+          "min": {
+            "value": 886,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 1696,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "free_width_to_starlet_table_tray_out": {
+          "value": 696,
+          "unit": "mm",
+          "label": "measured",
+          "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+        },
+        "changes_to_layout": [
+          "rack 2 depth 600 instead of 400",
+          "rack2_shelf3 top at 1200 instead of 1100",
+          "remove manual_bench"
+        ],
+        "overlaps": "none"
+      },
+      "lvl": {
+        "low_corner": {
+          "x": {
+            "value": 1206,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 164,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "z": {
+            "value": 700,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "rack_centre": {
+          "x": {
+            "value": 1422,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 469,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "seat_height": {
+          "value": 849.2,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "shelf height plus published seat height"
+        },
+        "grip_height": {
+          "value": 869.2,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "seat + 20"
+        },
+        "shoulder_x_standard_arm": {
+          "min": {
+            "value": 1296,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 1516,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "shoulder_x_extended_arm": {
+          "min": {
+            "value": 1006,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 1696,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "free_width_to_starlet_table_tray_out": {
+          "value": 823,
+          "unit": "mm",
+          "label": "measured",
+          "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+        },
+        "changes_to_layout": [
+          "rack2_shelf3 top at 1200 instead of 1100",
+          "remove manual_bench"
+        ],
+        "overlaps": "none"
+      }
+    },
+    "second_choice": {
+      "where": "rack 3, not possible if the sealer uses its plan B",
+      "intellixcap96": {
+        "low_corner": {
+          "x": {
+            "value": 1922,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 80,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "z": {
+            "value": 1000,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "rack_centre": {
+          "x": {
+            "value": 2050,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 613,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "seat_height": {
+          "value": 1031.5,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "shelf height plus published seat height"
+        },
+        "grip_height": {
+          "value": 1051.5,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "seat + 20"
+        },
+        "shoulder_x_standard_arm": {
+          "min": {
+            "value": 1716,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 2266,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "shoulder_x_extended_arm": {
+          "min": {
+            "value": 1536,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 2346,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "free_width_to_starlet_table_tray_out": {
+          "value": 696,
+          "unit": "mm",
+          "label": "measured",
+          "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+        },
+        "changes_to_layout": [
+          "rack3_shelf1 top at 1000 instead of 1100",
+          "remove manual_bench"
+        ],
+        "overlaps": "none"
+      },
+      "lvl": {
+        "low_corner": {
+          "x": {
+            "value": 1856,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 250,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "z": {
+            "value": 1000,
+            "unit": "mm",
+            "label": "estimate",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "rack_centre": {
+          "x": {
+            "value": 2072,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "y": {
+            "value": 555,
+            "unit": "mm",
+            "label": "measured",
+            "source": "proposal, checked with prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "seat_height": {
+          "value": 1149.2,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "shelf height plus published seat height"
+        },
+        "grip_height": {
+          "value": 1169.2,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "seat + 20"
+        },
+        "shoulder_x_standard_arm": {
+          "min": {
+            "value": 1796,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 2266,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "shoulder_x_extended_arm": {
+          "min": {
+            "value": 1586,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          },
+          "max": {
+            "value": 2366,
+            "unit": "mm",
+            "label": "measured",
+            "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+          }
+        },
+        "free_width_to_starlet_table_tray_out": {
+          "value": 711,
+          "unit": "mm",
+          "label": "measured",
+          "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+        },
+        "changes_to_layout": [
+          "rack3_shelf1 top at 1000 instead of 1100",
+          "remove manual_bench"
+        ],
+        "overlaps": "none"
+      }
+    },
+    "manual_bench": {
+      "reachable": false,
+      "distance_from_last_shoulder": {
+        "value": 1837,
+        "unit": "mm",
+        "label": "measured",
+        "source": "prototypes/container-room/layoutd.py run on a copy of layout D"
+      }
+    }
+  },
+  "racks": {
+    "MX500": {
+      "footprint": {
+        "w": {
+          "value": 127.76,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://lvl-technologies.com/en/safetubes/mx500/"
+        },
+        "d": {
+          "value": 85.48,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://lvl-technologies.com/en/safetubes/mx500/"
+        }
+      },
+      "height_capped": {
+        "value": 28.6,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/"
+      },
+      "height_uncapped": {
+        "value": 26.8,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/"
+      },
+      "rack_body_height": {
+        "value": 26.1,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing"
+      },
+      "straight_lower_wall_height": {
+        "value": 11.3,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing"
+      },
+      "tube_height_uncapped": {
+        "value": 26.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing"
+      },
+      "tube_inner_diameter_top": {
+        "value": 6.55,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing"
+      },
+      "tube_bottom_inner_radius": {
+        "value": 2.65,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing"
+      },
+      "cavity_floor_above_rack_base": {
+        "value": 1.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing: 0.3 + 1.2"
+      },
+      "pitch": {
+        "value": 9.0,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/ drawing"
+      },
+      "working_volume": {
+        "value": 500,
+        "unit": "uL",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/mx500/"
+      },
+      "full_rack_mass": {
+        "typical": {
+          "value": 150,
+          "unit": "g",
+          "label": "estimate",
+          "source": "geometry and density, see tube-capper.md 5.2"
+        },
+        "low": {
+          "value": 130,
+          "unit": "g",
+          "label": "estimate",
+          "source": "same"
+        },
+        "high": {
+          "value": 190,
+          "unit": "g",
+          "label": "estimate",
+          "source": "same"
+        }
+      }
+    },
+    "LX1000": {
+      "footprint": {
+        "w": {
+          "value": 127.76,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://lvl-technologies.com/en/safetubes/lx1000/"
+        },
+        "d": {
+          "value": 85.48,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://lvl-technologies.com/en/safetubes/lx1000/"
+        }
+      },
+      "height_capped": {
+        "value": 48.9,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/"
+      },
+      "height_uncapped": {
+        "value": 47.1,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/"
+      },
+      "rack_body_height": {
+        "value": 41.65,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing"
+      },
+      "straight_lower_wall_height": {
+        "value": 31.35,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing"
+      },
+      "tube_height_uncapped": {
+        "value": 46.8,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing"
+      },
+      "tube_inner_diameter_top": {
+        "value": 6.55,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing"
+      },
+      "tube_bottom_inner_radius": {
+        "value": 2.65,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing"
+      },
+      "cavity_floor_above_rack_base": {
+        "value": 1.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing: 0.3 + 1.2"
+      },
+      "pitch": {
+        "value": 9.0,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/ drawing"
+      },
+      "working_volume": {
+        "value": 1000,
+        "unit": "uL",
+        "label": "published",
+        "source": "https://lvl-technologies.com/en/safetubes/lx1000/"
+      },
+      "full_rack_mass": {
+        "typical": {
+          "value": 250,
+          "unit": "g",
+          "label": "estimate",
+          "source": "geometry and density, see tube-capper.md 5.2"
+        },
+        "low": {
+          "value": 220,
+          "unit": "g",
+          "label": "estimate",
+          "source": "same"
+        },
+        "high": {
+          "value": 300,
+          "unit": "g",
+          "label": "estimate",
+          "source": "same"
+        }
+      }
+    }
+  },
+  "torque": {
+    "sbs96": {
+      "value": 7,
+      "unit": "Ncm",
+      "label": "published",
+      "source": "https://lvl-technologies.com/wp-content/uploads/2024/12/how-to-use-SCREW-CAPS.pdf"
+    },
+    "sbs48": {
+      "value": 15,
+      "unit": "Ncm",
+      "label": "published",
+      "source": "same"
+    },
+    "sbs24": {
+      "value": 15,
+      "unit": "Ncm",
+      "label": "published",
+      "source": "same"
+    }
+  },
+  "timings_s": {
+    "decap_lvl": {
+      "value": 42,
+      "unit": "s",
+      "label": "published",
+      "source": "https://lvl-technologies.com/en/cappers/96-xt-version/"
+    },
+    "recap_lvl": {
+      "value": 45,
+      "unit": "s",
+      "label": "published",
+      "source": "https://lvl-technologies.com/en/cappers/96-xt-version/"
+    },
+    "stroke_intellixcap_min": {
+      "value": 20,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.55"
+    },
+    "stroke_intellixcap_max": {
+      "value": 40,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.55"
+    },
+    "tray_move": {
+      "value": 5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "short slide and a door"
+    },
+    "home": {
+      "value": 15,
+      "unit": "s",
+      "label": "estimate",
+      "source": "up to four motors one after the other"
+    },
+    "driver_question": {
+      "value": 0.8,
+      "unit": "s",
+      "label": "measured",
+      "source": "own stand-in with the unmodified main driver"
+    },
+    "full_cycle": {
+      "value": 116,
+      "unit": "s",
+      "label": "measured",
+      "source": "own stand-in with the unmodified main driver, with 42, 45 and 5 s"
+    },
+    "driver_default_limit_decap": {
+      "value": 60,
+      "unit": "s",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:1096"
+    }
+  },
+  "pylabrobot": {
+    "lvl_supported": false,
+    "class_": "pylabrobot.azenta.fluidx.FluidXIntelliXcap96",
+    "installed_equals_main": true,
+    "main_commit": "d176232",
+    "constructor": "FluidXIntelliXcap96(port, timeout=5.0, command_delay=0.3, frame_gap=0.5, poll_interval=1.0, auto_recover=True, recover_timeout=30.0)",
+    "exception": "FluidXError (driver:255)",
+    "transport": {
+      "kind": "serial RS-232",
+      "baud": {
+        "value": 9600,
+        "unit": "baud",
+        "label": "code",
+        "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:560"
+      },
+      "format": "8N1",
+      "opened_at": "pylabrobot/io/serial.py:259",
+      "separate_process_possible": true,
+      "windows_seam": "mock-servers.md section 3, port socket://127.0.0.1:<port>"
+    },
+    "framing": {
+      "send": "<one character> 0x03",
+      "reply": "0x02 0x06 0x03, 0x02 <cmd>OK 0x03, 0x02 <result> 0x03"
+    },
+    "status_words": [
+      "StatusOK",
+      "StatusBUSY",
+      "StatusRECAP",
+      "StatusERROR",
+      "StatusMANUAL",
+      "StatusSLEEP",
+      "StatusCAREJECT"
+    ],
+    "commands": {
+      "a": "status",
+      "b": "release caps",
+      "c": "cartridge out",
+      "C": "cartridge in",
+      "d": "dry run on",
+      "D": "dry run off",
+      "e": "flags",
+      "E": "profile",
+      "f": "tray out",
+      "g": "tray in",
+      "h": "decap",
+      "i": "recap",
+      "j": "sleep",
+      "k": "wake",
+      "l": "light curtain check off",
+      "L": "light curtain check on",
+      "N": "cartridge info",
+      "Q": "retry decap",
+      "s": "tray step out",
+      "S": "tray step in",
+      "V": "firmware",
+      "X": "reset cartridge counter",
+      "z": "home, keep caps (manual mode)",
+      "Z": "home, clears errors",
+      "+": "safety door on",
+      "-": "safety door off",
+      "5": "drop caps (manual mode)",
+      "6": "head up (manual mode)",
+      "7": "open door (manual mode)",
+      "8": "error code"
+    },
+    "code_conflicts_with_manual": [
+      135,
+      136,
+      137,
+      138,
+      139,
+      148,
+      149
+    ]
+  },
+  "offline": {
+    "exists": "only a scripted test helper, FakeXcapSerial; 80 tests of main pass",
+    "tested": "own throwaway stand-in as a separate process, 12 runs",
+    "not_tested": [
+      "real machine",
+      "real COM port",
+      "LVL interface",
+      "cartridge change",
+      "waste()",
+      "manual-mode commands"
+    ]
+  },
+  "model_3d": {
+    "intellixcap96": {
+      "file": "pr-1484 pylabrobot/azenta/fluidx/resource_model/azenta_intellixcap96.glb",
+      "licence": "repository MIT; none named for the file",
+      "compression": "KHR_draco_mesh_compression",
+      "size": {
+        "w": {
+          "value": 256,
+          "unit": "mm",
+          "label": "measured",
+          "source": "GLB"
+        },
+        "d": {
+          "value": 466.3,
+          "unit": "mm",
+          "label": "measured",
+          "source": "GLB, with logo"
+        },
+        "h": {
+          "value": 340,
+          "unit": "mm",
+          "label": "measured",
+          "source": "GLB"
+        }
+      },
+      "origin": "front-left-bottom; x right, y back, z up; units metres",
+      "moving_nodes": "three empty joint nodes, no geometry attached",
+      "strokes": {
+        "door_up": {
+          "value": 116,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "GLB extras"
+        },
+        "tray": {
+          "value": 148,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "GLB extras: derived there"
+        },
+        "head_up": {
+          "value": 58,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "GLB extras"
+        }
+      }
+    },
+    "lvl": {
+      "file": null,
+      "build_from_boxes": "tube-capper.md section 10"
+    }
+  },
+  "faults": [
+    {
+      "id": "no_rack",
+      "name": "No rack on the tray",
+      "cause": "arm dropped it or wrong order",
+      "wire": "StatusERROR; 8 -> 113 (decap) or 117 (recap)",
+      "exception": "FluidXError code 113/117 (driver:794)",
+      "kind": "loud",
+      "recovery": "look, load the rack, home, decap",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:146,152"
+    },
+    {
+      "id": "wrong_height",
+      "name": "Wrong rack or tube height",
+      "cause": "other rack type, or lid still on",
+      "wire": "StatusERROR; 8 -> 114 (decap) or 118 (recap)",
+      "exception": "FluidXError code 114/118 (driver:794)",
+      "kind": "loud",
+      "recovery": "change rack or cartridge, home",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:149,156"
+    },
+    {
+      "id": "cap_left_seen",
+      "name": "One cap stays on, seen by the light curtain",
+      "cause": "cap too tight, worn driver, frozen",
+      "wire": "own retry, then StatusMANUAL; 8 -> 136 (manual Rev. E prints 135)",
+      "exception": "FluidXError code 136 (driver:804); the tube is not named",
+      "kind": "loud",
+      "recovery": "person removes the cap or tube; then decide about the held caps",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:170; https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.90"
+    },
+    {
+      "id": "cap_left_unseen",
+      "name": "One cap stays on, check switched off",
+      "cause": "light curtain check off (command l)",
+      "wire": "StatusRECAP, normal",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "retry_decap(), switch the check on again",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:1116-1133,1300-1306"
+    },
+    {
+      "id": "tip_hits_cap",
+      "name": "Tip hits a cap that stayed on",
+      "cause": "follows cap_left_unseen",
+      "wire": "STAR er99/00 P102/62, inferred",
+      "exception": "HardwareError of the STAR driver",
+      "kind": "loud",
+      "recovery": "clear the deck, new tips, check all tubes",
+      "label": "estimate",
+      "source": "hamilton-star.md fault 11"
+    },
+    {
+      "id": "recap_failed",
+      "name": "Cap cross-threaded, seen",
+      "cause": "cap crooked on the thread",
+      "wire": "StatusMANUAL; 8 -> 137 (manual Rev. E prints 136)",
+      "exception": "FluidXError code 137 (driver:804)",
+      "kind": "loud",
+      "recovery": "person inspects, new cap, reset_error()",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:174; https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.90, 93"
+    },
+    {
+      "id": "cap_too_loose",
+      "name": "Cap too loose, sample evaporates",
+      "cause": "worn driver or torque too low",
+      "wire": "StatusOK, normal",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "recap, change cartridge, mark samples as doubtful",
+      "label": "estimate",
+      "source": "no torque value exists in the driver; https://lvl-technologies.com/wp-content/uploads/2024/12/how-to-use-SCREW-CAPS.pdf"
+    },
+    {
+      "id": "cap_too_tight",
+      "name": "Cap too tight",
+      "cause": "torque too high",
+      "wire": "StatusOK, normal; cap_left_seen at the next decap",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "correct the profile, new caps",
+      "label": "estimate",
+      "source": "same as cap_too_loose"
+    },
+    {
+      "id": "caps_on_wrong_tubes",
+      "name": "Caps on the wrong tubes",
+      "cause": "rack swapped or turned by 180 degrees between decap and recap",
+      "wire": "StatusOK, normal",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "do not use the samples, new caps, record the event",
+      "label": "estimate",
+      "source": "the driver has no rack identity"
+    },
+    {
+      "id": "caps_dropped_on_tubes",
+      "name": "Caps dropped on the open tubes",
+      "cause": "waste() with the tube rack still inside",
+      "wire": "StatusOK, normal",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "person removes them, new caps",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:1170-1175"
+    },
+    {
+      "id": "auto_home_with_caps",
+      "name": "Driver homes with caps in the head",
+      "cause": "next call after error 117/118 with auto_recover=True",
+      "wire": "Z; then StatusRECAP, ZDONE or dropped caps: real behaviour not known",
+      "exception": "FluidXError timed out after 30 s, or none",
+      "kind": "silent",
+      "recovery": "use auto_recover=False and read caps_on_pins() first",
+      "label": "measured",
+      "source": "own stand-in with the unmodified main driver; main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:1015,1051"
+    },
+    {
+      "id": "power_lost_caps_held",
+      "name": "Power lost while caps are held",
+      "cause": "power cut between decap and recap",
+      "wire": "no answer; status after restart not found",
+      "exception": "FluidXError 'No status reply' or timeout",
+      "kind": "no answer",
+      "recovery": "keep the arm away at power-on, check that the same rack is there, then attempt recap",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.58, 93"
+    },
+    {
+      "id": "estop",
+      "name": "Emergency stop pressed",
+      "cause": "person, or loose plug",
+      "wire": "StatusBUSY; e flag 11 = 1; 8 -> 238",
+      "exception": "FluidXError 'Decapper is not ready' at setup (driver:583)",
+      "kind": "loud",
+      "recovery": "release, look, reset_error()",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:216,571-589"
+    },
+    {
+      "id": "tray_blocked",
+      "name": "Tray (drawer) blocked",
+      "cause": "arm, rack or dirt in the way",
+      "wire": "8 -> 151, 153 or 154 closing; 139 or 148 opening (manual: 138, 149)",
+      "exception": "FluidXError with code",
+      "kind": "loud",
+      "recovery": "free it by hand, home",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:179,193,195-198"
+    },
+    {
+      "id": "door_blocked",
+      "name": "Safety door blocked",
+      "cause": "rack too high, cable",
+      "wire": "8 -> 112, 115, 116, 119, 121 or 141",
+      "exception": "FluidXError with code",
+      "kind": "loud",
+      "recovery": "free it, home",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:144-159,183"
+    },
+    {
+      "id": "tube_lifted",
+      "name": "Tube comes up with its cap",
+      "cause": "tube stuck in the cap",
+      "wire": "8 -> 152",
+      "exception": "FluidXError code 152",
+      "kind": "loud",
+      "recovery": "open slowly, look under the head",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:196"
+    },
+    {
+      "id": "light_curtain_dead",
+      "name": "Light curtain dirty or dead",
+      "cause": "dust, loose cable",
+      "wire": "8 -> 200, 201 or 145 to 147",
+      "exception": "FluidXError with code",
+      "kind": "loud",
+      "recovery": "clean the window, service",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:190-211"
+    },
+    {
+      "id": "wrong_cartridge",
+      "name": "Wrong cartridge",
+      "cause": "internal-thread cartridge with external-thread tubes",
+      "wire": "N gives another number; the stroke then fails like other faults",
+      "exception": "none before the stroke",
+      "kind": "silent",
+      "recovery": "compare the cartridge number at every start",
+      "label": "estimate",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:868"
+    },
+    {
+      "id": "link_cut",
+      "name": "Link cut in the middle of a cycle",
+      "cause": "cable or USB adapter gone",
+      "wire": "nothing; the cycle goes on in the machine",
+      "exception": "serial.SerialException",
+      "kind": "loud",
+      "recovery": "new driver, wait while StatusBUSY, ask the status; do not repeat decap",
+      "label": "measured",
+      "source": "own stand-in with the unmodified main driver"
+    },
+    {
+      "id": "cable_silent",
+      "name": "Cable silent, or wrong protocol mode",
+      "cause": "loose wire; setpoint 86 is not 2",
+      "wire": "nothing",
+      "exception": "FluidXError 'Decapping timed out', then 'No status reply: []'",
+      "kind": "no answer",
+      "recovery": "look at the machine's own screen, then as link_cut",
+      "label": "measured",
+      "source": "own stand-in with the unmodified main driver; main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:450"
+    },
+    {
+      "id": "flags_wrong_width",
+      "name": "Flag answer has 11 characters",
+      "cause": "firmware difference",
+      "wire": "e -> 11 digits instead of 12",
+      "exception": "FluidXError 'Unexpected extended status width' (driver:391)",
+      "kind": "loud",
+      "recovery": "use the status word, do not guess the flags",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:334-400"
+    }
+  ],
+  "open_questions": [
+    "User: accept an IntelliXcap 96 with LVL tubes in place of the LVL machine?",
+    "LVL interface: port, commands, codes, SiLA",
+    "Which numbers are right for codes 135-139, 148, 149?",
+    "What does homing do with held caps; status after a power cut with caps held",
+    "Mass of a full rack",
+    "Tip shape against the 6.55 mm tube opening",
+    "Meaning of stage_pos; does setpoint 3 equal 121 mm?",
+    "Where are frozen racks kept? The room has no freezer",
+    "LVL power, noise, free space, use with frozen tubes"
+  ]
+}

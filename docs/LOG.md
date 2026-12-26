@@ -1332,3 +1332,9 @@ refuses pick and place for a PF400 on a rail.
 Decided by Sirio: "digital model" as the term; one mock server per machine; three modes (healthy, known
 faults, hidden faults); the arm in the centre with machines on both long walls; everything automated, nobody
 inside; a plate sealer and an LVL SAFE capper/decapper join the list; focus on automation.
+
+**Later the same day:** the PF400, plate sealer and tube capper reports are finished, so the research stage is complete
+(ten reports). The unmodified drivers of the PF400, a4S sealer and IntelliXcap 96 also ran against separate mock
+processes. The PF400 report settles the arm length: extended. Surprising: LVL publishes no commands for its capper, the
+sealer driver can report an old temperature, and homing the PF400 drops a held plate. Decided by Sirio: the program
+fixes the simple faults and calls Sirio for the rest; plates and tips need stacks. Open: capper model, cold store, new layout.

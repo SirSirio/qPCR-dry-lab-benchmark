@@ -1,0 +1,879 @@
+{
+  "id": "plate-sealer",
+  "name": "Azenta Automated Roll Heat Sealer (formerly 4titude a4S), part 4ti-0665",
+  "snapshot": "2026-12-26",
+  "size_mm": {
+    "w": {
+      "value": 230,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf specifications"
+    },
+    "d": {
+      "value": 507,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf specifications"
+    },
+    "h": {
+      "value": 276,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf specifications"
+    },
+    "w_body": {
+      "value": 222,
+      "unit": "mm",
+      "label": "measured",
+      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; base pan"
+    },
+    "d_body": {
+      "value": 500,
+      "unit": "mm",
+      "label": "measured",
+      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; base pan"
+    },
+    "h_body": {
+      "value": 263,
+      "unit": "mm",
+      "label": "measured",
+      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; enclosure side"
+    },
+    "d_tray_out": {
+      "value": 672,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "507 + 165"
+    },
+    "tray_projection": {
+      "value": 165,
+      "unit": "mm",
+      "label": "measured",
+      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; carrier slide joint, 165 mm outward"
+    },
+    "h_glb": {
+      "value": 283.9,
+      "unit": "mm",
+      "label": "measured",
+      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; the roll sticks out at the top"
+    },
+    "h_large_roll": {
+      "value": 334,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "roll centre at z 202 in the GLB plus half of the largest roll, 265 mm"
+    }
+  },
+  "weight_kg": {
+    "machine": {
+      "value": 27,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; without roll"
+    },
+    "roll": {
+      "value": null,
+      "unit": "kg",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    }
+  },
+  "clearance_mm": {
+    "all_sides": {
+      "value": 300,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.9; rear included"
+    },
+    "cables": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    }
+  },
+  "utilities": {
+    "voltage_low": {
+      "value": 100,
+      "unit": "VAC",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "voltage_high": {
+      "value": 240,
+      "unit": "VAC",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "power_max": {
+      "value": 700,
+      "unit": "W",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "fuse": {
+      "value": 8,
+      "unit": "A",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "compressed_air": {
+      "value": 0,
+      "unit": "bar",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; electric motors, no air inlet"
+    },
+    "co2": {
+      "value": 0,
+      "unit": "bar",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; none"
+    },
+    "noise": {
+      "value": null,
+      "unit": "dB(A)",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, command manual, brochure"
+    },
+    "steady_heat": {
+      "value": null,
+      "unit": "W",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, brochure"
+    },
+    "room_t_min": {
+      "value": 10,
+      "unit": "°C",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "room_t_max": {
+      "value": 30,
+      "unit": "°C",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "seal_t_min": {
+      "value": 100,
+      "unit": "°C",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "seal_t_max": {
+      "value": 195,
+      "unit": "°C",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; the command manual allows 50 to 200"
+    },
+    "seal_time_min": {
+      "value": 0.1,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "seal_time_max": {
+      "value": 10,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "baud": {
+      "value": 19200,
+      "unit": "baud",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:74"
+    },
+    "data_bits": {
+      "value": 8,
+      "unit": "bit",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:75"
+    },
+    "stop_bits": {
+      "value": 1,
+      "unit": "bit",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:77"
+    }
+  },
+  "handover": {
+    "plate_seat_z": {
+      "value": 80,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "working assumption for the layout. No open source gives it. Measure it on a real machine"
+    },
+    "carrier_z": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "guide_top_z": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "plate_centre_in_front_of_face": {
+      "value": 90,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "165 mm tray projection, minus half a plate (64), minus about 11 for the tray rim. Measure it on a real machine"
+    },
+    "guide_free_zone": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "orientation": "long side of the plate points away from the machine (portrait)",
+    "plate_h_min": {
+      "value": 4,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "plate_h_max": {
+      "value": 53,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; the web page says 60"
+    },
+    "no_adapter_from": {
+      "value": 34,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    "workcell_plate_h": {
+      "value": 44.24,
+      "unit": "mm",
+      "label": "code",
+      "source": "main d176232 pylabrobot/resources/corning/axygen/plates.py:32"
+    },
+    "lid": "no lid: the film must touch the rim",
+    "layout_d": {
+      "position": "back wall between STARlet and Cytomat, front to the rail",
+      "x_min": {
+        "value": 2425,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "own proposal"
+      },
+      "x_max": {
+        "value": 2655,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "own proposal"
+      },
+      "y_front": {
+        "value": 1385,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "own proposal"
+      },
+      "y_rear": {
+        "value": 1892,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "1385 + 507"
+      },
+      "stand_top_z": {
+        "value": 270,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "own proposal; keeps the top below the turning arm, 630 mm"
+      },
+      "plate_centre_x": {
+        "value": 2540,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "own proposal"
+      },
+      "plate_centre_y": {
+        "value": 1295,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "1385 - 90"
+      },
+      "plate_seat_z": {
+        "value": 350,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "270 + 80"
+      },
+      "grip_z": {
+        "value": 370,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "seat + 20"
+      },
+      "gap_starlet": {
+        "value": 301,
+        "unit": "mm",
+        "label": "measured",
+        "source": "2425 - 2124"
+      },
+      "gap_cytomat_station": {
+        "value": 295,
+        "unit": "mm",
+        "label": "measured",
+        "source": "2950 - 2655"
+      },
+      "gap_cytomat_body": {
+        "value": 471,
+        "unit": "mm",
+        "label": "measured",
+        "source": "3126 - 2655"
+      },
+      "gap_rear": {
+        "value": 300,
+        "unit": "mm",
+        "label": "measured",
+        "source": "2192 - 1892"
+      },
+      "rail_x_standard": [
+        {
+          "value": 2056,
+          "unit": "mm",
+          "label": "measured",
+          "source": "script on prototypes/container-room/layoutd.py"
+        },
+        {
+          "value": 2546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      ],
+      "rail_x_extended": [
+        {
+          "value": 1876,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        },
+        {
+          "value": 2546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      ]
+    },
+    "rack3_shelf": {
+      "result": "reachable, but too little free space",
+      "plate_centre_x": {
+        "value": 2050,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "sealer in the middle of the shelf, front at y 650"
+      },
+      "plate_centre_y": {
+        "value": 740,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "650 + 90"
+      },
+      "plate_seat_z": {
+        "value": 1180,
+        "unit": "mm",
+        "label": "estimate",
+        "source": "shelf 1100 + 80"
+      },
+      "gap_side": {
+        "value": 140,
+        "unit": "mm",
+        "label": "measured",
+        "source": "(510 - 230) / 2"
+      },
+      "gap_rear": {
+        "value": 143,
+        "unit": "mm",
+        "label": "measured",
+        "source": "650 - 507"
+      },
+      "rail_x_standard": [
+        {
+          "value": 1606,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same script"
+        },
+        {
+          "value": 2386,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same script"
+        }
+      ],
+      "rail_x_extended": [
+        {
+          "value": 1416,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same script"
+        },
+        {
+          "value": 2486,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same script"
+        }
+      ]
+    },
+    "manual_bench": {
+      "result": "not reachable",
+      "distance": {
+        "value": 1947,
+        "unit": "mm",
+        "label": "measured",
+        "source": "last shoulder position (2546, 1045) to a plate at (4415, 1592)"
+      },
+      "reach_standard": {
+        "value": 575,
+        "unit": "mm",
+        "label": "code",
+        "source": "prototypes/container-room/layoutd.py:5"
+      },
+      "reach_extended": {
+        "value": 731,
+        "unit": "mm",
+        "label": "code",
+        "source": "prototypes/container-room/layoutd.py:6"
+      }
+    }
+  },
+  "timings_s": {
+    "cycle_max": {
+      "value": 15,
+      "unit": "s",
+      "label": "published",
+      "source": "brochure: seal cycle time < 15 seconds, https://n-genetics.com/files/co/Documents/productcatalog/azenta_30002.pdf"
+    },
+    "heat_up": {
+      "value": null,
+      "unit": "s",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, brochure"
+    },
+    "tray_move": {
+      "value": null,
+      "unit": "s",
+      "label": "not found",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, command manual"
+    },
+    "press_gas_permeable": {
+      "value": 2,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/brochures-flyers/40001-CAT-034-1221-Heat-Sealing-Comparison-Instruments-Compatibility-Table.pdf; at 170 °C. The user manual says 3 s at 175 °C"
+    },
+    "status_interval": {
+      "value": 1,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf p.7, recorded screen"
+    },
+    "driver_status_interval": {
+      "value": 2,
+      "unit": "s",
+      "label": "measured",
+      "source": "stand-in; driver skips every second frame"
+    },
+    "command_pause": {
+      "value": 0.1,
+      "unit": "s",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:94"
+    },
+    "timeout_status": {
+      "value": 20,
+      "unit": "s",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:62"
+    },
+    "timeout_tray": {
+      "value": 30,
+      "unit": "s",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:167"
+    },
+    "timeout_heat": {
+      "value": 300,
+      "unit": "s",
+      "label": "code",
+      "source": "main d176232 pylabrobot/azenta/a4s.py:200"
+    },
+    "standby_after": {
+      "value": 3600,
+      "unit": "s",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.36"
+    }
+  },
+  "pylabrobot": {
+    "class": "pylabrobot.azenta.A4S",
+    "constructor": "A4S(port: str, timeout: int = 20)",
+    "installed": "1.0.0b1, file identical to main except line endings",
+    "main_commit": "d176232",
+    "rating": "full",
+    "legacy": "pylabrobot.legacy.sealing.Sealer with A4SBackend",
+    "open_prs": "none with a4s, sealer, azenta or xpeel in the title, 2026-12-26",
+    "transport": "pylabrobot/io/serial.py: serial.Serial( at line 244 installed, 259 main",
+    "is_resource": false
+  },
+  "offline": {
+    "official_simulator": "none",
+    "tests": "none for the a4S",
+    "tcp_stand_in_possible": true,
+    "proof": "unmodified installed and main driver ran setup, close, open, seal, stop against a separate process",
+    "connection": "replace serial.Serial by serial.serial_for_url, port socket://127.0.0.1:PORT"
+  },
+  "model_3d": {
+    "file": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb",
+    "licence": "MIT, repository licence",
+    "format": "GLB, Draco compressed, metres, Z up, front at y = 0",
+    "bytes": {
+      "value": 513948,
+      "unit": "byte",
+      "label": "measured",
+      "source": "own reader"
+    },
+    "triangles": {
+      "value": 125370,
+      "unit": "triangles",
+      "label": "measured",
+      "source": "own reader"
+    },
+    "w": {
+      "value": 230,
+      "unit": "mm",
+      "label": "measured",
+      "source": "own reader"
+    },
+    "d": {
+      "value": 507,
+      "unit": "mm",
+      "label": "measured",
+      "source": "own reader"
+    },
+    "h": {
+      "value": 283.9,
+      "unit": "mm",
+      "label": "measured",
+      "source": "own reader"
+    },
+    "movable_nodes": "six named joint nodes, but empty: moving them moves nothing",
+    "tray_travel": {
+      "value": 165,
+      "unit": "mm",
+      "label": "measured",
+      "source": "JOINT_Plate_carrier_slide limits"
+    }
+  },
+  "peeler": {
+    "name": "Azenta XPeel",
+    "needed": false,
+    "w": {
+      "value": 373.9,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+    },
+    "d": {
+      "value": 637.8,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+    },
+    "h": {
+      "value": 373.4,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+    },
+    "weight": {
+      "value": 35,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+    },
+    "transport": "RS-232, 9600 baud, 8N1",
+    "pylabrobot": "full; use main (fix #1473)"
+  },
+  "faults": [
+    {
+      "id": "heater-not-reached",
+      "name": "F01 Heater does not reach the temperature",
+      "cause": "Weak or broken heater, wrong target, cold room",
+      "wire": "First only normal `T` frames with heater state 2 (heating). Later perhaps error code 06",
+      "exception": "TimeoutError after 300 s, a4s.py:235. With code 06: RuntimeError, a4s.py:127",
+      "kind": "loud",
+      "seen": "Temperature stays low, the Seal icon stays grey",
+      "tell_apart": "Code 06 and a flat temperature curve. A stale buffer (F14) shows no curve at all",
+      "recovery": "Stop using the sealer. Heater off, call service. Keep the plate on another station",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64 (codes); a4s.py:235"
+    },
+    {
+      "id": "heater-too-hot",
+      "name": "F02 Heater too hot, or its sensor is wrong",
+      "cause": "Sensor or control failure: codes 01 (over 210 °C), 05 (detection abnormal), 07 (inaccurate), 12 (value not updated for 10 s)",
+      "wire": "`T` frame, system state 3, error field 01, 05, 07 or 12",
+      "exception": "RuntimeError, a4s.py:127",
+      "kind": "loud",
+      "seen": "Error window on the screen",
+      "tell_apart": "The two digits in the message",
+      "recovery": "Take the plate away if the tray is out. Power off, call service",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64"
+    },
+    {
+      "id": "tray-does-not-close",
+      "name": "F03 Tray does not close",
+      "cause": "Something in the way: a cut seal, a badly seated plate, the arm still there",
+      "wire": "`T` frame, system state 3, error field 03",
+      "exception": "RuntimeError, a4s.py:127",
+      "kind": "loud",
+      "seen": "Tray stops half way",
+      "tell_apart": "03 = closing, 04 = opening. The arm must be out",
+      "recovery": "Arm away, look, remove the obstacle, `system_reset()`, `open()`",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64; exception seen in the stand-in run"
+    },
+    {
+      "id": "tray-does-not-open",
+      "name": "F04 Tray does not open, the plate is locked in",
+      "cause": "Film jam, plate stuck, motor or sensor fault",
+      "wire": "`T` frame, system state 3, error field 04",
+      "exception": "RuntimeError, a4s.py:127",
+      "kind": "loud",
+      "seen": "Plate stays inside",
+      "tell_apart": "The open bit stays 0",
+      "recovery": "Heater off first, because the block is just above the plate. A person frees it",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64"
+    },
+    {
+      "id": "block-stuck",
+      "name": "F05 Heater block cannot go up, or the plate sticks to it",
+      "cause": "Molten film on the block, broken drive: codes 02 and 11",
+      "wire": "`T` frame, system state 3, error field 02 or 11",
+      "exception": "RuntimeError, a4s.py:127",
+      "kind": "loud",
+      "seen": "Block stays down, tray cannot move",
+      "tell_apart": "Heater-up bit 0, heater-down bit 1",
+      "recovery": "**Heater off at once** and note the time: the cells are warming. A person frees the plate",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64; exception seen in the stand-in run"
+    },
+    {
+      "id": "motor-overcurrent",
+      "name": "F06 Motor blocked (over-current)",
+      "cause": "Jammed film, plate too high, mechanical damage: codes 09 (tray motor) and 10 (heater motor)",
+      "wire": "`T` frame, system state 3, error field 09 or 10",
+      "exception": "RuntimeError, a4s.py:127",
+      "kind": "loud",
+      "seen": "Machine stops",
+      "tell_apart": "09 or 10 instead of 02, 03, 04",
+      "recovery": "Power off, remove the jam, check the plate height. Service if it returns",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64"
+    },
+    {
+      "id": "film-out",
+      "name": "F07 Film roll empty, or film not picked up",
+      "cause": "Roll finished, or the film fell off the vacuum cups",
+      "wire": "On-screen message, needs a finger on the screen. What goes over the cable: **not found**. Perhaps warning field not 0",
+      "exception": "The driver never looks at the warning field. Likely TimeoutError after 20 s, a4s.py:162",
+      "kind": "no answer",
+      "seen": "\"Seal film has run out!\" or \"No sealing film detected!\"",
+      "tell_apart": "Count the seals yourself (5000 per 610 m roll). Print `warning_code`",
+      "recovery": "A person loads a new roll at the screen. Then check the plate: is there a seal or not?",
+      "label": "estimate",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.59-63 (texts); the wire part is a guess"
+    },
+    {
+      "id": "no-plate",
+      "name": "F08 No plate, or adapter missing",
+      "cause": "Arm dropped the plate, or a plate below 34 mm stands without an adapter",
+      "wire": "On-screen message. Wire: **not found**",
+      "exception": "Likely TimeoutError after 20 s, a4s.py:162",
+      "kind": "no answer",
+      "seen": "\"Seal incomplete. Refer to manual for suitable plate support and press OK to resume\"",
+      "tell_apart": "Same exception as F07. Ask the arm: did the gripper feel a plate?",
+      "recovery": "Person presses OK, removes the loose film from the tray, then retry",
+      "label": "estimate",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.59-63 (texts); the wire part is a guess"
+    },
+    {
+      "id": "inspection-door-open",
+      "name": "F09 Inspection door open",
+      "cause": "Door on the left side not closed after a check",
+      "wire": "On-screen message, needs a power cycle. Wire: **not found**",
+      "exception": "Unknown. If the stream stops: TimeoutError, a4s.py:110",
+      "kind": "no answer",
+      "seen": "\"Safety fault detected! Please power off the unit...\"",
+      "tell_apart": "The screen text. The clean-door bit (8) may change",
+      "recovery": "Close the door, switch off and on, `setup()` again, heat again",
+      "label": "estimate",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.59-63 (texts); the wire part is a guess"
+    },
+    {
+      "id": "plate-rotated",
+      "name": "F10 Plate turned by 180°",
+      "cause": "Arm or a nest turned the plate",
+      "wire": "Normal frames",
+      "exception": "none",
+      "kind": "silent",
+      "seen": "Nothing. The nest has corner guides, no key",
+      "tell_apart": "Barcode side, camera, or a marker well in the reader",
+      "recovery": "Correct the plate map, or turn the plate. No need to unseal",
+      "label": "estimate",
+      "source": "no orientation key is described in https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+    },
+    {
+      "id": "partial-seal",
+      "name": "F11 Seal wrinkled or open at some wells",
+      "cause": "Dirty block, liquid on the rim, worn film, time or temperature wrong for this film",
+      "wire": "Normal frames, state goes 1 then 0, cycle counter +1",
+      "exception": "none",
+      "kind": "silent",
+      "seen": "Only a look at the plate shows it. Later: evaporation, leaks in the centrifuge",
+      "tell_apart": "Weigh the plate before and after storage, or use a camera",
+      "recovery": "Seal a second time or replace the film. Never spin a doubtful plate",
+      "label": "code",
+      "source": "a4s.py:204 returns on idle; stand-in run"
+    },
+    {
+      "id": "wrong-film",
+      "name": "F12 Gas-tight film on living cells",
+      "cause": "Wrong roll loaded. The machine does not know which film it has",
+      "wire": "Normal frames",
+      "exception": "none",
+      "kind": "silent",
+      "seen": "Cells stop growing after hours or days",
+      "tell_apart": "Read the film number at loading and store it in the program",
+      "recovery": "Open or pierce the seal as soon as possible, move the cells to a breathing cover",
+      "label": "estimate",
+      "source": "No film-type field exists in https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf"
+    },
+    {
+      "id": "command-rejected",
+      "name": "F13 Command refused or machine busy",
+      "cause": "Value out of range, bad checksum, or a command during a cycle",
+      "wire": "`*N..` or `*X..`, then normal frames",
+      "exception": "None for `set_time()`. `close()`: TimeoutError after 30 s, a4s.py:175",
+      "kind": "silent",
+      "seen": "Nothing moves, or the old sealing time is used",
+      "tell_apart": "Look for `*N` or `*X` in the log of the bytes",
+      "recovery": "Check the values before sending: time 0.1 to 10 s. Wait for idle, send again",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf (answers); effect seen in the stand-in run"
+    },
+    {
+      "id": "stale-status",
+      "name": "F14 Driver reads old status frames",
+      "cause": "The machine sends a status every second. The driver does not empty the buffer first",
+      "wire": "Correct frames, but old ones",
+      "exception": "none",
+      "kind": "silent",
+      "seen": "\"Temperature reached\" after 0.1 s, but the block is cold",
+      "tell_apart": "The clock inside the `T` frame is old",
+      "recovery": "Call `await sealer.io.reset_input_buffer()` before every command",
+      "label": "measured",
+      "source": "a4s.py:96, 115; stand-in run"
+    },
+    {
+      "id": "power-saving",
+      "name": "F15 Block has gone to standby",
+      "cause": "Power saving is on by default: after 1 h the block goes to 100 °C",
+      "wire": "`T` frames with falling temperature",
+      "exception": "none",
+      "kind": "silent",
+      "seen": "First seal after a pause is late or weak",
+      "tell_apart": "Temperature about 100 °C, nobody asked for it",
+      "recovery": "Switch power saving off at the screen, or set the temperature again after emptying the buffer (F14)",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.36-37"
+    },
+    {
+      "id": "cut-seal-on-tray",
+      "name": "F16 Loose cut film on the tray",
+      "cause": "\"Close\" at the touch screen cuts a film, which then lies on the tray. Not known if the remote close does the same",
+      "wire": "Normal, or later error 03",
+      "exception": "none, or RuntimeError, a4s.py:127",
+      "kind": "silent",
+      "seen": "Loose film on or under the plate",
+      "tell_apart": "Camera, or the plate sits too high for the arm",
+      "recovery": "Remove the film before the next plate",
+      "label": "published",
+      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf (tray and warning sections)"
+    },
+    {
+      "id": "cable-lost",
+      "name": "F17 Cable or link lost during a seal",
+      "cause": "Serial cable pulled, machine without power",
+      "wire": "Silence",
+      "exception": "TimeoutError about 20 s after the last byte, a4s.py:110. A dead USB adapter: SerialException",
+      "kind": "no answer",
+      "seen": "The machine finishes the seal alone, or stops without power",
+      "tell_apart": "`request_status()` fails too. In F07 and F08 it still works",
+      "recovery": "Do **not** send the seal again. New connection, read status and the cycle counter: did it go up by 1?",
+      "label": "measured",
+      "source": "stand-in run (20.2 s)"
+    },
+    {
+      "id": "garbled-frame",
+      "name": "F18 Damaged frame",
+      "cause": "Electrical noise, bad cable",
+      "wire": "`T` frame with a wrong byte",
+      "exception": "UnicodeDecodeError, a4s.py:111, or ValueError / IndexError, a4s.py:122-146. A wrong digit gives no error",
+      "kind": "loud",
+      "seen": "Single failure, next call works",
+      "tell_apart": "The driver never checks the checksum",
+      "recovery": "Read the status again. Do not repeat the movement blindly",
+      "label": "measured",
+      "source": "stand-in run"
+    },
+    {
+      "id": "float-time",
+      "name": "F19 Sealing time given as 2.0 or 2.5",
+      "cause": "Driver bug: the text format needs a whole number",
+      "wire": "The heat command is sent, the seal command never",
+      "exception": "ValueError `Unknown format code 'd'`, a4s.py:190",
+      "kind": "loud",
+      "seen": "Block gets hot, nothing is sealed",
+      "tell_apart": "Comes after the heating wait, not at once",
+      "recovery": "Use whole seconds (`2`). For 2.5 s send `*00DT=0025zz!` and `*00GS=zz!` with `send_command()`",
+      "label": "measured",
+      "source": "stand-in run"
+    },
+    {
+      "id": "error-blocks-stop",
+      "name": "F20 Error stays, reset and stop fail too",
+      "cause": "The fault is still there, so each new status raises again",
+      "wire": "`T` frame with the same error field after `*00SR=zz!`",
+      "exception": "RuntimeError, a4s.py:127 from `system_reset()` and `stop()`",
+      "kind": "loud",
+      "seen": "The heater may stay on. The port stays open",
+      "tell_apart": "Same code again and again",
+      "recovery": "Remove the cause. If needed switch the machine off. Then `await sealer.io.stop()` closes the port",
+      "label": "measured",
+      "source": "stand-in run"
+    }
+  ],
+  "open_questions": [
+    "What does the machine send for film empty, no plate and inspection door? Warning numbers are not in the public manuals",
+    "Does GS close and open the tray by itself, and which state follows (0 or 4)?",
+    "Does the remote close command cut a film, as the touch screen does?",
+    "Heat-up time, tray time, noise, steady heat, weight of a full roll",
+    "Meaning of bit 1024, of the last two T fields, of 005 in the D frame and of the C frame",
+    "Polarity of the seal-roll bit: 0 in both healthy examples",
+    "Does the 300 mm rule of the maker allow less at the sides?",
+    "Has the breathable film been tested with shaken CHO cells in 24 deep-well plates?",
+    "Membrane or lid for the culture plates: decision still open"
+  ]
+}

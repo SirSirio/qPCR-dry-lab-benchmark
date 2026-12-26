@@ -40,6 +40,8 @@ and plate contents alone unless Sirio brings them back.
 | Everything is automated and nobody is inside; no manual pipettes in the model | 2026-12-26 |
 | The workcell includes a **plate sealer** (model not chosen yet) | 2026-12-26 |
 | The workcell includes a **tube capper/decapper**: LVL Technologies SAFE | 2026-12-26 |
+| Who fixes a fault: **both**. The program fixes the simple, safe cases and calls Sirio for the rest | 2026-12-26 |
+| The workcell needs stacks of plates and tips; plates in an **Agilent BenchCel 4R** | 2026-12-26 |
 
 ## Recommended, not yet confirmed by Sirio
 
@@ -54,6 +56,9 @@ and plate contents alone unless Sirio brings them back.
 | Lab clock | Fast while machines work, jumps when nothing happens | Two weeks ran in 24.5 s in a prototype |
 | Hidden mode | About one run in four has no fault, and the player knows this rule | Otherwise the player always expects a fault |
 | Machines on shelves | Yes, on one long wall | Saves floor space |
+| Arm length | **Extended**, with the v23 gripper | In layout D it reaches the Cytomat from 220 mm of rail; the standard arm only from the last 60 mm. Both can turn at every tested rail position (`pf400.md` §5) |
+| Plate sealer | Azenta a4S, on a low stand between STARlet and Cytomat | Only sealer PyLabRobot rates "full"; public command manual; no compressed air |
+| Capper | Build the mock as an Azenta IntelliXcap 96 with LVL tubes | LVL publishes no commands and PyLabRobot has no LVL driver. **Replaces the machine Sirio named, so Sirio must agree** |
 | Layout | **D**: PF400 on a 2.0 m floor rail in the centre, reader and centrifuge in racks on the front wall, STARlet on the back wall, Cytomat sideways at the rail end | The arm reaches all four hand-over points; no overlaps in the layout script |
 | Arm column | 1160 mm of vertical travel | Hand-overs lie 645 to 1088 mm above the floor; the PF400 report gives about 155 to 1315 mm for this column |
 | STARlet autoload | Leave it out | With it, 431 mm stays free opposite the reader; the arm needs 604 mm to turn |
@@ -61,15 +66,18 @@ and plate contents alone unless Sirio brings them back.
 ## Still open
 
 1. Confirm layout D and its rail. PyLabRobot refuses pick and place on a rail, so we would write that part.
-2. Standard or extended arm: **the two reports disagree.** `container-room.md` takes the standard arm, because the
-   extended one can turn only at one end of the rail. `pf400.md` takes the extended one. Settle it with one
-   reach-and-collision script over layout D.
-3. Check the arm in detail: its paths between stations, and whether it touches the MicroSpin housing. Arm and
-   gripper sizes in layout D must be compared with the PF400 report.
-4. Plate sealer: which model, where it stands, and which seal. **Culture plates must breathe**, so a
+2. Redo layout D with the extended arm, sealer, capper, BenchCel and cold store, without the manual bench (the arm
+   cannot reach that space). Correct the arm sizes in `layoutd.py` as listed in `pf400.md` §5.
+3. Check the arm's paths between stations. Only the end positions and the turn were checked.
+4. Capper: LVL or IntelliXcap (above). Seal type on the plates: **culture plates must breathe**, so a
    gas-tight seal is only for plates that do not go back to the incubator.
 5. Membrane or lid on the culture plates (brief, open decision 1). Set aside with the biology.
 6. Scope of the first run: how many plates, how many simulated days, and what "it works" means.
+7. Tip boxes: the BenchCel driver on main accepts only `Plate` (`benchcel.py:1272`, `code`), so tips need another place.
+   Proposal: the four-level storage rack of layout D, served by the arm. Reach not checked.
+8. Cold storage: fridge, freezer or both. Candidates on main: HighRes TundraStore (-20 to 4 °C, TCP, "not
+   hardware-verified") and Liconic STX (serial, experimental; `_DF` is the deep freezer). The TundraStore 3D file in
+   PR 1484 measures 864 x 914 x 1397 mm. Neither the BenchCel nor a cold store is in layout D yet.
 
 ## Research status
 
@@ -77,20 +85,21 @@ and plate contents alone unless Sirio brings them back.
 |---|---|
 | Cytomat, MicroSpin, Cytation 5, Hamilton STAR, mock servers, 3D and hand-overs | finished |
 | Container room | finished, with layouts A, B, C and D |
-| PF400 | report written; its agent was still making last changes at 13:40 |
-| Plate sealer | in progress |
-| Tube capper/decapper (LVL Technologies SAFE) | in progress |
+| PF400 | finished |
+| Plate sealer | finished |
+| Tube capper/decapper | finished |
 
 ## Before the reports are committed
 
-- Done: the link to a container specification marked confidential, and figures resting on it alone, are gone.
+- Done: links to a container specification and a sealer drawing marked confidential are gone. Sealer sizes now rest on
+  the open manual and 3D file; its plate seat height is only a working assumption.
 - Check the finished reports against each other: machine sizes, hand-over heights and arm reach.
 - Real reply texts are partly inferred from PyLabRobot's code. Keep the `label` on each one.
 
 ## Next steps
 
-1. Check layout D against the PF400 report, then confirm the layout.
-2. Finish the plate sealer report, and use the freed manual-bench space of layout D if the arm can reach it.
+1. Settle the capper model and the cold store with Sirio.
+2. Redo layout D with all machines and confirm it.
 3. Settle the open points above.
 4. Write the design document, then numbered task files, as for the earlier plans.
 5. Build one machine first: the MicroSpin mock with faults, because its mock server already exists.

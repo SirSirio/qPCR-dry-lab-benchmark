@@ -1,6 +1,6 @@
 {
   "id": "pf400",
-  "name": "Brooks PreciseFlex 400 (PF400), extended reach, 1160 mm Z, s23 gripper, on a 2.0 m rail",
+  "name": "Brooks PreciseFlex 400 (PF400), extended reach, 1160 mm Z, v23 gripper, on a 2.0 m rail",
   "snapshot": "2026-12-26",
   "size_mm": {
     "w": {
@@ -279,16 +279,16 @@
       "source": "(1130-234)/2; escape route needs 900, see container-room.md"
     },
     "shelf_free_height_gripper_only": {
-      "value": 86,
+      "value": 91,
       "unit": "mm",
       "label": "estimate",
-      "source": "20 + 46 (code) + 10 lift + 10 air, s23"
+      "source": "20 + 51.25 (code) + 10 lift + 10 air, v23"
     },
     "shelf_free_height_with_outer_link": {
-      "value": 125,
+      "value": 131,
       "unit": "mm",
       "label": "estimate",
-      "source": "20 + 85.2 (code) + 10 + 10, s23"
+      "source": "20 + 90.5 (code) + 10 + 10, v23"
     },
     "shelf_free_height_recommended": {
       "value": 200,
@@ -400,16 +400,16 @@
           "source": "robot height + carriage top"
         },
         "grip_low": {
-          "value": 159,
+          "value": 154,
           "unit": "mm",
           "label": "estimate",
           "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset"
         },
         "grip_high": {
-          "value": 559,
+          "value": 554,
           "unit": "mm",
           "label": "estimate",
-          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; s23"
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; v23. s23: 5 mm higher"
         },
         "fits_under_2348": true
       },
@@ -427,16 +427,16 @@
           "source": "robot height + carriage top"
         },
         "grip_low": {
-          "value": 159,
+          "value": 154,
           "unit": "mm",
           "label": "estimate",
           "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset"
         },
         "grip_high": {
-          "value": 909,
+          "value": 904,
           "unit": "mm",
           "label": "estimate",
-          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; s23"
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; v23. s23: 5 mm higher"
         },
         "fits_under_2348": true
       },
@@ -454,16 +454,16 @@
           "source": "robot height + carriage top"
         },
         "grip_low": {
-          "value": 159,
+          "value": 154,
           "unit": "mm",
           "label": "estimate",
           "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset"
         },
         "grip_high": {
-          "value": 1319,
+          "value": 1314,
           "unit": "mm",
           "label": "estimate",
-          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; s23"
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; v23. s23: 5 mm higher"
         },
         "fits_under_2348": true
       }
@@ -473,7 +473,7 @@
       "value": 126,
       "unit": "mm",
       "label": "estimate",
-      "source": "162 - 36: before the outer link enters"
+      "source": "162 - 36: before the outer link enters, v23; s23 110"
     },
     "window_along_rail_strip_800": {
       "from": {
@@ -501,6 +501,106 @@
         "unit": "mm",
         "label": "measured",
         "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+      }
+    },
+    "layout_d_shoulder_x": {
+      "cytation5": {
+        "from": {
+          "value": 546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "scripts run with the boxes of container-room layout D, 20 mm air, v23"
+        },
+        "to": {
+          "value": 846,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      },
+      "star_nest": {
+        "from": {
+          "value": 546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "scripts run with the boxes of container-room layout D, 20 mm air, v23"
+        },
+        "to": {
+          "value": 866,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      },
+      "microspin": {
+        "from": {
+          "value": 1606,
+          "unit": "mm",
+          "label": "measured",
+          "source": "scripts run with the boxes of container-room layout D, 20 mm air, v23"
+        },
+        "to": {
+          "value": 2326,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      },
+      "cytomat_along_rail": {
+        "from": {
+          "value": 2326,
+          "unit": "mm",
+          "label": "measured",
+          "source": "scripts run with the boxes of container-room layout D, 20 mm air, v23"
+        },
+        "to": {
+          "value": 2546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      },
+      "cytomat_from_side": {
+        "from": {
+          "value": 2446,
+          "unit": "mm",
+          "label": "measured",
+          "source": "scripts run with the boxes of container-room layout D, 20 mm air, v23"
+        },
+        "to": {
+          "value": 2546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      },
+      "turn": {
+        "from": {
+          "value": 546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "scripts run with the boxes of container-room layout D, 20 mm air, v23"
+        },
+        "to": {
+          "value": 2546,
+          "unit": "mm",
+          "label": "measured",
+          "source": "same"
+        }
+      }
+    },
+    "layout_d_standard_arm_cytomat": {
+      "from": {
+        "value": 2486,
+        "unit": "mm",
+        "label": "measured",
+        "source": "same"
+      },
+      "to": {
+        "value": 2546,
+        "unit": "mm",
+        "label": "measured",
+        "source": "same"
       }
     },
     "grip_sides": {
@@ -1032,7 +1132,8 @@
     "column height: two maker manuals differ by 33 mm",
     "exact place of the foot plate on the carriage",
     "speed at which medium spills",
-    "user decision: rail in the middle leaves no walkway or escape route",
-    "user decision: one or two turning places, s23 or v23"
+    "user decision: standard or extended arm (extended advised)",
+    "user decision: one turning place, or side grips at Cytation and Cytomat",
+    "paths between the stations of layout D not checked, only end positions and the turn"
   ]
 }
