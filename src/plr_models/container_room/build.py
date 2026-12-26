@@ -81,7 +81,11 @@ def profile(size, at, axis=None):
             place = [0, 0, 0]
             place[index], place[others[0]], place[others[1]] = level, at[others[0]] + p * wide, at[others[1]] + q * deep
             corners.append(b.verts.new(place))
-        b.faces.new(corners).material_index = 1
+        end = b.faces.new(corners)
+        end.material_index = 1
+        end.normal_update()
+        if (end.normal[index] > 0) != (level > at[index]):  # it must look outwards
+            end.normal_flip()
     b.normal_update()
     b.to_mesh(thing.data)
     b.free()
@@ -222,7 +226,7 @@ def rail(size):
     made = [body, *[bt.box("tape", (long - 2 * cap, 1.5, top - low), (cap, y, low), material="groove") for y in (1.9, deep - 3.4)]]
     for x in (0, long - cap):
         made.append(bt.box("end cap", (cap - 1, deep, high), (x if x == 0 else x + 1, 0, 0), 3, 1, "rail_white"))
-        made += [bolt((0.6 if x == 0 else long - 0.6, y, z), "-x" if x == 0 else "x", 3.5, 0.6, "groove") for y in (12, deep - 12) for z in (14, high - 14)]
+        made += [bolt((0.3 if x == 0 else long - 0.3, y, z), "-x" if x == 0 else "x", 3.5, 0.6, "groove") for y in (12, deep - 12) for z in (14, high - 14)]
     # the sockets, seen from outside: right is towards -y. Places from the maker's picture of the panel.
     stick = V["socket stick-out"]
 
@@ -295,6 +299,7 @@ def wall(size):
     first = (long - count * V["outer rib pitch"]) / 2
     shape = [(-28, 0), (-16, 6), (16, 6), (28, 0)]
     made += [bt.extrude("outer bead", shape, high - 160, (first + i * V["outer rib pitch"], deep - 6, 80), "z", material="shell_white") for i in range(count + 1)]
+    made += [bt.box("outer seam", (long, 2, 6), (0, deep - 7.5, z), material="mid_grey") for z in (50, high - 10)]
     for x in (long * 0.3, long * 0.72):                     # the red and white load-line labels of the photo, without words
         made += [bt.box("label", (60, 0.5, 67), (x - 30, bead - 0.5, high - 132), material="panel_white"),
                  bt.box("label head", (60, 0.5, 18), (x - 30, bead - 0.5, high - 65), material="red_plastic")]
@@ -309,7 +314,7 @@ def ceiling(size):
     strip, inside = V["corner strip"], ROOM["size"][1]
     edge = (wide - inside) / 2
     made = [bt.box("roof", (long, wide, high - strip), (0, 0, strip), 2, 1, "shell_white"),
-            bt.box("inside", (long, inside, 1), (0, edge, strip - 1), material="ceiling_white")]
+            bt.box("inside", (long, inside, 0.4), (0, edge, strip - 0.8), material="ceiling_white")]
     for side in (0, 1):
         shape = [(0, 0), (4, 0), (strip, strip - 4), (strip, strip), (0, strip)]
         if side:
@@ -502,6 +507,8 @@ def open_container(room):
     made += cut_off(only_facing([t for t in put(floor(ground.size), ground) if t.name.split(".")[0] != "slab"], (0, 0, 1), -0.5), near)
     made.append(bt.box("slab", (far - near, V["outside width"], low - V["floor bar height"] - 2), (near, -side, -low), 2, 1, "shell_white"))
     made += [bt.box("edge", (far - near, side, V["floor bar height"] + 2), (near, y, -V["floor bar height"] - 2), material="shell_white") for y in (-side, width)]
+    under = bt.box("dark", (2, width, V["floor bar height"] + 42), (near, 0, -V["floor bar height"]), material="groove")
+    made += only_facing([under], (1, 0, 0))                 # or one would look out between the floor bars, below the end panel
     made.append(bt.box("threshold", (far - length + 25, width, V["floor bar height"]), (length - 25, 0, -V["floor bar height"] - 2), material="trim"))
     return made
 
@@ -540,12 +547,11 @@ def build(rooms):
     return drawn
 
 
-def pictures(room, drawn):
-    """Rail and rack. The pictures of the whole room come from PyLabRobot's viewer: only there one looks through the walls as intended."""
-    things = {name: drawn[file] for name, file in pieces.files(room).items()}
-    carriage = bt.move(bt.copy(things["carriage"]), (1000, 0, 0))
-    bt.render(HERE / "preview" / "rail.png", (62, 28), [things["rail"], carriage], 1200, 600)
-    bt.render(HERE / "preview" / "rack.png", (150, 20), [things["racks_ab"], things["cooler"]], 1000, 900)
+def picture_of_the_rail(room, drawn):
+    """All other pictures come from PyLabRobot's viewer: only there one looks through the walls as intended."""
+    names = pieces.files(room)
+    carriage = bt.move(bt.copy(drawn[names["carriage"]]), (1000, 0, 0))
+    bt.render(HERE / "preview" / "rail.png", (62, 28), [drawn[names["rail"]], carriage], 1200, 600)
 
 
 if __name__ == "__main__":
@@ -555,4 +561,4 @@ if __name__ == "__main__":
     made = build(rooms)
     bt.measure(HERE)
     if "--render" in bt.arguments():
-        pictures(rooms[0], made)
+        picture_of_the_rail(rooms[0], made)

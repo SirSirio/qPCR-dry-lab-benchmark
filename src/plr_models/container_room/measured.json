@@ -1,10 +1,10 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "glb/rail_2381.glb": "ee07bd3ca9f81b55d4d48f83fa41284f9e2978dc4837f321e2ec4f0502a9c010",
+  "glb/rail_2381.glb": "9ae1699ba3b0f3b74e0a125cbe34e020af760a6dd71b461d821e04abc6890a46",
   "glb/carriage.glb": "3bb72355ea5af8c22d15412830b7ab22ce3eb2b316c8cb63046dd7a4736da45a",
-  "glb/container_closed_5451x2290x2264.glb": "d0dba93ec4ae15aef2bbefb6d2cb51a61b26016407ba902f4fdc3551f7b8efba",
-  "glb/container_open_5451x2290x2264.glb": "bcfa2ff4e944f7fe20977768c7b7d5869f9c483c94b18ad6154925f0a048658f"
+  "glb/container_closed_5451x2290x2264.glb": "c08aa903f0ca0ecee4688f4dbff342429f99bdd957570a845b0e5af19d870b1d",
+  "glb/container_open_5451x2290x2264.glb": "acfc440c1a04373279597ac24e2a92fc36264b4929d754c954d1d1016920feea"
  },
  "probes": [
   {
@@ -88,7 +88,7 @@
    "hit": [
     2700.0,
     400.0,
-    2263.0
+    2263.2
    ]
   },
   {

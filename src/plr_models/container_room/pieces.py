@@ -212,7 +212,8 @@ def _furniture(room: dict) -> List[Piece]:
         elif kind == "nest" and h > NEST_BOARD:     # a flat nest without height is only its corner guides
             made.append(Piece(name, "nest", (w, d, NEST_BOARD), (x, y, z + h - NEST_BOARD), name))
             made += _nest_holder(name, boxes)
-    made += _legs(boxes) + _shelf_holders(boxes) + _brackets(boxes) + _table_beams(boxes) + _rack_tops(boxes)
+    made += _legs(boxes) + _shelf_holders(boxes) + _table_beams(boxes) + _rack_tops(boxes)
+    made += [angle for angle in _brackets(boxes) if not any(_overlap(angle, piece) for piece in made)]     # the bar of a nest may be there
     for place in plate_places(room) + _labware_places(room):
         (x, y, z), (w, d, _) = place.middle, GUIDES
         if place.turn:
@@ -297,6 +298,11 @@ def _holds(post: tuple, shelf: tuple) -> bool:
     """Whether a post stands right at the shelf, or right under it."""
     gaps = [max(post[i], shelf[i]) - min(post[i] + post[i + 3], shelf[i] + shelf[i + 3]) for i in range(3)]
     return max(gaps) <= 1
+
+
+def _overlap(one: Piece, two: Piece) -> bool:
+    (a, b), (c, d) = one.corners(), two.corners()
+    return all(min(b[i], d[i]) - max(a[i], c[i]) > 1 for i in range(3))
 
 
 def _shelf_holders(boxes: dict) -> List[Piece]:

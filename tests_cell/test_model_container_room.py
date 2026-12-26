@@ -30,8 +30,11 @@ def with_moved_machines(version):
     """A room as it can become when machines move and their shelves go along: other heights, a deeper Cytomat shelf on a lower post."""
     data = copy.deepcopy(pieces.load_room(version))
     boxes = data["boxes"]
-    for name in ("rackA_shelf900", "benchcel_table", "microspin_frame"):
+    top = max((name for name in boxes if name.startswith("rackA_shelf") and boxes[name][2] < 1000), key=lambda name: boxes[name][2])
+    for name in (top, "benchcel_table", "microspin_frame"):
         boxes[name][2] -= 37
+    if boxes["cyto_post3"][2] + boxes["cyto_post3"][5] <= boxes["cytomat_shelf"][2]:
+        return data                             # that one has moved in the room file already
     for name in ("cyto_post0", "cyto_post1", "cyto_post2", "cytomat_skid", "cytomat_shelf", "cytomat_cold", "cytomat_warm"):
         boxes[name][0] += 66.5
     x, y, z, w, d, _ = boxes["cytomat_shelf"]
@@ -159,10 +162,11 @@ def test_every_shelf_is_held_at_its_four_corners(any_room):
 
 
 def test_a_shelf_in_the_air_is_noticed(data, monkeypatch):
-    """The two tests above must be able to fail: here without the beams and struts that hold the shelves."""
+    """The two tests above must be able to fail: here without what holds the shelves and the nests."""
     monkeypatch.setattr(pieces, "_shelf_holders", lambda boxes: [])
+    monkeypatch.setattr(pieces, "_nest_holder", lambda name, boxes: [])
     monkeypatch.setattr(pieces, "_stands", pieces._stands.__wrapped__)
-    with pytest.raises(AssertionError, match="cytomat_shelf"):
+    with pytest.raises(AssertionError, match="hang in the air.*nest"):
         test_everything_stands_on_the_floor(data)
     with pytest.raises(AssertionError, match="nothing at its"):
         test_every_shelf_is_held_at_its_four_corners(data)
@@ -176,6 +180,13 @@ def test_pieces_without_a_box_stand_in_free_space(any_room):
         for other, box in any_room["boxes"].items():
             if other != piece.box:              # a holder reaches into the box of the thing that it carries
                 assert gap(own, box) >= -1, f"{name} cuts {-gap(own, box):g} mm into {other}"
+
+
+def test_no_two_pieces_cut_into_each_other(any_room):
+    found = [(name, box) for name, (piece, box) in drawn_boxes(any_room).items() if not piece.kind.startswith("guides")]
+    for k, (name, box) in enumerate(found):
+        for other, its_box in found[k + 1:]:
+            assert gap(box, its_box) >= -1, f"{name} and {other}"
 
 
 def test_solid_parts_are_the_boxes_and_the_pieces_nobody_knew(data):
