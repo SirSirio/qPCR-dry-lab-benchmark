@@ -350,7 +350,9 @@ under = SEAT - v["frame thickness"]
 tray_frame = bt.plate("frame", (2 * fx, 2 * fy, v["frame thickness"]), (-fx, centre - fy, under), 5, 0.6, material=ALU)
 px, py = v["pocket half size"]
 bt.cut(tray_frame, bt.plate("pocket", (2 * px, 2 * py, 10), (-px, centre - py, SEAT - 2), 5, 0), inside=ALU)
-tray = [tray_frame]
+tray_screws = [(sx * x, centre + sy * y, top, radius) for sx in (-1, 1) for sy in (-1, 1) for x, y, top, radius in ((44.8, 53, SEAT, 2.8), (31.5, 41, SEAT - 2, 3.4))]
+bt.cut(tray_frame, *[bt.cylinder("recess", radius + 1, 6, (x, y, top - 0.9), sides=20) for x, y, top, radius in tray_screws], inside="mid_grey")
+tray = [tray_frame] + [bright_screw((x, y, top - 0.9), "z", radius, "y") for x, y, top, radius in tray_screws]
 plate_x, plate_y = 85.48 / 2 + 0.4, 127.76 / 2 + 0.4
 a, b = v["lugs beside"]
 for sx in (-1, 1):
@@ -367,8 +369,6 @@ for sy in (-1, 1):
 
 
 for sx in (-1, 1):
-    for sy in (-1, 1):
-        tray += [bright_screw((sx * 44.8, centre + sy * 53, SEAT - 0.45), "z", 2.8, "y"), bright_screw((sx * 31.5, centre + sy * 41, SEAT - 1.95), "z", 3.4, "y")]
     x = sorted((sx * (px + 1), sx * (fx - 0.7)))
     tray.append(block("fine line", x, (centre - 0.2, centre + 0.2), (SEAT - 0.2, SEAT + 0.05), "mid_grey"))
 
