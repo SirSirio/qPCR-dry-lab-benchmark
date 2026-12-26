@@ -1,6 +1,6 @@
 {
  "name": "Thermo Scientific Cytomat 2 C425-LiN",
- "variant": "4 to 25 °C, bench version, gate B1, two plain stackers of pitch 23 with 21 slots (whether Thermo offers Tower Shakers for it: its papers disagree, see NOTES.md), hoses of the outside thermostat",
+ "variant": "4 to 25 \u00b0C, bench version, gate B1, two plain stackers of pitch 23 with 21 slots (whether Thermo offers Tower Shakers for it: its papers disagree, see NOTES.md), hoses of the outside thermostat",
  "size": [
   572,
   511,
@@ -1382,12 +1382,12 @@
    "glb": "door.glb",
    "at": [
     0.0,
-    -16.29,
+    -15.99,
     10.0
    ],
    "size": [
     492.0,
-    106.89,
+    106.59,
     895.0
    ]
   },

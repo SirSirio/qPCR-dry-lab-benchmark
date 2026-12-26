@@ -93,7 +93,7 @@ The corner pieces stand 3 mm above the seat (z 217). Fingers are free on all fou
 
 ## Differences that remain
 
-- Lettering is Blender's font; the maker's name is plain text. The mirror-like chamber is plain grey. The print on the legend plate shows only its layout.
+- Lettering is Inter, a free font that comes with Blender and looks much like the maker's; the maker's name is plain text. The mirror-like chamber is plain grey. The print on the legend plate shows only its layout.
 - The machine in the video [4] shows no warning triangle on the gate cover where the drawing has it. We follow the drawing.
 - Not drawn: barcode reader (an option, seen in [4]), counterweights, teeth at the gate strips, small tubes. No status lamp in any source. The display cannot change.
 - **Faces to the back and up have a darker white than the front:** the light of the viewer stands still and would blow them out. On a machine turned by 180 deg the front looks a little darker.

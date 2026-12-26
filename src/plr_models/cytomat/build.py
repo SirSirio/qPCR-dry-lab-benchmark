@@ -120,7 +120,7 @@ def without_hidden(things, hidden):
 
 def text(words, height, at, normal="-y", **more):
     """Print on a surface. Small print is flat: only the side that is seen, with simpler curves."""
-    made = bt.text(words, height, at, normal, **{"detail": 3 if height > 4.5 else 2, **more})
+    made = bt.text(words, height, at, normal, **{"detail": 2 if height > 7.5 else 1, "font": "Inter.woff2" if height > 3.5 else None, **more})
     return made if height > 20 else seen_from(made, normal)
 
 
@@ -261,9 +261,9 @@ def back(cold):
            block("right hollow", (m1 + 2, x1 - 2), (DEEP - 5, far - 2), (z0 - 5, z1 - 4)), inside="light_grey")
     out.append(rear_white(cover))
     band0, band1 = v["gate cover band z"]
-    out.append(on_cover("band", (m0 + 0.6, m1 - 0.6), (band0, band1), near, 0.25, BAND))
+    out.append(on_cover("band", (m0 + 0.6, m1 - 0.6), (band0, band1), near, 0.4, BAND))
     a, b, c, d = v["gate cover word x, z"]
-    word = text("CYTOMAT", d - c, ((a + b) / 2, near + 0.25, (c + d) / 2), "y", bold=2.6, material=WORD, detail=5)
+    word = text("CYTOMAT", d - c, ((a + b) / 2, near + 0.6, (c + d) / 2), "y", bold=1.8, material=WORD, detail=4)
     (left, _, _), (right, _, _) = bt.bounds(word)
     slant = 0.2 * (d - c)
     bt.scale(word, ((b - a - slant) / (right - left), 1, 1), ((left + right) / 2, 0, 0))
@@ -356,14 +356,14 @@ def legend_plate():
     y = DEEP + 0.5
 
     def line(x, z, w):
-        out.append(block("print", (x - w / 2, x + w / 2), (y - 0.1, y + 0.12), (z - 0.5, z + 0.5), PRINT_GREY))
+        out.append(block("print", (x - w / 2, x + w / 2), (y - 0.1, y + 0.4), (z - 0.5, z + 0.5), PRINT_GREY))
     for x, z, r in ((441, 562, 14), (441, 487, 14), (452, 335, 6), (430, 335, 6), (452, 275, 5), (430, 255, 5)):
-        ring = bt.tube("print", r, r - 0.9, 0.22, (x, y - 0.1, z), "y", sides=20, material=PRINT_GREY)
+        ring = bt.tube("print", r, r - 0.9, 0.5, (x, y - 0.1, z), "y", sides=20, material=PRINT_GREY)
         out.append(ring)
         line(x, z + r + 5, 2 * r + 8)
         line(x, z + r + 8, 2 * r + 2)
     for x, z, w, h in ((441, 417, 26, 18), (452, 380, 13, 26), (430, 380, 13, 26), (441, 302, 26, 12), (441, 221, 34, 26)):
-        out.append(bt.cut(block("print", (x - w / 2, x + w / 2), (y - 0.1, y + 0.12), (z - h / 2, z + h / 2), PRINT_GREY),
+        out.append(bt.cut(block("print", (x - w / 2, x + w / 2), (y - 0.1, y + 0.4), (z - h / 2, z + h / 2), PRINT_GREY),
                           block("hole", (x - w / 2 + 0.8, x + w / 2 - 0.8), (y - 5, y + 5), (z - h / 2 + 0.8, z + h / 2 - 0.8)), inside=PRINT_GREY))
         line(x, z + h / 2 + 4, w)
     return out[:1] + [seen_from(thing, "y") for thing in out[1:]]
@@ -428,7 +428,7 @@ def warning_triangle(at, size, normal, sign):
     h = size * math.sqrt(3) / 2
     side = -1 if normal == "-y" else 1
     out = []
-    for k, thick, colour in ((1.0, 0.25, "print_black"), (0.86, 0.4, SIGN_YELLOW)):
+    for k, thick, colour in ((1.0, 0.4, "print_black"), (0.86, 0.8, SIGN_YELLOW)):
         s, t = size * k, h * k
         base = z + (h - t) / 3
         low = y if side > 0 else y - thick
@@ -436,12 +436,12 @@ def warning_triangle(at, size, normal, sign):
     if sign == "hand":                              # a hand under an arrow: the gate can crush a hand
         for shape in ([(-0.02, 0.62), (0.02, 0.62), (0.02, 0.46), (0.055, 0.46), (0, 0.36), (-0.055, 0.46), (-0.02, 0.46)],
                       [(-0.24, 0.12), (0.2, 0.12), (0.24, 0.17), (0.2, 0.21), (0.02, 0.21), (0.12, 0.26), (0.1, 0.3), (-0.02, 0.29), (-0.13, 0.27), (-0.24, 0.24)]):
-            out.append(bt.extrude("hand", [(x + side * -a * size, z + b * h) for a, b in shape], 0.2, (0, y + 0.35 if side > 0 else y - 0.55, 0), "y", 0, "print_black"))
+            out.append(bt.extrude("hand", [(x + side * -a * size, z + b * h) for a, b in shape], 0.5, (0, y + 0.7 if side > 0 else y - 1.2, 0), "y", 0, "print_black"))
     else:                                           # hot surface: three waves over a line
         for i in (-1, 0, 1):
-            wave = [(x + i * size * 0.13 + size * 0.03 * math.sin(a), y + side * 0.45, z + h * (0.24 + 0.055 * a)) for a in range(0, 7)]
+            wave = [(x + i * size * 0.13 + size * 0.03 * math.sin(a), y + side * 0.7, z + h * (0.24 + 0.055 * a)) for a in range(0, 7)]
             out.append(bt.pipe("wave", wave, 0.75, 8, material="print_black"))
-        out.append(block("line", (x - size * 0.22, x + size * 0.22), (y - 0.55, y - 0.4), (z + h * 0.15, z + h * 0.2), "print_black"))
+        out.append(block("line", (x - size * 0.22, x + size * 0.22), (y - 1.2, y - 0.7), (z + h * 0.15, z + h * 0.2), "print_black"))
     return out
 
 
@@ -551,9 +551,9 @@ def tower_drives(ceiling):
         for z in (low + 6, high - 6):
             for side in (-1, 1):
                 out.append(screw((x + side * 6, y0 - 2.5, z), "-y", 2.3, 0.8))
-        out.append(bt.panel("tower label", 16, 44, (x, y0 - 2.5, 236), "-y", thick=0.2, corner=0.5, edge=0, sink=0.1, material="print_white"))
-        out.append(text("Tower-Shaker", 3, (x - 4, y0 - 2.7, 236), "-y", up="-x", thick=0.2, material="print_black"))
-        out.append(text("16 Pitch 23", 2.4, (x + 1.5, y0 - 2.7, 236), "-y", up="-x", thick=0.2, material="print_black"))
+        out.append(bt.panel("tower label", 16, 44, (x, y0 - 2.5, 236), "-y", thick=0.4, corner=0.5, edge=0, sink=0.1, material="print_white"))
+        out.append(text("Tower-Shaker", 3, (x - 4, y0 - 3.2, 236), "-y", up="-x", thick=0.2, material="print_black"))
+        out.append(text("16 Pitch 23", 2.4, (x + 1.5, y0 - 3.2, 236), "-y", up="-x", thick=0.2, material="print_black"))
         # screwed against the ceiling with a rubber foot, so that nothing rings
         middle = (y0 + y1) / 2 - 20
         out.append(bt.cylinder("ceiling screw", 3.6, ceiling - head[-1] - 20, (x, middle, head[-1] - 1), "z", sides=16, material="brushed_steel"))
@@ -640,11 +640,11 @@ def front_door(cold):
 
     # signs at the bottom
     x, z = v["read-the-manual sign x, z"]
-    out.append(bt.cylinder("sign", 26, 0.35, (x, 0.05, z), "-y", sides=48, material=SIGN_BLUE))
-    out.append(bt.cylinder("head", 5.2, 0.55, (x - 8, 0.05, z + 11.5), "-y", sides=24, material="print_white"))
+    out.append(bt.cylinder("sign", 26, 0.45, (x, 0.05, z), "-y", sides=48, material=SIGN_BLUE))
+    out.append(bt.cylinder("head", 5.2, 0.95, (x - 8, 0.05, z + 11.5), "-y", sides=24, material="print_white"))
     for shape in ([(-17, -14), (-17, 2), (-13, 5), (-5, 5), (5, -5), (9, -5), (9, -9), (2, -9), (-5, -4), (-5, -19)],
                   [(0, 7), (5, 10), (10, 7), (17, 11), (17, 2), (10, -2), (5, 1), (0, -2)]):
-        out.append(bt.extrude("reader", [(x + a, z + b) for a, b in shape], 0.5, (0, -0.5, 0), "y", 0, "print_white"))
+        out.append(bt.extrude("reader", [(x + a, z + b) for a, b in shape], 0.5, (0, -0.9, 0), "y", 0, "print_white"))
     x0, x1, z0, z1 = v["hot-surface sign x, z"]
     out += warning_triangle(((x0 + x1) / 2, 0, z0), x1 - x0, "-y", "hot")
 
@@ -666,7 +666,7 @@ def front_door(cold):
 def display(cold):
     """The control panel: white wings, a dark strip, the maker's name as plain text, and the touch screen."""
     out = []
-    (x0, x1), (z0, z1), y = v["display housing x"], v["display housing z"], v["display housing front y"] + 0.4
+    (x0, x1), (z0, z1), y = v["display housing x"], v["display housing z"], v["display housing front y"] + 1.7
     s0, s1 = v["display strip x"]
     wing = bt.extrude("display housing", [(x0, 0.5), (x0, -4), (x0 + 14, -9.5), (s0, y + 1), (s1, y + 1), (x1 - 14, -9.5), (x1, -4), (x1, 0.5)],
                       z1 - z0, (0, 0, z0), "z", 0, WHITE)
@@ -675,11 +675,11 @@ def display(cold):
         vertex.co.z += (8.5 if vertex.co.z < (z0 + z1) / 2 else -8.5) * inwards ** 1.4
     out.append(bt.soften(wing, 0.8, 2, 50))
     out.append(sheet("strip", (s0, s1), (y + 0.2, 0), (z0 + 1.2, z1 - 1.2), 1.0, STRIP, "y", 0.3))
-    front = y + 0.2
+    front = y + 0.2                                 # screen, fields and letters lie half a millimetre apart: closer layers flicker in the viewer
     a, b, c, d = v["maker label x, z"]
-    out.append(sheet("maker label", (a, b), (front - 0.2, front + 0.5), (c, d), 5, "print_white"))
-    out.append(text("thermo", 11.5, ((a + b) / 2, front - 0.0, c + 28), "-y", thick=0.36, bold=0.25, material=RED))
-    out.append(text("scientific", 11.5, ((a + b) / 2, front - 0.0, c + 12.5), "-y", thick=0.36, material="mid_grey"))
+    out.append(sheet("maker label", (a, b), (front - 0.6, front + 0.5), (c, d), 5, "print_white"))
+    out.append(text("thermo", 11.5, ((a + b) / 2, front - 0.75, c + 28), "-y", thick=0.4, bold=0.25, material=RED))
+    out.append(text("scientific", 11.5, ((a + b) / 2, front - 0.75, c + 12.5), "-y", thick=0.4, material="mid_grey"))
     n0, n1, n2, n3 = v["model name x, z"]
     name = text("CYTOMAT 2", n3 - n2, (n0, 0, (n2 + n3) / 2), "-y", align="left", bold=0.5, material=PRINT_BLUE)
     (left, _, _), (right, _, _) = bt.bounds(name)
@@ -689,25 +689,25 @@ def display(cold):
     out.append(name)
 
     z0, z1 = v["screen z"]
-    on = front - 0.1
+    on = front - 0.4
     out.append(sheet("screen", (s0 + 1, s1 - 1), (on, front + 0.5), (z0, z1), 0.8, SCREEN_WHITE))
 
     def field(x, z, w, h, colour):
-        return seen_from(bt.panel("field", w, h, (x, on, z), "-y", thick=0.12, corner=1.2, edge=0, sink=0.05, material=colour), "-y")
+        return seen_from(bt.panel("field", w, h, (x, on, z), "-y", thick=0.45, corner=1.2, edge=0, sink=0.05, material=colour), "-y")
 
     def words(what, height, x, z, colour="print_black", align="centre", **more):
-        return text(what, height, (x, on - 0.1, z), "-y", thick=0.24, align=align, material=colour, **more)
+        return text(what, height, (x, on - 0.6, z), "-y", thick=0.24, align=align, material=colour, **more)
     middle, left, right = (s0 + s1) / 2, s0 + 4, s1 - 4
     out.append(field(middle, z1 - 3, s1 - s0 - 3, 6, SCREEN_BLUE))
     out.append(words("Cytomat 2 C425-LiN" if cold else "Cytomat 2 C450-LiN", 2.6, left, z1 - 3, "print_white", "left"))
 
     def value(x, z, w, big, small, unit, wanted):
         out.append(field(x, z, w, 15, SCREEN_BLUE))
-        out.append(seen_from(bt.panel("field", w - 4, 12, (x, on - 0.12, z), "-y", thick=0.1, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE), "-y"))
-        out.append(text(big, 8, (x, on - 0.2, z), "-y", thick=0.24))
-        out.append(text(small, 2.6, (x - w / 2 + 4, on - 0.2, z - 3), "-y", thick=0.24, align="left"))
-        out.append(text(unit, 3.6, (x + w / 2 - 4, on - 0.2, z - 2), "-y", thick=0.24, align="right"))
-        out.append(text(wanted, 2, (x + w / 2 - 4, on - 0.2, z + 4), "-y", thick=0.24, align="right"))
+        out.append(seen_from(bt.panel("field", w - 4, 12, (x, on - 0.45, z), "-y", thick=0.4, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE), "-y"))
+        out.append(text(big, 8, (x, on - 0.9, z), "-y", thick=0.24))
+        out.append(text(small, 2.6, (x - w / 2 + 4, on - 0.9, z - 3), "-y", thick=0.24, align="left"))
+        out.append(text(unit, 3.6, (x + w / 2 - 4, on - 0.9, z - 2), "-y", thick=0.24, align="right"))
+        out.append(text(wanted, 2, (x + w / 2 - 4, on - 0.9, z + 4), "-y", thick=0.24, align="right"))
     top, below = z1 - 18, z1 - 38
     value(middle, top, right - left, "4.0" if cold else "37.0", "Temp.", "°C", "4.0" if cold else "37.0")
     if not cold:
@@ -717,11 +717,11 @@ def display(cold):
     low = z0 + 13
     for x, what in ((left + 18, "Incubator"), (right - 18, "PSS")):
         out.append(field(x, low, 36, 10, SCREEN_BLUE))
-        out.append(seen_from(bt.panel("field", 34, 8, (x, on - 0.12, low), "-y", thick=0.1, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE), "-y"))
-        out.append(text(what, 4, (x, on - 0.2, low), "-y", thick=0.24))
-    out.append(bt.cylinder("menu ring", 9.5, 0.17, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_BLUE))
-    out.append(bt.cylinder("menu", 8.3, 0.27, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_WHITE))
-    out.append(text("menu", 3.4, (middle, on - 0.2, low), "-y", thick=0.24))
+        out.append(seen_from(bt.panel("field", 34, 8, (x, on - 0.45, low), "-y", thick=0.4, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE), "-y"))
+        out.append(text(what, 4, (x, on - 0.9, low), "-y", thick=0.24))
+    out.append(bt.cylinder("menu ring", 9.5, 0.5, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_BLUE))
+    out.append(bt.cylinder("menu", 8.3, 0.9, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_WHITE))
+    out.append(text("menu", 3.4, (middle, on - 0.9, low), "-y", thick=0.24))
     return out
 
 
