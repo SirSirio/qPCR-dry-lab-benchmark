@@ -9,7 +9,7 @@ import re
 NAMES = [       # a pattern for the whole name -> the words. The first one that fits counts
     (r"rack([A-Z])_shelf(\d+)", r"the shelf at \2 mm in rack \1"), (r"rack([A-Z])_post\d", r"a post of rack \1"), (r"rack([A-Z])", r"rack \1"),
     (r"incubator", "the incubator"), (r"cold", "the cold store"), (r"cytomat_\w+", "the shelf of the incubators"), (r"cyto_post\d", "a post of the incubators"),
-    (r"centrifuge_door", "the centrifuge's door"), (r"centrifuge(_\w+)?|microspin", "the centrifuge"), (r"microspin_frame", "the frame under the centrifuge"),
+    (r"centrifuge: shut door", "the centrifuge's door"), (r"centrifuge|microspin", "the centrifuge"), (r"microspin_frame", "the frame under the centrifuge"),
     (r"intellixcap|capper", "the capper"),
     (r"cytation5|camera_reader", "the picture reader"), (r"reader_(table|leg\d)", "the table of the picture reader"),
     (r"tecan", "the Tecan reader"), (r"sealer", "the sealer"),
@@ -25,12 +25,12 @@ NAMES = [       # a pattern for the whole name -> the words. The first one that 
 
 
 def readable(name: str) -> str | None:
+    for pattern, words in NAMES:
+        if found := re.fullmatch(pattern, name):
+            return found.expand(words)
     if place := re.fullmatch(r"guides of (\S+), corner .*", name):
         return f"a corner guide of {place[1]}"
     if ": " in name or re.match(r"[a-zA-Z]+_\w+ ", name):              # a piece of something
         whole, piece = name.split(": " if ": " in name else " ", 1)
         return f"{readable(whole) or whole} ({re.sub(r' [0-9]+$', '', piece)})"
-    for pattern, words in NAMES:
-        if found := re.fullmatch(pattern, name):
-            return found.expand(words)
     return None
