@@ -16,6 +16,7 @@ LIMIT = 100     # real seconds; only a mistake ever needs this long
 MOCKS = {"microspin": ("src.cell.mocks.microspin",),
          "incubator": ("src.cell.mocks.cytomat", "--name", "incubator"),
          "arm": ("src.cell.mocks.pf400",)}
+MORE = {"standins": ("src.cell.mocks.standin",)}         # only for the tests that ask for it
 
 
 async def side_by_side(start_module, wanted: dict[str, tuple]) -> dict[str, int]:
@@ -27,15 +28,16 @@ async def side_by_side(start_module, wanted: dict[str, tuple]) -> dict[str, int]
 
 @pytest.fixture
 async def cell(start_module, tmp_path):
-    """`await cell(room, plates)` starts everything, puts the plates into the world and lets time run."""
+    """`await cell(room, plates, "standins")` starts everything, puts the plates into the world and lets time run."""
     open_connections = []
 
-    async def start(room: str, plates: dict[str, str]):
+    async def start(room: str, plates: dict[str, str], *more: str):
         ports = await side_by_side(start_module, {
             "clock": ("src.cell.clock.server", ("--speed", "200"), None),
             "world": ("src.cell.world.server", (), {"token": "secret", "room": room})})
         secret = {"clock_port": ports["clock"], "world_port": ports["world"], "token": "secret"}
-        ports |= await side_by_side(start_module, {name: (module, args, secret) for name, (module, *args) in MOCKS.items()})
+        mocks = MOCKS | {name: MORE[name] for name in more}
+        ports |= await side_by_side(start_module, {name: (module, args, secret) for name, (module, *args) in mocks.items()})
         world = await WorldClient.connect(ports["world"], "secret")
         open_connections.append(world)
         for plate, place in start_places(Room.load(room), plates).items():
@@ -47,7 +49,8 @@ async def cell(start_module, tmp_path):
             world=world, clock=clock, journal=tmp_path / "journal.jsonl", folder=tmp_path,
             wanted={"room": room, "clock_port": ports["clock"], "plates": plates,
                     "addresses": {"microspin": f"127.0.0.1:{ports['microspin']}", "arm": f"127.0.0.1:{ports['arm']}",
-                                  "incubator": f"socket://127.0.0.1:{ports['incubator']}"}})
+                                  "incubator": f"socket://127.0.0.1:{ports['incubator']}",
+                                  **{name: f"127.0.0.1:{ports[name]}" for name in more}}})
     yield start
     for connection in open_connections:
         await connection.close()

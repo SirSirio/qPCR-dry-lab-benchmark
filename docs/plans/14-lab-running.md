@@ -400,9 +400,9 @@ Waiting for the arm goes to the plate with the least time left (30 min outside, 
 Times in `standins.json`, each with a label: picture of 96 wells 360 s (`published`, `plate-reader.md` §4); 96 wells pipetting 320 s (`published`,
 `hamilton-star.md` §8); capper 30 s (`published` 20 to 40); robot's own gripper 12 s, Tecan 60 s, sealer 30 s, freezer 20 s, stacker 10 s (`estimate`).
 
-- [ ] Failing tests: each stand-in refuses a plate that is not there; times add up within 2 %; the same script runs in room G and F
+- [x] Failing tests: each stand-in refuses a plate that is not there; times add up within 2 %; the same script runs in room G and F
       with a picture at the end; every stand-in reports `"stand_in": True`.
-- [ ] Implement, pass, commit.
+- [x] Implement, pass, commit.
 
 ### Task 11: experiments and the command to run them
 

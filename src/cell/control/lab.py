@@ -11,7 +11,8 @@ What `move` does, in this order:
     check       is there such a plate and such a place, and can the arm get there? If not: PlaceError
     reserve     all places of the whole trip in one step, see locks.py
     bring       the incubator puts the plate on its shelf, or the centrifuge opens its door
-    carry       the arm takes the plate and puts it down, if needed over a turning place
+    carry       the arm takes the plate and puts it down, if needed over a turning place. In room F the pipetting
+                robot does the last step to the camera reader, or the first one away from it
     store       the incubator takes it in
 
 Before and after every act there is a line in the journal, see journal.py. If a machine reports an error, the
@@ -30,6 +31,7 @@ from .incubator import IncubatorControl
 from .journal import Journal
 from .locks import Locks
 from .places import STORES, Blocked, PlaceError, any_place, hand_over, is_bucket, is_inside, room_place, start_places
+from .standins import CameraReader, Capper, Freezer, Robot, Sealer, Stacker, Tecan, stand_ins
 
 MINUTES_ALLOWED = 30            # outside the incubator, for every plate
 ADDRESSES = ("microspin", "incubator", "cold", "arm", "standins")       # the names in machines.json
@@ -83,7 +85,6 @@ class Lab:
                 machines[name] = IncubatorControl(name, addresses[name], clock)
         if "arm" in addresses:
             machines["arm"] = ArmControl(addresses["arm"], clock, version)
-        # Task 10b: the stand-ins at addresses["standins"]
         watch = ClockSync.connect(clock_port, "journal")
         try:
             lab = cls(version, clock, watch, machines, journal_path, minutes_allowed)
@@ -91,6 +92,8 @@ class Lab:
             watch.close()
             await clock.close()
             raise
+        if "standins" in addresses:
+            machines.update(stand_ins(addresses["standins"], lab))
         try:
             await lab.start(plates)
         except BaseException:
@@ -141,6 +144,34 @@ class Lab:
     def centrifuge(self) -> "Centrifuge":
         self._machine("centrifuge")
         return Centrifuge(self)
+
+    @property
+    def camera_reader(self) -> CameraReader:
+        return self._machine("camera_reader")
+
+    @property
+    def tecan(self) -> Tecan:
+        return self._machine("tecan")
+
+    @property
+    def sealer(self) -> Sealer:
+        return self._machine("sealer")
+
+    @property
+    def capper(self) -> Capper:
+        return self._machine("capper")
+
+    @property
+    def freezer(self) -> Freezer:
+        return self._machine("freezer")
+
+    @property
+    def stacker(self) -> Stacker:
+        return self._machine("stacker")
+
+    @property
+    def robot(self) -> Robot:
+        return self._machine("robot")
 
     def _machine(self, name: str):
         if name not in self.machines:
@@ -244,19 +275,37 @@ class Lab:
 
     # ---- for the machines without a mock server (standins.py)
 
-    def hold(self, *places: str):
+    def hold(self, *places: str, until_empty: bool = False):
         """Keep the arm and all others away from these places while a machine works there:
 
             async with lab.hold("tecan"):
                 ...
 
         Waits for a move that is on its way there or away. A plate may stand there; nobody can fetch it meanwhile.
+        With `until_empty`, wait also until somebody has fetched it. "robot" is no place, but the name of a machine:
+        it is reserved like one, so that each machine does one thing at a time.
         """
-        names = {any_place(self.room, place) for place in places}
+        names = {place if place in self.machines else any_place(self.room, place) for place in places}
         plates = [plate for plate in map(self._plates.at, sorted(names)) if plate]
         deadline = min(map(self._deadline, plates), default=math.inf)
         machine = places[0].split(".")[0]
-        return self.locks.take(f"the {machine}", [names], f"work at {', '.join(sorted(names))}", deadline, may_be_occupied=True)
+        return self.locks.take(f"the {machine}", [names], f"work at {', '.join(sorted(names))}", deadline,
+                               may_be_occupied=not until_empty)
+
+    async def carried_by_machine(self, plate: str, start: str, target: str, order) -> None:
+        """`await order(plate)`: a machine brings the plate from `start` to `target`. The places must be held.
+
+        With a line in the journal before and after it. If it fails, the plate is uncertain between the two places.
+        """
+        try:
+            await self._by_machine(plate, start, target, order)
+        except BaseException as error:
+            self._note_error(plate, error)
+            raise
+
+    def plate_at(self, place: str) -> str | None:
+        """The plate that stands there, or that perhaps does."""
+        return self._plates.at(place) or self._plates.perhaps_at(place)
 
     async def to_the_end(self, act):
         """Finish `act` even if this task is stopped meanwhile: no plate may hang half-way. Then the task stops."""
@@ -351,7 +400,7 @@ class Lab:
             raise PlaceError(f"{plate} cannot be moved: it is inside a machine ({place}), which must hand it out first")
 
     def _check_free(self, plate: str, place: str) -> None:
-        other = self._plates.at(place) or self._plates.perhaps_at(place)
+        other = self.plate_at(place)
         if place != "gone" and other not in (None, plate):
             raise PlaceError(f"{plate} cannot be at {place}: {other} is there ({self.where(other)})")
 
@@ -374,14 +423,23 @@ class Lab:
         if is_bucket(begin) or is_bucket(target):
             self._machine("centrifuge")
             needed.add(DOOR)
-        if begin == target:                             # it stands on the shelf of its incubator
+        fetch, bring = self._arms_end(begin), self._arms_end(target)
+        if (fetch, bring) != (begin, target):
+            needed |= {fetch, bring, "robot"}
+        if fetch == bring:                              # for example, it stands on the shelf of its incubator
             return [needed]
         self._check_arm()
-        if self._grips(begin) & self._grips(target):
+        if self._grips(fetch) & self._grips(bring):
             return [needed]
         turns = [spot.name for spot in self.room.turning_places() if spot.name not in needed]
-        turns.sort(key=lambda turn: self._rail_travel(begin, turn) + self._rail_travel(turn, target))
+        turns.sort(key=lambda turn: self._rail_travel(fetch, turn) + self._rail_travel(turn, bring))
         return [needed | {turn} for turn in turns]
+
+    def _arms_end(self, place: str) -> str:
+        """Where the arm takes or brings the plate. In room F it does not reach the camera reader: there the
+        pipetting robot's own gripper brings plates from "robot.in" and back."""
+        by_robot = place == "camera_reader" and "robot" in self.machines and not self.room.spot(place).grips
+        return "robot.in" if by_robot else place
 
     def _rail_travel(self, a: str, b: str) -> float:
         """The shortest way along the rail, in mm. This is what costs time; the rest of a trip is always the same."""
@@ -397,23 +455,27 @@ class Lab:
         """The sides by which the arm can hold a plate there."""
         grips = self.arm.grips(self.room.spot(place))
         if not grips:
-            # Task 10b: in room F the robot's own gripper serves the camera reader, over robot.in
             raise PlaceError(f"the arm cannot reach {place} in room {self.room.version}")
         return grips
 
     async def _trip(self, plate: str, start: str, target: str, reserved) -> None:
         """All acts of a move. The places are reserved."""
         begin = hand_over(start)
+        fetch, bring = self._arms_end(begin), self._arms_end(target)
         slot = self._free_slot(plate, target) if target in STORES else None
-        if begin != target:
+        if fetch != bring:
             self._check_arm()               # it may have stopped while we waited
         try:
             await self._open_door(begin if is_bucket(begin) else target)
             if start != begin:
                 await self._by_machine(plate, start, begin, self._machine(begin).fetch)
-            if begin != target:
+            if begin != fetch:
+                await self._by_robot(plate, begin, fetch, reserved)
+            if fetch != bring:
                 async with self.locks.take(plate, [{"arm"}], f"be carried to {target}", self._deadline(plate)):
-                    await self._by_arm(plate, begin, target, reserved)
+                    await self._by_arm(plate, fetch, bring, reserved)
+            if bring != target:
+                await self._by_robot(plate, bring, target, reserved)
             if slot:
                 await self._by_machine(plate, target, slot, self._machine(target).store)
         except Blocked:                     # the arm has stopped while this plate waited for it
@@ -438,6 +500,11 @@ class Lab:
             await order(plate)
             await done()
         await self._act(plate, start, target, act)
+
+    async def _by_robot(self, plate: str, start: str, target: str, reserved) -> None:
+        """The pipetting robot's own gripper. Afterwards others may use the robot and the place that the plate has left."""
+        await self._by_machine(plate, start, target, lambda plate: self.robot.bring("carrying", plate, start, target))
+        self.locks.free(reserved, start, "robot")
 
     async def _by_arm(self, plate: str, begin: str, target: str, reserved) -> None:
         """Carry it, over the reserved turning place if there is one. The arm is ours."""

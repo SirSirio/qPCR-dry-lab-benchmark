@@ -1,0 +1,27 @@
+{
+  "note": "Lab seconds of the machines that are only played by a stand-in. Reports: docs/equipment/deep-dive/.",
+  "camera_reader": {
+    "picture": {"value": 360, "label": "published: 96 wells, one colour, 4x, focus by picture; plate-reader.md section 4"}
+  },
+  "tecan": {
+    "measure": {"value": 60, "label": "estimate: a whole plate with the way in and out"}
+  },
+  "sealer": {
+    "seal": {"value": 30, "label": "estimate: a whole cycle with the way in and out"}
+  },
+  "capper": {
+    "open": {"value": 30, "label": "published: 20 to 40 s, here the middle; tube-capper.md section 4"},
+    "close": {"value": 30, "label": "published: 20 to 40 s, here the middle; tube-capper.md section 4"}
+  },
+  "freezer": {
+    "store": {"value": 20, "label": "estimate: from the hand-over place into a slot"},
+    "fetch": {"value": 20, "label": "estimate: from a slot to the hand-over place"}
+  },
+  "stacker": {
+    "next": {"value": 10, "label": "estimate: one plate from the stack to the hand-over place"}
+  },
+  "robot": {
+    "gripper": {"value": 12, "label": "estimate: get and put one plate with its own gripper, 10 to 15 s; hamilton-star.md section 8"},
+    "pipette_96_wells": {"value": 320, "label": "published: 96 wells, 100 uL, 8 channels, with tip change; hamilton-star.md section 8"}
+  }
+}
