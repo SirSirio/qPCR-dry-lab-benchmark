@@ -17,7 +17,7 @@ from pylabrobot.brooks.precise_flex.data_ids import DataID
 from pylabrobot.brooks.precise_flex.driver.errors import PreciseFlexError
 from pylabrobot.brooks.precise_flex.kinematics import fk
 
-from ..rooms.room import GRIP_ABOVE_SEAT, JAW_OPEN_MORE, JAW_WIDTH, LIFT, Room, Spot, Way, driver_joints, way_in
+from ..rooms.room import GRIP_ABOVE_SEAT, JAW_OPEN_MORE, JAW_WIDTH, LIFT, Room, Spot, Way, driver_joints, over_the_edge, way_in
 from .arm_line import GIVE_UP, ArmMessages, PatientSocket
 from .limits import TooSlow, within
 from .messages import attach
@@ -139,18 +139,20 @@ class ArmControl:
                                "so they may hold a plate already")
             await self._open(grip)
             way = self._nearest(spot, grip)
-            height = spot.seat + GRIP_ABOVE_SEAT
-            points = await self._to_front(spot, way, height)
-            await self._straight(way, points[1:], height)
+            height, over = spot.seat + GRIP_ABOVE_SEAT, over_the_edge(spot.name)
+            points = await self._to_front(spot, way, height + over)
+            await self._straight(way, points[1:], height + over)
+            await self._move(self._joints(way.rail, height, points[-1]))
             await self._jaws(self.device.gripper.close, {})
             held = await self._holds(plate, spot, grip)
             if held:
                 if on_grip:
                     await on_grip()
-                height += LIFT
-                await self._move(self._joints(way.rail, height, points[-1]))
+                height += over or LIFT
             else:
                 await self._open(grip)
+                height += over
+            await self._move(self._joints(way.rail, height, points[-1]))
             await self._back(way, points, height)
             if not held:
                 raise EmptyGrip(plate, spot.name, f"the jaws closed on nothing: {plate} is not at {spot.name}")
@@ -170,16 +172,19 @@ class ArmControl:
             if not await self._holds(plate, spot, grip):
                 raise lost
             way = self._nearest(spot, grip)
-            height = spot.seat + GRIP_ABOVE_SEAT + LIFT
+            over = over_the_edge(spot.name)
+            height = spot.seat + GRIP_ABOVE_SEAT + (over or LIFT)
             points = await self._to_front(spot, way, height)
             await self._straight(way, points[1:], height)
             held = await self._holds(plate, spot, grip)
             if held:
-                height -= LIFT
+                height -= over or LIFT
                 await self._move(self._joints(way.rail, height, points[-1]))
                 await self._open(grip)
                 if on_release:
                     await on_release()
+                height += over
+                await self._move(self._joints(way.rail, height, points[-1]))
             await self._back(way, points, height)
             if not held:
                 raise lost
