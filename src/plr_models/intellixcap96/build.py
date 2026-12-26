@@ -526,7 +526,7 @@ if "--render" in bt.arguments():
         "closed": ((38, 18), dict(caps=None, rack_there=False)),
         "open": ((38, 24), dict(lift=end, out=reach)),
         "caps_in_head": ((-32, 12), dict(lift=end, out=reach, caps="head", screen="recapping")),
-        "decapping": ((0, 4), dict(down=stroke, screen="decapping")),
+        "decapping": ((0, 7), dict(down=stroke, screen="decapping")),
         "back": ((150, 18), dict(caps=None, rack_there=False)),
     }
     for file, (view, pose) in pictures.items():

@@ -1475,8 +1475,8 @@
    "from": 0,
    "to": 53,
    "unit": "mm",
-   "seconds": 3.5,
-   "source": "page 46 of the user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, where the head stands 53 mm lower, as low as any picture shows it; with the higher tubes of maker's video https://www.youtube.com/watch?v=txJRI2iIp10 it goes down 27.7 mm from 18.5 to 22.0 s. The real lower limit is not published",
+   "seconds": 6.7,
+   "source": "page 46 of the user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, where the head stands 53 mm lower, as low as any picture shows it; with the higher tubes of maker's video https://www.youtube.com/watch?v=txJRI2iIp10 it goes down 27.7 mm from 18.5 to 22.0 s, that is 7.9 mm in a second, from which `seconds` is worked out. The real lower limit is not published",
    "label": "measured",
    "uncertainty": "2 mm; time 0.3 s"
   }
@@ -1802,9 +1802,9 @@
     31.5
    ],
    "turn": 0,
-   "source": "height published (table 3-2, stage height), user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf; middle of the tray, figure 3-1; long side of the rack to the front, page 59",
-   "label": "published",
-   "uncertainty": "1 mm in x and y when the tray is out"
+   "source": "height 31.5 mm above the table: published, user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (stage height). Place in x and y: middle of the tray in figure 3-1, whose reach of 121 mm is published. Long side of the rack to the front: photo on page 59",
+   "label": "measured",
+   "uncertainty": "height 0; 1 mm in x and y when the tray is out"
   }
  ]
 }

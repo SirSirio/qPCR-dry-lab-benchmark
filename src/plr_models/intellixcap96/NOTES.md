@@ -1,0 +1,80 @@
+# Azenta FluidX IntelliXcap 96 with an LVL MX500 rack: notes on the 3D model
+
+**Variant:** 46-8012 for screw caps, as in the user manual 319430 Rev. E (2023): red emergency stop standing on top of the housing, black
+deck. The stop is part of the published height of 340 mm. The shop pictures of today show a newer housing with the stop sunk into a hollow and a violet deck;
+the older Brooks/FluidX machine in the videos has an orange deck. Inside they look the same. **Front = y 0.** The arm hands over there.
+
+Heights count from the underside of the feet, that is from the table.
+
+## Where the sizes come from
+
+The manual has a drawing with seven published sizes [1, figure 3-1]. Everything else was scaled in it, or measured with cameras fitted to four photos of the
+manual and to one steady front shot of a video [2]. Check: with the tray at the end of its way the video gives 121 mm, the published number. All 146 numbers
+with source, label and uncertainty: `spec.json`.
+
+| What | Value | Label |
+|---|---|---|
+| Outer size | 256 x 464 x 340 mm | published [1] |
+| **Rack seat** | **31.5 mm high**; tray 138 mm wide, reaches 121 mm in front of the body | published [1] |
+| **Middle of the rack, tray out** | **x 128, y -68.5** (±1), long side to the front | measured in the drawing [1] |
+| Tray at home | middle at y 114 (±5) | measured [1][2] |
+| Door | 226.5 x 119 mm, lower edge at 9.3 closed and 93.6 open | measured [1][2] |
+| Head | frame 160 wide, lower edge 90.6 when up | measured [1][2] |
+| Rack, tube, cap | 127.76 x 85.48; 28.6 high with caps; caps 8.88 x 5.37 | published, cap measured [4] |
+
+## How the parts move
+
+| Part | Motion | Source |
+|---|---|---|
+| `door` | 84.3 mm up in 2.0 s. It stays upright and **swings forward on the way**: 18.5 mm in the middle, 5 mm at the end | video [2], twelve pictures |
+| `tray` | 182.5 mm to the front in 0.75 s | end published, start and time from [2] |
+| `head` | down at about 8 mm/s, at most 53 mm; for this rack 45.3 mm (`lower_head()`) | photo [1, page 46], video [2] |
+| caps | `take_caps()`: from the tubes to the head without moving; `give_caps()` back. `leave=["C5"]` plays a cap that stays | [3] |
+| `lamp` | green ready, green flashing busy, orange standby, red error | published [1, table 5-1]; in [2] one second on, one second off |
+| `screen` | home, scanning, decapping, recapping | pictures in [1] |
+
+Order in the video [2]: tray in, door down, "Scanning height", head down (3.5 s), unscrewing for about 13 s while the head slowly rises, head up, door up,
+tray out. The machine has no place of its own for waste: caps fall into a carrier that somebody puts on the tray [1].
+
+## Around the hand-over place (tray out; boxes in `solid`)
+
+- Four corners of the tray stand **6.5 mm above the seat**, 16 mm along x and 17 mm along y. Free between them: 106 mm at the long sides, 71 mm at the short sides.
+- At the short sides a low guide stands 2.5 mm above the seat, 1.1 mm beside the rack. Fingers at the short sides must stay above z = 34 between the corners.
+- The open door ends at z = 93.6 and reaches to y = -3.1; the rack ends at y = -25.8. Come from above or from the front.
+- The room file (`rooms/f.json`, `g.json`: seat 31.5 above the machine, middle 69 in front) agrees within 1 mm.
+
+## Guesses
+
+- **Inside, behind the head:** motor, spindle, cross plate and back wall are seen only in part; places ±10 to 40 mm. The arms that carry the door are drawn as
+  one piece with it; the levers that move them are hidden behind the black print and left out.
+- **Back:** hand slot, label, pocket and power inlet from two slanted photos, ±15 mm. The signs at the RS-232 and USB sockets are left out.
+- The end of the inner light line, the inner wall behind the light panels, the length of the black sheet behind the tray.
+- The lower limit of the head. 53 mm is the lowest place that a picture shows.
+- That the cartridge for LVL tubes (48-8013-10) looks like the one in the pictures (48-8013-02), and that its bits reach 3 mm into the caps.
+
+## Differences that remain
+
+- The maker's sign (a triangle) is left out on purpose; the print is Blender's own font. The bars on the rack are an invented pattern, not a code.
+- In the machine the cap drivers also move a few mm against the frame. Here head, frame and drivers are one part. The drivers do not turn; the caps do (`turn_caps`).
+- The green light on the inner walls is missing: the viewer has no light that shines on other things.
+- The LVL product picture shows the long walls of the rack lower than the corners; the drawing gives 26.1 mm for the corners. The drawing was followed.
+- The stickers on the deck are seen in the manual's photos of pages 38 to 46, not in its title picture.
+
+## Good to know
+
+- PyLabRobot's viewer draws every resource with a `max_volume` as a plain block. `LvlTube` therefore hides its volume from the viewer; the liquid is not seen.
+- After `take_caps` or `give_caps` the viewer builds its scene again. A part moved in the same moment can stay behind on the screen until it moves once more.
+  Wait a moment (0.5 to 1 s) before the head goes up.
+
+## Checked
+
+Door, tray and head in 13 steps each: no part cuts another, also with rack, tubes and caps (`build.py -- --check`). In PyLabRobot's viewer parts, rack, tubes and
+caps stand where the resource tree has them. Not checked: a real machine, and whether tubes come up with their caps.
+
+## Sources (opened 2026-12-26; pictures, videos and drawings belong to their owners and are only linked)
+
+1. https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf
+2. https://www.youtube.com/watch?v=txJRI2iIp10 (maker's video, 14 to 40 s)
+3. https://www.youtube.com/watch?v=Kk9rUwEzcrw (maker's video, 21 to 57 s: the head from close by)
+4. https://lvl-technologies.com/en/safetubes/mx500/ and the drawings `2024-03-12_MX500_*.png` in https://lvl-technologies.com/en/distributor-downloads/
+5. Newer housing: https://azenta.com/products/intellixcap-automated-screw-cap-decapper-recapper-96-format
