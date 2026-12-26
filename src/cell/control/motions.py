@@ -127,7 +127,7 @@ def transport(model, way) -> Film:
 # ---- machines that take the plate in on a tray
 
 def treat(machine: str, model, job: str = "") -> Film:
-    """The tray goes in with the plate, the machine works, and the tray comes out again."""
+    """The tray goes in with the plate, the machine works, and the tray comes out again. `job`: what the program calls it, "closing P1"."""
     film, tray = Film(), TRAYS[machine]
 
     def seconds(part: str) -> float:
@@ -159,16 +159,14 @@ def treat(machine: str, model, job: str = "") -> Film:
             else:
                 film.slide(model.parts[step.part], step.value, step.seconds)
         film.do(lambda: model.show_state("ready"))
-    elif machine == "capper":
-        film.do(lambda: (model.lamp.show("orange"), model.screen.show("recapping" if job == "closing" else "decapping")))
+    elif machine == "capper" and hasattr(model.rack, "capped"):         # a rack of tubes
+        return transport(model, model.recap() if "closing" in job else model.decap())
+    elif machine == "capper":               # a plate has no caps, so the head stays up
+        film.do(lambda: model.show_state("recapping" if "closing" in job else "decapping"))
         go(False, seconds("tray") + seconds("door"))
-        rack = model.rack
-        way = min(max(model.head_way_to(rack), 0), model.head.end) if rack else 0
-        film.slide(model.head, way, seconds("head"))
         film.wait()
-        film.slide(model.head, model.head.start, seconds("head"))
         go(True, seconds("tray") + seconds("door"))
-        film.do(lambda: (model.lamp.show("green"), model.screen.show("home")))
+        film.do(lambda: model.show_state("ready"))
     return film
 
 

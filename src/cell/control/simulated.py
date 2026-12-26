@@ -79,7 +79,7 @@ class Simulation:
                 self.room.add(plate, place)
         others = stand_ins("nowhere:0", lab)
         for machine in others.values():
-            machine.connect = StandInsInTheRoom(self.room, clock).connect
+            machine.connect = StandInsInTheRoom(self.room, clock, others).connect
             machine._messages.mark = MARK
         self._arm = SimulatedArm(self.room, clock, self.watch)
         return {"centrifuge": SimulatedCentrifuge(self.room, clock),
@@ -479,8 +479,8 @@ class SimulatedArm(ArmControl):
 class StandInsInTheRoom:
     """In the place of the process mocks/standin.py: takes the same commands, and moves the plates in the tree."""
 
-    def __init__(self, room: SimulatedRoom, clock):
-        self._room, self._clock = room, clock
+    def __init__(self, room: SimulatedRoom, clock, machines: dict):
+        self._room, self._clock, self._machines = room, clock, machines
 
     async def connect(self) -> "StandInsInTheRoom":
         return self
@@ -525,7 +525,7 @@ class StandInsInTheRoom:
             stack = (int(src.split("stack")[1]) - 1) % 4 + 1
             return transport(model, model.fetch(stack, -STACKER_REACH, STACKER_SEAT, room.nest(dst)))
         if src == f"{dst}.inside":              # it worked on the plate, and hands it out again
-            return treat(machine, model)
+            return treat(machine, model, self._machines[machine].state()["state"])
         if machine == "robot":                  # with its own gripper, which PyLabRobot does not draw
             return glide(plate, room.nest(dst))
         return Film()
