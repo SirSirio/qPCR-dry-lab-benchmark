@@ -323,7 +323,7 @@ def stacker(side, heading):
             pieces.append(bt.extrude("clip", [(x + p, q) for p, q in clip], 100, (0, d(near + 5), 0), "y", 0, "black_plastic"))
             for far in (150, 204):
                 pieces.append(bt.box("rivet", (0.8, 3.6, 3.6), (out - 0.4, d(far) - 1.8, z - 2.8), material="black_plastic"))
-    bright = [p for p in pieces if p.name.startswith(("stacker base", "back strip"))]       # these two are light grey also in the films
+    bright = [p for p in pieces if p.name.startswith(("stacker base", "back strip", "fold"))]       # light also in the films; the folded edges shine
     bt.shade([p for p in pieces if p not in bright], 0.34)
     bt.shade(bright, 0.72)
     return bt.turn(bt.join(f"stacker {side}", pieces), heading - 90, "z", (AXIS_X, AXIS_Y, 0))

@@ -169,6 +169,18 @@ def test_wrong_names_are_refused(freezer):
         freezer.face("front")
 
 
+def test_widths_and_places_at_the_station_are_drawn_as_the_spec_says(freezer):
+    """The probes hit one side only; here the hits are compared with the whole widths."""
+    spec = values(freezer.spec)
+    hits = {(probe["from"][0], str(probe["towards"])): probe["hit"] for probe in json.loads((FOLDER / "measured.json").read_text(encoding="utf-8"))["probes"]
+            if probe["glb"] == "body.glb" and probe["from"][2] in (990, 992, 996)}
+    assert 2 * (hits[330, "-x"][0] - 245) == pytest.approx(spec["outer width of the guides"], abs=1)
+    assert 2 * (hits[245, "x"][0] - 245) == pytest.approx(spec["inner width between the pads"], abs=1)
+    first, second = spec["side guides from the middle of the plate"]
+    assert hits[290, "y"][1] - 541 == pytest.approx(second - 5.5, abs=1)                # the guides are 11 wide
+    assert hits[290, "-y"][1] - 541 == pytest.approx(first + 5.5, abs=1)
+
+
 def test_the_glass_door_opens_to_the_front_too(freezer):
     before = middle(freezer.glass_door)
     freezer.glass_door.open_to(0.5)
