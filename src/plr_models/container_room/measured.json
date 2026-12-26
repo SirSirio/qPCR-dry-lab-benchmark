@@ -4,7 +4,7 @@
   "glb/rail_2381.glb": "9ae1699ba3b0f3b74e0a125cbe34e020af760a6dd71b461d821e04abc6890a46",
   "glb/carriage.glb": "3bb72355ea5af8c22d15412830b7ab22ce3eb2b316c8cb63046dd7a4736da45a",
   "glb/container_closed_5451x2290x2264.glb": "c08aa903f0ca0ecee4688f4dbff342429f99bdd957570a845b0e5af19d870b1d",
-  "glb/container_open_5451x2290x2264.glb": "09dcb9c03e67da4dd76c3773ae00f10ee6c374a7562e9c722a5f49388836be42"
+  "glb/container_open_5451x2290x2264.glb": "1f5930931b8733de044d0235f1c7758d2f750351b79a01fc5ee5419e4501661d"
  },
  "probes": [
   {
@@ -73,7 +73,7 @@
    "towards": "y",
    "hit": [
     2700.0,
-    2293.95,
+    2290.1,
     60.0
    ]
   },

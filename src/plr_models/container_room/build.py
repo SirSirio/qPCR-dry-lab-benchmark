@@ -293,12 +293,12 @@ def wall(size, flat=False):
     first = (long - count * pitch) / 2
     shape = [(-wide / 2, bead), (-wide * 0.08, 0), (wide * 0.08, 0), (wide / 2, bead)]      # flat slopes: from outside one never looks at them
     if flat:
-        made += [bt.box("bead", (wide * 0.7, 1, top - guard - 20), (first + i * pitch - wide * 0.35, bead - 1.5, guard + 20), material="trim") for i in range(count + 1)]
+        made += [bt.box("bead", (wide * 0.7, 1, top - guard - 20), (first + i * pitch - wide * 0.35, 0, guard + 20), material="trim") for i in range(count + 1)]
     else:
         made += [bt.extrude("bead", shape, top - guard - 20, (first + i * pitch, 0, guard + 20), "z", material="liner") for i in range(count + 1)]
     step, lines = V["scuff liner height"] / 6, []           # the aluminium guard at the foot: six flat bands with grooves between
     if flat:
-        made += [bt.box("guard", (long, 1, step - 5), (0, bead - 2, bars + i * step + 2.5), material="trim") for i in range(6)]
+        made += [bt.box("guard", (long, 1, step - 5), (0, 0, bars + i * step + 2.5), material="trim") for i in range(6)]
     else:
         for z in (i * step for i in range(6)):
             lines += [(3, z), (0, z + 2), (0, z + step - 4), (3, z + step - 2)]
