@@ -44,7 +44,12 @@ class NoSuchMachine(RuntimeError):
 
 
 class Lab:
-    """Use `await Lab.connect(...)`. `changed` is a list of functions; each is called with every new line of the journal."""
+    """Use `await Lab.connect(...)`. `changed` is a list of functions; each is called with every new line of the journal.
+
+    `rehearsal` is True while an experiment is only tried out to make the list of its steps: `if not lab.rehearsal: write_my_results()`.
+    """
+
+    rehearsal = False
 
     def __init__(self, room: Room, clock: Clock, watch, machines: dict, journal_path, minutes_allowed: float = MINUTES_ALLOWED):
         """`watch` tells the lab time at once, without `await`: the journal must not wait between two lines."""

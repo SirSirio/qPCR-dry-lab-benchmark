@@ -37,6 +37,7 @@ from .world.client import WorldClient
 RUNS = ROOT / "runs" / "cell"           # not in git
 PRIVATE = pathlib.Path(os.environ.get("LOCALAPPDATA") or pathlib.Path.home()) / "cell-lab"
 STOPPED = "\nStopped by Ctrl-C."        # the workflow has the same sentence
+AGAIN = 75                              # the workflow's exit code when the player pressed "Run again"
 MACHINES = pathlib.Path(__file__).parent / "machines.json"
 MOCKS = {                               # name in machines.json -> what plays this machine
     "microspin": ("src.cell.mocks.microspin", ()),
@@ -53,7 +54,9 @@ def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private:
     try:
         if wanted.command == "list":
             return show_list()
-        return run(wanted, runs, private)
+        while (code := run(wanted, runs, private)) == AGAIN:
+            print("\nOnce more, with the file as it is now.\n", flush=True)
+        return code
     except ExperimentError as error:
         print(error, file=sys.stderr)
         return 2
