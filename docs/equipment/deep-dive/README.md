@@ -21,6 +21,7 @@ Each report has a `.md` for people and a `.json` with the same numbers for code 
 | [tube-capper](tube-capper.md) | LVL SAFE CAP and Azenta IntelliXcap 96 capper/decapper | done |
 | [later-machines](later-machines.md) | Short notes: BenchCel, Tecan reader, freezer, cold Cytomat | enough for stand-ins |
 | [layout-rules](layout-rules.md) | Rules for placing the machines, and layout F against E | done |
+| [plr-simulation](plr-simulation.md) | What PyLabRobot's own simulators can do, with a running proof | done |
 
 ## The seven findings that change the design
 
