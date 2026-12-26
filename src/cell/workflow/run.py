@@ -14,7 +14,7 @@ journal, the page and the experiment all use this one time.
 With --simulated the addresses are empty: PyLabRobot's own simulators play all machines in this program.
 
 The exit code: 0 all done, 1 a machine failed, 2 a mistake in the experiment, 3 the simulated arm stopped before a
-collision, 130 stopped by Ctrl-C.
+collision, 75 the player wants it once more (the starter does that), 130 stopped by Ctrl-C.
 """
 
 import argparse
@@ -36,9 +36,9 @@ from ..control.journal import PlateList, read_journal
 from ..control.lab import MINUTES_ALLOWED, Lab, NoSuchMachine
 from ..control.places import Blocked
 from ..net import read_secret
-from .experiment import EXPERIMENTS, Experiment, place
+from .experiment import EXPERIMENTS, Experiment, ExperimentError, place
 
-DONE, MACHINE_FAILED, MISTAKE, COLLISION, STOPPED = 0, 1, 2, 3, 130
+DONE, MACHINE_FAILED, MISTAKE, COLLISION, AGAIN, STOPPED = 0, 1, 2, 3, 75, 130
 CELL = pathlib.Path(__file__).resolve().parents[1]
 PYTHON = (sys.prefix, sys.base_prefix)      # Python itself and all installed packages
 START_SPEED = 200       # nobody has to watch the machines while they start
@@ -52,7 +52,9 @@ class Workflow:
         self.over = False                   # the experiment has ended, and the table is printed
         self.stop = asyncio.Event()         # the user pressed Ctrl-C
         self.never_done: list[tuple[str, int]] = []     # steps without `await`: file and line
-        self.simulation = self.steps = None
+        self.simulation = self.steps = self.rehearsal = None
+        self.loop = asyncio.get_running_loop()
+        self.again = asyncio.Event()        # the player pressed "Run again"
         if wanted.simulated:
             from ..control.simulated import Simulation          # here: it loads many parts of PyLabRobot
             self.simulation = Simulation(self.journal.with_name("collisions.jsonl"), self.experiment.obstacles)
@@ -66,6 +68,9 @@ class Workflow:
             return MISTAKE
         if self.simulation:
             print(self.simulation.CANNOT_SHOW)
+        if self.wanted.viewer:
+            from .rehearsal import Rehearsal
+            self.rehearsal = Rehearsal(self.experiment, self.wanted.room)       # it loads PyLabRobot while the lab starts
         await self.clock.set_speed(START_SPEED)
         await self.clock.resume()
         try:
@@ -74,6 +79,8 @@ class Workflow:
                                     more_machines=self.simulation and self.simulation.machines)
         except Exception as error:
             print(f"The lab did not start: {_text(error)}")
+            if self.rehearsal:
+                self.rehearsal.close()
             return COLLISION if isinstance(error, CollisionAhead) else MACHINE_FAILED
         try:
             await self.clock.pause()
@@ -90,9 +97,10 @@ class Workflow:
         page = await PageServer.start(lab, self.simulation.NOTE if self.simulation else "")
         viewer = None
         if self.wanted.viewer:
+            from ..screen.lab_look import LAB_LOOK
             from ..screen.run_panel import LOOK, run_panel
-            page.steps = self.steps = self.list_of_steps(lab)
-            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps))
+            page.steps = self.steps = await self.list_of_steps(lab)
+            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps, self.run_again), LAB_LOOK)
         try:
             if viewer:
                 open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # with a play button of its own
@@ -104,28 +112,42 @@ class Workflow:
             code, message = await self._experiment(main, lab)
             await page.status("finished" if code == DONE else "failed", message)
             print("The page stays open. Ctrl-C ends the program.")
-            await self.stop.wait()
-            return code
+            ways_out = [asyncio.create_task(event.wait()) for event in (self.stop, self.again)]
+            await asyncio.wait(ways_out, return_when=asyncio.FIRST_COMPLETED)
+            for task in ways_out:
+                task.cancel()
+            return AGAIN if self.again.is_set() and not self.stop.is_set() else code
         finally:
             if viewer:
                 await viewer.stop()
             await page.close()
 
-    def list_of_steps(self, lab: Lab) -> "Steps":
+    async def list_of_steps(self, lab: Lab) -> "Steps":
         """For the run panel: all steps from a rehearsal; or none yet, and the list grows while the experiment runs."""
-        from .rehearsal import RehearsalFailed, rehearse
         from .steps import STEP, Steps
-        try:
-            with warnings.catch_warnings():         # a forgotten `await` is explained when it happens in the run itself
-                warnings.simplefilter("ignore")
-                planned = rehearse(self.experiment, self.wanted.room)
-                gc.collect()
-            steps = Steps(lab, planned)
-        except RehearsalFailed as error:
-            steps = Steps(lab, note=f"The steps appear as they happen. There is no list before the run: {error}")
+        done = self.rehearsal
+        await asyncio.to_thread(done.run, lab.now())
+        note = f"Your file was not tried out before the run: {done.why_none}. So the steps appear here as they happen." if done.why_none else ""
+        ending = ""
+        if done.broken:         # the names of all places are only in the terminal, at the end of the run
+            where = f" ({self.experiment.path.name}, line {done.broken.line}: {done.broken.source})" if done.broken.line else ""
+            ending = f"Your file was tried out before the run, and it stopped here: {done.broken.text.partition(' Known places:')[0]}{where}"
+        steps = Steps(lab, done.steps, note, ending)
         watch = self.simulation.watch
         watch.step, watch.tell = STEP.get, lambda said: said["kind"] != "collision" and steps.problem(said["step"], said["text"])
         return steps
+
+    def run_again(self) -> str:
+        """From the panel, after the end: the same command once more, with the file as it is now. Why not, or nothing."""
+        if not self.over:
+            return "the run is not over yet"
+        try:
+            Experiment.read(self.wanted.experiment)
+        except ExperimentError as error:
+            return str(error)
+        # From another thread, and a moment later: the page shall still get this answer.
+        self.loop.call_soon_threadsafe(self.loop.call_later, 0.3, self.again.set)
+        return ""
 
     async def _experiment(self, main, lab: Lab) -> tuple[int, str]:
         """Exit code, and what went wrong."""
@@ -161,14 +183,14 @@ class Workflow:
         show = warnings.showwarning
 
         def keep(message, category, *where):
-            origin = re.search(r"was never awaited\n.*\n  File \"(.+)\", line (\d+)", str(message))
-            if origin and _is_theirs(origin[1]):
-                self.never_done.append((origin[1], int(origin[2])))
+            theirs = [(file, int(line)) for file, line in re.findall(r'\n  File "(.+)", line (\d+)', str(message)) if _is_theirs(file)]
+            if "was never awaited" in str(message) and theirs:
+                self.never_done.append(theirs[-1])
             else:
                 show(message, category, *where)
         warnings.showwarning = keep
         warnings.filterwarnings("always", "coroutine .* was never awaited")
-        sys.set_coroutine_origin_tracking_depth(1)      # Python then remembers the line where each step was prepared
+        sys.set_coroutine_origin_tracking_depth(2)      # Python then remembers the line where each step was prepared, also behind StepLab
 
     async def print_table(self, before: str = "") -> None:
         """`before` is printed together with it, so that a program that is killed has said both or nothing."""
@@ -232,7 +254,7 @@ async def unfinished_step() -> str:
     """The line of the experiment that made a task, for example with `asyncio.create_task`, that nobody waited for."""
     await asyncio.sleep(0)                  # a task that was cancelled may end first
     origins = [task.get_coro().cr_origin for task in asyncio.all_tasks() if hasattr(task.get_coro(), "cr_origin")]
-    return next((_step(*origin[0][:2]) for origin in origins if origin and _is_theirs(origin[0][0])), "")
+    return next((_step(*call[:2]) for origin in origins for call in origin or () if _is_theirs(call[0])), "")
 
 
 def _is_theirs(name: str) -> bool:

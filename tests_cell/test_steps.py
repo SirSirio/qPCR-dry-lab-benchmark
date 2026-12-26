@@ -4,17 +4,17 @@ import asyncio
 
 import pytest
 
-from src.cell.workflow.steps import STEP, Steps, StepLab, in_words
+from src.cell.workflow.steps import STEP, Planned, Steps, StepLab, in_words
 from tests_cell.fake_cell import fake_lab, soon
 
 
 class Gated:
     """A fake lab with steps. Its clock only notes whether it is paused; a held run must never go on in it."""
 
-    def __init__(self, lab, planned=()):
+    def __init__(self, lab, plan=()):
         self.lab, self.paused = lab, False
         lab.clock.pause, lab.clock.resume = self._pause, self._resume
-        self.steps = Steps(lab, planned)
+        self.steps = Steps(lab, plan)
         self.seen = StepLab(lab, self.steps)
 
     async def _pause(self):
@@ -34,8 +34,14 @@ class Gated:
         raise AssertionError(f"it did not stop: {self.status()}")
 
 
-async def gated(tmp_path, plates, planned=(), **more) -> Gated:
-    return Gated(await fake_lab(tmp_path, plates, **more), planned)
+async def gated(tmp_path, plates, plan=(), **more) -> Gated:
+    return Gated(await fake_lab(tmp_path, plates, **more), plan)
+
+
+def planned(*calls) -> list[Planned]:
+    """As a rehearsal gives them: ("move", "P1", "tecan") or ("sleep", 60)."""
+    return [Planned(call=f"lab.{name}({', '.join(map(repr, values))})", text=f"planned {name} {values}", name=name,
+                    words=tuple(value for value in values if isinstance(value, str))) for name, *values in calls]
 
 
 async def two_moves(lab):
@@ -94,10 +100,10 @@ async def test_step_in_the_middle_of_a_step_finishes_it(tmp_path):
 
 
 async def test_run_to_here_stops_before_that_step(tmp_path):
-    planned = [('lab.move("P1", "tecan")', "a"), ('lab.move("P1", "sealer")', "b"), ("lab.sleep(60)", "c")]
-    g = await gated(tmp_path, {"P1": "incubator"}, planned)
+    g = await gated(tmp_path, {"P1": "incubator"}, planned(("move", "P1", "tecan"), ("move", "P1", "sealer"), ("sleep", 60)))
     third = g.steps.as_data()[2]["id"]
     g.steps.run_to(third)
+    assert [step["target"] for step in g.steps.as_data()] == [False, False, True]
     run = asyncio.create_task(in_task(g.lab, two_moves(g.seen)))
     await g.until_held()
     assert g.lab.where("P1") == "sealer" and [status for _, status in g.status()] == ["done", "done", "waiting"]
@@ -125,13 +131,71 @@ async def test_side_by_side_one_step_is_one_step_also_if_one_waits_for_the_other
 
 
 async def test_steps_that_differ_from_the_rehearsal_are_shown_as_they_are(tmp_path):
-    planned = [('lab.move("P1", "tecan")', "a"), ('lab.move("P1", "freezer")', "never"), ("lab.sleep(60)", "c")]
-    g = await gated(tmp_path, {"P1": "incubator"}, planned)
+    g = await gated(tmp_path, {"P1": "incubator"}, planned(("move", "P1", "tecan"), ("move", "P1", "freezer"), ("sleep", 60)))
     await soon(in_task(g.lab, two_moves(g.seen)))
     g.steps.finish()
     assert [(step["call"], step["status"], step["planned"]) for step in g.steps.as_data()] == [
         ('lab.move("P1", "tecan")', "done", True), ('lab.move("P1", "sealer")', "done", False),
-        ('lab.move("P1", "freezer")', "not_run", True), ("lab.sleep(60)", "done", True)]
+        ("lab.move('P1', 'freezer')", "not_run", True), ("lab.sleep(60)", "done", True)]
+
+
+async def test_other_numbers_are_the_same_step(tmp_path):
+    """`lab.sleep_until(begin + 600)`: the rehearsal has another number. The list then shows the real one, once."""
+    async def experiment(lab):
+        for wait in (7, 5, 9):
+            await lab.sleep(wait)
+            await lab.move("P1", "tecan" if wait != 5 else "sealer")
+    plan = planned(("sleep", 1), ("move", "P1", "tecan"), ("sleep", 5), ("move", "P1", "sealer"), ("sleep", 7), ("move", "P1", "tecan"))
+    g = await gated(tmp_path, {"P1": "incubator"}, plan)
+    g.steps.run_to(g.steps.as_data()[4]["id"])
+    run = asyncio.create_task(in_task(g.lab, experiment(g.seen)))
+    await g.until_held()
+    assert [step["call"] for step in g.steps.as_data() if step["status"] == "done"][::2] == ["lab.sleep(7)", "lab.sleep(5)"]
+    assert g.lab.where("P1") == "sealer" and g.steps.as_data()[4]["next"]
+    g.steps.play()
+    await soon(run)
+    g.steps.finish()
+    assert [(step["call"], step["status"]) for step in g.steps.as_data()][4] == ("lab.sleep(9)", "done") and len(g.steps.as_data()) == 6
+
+
+async def test_a_target_that_does_not_come_stops_at_the_next_step_and_says_so(tmp_path):
+    async def experiment(lab):
+        await lab.move("P1", "tecan")
+        await lab.sleep(60)
+        await lab.move("P1", "sealer")
+    plan = planned(("move", "P1", "tecan"), ("move", "P1", "freezer"), ("sleep", 60), ("move", "P1", "sealer"))
+    g = await gated(tmp_path, {"P1": "incubator"}, plan)
+    g.steps.run_to(g.steps.as_data()[1]["id"])
+    run = asyncio.create_task(in_task(g.lab, experiment(g.seen)))
+    await g.until_held()
+    assert g.lab.where("P1") == "tecan" and g.steps.as_data()[2]["next"]
+    assert g.steps.message == "Step 2 (planned move ['P1', 'freezer']) did not come. Your experiment went on with step 3, so the lab stopped here."
+    g.steps.play()
+    await soon(run)
+    assert g.steps.message == ""
+
+
+async def test_a_target_that_never_comes_is_told_at_the_end(tmp_path):
+    async def experiment(lab):
+        await lab.move("P1", "tecan")
+    g = await gated(tmp_path, {"P1": "incubator"}, planned(("move", "P1", "tecan"), ("move", "P1", "freezer")))
+    g.steps.run_to(g.steps.as_data()[1]["id"])
+    await soon(in_task(g.lab, experiment(g.seen)))
+    g.steps.finish()
+    assert "Step 2 (planned move ['P1', 'freezer']) never came" in g.steps.message
+
+
+async def test_a_step_knows_its_line_in_the_file(tmp_path):
+    async def experiment(lab):
+        await lab.move("P1", "tecan")
+        await lab.together(lab.sleep(1),
+                           lab.move("P1", "sealer"))
+    g = await gated(tmp_path, {"P1": "incubator"})
+    await soon(in_task(g.lab, experiment(g.seen)))
+    first = experiment.__code__.co_firstlineno
+    assert [step["line"] for step in g.steps.as_data()][0] == first + 1
+    assert {step["line"] for step in g.steps.as_data()[1:]} <= {first + 2, first + 3}
+    assert g.steps.as_data()[0]["source"] == 'await lab.move("P1", "tecan")' and g.steps.as_data()[0]["file"].endswith("test_steps.py")
 
 
 async def test_a_failed_step_says_why_and_the_error_goes_up(tmp_path):
@@ -183,6 +247,7 @@ async def test_whatever_a_step_starts_knows_its_step(tmp_path):
     ("centrifuge.spin", {"g": 300, "duration": 300}, "Spin at 300 g for 5 min"),
     ("sleep", {"seconds": 90}, "Wait 1 min 30 s"),
     ("sleep_until", {"t": 28800}, "Wait until lab time 8 h"),
+    ("sleep_until", {"t": 0}, "Begin at once"),
     ("robot.take_in", {}, "The robot takes in the plate at its door"),
     ("robot.pipette", {"steps": print}, "The robot pipettes"),
     ("stacker.next", {}, "Bring a new plate from the stacker"),

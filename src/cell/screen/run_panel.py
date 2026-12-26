@@ -31,21 +31,17 @@ PICK_WHOLE = """export function pick(event) {
 function pickPart(event) {"""
 LOOK = Addon("look", STATIC, changes={"/tools.js": (PICK, PICK_WHOLE)})
 
-# What we use of PyLabRobot's page: file -> names. A test looks whether they are still there.
-LANDMARKS = {
-    "/": ['id="navbar-device-tools"', 'id="toolbar-left"', 'id="viewport"', '"three"'],
-    "/app.js": ["plrViewer", "resources: () =>"],
-    "/tools.js": [PICK, "selected, showHoverBox", "modelOf, treeDepth, world }"],
-    "/renderer.js": ["export function frameBox", "export function setProjection"],
-    "/frame.js": ["export function invalidate"],
-    "/live.js": ["export function setGlideSeconds"]}
 
 
-def run_panel(page, steps) -> Addon:
-    """`page` is the PageServer of this run: it already knows how to start, pause and change the speed."""
+def run_panel(page, steps, again) -> Addon:
+    """`page` is the PageServer of this run: it already knows how to start, pause and change the speed. `again()` starts the same command
+    once more after the end, or says why not."""
     def state() -> dict:
         now = page.short_state()
         if now["run"] == "running":
             now["run"] = "paused" if now["paused"] else "stepping" if steps.stopping else "running"
-        return {**now, "steps": steps.as_data(), "note": steps.note}
-    return Addon("run", STATIC, {"state.json": state}, lambda order: {"problem": page.order_from_a_thread(order)})
+        return {**now, "steps": steps.as_data(), "note": steps.note, "ending": steps.ending, "message": steps.message or now["message"]}
+
+    def order(wanted: dict) -> dict:
+        return {"problem": again() if wanted.get("type") == "again" else page.order_from_a_thread(wanted)}
+    return Addon("run", STATIC, {"state.json": state}, order)

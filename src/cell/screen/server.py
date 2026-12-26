@@ -17,6 +17,7 @@ in one dict, where a new position of the arm replaces the old one.
 """
 
 import asyncio
+import concurrent.futures
 import json
 import logging
 import os
@@ -37,6 +38,7 @@ OVER = ("finished", "failed")
 SPEEDS = (1, 200)           # what the clock allows
 PATIENCE = 2                # real seconds that `status` and `close` wait at most
 NO_BROWSER = "CELL_LAB_NO_BROWSER"
+SILENT_AFTER = 2            # real seconds without an answer of the program, for the run panel
 
 log = logging.getLogger(__name__)
 quiet = logging.getLogger(__name__ + ".network")        # a browser that hangs up early is no news for the player
@@ -215,12 +217,22 @@ class PageServer:
     def short_state(self) -> dict:
         async def look() -> dict:
             await self._look()              # a fresh one: after "start", an old one would still say "paused"
-            return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
-        return asyncio.run_coroutine_threadsafe(look(), self._loop).result(5)
+            return self._short()
+        try:
+            return asyncio.run_coroutine_threadsafe(look(), self._loop).result(SILENT_AFTER)
+        except concurrent.futures.TimeoutError:             # the experiment holds the whole program, for example with time.sleep
+            return {**self._short(), "run": "silent"}
+
+    def _short(self) -> dict:
+        return {"run": self._run, "message": self._message if self._run in OVER else "",
+                **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
 
     def order_from_a_thread(self, order: dict) -> str:
         """Why it was not done, or nothing."""
-        return asyncio.run_coroutine_threadsafe(self._obey(json.dumps(order)), self._loop).result(5)
+        try:
+            return asyncio.run_coroutine_threadsafe(self._obey(json.dumps(order)), self._loop).result(SILENT_AFTER)
+        except concurrent.futures.TimeoutError:
+            return "the program does not answer just now. It will do this as soon as it can"
 
     # ---- plain web requests
 

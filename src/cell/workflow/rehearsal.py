@@ -1,19 +1,33 @@
 """The same experiment once before the run, in no time: this gives the list of steps for the run panel.
 
-    planned = rehearse(experiment, "g")         # [('lab.move("P1", "tecan")', "Move P1 to the Tecan reader"), ...]
+    rehearsal = Rehearsal(experiment, "g")      # starts a process, which loads PyLabRobot meanwhile
+    rehearsal.run(start=41.5)                   # the lab time at which the experiment will begin. Waits for the answer
+    rehearsal.steps, rehearsal.broken, rehearsal.why_none
 
 The rules are those of the run: the real `Lab` with its reservations, and the same limits of the centrifuge and the robot. The machines
 take their usual time, but the clock jumps over it: the loop below never waits, it only counts. No arm is computed, no picture is drawn.
 
-The experiment's file is loaded a second time, so what it remembers and prints stays here. But a file that writes something to the
-disk, or asks the internet, does that twice.
+It must not change the run that follows. So it has a process of its own, with its own modules and an empty folder to work in, and what
+it prints is thrown away. If it takes too long it is ended, whatever it does. One thing remains: a file that is written with its full path,
+or a question to the internet, happens twice. An experiment can ask `lab.rehearsal`.
 """
 
+import argparse
 import asyncio
 import contextlib
+import dataclasses
+import json
+import linecache
+import os
+import pathlib
 import selectors
+import shutil
+import subprocess
+import sys
+import tempfile
 import threading
 import time
+import traceback
 import types
 
 from pylabrobot.legacy.centrifuge import MicroSpin
@@ -22,67 +36,134 @@ from ..control.lab import Lab
 from ..control.places import STORES, start_places
 from ..control.simulated import SimulatedCentrifuge, TimedCentrifuge
 from ..control.standins import stand_ins
+from ..net import read_secret
 from ..rooms.room import Room
 from .experiment import Experiment
-from .steps import Steps, StepLab
+from .steps import Planned, Steps, StepLab
 
-LIMIT = 3               # real seconds. Our longest experiment needs a third of a second
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+LIMIT = 3               # real seconds. Our longest experiment needs less than one
+LOADING = 30            # real seconds until PyLabRobot is loaded, on a busy computer
 ARM, STORE = 20, 12     # lab seconds of half a trip, and of one plate in or out of an incubator: about, only for the order
 
 
-class RehearsalFailed(Exception):
-    """There is no list of steps. The text says why. The run itself can still go well, or it will explain the mistake better."""
+@dataclasses.dataclass
+class Broken:
+    """The mistake at which the rehearsal stopped, and the line of the experiment."""
+    text: str
+    line: int = 0
+    source: str = ""
 
 
-def rehearse(experiment: Experiment, room: str, limit: float = LIMIT) -> list[tuple[str, str]]:
-    """The calls of the experiment, and what they mean, in the order in which they begin. RehearsalFailed after `limit` real seconds.
+class Rehearsal:
+    def __init__(self, experiment: Experiment, room: str):
+        self.steps: list[Planned] = []
+        self.broken: Broken | None = None
+        self.why_none = ""                  # why there is no list at all
+        self.seconds = 0.0                  # of computing
+        self._folder = tempfile.mkdtemp(prefix="cell-lab-rehearsal-")
+        paths = [str(ROOT), *filter(None, [os.environ.get("PYTHONPATH")])]
+        self.process = subprocess.Popen(
+            [sys.executable, "-m", __name__, str(experiment.path), "--room", room], cwd=self._folder,
+            env={**os.environ, "PYTHONPATH": os.pathsep.join(paths), "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1"},
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
-    It runs in a thread of its own. If the file itself never comes back from something, the thread is left behind.
-    """
-    found: list = []
-
-    def run() -> None:
+    def run(self, start: float, limit: float = LIMIT) -> None:
+        """Do it, and wait for the end. It blocks: call it in a thread."""
         try:
-            found.append(_run(experiment, room, time.perf_counter() + limit))
-        except BaseException as error:
-            found.append(error)
-    thread = threading.Thread(target=run, daemon=True, name="rehearsal")
-    thread.start()
-    thread.join(limit + 0.5)
-    if not found or isinstance(found[0], _TooLong):
-        raise RehearsalFailed(f"it takes longer than {limit:g} seconds")
-    if isinstance(found[0], BaseException):
-        raise RehearsalFailed(str(found[0]) or type(found[0]).__name__)
-    return found[0]
+            with self._ended_after(LOADING):
+                ready = self.process.stdout.readline()
+            if not ready:
+                self.why_none = "the rehearsal did not start"
+                return
+            with self._ended_after(limit) as too_long:
+                with contextlib.suppress(OSError):          # it has ended already
+                    self.process.stdin.write(json.dumps({"start": start}) + "\n")
+                    self.process.stdin.close()
+                answer = self.process.stdout.read()
+            if not answer:
+                self.why_none = f"the rehearsal took longer than {limit:g} second{'s' * (limit != 1)}" if too_long.is_set() else "the rehearsal broke off"
+                return
+            found = json.loads(answer)
+            self.steps = [Planned(**{**step, "words": tuple(step["words"])}) for step in found["steps"]]
+            self.broken, self.seconds = found["broken"] and Broken(**found["broken"]), found["seconds"]
+        finally:
+            self.close()
+
+    def close(self) -> None:
+        """End it, also in the middle."""
+        self.process.kill()
+        self.process.wait()
+        self.process.stdout.close()
+        with contextlib.suppress(OSError):
+            self.process.stdin.close()
+        shutil.rmtree(self._folder, ignore_errors=True)
+
+    @contextlib.contextmanager
+    def _ended_after(self, seconds: float):
+        passed = threading.Event()
+
+        def end():
+            passed.set()
+            self.process.kill()
+        timer = threading.Timer(seconds, end)
+        timer.start()
+        try:
+            yield passed
+        finally:
+            timer.cancel()
 
 
-def _run(experiment: Experiment, room: str, deadline: float) -> list[tuple[str, str]]:
-    main = experiment.load()
-    main.__globals__["print"] = lambda *_, **__: None
-    selector = _Jumping(deadline)
+# ---- in the process of the rehearsal
+
+def main(path: str, room: str) -> None:
+    """What the experiment prints goes nowhere; our answer goes to the place where the output went before."""
+    answer = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    nowhere = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(nowhere, 1)
+    print("ready", file=answer, flush=True)
+    start = read_secret()["start"]
+    begin = time.process_time()
+    steps, broken = rehearse(Experiment.read(path), room, start)
+    json.dump({"steps": [vars(step) for step in steps], "broken": broken and vars(broken), "seconds": time.process_time() - begin}, answer)
+    answer.flush()
+    os._exit(0)             # whatever the experiment has left behind
+
+
+def rehearse(experiment: Experiment, room: str, start: float) -> tuple[list[Planned], Broken | None]:
+    selector = _Jumping()
     loop = selector.loop = _Loop(selector)
+    loop.ahead = start
+    asyncio.set_event_loop(loop)
+    steps, broken = [], None
     try:
-        return loop.run_until_complete(_all_steps(main, experiment.plates, Room.load(room)))
-    finally:
-        _throw_away(asyncio.all_tasks(loop), loop, selector)
-        loop.close()
+        steps = loop.run_until_complete(_prepare(experiment.plates, Room.load(room)))
+        loop.run_until_complete(_perform(experiment, steps))
+    except BaseException as error:
+        broken = _explain(error, experiment.path)
+    data = steps.as_data() if steps else []
+    names = [field.name for field in dataclasses.fields(Planned)]
+    done = [Planned(**{name: getattr(step, name) for name in names}) for step in steps.all] if steps else []
+    failed = [k for k, step in enumerate(data) if step["status"] == "failed"]
+    if broken and failed:
+        done[failed[0]].trouble = broken.text
+    return done, broken
 
 
-def _throw_away(tasks: set[asyncio.Task], loop, selector) -> None:
-    """After a rehearsal that did not come to its end: stop what still runs, and keep Python quiet about it."""
-    if not tasks:
-        return
-    for task in tasks:
-        task._log_destroy_pending = False
-        task.cancel()
-    selector.deadline = time.perf_counter() + 0.2
-    with contextlib.suppress(_TooLong):
-        loop.run_until_complete(asyncio.gather(*tasks, return_exceptions=True))
+def _explain(error: BaseException, path: pathlib.Path) -> Broken:
+    text = str(error) or type(error).__name__
+    if isinstance(error, EOFError):
+        text = "input() does not work in an experiment. Write the value into the file"
+    lines = [call.lineno for call in traceback.extract_tb(error.__traceback__) if os.path.normcase(call.filename) == os.path.normcase(path)]
+    line = lines[-1] if lines else 0
+    return Broken(text, line, linecache.getline(str(path), line).strip() if line else "")
 
 
-async def _all_steps(main, plates: dict[str, str], room: Room) -> list[tuple[str, str]]:
+async def _prepare(plates: dict[str, str], room: Room) -> Steps:
     clock = CountingClock()
     lab = Lab(room, clock, clock.watch, {}, None)
+    lab.rehearsal = True
     places = start_places(room, plates)
     backend = MicroSpin("centrifuge", host="", backend=TimedCentrifuge(clock))
     others = stand_ins("nowhere:0", lab)
@@ -90,28 +171,29 @@ async def _all_steps(main, plates: dict[str, str], room: Room) -> list[tuple[str
         machine.connect = _always(StandInsOnPaper(clock))
     lab.machines.update({"arm": ArmOnPaper(room, clock), **{name: IncubatorOnPaper(name, clock) for name in STORES},
                          "centrifuge": SimulatedCentrifuge(types.SimpleNamespace(centrifuge=backend, at_door=None), clock), **others})
+    before = asyncio.get_running_loop().ahead
     await lab.start(places)
-    steps = Steps(lab)
-    await main(StepLab(lab, steps))
-    return [(step["call"], step["text"]) for step in steps.as_data()]
+    asyncio.get_running_loop().ahead = before       # in the real lab the machines have started already
+    await clock.leave()
+    lab._tasks.clear()
+    return Steps(lab)
+
+
+async def _perform(experiment: Experiment, steps: Steps) -> None:
+    lab = steps.lab
+    await lab.clock.join()                          # as in `Lab.start`: the task that runs the experiment takes part
+    lab._tasks.add(asyncio.current_task())
+    await experiment.load()(StepLab(lab, steps))
 
 
 # ---- time that nobody waits for
 
-class _TooLong(BaseException):
-    """BaseException: an experiment that catches every error must not catch this one."""
-
-
 class _Jumping(selectors.DefaultSelector):
     """Where an event loop would sleep until its next timer, this one puts the clock forward."""
 
-    def __init__(self, deadline: float):
-        super().__init__()
-        self.loop, self.deadline = None, deadline
+    loop = None
 
     def select(self, timeout=None):
-        if time.perf_counter() > self.deadline:
-            raise _TooLong
         ready = super().select(0 if timeout is not None else 0.02)      # None: no timer at all, so only a thread could bring news
         if not ready and timeout:
             self.loop.ahead += timeout
@@ -218,3 +300,11 @@ def _always(value):
     async def give():
         return value
     return give
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Tries an experiment out and tells its steps. Only for run.py.")
+    parser.add_argument("experiment")
+    parser.add_argument("--room", required=True)
+    wanted = parser.parse_args()
+    main(wanted.experiment, wanted.room)

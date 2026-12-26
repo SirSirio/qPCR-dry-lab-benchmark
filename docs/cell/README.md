@@ -59,14 +59,19 @@ This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The add
 |---|---|
 | top bar | **Play / Pause** (Space), **Step** (right arrow), the speed, the step that runs, the lab time |
 | button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
-| a step in the list | click it for its details. **Run to here** at a later step: the lab goes on and stops before it |
+| a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
+| above the list | why the run failed, with the line of your file |
 
 - **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
 - A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
   also ends when that one has to wait for another.
-- Going back is not possible, and there is no Stop or Restart. Ctrl-C in the terminal ends the run; then start it again.
-- The list is made before the run: your file is run once in no time, without machines. If your file writes something to the disk, that happens
-  twice. If this rehearsal fails or takes longer than 3 seconds, the steps appear as they happen.
+- **Run again** appears after the end. It starts the same command with your file as it is now, so you can change the file first. A new page opens.
+- Going back is not possible, and there is no Stop. Ctrl-C in the terminal ends the run.
+- **The list is made before the run:** your file is tried out once, without machines and in no time. This has no effect on the run: it happens in a program
+  and in a folder of its own. Only what you write to a file with its *full* path, or send to the internet, happens twice. To prevent that:
+  `if not lab.rehearsal: ...`. If this takes longer than 3 seconds, the steps appear as they happen.
+- Numbers in the list can change when a step begins, for example a time that you work out from `lab.now()`. The list then shows the real one.
+- Never use `time.sleep` in an experiment: it stops the whole lab, and the page says "No answer". Use `await lab.sleep(...)`.
 
 To keep the browser closed and only get the addresses, for example for tests: `$env:CELL_LAB_NO_BROWSER = "1"` before the command.
 

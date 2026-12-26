@@ -13,6 +13,7 @@ There are two ways to describe the arm:
 also the centre of a plate in it.
 """
 
+import difflib
 import json
 import math
 import pathlib
@@ -90,7 +91,9 @@ class Room:
         """The one name of a spot, for locks, journal and plate lists: in room F "robot.out" is "robot.in"."""
         name = self._same_spot.get(place, place)
         if name not in self._spots:
-            raise UnknownPlace(f"there is no place {place!r}. Known places: {', '.join(self.places())}")
+            near = difflib.get_close_matches(str(place), self.places(), 1)
+            guess = f" Did you mean {near[0]!r}?" if near else ""
+            raise UnknownPlace(f"there is no place {place!r}.{guess} Known places: {', '.join(self.places())}")
         return name
 
     def spot(self, place: str) -> Spot:
