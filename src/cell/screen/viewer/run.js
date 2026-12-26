@@ -140,7 +140,7 @@ function drawBar() {
 // Why the run ended, or stopped somewhere else than it was told. The first line is the sentence, the others help.
 function drawMessage() {
   const text = run.run === "silent" ? SILENT : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
-  if (text === told) return;
+  if (text === told) return false;
   told = text;
   message.hidden = !text;
   message.classList.toggle("lab-bad", run.run === "failed");
@@ -153,10 +153,11 @@ function drawMessage() {
       return row;
     }),
   );
+  return true; // the list below has another height now
 }
 
 function statusOf(s) {
-  if (s.trouble && s.status === "waiting") return ["Will fail, see here", TRIANGLE, "warning"];
+  if (s.trouble && s.status === "waiting") return ["Will fail, see below", TRIANGLE, "warning"];
   const [word, icon] = STATUS[s.status];
   return [s.target ? "Stops before this step" : s.blocked ? "Waits for its turn" : s.next ? "Comes next" : word, icon, s.target ? "target" : s.status];
 }
@@ -201,8 +202,7 @@ function details(s) {
 
 function draw(now) {
   run = now;
-  const moved = drawBar();
-  drawMessage();
+  const moved = [drawBar(), drawMessage()].some(Boolean);
   const text = JSON.stringify([run.steps, run.note, run.ending, run.run, current, selected]);
   if (text === shown) return;
   shown = text;
