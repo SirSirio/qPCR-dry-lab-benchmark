@@ -117,6 +117,14 @@ class JsonClient:                                                   # one connec
 clock runs and does not jump. A parent that waits for its children must therefore leave: `Lab.together(*coroutines)` lets the children
 join, lets the parent leave, runs them side by side, and joins the parent again. Experiments use `lab.together`, not `asyncio.gather`.
 
+**Fast only while a machine works (found in Task 7).** The arm's driver waits about 0.2 real seconds around every move. At speed 200 that was 40 lab
+seconds each, and a trip of 11 s took 9 lab minutes. So the clock runs at the chosen speed only while at least one machine works. If nobody works and not
+everybody sleeps, it runs at real speed (1); if everybody sleeps, it jumps. `Clock.state()` also gives `rate`, the present real rate, for the page.
+
+**Real time of a run (found in Task 7).** One trip from place to place costs about 2.5 real seconds at any speed, because of the driver. `spin_rounds` with 4 plates and 3
+rounds has about 48 trips, so about 2 to 3 real minutes. Tests in the normal suite use small runs (one pair, one round). The full run of success check 1 has the marker
+`slow` and is run before a merge of Tasks 9, 11, 13 and 14.
+
 **Places inside machines.** The world also knows `incubator.slot1` to `.slot32` (same for `cold`), `incubator.shovel`, and `arm` (the jaws).
 `incubator` is the hand-over spot. `centrifuge.bucket1` and `.bucket2` share one hand-over point: the centrifuge mock tells the world which bucket is
 open, `World.expose(station: str, place: str | None)`; with nothing exposed a grip there finds nothing and a release is a crash.
@@ -162,7 +170,7 @@ def test_drivers_can_be_created():
     CytomatBackend("C2C_450_LIN", "socket://127.0.0.1:1")
     MicroSpin("spin", host="127.0.0.1", port=1)
     PreciseFlex400(driver=PreciseFlexDriver(host="127.0.0.1", port=1, gripper_length=162, gripper_z_offset=-51.25,
-                                            closed_gripper_position=70, has_rail=True))
+                                            closed_gripper_position=60, has_rail=True))
 
 def test_com_port_still_works_as_before():      # the short form of the seam recurses for ever here
     plr.install_serial_seam()
@@ -337,10 +345,10 @@ class ArmControl:
     speed_percent: float = 50
 ```
 
-One pick: fold pose; rail; Z to seat + 20; joints along the way to the front; straight in, in 5 steps of the inverse calculation
+One pick: fold pose; rail; Z to seat + 20; joints along the way to the front; straight in, in 10 steps of the inverse calculation (5 steps leave the line by up to 2.6 mm)
 (`inverse` in `rooms/room.py`); close; read jaw width **and** `sense_fully_closed()`; Z +10; straight out; fold pose. One
 place is the reverse, coming in 10 mm high. Of several ways, take the one with the shortest rail travel. Use
-`move_to_joint_state`, `move_to_jaw_position` only; never `pick_up_*` or `drop_*` (refused on a rail).
+`move_to_joint_state`, `move_through_cartesian_poses` for the straight part, and `gripper.close()` / `open()` (an empty `move_to_jaw_position(85.5)` looks like a held plate); never `pick_up_*` or `drop_*` (refused on a rail).
 
 - [ ] Failing tests: for **every** place and grip of both rooms, pick and place a plate; the world agrees and the mock's log has
       no `unsafe-move`; `pick` at an empty place raises `EmptyGrip` and the arm ends in the fold pose with open jaws.
@@ -411,7 +419,7 @@ A path to any other `.py` file works too. At the end it prints a table: plate, p
   measured in the Tecan, thrown away; the first plate goes back.
 
 - [ ] Failing tests: `spin_rounds` in G **and** F: all four plates in their slots, longest time outside under 30 min, journal equals
-      world after every step, less than 25 s real per room at speed 200 (run the two rooms side by side); `tour` visits every place
+      world after every step (full run marked `slow`, both rooms side by side; one pair and one round in the normal suite); `tour` visits every place
       of the table; an experiment with a wrong place name ends with the message of `PlaceError` and exit code 2, no traceback, no process left.
 - [ ] Implement, pass, commit.
 

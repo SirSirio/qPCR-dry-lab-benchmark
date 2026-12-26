@@ -27,7 +27,7 @@ def test_drivers_can_be_created():
     CytomatBackend("C2C_450_LIN", "socket://127.0.0.1:1")
     MicroSpin("spin", host="127.0.0.1", port=1)
     PreciseFlex400(driver=PreciseFlexDriver(host="127.0.0.1", port=1, gripper_length=162, gripper_z_offset=-51.25,
-                                            closed_gripper_position=70, has_rail=True))
+                                            closed_gripper_position=60, has_rail=True))
 
 
 async def test_the_unmodified_driver_reaches_a_socket_address():
