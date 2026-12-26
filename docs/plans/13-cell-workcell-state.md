@@ -45,7 +45,7 @@ and plate contents alone unless Sirio brings them back.
 | Capper: the **Azenta IntelliXcap 96**, body and messages, with LVL tubes and racks. Replaces the LVL machine and the short-lived idea of an LVL body with IntelliXcap messages | 2026-12-26 |
 | A place for racks of **empty tubes** that the arm can take | 2026-12-26 |
 | Sealer on a shelf, not on the ground; one long rack per wall with one depth; several turning places at different heights; use the space under the pipetting robot | 2026-12-26 |
-| Two readers: a **Tecan Infinite M Plex** on a shelf, served by the arm; the **Cytation 5** beside the STARlet, loaded by its gripper. Reason: every plate to be photographed is handled by the STARlet anyway | 2026-12-26 |
+| Two readers: Tecan Infinite M Plex and Cytation 5. **Two room versions are kept and compared. Main one, built first: G**, both readers on shelves, served by the arm, and two plate spots (in and out) at the STARlet. Second one: F, Cytation loaded by the STARlet's gripper | 2026-12-26 |
 | Sirio has little time: the focus is the design, not the coding | 2026-12-26 |
 | Room: a 20 ft standard-height **refrigerated container**, 5451 x 2290 x 2264 mm inside, as in the reference photo | 2026-12-26 |
 | Machines: STARlet, PF400 on a rail, Cytomat warm, Cytomat cold (C425-LiN), freezer Liconic STX44-DF, Cytation 5, MicroSpin, a4S sealer, IntelliXcap 96, BenchCel 4R | 2026-12-26 |
@@ -64,22 +64,24 @@ and plate contents alone unless Sirio brings them back.
 | Machines on shelves | Yes, on one long wall | Saves floor space |
 | Arm length | **Extended**, with the v23 gripper | In layout D it reaches the Cytomat from 220 mm of rail; the standard arm only from the last 60 mm. Both can turn at every tested rail position (`pf400.md` §5) |
 | Plate sealer | Azenta a4S, on a shelf in the front left corner | Only sealer PyLabRobot rates "full"; public command manual; no compressed air |
-| Layout | **F** (`prototypes/container-room/layout_f.py`, `layout_f.json`) replaces E after Sirio's comments. Rules and comparison: [layout-rules.md](../equipment/deep-dive/layout-rules.md) | One continuous rack per wall, sealer on a shelf, three turning places, reader loaded by the STARlet's own gripper. No overlaps; collision-free path, with plate, to every arm spot (measured in the model) |
+| Layout | **G** (`prototypes/container-room/layout_g.py`, `layout_g.json`) is the main version, F the second. Rules and comparison: [layout-rules.md](../equipment/deep-dive/layout-rules.md) | No overlaps; collision-free path, with plate, to every arm spot in both (measured in the model). G: readers in the middle of the back wall, 1.6 m from the centrifuge, supplies on a low shelf under the STARlet |
 | Arm column | 1160 mm of vertical travel | Plate seats lie 264 to 1214 mm above the floor; the PF400 report gives about 155 to 1315 mm for this column |
 | STARlet autoload | Leave it out | With it, 431 mm stays free opposite the reader; the arm needs 604 mm to turn |
 
 ## Still open
 
 1. Write our own pick and place on the rail: PyLabRobot refuses both there.
-2. Layout F, still assumed: BenchCel nest place and plate direction, sealer seat height, reader tray height, all shelf and
-   stand heights. Tightest: STARlet nest 20 mm air, MicroSpin 31 mm. Doors for people (Cytomats, freezer) face the wall:
+2. Layouts F and G, still assumed: BenchCel nest place and plate direction, sealer seat height, reader tray height, all shelf and
+   stand heights. Tightest: buffer 1 and tips 1 with 10 mm air, STARlet spots 20 mm, MicroSpin 31 mm. Doors for people (Cytomats, freezer) face the wall:
    pull the machine out to open them.
 3. The Cytomats and the freezer want the long sides gripped, all other arm spots the short sides (`layout-rules.md`, rule 3).
-   The arm cannot take a plate from the Cytation in that place: the plate lies 3 mm in front of the reader, no room for the
+   In F the arm cannot take a plate from the Cytation: the plate lies 3 mm in front of the reader, no room for the
    fingers (tested). It reaches the Cytation through the STARlet nest, one hand-over more.
    Tecan: PyLabRobot has a v0 driver for the Infinite "M" models over USB (`legacy/plate_reading/tecan/infinite_backend.py`),
    status "mostly", no simulator; M Plex not named there. It can ask if a plate is on the tray. Maker's manual: 425 x 457 x
    253 mm, plate up to 23 mm with lid, load limit 100 g, 100 mm free behind. Tray height and reach: our assumption.
+   The two STARlet spots (seats 915 and 1065 mm, 130 mm apart) lie inside the published iSWAP window (97 mm, 78-360 mm above
+   its bench). The iSWAP's own path to them is not checked. It shares the arm with the pipettes: no pipetting while it moves.
 4. Compressed air for the BenchCel (0.65-0.69 MPa, maker's guide): place of the compressor not decided. Seal type on
    plates: **culture plates must breathe**, so a gas-tight seal is only for plates that do not go back to the incubator.
 5. Membrane or lid on the culture plates (brief, open decision 1). Set aside with the biology.

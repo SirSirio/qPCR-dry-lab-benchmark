@@ -34,6 +34,7 @@ def build():
     T["Freezer STX44-DF"] = st((2625, 671), 1000, "y", (F,), ["freezer"])
     B += [b("waste_bin", 2870, 620, 0, 180, 240, 460)]
     T["waste bin"] = st((2940, 750), 500, "x", (F,), ["waste_bin"])
+    T["waste bin, plate turned"] = st((2940, 750), 500, "y", (F,), ["waste_bin"])      # a used plate may fall in either way round
     # ---- back wall
     B += [b("reader_table", 100, 1840, 783, 620, 440, 40), b("cytation5", 162, 1864, 823, 514, 416, 445), b("reader_tray", 676, 2007, 930, 135, 130, 10)]
     B += [b(f"reader_leg{i}", x, y, 0, 45, 45, 783) for i, (x, y) in enumerate(((100, 1840), (675, 1840), (100, 2235), (675, 2235)))]
@@ -62,7 +63,7 @@ def build():
 E.build = build                                     # worker processes import this file too, so they use this layout
 def straight(a):
     name, d, short = a; return E.station((name, d, short, np.zeros(E.GRID[0].shape, bool)))[:5]
-def main(quick):
+def main(out):
     B, T = build(); print("static:", E.static(B) or "no overlaps, all inside, ducts free", flush=True)
     lo, hi = min(t["z"] for t in T.values()), max(t["z"] for t in T.values()); grip = lambda t, d: (d[1] != 0) == (t["long"] == "x")
     todo = [(n, d, grip(t, d)) for n, t in T.items() for d in t["dirs"]]; res = []
@@ -77,6 +78,6 @@ def main(quick):
         for n, d, sh, raw, ok, good in ex.map(E.station, [(n, d, sh, home[sh]) for n, d, sh in todo]):
             print(f"{n:24s} {str(d):8s} {'short' if sh else 'long '} | reach {E.spans(raw):20s} | straight in {E.spans(ok):20s} | path at {sorted(good) or 'NONE'} air {max(good.values()) if good else 0:.0f}", flush=True)
             res.append(dict(station=n, plate_centre=T[n]["p"], seat_height=T[n]["z"]-GRIP, gripper_points=d, grip="short sides" if sh else "long sides", full_path_at_shoulder_x=sorted(good), least_air_mm=round(max(good.values())) if good else None))
-    json.dump(dict(note="Layout F, output of layout_f.py. mm. Positions are our proposal (estimate).", room=dict(L=L, W=W, H=H, duct_zone=E.DUCT), rail=dict(x0=X0, y=YR, travel=TRAVEL, shoulder_x=[S0, S0+TRAVEL]),
-              arm=dict(L1=E.L1, L2=E.L2, tool=E.TCP), boxes=B, stations=res), open(os.path.join(E.HERE, "layout_f.json"), "w"), indent=1)
-if __name__ == "__main__": main(False)
+    json.dump(dict(note=f"{out}: output of the script with the same name. mm. Positions are our proposal (estimate).", room=dict(L=L, W=W, H=H, duct_zone=E.DUCT), rail=dict(x0=X0, y=YR, travel=TRAVEL, shoulder_x=[S0, S0+TRAVEL]),
+              arm=dict(L1=E.L1, L2=E.L2, tool=E.TCP), boxes=B, stations=res), open(os.path.join(E.HERE, out), "w"), indent=1)
+if __name__ == "__main__": main("layout_f.json")

@@ -1,6 +1,6 @@
 # Placing machines in a robot lab: the rules we use
 
-2026-12-26. Written for the layout in `prototypes/container-room/layout_f.py`. "Source" says where a rule comes from; "ours" means our own
+2026-12-26. Written for the layouts `layout_f.py` and `layout_g.py` in `prototypes/container-room/`. The column "In our room" describes F. "Source" says where a rule comes from; "ours" means our own
 reasoning. Links marked * were read only as a search summary, not opened in full.
 
 | # | Rule | Source | In our room |
@@ -34,3 +34,20 @@ Distance the arm travels, best rail positions, from `compare.py` (`measured` in 
 
 Not checked: the STARlet gripper's own path to the reader (only its published reach and height band), and the reader's tray
 height, which no maker's document gives. The freezer gate's shape beyond the flyer drawing is also unknown.
+
+## Layout G (main) against layout F (second)
+
+F: picture reader beside the STARlet, loaded by its gripper. G: both readers on shelves, served by the arm, and two plate
+spots at the STARlet. From `compare.py` (`measured` in the model). Distances and counts, not times.
+
+| Job | Rail, G / F (mm) | Up and down, G / F (mm) | Arm moves, G / F | of these turns, G / F | STARlet moves the plate itself, G / F |
+|---|---|---|---|---|---|
+| new sample plate: picture, then waste | 1480 / 1720 | 1397 / 588 | 3 / 1 | 1 / 0 | 1 / 2 |
+| plate from incubator: picture, and back | 0 / 1680 | 396 / 2204 | 2 / 4 | 0 / 2 | 0 / 2 |
+| plate from robot: Tecan, then waste | 1480 / 1640 | 565 / 588 | 2 / 2 | 0 / 0 | 1 / 1 |
+| incubator, robot, incubator | 1760 / 1680 | 2008 / 2204 | 4 / 4 | 2 / 2 | 2 / 2 |
+| incubator, centrifuge, incubator | 400 / 400 | 1718 / 1718 | 4 / 4 | 2 / 2 | 0 / 0 |
+| tips to the robot | 40 / 1120 | 675 / 508 | 1 / 1 | 0 / 0 | 1 / 1 |
+
+G keeps the STARlet freer and is far shorter for plates that come straight from the incubator. F needs fewer arm moves for a
+plate the STARlet has just filled. The first timed test must use both, with several plates at once.

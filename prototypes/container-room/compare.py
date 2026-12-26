@@ -1,26 +1,32 @@
-"""How far the arm travels for typical jobs: layout E against layout F. Shortest choice of rail position at each stop. No speeds, only distance."""
+"""Typical jobs in the room versions F (picture reader beside the pipetting robot, loaded by its gripper) and G (both readers on shelves).
+Counts distance, hand-overs, turns and how often the pipetting robot must stop to move a plate. Best rail positions. No times: real speeds are not known."""
 import json, os, itertools
 H = os.path.dirname(os.path.abspath(__file__))
 def load(k): return [s for s in json.load(open(os.path.join(H, f"layout_{k}.json")))["stations"] if s["full_path_at_shoulder_x"]]
-def job(S, stops):
-    """state: rail x, plate grip. A pick decides the grip; a place needs the same grip, or a turning place in between"""
-    get = lambda n: [s for s in S if s["station"] == n]; turn = sorted({s["station"] for s in S if s["station"].startswith("turning")})
-    best = None
-    def leg(a, b): # cheapest (rail, height, regrips) from station a to b
-        o = []
-        for p, q in itertools.product(get(a), get(b)):
-            for x, y in itertools.product(p["full_path_at_shoulder_x"], q["full_path_at_shoulder_x"]):
-                if p["grip"] == q["grip"]: o.append((abs(x-y), abs(p["seat_height"]-q["seat_height"]), 0))
-                else:
-                    for t in turn:
-                        for u, v in itertools.product(get(t), get(t)):
-                            if u["grip"] == p["grip"] and v["grip"] == q["grip"]:
-                                for m, n in itertools.product(u["full_path_at_shoulder_x"], v["full_path_at_shoulder_x"]):
-                                    o.append((abs(x-m)+abs(m-n)+abs(n-y), abs(p["seat_height"]-u["seat_height"])+abs(u["seat_height"]-q["seat_height"]), 1))
-        return min(o, key=lambda c: c[0]+c[1]+500*c[2])
-    r = [leg(a, b) for a, b in zip(stops, stops[1:])]; return [sum(c[i] for c in r) for i in range(3)]
-W = "Cytomat warm, above"; N = "STARlet nest"
-J = {"incubator - centrifuge - incubator": ([W, "MicroSpin", W],)*2, "incubator - STARlet - incubator": ([W, N, W],)*2,
-     "empty tubes - capper - STARlet - capper": (["empty tubes, middle", "IntelliXcap 96", N, "IntelliXcap 96"], ["empty tubes 2", "IntelliXcap 96", N, "IntelliXcap 96"]),
-     "STARlet - reader - STARlet": ([N, "Cytation 5", N], []), "STARlet - sealer - freezer": ([N, "Sealer a4S", "Freezer STX44-DF"],)*2}
-for n, (e, f) in J.items(): print(f"{n:42s} E rail {{}} mm, height {{}} mm, turns {{}}".format(*job(load("e"), e)), "| F", "none: the STARlet does it" if not f else "rail {} mm, height {} mm, turns {}".format(*job(load("f"), f)))
+def leg(S, a, b):
+    get = lambda n: [s for s in S if s["station"] == n or s["station"] == n+", plate turned"]; o = []
+    for p, q in itertools.product(get(a), get(b)):
+        for x, y in itertools.product(p["full_path_at_shoulder_x"], q["full_path_at_shoulder_x"]):
+            if p["grip"] == q["grip"]: o.append((abs(x-y), abs(p["seat_height"]-q["seat_height"]), 0))
+        if p["grip"] != q["grip"]:
+            for t in {s["station"] for s in S if s["station"].startswith("turning")}:
+                for u, v in itertools.product(get(t), get(t)):
+                    if u["grip"] == p["grip"] and v["grip"] == q["grip"]:
+                        for x, m, n, y in itertools.product(p["full_path_at_shoulder_x"], u["full_path_at_shoulder_x"], v["full_path_at_shoulder_x"], q["full_path_at_shoulder_x"]):
+                            o.append((abs(x-m)+abs(m-n)+abs(n-y), abs(p["seat_height"]-u["seat_height"])+abs(u["seat_height"]-q["seat_height"]), 1))
+    return min(o, key=lambda c: c[0]+c[1]+500*c[2])
+W, M = "Cytomat warm, above", "MicroSpin"
+# a job is a list of arm legs plus the number of plate moves the pipetting robot makes itself
+A, Bn, N = "pipetting robot, spot A", "pipetting robot, spot B", "STARlet nest"
+JOBS = {"new sample plate: picture, then waste": {"f": ([(N, "waste bin")], 2), "g": ([(Bn, "Cytation 5"), ("Cytation 5", "waste bin")], 1)},
+        "plate from incubator: picture, and back": {"f": ([(W, N), (N, W)], 2), "g": ([(W, "Cytation 5"), ("Cytation 5", W)], 0)},
+        "plate from robot: Tecan, then waste": {"f": ([(N, "Tecan reader"), ("Tecan reader", "waste bin")], 1), "g": ([(Bn, "Tecan reader"), ("Tecan reader", "waste bin")], 1)},
+        "incubator, robot, incubator": {"f": ([(W, N), (N, W)], 2), "g": ([(W, A), (Bn, W)], 2)},
+        "incubator, centrifuge, incubator": {"f": ([(W, M), (M, W)], 0), "g": ([(W, M), (M, W)], 0)},
+        "tips to the robot": {"f": ([("tips 2", N)], 1), "g": ([("tips 2", A)], 1)}}
+if __name__ == "__main__":
+    S = {k: load(k) for k in "fg"}
+    for n, j in JOBS.items():
+        for k in "fg":
+            r = [leg(S[k], *x) for x in j[k][0]]
+            print(f"{n:40s} {k.upper()}: rail {sum(c[0] for c in r):5.0f} mm | up/down {sum(c[1] for c in r):5.0f} mm | arm moves {len(r)+sum(c[2] for c in r)} (turns {sum(c[2] for c in r)}) | robot's own moves {j[k][1]}")

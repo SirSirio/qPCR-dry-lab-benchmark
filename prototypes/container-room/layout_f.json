@@ -1,5 +1,5 @@
 {
- "note": "Layout F, output of layout_f.py. mm. Positions are our proposal (estimate).",
+ "note": "layout_f.json: output of the script with the same name. mm. Positions are our proposal (estimate).",
  "room": {
   "L": 5451,
   "W": 2290,
@@ -1084,6 +1084,24 @@
     2452
    ],
    "least_air_mm": 135
+  },
+  {
+   "station": "waste bin, plate turned",
+   "plate_centre": [
+    2940,
+    750
+   ],
+   "seat_height": 500,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    2412,
+    2452
+   ],
+   "least_air_mm": 119
   },
   {
    "station": "STARlet nest",
