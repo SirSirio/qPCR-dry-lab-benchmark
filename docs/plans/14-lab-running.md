@@ -214,9 +214,9 @@ contain the time and nothing else.
 (the port), `alive() -> dict[str, bool]`, `stop() -> None`, usable as a context manager. Secrets go through standard input, never on the
 command line. Every process writes its own log to `run_dir/private/`.
 
-- [ ] Failing tests: ready line gives a port; a module that crashes at start raises an error with the name of its log; `stop()` ends
+- [x] Failing tests: ready line gives a port; a module that crashes at start raises an error with the name of its log; `stop()` ends
       all; **a child script that starts a supervisor and is killed hard leaves no listening port after 1 s**; Ctrl-C gives the same.
-- [ ] Implement with the Windows job object, pass, commit.
+- [x] Implement with the Windows job object, pass, commit.
 
 ### Task 4: rooms and the hidden world
 
