@@ -11,7 +11,8 @@ It knows nothing about our lab. What is shown how:
     a block with something inside       is seen through while it is selected
     plates, racks of tips, carriers     as PyLabRobot draws them
 
-No file of PyLabRobot is changed: the script works on the scene that the page has built, before each frame.
+No file of PyLabRobot is changed: the script works on the scene that the page has built, before each frame. Only one line of its page gets
+an addition on the way to the browser, so that a click takes the solid machine and not what stands behind it (PICK).
 """
 
 from dataclasses import asdict, dataclass
@@ -21,6 +22,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from src.plr_collisions.front import Addon
 
 STATIC = Path(__file__).parent / "static"
+# The viewer lets a click pass through everything that holds something, because it draws that see-through. Our machines are solid.
+PICK = "world.childrenOf[index].length === 0 ||"
+PICK_SOLID = f"window.plrLook?.stopsClick?.(index, hits) || {PICK}"
 Point = Tuple[float, float, float]
 
 
@@ -36,7 +40,7 @@ class View:
 def better_look(views: Sequence[View] = (), names: Optional[Dict[str, str]] = None) -> Addon:
     """The page begins with the first of the `views`. `names`: a resource -> the name that stands on its block."""
     settings = {"views": [_as_data(view) for view in views], "names": dict(names or {})}
-    return Addon("plr_look", STATIC, {"settings.json": lambda: settings})
+    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": (PICK, PICK_SOLID)})
 
 
 def _as_data(view: View) -> dict:

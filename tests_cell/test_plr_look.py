@@ -15,7 +15,7 @@ from src.cell.rooms.room import Room
 from src.cell.screen.lab_look import LAB_LOOK
 from src.plr_collisions.front import Front
 from src.plr_look import View, better_look
-from src.plr_look.look import LANDMARKS, STATIC
+from src.plr_look.look import LANDMARKS, PICK_SOLID, STATIC
 
 IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)";', re.MULTILINE)
 
@@ -52,6 +52,7 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
         page = await get(front, path)
         for text in texts:
             assert text in page, (path, text)
+    assert PICK_SOLID in await get(front, "/tools.js")
     imported = 0
     for script in STATIC.glob("*.js"):
         for names, path in IMPORT.findall(script.read_text(encoding="utf-8")):

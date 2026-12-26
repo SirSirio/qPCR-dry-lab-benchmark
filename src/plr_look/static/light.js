@@ -13,7 +13,7 @@ const SURROUNDINGS = 0.38; // the light from all sides
 const SURROUNDINGS_MISSING = 1.7; // the viewer's lowest quality has no surroundings: this much light from the sky instead
 const LAMP = 1.95;
 const LAMP_FROM = new THREE.Vector3(-0.75, -0.5, 1.35); // over the left shoulder of somebody who stands in front of the room
-const FROM_BEHIND = 0.7; // a second lamp without shadows, for the sides that the first one does not reach
+const FROM_BEHIND = 0.6; // for the sides that the lamp does not reach
 const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
 const AT_CAMERA = 0.5;
 const SHADOW_PIXELS = 2048;
@@ -69,8 +69,9 @@ export function makeLight() {
   lamp.shadow.mapSize.set(SHADOW_PIXELS, SHADOW_PIXELS);
   lamp.shadow.radius = 3;
   lamp.shadow.autoUpdate = false; // only when something has moved: turning the view then costs nothing
-  const second = new THREE.DirectionalLight(0xf4f8ff, FROM_BEHIND);
-  second.position.copy(BEHIND); // it shines at the middle of the scene's own frame: only the direction counts
+  // Not a second lamp: flat lids would mirror it and turn white when one looks against it. This kind of light is never mirrored.
+  const second = new THREE.HemisphereLight(0xf4f8ff, 0x000000, FROM_BEHIND);
+  second.position.copy(BEHIND); // its "sky" is on this side
   view.add(lamp, lamp.target, second);
 
   let known = null;

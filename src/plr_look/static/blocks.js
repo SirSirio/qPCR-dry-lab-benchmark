@@ -114,6 +114,19 @@ function makeGlass() {
   };
 }
 
+/** For the viewer's `pick`, see PICK in look.py: whether a click ends at this resource, although other things stand in it. `hits`: all that
+ * lies on the line of the mouse. Without this, a click on a machine takes what stands behind it. */
+export function stopsClick(index, hits) {
+  if (!world.childrenOf[index].length) return false;
+  if (looks[world.modelOf[index]] === "block") return true;
+  if (!modelOf(index).mesh?.url) return false;
+  const isIn = (at) => at >= 0 && (at === index || isIn(world.parentOf[at]));
+  return !hits.some(({ object, instanceId }) => { // a part of this machine under the mouse goes first
+    const part = object.userData.instances?.[instanceId];
+    return part !== undefined && part !== index && !world.childrenOf[part].length && drawn.isVisible(part) && isIn(part);
+  });
+}
+
 /** The outermost block that holds this resource, or the resource itself; -1 for none. */
 function blockOf(index) {
   let found = -1;

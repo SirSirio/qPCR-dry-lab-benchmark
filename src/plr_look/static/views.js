@@ -20,7 +20,7 @@ export async function makeViews({ views }) {
   renderer.camera.fov = OPENING;
   renderer.camera.updateProjectionMatrix();
   whileMoving(move);
-  window.plrLook = { seen }; // for other additions to the page
+  window.plrLook = { ...window.plrLook, seen }; // for other additions to the page
   renderer.controls.addEventListener("start", () => (glide = null)); // the hand on the mouse is stronger
 
   const start = views[0] ?? { name: "Everything" };

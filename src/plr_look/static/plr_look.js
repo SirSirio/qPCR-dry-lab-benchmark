@@ -9,13 +9,14 @@ const { beforeDraw, invalidate } = await import("/frame.js");
 const scene = await import("/world.js");
 const { makeLight } = await import("./light.js");
 const { makeFloor } = await import("./floor.js");
-const { makeBlocks } = await import("./blocks.js");
+const { makeBlocks, stopsClick } = await import("./blocks.js");
 const { makeViews } = await import("./views.js");
 
 const parts = [makeBlocks(settings), makeFloor(), makeLight()]; // in this order: the light looks at what is solid
 beforeDraw(() => {
   if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come
 });
+window.plrLook = { ...window.plrLook, stopsClick };
 invalidate();
 
 // The file of a model can arrive while nothing moves. The viewer draws no frame for it, and the machine would stay away until the next click.
