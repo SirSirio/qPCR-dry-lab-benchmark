@@ -28,12 +28,12 @@ bt.start()
 # Judged in PyLabRobot's viewer against the photos: a paint of 0.5 looks like 190 of 255 there, one of 0.8 is blown out.
 GREY = bt.paint("anodised_grey", (0.27, 0.285, 0.31), metallic=0.2, roughness=0.45)
 PALE = bt.paint("anodised_pale", (0.35, 0.36, 0.375), metallic=0.2, roughness=0.45)
-WHITE = bt.paint("box_white", (0.60, 0.625, 0.66), roughness=0.5)
+WHITE = bt.paint("box_white", (0.60, 0.615, 0.645), roughness=0.5)
 FRONT = bt.paint("robot_white", (0.68, 0.675, 0.65), roughness=0.45)
 SHEET = bt.paint("rack_steel", (0.37, 0.34, 0.315), metallic=0.3, roughness=0.4)
 STEEL = bt.paint("part_steel", (0.38, 0.375, 0.36), metallic=0.25, roughness=0.4)
 LID = bt.paint("clear_lid", (0.66, 0.685, 0.72), roughness=0.3)
-CLEAR = bt.paint("clear_shield", (0.50, 0.55, 0.58), roughness=0.1, opacity=0.10)
+CLEAR = bt.paint("clear_shield", (0.10, 0.12, 0.13), roughness=0.2, opacity=0.05, shine=0.15)
 ORANGE = bt.paint("finger_orange", bt.from_hex("#dd6a14"), metallic=0.2, roughness=0.4)
 
 
@@ -57,6 +57,19 @@ def arc(radius, first, last, steps, middle=(0, 0)):
     """Points on a circle. 0 = to the right, 90 = up."""
     return [(middle[0] + radius * math.cos(math.radians(first + (last - first) * i / steps)),
              middle[1] + radius * math.sin(math.radians(first + (last - first) * i / steps))) for i in range(steps + 1)]
+
+
+def smooth(points, steps=4):
+    """A soft curve through measured points (Catmull-Rom). The first and the last point stay."""
+    points = [tuple(p) for p in points]
+    ends = [points[0], *points, points[-1]]
+    curve = []
+    for a, b, c, d in zip(ends, ends[1:], ends[2:], ends[3:]):
+        for i in range(steps):
+            t = i / steps
+            curve.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3)
+                               for p, q, r, s in zip(a, b, c, d)))
+    return curve + [points[-1]]
 
 
 def sheet(name, outline, low, high, axis, material, edge=0.0):
@@ -173,7 +186,7 @@ hole = [(-mouth, -20), (-mouth, shallow - 2), (-mouth - 2, shallow), (-half + 9,
         (-half, deep - 9), (-half + 6, deep), *back_edge, (half - 7, deep), (half, deep - 7), (half, shallow + 9), (half - 2.6, shallow + 2.6),
         (half - 9, shallow), (mouth + 2, shallow), (mouth, shallow - 2), (mouth, -20)]
 module_width = 2 * PITCH
-corner, valley = [tuple(p) for p in v["head corner"]], [tuple(p) for p in v["head valley"]]
+corner, valley = smooth(v["head corner"], 3), smooth(v["head valley"], 3)
 front_edge = corner + valley + [(module_width - x, y) for x, y in reversed(valley[:-1])] + [(module_width - x, y) for x, y in reversed(corner)]
 module = front_edge + [(module_width, DEPTH - 1.5), (module_width - 1.5, DEPTH), (1.5, DEPTH), (0, DEPTH - 1.5)]
 centres = (PITCH / 2, 1.5 * PITCH)
@@ -284,7 +297,7 @@ half = v["head half width"]
 
 
 def head_outline(inset=0.0):
-    top = [(x * (half - inset) / half, z - inset) for x, z in v["head top outline"]]
+    top = [(x * (half - inset) / half, z - inset) for x, z in smooth(v["head top outline"], 3)]
     circle = [(x, PIVOT + (z - PIVOT) * 0.985) for x, z in arc(half - inset, -90, 0, 16, (0, PIVOT))]      # round about the pivot
     right = circle[:-1] + [(half - inset, PIVOT)] + top
     return right + [(-x, z) for x, z in reversed(right[1:-1])]
@@ -305,7 +318,7 @@ outer = v["arm outer face from front"]
 thick, thin = v["arm thickness"]
 inside, inside_tip, step = outer + thick, outer + thin, v["arm step height"]
 TIP = PIVOT + v["arm tip joint from pivot"]
-sides = [tuple(p) for p in v["arm outline"]]
+sides = [tuple(v["arm outline"][0]), *smooth(v["arm outline"][1:], 3)]
 tip_radius, bottom = sides[0][0], v["arm bottom radius"]
 low_angle = math.degrees(math.asin(sides[-1][0] / bottom))
 outline = arc(tip_radius, 180, 0, 14, (0, TIP)) + sides[1:] + arc(bottom, -90 + low_angle, -90 - low_angle, 24, (0, PIVOT))[1:-1] \
@@ -316,7 +329,7 @@ bt.cut(arm, bt.cylinder("pocket", tip_radius - 2.2, 20, (MID, outer + 2.8, TIP),
 pieces = [arm]
 rib = arc(6, 180, 0, 8, (0, 446.7)) + [(8.5, 400), (13, 372), (20, 340), (20, 330), (-20, 330), (-20, 340), (-13, 372), (-8.5, 400)]
 pieces.append(bt.extrude("rib", shift(rib, MID), 1.2, (0, outer - 0.5, 0), "y", 0.4, GREY))
-cover = [tuple(p) for p in v["arm cover outline"]]
+cover = smooth(v["arm cover outline"], 3)
 low_angle = math.degrees(math.asin(cover[-1][0] / (bottom - 3)))
 cover = arc(cover[0][0], 165, 15, 6, (0, 382.6)) + cover[1:] + arc(bottom - 3, -90 + low_angle, -90 - low_angle, 24, (0, PIVOT))[1:-1] \
     + [(-x, z) for x, z in reversed(cover[1:])]
@@ -343,7 +356,7 @@ pin = v["finger pin half distance"]
 widest = v["pin gap when open"] + v["gripper open, plate, stack"][0] - v["gripper limits"][0]
 pin_end = LINE - widest / 2                                 # where the points of the front pins stand at the end of their way
 bar_front, bar_back = inside_tip + 0.35, pin_end - 4.6
-neck = [(-6.5, TIP - 11.8), (6.5, TIP - 11.8), (8, TIP - 9), (-8, TIP - 9)]
+neck = [(-6, TIP - 11.8), (6, TIP - 11.8), (5.5, TIP - 9), (-5.5, TIP - 9)]
 bar = [(-pin, GRIP - 3.7), (pin, GRIP - 3.7), (pin + 2.7, GRIP - 2.4), (pin + 3.6, GRIP), (pin + 2.7, GRIP + 2.8), (pin, GRIP + 3.9), (12.5, GRIP + 7.6),
        (8.5, GRIP + 9.5), (-8.5, GRIP + 9.5), (-12.5, GRIP + 7.6), (-pin, GRIP + 3.9), (-pin - 2.7, GRIP + 2.8), (-pin - 3.6, GRIP), (-pin - 2.7, GRIP - 2.4)]
 finger = [bt.extrude("neck", shift(neck, MID), bar_back - inside_tip + 1.5, (0, inside_tip - 1.5, 0), "y", material=ORANGE),
@@ -361,12 +374,12 @@ t, RACK_TOP, RACK_LOW = v["rack sheet"], v["height on risers with 660 mm racks"]
 y0, y1 = LINE - deep, LINE + deep
 
 # The front sheet: a strip on the left that widens downwards, and an arch.
-arch = [tuple(p) for p in v["rack front arch"]]
+arch = [tuple(v["rack front arch"][0]), *smooth(v["rack front arch"][1:], 2)]
 front_sheet = [(-wide, RACK_LOW), (-48, RACK_LOW), (-48, 613), (-46, 622), *arch, (43, 626), (48, 613), (48, RACK_LOW), (wide, RACK_LOW)] \
-    + [tuple(p) for p in reversed(v["rack front outline"])]
+    + [tuple(p) for p in reversed(v["rack front outline"][:2] + smooth(v["rack front outline"][2:], 2))]
 rack = [sheet("rack front", shift(front_sheet, C), y0, y0 + t, "y", SHEET)]
-arch = [tuple(p) for p in v["rack back arch"]]
-opening = [tuple(p) for p in v["rack back opening"]]
+arch = smooth(v["rack back arch"], 2)
+opening = [tuple(v["rack back opening"][0]), *smooth(v["rack back opening"][1:], 2)]
 back_sheet = [(-wide, RACK_LOW), (-48, RACK_LOW), (-48, 610), (-45, 624), *[(-x, z) for x, z in arch[:-1]], *reversed(arch), (45, 624), (48, 610),
               (48, RACK_LOW), (wide, RACK_LOW), (wide, RACK_TOP - 1), (-wide, RACK_TOP - 1)]
 rack.append(sheet("rack back", shift(back_sheet, C), y1 - t, y1, "y", SHEET))
@@ -393,13 +406,14 @@ def side_wall(outline, x):
 
 
 left_wall = side_wall([(y0, RACK_LOW), (y1, RACK_LOW), (y1, RACK_TOP), (y0, RACK_TOP)], C - wide)
-drop = [(LINE + w, z) for w, z in v["rack left wall slot"][:-1]] + [(LINE - w, z) for w, z in reversed(v["rack left wall slot"][1:])]
+slot_side = smooth(v["rack left wall slot"], 2)
+drop = [(LINE + w, z) for w, z in slot_side[:-1]] + [(LINE - w, z) for w, z in reversed(slot_side[1:])]
 bt.cut(left_wall, sheet("drop", drop, C - wide - 10, C - wide + 10, "x", SHEET), inside=SHEET)
 rack.append(left_wall)
-curve = [tuple(p) for p in v["rack right wall front edge"]]
+curve = smooth(v["rack right wall front edge"], 2)
 curve[-1] = (y0, curve[-1][1])
 rack.append(side_wall([(y0, RACK_LOW), (y1, RACK_LOW), (y1, RACK_TOP), *curve], C + wide - t))
-for x, y in ((-57, y0), (57, y0), (-57, y1 - 6), (57, y1 - 6)):         # small bent feet
+for x, y in ((-57, y0 - 4.5), (57, y0 - 4.5), (-57, y1 - 1.5), (57, y1 - 1.5)):         # small feet, bent outwards
     rack.append(bt.box("rack foot", (15, 6, 1.5), (C + x - 7.5, y, RACK_LOW), 0.3, 1, material=SHEET))
 
 
@@ -497,6 +511,14 @@ for part in text["parts"]:
 (HERE / "spec.json").write_text(json.dumps(text, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
+def held_plate(x, z, theta, low=0.0):
+    """A plain standard plate where the gripper holds it. It is 1 mm smaller all round, so that touching does not count."""
+    a = math.radians(theta)
+    along, up = MID + x - v["arm tip joint from pivot"] * math.sin(a), PIVOT + z + v["arm tip joint from pivot"] * math.cos(a)
+    under = up - v["fingers below tip joint"] - v["robot grip above plate underside"] + low
+    return bt.box("plate", (125.76, 83.48, 12.2), (along - 62.88, LINE - 41.74, under + 1), material="light_grey")
+
+
 def posed(x=0.0, z=0.0, theta=0.0, grip=0.25, clamp=0.0, shelf=0.0, racks=(1, 2, 3, 4), shields=True):
     """The machine with its parts at these places, for a picture or a check. Returns part name -> thing."""
     things = {"body": made["body"]}
@@ -521,14 +543,18 @@ def posed(x=0.0, z=0.0, theta=0.0, grip=0.25, clamp=0.0, shelf=0.0, racks=(1, 2,
 
 
 if "--check" in bt.arguments():
-    def report(label, **pose):
+    def report(label, plate=False, low=0.0, **pose):
         things = posed(**pose)
+        if plate:
+            things["plate"] = held_plate(pose.get("x", 0), pose.get("z", 0), pose.get("theta", 0), low)
         found = []
         names = list(things)
         robot = ("carriage", "head", "arms", "finger_front", "finger_back")
         for i, one in enumerate(names):
             for other in names[i + 1:]:
-                if (one in robot) or (other in robot) or one.split("_")[1:2] == other.split("_")[1:2] or one == "body":
+                if other == "plate" and one.startswith("finger"):
+                    continue                                        # the pins hold it
+                if other == "plate" or (one in robot) or (other in robot) or one.split("_")[1:2] == other.split("_")[1:2] or one == "body":
                     mine = things[one]
                     if (one, other) == ("carriage", "head"):        # the column goes up into the head: that is meant to be
                         mine = bt.copy(flank, by=(pose.get("x", 0), 0, 0))
@@ -546,16 +572,26 @@ if "--check" in bt.arguments():
     for z in (-1.5, 30, 60, 95.4, 104):
         report(f"stack 1, z {z}", x=-1.5 * PITCH, z=z, grip=0.25)
     report("closed, stack 2", x=-0.5 * PITCH, z=95.4, grip=6.25)
+    # with a plate: up into stack 1, at the lowest place of the exchange, and on the way to a place on the left
+    for z in (0, 10, 40, 74.7, 95.4):
+        report(f"plate under stack 1, z {z}", plate=True, x=-1.5 * PITCH, z=z, grip=4.0, clamp=1.8, shelf=0)
+    for theta, z in ((0, 10), (20, 10), (40, 10), (60, 10), (80, 15), (107, 20), (107, 0)):
+        report(f"plate on its way, theta {theta}", plate=True, x=-357.5, z=z, theta=theta, grip=4.0)
+        report(f"plate on its way right, theta {-theta}", plate=True, x=357.5, z=z, theta=-theta, grip=4.0)
+    for theta, z in ((60, 10), (75, 60), (75, 104), (90, 35), (107, 20)):       # it swings 140 mm further in, then drives over the place
+        report(f"plate swings, theta {theta}, z {z}", plate=True, x=-217.5, z=z, theta=theta, grip=4.0)
     for value in (0.5, 1):
         report(f"clamps {value}", clamp=1.8 * value)
         report(f"shelves {value}", shelf=5 * value)
         report(f"both {value}", clamp=1.8 * value, shelf=5 * value)
 if "--render" in bt.arguments():
     pictures = {"front": ((0, 6), {}), "corner": ((35, 18), {}), "back": ((205, 14), {}),
-                "hand_over": ((-25, 14), dict(x=-300, z=5.7, theta=90, grip=1.25)),
-                "at_stack_1": ((20, 10), dict(x=-1.5 * PITCH, z=95.4, grip=1.25))}
+                "hand_over": ((-25, 14), dict(x=-357.5, z=0.5, theta=107, grip=4.0)),
+                "at_stack_1": ((20, 10), dict(x=-1.5 * PITCH, z=95.4, grip=4.0))}
     for file, (view, pose) in pictures.items():
         things = posed(**pose)
-        bt.render(HERE / "preview" / f"{file}.png", view, list(things.values()))
+        extra = [held_plate(pose["x"], pose["z"], pose.get("theta", 0))] if pose else []
+        bt.render(HERE / "preview" / f"{file}.png", view, list(things.values()) + extra, samples=128)
+        bt.delete(*extra)
         bt.delete(*[thing for name, thing in things.items() if name != "body"])
 bt.measure(HERE)

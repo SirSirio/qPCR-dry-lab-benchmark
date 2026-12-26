@@ -3,14 +3,15 @@
     machine = BenchCel4RModel("stacker")            # shield=False leaves out the clear safety shields
     machine.stacks[1].assign_child_resource(plate)  # slides in under the other plates, like in the real rack
 
-Whole ways of a plate, as lists of steps: `downstack(n)` takes the lowest plate out of a stack, `place(x, seat, target)` puts it down beside
-the machine, `pick(x, seat, source)` takes it from there, `upstack(n)` puts it back under a stack. Play them in small steps of your own clock:
+A whole way of a plate as a film. You own the clock:
 
-    for wait in machine.play(machine.downstack(1) + machine.place(-140, 200, nest), every=0.05):
-        await my_clock.sleep(wait)
+    way = machine.fetch(1, x=-140, seat=280, target=nest)       # lowest plate of stack 1 to a holder beside the machine
+    way.show(3.2)                                               # everything stands where it is 3.2 s after the start; only forwards
+    way.show(way.seconds)                                       # the end
+    way = machine.store(1, x=-140, seat=280, source=nest)       # and back under the stack
 
-or do it yourself: move `machine.parts[step.part]` from its .value to step.value within step.seconds, together with every (part, value) in
-`step.together`; call `machine.pass_plate(step)` when step.part is "plate".
+`way` is also a list of all its steps, in the form of the Cytomat model, for whoever wants to move the parts one by one. The pieces of the
+way are there too: `downstack(n)`, `place(x, seat, target)`, `pick(x, seat, source)`, `upstack(n)`.
 
 The axes have the names, zero points and limits of the real machine and of PyLabRobot's driver (`agilent.benchcel`): x from the middle, z from
 the lowest place, theta from straight up with plus to the left, gripper in the units of the machine's screen (-1 open, 6.5 holds a plate).
@@ -20,7 +21,7 @@ Nothing here takes time or looks for collisions: that is the business of who cal
 
 import math
 import pathlib
-from typing import Dict, Iterable, Iterator, List, NamedTuple, Optional, Tuple
+from typing import Dict, List, NamedTuple, Optional, Set
 
 from pylabrobot.resources import Coordinate, Resource, ResourceStack
 
@@ -31,17 +32,74 @@ FOLDER = pathlib.Path(__file__).resolve().parent
 SIDES = ("left", "right")
 TRAVEL = 10.0           # z while the arms stand up and pass under the stacker heads: from 22 on they would touch them
 LOWERED = 60.0          # degrees: from here on the arms are lower than the stacker heads at every z
+BESIDE = 140.0          # mm: the arms swing this far beside a place, one plate and a bit, and then drive over it, as in the maker's video
 APPROACH = 20.0         # mm above a place beside the machine; the maker's default (0 to 40)
 
 
 class Step(NamedTuple):
-    """One move: a part goes to a value (mm or degrees), others at the same time. Or a plate changes its carrier (`part` is then "plate")."""
+    """A part moves from `origin` to `value` (mm or degrees); or, if `part` is "plate", a plate changes its carrier."""
     part: str
     value: float = 0
     seconds: float = 0
+    start: float = 0                        # seconds after the start of the way; steps with the same start belong together
+    origin: float = 0
     source: Optional[Resource] = None
     target: Optional[Resource] = None
-    together: Tuple[Tuple[str, float], ...] = ()
+
+
+class Way(List[Step]):
+    """All steps of one way of a plate, in the order in which they begin."""
+
+    def __init__(self, machine: "BenchCel4RModel"):
+        super().__init__()
+        self.machine = machine
+        self.state = {name: part.value for name, part in machine.parts.items() if isinstance(part, (MovingPart, RackStack))}
+        self.plate: Optional[Resource] = machine.gripper_place.resource         # what the robot holds at the end of the way so far
+        self._over: Set[int] = set()
+
+    @property
+    def seconds(self) -> float:
+        return max((step.start + step.seconds for step in self), default=0.0)
+
+    def show(self, time: float) -> None:
+        """Put everything where it is at this time. The times must grow. Every step gets its last picture, and none is shown again after it."""
+        for number, step in enumerate(self):
+            if number in self._over or time < step.start - 1e-9:
+                continue
+            done = 1.0 if step.seconds <= 0 else min(1.0, (time - step.start) / step.seconds + 1e-12)
+            if step.part == "plate":
+                self.machine.pass_plate(step)
+            else:
+                self.machine.parts[step.part].set_value(step.origin + (step.value - step.origin) * done if done < 1 else step.value)
+            if done >= 1:
+                self._over.add(number)
+
+    def go(self, seconds: Optional[float] = None, **targets: float) -> None:
+        """Plan: these parts move at the same time, after all that is planned so far. `gripper`, `clamps_1`, `shelves_1` stand for a pair."""
+        moves: Dict[str, float] = {}
+        parts = self.machine.parts
+        for name, value in targets.items():
+            kind, _, number = name.partition("_")
+            if name == "gripper":
+                moves.update({finger: self.machine._finger_way(value) for finger in ("finger_front", "finger_back")})
+            elif kind in ("clamps", "shelves"):
+                pair = [f"{'clamp' if kind == 'clamps' else 'shelf'}_{number}_{side}" for side in SIDES]
+                moves.update({part: value * parts[part].end for part in pair})
+            else:
+                moves[name] = value
+        moves = {name: value for name, value in moves.items() if abs(value - self.state[name]) > 1e-6}
+        if not moves:
+            return
+        if seconds is None:                                 # each part with the speed of its motion in spec.json; the slowest counts
+            timed = [(parts[n], abs(v - self.state[n])) for n, v in moves.items() if isinstance(parts[n], MovingPart)]
+            seconds = max(way / abs(part.end - part.start) * part.motion["seconds"] for part, way in timed)
+        start = self.seconds
+        self.extend(Step(name, value, seconds, start, self.state[name]) for name, value in moves.items())
+        self.state.update(moves)
+
+    def hand_on(self, source: Resource, target: Resource, height: float = 0) -> None:
+        """Plan: the plate changes its carrier here."""
+        self.append(Step("plate", height, start=self.seconds, source=source, target=target))
 
 
 def _turned_about(home: Coordinate, pivot: Coordinate, degrees: float) -> Coordinate:
@@ -275,11 +333,11 @@ class BenchCel4RModel(Machine):
 
         x = middle of the plate, seat = height of its underside, both in mm in the frame of the machine. The middle of the
         plate must be on the line `self.line` behind the front. Level arms are taken when they reach, otherwise the arms
-        point down or up as little as possible. z stays at 0 or above: the maker asks for more than -1.5. theta has one decimal,
-        as PyLabRobot's viewer. ValueError when the place is out of reach. The robot comes from above, see APPROACH.
+        point down or up as little as possible. z stays at 0 or above (the maker asks for more than -1.5) and 20 under
+        its upper limit, because the robot comes from above. theta has one decimal, as PyLabRobot's viewer. ValueError when it is out of reach.
         """
         left = x < self.middle
-        low, high = 0.0, self.numbers["z limits"][1]
+        low, high = 0.0, self.numbers["z limits"][1] - APPROACH
         level = self.plate_height - self.arm_length         # height of the plate with level arms and z = 0
         rise = (seat - level - min(max(seat - level, low), high)) / self.arm_length     # what the angle has to give
         if abs(rise) > 1:
@@ -295,151 +353,142 @@ class BenchCel4RModel(Machine):
         return {"x": carriage, "z": min(z, high), "theta": theta if left else -theta}
 
     # ---------------------------------------------------------------------------------------------- whole ways of a plate
-    def _planner(self):
-        """Collects steps. It knows where every part will stand by then, so that nothing has to move for the planning."""
-        plan: List[Step] = []
-        state = {name: part.value for name, part in self.parts.items() if isinstance(part, (MovingPart, RackStack))}
+    def fetch(self, number: int, x: float, seat: float, target: Resource) -> Way:
+        """The lowest plate of a stack goes to a holder beside the machine. x and seat as in `axes_for_place`."""
+        return self.place(x, seat, target, self.downstack(number))
 
-        def go(seconds: Optional[float] = None, **targets: float) -> None:
-            """These parts move at the same time. `gripper`, `clamps_1`, `shelves_1` stand for a pair."""
-            moves: Dict[str, float] = {}
-            for name, value in targets.items():
-                kind, _, number = name.partition("_")
-                if name == "gripper":
-                    moves.update(finger_front=self._finger_way(value), finger_back=self._finger_way(value))
-                elif kind in ("clamps", "shelves"):
-                    for side in SIDES:
-                        part = f"{'clamp' if kind == 'clamps' else 'shelf'}_{number}_{side}"
-                        moves[part] = value * self.parts[part].end
-                else:
-                    moves[name] = value
-            moves = {name: value for name, value in moves.items() if abs(value - state[name]) > 1e-6}
-            if not moves:
-                return
-            if seconds is None:                             # each part with the speed of its motion in spec.json; the slowest counts
-                timed = [(self.parts[n], abs(v - state[n])) for n, v in moves.items() if isinstance(self.parts[n], MovingPart)]
-                seconds = max(way / abs(p.end - p.start) * p.motion["seconds"] for p, way in timed)
-            state.update(moves)
-            (first, value), *others = moves.items()
-            plan.append(Step(first, value, round(seconds, 3), together=tuple(others)))
-        return plan, state, go
+    def store(self, number: int, x: float, seat: float, source: Resource) -> Way:
+        """The plate of a holder beside the machine goes under a stack."""
+        return self.upstack(number, self.pick(x, seat, source))
 
-    def _go_up(self, go, state, x: float) -> None:
+    def _go_up(self, way: Way, x: float) -> None:
         """Arms straight up under a stack, on a way below the stacker heads."""
-        if abs(state["arms"]) > 1e-6:
-            go(arms=math.copysign(min(abs(state["arms"]), LOWERED), state["arms"]))     # away from the place outside, at the same height
-            go(head=TRAVEL)
-            go(arms=0, carriage=x)
-        elif abs(state["carriage"] - x) > 1e-6:
-            go(head=min(state["head"], TRAVEL))
-            go(carriage=x)
+        arms = way.state["arms"]
+        if abs(arms) > 1e-6:
+            if abs(arms) > LOWERED:                         # first away from the place outside, at the same height
+                way.go(carriage=way.state["carriage"] + math.copysign(BESIDE, arms))
+            way.go(arms=math.copysign(min(abs(arms), LOWERED), arms))
+            way.go(head=TRAVEL)
+            way.go(arms=0, carriage=x)
+        elif abs(way.state["carriage"] - x) > 1e-6:
+            way.go(head=min(way.state["head"], TRAVEL))
+            way.go(carriage=x)
 
-    def downstack(self, number: int) -> List[Step]:
+    def downstack(self, number: int, way: Optional[Way] = None) -> Way:
         """Take the lowest plate out of a stack. At the end the robot holds it under the stacker heads, arms up.
 
         As in the lab video and with the maker's method "hold with shelf": the stack falls onto the shelves, the robot lifts all of it and hangs
         it into the clamps, takes a better grip, and lowers the whole stack until the second plate stands on the shelves.
         Clamps and shelves can not be seen in the video; when they move is our conclusion from the heights.
         """
-        stack = self.stacks[number]
+        stack, way = self.stacks[number], way if way is not None else Way(self)
         plates = list(reversed(stack.children))             # the lowest first
         if not plates:
             raise ValueError(f"{stack.name} is empty")
-        if self.gripper_place.resource is not None:
-            raise ValueError(f"the robot already holds {self.gripper_place.resource.name}")
-        n, name = self.numbers, f"stack_{number}"
+        if way.plate is not None:
+            raise ValueError(f"the robot already holds {way.plate.name}")
+        n, name, clamps, shelves = self.numbers, f"stack_{number}", f"clamps_{number}", f"shelves_{number}"
         opened, _, tight = n["gripper open, plate, stack"]
         grip = self.axes_for_stack(number)["z"]
         shelf, lifted, low = -n["shelves under the seat"], n["stack lifted over the seat"], n["low grip under the normal one"]
-        plan, state, go = self._planner()
-        go(gripper=opened)
-        self._go_up(go, state, self.axes_for_stack(number)["x"])
-        go(head=grip - n["waiting place under the grip"])
-        go(0.15, **{f"shelves_{number}": 1})
-        go(0.1, **{f"clamps_{number}": 1})
-        go(0.2, **{"head": grip + shelf - low, name: shelf})                    # the stack falls on the shelves (or stands there already)
-        go(0.2, gripper=tight)
-        go(0.4, **{"head": grip + lifted - low, name: lifted})
-        go(0.15, **{f"shelves_{number}": 0})
-        go(0.2, **{"head": grip - low, name: 0})
-        go(0.1, **{f"clamps_{number}": 0})
-        go(0.2, gripper=opened)
-        go(0.2, head=grip)
-        go(0.2, gripper=tight)
-        go(0.1, **{f"clamps_{number}": 1})
+        way.go(gripper=opened)
+        self._go_up(way, self.axes_for_stack(number)["x"])
+        way.go(head=grip - n["waiting place under the grip"])
+        way.go(0.15, **{shelves: 1})
+        way.go(0.1, **{clamps: 1})
+        way.go(0.2, **{"head": grip + shelf - low, name: shelf})            # the stack falls on the shelves (or stands there already)
+        way.go(0.2, gripper=tight)
+        way.go(0.4, **{"head": grip + lifted - low, name: lifted})
+        way.go(0.15, **{shelves: 0})
+        way.go(0.2, **{"head": grip - low, name: 0})
+        way.go(0.1, **{clamps: 0})
+        way.go(0.2, gripper=opened)
+        way.go(0.2, head=grip)
+        way.go(0.2, gripper=tight)
+        way.go(0.1, **{clamps: 1})
         down = shelf - (stack.pitch_between(plates[1], plates[0]) if len(plates) > 1 else 0)
-        go(0.4, **{"head": grip + down, name: down})
+        way.go(0.4, **{"head": grip + down, name: down})
         if len(plates) > 1:
-            go(0.15, **{f"shelves_{number}": 1})
-        plan.append(Step("plate", source=stack, target=self.gripper_place))
-        go(0.8, head=TRAVEL)
+            way.go(0.15, **{shelves: 1})
+        way.hand_on(stack, self.gripper_place)
+        way.plate, way.state[name] = plates[0], shelf if len(plates) > 1 else 0
+        way.go(0.8, head=TRAVEL)
         if len(plates) == 1:
-            go(0.1, **{f"clamps_{number}": 0})
-        return plan
+            way.go(0.1, **{clamps: 0})
+        return way
 
-    def upstack(self, number: int) -> List[Step]:
+    def upstack(self, number: int, way: Optional[Way] = None) -> Way:
         """Put the plate in the gripper under a stack. At the end all plates hang in the clamps, and the robot stands empty under the heads."""
-        stack, plate = self.stacks[number], self._held()
-        n, name = self.numbers, f"stack_{number}"
+        stack, way = self.stacks[number], way if way is not None else Way(self)
+        plate = way.plate
+        if plate is None:
+            raise ValueError("the robot holds no plate")
+        n, name, clamps, shelves = self.numbers, f"stack_{number}", f"clamps_{number}", f"shelves_{number}"
         opened, _, tight = n["gripper open, plate, stack"]
         grip = self.axes_for_stack(number)["z"]
         if stack.get_size_z() + stack.pitch(plate) > stack.room + 1e-6:
             raise ValueError(f"{stack.name} is full: {len(stack.children)} plates")
-        plan, state, go = self._planner()
-        self._go_up(go, state, self.axes_for_stack(number)["x"])
-        go(0.1, **{f"clamps_{number}": 1 if not stack.children or stack.value < 0 else 0})
+        self._go_up(way, self.axes_for_stack(number)["x"])
+        way.go(0.1, **{clamps: 1 if not stack.children or stack.value < 0 else 0})
         touch = stack.value - stack.pitch(plate) if stack.children else 0.0
-        go(head=grip + touch)
-        go(0.2, gripper=tight)
-        go(0.1, **{f"clamps_{number}": 1})                                      # now the robot carries the whole stack
-        plan.append(Step("plate", touch, source=self.gripper_place, target=stack))
-        state[name] = touch
-        go(0.15, **{f"shelves_{number}": 0})
-        go(0.4, **{"head": grip, name: 0})
-        go(0.1, **{f"clamps_{number}": 0})
-        go(0.2, gripper=opened)
-        go(0.8, head=TRAVEL)
-        return plan
+        way.go(head=grip + touch)
+        way.go(0.2, gripper=tight)
+        way.go(0.1, **{clamps: 1})                          # now the robot carries the whole stack
+        way.hand_on(self.gripper_place, stack, touch)
+        way.plate, way.state[name] = None, touch
+        way.go(0.15, **{shelves: 0})
+        way.go(0.4, **{"head": grip, name: 0})
+        way.go(0.1, **{clamps: 0})
+        way.go(0.2, gripper=opened)
+        way.go(0.8, head=TRAVEL)
+        return way
 
-    def place(self, x: float, seat: float, target: Resource) -> List[Step]:
-        """Put the held plate down beside the machine. `target` is the holder there; x and seat as in `axes_for_place`."""
-        self._held(planned=True)
-        return self._visit(x, seat, self.gripper_place, target)
+    def place(self, x: float, seat: float, target: Resource, way: Optional[Way] = None) -> Way:
+        """Put the held plate down beside the machine. `target` is the holder there; x and seat as in `axes_for_place`.
 
-    def pick(self, x: float, seat: float, source: Resource) -> List[Step]:
-        """Take a plate from a holder beside the machine. At the end the robot stands with it above that place."""
-        return self._visit(x, seat, source, self.gripper_place)
-
-    def _visit(self, x, seat, source, target) -> List[Step]:
-        there = self.axes_for_place(x, seat)
-        opened, plate, _ = self.numbers["gripper open, plate, stack"]
-        above = min(there["z"] + APPROACH, self.numbers["z limits"][1])
-        taking = target is self.gripper_place
-        plan, state, go = self._planner()
-        if not taking:                                      # it comes from a stack, or already holds the plate
-            state.update(finger_front=self._finger_way(plate), finger_back=self._finger_way(plate))
-        elif state["finger_front"] > self._finger_way(opened) + 1e-6:
-            go(gripper=opened)
-        if abs(state["arms"]) < LOWERED:
-            go(head=min(state["head"], TRAVEL))
-        go(carriage=there["x"])
-        half = math.copysign(LOWERED, there["theta"])
-        if abs(state["arms"] - there["theta"]) > 90:        # first the arms go down, and only then the head may go up
-            go(arms=half)
-        go(arms=there["theta"], head=above)
-        go(head=there["z"])
-        if taking:
-            go(0.2, gripper=plate)
-        plan.append(Step("plate", source=source, target=target))
-        if not taking:
-            go(0.2, gripper=opened)
-        go(head=above)
-        return plan
-
-    def _held(self, planned: bool = False) -> Optional[Resource]:
-        if self.gripper_place.resource is None and not planned:
+        At the end the arms stand up inside the machine: the place is free for another robot.
+        """
+        way = way if way is not None else Way(self)
+        if way.plate is None:
             raise ValueError("the robot holds no plate")
-        return self.gripper_place.resource
+        self._come_from_above(way, x, seat)
+        way.hand_on(self.gripper_place, target)
+        way.plate = None
+        way.go(0.2, gripper=self.numbers["gripper open, plate, stack"][0])
+        way.go(head=self._above(x, seat))
+        self._go_up(way, way.state["carriage"] + math.copysign(BESIDE, way.state["arms"]))      # "backs into the safe zone"
+        return way
+
+    def pick(self, x: float, seat: float, source: Resource, way: Optional[Way] = None) -> Way:
+        """Take a plate from a holder beside the machine. At the end the robot stands with it above that place."""
+        way = way if way is not None else Way(self)
+        plate = getattr(source, "resource", None)
+        if way.plate is not None or plate is None:
+            raise ValueError(f"the robot already holds {way.plate.name}" if way.plate is not None else f"there is no plate in {source.name}")
+        way.go(gripper=self.numbers["gripper open, plate, stack"][0])
+        self._come_from_above(way, x, seat)
+        way.go(0.2, gripper=self.numbers["gripper open, plate, stack"][1])
+        way.hand_on(source, self.gripper_place)
+        way.plate = plate
+        way.go(head=self._above(x, seat))
+        return way
+
+    def _above(self, x: float, seat: float) -> float:
+        return self.axes_for_place(x, seat)["z"] + APPROACH
+
+    def _come_from_above(self, way: Way, x: float, seat: float) -> None:
+        there = self.axes_for_place(x, seat)
+        side = math.copysign(BESIDE, there["theta"])        # plus theta = left, so this is to the right, into the machine
+        if abs(way.state["arms"]) < LOWERED:
+            way.go(head=min(way.state["head"], TRAVEL))
+        elif abs(way.state["arms"] - there["theta"]) > 1e-6 or abs(way.state["carriage"] - there["x"]) > 1e-6:
+            way.go(carriage=way.state["carriage"] + math.copysign(BESIDE, way.state["arms"]))
+        way.go(carriage=there["x"] + side)
+        if abs(way.state["arms"] - there["theta"]) > 90 or abs(way.state["arms"]) < LOWERED:
+            way.go(arms=math.copysign(LOWERED, there["theta"]))     # first the arms go down, and only then the head may go up
+        way.go(arms=there["theta"], head=self._above(x, seat))
+        way.go(carriage=there["x"])
+        way.go(head=there["z"])
 
     def pass_plate(self, step: Step) -> None:
         """Carry out a step whose part is "plate": the plate changes its carrier and stays where it is."""
@@ -470,19 +519,6 @@ class BenchCel4RModel(Machine):
             rack = target.parent.get_absolute_location()
             return rack + target.home + Coordinate((PLATE_LONG - plate.get_size_x()) / 2, (PLATE_SHORT - plate.get_size_y()) / 2, height)
         return target.get_absolute_location() + target.get_default_child_location(plate)
-
-    def play(self, steps: Iterable[Step], every: float = 0.05) -> Iterator[float]:
-        """Carry out steps in small moves. After each small move it gives the seconds that this move takes: wait that long, by your own clock."""
-        for step in steps:
-            if step.part == "plate":
-                self.pass_plate(step)
-                continue
-            moves = [(self.parts[name], self.parts[name].value, value) for name, value in ((step.part, step.value), *step.together)]
-            count = max(1, math.ceil(step.seconds / every - 1e-9))
-            for i in range(1, count + 1):
-                for part, start, end in moves:
-                    part.set_value(end if i == count else start + (end - start) * i / count)
-                yield step.seconds / count
 
     # ---------------------------------------------------------------------------------------------- the stacks, by hand
     def open_clamps(self, number: int, fraction: float = 1.0) -> None:

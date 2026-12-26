@@ -1,19 +1,19 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "body.glb": "3b64fe15e6bc57848a99fffd90248b95bedb4537983299418f91fe01459894ac",
-  "carriage.glb": "c44d4ae6890c447b560454a01c4cde8c6aab06af682cde73595aaae22eece785",
-  "head.glb": "a4464395ba16017ad95ad917d5a6cbff7f48fc16448af1fe43c4645f69ae10e1",
-  "arms.glb": "e21a250863ceadece049d27f90f4f9c4c8432baba3695449da97b221774d0774",
-  "finger_front.glb": "145e5e0520af74d4be5db2356a2d9d7047f1db787e3897b55c5f04009e6bdc7e",
-  "finger_back.glb": "3a6f31b5c5b485ce34bc552e4b143b5197f24b7ba6ddcae07e394db18aa6aa1c",
-  "rack.glb": "e67aedc8f50c95584a6a3baeeaf44be16229ecd778e42235a50311b5f06193a2",
+  "body.glb": "189b2ecd9f1123d09a6437062edfcf0b9413ec2e0f96e716b72ce36025bf848e",
+  "carriage.glb": "baa516630e309c4555f4819172c1916705d4118070d69ecccbb62a63db0cc867",
+  "head.glb": "6273bf1b4cba74f77586dad726896b4b4f786934e9f067736b507d540716e83f",
+  "arms.glb": "513286313e4aa90134657d2bee554c332482a9a37977ebfedfe4acba9d263009",
+  "finger_front.glb": "67aaaea7aebdf05ae3b9b63c364b3315a7936decee4837bd4b0fe4bb34cd6725",
+  "finger_back.glb": "93daee1bb46e50815dfd3263d5f004d00e9df389a13347836f67884d53671e62",
+  "rack.glb": "d3dc8494100f30a11671b7b8e3d24adcd73afdf263f59a438e936103a6a22808",
   "clamp_left.glb": "596aaafc0941b596c112875b20028f2bf0cc5122740356e92a2da05bdd764ee7",
   "clamp_right.glb": "e05197683dcbfcf131aca610020bbd0c931205aeff035bde1414f5157dd0b2a5",
   "shelf_left.glb": "bc907aa186615898e7eef8fc1f47c2a681d5234cd3cae586309d8ea3c607d66b",
   "shelf_right.glb": "5e4c0e1c21411696bd3d6752022999e4587cafb9968af43a29cff24ac05f6ec3",
-  "shield_left.glb": "95cb09601e78b4e0f93785929ae0df328b8a2ca7eb311abbaad06c736147aea2",
-  "shield_right.glb": "3f6e1dc0dfde750a8777c732407490e6df56b8c24b38cbe2d5c167c3160c79d1"
+  "shield_left.glb": "84248e14e763205e587b08b373af5722f76497f6ea7482f7f3cb82c37b84bbc6",
+  "shield_right.glb": "09ddebd8099c3acfba5155ec722b5f03122673d8b0e0c2bab8b7fc64b1ff0cad"
  },
  "probes": [
   {

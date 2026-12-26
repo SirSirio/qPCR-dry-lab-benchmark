@@ -1,6 +1,8 @@
 """The 3D model of the BenchCel 4R: files, sizes, motions, reach and the plates in the racks. No Blender, no browser, no internet."""
 
+import json
 import math
+import shutil
 
 import pytest
 from pylabrobot.agilent.benchcel import BenchCel4R as Driver
@@ -130,7 +132,7 @@ def test_a_place_beside_the_machine_is_reached_exactly(machine, x, seat):
     machine.set_axes(**machine.axes_for_place(x, seat))
     assert middle(machine.gripper_place) == pytest.approx((x, 61.5, seat), abs=0.05)
     assert (machine.arms.value > 0) == (x < 432)
-    assert machine.head.value >= 0                                          # the maker: more than -1.5
+    assert 0 <= machine.head.value <= 84.001                                # the maker: more than -1.5; above: room to come from there
     assert round(machine.arms.value, 1) == machine.arms.value               # PyLabRobot's viewer rounds to 0.1
 
 
@@ -184,6 +186,7 @@ def test_clamps_open_outwards_and_shelves_go_under_the_plate(machine):
     assert shelf_left.get_absolute_location("r").x < centre - edge and shelf_right.get_absolute_location().x > centre + edge
     machine.extend_shelves(1)
     assert shelf_left.get_absolute_location("r").x > centre - edge and shelf_right.get_absolute_location().x < centre + edge
+    assert shelf_left.get_absolute_location("r").x == pytest.approx(centre - edge + 4.3, abs=0.5)           # not into the wells
     assert shelf_left.get_absolute_location(z="t").z == pytest.approx(584.8 - 6.5, abs=0.05)
     machine.open_clamps(1)
     for clamp, sign in ((left, 1), (right, -1)):
@@ -223,109 +226,137 @@ def fill(machine, number, count, height=14.0):
     return plates
 
 
-def test_a_plate_goes_from_a_stack_to_a_place_and_back(machine):
+def frames(way, every=0.05):
+    """Plays a way in small pictures."""
+    count = math.ceil(way.seconds / every)
+    for i in range(1, count + 1):
+        way.show(min(i * every, way.seconds))
+        yield i * every
+
+
+def run(way, every=0.05):
+    for _ in frames(way, every):
+        pass
+
+
+def holder():
+    return ResourceHolder("nest", 127.76, 85.48, 0)
+
+
+@pytest.mark.parametrize("number, x, seat", [(1, -140, 280), (1, -140, 200), (4, -100, 420), (2, 1004, 300)])
+def test_a_plate_goes_from_a_stack_to_a_place_and_back(machine, number, x, seat):
     room = Resource("room", 3000, 3000, 3000)
     room.assign_child_resource(machine, location=Coordinate(1000, 1000, 700))
-    nest = ResourceHolder("nest", 127.76, 85.48, 0)
-    room.assign_child_resource(nest, location=Coordinate(1000 - 140 - 63.88, 1000 + 61.5 - 42.74, 700 + 200))
-    plates = fill(machine, 1, 3)
+    nest = holder()
+    room.assign_child_resource(nest, location=Coordinate(1000 + x - 63.88, 1000 + 61.5 - 42.74, 700 + seat))
+    plates = fill(machine, number, 3)
     before = {plate.name: middle(plate) for plate in plates}
-    seconds = sum(machine.play(machine.downstack(1) + machine.place(-140, 200, nest)))
+    way = machine.fetch(number, x, seat, nest)
+    assert 4 < way.seconds < 9                                              # the maker says about 8 s
+    run(way)
     assert nest.resource is plates[2] and machine.gripper_place.resource is None
-    assert 4 < seconds < 12                                                 # the maker says about 8
+    assert machine.arms.value == 0 and 100 < 432 + machine.carriage.value < 764        # the robot is out of the way
     assert [middle(p)[2] for p in plates[:2]] == pytest.approx([700 + 578.3 + 14, 700 + 578.3])          # on the shelves now
-    for _ in machine.play(machine.pick(-140, 200, nest)):
-        pass
-    for _ in machine.play(machine.upstack(1)):
-        pass
-    assert nest.resource is None and machine.stacks[1].lowest is plates[2]
+    run(machine.store(number, x, seat, nest))
+    assert nest.resource is None and machine.stacks[number].lowest is plates[2]
     assert {plate.name: middle(plate) for plate in plates} == {name: pytest.approx(place, abs=0.05) for name, place in before.items()}
-    assert all(clamp.value == 0 for clamp in machine.clamps[1]) and all(shelf.value == 0 for shelf in machine.shelves[1])
+    assert all(clamp.value == 0 for clamp in machine.clamps[number]) and all(shelf.value == 0 for shelf in machine.shelves[number])
 
 
 def test_no_plate_ever_jumps(machine):
     """In every small move each plate goes less than a few millimetres; the stack comes down with the robot."""
     plates = fill(machine, 2, 4)
-    last, longest, lowest_lift = {p.name: middle(p) for p in plates}, 0, 0
-    steps = machine.downstack(2)
-    for _ in machine.play(steps, every=0.01):
-        now = {p.name: middle(p) for p in plates}
-        longest = max(longest, *(math.dist(last[name], now[name]) for name in now))
-        if machine.gripper_place.resource is None:
-            lowest_lift = min(lowest_lift, machine.stacks[2].value)
-        last = now
-    assert longest < 1.5
-    assert lowest_lift == pytest.approx(-6.5 - 14)
-    for _ in machine.play(machine.upstack(2), every=0.01):
-        now = {p.name: middle(p) for p in plates}
-        assert max(math.dist(last[name], now[name]) for name in now) < 1.5
-        last = now
+    last, longest, lowest = {p.name: middle(p) for p in plates}, 0, 0
+    for make in (machine.downstack, machine.upstack):
+        for _ in frames(make(2), 0.01):
+            now = {p.name: middle(p) for p in plates}
+            longest = max(longest, *(math.dist(last[name], now[name]) for name in now))
+            lowest = min(lowest, now[plates[2].name][2] - 584.8)
+            last = now
+    assert longest < 2                                                      # 200 mm/s
+    assert lowest == pytest.approx(-6.5)                                    # the second plate never goes below the shelves
 
 
 def test_the_robot_carries_the_whole_stack(machine):
     """While stack and head move together, the fingers stay at the same height of the lowest plate."""
     plates = fill(machine, 3, 2)
-    carried = [s for s in machine.downstack(3) if "stack_3" in (s.part, *dict(s.together))]
-    assert [round({s.part: s.value, **dict(s.together)}["stack_3"], 1) for s in carried] == [-6.5, 4.5, 0, -20.5]
-    grips = set()
-    for step in machine.downstack(3):
-        for _ in machine.play([step]):
-            if step in carried[1:3]:
+    way = machine.downstack(3)
+    carried = [step for step in way if step.part == "stack_3"]
+    assert [round(step.value, 1) for step in carried] == [-6.5, 4.5, 0, -20.5]
+    first, better = set(), set()
+    for time in frames(way, 0.02):
+        for step, grips in ((carried[1], first), (carried[2], first), (carried[3], better)):
+            if step.start + 1e-6 < time < step.start + step.seconds - 1e-6:
+                assert any(s.part == "head" and s.start == step.start and s.seconds == step.seconds for s in way)
                 grips.add(round(middle(machine.gripper_place)[2] - middle(plates[1])[2], 2))
-    assert grips == {-5.5}                                                  # the first, low grip
+    assert first == {-5.5} and better == {0}                                # first a low grip, then the normal one
 
 
-def test_the_second_plate_comes_from_the_shelves(machine):
+def test_the_next_plate_comes_from_the_shelves(machine):
     fill(machine, 1, 3)
-    for _ in machine.play(machine.downstack(1)):
-        pass
+    run(machine.downstack(1))
     machine.gripper_place.resource.unassign()
-    first = machine.downstack(1)
-    assert "stack_1" not in dict(first[2].together) and machine.stacks[1].value == pytest.approx(-6.5)
+    assert machine.stacks[1].value == pytest.approx(-6.5)
+    assert next(s for s in machine.downstack(1) if s.part == "stack_1").value == pytest.approx(4.5)      # nothing falls: it stands there already
     for _ in range(2):
-        for _ in machine.play(machine.downstack(1)):
-            pass
+        run(machine.downstack(1))
         machine.gripper_place.resource.unassign()
     assert machine.stacks[1].lowest is None
     with pytest.raises(ValueError, match="empty"):
         machine.downstack(1)
     machine.gripper_place.assign_child_resource(simple_plate("new"))
-    for _ in machine.play(machine.upstack(1)):
-        pass
+    run(machine.upstack(1))
     assert middle(machine.stacks[1].lowest)[2] == pytest.approx(584.8)
+
+
+def test_few_big_pictures_end_at_the_same_place(machine):
+    """A slow computer shows only a few pictures. The end must be the same."""
+    plates = fill(machine, 1, 3)
+    machine.downstack(1).show(99)
+    assert middle(plates[1])[2] == pytest.approx(578.3) and middle(plates[2])[2] == pytest.approx(489.4 + 10)
+    machine.upstack(1).show(99)
+    assert middle(plates[2])[2] == pytest.approx(584.8) and middle(plates[0])[2] == pytest.approx(584.8 + 28)
 
 
 def test_planning_moves_nothing(machine):
     fill(machine, 1, 2)
     before = {name: part.value for name, part in machine.parts.items() if hasattr(part, "value")}
-    machine.downstack(1)
-    machine.pick(-100, 280, ResourceHolder("n", 127.76, 85.48, 0))
+    machine.fetch(1, -100, 280, holder())
     assert before == {name: part.value for name, part in machine.parts.items() if hasattr(part, "value")}
 
 
+def test_what_can_not_be_is_refused(machine):
+    fill(machine, 1, 1)
+    for wrong in (lambda: machine.upstack(1), lambda: machine.place(-100, 280, holder()), lambda: machine.pick(-100, 280, holder())):
+        with pytest.raises(ValueError, match="no plate"):
+            wrong()
+    machine.gripper_place.assign_child_resource(simple_plate("held"))
+    with pytest.raises(ValueError, match="already holds"):
+        machine.downstack(1)
+
+
 @pytest.mark.parametrize("seat", [180, 200, 280, 380, 420])
-def test_the_arms_never_touch_the_stacker_heads_beside_a_stack(machine, seat):
-    """Under the heads (lower edge 556) the upper end of the arms, 16.3 above the joint, stays lower while they swing or travel."""
+def test_the_arms_touch_neither_the_heads_nor_the_holder(machine, seat):
+    """The upper end of the arms, 16.3 above the joint, stays under the heads (lower edge 556) while they swing or travel, and a
+    plate never sinks beside its place."""
     fill(machine, 1, 2)
-    nest = ResourceHolder("nest", 127.76, 85.48, 0)
-    down = machine.downstack(1)
-    for _ in machine.play(down):
-        pass
-    for step in machine.place(-100, seat, nest):
-        for _ in machine.play([step] if step.part != "plate" else []):
-            top = 293.5 + machine.head.value + 224.1 * math.cos(math.radians(machine.arms.value)) + 16.3
-            assert top < 556 or machine.arms.value == 0 and machine.head.value <= 10
-    machine.gripper_place.resource.unassign()
-    machine.gripper_place.assign_child_resource(simple_plate("other"))
-    way = machine.upstack(3)
-    for step in way:
-        if step.part == "head" and machine.arms.value == 0 and machine.head.value == 10:
-            break                                                           # it stands under stack 3 now
-        lowest = middle(machine.gripper_place)[2]
-        for _ in machine.play([step] if step.part != "plate" else []):
-            top = 293.5 + machine.head.value + 224.1 * math.cos(math.radians(machine.arms.value)) + 16.3
-            assert top < 556
-            assert abs(machine.arms.value) <= 60 or middle(machine.gripper_place)[2] >= lowest - 1e-6      # never down onto the holder
+    nest = holder()
+    place = machine.axes_for_place(-100, seat)
+    machine.assign_child_resource(nest, location=Coordinate(-100 - 63.88, 61.5 - 42.74, seat))
+
+    def look(way):
+        last = None
+        for _ in frames(way, 0.02):
+            axes = machine.axes
+            top = 293.5 + axes["z"] + 224.1 * math.cos(math.radians(axes["theta"])) + 16.3
+            under_a_stack = axes["theta"] == 0 and min(abs(axes["x"] - 215.9 * (n - 2.5)) for n in (1, 2, 3, 4)) < 0.01
+            assert top < 556 or under_a_stack
+            x, _, z = middle(machine.gripper_place)
+            if x < 20 and last and z < last - 1e-6 and z < seat + 5:        # close to the holder it only comes straight down
+                assert axes["theta"] == pytest.approx(place["theta"]) and axes["x"] == pytest.approx(place["x"])
+            last = z
+    look(machine.fetch(1, -100, seat, nest))
+    look(machine.store(3, -100, seat, nest))
 
 
 def test_pass_plate_refuses_a_jump(machine):
@@ -347,8 +378,7 @@ def test_wrong_plates_are_refused(machine):
 
 def test_a_rack_on_the_shelves_stays(machine):
     fill(machine, 1, 2)
-    for _ in machine.play(machine.downstack(1)):
-        pass
+    run(machine.downstack(1))
     with pytest.raises(ValueError, match="shelves"):
         machine.take_rack(1)
 
@@ -361,8 +391,7 @@ def test_the_name_is_not_the_one_of_the_driver():
 
 def test_saved_and_loaded_it_is_the_same(machine):
     plates = fill(machine, 1, 3)
-    for _ in machine.play(machine.downstack(1)):
-        pass
+    run(machine.downstack(1))
     machine.set_axes(theta=33, x=12)
     again = Resource.deserialize(machine.serialize())
     assert type(again) is BenchCel4RModel and again.axes == pytest.approx(machine.axes)
@@ -406,3 +435,25 @@ def test_what_stands_around_the_hand_over_place():
 
 def machine_spec():
     return BenchCel4RModel("s").spec
+
+
+@pytest.mark.parametrize("what, wrong", [("rail plate bottom", 250), ("head lip bottom", 500), ("box front from front", 60), ("shelf height", 584),
+                                         ("arm tip joint from pivot", 204), ("rail plate top", 173), ("carriage half width", 72)])
+def test_a_wrong_number_is_noticed(tmp_path, what, wrong):
+    """The finished shapes are compared with spec.json: a number that was only changed there does not pass."""
+    spec = json.loads((FOLDER / "spec.json").read_text(encoding="utf-8"))
+    for feature in spec["features"]:
+        if feature["what"] == what:
+            feature["value"] = wrong
+    for file in [*FOLDER.glob("*.glb"), FOLDER / "measured.json"]:
+        shutil.copy(file, tmp_path)
+    (tmp_path / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
+    found = check_files(tmp_path)
+    assert any(what in text for text in found), found
+
+
+def test_swapped_files_are_noticed(tmp_path):
+    for file in [*FOLDER.glob("*.glb"), FOLDER / "measured.json", FOLDER / "spec.json"]:
+        shutil.copy(file, tmp_path)
+    shutil.copy(FOLDER / "finger_front.glb", tmp_path / "finger_back.glb")
+    assert any("finger_back.glb" in text for text in check_files(tmp_path))
