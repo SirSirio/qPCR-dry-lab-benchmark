@@ -65,7 +65,7 @@ Every run makes two new folders and prints their names.
 
 | Folder | What is in it |
 |---|---|
-| `runs\cell\DATE-TIME-NAME` | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python |
+| `runs\cell\DATE-TIME-NAME` (with `-simulated` at the end for that version) | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python |
 | `$env:LOCALAPPDATA\cell-lab\DATE-TIME-NAME` | the private logs: one file for each machine (in the folder `private`), and `world.jsonl`: where the plates really were |
 
 ## What is real here, and what is not
@@ -77,7 +77,9 @@ Every run makes two new folders and prints their names.
 
 - **Estimates:** most times (doors, homing, speeding up and braking), the arm's acceleration on the rail, and the places of the machines in the room. Every
   time has a label with its source, in `src/cell/times/` and `src/cell/control/standins.json`.
-- **A rule of ours, not of biology:** a plate may be outside for 30 minutes. In the freezer the time goes on.
+- **A rule of ours, not of biology:** a plate may be outside for 30 minutes. The run does not stop if it takes longer, but the table at the end marks the
+  plate with "over 30". In the freezer the time goes on.
+- **Compare times outside only at the same speed and in the same version.** The lower the speed, the closer to a real lab.
 - **Not built yet:** faults, the hidden mode (you find out what went wrong), and an AI that runs the lab.
 
 ## Tests

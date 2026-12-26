@@ -57,7 +57,7 @@ async def spin_pair(lab: Lab, a: str, b: str) -> None:
 | `PLATES = {...}` | Every plate, and where it stands at the start. Write it out like this, without calculations: it is read before the file runs |
 | `async def main(lab)` | Here the experiment begins. `async` means: this function can wait while machines work |
 | `for hour in (0, 8, 16):` | Do the block below three times |
-| `await lab.sleep_until(...)` | Wait until this lab time. `await` means: go on only when this is done |
+| `await lab.sleep_until(...)` | Wait until this lab time. To wait a certain time, for example ten minutes: `await lab.sleep(10 * 60)`. `await` means: go on only when this is done |
 | `await spin_pair(...)` | Run the function below with these two plates. The second pair starts when the first is back |
 | `lab.together(...)` | Do both moves side by side. The lab decides who goes first, because there is only one arm |
 | `lab.move(a, "centrifuge.bucket1")` | Bring the plate to this place. You never write a coordinate |
@@ -137,7 +137,7 @@ On the 3D page it is easier: click a machine, and you see its last messages.
 
 ## Five small tasks
 
-Work on your own copy. The real file stays as it is.
+Work on your own copy. The real file stays as it is. Each task goes on with the file from the task before.
 
 ```powershell
 mkdir my_experiments
@@ -159,11 +159,11 @@ Select-String '"spin"|"spun"' "$run\journal.jsonl" | ForEach-Object Line
 
 | | Task | What to change | How to check |
 |---|---|---|---|
-| 1 | Spin for 10 minutes | `duration=300` becomes `duration=600` | Table: `longest time outside` is about 14.3 min; before it was 9.3. Journal: `"duration": 600`, and about 739 s between `spin` and `spun`. Takes about 3 minutes |
+| 1 | Spin for 10 minutes | `duration=300` becomes `duration=600`. Keep it for the next tasks | Table: `longest time outside` is about 14.3 min; before it was 9.3. Journal: `"duration": 600`, and about 739 s between `spin` and `spun`. Takes about 3 minutes |
 | 2 | Only one pair, only once | Take P3 and P4 out of `PLATES`. In `main`, keep only `await spin_pair(lab, "P1", "P2")`, without the `for` | Table: two plates, `2` moves each. Takes about 40 seconds |
-| 3 | The same pair again, two hours after the start | Add two lines at the end of `main`: `await lab.sleep_until(2 * HOUR)` and once more `await spin_pair(...)` | Table: `4` moves. Journal: the second `spin` has a `t` a little above 7200. You did not wait two hours: takes about 75 seconds |
-| 4 | P2 lives in the cold store | In `PLATES`, P2 gets `"cold"`. In the last line, plate `b` goes to `"cold"` | Table: P2 is at `cold.slot1`, P1 at `incubator.slot1` |
-| 5 | A new file, `my_experiments\to_tecan.py`: P1 goes to the Tecan reader, is measured, and comes back | Write it yourself. You need `PLATES`, `main`, two times `lab.move`, and `lab.tecan.measure("P1")`. The solution is at the end | Table: P1 is at `incubator.slot1`, `2` moves, about 2.2 min outside. Journal: search for `tecan.inside`. On the page, the Tecan reader says `measuring P1` |
+| 3 | The same pair again, two hours after the start | Add two lines at the end of `main`: `await lab.sleep_until(2 * HOUR)` and once more `await spin_pair(...)` | Table: `4` moves. Journal: the second `spin` has a `t` a little above 7200. The lab jumps over the waiting time, so the run takes about 75 seconds |
+| 4 | P2 lives in the cold store | In `PLATES`, P2 gets `"cold"`. In the last line of `spin_pair`, write `lab.move(b, "cold")` | Table: P2 is at `cold.slot1`, P1 at `incubator.slot1` |
+| 5 | A new file, `my_experiments\to_tecan.py`: P1 goes to the Tecan reader, is measured, and comes back | Write it yourself. You need `PLATES`, `main`, two times `lab.move`, and `lab.tecan.measure("P1")`. The solution is at the end of this page | Table: P1 is at `incubator.slot1`, `2` moves, about 2.2 min outside. Journal: search for `tecan.inside`. On the page, the Tecan reader says `measuring P1` |
 
 In task 4, try what happens if you change only `PLATES`: P2 comes from the cold store, but ends at `incubator.slot2`.
 For more examples, read [tour.py](../../src/cell/experiments/tour.py): one plate visits all machines.
@@ -186,19 +186,28 @@ The experiment has a mistake: there is no plate 'P2'. Plates: P1
   File "...\my_experiments\to_tecan.py", line 9: await lab.move("P2", "tecan")
 ```
 
-**A missing `await`.** Python then only prepares the move and never does it. Here it was missing in line 9, so the next line finds no plate:
+**A missing `await`.** Python then only prepares the step and never does it. Here it was missing in line 9, so the next line finds no plate:
 
 ```text
-...\my_experiments\to_tecan.py:9: RuntimeWarning: coroutine 'Lab.move' was never awaited
-  lab.move("P1", "tecan")
-...
 The experiment has a mistake: plate P1 must be at tecan, but it is at incubator.slot1
+  File "...\my_experiments\to_tecan.py", line 10: await lab.tecan.measure("P1")
+This step was never done. Is `await` missing?
+  File "...\my_experiments\to_tecan.py", line 9: lab.move("P1", "tecan")
 ```
 
-Be careful: not every missing `await` ends in an error. Without it in the **last** line, the exit code is 0 and P1 is still at `tecan`. Without it
-before `lab.tecan.measure`, P1 comes home, but was never measured. So always look for the words `never awaited`, and always read the table.
+**`asyncio.gather` instead of `lab.together`.** Other Python courses use `asyncio.gather` for things side by side. Here, use `lab.together`: only then the lab clock can jump over a long wait.
+
+**Wrong spaces at the start of a line.** Python says `unindent does not match any outer indentation level`. Look at the line it names: it must start with the same number of spaces as the line above it.
+
+**What the program does not check.** It does not know if your centrifuge is in balance: one plate alone spins without a message. And a plate that
+was outside for more than 30 minutes does not stop the run. The table marks it: `64.3 min, over 30`.
 
 ## Solution of task 5
+
+Try it yourself first.
+
+<details>
+<summary>Show the solution</summary>
 
 ```python
 """P1 goes to the Tecan, is measured there, and comes back."""
@@ -213,3 +222,5 @@ async def main(lab: Lab) -> None:
     await lab.tecan.measure("P1")
     await lab.move("P1", "incubator")
 ```
+
+</details>

@@ -31,7 +31,7 @@ import warnings
 
 from ..clock.client import Clock
 from ..control.journal import PlateList, read_journal
-from ..control.lab import Lab, NoSuchMachine
+from ..control.lab import MINUTES_ALLOWED, Lab, NoSuchMachine
 from ..control.places import Blocked
 from ..net import read_secret
 from .experiment import EXPERIMENTS, Experiment, place
@@ -188,7 +188,9 @@ def table(lines: list[dict], now: float) -> str:
     rows = [("plate", "place", "longest time outside", "moves")]
     for plate in plates.names():
         moves = sum(line["kind"] == "in_hand" and line["plate"] == plate and not line["from"].startswith("turn.") for line in lines)
-        rows.append((plate, plates.where(plate), f"{plates.longest_outside(plate, now):.1f} min", str(moves)))
+        minutes = plates.longest_outside(plate, now)
+        late = f", over {MINUTES_ALLOWED}" if minutes > MINUTES_ALLOWED else ""
+        rows.append((plate, plates.where(plate), f"{minutes:.1f} min{late}", str(moves)))
     widths = [max(map(len, column)) for column in zip(*rows)]
     return "\n".join("   ".join(text.ljust(width) for text, width in zip(row, widths)).rstrip() for row in rows)
 
