@@ -125,8 +125,8 @@ async def test_without_its_exceptions_the_check_would_report_the_meant_contacts(
     async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
         assert {found["kind"] for found in lab.arm.watch.reported} == {"very close", "touches"}
-        assert {found["thing"] for found in lab.arm.watch.reported} >= {"plate P1", "tecan_tray"}
-        with pytest.raises(CollisionAhead, match="would hit centrifuge"):
+        assert {found["thing"] for found in lab.arm.watch.reported} >= {"plate P1", "the tray of the Tecan reader"}
+        with pytest.raises(CollisionAhead, match="would hit the centrifuge"):
             await lab.arm.place("P1", lab.room.spot("centrifuge.bucket1"), "short")
     await simulated("g", {"P1": "tecan"}, experiment)
 
@@ -134,7 +134,7 @@ async def test_without_its_exceptions_the_check_would_report_the_meant_contacts(
 async def test_a_shut_centrifuge_is_a_wall(simulated):
     async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
-        with pytest.raises(CollisionAhead, match="would hit centrifuge"):      # nobody has opened the door
+        with pytest.raises(CollisionAhead, match="would hit the centrifuge"):      # nobody has opened the door
             await lab.arm.place("P1", lab.room.spot("centrifuge.bucket1"), "short")
     await simulated("g", {"P1": "tecan"}, experiment)
 

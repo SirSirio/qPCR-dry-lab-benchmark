@@ -68,6 +68,7 @@ class SimulatedRoom:
         self.incubators = {store: self._incubator(store, incubator_backends[store]) for store in STORES}
         self._stand("robot", STARlet(simulation=True, name="robot", extension_housing=False))     # our plate spots stand at its open left side
         real = {FURNITURE[machine] for machine in (*STORES, "centrifuge", "robot")}
+        self.obstacles = obstacles or {}
         self.solids = {f"{name} (box)": box for name, box in room.boxes.items() if name not in real} | (obstacles or {})
         self.microspin = self._centrifuge(centrifuge)
         for name, (x, y, z, *size) in self.solids.items():      # all other things are plain boxes

@@ -63,7 +63,8 @@ function show(findings) {
   panel.id = "collisions";
   panel.setAttribute("role", "status");
   panel.classList.toggle("close-only", !collisions.length);
-  element("h2", collisions.length ? "Collision: the arm has stopped" : "Very close, but no contact", panel);
+  const contact = findings.some(({ kind }) => kind !== "very close");
+  element("h2", collisions.length ? "Collision: the arm has stopped" : contact ? "Contact" : "Very close, but no contact", panel);
   for (const finding of listed) {
     element("p", finding.text, panel);
     const legend = element("p", "", panel, "legend");

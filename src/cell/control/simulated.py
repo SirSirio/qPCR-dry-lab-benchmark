@@ -372,11 +372,15 @@ class SimulatedArm(ArmControl):
         passing = asyncio.create_task(self._clock.work(self._motion.seconds, since=start))
         try:
             await asyncio.sleep(0)              # the clock hears of it first: PyLabRobot computes 10 real ms for every move,
-            if self.watch and not closing:      # what the jaws close on is meant
-                hit = self.watch.look(self._known, goal, self._motion, self._state)
+            if self.watch:
+                until = goal                    # a plate stops the jaws, so they do not go further than that
+                if closing and (width := self._tree.between_jaws(*self._gripper())[1]):
+                    until = {**goal, Axis.GRIPPER: width}
+                hit = self.watch.look(self._known, until, self._motion, self._state)
             if hit:
+                closing = False
                 passing.cancel()
-                goal = {axis: value + (goal[axis] - value) * hit.stop for axis, value in self._known.items()}
+                goal = {axis: value + (until[axis] - value) * hit.stop for axis, value in self._known.items()}
                 self._motion = motion()
                 passing = asyncio.create_task(self._clock.work(self._motion.seconds, since=start))
             if self.watched:
@@ -394,7 +398,7 @@ class SimulatedArm(ArmControl):
             self._motion = None
             passing.cancel()                    # does nothing, unless the move was refused
         if hit:
-            raise CollisionAhead(f"Collision: {self.watch.text(hit)}")
+            raise CollisionAhead(f"Collision: {self.watch.text(hit)}", self.watch.what_to_do(hit))
 
     async def _follow(self, passing: asyncio.Task, closing: bool) -> None:
         """Stand the arm in the tree where it is now, again and again until the move is over. PyLabRobot's simulator knows only the end."""
