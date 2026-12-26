@@ -3,6 +3,7 @@
 No Blender, no browser and no internet here. The GLB files are plain boxes, written by the test itself.
 """
 
+import hashlib
 import json
 import math
 import pathlib
@@ -13,7 +14,7 @@ from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.resources.corning import cor_96_wellplate_360uL_Fb
 
 from src.plr_models.common import parts
-from src.plr_models.common.check import check_files, read_glb
+from src.plr_models.common.check import advice, check_files, read_glb
 from src.plr_models.common.parts import Lamp, Machine, PLATE_LONG, PLATE_SHORT
 
 SOURCE = {"source": "test", "label": "estimate"}
@@ -199,6 +200,7 @@ def test_check_finds_a_mistake(folder, change, words):
 def test_the_example_is_a_good_machine_folder():
     folder = pathlib.Path(parts.__file__).parent / "example"
     assert check_files(folder) == []
+    assert not any("probes" in hint or "solid" in hint for hint in advice(folder))
     assert Machine("example", folder).moving_parts() == ["door", "tray"]
 
 
@@ -207,3 +209,99 @@ def test_nests_and_lamps_carry_the_empty_model(machine):
     for thing in (machine.nests["plate"], machine.parts["lamp"]):
         assert thing.mesh["path"] == str(parts.NOTHING)
     assert b'"meshes"' not in parts.NOTHING.read_bytes()
+
+
+def ways_to_load(machine):
+    """The machine after saving and loading in every way that PyLabRobot knows."""
+    deck = Resource("deck", 2000, 2000, 1000)
+    yield machine.copy()
+    yield Resource.deserialize(json.loads(json.dumps(machine.serialize())))
+    deck.assign_child_resource(machine, Coordinate(100, 50, 0))
+    yield Resource.deserialize(json.loads(json.dumps(deck.serialize()))).children[0]
+
+
+def test_a_machine_can_be_saved_loaded_and_copied(machine):
+    machine.parts["door"].turn_to(33)
+    machine.parts["rotor"].turn_to(215)
+    machine.parts["bucket"].turn_to(80)
+    machine.parts["tray"].slide_to(70)
+    machine.parts["lamp"].show("red")
+    machine.nests["plate"].assign_child_resource(cor_96_wellplate_360uL_Fb("p"))
+    for other in ways_to_load(machine):
+        assert type(other) is Machine and other is not machine
+        assert {name: other.parts[name].value for name in other.moving_parts()} == \
+            pytest.approx({"door": 33, "rotor": 215, "bucket": 80, "tray": 70})
+        assert other.parts["lamp"].showing == "red"
+        assert other.nests["plate"].resource.name == "p"
+        here = machine.get_resource("p").get_location_wrt(machine)
+        near(other.get_resource("p").get_location_wrt(other), here.x, here.y, here.z)
+        other.parts["tray"].slide_to(0)
+        near(other.get_resource("p").get_location_wrt(other, "c", "c", "b"), 150, 110, 176)     # the copy lives by itself
+
+
+def test_a_machine_with_arguments_of_its_own_is_loaded_with_them(folder):
+    class Variant(Machine):
+        def __init__(self, name="v", colour="green"):
+            super().__init__(name, folder)
+            self.parts["lamp"].show(colour)
+            self.colour = colour
+
+    other = Resource.deserialize(json.loads(json.dumps(Variant("w", colour="red").serialize())))
+    assert type(other) is Variant and (other.name, other.colour) == ("w", "red")
+
+
+def test_a_part_alone_is_not_copied(machine):
+    with pytest.raises(TypeError, match="copy the machine"):
+        machine.parts["door"].copy()
+
+
+def test_two_parts_with_one_name_are_still_refused(machine):
+    with pytest.raises(ValueError):
+        machine.assign_child_resource(Resource("m_door", 1, 1, 1), Coordinate(0, 0, 0))
+
+
+def test_a_nest_refuses_a_plate_that_is_too_high(folder):
+    spec = json.loads(json.dumps(SPEC))
+    spec["hand_over"][0]["highest"] = 14
+    (folder / "spec.json").write_text(json.dumps(spec))
+    with pytest.raises(ValueError, match="14 mm at most"):
+        Machine("m", folder).nests["plate"].assign_child_resource(cor_96_wellplate_360uL_Fb("p"))
+
+
+@pytest.fixture
+def probed(folder):
+    """A folder whose door was measured: a ray from above hits its upper edge at z = 160."""
+    spec = json.loads(json.dumps(SPEC))
+    spec["features"].append({"what": "door top", "value": 160, "unit": "mm", **SOURCE})
+    ray = {"glb": "door.glb", "from": [150, 2, 300], "towards": "-z"}
+    spec["probes"] = [{"what": "door top", **ray}]
+    mark = hashlib.sha256((folder / "door.glb").read_bytes()).hexdigest()
+    (folder / "spec.json").write_text(json.dumps(spec))
+    (folder / "measured.json").write_text(json.dumps({"files": {"door.glb": mark}, "probes": [{**ray, "hit": [150, 2, 160]}]}))
+    return folder, spec
+
+
+def test_a_number_that_fits_the_shape_is_fine(probed):
+    assert check_files(probed[0]) == []
+
+
+@pytest.mark.parametrize("change, words", [
+    (lambda s: s["features"][-1].update(value=170), "spec.json says 170, the shape in door.glb has 160"),
+    (lambda s: s["probes"][0].update({"from": [150, 3, 300]}), "was not measured"),
+    (lambda s: s["probes"][0].update(what="door bottom"), "there is no such feature"),
+])
+def test_a_number_that_does_not_fit_the_shape_is_found(probed, change, words):
+    folder, spec = probed
+    change(spec)
+    (folder / "spec.json").write_text(json.dumps(spec))
+    assert any(words in text for text in check_files(folder)), check_files(folder)
+
+
+def test_a_file_that_changed_after_measuring_is_found(probed):
+    write_box(probed[0] / "door.glb", (220, 5, 100.5))
+    assert any("not the file that was measured" in text for text in check_files(probed[0]))
+
+
+def test_advice_names_weak_numbers(folder):
+    hints = " ".join(advice(folder))
+    assert "tells nobody where to look" in hints and "no probes" in hints and 'no "solid"' in hints

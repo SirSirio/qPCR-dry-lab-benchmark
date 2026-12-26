@@ -25,6 +25,7 @@ bt.seam(shell, (0, front, 40), (wide, front, 40), "-y")
 bt.vents(shell, 80, 40, 6, (wide, 130, 120), "x")
 bt.cut(shell, bt.cylinder("lamp hole", 6, 20, (271, front - 1, 176), "y"), inside="black_plastic")
 unlit = bt.cylinder("unlit", 5.8, 1, (271, 14, 176), "y", material="lamp_off")
+bt.shade(unlit, 0.6)                        # it lies in a hole: darker than its colour
 name = bt.text("example", 10, (wide / 2, front, 182), "-y")
 body = bt.export("body", [shell, unlit, name, bt.feet([(25, 30), (275, 30), (25, 235), (275, 235)], 12, foot),
                           bt.screw((20, front, 25), "-y")], HERE / "body.glb")
@@ -36,6 +37,7 @@ tray = bt.export("tray", [bt.plate("tray", (140, 180, 6), at["tray"], corner=6, 
 lamps = [bt.export(f"lamp_{colour}", [bt.cylinder("lens", 6, 3, (271, 5, 176), "y", edge=0.5, material=f"lamp_{colour}")],
                    HERE / f"lamp_{colour}.glb", origin=at["lamp"]) for colour in ("green", "red")]
 lamps[1].hide_render = True
+bt.measure(HERE)                            # compares the numbers of spec.json with the finished files, see "probes" there
 
 if "--render" in bt.arguments():
     bt.render(HERE / "preview" / "corner.png")
