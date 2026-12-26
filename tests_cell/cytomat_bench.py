@@ -16,10 +16,10 @@ from src.cell.world.client import WorldClient
 
 @contextlib.asynccontextmanager
 async def bench(start_module, name: str = "incubator", plates: dict | None = None, speed: float = 200):
-    """A running lab with one incubator: an object with .clock, .world, .port and .address."""
+    """A running lab with one incubator: an object with .clock, .world, .process, .port and .address."""
     _, clock_port = start_module("src.cell.clock.server", "--speed", str(speed))
     _, world_port = start_module("src.cell.world.server", secret={"token": "secret", "room": "g"})
-    _, port = start_module("src.cell.mocks.cytomat", "--name", name,
+    process, port = start_module("src.cell.mocks.cytomat", "--name", name,
                                  secret={"clock_port": clock_port, "world_port": world_port, "token": "secret"})
     clock = await Clock.connect(clock_port, "test")
     world = await WorldClient.connect(world_port, "secret")
@@ -27,7 +27,7 @@ async def bench(start_module, name: str = "incubator", plates: dict | None = Non
         await world.put(plate, place)
     await clock.resume()
     here = Bench()
-    here.clock, here.world, here.port = clock, world, port
+    here.clock, here.world, here.process, here.port = clock, world, process, port
     here.address = f"socket://127.0.0.1:{port}"
     try:
         yield here

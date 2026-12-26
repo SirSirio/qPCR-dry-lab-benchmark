@@ -8,12 +8,18 @@ from .messages import MessageLog, attach
 # Lab seconds until we stop waiting. A healthy machine needs far less (home 15 s, open 4 s: estimates). They
 # are generous, because at 200 times speed a short hiccup of the computer is already a lab minute.
 # "spin" comes on top of the hold time, for speed-up and brake: 3000 g at 50 % needs about 440 s.
-LIMITS = {"question": 300, "home": 300, "open": 300, "spin": 900}
+# "standstill": at the start the rotor may still turn, from a spin of an earlier program.
+LIMITS = {"question": 300, "home": 300, "open": 300, "spin": 900, "standstill": 1200}
 
 # The driver has limits of its own, in REAL seconds: 30 s for a question, 60 s for `open`, 120 s for `home`,
 # hold time + 180 s for `spin`. At speed 1, or with a pause, they would end a healthy command. The driver never
 # goes below the `timeout` it is given, so a week switches them off.
 A_WEEK = 7 * 24 * 3600
+
+# "Door Position" in the machine's `status`. Both numbers are from PyLabRobot's mock: closed is in a settings list of a
+# real machine, open is not confirmed. How far a real door may be off is not known, so the 200 are our estimate.
+# Anything else is "not known".
+DOOR_CLOSED, DOOR_OPEN, DOOR_PLAY = -258, 19242, 200
 
 
 class CentrifugeControl:
@@ -27,16 +33,21 @@ class CentrifugeControl:
         if unknown := set(limits or {}) - set(LIMITS):
             raise ValueError(f"unknown limits: {', '.join(sorted(unknown))}. There are: {', '.join(LIMITS)}")
         self._clock, self._limits = clock, {**LIMITS, **(limits or {})}
-        self._state, self._door = "not connected", "closed"
+        self._state, self._door = "not connected", "not known"
         self._messages = MessageLog()
         host, port = address.rsplit(":", 1)
         self.driver = MicroSpin("centrifuge", host=host, port=int(port), timeout=A_WEEK)
         attach(self._messages, self.driver.backend.io)
 
     async def start(self) -> None:
-        """Connect, and home if needed. Homing shuts the door."""
+        """Connect, wait until the rotor stands still, and home if needed. Homing shuts the door."""
         backend = self.driver.backend
+        self._door = "not known"
         await self._do("question", "connecting", self.driver.setup())
+        # `status` is answered only when nothing moves any more. The next question is answered at once, and says "not homed"
+        # while the machine is still homing. So it comes second.
+        report = await self._do("standstill", "waiting until the rotor stands still", backend.request_status())
+        self._door = _door_in(report)
         if not await self._do("question", "asking whether it is homed", backend.is_homed()):
             await self._do("home", "homing", backend.home())
         self._state = "ready"
@@ -59,16 +70,16 @@ class CentrifugeControl:
         """End the connection. The machine itself is not told anything."""
         if self.driver.setup_finished:
             await self.driver.stop()
-        self._state = "not connected"
+        self._state, self._door = "not connected", "not known"
 
     def state(self) -> dict:
-        """What the program knows. It is our own record: nothing is asked."""
+        """What the program knows. It is our own record: nothing is asked. `door` is "open", "closed" or "not known"."""
         return {"state": self._state, "door": self._door, "last_messages": self._messages.lines()}
 
     async def _do(self, limit: str, doing: str, call, more: float = 0):
         before = self._state, self._door
         self._state = doing
-        if limit != "question":
+        if limit not in ("question", "standstill"):
             self._door = "closed"           # every motion begins with a shut door
         try:
             return await within(self._clock, self._limits[limit] + more, f"the centrifuge, {doing},", call)
@@ -76,5 +87,17 @@ class CentrifugeControl:
             self._state, self._door = before
             raise
         except BaseException:
-            self._state = f"failed: {doing}"
+            self._state, self._door = f"failed: {doing}", "not known"
             raise
+
+
+def _door_in(report: dict[str, str]) -> str:
+    """The door in the machine's status report, {"Door Position": "-258", ...}."""
+    try:
+        position = int(report["Door Position"])
+    except (KeyError, ValueError):
+        return "not known"
+    for name, there in (("closed", DOOR_CLOSED), ("open", DOOR_OPEN)):
+        if abs(position - there) <= DOOR_PLAY:
+            return name
+    return "not known"

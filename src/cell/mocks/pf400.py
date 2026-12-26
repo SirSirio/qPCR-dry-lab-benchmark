@@ -8,9 +8,9 @@ arm is still. `GraspPlate`, `ReleasePlate`, `home` and `hp 1` are answered when 
 then the arm hears nothing else.
 
 Where the answers come from (every answer has one of the labels recorded, manual, inferred, invented):
-fixed words in pf400_replies.json; below, each command says it in its first line. An error code is
-always a real one, from PyLabRobot's driver/errors.py. The words after it are ours, so they begin with
-SIM-UNVERIFIED: the driver reads only the number.
+fixed words in pf400_replies.json; below, each command says it in its first line. The error codes have their
+source where they are defined. The words after a code are ours, so they begin with SIM-UNVERIFIED: the driver
+reads only the number.
 """
 
 import asyncio
@@ -38,12 +38,15 @@ STILL = 0.02                    # mm: less is only the rounding of the arm's own
 TOUCH = 1                       # mm, invented: a plate is held if the jaws close to its width, or up to this much less
 FULLY_CLOSED = 2                # mm from the lower limit, "code": PyLabRobot, sense_fully_closed
 
-# Error codes, all from PyLabRobot's driver/errors.py, with our own words.
+# Error codes, with our own words. inferred: these are in PyLabRobot's table, driver/errors.py. That the arm gives them in
+# just these cases follows from their descriptions there.
 NO_POWER = -1046, "the power is off"
 NOT_ATTACHED = -1009, "no program is attached to the arm"
 NOT_HOMED = -1021, "the arm is not homed"
 OUT_OF_RANGE = -1012            # joint out-of-range
 NO_STATION = -2851, "there is no such station"
+# -2805 is not in that table. inferred: two comments in PyLabRobot (driver/configuration.py and driver/master.py) quote it
+# for a command that the controller does not know. invented: that it also comes for wrong values.
 UNKNOWN = -2805, "this mock does not know the command"
 BAD_VALUES = -2805, "this mock does not understand the values after the command"
 
@@ -133,7 +136,7 @@ class Arm:
         return 7 if not self.power else 21 if self.attached else 20
 
     async def do_pd(self, number, *_):
-        """recorded for both. The other numbers stand in pf400_replies.json."""
+        """recorded: 21 for 234, and 0 and 1 for 2800. The other numbers stand in pf400_replies.json."""
         if number == 234:
             return await self.do_sysState()
         if number == 2800:
@@ -176,7 +179,8 @@ class Arm:
         return self.profiles.setdefault(int(number), list(START["profile"]))
 
     async def profile_value(self, index, number, value=None):
-        """recorded. One value of a motion profile, for example `Speed 1` or `Speed 1 60`."""
+        """recorded for reading, and for writing `Speed`; inferred for writing the others. One value of a motion profile,
+        for example `Speed 1` or `Speed 1 60`."""
         if value is None:
             value = self.profile(number)[index]
             return f"{number:g} {bool(value) if PROFILE[index] == 'Straight' else f'{value:g}'}"
@@ -206,13 +210,16 @@ class Arm:
     # ---- moves
 
     async def do_moveJ(self, profile, *joints):
-        """recorded for five axes, inferred for the rail as the sixth. Several moves wait in a row: inferred."""
+        """inferred, also that several moves wait in a row. PyLabRobot's tests send `moveJ`, but it is not in their table of
+        recorded replies, and their fake controller answers "0" to everything that is not in it."""
         if len(joints) != len(AXES):
             raise Refused(*BAD_VALUES)
         await self.move(joints, profile)
 
     async def do_MoveOneAxis(self, axis, position, profile):
-        """recorded. Axis 5 is the jaws, 6 the rail. The jaws hold or let go of a plate as with GraspPlate."""
+        """recorded for axis 1, inferred for the others. Axis 5 is the jaws, 6 the rail.
+
+        The jaws hold or let go of a plate as with GraspPlate."""
         await self.move(self.changed(int(axis) - 1, position), profile)
 
     async def do_Rail(self, station, position):

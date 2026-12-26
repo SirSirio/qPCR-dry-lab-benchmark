@@ -35,7 +35,10 @@ SHOVEL_IS_OUT, SHOVEL_FULL, SHOVEL_EMPTY = "er 12", "er 21", "er 22"
 STATION_EMPTY, STATION_FULL = "er 31", "er 32"
 SHAKER_NOT_INITIALISED, NOT_SHAKING, SHAKING_ALREADY = "er 64", "er 69", "er 70"
 
-# Errors that end a move, read with `ch:be`. manual (50069763, section 3.6)
+# Errors that end a move, read with `ch:be`. The codes and their meaning: manual (50069763, section 3.6).
+# inferred, weak: that an EMPTY slot ends in 02 and a FULL one in 03. cytomat.md (section 8, faults 4 and 5) names
+# three possible answers for each: "er 29", "be 13" or "be 02", and "er 28", "be 14" or "be 03". Which one a unit gives
+# is not known.
 PLATE_NOT_LOADED, PLATE_NOT_UNLOADED = 0x02, 0x03
 
 # invented: the real machine knows these commands, we do not play them and do not know its answer
@@ -195,7 +198,11 @@ class Cytomat:
     # ---- moves: "ok 01" now, the work afterwards
 
     async def _carry_or_refuse(self, way: str, words: list[str]) -> str:
-        """`mv:XY` carries a plate from X to Y. s: a slot, t: the transfer station, w: wait, on the shovel."""
+        """`mv:XY` carries a plate from X to Y. s: a slot, t: the transfer station, w: wait, on the shovel.
+
+        invented: a move is accepted while the error register is still set, here and in `_small_move`. cytomat.md,
+        section 8: "not found". It is the harder case for the program, because the driver then reports the old error again.
+        """
         if self._busy:
             return BUSY
         if not self._initialised:

@@ -7,6 +7,12 @@
 This class adds what a running lab needs: a time limit in lab time, one command after the other on the
 one cable, the own slot of every plate, and the last lines of the machine for the screen.
 
+After an error the machine keeps it in its error register, and the driver would blame it on the next plate.
+So nothing moves until somebody has looked:
+
+    await control.read_error()      # "02: MTP not loaded on handler shovel"
+    await control.clear_error()     # never done by itself
+
 PyLabRobot calls the hand-over spot "loading tray", Thermo calls it "transfer station".
 """
 
@@ -16,7 +22,9 @@ import warnings
 
 from pylabrobot.legacy.storage import Incubator
 from pylabrobot.legacy.storage.cytomat.cytomat import CytomatBackend
-from pylabrobot.legacy.storage.cytomat.errors import CytomatTransferStationEmptyError
+from pylabrobot.legacy.storage.cytomat.constants import C10ErrorRegister
+from pylabrobot.legacy.storage.cytomat.errors import (
+    CytomatBusyError, CytomatTransferStationEmptyError, c10_error_register_map)
 from pylabrobot.legacy.storage.cytomat.racks import cytomat_c2_tower_shaker_23mm_16
 from pylabrobot.resources import Coordinate, Plate, PlateHolder, cor_96_wellplate_360uL_Fb
 
@@ -27,6 +35,8 @@ from .plr import install_serial_seam
 # Lab seconds for any command. A fetch takes 12 and the start 40, but at 200 times speed one real second is 200 of them.
 LIMIT = 600
 
+ASK_AGAIN = 0.1     # real seconds between two questions while the machine is busy, as in the driver
+
 # mm. Body, and the centre of a plate on the transfer station seen from the front left corner: cytomat.md, sections 2 and 5
 SIZE = (572, 511, 905)
 HAND_OVER = (252.5, 616, 214)
@@ -34,6 +44,10 @@ HAND_OVER = (252.5, 616, 214)
 
 class ShovelNotEmpty(RuntimeError):
     """A plate is on the shovel inside. Initialising now could throw it down, so a person has to look first."""
+
+
+class ErrorNotCleared(RuntimeError):
+    """The machine still reports an earlier error. Nothing was sent to it, so no plate has moved because of this call."""
 
 
 class IncubatorControl:
@@ -54,31 +68,44 @@ class IncubatorControl:
         self._climate: dict = {}
         self._talk = _Talk()
         self._state = "not connected"
+        self._failed = False                        # `_state` tells of an error that nobody has cleared
+        self._started = False                       # the last `start` went well
 
     # ---- start and stop
 
     async def start(self, plates: dict[int, str]) -> None:
         """Connect, and initialise the machine if it needs it. `plates`: what stands in which slot, {1: "P1"}.
 
-        A machine that is initialised already is left as it is, so its shakers go on.
+        A machine that is initialised already is left as it is, so its shakers go on. A plate that this object has
+        seen before, and that is not in `plates`, is outside: its slot stays reserved for it.
+
+        ErrorNotCleared or ShovelNotEmpty: a person has to look first. The line stays open for `read_error` and
+        `clear_error`; then call `start` again.
         """
         self._check(plates)
         async with self._line:
-            await self.stop()
+            first_error = self._state if self._failed else None
+            await self._disconnect()
             self._build(plates)
             try:
                 await self._do("starting", self._connect)
+            except ErrorNotCleared:
+                self._state = first_error or self._state        # it says also what we were doing
+                raise
+            except ShovelNotEmpty:
+                raise
             except BaseException:
                 await self._disconnect()        # the state keeps the error
                 raise
+            self._started = True
 
     async def stop(self) -> None:
         """Close the line. The machine itself goes on: it stays warm, and it finishes a move."""
         await self._disconnect()
-        self._state = "not connected"
+        self._state, self._failed = "not connected", False
 
     async def _disconnect(self) -> None:
-        driver, self._driver = self._driver, None
+        driver, self._driver, self._started = self._driver, None, False
         if driver:
             await driver.stop()
 
@@ -101,14 +128,17 @@ class IncubatorControl:
         self.incubator = Incubator(self._driver, self.name, *SIZE, towers, corner)
         for slot, name in plates.items():
             self._site(slot).assign_child_resource(new_plate(name))
-        self._own_slot = {name: slot for slot, name in plates.items()}
+        outside = {name: slot for name, slot in self._own_slot.items() if name not in plates.values() and slot not in plates}
+        self._own_slot = outside | {name: slot for slot, name in plates.items()}
 
     async def _connect(self) -> None:
         """Instead of PyLabRobot's `setup()`, which initialises at once, whatever is on the shovel."""
         await self._driver.connect()
-        status = await self._driver.get_overview_register()
-        if status.busy_bit_set or status.error_register_set:    # an earlier program left it so
-            status = await self._driver.wait_for_task_completion(timeout=math.inf)      # raises the machine's error
+        while (status := await self._driver.get_overview_register()).busy_bit_set:      # an earlier program left it so
+            await asyncio.sleep(ASK_AGAIN)
+        if status.error_register_set:
+            raise ErrorNotCleared(f"{self.name}: the machine reports an error, {await self._error_in_words()}. It was not "
+                                  "initialised. Look at it, call clear_error(), then start() again.")
         if status.handler_occupied:
             raise ShovelNotEmpty(f"{self.name}: a plate is on the shovel. The machine was not initialised.")
         if not (await self._driver.get_sensor_register()).TURNTABLE_INITIALIZED:
@@ -133,7 +163,7 @@ class IncubatorControl:
         async with self._line:
             self._check_started()
             site = self.incubator.get_site_by_plate_name(plate)     # an error if it is not inside
-            await self._do(f"fetching {plate}", lambda: self._fetch(site.resource))
+            await self._move(f"fetching {plate}", lambda: self._fetch(site.resource))
 
     async def _fetch(self, plate: Plate) -> None:
         tray = self.incubator.loading_tray
@@ -152,7 +182,7 @@ class IncubatorControl:
             if slot := self.slot_of(plate):
                 raise ValueError(f"{self.name}: {plate} is inside already, in slot {slot}")
             slot = self.slot_for(plate)
-            await self._do(f"storing {plate}", lambda: self._store(plate, self._site(slot)))
+            await self._move(f"storing {plate}", lambda: self._store(plate, self._site(slot)))
             self._own_slot[plate] = slot
 
     async def _store(self, name: str, site: PlateHolder) -> None:
@@ -202,6 +232,40 @@ class IncubatorControl:
         plate.unassign()
         holder.assign_child_resource(plate)
 
+    # ---- after an error
+
+    async def read_error(self) -> str | None:
+        """What stands in the machine's error register, for example "02: MTP not loaded on handler shovel".
+        None if there is no error. Reading does not clear it."""
+        async with self._line:
+            self._check_connected()
+            return await within(self._clock, LIMIT, f"{self.name}: reading the error", self._error_in_words())
+
+    async def clear_error(self) -> None:
+        """Clear the machine's error register. Nothing moves, and the failed move is not repeated.
+
+        First look where the plate is: afterwards the machine does not know any more that something went wrong.
+        """
+        async with self._line:
+            self._check_connected()
+            await within(self._clock, LIMIT, f"{self.name}: clearing the error", self._driver.reset_error_register())
+            if self._failed:
+                self._state, self._failed = "error cleared", False
+
+    async def _error_in_words(self) -> str | None:
+        code = await self._driver.send_command("ch", "be", "")      # `get_error_register` fails on an unknown code
+        names = {error.value: str(c10_error_register_map.get(error, error.name)) for error in C10ErrorRegister}
+        return None if code == "00" else f"{code}: {names.get(code, 'unknown to PyLabRobot')}"
+
+    async def _look_first(self) -> None:
+        """Is the machine free, and without an old error? The driver would report an old one as if this move had failed."""
+        status = await self._driver.get_overview_register()
+        if status.busy_bit_set:
+            raise CytomatBusyError(f"{self.name}: still busy with an earlier command. Nothing was sent.")
+        if status.error_register_set:
+            raise ErrorNotCleared(f"{self.name}: the machine still reports an error, {await self._error_in_words()}. "
+                                  "Nothing was sent. Look at it, then call clear_error().")
+
     # ---- questions
 
     async def climate(self) -> dict:
@@ -223,9 +287,24 @@ class IncubatorControl:
 
     # ---- helpers
 
-    def _check_started(self) -> None:
+    def _check_connected(self) -> None:
         if not self._driver:
             raise RuntimeError(f"{self.name}: not connected, call start() first")
+
+    def _check_started(self) -> None:
+        self._check_connected()
+        if not self._started:
+            raise RuntimeError(f"{self.name}: the last start() did not succeed, call start() again. {self._state}")
+
+    async def _move(self, what: str, action) -> None:
+        """`_do`, but only if the machine is ready for it. If not, an earlier error stays in `state`: it is the cause."""
+        try:
+            await within(self._clock, LIMIT, f"{self.name}: {what}", self._look_first())
+        except BaseException as error:
+            if not self._failed:
+                self._note_failure(what, error)
+            raise
+        await self._do(what, action)
 
     async def _do(self, what: str, action) -> None:
         """Run `action()` with our time limit, and keep `state` right."""
@@ -233,9 +312,12 @@ class IncubatorControl:
         try:
             await within(self._clock, LIMIT, f"{self.name}: {what}", action())
         except BaseException as error:
-            self._state = f"error while {what}: {error or type(error).__name__}"
+            self._note_failure(what, error)
             raise
-        self._state = "ready"
+        self._state, self._failed = "ready", False
+
+    def _note_failure(self, what: str, error: BaseException) -> None:
+        self._state, self._failed = f"error while {what}: {str(error) or type(error).__name__}", True
 
     async def _wait_on(self, error: TimeoutError) -> None:
         """The driver gives up after 60 real seconds (120 for a store, 300 for the start). If the clock was

@@ -41,6 +41,33 @@ async def test_a_second_start_does_not_initialise_again(start_module, tmp_path):
         assert log.count('"ll:in"') == log.count('"ll:vi"') == 1
 
 
+async def test_plates_outside_keep_their_slots_over_a_reconnect(start_module):
+    async with bench(start_module, plates=IN_SLOTS) as lab:
+        control = IncubatorControl("incubator", lab.address, lab.clock)
+        await control.start(SLOTS)
+        await control.fetch("P1")
+        await lab.world.transfer("test", "incubator", "tecan.inside")
+        await control.fetch("P2")
+        await control.start({16: "P4", 17: "P3"})       # the line was lost. A person has put P4 into the slot of P2
+        assert control.slots() == {"P4": 16, "P3": 17}
+        assert control.slot_for("P1") == 1
+        assert control.slot_for("NEW") == 2, "slot 1 is free, but it belongs to P1"
+        assert control.slot_for("P2") == 2, "its own slot is taken"
+        await control.stop()
+
+
+async def test_a_reconnect_brings_the_plate_back_into_its_own_slot(start_module):
+    async with bench(start_module, plates=IN_SLOTS) as lab:
+        control = IncubatorControl("incubator", lab.address, lab.clock)
+        await control.start(SLOTS)
+        await control.fetch("P2")
+        await control.stop()
+        await control.start({1: "P1", 17: "P3", 32: "P4"})
+        await control.store("P2")
+        assert await lab.world.where("P2") == "incubator.slot16"
+        await control.stop()
+
+
 async def test_never_initialised_with_a_plate_on_the_shovel(start_module):
     async with bench(start_module, plates={"P1": "incubator.shovel"}) as lab:
         control = IncubatorControl("incubator", lab.address, lab.clock)
@@ -48,3 +75,8 @@ async def test_never_initialised_with_a_plate_on_the_shovel(start_module):
             await control.start({})
         assert await lab.world.where("P1") == "incubator.shovel"
         assert not any("ll:in" in line for line in control.state()["last_messages"])
+        assert await control.read_error() is None, "the line is still open"
+        await lab.world.transfer("test", "incubator.shovel", "incubator.slot1")     # a person has helped
+        await control.start({1: "P1"})
+        await control.fetch("P1")
+        await control.stop()

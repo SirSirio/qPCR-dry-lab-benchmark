@@ -5,6 +5,7 @@ import asyncio
 import pytest
 
 from src.cell.control.arm import EmptyGrip, NotReady
+from src.cell.control.incubator import ErrorNotCleared
 from src.cell.control.places import Blocked, PlaceError
 from tests_cell.fake_cell import fake_lab, kinds, soon
 
@@ -74,6 +75,15 @@ async def test_an_arm_that_did_not_begin(tmp_path):
     with pytest.raises(NotReady):
         await soon(lab.move("P1", "capper"))
     assert lab.where("P1") == "tecan"
+
+
+async def test_an_incubator_that_did_not_begin(tmp_path):
+    """An old error still stands in it. It was sent nothing, so the plate has not moved and is where it was."""
+    lab = await fake_lab(tmp_path, {"P1": "incubator"})
+    lab.truth.fail_at["incubator.fetch"] = ErrorNotCleared("02: MTP not loaded on handler shovel")
+    with pytest.raises(ErrorNotCleared):
+        await soon(lab.move("P1", "tecan"))
+    assert lab.where("P1") == "incubator.slot1"
 
 
 async def test_no_spin_with_an_uncertain_plate(tmp_path):

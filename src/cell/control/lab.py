@@ -27,7 +27,7 @@ from ..clock.client import Clock, ClockSync
 from ..rooms.room import Room
 from .arm import ArmControl, EmptyGrip, NotReady
 from .centrifuge import CentrifugeControl
-from .incubator import IncubatorControl
+from .incubator import ErrorNotCleared, IncubatorControl
 from .journal import Journal
 from .locks import Locks
 from .places import STORES, Blocked, PlaceError, any_place, hand_over, is_bucket, is_inside, room_place, start_places
@@ -560,8 +560,8 @@ class Lab:
                 if isinstance(error, EmptyGrip):
                     # The jaws are empty, so it is not in the hand. It fell, or it stands crooked at the place.
                     places = [target if start == "arm" else start, "lost"]
-                elif isinstance(error, NotReady) and target == "arm":
-                    raise                                   # the arm has not moved, so the plate has not either
+                elif isinstance(error, ErrorNotCleared) or (isinstance(error, NotReady) and target == "arm"):
+                    raise                                   # the machine was sent nothing, so the plate has not moved
                 else:
                     places = [start, target]
                 self._write("uncertain", plate, places=places)

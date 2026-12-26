@@ -13,6 +13,13 @@ Where the texts of the replies come from. The labels are used in the comments be
     inferred    from PyLabRobot's driver and documentation: "homed", "not homed", "device is not homed"
     invented    how the machine refuses in all other cases. We do not know its words or its code, so
                 these lines have SIM-UNVERIFIED in the place of the code
+
+Inherited from PyLabRobot's mock and not like the real machine (microspin.md, section 9). Our program does not use them:
+
+    whoami       gives the number of the command, not of the client
+    disconnect   says OK! and stays connected
+    commandstat  knows no command, so it always ends in an error
+    errors 0     gives all errors, not none
 """
 
 import asyncio
