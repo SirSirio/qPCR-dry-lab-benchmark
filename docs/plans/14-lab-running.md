@@ -350,9 +350,9 @@ One pick: fold pose; rail; Z to seat + 20; joints along the way to the front; st
 place is the reverse, coming in 10 mm high. Of several ways, take the one with the shortest rail travel. Use
 `move_to_joint_state`, `move_through_cartesian_poses` for the straight part, and `gripper.close()` / `open()` (an empty `move_to_jaw_position(85.5)` looks like a held plate); never `pick_up_*` or `drop_*` (refused on a rail).
 
-- [ ] Failing tests: for **every** place and grip of both rooms, pick and place a plate; the world agrees and the mock's log has
+- [x] Failing tests: for **every** place and grip of both rooms, pick and place a plate; the world agrees and the mock's log has
       no `unsafe-move`; `pick` at an empty place raises `EmptyGrip` and the arm ends in the fold pose with open jaws.
-- [ ] Implement, pass, commit. If both rooms take longer than 20 s, run room F as a second pytest process in the same command.
+- [x] Implement, pass, commit. If both rooms take longer than 20 s, run room F as a second pytest process in the same command.
 
 ### Task 9: hand-over, journal, locks
 

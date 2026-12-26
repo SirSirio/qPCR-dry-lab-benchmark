@@ -60,14 +60,16 @@ async def test_abort_lets_the_rotor_run_down(homed):
     assert not homed.log("stopped"), "abort answers at once"
     with pytest.raises(MicroSpinAbortedError):
         await spin
-    asleep = asyncio.create_task(homed.clock.sleep_until(DAY))
+    asleep, stood_still = asyncio.create_task(homed.clock.sleep_until(DAY)), []
+    asleep.add_done_callback(lambda _: stood_still.append(bool(homed.log("stopped"))))
     with pytest.raises(MicroSpinAbortedError):
         await homed.cf.go_to_bucket1()
     await second.backend.clear_button_abort()
     with pytest.raises(MicroSpinError, match="SIM-UNVERIFIED"):
         await second.go_to_bucket1()
     await second.backend.request_status()
-    assert not asleep.done(), "the clock does not jump over a rotor that runs down"
+    # Once the rotor stands still the clock may jump, and that can happen before we look here.
+    assert stood_still in ([], [True]), "the clock does not jump over a rotor that runs down"
     asleep.cancel()
     assert homed.log("stopped")[0] - homed.log("aborted")[0] == pytest.approx(1495 / 32.5, rel=0.02)
     await second.go_to_bucket1()        # an abort does not lose the home position
