@@ -4,7 +4,7 @@ State on 2026-12-26. Read this first when picking the work up again. It continue
 [13-cell-workcell-brief.md](13-cell-workcell-brief.md); where the two disagree, this file is newer.
 The research behind it is in [../equipment/deep-dive/](../equipment/deep-dive/README.md).
 
-**Stage: design approved, task files next. Nothing of the workcell is built yet. Branch: `13-cell-workcell`.**
+**Stage: design approved, build plan written (`14-lab-running.md`). Nothing of `src/cell/` is built yet. Branch: `13-cell-workcell`.**
 
 ## Goal
 

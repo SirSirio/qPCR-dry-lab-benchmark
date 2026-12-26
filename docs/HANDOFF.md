@@ -3,8 +3,12 @@
 ## Now (2026-12-26) — two projects; read this block first
 
 - **Active: the cell workcell**, a digital model of a multi-machine lab with one mock server per machine and
-  injected faults. Focus on automation. Start with `docs/plans/13-cell-workcell-state.md`, then
-  `docs/equipment/deep-dive/README.md`. Research stage; nothing built.
+  injected faults. Focus on automation. Research, room and design are finished; **the design is approved, nothing of `src/cell/` is
+  built yet.** Read in this order: `docs/plans/13-cell-workcell-design.md` (what), `docs/plans/14-lab-running.md` (the next build, 13
+  tasks), `docs/plans/13-cell-workcell-state.md` (decisions, open points), `docs/equipment/deep-dive/README.md` (index of facts).
+- Sirio's order: lab running first, with different experiments; then faults and the hidden mode; then an AI that runs the lab.
+  After plan 14 stop and look at it with Sirio before plan 15 (faults) is written.
+- To look at: `docs/lab-view.html` (3D room, two versions) and `docs/layout-lesson.html` (rules for placing machines).
 - **Paused: the qPCR benchmark**, exactly as described in the next block. Plan 12 is on
   branch `12-levels`, not merged into `main`.
 - The workcell has its own branch, `13-cell-workcell`, made from `12-levels` on 2026-12-26. It therefore

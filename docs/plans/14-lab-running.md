@@ -238,7 +238,8 @@ Two racks `cytomat_c2_tower_shaker_23mm_16`, slots 1 to 32. The same mock runs t
 
 **Files:** `src/cell/mocks/pf400.py`, `pf400_replies.json`, `tests_cell/test_pf400_mock.py`. Start from `prototypes/pf400/stub.py`.
 
-Replies: copy only the recorded answers the driver asks for at start into `pf400_replies.json`, each with its label and the file and
+Replies: PyLabRobot keeps them in `pylabrobot/brooks/precise_flex/tests/wire_tests.py` (installed with the package; tables `_PF400_REPLIES` and
+`_REPLIES`). Copy only the recorded answers the driver asks for at start into `pf400_replies.json`, each with its label and the file and
 commit it comes from (MIT licence, name PyLabRobot). Change for our arm: Z limit 1161.5, sixth axis -1000 to 1000 in `pd 16078` and
 `16077`, 750 mm/s (`inferred`). Keep the word `IntelliGuide` in the `version` reply: it
 tells the driver that the v23 gripper is fitted (finger height -51.25). Always start with `skip_vision_setup=True`, because there is no camera computer.
