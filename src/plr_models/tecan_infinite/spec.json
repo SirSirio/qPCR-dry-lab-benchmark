@@ -1,0 +1,1090 @@
+{
+ "name": "Tecan Infinite M Plex",
+ "variant": "Infinite 200 PRO family, black housing of the present series, with cuvette port, injector port closed by its dummy",
+ "size": [
+  425,
+  457,
+  253
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   425,
+   471,
+   253
+  ],
+  "why": "the air filter of the fan stands out about 14 mm behind the housing; the housing alone fits the published depth (fitted: 453 with an error of 3, not 443)"
+ },
+ "features": [
+  {
+   "what": "width",
+   "value": 425,
+   "unit": "mm",
+   "source": "Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf p. 121",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "depth",
+   "value": 457,
+   "unit": "mm",
+   "source": "Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf p. 121",
+   "label": "published",
+   "uncertainty": "0; the filter of the fan stands out behind it"
+  },
+  {
+   "what": "height",
+   "value": 253,
+   "unit": "mm",
+   "source": "Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf p. 121",
+   "label": "published",
+   "uncertainty": "0; from the feet to the top of the injector dummy: 15 + 228.5 + 9.5"
+  },
+  {
+   "what": "largest plate height with lid",
+   "value": 23,
+   "unit": "mm",
+   "source": "Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf ch. 4",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "largest load on the tray",
+   "value": 100,
+   "unit": "g",
+   "source": "Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf p. 54",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "free space behind",
+   "value": 100,
+   "unit": "mm",
+   "source": "Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf p. 54",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "foot height",
+   "value": 15,
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width (14.2 to 14.8) and Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s and 22 s (13 to 16)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "body top",
+   "value": 243.5,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s (body 228.3 high)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "front curve sideways",
+   "value": 10,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; how far the corners stand behind the middle",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "front curve upwards",
+   "value": 6.5,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; how far the upper and lower edges stand behind the middle",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rim of the housing",
+   "value": 2.4,
+   "unit": "mm",
+   "source": "Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "seam of the front frame",
+   "value": 25,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "opening left right",
+   "value": [
+    148.5,
+    319.2
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "opening bottom top",
+   "value": [
+    32.4,
+    92.8
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door opening right top",
+   "value": [
+    227.3,
+    181.4
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "0.8"
+  },
+  {
+   "what": "gap around the panels",
+   "value": 1.7,
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "arrow at the left edge",
+   "value": [
+    56.8,
+    60.5,
+    196,
+    200
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera; heights of its four lines",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "arrow inner corner",
+   "value": [
+    115,
+    129
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arrow tip",
+   "value": [
+    208.2,
+    129
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "arrow depth",
+   "value": [
+    1.15,
+    9
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; the light in it lies 6.3 to 7.9 behind the front; first number at the left edge, second at the inner corner",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "finger pull",
+   "value": [
+    [
+     151.5,
+     137.4
+    ],
+    [
+     170.5,
+     129
+    ],
+    [
+     151.5,
+     121
+    ]
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "finger pull depth",
+   "value": 4,
+   "unit": "mm",
+   "source": "seen as a pocket in Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg",
+   "label": "estimate",
+   "uncertainty": "2"
+  },
+  {
+   "what": "light",
+   "value": [
+    [
+     74,
+     142.1
+    ],
+    [
+     74,
+     115.6
+    ],
+    [
+     97,
+     128.9
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "name left right",
+   "value": [
+    8,
+    106.8
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "name height",
+   "value": 8.2,
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "name centre height",
+   "value": 231.3,
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "name dot",
+   "value": [
+    110.7,
+    228.5,
+    1.8
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "white corner line",
+   "value": [
+    [
+     280.2,
+     240.4
+    ],
+    [
+     307.8,
+     226.1
+    ],
+    [
+     338.2,
+     214.2
+    ],
+    [
+     368.7,
+     205.6
+    ],
+    [
+     399.1,
+     199.8
+    ],
+    [
+     421.5,
+     197.4
+    ]
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "maker left right",
+   "value": [
+    373.7,
+    412.6
+   ],
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "maker height",
+   "value": 7.6,
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "maker centre height",
+   "value": 229.7,
+   "unit": "mm",
+   "source": "front view in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s, read with the fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "button corners",
+   "value": [
+    [
+     378.3,
+     33.3
+    ],
+    [
+     417.6,
+     33.3
+    ],
+    [
+     417.6,
+     74
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "injector port",
+   "value": [
+    217,
+    158
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "injector port radius",
+   "value": 21.3,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 46 s, fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "injector dummy radius",
+   "value": 17.3,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 46 s, fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "injector dummy height",
+   "value": 9.5,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s (7.4) and 22 s (7.3), fitted cameras; the head of an injector in the rear view drawing: 9.2; set so that the published height comes out",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "plate seat height",
+   "value": 60.5,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; 45.5 above the underside of the body",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "plate centre sideways",
+   "value": 233.8,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "plate centre in front",
+   "value": 74,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "tray half width",
+   "value": 74,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "tray front from plate centre",
+   "value": 54.5,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "tray front corner radius",
+   "value": 14,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "tray thickness",
+   "value": 6,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s, fitted camera",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "tray rim height",
+   "value": 2,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s, fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "tray window",
+   "value": [
+    60.3,
+    -37.8,
+    41.3
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; half width, front and back edge from the plate centre",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "pin height",
+   "value": 4.1,
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear pin height",
+   "value": 7.5,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s: they stand out above the hood; their place moves 0.7 forward for every mm of height",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "pin radius",
+   "value": 2.6,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "pins from plate centre",
+   "value": [
+    [
+     52.75,
+     -45.6
+    ],
+    [
+     67,
+     -29.4
+    ],
+    [
+     67,
+     33.3
+    ],
+    [
+     50.9,
+     47.2
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; the front pins were read 2 nearer and stand here so that the plate fits between them",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "tray hood",
+   "value": [
+    73,
+    47.7,
+    52.4,
+    144
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s (width, front edges); its back end is never seen: estimate",
+   "label": "measured",
+   "uncertainty": "2; back end 40"
+  },
+  {
+   "what": "tray hood height",
+   "value": 5.5,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s, fitted camera",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "warning triangle",
+   "value": [
+    [
+     -9.5,
+     55.3
+    ],
+    [
+     10,
+     55.3
+    ],
+    [
+     0.8,
+     73
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s, from the plate centre",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "panel thickness",
+   "value": 8,
+   "unit": "mm",
+   "source": "front rim seen in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "flap pivot",
+   "value": [
+    8,
+    41
+   ],
+   "unit": "mm",
+   "source": "so that the open flap lies where the fitted cameras see it (its tip 38 to 45 in front, its inner side 44 to 48 high)",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "flap thickness",
+   "value": 11,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 7 s: 7 to 8 at the tip",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "tray tunnel end",
+   "value": 335,
+   "unit": "mm",
+   "source": "must hold the tray when it is in; never seen",
+   "label": "estimate",
+   "uncertainty": "40"
+  },
+  {
+   "what": "filter left right",
+   "value": [
+    354.4,
+    418.9
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width; same in Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 46 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "filter bottom top",
+   "value": [
+    173.4,
+    237.3
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "filter depth",
+   "value": 14,
+   "unit": "mm",
+   "source": "Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 46 s, fitted camera; seen from the side in https://www.youtube.com/watch?v=m0bFFQFPIDw (F200 PRO, same transport) at 18 s",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "rear panel corners",
+   "value": [
+    [
+     35.4,
+     15
+    ],
+    [
+     361.7,
+     15
+    ],
+    [
+     346.2,
+     210.2
+    ],
+    [
+     35.4,
+     210.2
+    ]
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear slots",
+   "value": [
+    291.1,
+    326.5,
+    162.5,
+    194.4
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear fans",
+   "value": [
+    [
+     238,
+     174
+    ],
+    [
+     123,
+     172.5
+    ]
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear fan size",
+   "value": 40,
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width (30 between the screws)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "mains inlet",
+   "value": [
+    290.1,
+    324.1,
+    105.3,
+    143
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "name plate",
+   "value": [
+    216.8,
+    285.5,
+    105.5,
+    152.4
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "option plate",
+   "value": [
+    218.3,
+    282.4,
+    67,
+    99.6
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "injector socket",
+   "value": [
+    83.8,
+    188.3,
+    8.1
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "usb socket",
+   "value": [
+    77.1,
+    89.2,
+    161.3,
+    177.3
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "socket labels",
+   "value": [
+    [
+     53.1,
+     72.6,
+     184.5,
+     190.7
+    ],
+    [
+     53.1,
+     72.7,
+     166.2,
+     172.2
+    ]
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "seal",
+   "value": [
+    5.3,
+    70.8,
+    113.2,
+    145.5
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "test marks",
+   "value": [
+    [
+     307.4,
+     83.2,
+     9.2
+    ],
+    [
+     326.4,
+     78.8,
+     4.7
+    ]
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear screws",
+   "value": [
+    [
+     327.5,
+     197.6
+    ],
+    [
+     159.4,
+     197.6
+    ],
+    [
+     48.5,
+     197.4
+    ],
+    [
+     307.3,
+     146.5
+    ],
+    [
+     412.9,
+     95.2
+    ],
+    [
+     374.8,
+     95.2
+    ],
+    [
+     348.8,
+     95.2
+    ],
+    [
+     198.9,
+     95.2
+    ],
+    [
+     49,
+     95.2
+    ],
+    [
+     26.9,
+     95.2
+    ],
+    [
+     11.9,
+     95.2
+    ]
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "feet sideways",
+   "value": [
+    54,
+    387
+   ],
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width (rear feet), Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5 s (front feet)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "feet front back",
+   "value": [
+    45,
+    405
+   ],
+   "unit": "mm",
+   "source": "front feet about 45 behind the front, Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 22 s, fitted camera; rear feet: the same distance from the back",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "foot radius",
+   "value": 15.5,
+   "unit": "mm",
+   "source": "rear view drawing, figure 2 (p. 20) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf, scale = published width",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "cuvette door pivot",
+   "value": [
+    224,
+    2.5
+   ],
+   "unit": "mm",
+   "source": "hinge at the right edge: picture of the cuvette port, figures 21 and 22 (p. 51) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf; exact place so that the door turns free",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "cuvette holder",
+   "value": [
+    45,
+    20,
+    42
+   ],
+   "unit": "mm",
+   "source": "picture of the cuvette port, figures 21 and 22 (p. 51) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf: distance from the hinge, width, height",
+   "label": "estimate",
+   "uncertainty": "6"
+  }
+ ],
+ "parts": [
+  {
+   "name": "tray",
+   "at": [
+    159.8,
+    103.5,
+    54.5
+   ],
+   "size": [
+    148.0,
+    198.5,
+    13.5
+   ],
+   "glb": "tray.glb"
+  },
+  {
+   "name": "flap",
+   "at": [
+    150.6,
+    0.72,
+    34.1
+   ],
+   "size": [
+    166.9,
+    14.48,
+    58.5
+   ],
+   "glb": "flap.glb"
+  },
+  {
+   "name": "cuvette_door",
+   "at": [
+    150.6,
+    0.0,
+    93.4
+   ],
+   "size": [
+    75.2,
+    15.0,
+    86.3
+   ],
+   "glb": "cuvette_door.glb"
+  },
+  {
+   "name": "cuvette_holder",
+   "at": [
+    181.63,
+    23.53,
+    100.0
+   ],
+   "size": [
+    39.72,
+    30.85,
+    42.0
+   ],
+   "glb": "cuvette_holder.glb"
+  },
+  {
+   "name": "lamp",
+   "colours": {
+    "green": "lamp_green.glb"
+   },
+   "at": [
+    74.0,
+    9.95,
+    115.49
+   ],
+   "size": [
+    22.95,
+    1.68,
+    26.73
+   ],
+   "hide_by": [
+    0,
+    40,
+    0
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "tray",
+   "kind": "slide",
+   "axis": "-y",
+   "from": 0,
+   "to": 232,
+   "unit": "mm",
+   "seconds": 2.3,
+   "source": "outer end: cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; speed: the last 164 mm take 1.65 s in https://www.youtube.com/watch?v=m0bFFQFPIDw (F200 PRO, same transport), 31.25 to 32.9 s. The inner end is an estimate: the plate centre under the injector port, 158 mm behind the front",
+   "label": "measured",
+   "uncertainty": "outer end 2 mm, inner end 40 mm, time 0.3 s"
+  },
+  {
+   "part": "flap",
+   "kind": "turn",
+   "axis": "x",
+   "pivot": [
+    233.8,
+    8,
+    41
+   ],
+   "from": 0,
+   "to": 90,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "hinge at the bottom: figures on p. 56 of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf; time: https://www.youtube.com/watch?v=m0bFFQFPIDw (F200 PRO, same transport), 31.25 to 31.55 s; it shuts by itself as the tray goes in: https://www.youtube.com/watch?v=nixbiZXuLuw (Infinite M Nano, same housing), 51.25 to 51.75 s",
+   "label": "measured",
+   "uncertainty": "5 deg, 0.1 s"
+  },
+  {
+   "part": "cuvette_door",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    224,
+    2.5,
+    137
+   ],
+   "from": 0,
+   "to": 95,
+   "unit": "deg",
+   "seconds": 1,
+   "source": "opened by hand; hinge at the right: picture of the cuvette port, figures 21 and 22 (p. 51) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf",
+   "label": "estimate",
+   "uncertainty": "15 deg"
+  },
+  {
+   "part": "cuvette_holder",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    224,
+    2.5,
+    115
+   ],
+   "from": 0,
+   "to": 50,
+   "unit": "deg",
+   "seconds": 1,
+   "source": "swings out by hand on its curved arm: picture of the cuvette port, figures 21 and 22 (p. 51) of Tecan, Instructions for Use Infinite 200 PRO, 30125944 rev. 1.5 (2024-06), https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf",
+   "label": "estimate",
+   "uncertainty": "20 deg"
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "plate",
+   "on": "tray",
+   "at": [
+    233.8,
+    158,
+    60.5
+   ],
+   "turn": 0,
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; well A1 upper left as in the manual, ch. 4. Drawn with the tray in; with the tray out it is 74 mm in front of the machine",
+   "label": "measured",
+   "uncertainty": "1 mm sideways, 2 mm in depth, 1.5 mm in height"
+  }
+ ]
+}
