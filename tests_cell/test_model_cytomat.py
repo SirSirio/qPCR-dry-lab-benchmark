@@ -122,8 +122,8 @@ def test_a_plate_goes_with_shovel_arm_lift_and_handler(machine):
     machine.lift.slide_to(300)
     assert middle(plate) == pytest.approx((252.5, 616, 300), abs=0.01)
     machine.arm.turn_to(180)
-    machine.handler.slide_to(118)
-    assert middle(plate) == pytest.approx((118, 204, 300), abs=0.01)
+    machine.handler.slide_to(119)
+    assert middle(plate) == pytest.approx((119, 204, 300), abs=0.01)
 
 
 @pytest.mark.parametrize("tower, level", [(1, 1), (2, 1), (1, 16), (2, 16)])

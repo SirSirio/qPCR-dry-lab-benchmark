@@ -92,8 +92,8 @@
   {
    "what": "head y",
    "value": [
-    76,
-    206
+    218,
+    352
    ],
    "unit": "mm",
    "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
@@ -161,8 +161,8 @@
   {
    "what": "side vents y",
    "value": [
-    290,
-    422
+    249,
+    389
    ],
    "unit": "mm",
    "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",

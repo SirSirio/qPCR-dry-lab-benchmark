@@ -244,15 +244,15 @@
   {
    "what": "model name x, z",
    "value": [
-    292.6,
-    392,
-    828,
-    841
+    314.5,
+    390,
+    838.5,
+    848.5
    ],
    "unit": "mm",
-   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "source": "Thermo brochure FL81014 (2025), photo of the closed machine, camera fitted to eleven corners of the drawing (typical error 2 pixels = 0.6 mm), https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf; the drawing shows it 9 mm lower and wider",
    "label": "measured",
-   "uncertainty": "1"
+   "uncertainty": "1.5"
   },
   {
    "what": "ribbon right edge x",
@@ -986,8 +986,8 @@
   {
    "what": "tower centres x",
    "value": [
-    118,
-    243
+    119,
+    243.5
    ],
    "unit": "mm",
    "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
@@ -996,7 +996,7 @@
   },
   {
    "what": "tower width",
-   "value": 120,
+   "value": 117,
    "unit": "mm",
    "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
    "label": "measured",
@@ -1004,7 +1004,7 @@
   },
   {
    "what": "cage width",
-   "value": 113,
+   "value": 112,
    "unit": "mm",
    "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
    "label": "measured",
@@ -1353,12 +1353,12 @@
    "glb": "../handler.glb",
    "at": [
     233.5,
-    314.0,
+    309.0,
     87.0
    ],
    "size": [
     148.5,
-    121.0,
+    126.0,
     614.0
    ]
   },
@@ -1388,7 +1388,7 @@
    "size": [
     102.92,
     144.0,
-    46.0
+    56.0
    ],
    "on": "lift"
   },
@@ -1403,7 +1403,7 @@
    "size": [
     72.0,
     159.16,
-    57.9
+    37.9
    ],
    "on": "arm"
   }
@@ -1456,7 +1456,7 @@
    "part": "handler",
    "kind": "slide",
    "axis": "x",
-   "from": 118,
+   "from": 119,
    "to": 252.5,
    "unit": "mm",
    "seconds": 0.9,
@@ -1473,7 +1473,7 @@
    "to": 640,
    "unit": "mm",
    "seconds": 2.0,
-   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 17.9 to 19.9 s from a high slot to the station, about 1.5 to 2 s for the whole way. The value is the height of the top of the shovel",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 17.9 to 19.9 s from a high slot to the station, so about 2 s for the whole way. The value is the height of the top of the shovel",
    "label": "estimate",
    "drawn_at": 214,
    "rest": 214
@@ -1535,7 +1535,7 @@
   {
    "name": "slot_1",
    "at": [
-    118,
+    119,
     204,
     200.6
    ],
@@ -1546,7 +1546,7 @@
   {
    "name": "slot_2",
    "at": [
-    118,
+    119,
     204,
     223.6
    ],
@@ -1557,7 +1557,7 @@
   {
    "name": "slot_3",
    "at": [
-    118,
+    119,
     204,
     246.6
    ],
@@ -1568,7 +1568,7 @@
   {
    "name": "slot_4",
    "at": [
-    118,
+    119,
     204,
     269.6
    ],
@@ -1579,7 +1579,7 @@
   {
    "name": "slot_5",
    "at": [
-    118,
+    119,
     204,
     292.6
    ],
@@ -1590,7 +1590,7 @@
   {
    "name": "slot_6",
    "at": [
-    118,
+    119,
     204,
     315.6
    ],
@@ -1601,7 +1601,7 @@
   {
    "name": "slot_7",
    "at": [
-    118,
+    119,
     204,
     338.6
    ],
@@ -1612,7 +1612,7 @@
   {
    "name": "slot_8",
    "at": [
-    118,
+    119,
     204,
     361.6
    ],
@@ -1623,7 +1623,7 @@
   {
    "name": "slot_9",
    "at": [
-    118,
+    119,
     204,
     384.6
    ],
@@ -1634,7 +1634,7 @@
   {
    "name": "slot_10",
    "at": [
-    118,
+    119,
     204,
     407.6
    ],
@@ -1645,7 +1645,7 @@
   {
    "name": "slot_11",
    "at": [
-    118,
+    119,
     204,
     430.6
    ],
@@ -1656,7 +1656,7 @@
   {
    "name": "slot_12",
    "at": [
-    118,
+    119,
     204,
     453.6
    ],
@@ -1667,7 +1667,7 @@
   {
    "name": "slot_13",
    "at": [
-    118,
+    119,
     204,
     476.6
    ],
@@ -1678,7 +1678,7 @@
   {
    "name": "slot_14",
    "at": [
-    118,
+    119,
     204,
     499.6
    ],
@@ -1689,7 +1689,7 @@
   {
    "name": "slot_15",
    "at": [
-    118,
+    119,
     204,
     522.6
    ],
@@ -1700,7 +1700,7 @@
   {
    "name": "slot_16",
    "at": [
-    118,
+    119,
     204,
     545.6
    ],
@@ -1711,7 +1711,7 @@
   {
    "name": "slot_17",
    "at": [
-    118,
+    119,
     204,
     568.6
    ],
@@ -1722,7 +1722,7 @@
   {
    "name": "slot_18",
    "at": [
-    118,
+    119,
     204,
     591.6
    ],
@@ -1733,7 +1733,7 @@
   {
    "name": "slot_19",
    "at": [
-    118,
+    119,
     204,
     614.6
    ],
@@ -1744,7 +1744,7 @@
   {
    "name": "slot_20",
    "at": [
-    118,
+    119,
     204,
     637.6
    ],
@@ -1755,7 +1755,7 @@
   {
    "name": "slot_21",
    "at": [
-    118,
+    119,
     204,
     660.6
    ],
@@ -1766,7 +1766,7 @@
   {
    "name": "slot_22",
    "at": [
-    243,
+    243.5,
     204,
     200.6
    ],
@@ -1777,7 +1777,7 @@
   {
    "name": "slot_23",
    "at": [
-    243,
+    243.5,
     204,
     223.6
    ],
@@ -1788,7 +1788,7 @@
   {
    "name": "slot_24",
    "at": [
-    243,
+    243.5,
     204,
     246.6
    ],
@@ -1799,7 +1799,7 @@
   {
    "name": "slot_25",
    "at": [
-    243,
+    243.5,
     204,
     269.6
    ],
@@ -1810,7 +1810,7 @@
   {
    "name": "slot_26",
    "at": [
-    243,
+    243.5,
     204,
     292.6
    ],
@@ -1821,7 +1821,7 @@
   {
    "name": "slot_27",
    "at": [
-    243,
+    243.5,
     204,
     315.6
    ],
@@ -1832,7 +1832,7 @@
   {
    "name": "slot_28",
    "at": [
-    243,
+    243.5,
     204,
     338.6
    ],
@@ -1843,7 +1843,7 @@
   {
    "name": "slot_29",
    "at": [
-    243,
+    243.5,
     204,
     361.6
    ],
@@ -1854,7 +1854,7 @@
   {
    "name": "slot_30",
    "at": [
-    243,
+    243.5,
     204,
     384.6
    ],
@@ -1865,7 +1865,7 @@
   {
    "name": "slot_31",
    "at": [
-    243,
+    243.5,
     204,
     407.6
    ],
@@ -1876,7 +1876,7 @@
   {
    "name": "slot_32",
    "at": [
-    243,
+    243.5,
     204,
     430.6
    ],
@@ -1887,7 +1887,7 @@
   {
    "name": "slot_33",
    "at": [
-    243,
+    243.5,
     204,
     453.6
    ],
@@ -1898,7 +1898,7 @@
   {
    "name": "slot_34",
    "at": [
-    243,
+    243.5,
     204,
     476.6
    ],
@@ -1909,7 +1909,7 @@
   {
    "name": "slot_35",
    "at": [
-    243,
+    243.5,
     204,
     499.6
    ],
@@ -1920,7 +1920,7 @@
   {
    "name": "slot_36",
    "at": [
-    243,
+    243.5,
     204,
     522.6
    ],
@@ -1931,7 +1931,7 @@
   {
    "name": "slot_37",
    "at": [
-    243,
+    243.5,
     204,
     545.6
    ],
@@ -1942,7 +1942,7 @@
   {
    "name": "slot_38",
    "at": [
-    243,
+    243.5,
     204,
     568.6
    ],
@@ -1953,7 +1953,7 @@
   {
    "name": "slot_39",
    "at": [
-    243,
+    243.5,
     204,
     591.6
    ],
@@ -1964,7 +1964,7 @@
   {
    "name": "slot_40",
    "at": [
-    243,
+    243.5,
     204,
     614.6
    ],
@@ -1975,7 +1975,7 @@
   {
    "name": "slot_41",
    "at": [
-    243,
+    243.5,
     204,
     637.6
    ],
@@ -1986,7 +1986,7 @@
   {
    "name": "slot_42",
    "at": [
-    243,
+    243.5,
     204,
     660.6
    ],
