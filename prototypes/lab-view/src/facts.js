@@ -2,7 +2,7 @@
    kind of a problem: silent = no error is reported, error = the program gets an error, none = the machine stops answering */
 const MACHINES = [
   { id: 'starlet', group: 'Machines', name: 'Pipetting robot', model: 'Hamilton STARlet',
-    does: 'Moves liquid between plates with 8 small pipettes. The arm leaves plates on a plate spot at its left side. Its own gripper also loads the plate reader.',
+    does: 'Moves liquid between plates with 8 small pipettes. The arm leaves plates on a plate spot at its left side. Its own gripper also loads the picture reader.',
     size: [1124, 781, 903], stations: ['STARlet nest'], talk: 'USB cable, text commands',
     faults: [
       ['silent', 'A tip is blocked. With the default settings the machine still reports success.'],
@@ -34,7 +34,7 @@ const MACHINES = [
     faults: [['gap', 'The driver in PyLabRobot reads temperatures below zero wrongly. A fix exists but was not tested on a real machine.']],
     basis: [['Size', 'published'], ['Hand-over height', 'published'], ['Position', 'proposal']],
     note: 'We have no full list of problems for this machine yet. The feet add 20 mm to the height.' },
-  { id: 'reader', group: 'Machines', name: 'Plate reader', model: 'Agilent BioTek Cytation 5',
+  { id: 'reader', group: 'Machines', name: 'Picture reader', model: 'Agilent BioTek Cytation 5',
     does: 'Measures light in every well of a plate and takes microscope pictures. A tray comes out on its right side.',
     size: [416, 514, 445], stations: [], seat: 940, talk: 'USB for motors and results, USB3 for the camera',
     faults: [
@@ -43,6 +43,15 @@ const MACHINES = [
       ['error', 'The tray hits something and stops.']],
     basis: [['Size', 'published'], ['Tray height', 'estimate'], ['Position and table', 'proposal']],
     note: 'The robot arm does not serve it. The gripper of the pipetting robot puts plates on its tray: it reaches 97 mm outside its left wall (published). Plates may be 25.4 mm high at most, lid included.' },
+  { id: 'tecan', group: 'Machines', name: 'Tecan reader', model: 'Tecan Infinite M Plex',
+    does: 'Measures absorbance, fluorescence and luminescence. It takes no pictures. The robot arm serves it directly.',
+    size: [425, 457, 253], stations: ['Tecan reader'], talk: 'USB cable',
+    faults: [
+      ['silent', 'The tray is empty. The measuring command does not check it. The program must ask.'],
+      ['silent', 'The plate sensor can give an old answer while the tray is out.'],
+      ['error', 'The tray does not reach its position.']],
+    basis: [['Size', 'published'], ['Tray height and reach', 'assumption'], ['Position and shelf', 'proposal']],
+    note: 'Plates: 23 mm high at most, lid included, and 100 g at most. Keep at least 100 mm free behind it. The problems come from the PyLabRobot driver code, not from a real machine.' },
   { id: 'spin', group: 'Machines', name: 'Centrifuge', model: 'HighRes MicroSpin',
     does: 'Spins two plates very fast, so that solid parts go to the bottom of the wells.',
     size: [406, 406, 381], stations: ['MicroSpin'], talk: 'Network cable (TCP, port 1000)',
@@ -92,7 +101,7 @@ const MACHINES = [
     faults: [], basis: [['Size', 'proposal'], ['Position', 'proposal'], ['What is on each shelf', 'proposal']],
     note: 'The top shelf (1500 mm) is too high for the arm.' },
   { id: 'supply', group: 'Places', name: 'Supply rack', model: 'Loaded by a person',
-    does: 'Holds supplies. A person loads it from the door side. The arm has no spots here.',
+    does: 'Holds supplies on the shelves at 400 and 1500 mm. A person loads them from the door side. The arm takes nothing from these shelves. The Tecan reader stands on the shelf between them.',
     size: [680, 700, 2050], stations: [], talk: 'No link',
     faults: [], basis: [['Size', 'proposal'], ['Position', 'proposal']], note: 'The boxes are drawn as examples.' },
   { id: 'buffer', group: 'Places', name: 'Buffer shelf', model: 'Under the pipetting robot',
@@ -122,11 +131,11 @@ const MACHINES = [
 ];
 /* places the reader can choose for the arm: station name in the data -> plain name, part in the picture.
    READER is not a station of the arm: the pipetting robot serves it */
-const NEST = 'STARlet nest', READER = 'reader', CAPPER = 'IntelliXcap 96';
+const NEST = 'STARlet nest', READER = 'reader', TECAN = 'Tecan reader', CAPPER = 'IntelliXcap 96';
 const PLACES = [
   ['Cytomat warm, above', 'Incubator', 'warm'], ['Cytomat cold, below', 'Cold store', 'cold'], ['Freezer STX44-DF', 'Freezer', 'freezer'],
   ['BenchCel nest', 'Plate stacker', 'benchcel'], [NEST, 'Pipetting robot', 'starlet'], ['MicroSpin', 'Centrifuge', 'spin'],
-  [READER, 'Plate reader', 'reader'], ['Sealer a4S', 'Plate sealer', 'sealer'], [CAPPER, 'Tube capper', 'capper'],
+  [READER, 'Picture reader', 'reader'], [TECAN, 'Tecan reader', 'tecan'], ['Sealer a4S', 'Plate sealer', 'sealer'], [CAPPER, 'Tube capper', 'capper'],
   ['buffer 1', 'Buffer 1', 'buffer'], ['buffer 2', 'Buffer 2', 'buffer'],
   ...[['empty tubes', 'Empty tubes'], ['tips', 'Tips'], ['plates', 'Plates'], ['filled tubes', 'Filled tubes']].flatMap(([k, n]) => [1, 2, 3].map(i => [`${k} ${i}`, `${n} ${i}`, 'shelves'])),
   ['rescue place, front', 'Rescue place', 'rescue'], ['waste bin', 'Waste bin', 'bin'],
@@ -134,7 +143,9 @@ const PLACES = [
 ];
 const ROUTES = [
   { name: 'Incubator to centrifuge and back', stops: ['Cytomat warm, above', 'MicroSpin', 'Cytomat warm, above'] },
-  { name: 'Incubator to pipetting robot to reader', stops: ['Cytomat warm, above', NEST, READER] },
+  { name: 'Incubator to pipetting robot to picture reader', stops: ['Cytomat warm, above', NEST, READER] },
   { name: 'Freezer to pipetting robot', stops: ['Freezer STX44-DF', NEST] },
-  { name: 'Empty tubes to capper to pipetting robot to storage', stops: ['empty tubes 2', CAPPER, NEST, CAPPER, 'filled tubes 2'] }
+  { name: 'Empty tubes to capper to pipetting robot to storage', stops: ['empty tubes 2', CAPPER, NEST, CAPPER, 'filled tubes 2'] },
+  { name: 'Pipetting robot to Tecan reader', stops: [NEST, TECAN] }
 ];
+const HIGHEST = { [READER]: 25.4, [TECAN]: 23 };          // highest plate in mm, lid included

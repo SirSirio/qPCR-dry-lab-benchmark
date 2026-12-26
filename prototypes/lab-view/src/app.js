@@ -9,7 +9,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 1399px)');
 const machine = id => MACHINES.find(m => m.id === id);
 const placeName = st => PLACES.find(p => p[0] === st)[1];
-const lower = s => /^STAR/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
+const lower = s => /^(STAR|Tecan)/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
 
 /* ---------- arm mathematics (same formulas as the layout check) ---------- */
 const mod = (a, n) => ((a % n) + n) % n;
@@ -143,6 +143,10 @@ const FRONT = 'front', BACK = 'back', MID = 'mid';
   p.box('shell', b.x, b.y, b.z, b.w, b.d, 300); p.box('shell2', b.x + 14, b.y + 14, b.z + 300, b.w - 60, b.d - 28, b.h - 300);
   p.box('dark', x1 - 3, b.y + 118, b.z + 98, 5, 180, 74, false); p.box('dark', x1 - 3, b.y + 40, b.z + 215, 5, b.d - 80, 46, false); p.data('metal', 'reader_tray');
 }
+{ // Tecan reader on its shelf, the tray comes out towards the arm
+  const p = new Part('tecan', BACK), b = BOX.tecan; p.box('shell', b.x, b.y, b.z, b.w, b.d, 170); p.box('shell2', b.x + 12, b.y + 40, b.z + 170, b.w - 24, b.d - 52, b.h - 170);
+  const cx = BOX.tecan_tray.x + BOX.tecan_tray.w / 2; p.box('dark', cx - 85, b.y - 2, b.z + 78, 170, 4, 62, false); p.box('accent', b.x + 24, b.y - 2, b.z + 24, 90, 4, 10, false); p.data('metal', 'tecan_tray');
+}
 let spinDoor;
 { // centrifuge: round body, the opening is cut out at the front, the door turns around the middle
   const p = new Part('spin', FRONT), b = BOX.microspin, cx = b.x + b.w / 2, cy = b.y + b.d / 2, R = b.w / 2, half = 85, inner = 52, seat = 240;
@@ -274,7 +278,7 @@ const selM = lineMaterial('accent'), selFill = new T.MeshBasicMaterial({ transpa
 const partBox = id => { const b = new T.Box3(), inv = world.matrixWorld.clone().invert(), t = new T.Box3(); world.updateMatrixWorld(true); PARTS[id].g.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(inv); b.union(t); } }); return b; };
 /* the box that carries the published size, without table, tray or stand */
 const rackIds = k => boxes.filter(b => b.id.startsWith(k)).map(b => b.id), LOOSE = ['carry', 'swap'];      // loose parts: never see-through, never selected
-const BODY = { reader: ['cytation5'], spin: ['microspin'], capper: ['intellixcap'], cold: ['cytomat_cold'], warm: ['cytomat_warm'], freezer: ['freezer_base', 'freezer'], starlet: ['starlet'], sealer: ['sealer'], benchcel: ['benchcel'], turnR: ['turning_nest_right'], buffer: ['under_shelf'], chiller: ['chiller'], cabinet: ['power_cabinet'], arm: ['rail'],
+const BODY = { reader: ['cytation5'], tecan: ['tecan'], spin: ['microspin'], capper: ['intellixcap'], cold: ['cytomat_cold'], warm: ['cytomat_warm'], freezer: ['freezer_base', 'freezer'], starlet: ['starlet'], sealer: ['sealer'], benchcel: ['benchcel'], turnR: ['turning_nest_right'], buffer: ['under_shelf'], chiller: ['chiller'], cabinet: ['power_cabinet'], arm: ['rail'],
   bin: ['waste_bin'], shelves: rackIds('rackC'), supply: [...rackIds('rackD'), 'rackC_post1'], rackA: rackIds('rackA'), rackB: [...rackIds('rackB'), 'rackA_post1'], cytoRack: ['cyto_post0', 'cyto_post1', 'cyto_post2', 'cyto_post3', 'cytomat_shelf'] };
 function bodyBox(id) {
   if (!BODY[id]) return partBox(id);
@@ -367,11 +371,11 @@ const rulerLabels = []; for (let z = 0; z <= 2000; z += 500) rulerLabels.push([z
 const levelLabel = [0, 1, 2, 3].map(i => makeLabel('lv' + i, '', () => new T.Vector3(RULER.x, RULER.y, heightsOf(machine(selected))[i] ?? 0), 'tick level'));
 function measureLabels() { for (const l of LABELS) { const d = l.e.style.display; l.e.style.display = ''; l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; l.e.style.display = d; } }
 const OFFSETS = []; for (const r of [24, 44, 66, 90, 116, 144, 176, 210]) for (const a of [90, 65, 115, 40, 140, 15, 165, -90, -60, -120, -20, 200]) OFFSETS.push([Math.cos(a * RAD) * r * 1.35, -Math.sin(a * RAD) * r, r]);
-const v3 = new T.Vector3(), SOLID = ['warm', 'cold', 'freezer', 'starlet', 'cabinet', 'reader', 'capper', 'spin', 'sealer'], cam3 = new T.Vector3(), seeRay = new T.Ray(), seeHit = new T.Vector3();
+const v3 = new T.Vector3(), SOLID = ['warm', 'cold', 'freezer', 'starlet', 'cabinet', 'reader', 'tecan', 'capper', 'spin', 'sealer'], cam3 = new T.Vector3(), seeRay = new T.Ray(), seeHit = new T.Vector3();
 /* true when a solid machine hides the whole thing: then its label would point at the wrong machine */
 function covered(id) {
   if (!FULL[id]) return false; const b = FULL[id], c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()).multiplyScalar(.36);
-  for (let i = machine(id)?.group === 'Machines' ? 0 : 8; i < 9; i++) {      // a small place counts as hidden when its middle is hidden
+  for (let i = machine(id)?.group === 'Machines' || id === 'shelves' || id === 'supply' ? 0 : 8; i < 9; i++) {      // a small place counts as hidden when its middle is hidden
     const g = i < 8 ? new T.Vector3(c.x + (i & 1 ? s.x : -s.x), c.y + (i & 2 ? s.y : -s.y), c.z + (i & 4 ? s.z : -s.z)) : c, d = g.distanceTo(cam3); seeRay.origin.copy(cam3); seeRay.direction.copy(g).sub(cam3).normalize();
     if (!SOLID.some(k => k !== id && PARTS[k].fade > .5 && PARTS[k].g.visible && !SOLIDBOX[k].containsPoint(cam3) && seeRay.intersectBox(SOLIDBOX[k], seeHit) && seeHit.distanceTo(cam3) < d - 5)) return false;
   } return true;
@@ -395,7 +399,7 @@ function layoutLabels() {
     const { l } = o, tick = l.e.classList.contains('tick'); let best = null;
     if (tick) { const x = o.x - l.w - 8, y = o.y - l.h / 2; if (free(x, y, l.w, l.h)) best = [x, y]; else if (free(o.x + 10, y, l.w, l.h)) best = [o.x + 10, y]; }
     else {
-      const tryOff = q => { const x = o.x + q[0] - l.w / 2, y = o.y + q[1] - l.h / 2; return free(x, y, l.w, l.h) ? [x, y] : null; };
+      const tryOff = q => { const x = o.x + q[0] - l.w / 2, y = o.y + q[1] - l.h / 2; if (o.x > x - 3 && o.x < x + l.w + 3 && o.y > y - 3 && o.y < y + l.h + 3) return null; return free(x, y, l.w, l.h) ? [x, y] : null; };
       if (l.off) best = tryOff(l.off); if (!best) for (const q of OFFSETS) { if (small && q[2] > 150 && l.id !== sel) break; best = tryOff(q); if (best) { l.off = q; break; } }
       if (!best && l.id === sel) best = [Math.min(Math.max(4, o.x - l.w / 2), W - l.w - 4), Math.min(Math.max(4, o.y - 40), H - l.h - 4)];
     }
@@ -472,7 +476,7 @@ function plan(stops) {
   function swap(toReader) {
     const nest = optionAt(NEST), [A, B] = toReader ? [nest, READER_AT] : [READER_AT, nest], ya = A.station.plate_centre[1], yb = B.station.plate_centre[1], za = A.station.seat_height, zb = B.station.seat_height, up = SWAP_REST.z, out = SWAP_REST.x;
     const keys = [[0, out, ya, up, 1], [.14, 0, ya, up, 1], [.26, 0, ya, za, 1], [.31, 0, ya, za, 0], [.44, 0, ya, up, 0], [.62, 0, yb, up, 0], [.75, 0, yb, zb, 0], [.8, 0, yb, zb, 1], [.9, 0, yb, up, 1], [1, out, yb, up, 1]];
-    steps.push({ text: toReader ? 'The pipetting robot puts the plate into the reader with its own gripper' : 'The pipetting robot takes the plate out of the reader with its own gripper', dur: 6, linear: true, swap: true, run: t => {
+    steps.push({ text: toReader ? 'The pipetting robot puts the plate into the picture reader with its own gripper' : 'The pipetting robot takes the plate out of the picture reader with its own gripper', dur: 6, linear: true, swap: true, run: t => {
       let i = 1; while (i < keys.length - 1 && t > keys[i][0]) i++; const p = keys[i - 1], q = keys[i], f = ease((t - p[0]) / (q[0] - p[0])), [, x, y, z, jaw] = p.map((v, k) => lerp(v, q[k], f));
       const hold = t >= .31 && t < .8; pose.sw = { x, y, z, jaw, hold }; pose.held = false; pose.plate = { grip: 'short sides', at: t < .5 ? A : B };
     } });
@@ -481,7 +485,7 @@ function plan(stops) {
     if (i > 0 && l.a === 'MicroSpin') add('The centrifuge spins. We skip the waiting time here', 1.6, () => {});
     if (i > 0 && l.a === CAPPER && load.endsWith('tubes')) { const to = !caps; caps = to; add(to ? 'The capper screws the 96 caps on again. We skip the waiting time here' : 'The capper takes off the 96 caps. We skip the waiting time here', 1.6, t => { pose.caps = t > .5 ? to : !to; }); }
     if (i > 0 && l.a === NEST && load === 'empty tubes' && !caps) { load = 'filled tubes'; add('The pipetting robot fills the tubes. We skip the waiting time here', 1.6, t => { pose.load = t > .5 ? 'filled tubes' : 'empty tubes'; }); }
-    if (i > 0 && l.a === READER) add('The reader measures the plate. We skip the waiting time here', 1.6, () => {});
+    if (i > 0 && (l.a === READER || l.a === TECAN)) add('The reader measures the plate. We skip the waiting time here', 1.6, () => {});
     if (l.swap) swap(l.b === READER);
     else { visit(l.from, true); if (l.turn) { visit(l.turn.o1, false); visit(l.turn.o2, true); } visit(l.to, false); }
   });
@@ -492,7 +496,9 @@ function gripLine(stops) {
   const all = legs(stops), th = NOUN[loadOf(a)], turns = all.filter(l => l.turn), o = [];
   if (turns.length) { const l = turns[0], names = [...new Set(turns.map(t => the(t.turn.o1.name)))]; o.push(`The ${th} goes through ${names.join(' and ')}: ${l.from.grip} at ${the(l.a)}, ${l.to.grip} at ${the(l.b)}.`); }
   else if (all.some(l => !l.swap)) o.push(`All places take the ${th} by its ${all.find(l => !l.swap).from.grip}. No turning is needed.`);
-  if (all.some(l => l.swap)) o.push(`The robot arm does not reach the reader, so the pipetting robot moves the ${th} with its own gripper. For that gripper we checked only the published reach, not a path.${loadOf(a) === 'plate' ? '' : ' Real plates for the reader may be 25.4 mm high at most.'}`);
+  if (all.some(l => l.swap)) o.push(`The robot arm does not reach the picture reader, so the pipetting robot moves the ${th} with its own gripper. For that gripper we checked only the published reach, not a path.`);
+  const high = BOX[a.replace(/ (\d)$/, '_$1')]?.h, to = stops.find((q, i) => i && HIGHEST[q] < high);      // stored things have a known height
+  if (to) o.push(`This ${th} is ${high} mm high. The ${lower(placeName(to))} takes ${HIGHEST[to]} mm at most, so in the real lab it does not fit.`);
   return o.join(' ');
 }
 const foldAll = () => Object.assign(pose, HOME, { door: 0, held: false, plate: null, jaw: 95, drop: 0, load: 'plate', caps: true, sw: { ...SWAP_REST } });
@@ -525,7 +531,7 @@ function showSim(text) {
 }
 const fmt = n => String(n).replace('.', '.');
 const KIND = { silent: 'Silent', error: 'Error', none: 'No answer', gap: 'Open point' };
-const BASIS = { published: 'published by the maker', proposal: 'our proposal', estimate: 'our estimate', 'room plan': 'from our room plan' };
+const BASIS = { published: 'published by the maker', proposal: 'our proposal', assumption: 'our assumption', estimate: 'our estimate', 'room plan': 'from our room plan' };
 function showPanel() {
   const p = $('#info'), m = selected && machine(selected);
   if (!m) { p.innerHTML = `<h2>Look around</h2><p>Click a machine in the picture or in the list. You see what it does, how the program talks to it, and what can go wrong.</p>
