@@ -10,6 +10,7 @@ person at this computer is not touched.
 import argparse
 import asyncio
 import base64
+import hashlib
 import importlib
 import inspect
 import json
@@ -131,11 +132,64 @@ def check_files(folder: Union[str, pathlib.Path]) -> List[str]:
     box = spec.get("drawn_box", {"min": [0, 0, 0], "max": spec["size"]})
     if any(abs(a - b) > NEAR for a, b in zip([*low, *high], [*box["min"], *box["max"]])):
         wrong.append(f"the whole machine goes from {_mm(low)} to {_mm(high)}, not from {box['min']} to {box['max']}")
+    wrong += _check_probes(folder, spec)
     if total_bytes > MAX_BYTES:
         wrong.append(f"all files together have {total_bytes} bytes, more than {MAX_BYTES}")
     if total_triangles > MAX_TRIANGLES:
         wrong.append(f"all files together have {total_triangles} triangles, more than {MAX_TRIANGLES}")
     return wrong
+
+
+def _check_probes(folder: pathlib.Path, spec: dict) -> List[str]:
+    """Compare numbers of spec.json with the shapes: "probes" says where a ray goes, measured.json what it hit in Blender."""
+    if not spec.get("probes"):
+        return []
+    if not (folder / "measured.json").is_file():
+        return ["measured.json is missing: end build.py with bt.measure(HERE) and run it"]
+    measured, wrong = json.loads((folder / "measured.json").read_text(encoding="utf-8")), []
+    for name, mark in measured["files"].items():
+        if not (folder / name).is_file() or hashlib.sha256((folder / name).read_bytes()).hexdigest() != mark:
+            wrong.append(f"{name} is not the file that was measured: run build.py again")
+    numbers = {feature["what"]: feature["value"] for feature in spec["features"]}
+    for probe in spec["probes"]:
+        ray = {key: probe[key] for key in ("glb", "from", "towards")}
+        entry = next((e for e in measured["probes"] if {key: e[key] for key in ray} == ray), None)
+        what = probe.get("what", "a probe")
+        if entry is None:
+            wrong.append(f"the probe for {what!r} was not measured: run build.py again")
+            continue
+        if entry["hit"] is None:
+            wrong.append(f"the probe for {what!r} hits nothing in {probe['glb']}")
+            continue
+        if "value" not in probe and what not in numbers:
+            wrong.append(f"the probe for {what!r}: there is no such feature")
+            continue
+        wanted = probe.get("value", numbers.get(what))
+        if "index" in probe:
+            wanted = wanted[probe["index"]]
+        wanted += probe.get("add", 0)
+        axis = "xyz".index(probe["towards"][-1]) if isinstance(probe["towards"], str) else None
+        got = abs(entry["hit"][axis] - probe.get("zero", 0)) if axis is not None else \
+            sum((a - b) ** 2 for a, b in zip(entry["hit"], probe["from"])) ** 0.5
+        if abs(got - wanted) > probe.get("within", NEAR):
+            wrong.append(f"{what!r}: spec.json says {wanted:g}, the shape in {probe['glb']} has {got:g}")
+    return wrong
+
+
+def advice(folder: Union[str, pathlib.Path]) -> List[str]:
+    """What is allowed but weak: numbers nobody can judge or that nothing compares with the shape."""
+    folder = pathlib.Path(folder)
+    spec, hints = load_spec(folder), []
+    for feature in spec["features"]:
+        if feature.get("label") == "measured" and feature.get("uncertainty") in (None, ""):
+            hints.append(f"{feature.get('what')!r} is measured but has no uncertainty")
+        if len(str(feature.get("source", ""))) < 10:
+            hints.append(f"{feature.get('what')!r}: the source {feature.get('source')!r} tells nobody where to look")
+    if not spec.get("probes"):
+        hints.append("no probes: nothing compares the numbers of spec.json with the shapes")
+    if spec.get("hand_over") and not spec.get("solid"):
+        hints.append('no "solid": the collision check does not know what stands around the hand-over place')
+    return hints
 
 
 def _mm(point) -> List[float]:
@@ -405,6 +459,8 @@ def main() -> int:
               f"from {_mm(found['min'])}")
     wrong = check_files(said.folder)
     print("\n".join(f"WRONG: {text}" for text in wrong) or "files and spec.json agree")
+    for text in advice(said.folder):
+        print("HINT:", text)
     if said.pictures and any(text.endswith("is missing") for text in wrong):
         print("no pictures: a file is missing")
     elif said.pictures:

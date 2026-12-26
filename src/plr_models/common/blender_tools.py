@@ -15,6 +15,7 @@ Start of a build.py (Blender does not look in the script's own folder by itself)
     bt.export("door", [door], HERE / "door.glb", origin=(50, -12, 100))
 """
 
+import hashlib
 import json
 import math
 import pathlib
@@ -65,8 +66,32 @@ PALETTE = {
 }
 
 
-def paint(name, colour, metallic=0.0, roughness=0.5, opacity=1.0, glow=0.0):
-    """Add a colour of your own to the palette, for example a maker's blue read from a photo. Linear RGB, 0 to 0.8."""
+SHINE = {}      # material -> 0 to 1: the small mirror effect that even plastic and paint have. Not listed = 1, the normal one
+
+
+def shade(things, keep=0.3):
+    """Colours for what lies INSIDE a housing: darker, matt, hardly metallic. Call it on the finished pieces, before `export`.
+
+    PyLabRobot's viewer knows no shadow: its light shines through every wall, so steel in a black chamber looks white there.
+    `keep` = how much of the colour stays, 0.3 for a deep chamber, 0.6 just behind an open door. Judge it in the viewer.
+    """
+    for thing in things if isinstance(things, (list, tuple)) else [things]:
+        for slot, old in enumerate(thing.data.materials):
+            name = f"{old.name}_inside{round(keep * 100)}"
+            if name not in PALETTE:
+                colour, metallic, roughness, opacity, glow = PALETTE[old.name]
+                paint(name, [c * keep for c in colour], metallic * 0.25, max(roughness, 0.7), opacity, glow)
+                SHINE[name] = 0.0
+            thing.data.materials[slot] = material(name)
+    return things
+
+
+def paint(name, colour, metallic=0.0, roughness=0.5, opacity=1.0, glow=0.0, shine=1.0):
+    """Add a colour of your own to the palette, for example a maker's blue read from a photo. Linear RGB, 0 to 0.8.
+
+    `shine` below 1 for dark paint: in PyLabRobot's viewer the full mirror effect lies on dark blue and black like milk.
+    """
+    SHINE[name] = shine
     PALETTE[name] = (tuple(colour), metallic, roughness, opacity, glow)
     return name
 
@@ -93,6 +118,7 @@ def material(name):
     shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
     shader.inputs["Alpha"].default_value = opacity
+    shader.inputs["Specular IOR Level"].default_value = 0.5 * SHINE.get(name, 1.0)
     if glow:
         shader.inputs["Emission Color"].default_value = (*(c * glow for c in colour), 1)
         shader.inputs["Emission Strength"].default_value = 1.0
@@ -519,30 +545,48 @@ def screw(at, normal="-y", radius=3.0, head=1.6, material="brushed_steel", up="z
     return on_surface(join("screw", [rim, socket]), at, normal, up)
 
 
-def _capital():
-    """Height of a capital letter of the built-in font at size 1. Measured, because the font differs between versions."""
-    if "capital" not in _MEASURED:
+def _font(name):
+    """None = the built-in font. Otherwise a file that comes with Blender, for example "Inter.woff2"; all of them are free."""
+    if name is None:
+        return None
+    folder = pathlib.Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
+    return bpy.data.fonts.get(pathlib.Path(name).stem) or bpy.data.fonts.load(str(folder / name), check_existing=True)
+
+
+def serif(words):
+    """The same words in the serif letters of "NotoSansMath-Regular.woff2": the only serif letters that come with Blender."""
+    return "".join(chr(0x1D400 + ord(c) - 65) if "A" <= c <= "Z" else chr(0x1D41A + ord(c) - 97) if "a" <= c <= "z" else c
+                   for c in words)
+
+
+def _capital(font=None):
+    """Height of a capital letter at size 1. Measured, because it differs between fonts."""
+    if font not in _MEASURED:
         curve = bpy.data.curves.new("H", "FONT")
         curve.body = "H"
+        if font:
+            curve.font = _font(font)
         letter = _from_curve("H", curve, "print_black")
         low, high = bounds(letter)
-        _MEASURED["capital"] = high[1] - low[1]
+        _MEASURED[font] = high[1] - low[1]
         delete(letter)
-    return _MEASURED["capital"]
+    return _MEASURED[font]
 
 
 _MEASURED = {}
 
 
 def text(words, height, at, normal="-y", up="z", thick=0.3, align="centre", material="print_black", bold=0.0,
-         spacing=1.0, detail=2):
-    """Print on a surface, as geometry, in Blender's own free font. `height` = height of a capital letter in mm.
+         spacing=1.0, detail=2, font=None):
+    """Print on a surface, as geometry, in Blender's own free font or another one that comes with it (see `_font`, `serif`). `height` = height of a capital letter in mm.
 
     align: "left", "centre" or "right" of `at`; `at` is at half the height of the capitals. `bold` thickens the strokes (mm).
     """
     curve = bpy.data.curves.new("text", "FONT")
     curve.body = words
-    curve.size = height / _capital()
+    curve.size = height / _capital(font)
+    if font:
+        curve.font = _font(font)
     curve.align_x = {"left": "LEFT", "centre": "CENTER", "right": "RIGHT"}[align]
     curve.space_character = spacing
     curve.resolution_u = detail
@@ -628,6 +672,42 @@ def overlaps(one, other):
     def tree(thing):
         return BVHTree.FromPolygons([v.co for v in thing.data.vertices], [tuple(p.vertices) for p in thing.data.polygons])
     return len(tree(one).overlap(tree(other)))
+
+
+def load_glb(path, at=(0, 0, 0)):
+    """A finished GLB of ours back in the scene, in mm, its corner at `at`. For checks on what was really written."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    thing = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
+    place = thing.matrix_world.copy()
+    thing.matrix_world = Matrix()
+    upright = Matrix.Rotation(-math.pi / 2, 4, "X")         # the importer believes that every file has Y up
+    return _transform(thing, Matrix.Translation(Vector(at)) @ Matrix.Scale(1 / MM, 4) @ upright @ place)
+
+
+def measure(folder):
+    """Shoot the rays under "probes" in spec.json at the finished GLB files and write what they hit into measured.json.
+
+    Last line of a build.py. `check.py` then compares the numbers of spec.json with the shapes, without Blender.
+    """
+    folder = pathlib.Path(folder)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    corners = {part["glb"]: part["at"] for part in spec.get("parts", []) if part.get("glb")}
+    files, trees, found = {}, {}, []
+    for probe in spec.get("probes", []):
+        name = probe["glb"]
+        if name not in trees:
+            files[name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+            thing = load_glb(folder / name, corners.get(name, (0, 0, 0)))
+            trees[name] = BVHTree.FromPolygons([v.co for v in thing.data.vertices], [tuple(p.vertices) for p in thing.data.polygons])
+            delete(thing)
+        way = _direction(probe["towards"])
+        hit = trees[name].ray_cast(Vector(probe["from"]), way)[0]
+        found.append({"glb": name, "from": probe["from"], "towards": probe["towards"],
+                      "hit": [round(v, 2) for v in hit] if hit else None})
+        print(f"PROBE {probe.get('what', '')}: {found[-1]['hit']}")
+    (folder / "measured.json").write_text(json.dumps({"note": "Written by blender_tools.measure, do not edit", "files": files,
+                                                      "probes": found}, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------------------------------------------

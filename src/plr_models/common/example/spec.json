@@ -21,5 +21,17 @@
   ],
   "hand_over": [
     {"name": "plate", "on": "tray", "at": [150, 100, 76], "turn": 0, "source": "invented for the example", "label": "estimate"}
+  ],
+  "probes": [
+    {"what": "door bottom", "glb": "door.glb", "from": [150, 2.5, 0], "towards": "z"},
+    {"what": "door height", "glb": "door.glb", "from": [150, 2.5, 300], "towards": "-z", "zero": 60},
+    {"what": "wall", "glb": "body.glb", "from": [-10, 100, 120], "towards": "x", "value": 0},
+    {"what": "wall", "glb": "body.glb", "from": [150, 100, 120], "towards": "-x"}
+  ],
+  "solid": [
+    {"what": "sill of the opening", "box": [45, 5, 10, 255, 13, 65]},
+    {"what": "housing above the opening", "box": [45, 5, 155, 255, 13, 200]},
+    {"what": "housing left of the opening", "box": [0, 5, 10, 45, 13, 200]},
+    {"what": "housing right of the opening", "box": [255, 5, 10, 300, 13, 200]}
   ]
 }
