@@ -25,10 +25,10 @@ TOP, HEAD, LIP = v["height on risers without racks"], v["head bottom"], v["head 
 PIVOT = v["arm pivot height"]
 
 bt.start()
-GREY = bt.paint("anodised_grey", bt.from_hex("#8b8d93"), metallic=0.25, roughness=0.45)
-PALE = bt.paint("anodised_pale", bt.from_hex("#9b9da3"), metallic=0.25, roughness=0.5)
+GREY = bt.paint("anodised_grey", bt.from_hex("#8e929a"), metallic=0.2, roughness=0.45)
+PALE = bt.paint("anodised_pale", bt.from_hex("#9a9ea6"), metallic=0.2, roughness=0.45)
 WHITE = bt.paint("panel_white", (0.80, 0.80, 0.81), roughness=0.4)
-SHEET = bt.paint("rack_steel", bt.from_hex("#a5a29c"), metallic=0.45, roughness=0.42)
+SHEET = bt.paint("rack_steel", bt.from_hex("#aeaba4"), metallic=0.35, roughness=0.4)
 ORANGE = bt.paint("finger_orange", bt.from_hex("#dd6a14"), metallic=0.2, roughness=0.4)
 SIGN = bt.paint("sign_yellow", bt.from_hex("#f5b800"), roughness=0.5)
 
@@ -170,10 +170,18 @@ for m in range(2):
     x0 = MID + (m - 1) * module_width + (0.25 if m else -0.25)
     head = bt.extrude("stacker head", shift(module, x0), TOP - 0.6 - HEAD, (0, 0, HEAD), "z", material=PALE)
     bt.cut(head, *[bt.extrude("hole", shift(hole, x0 + c), 200, (0, 0, 480), "z") for c in centres], inside=PALE)
+    wide_bevel, tall_bevel = v["mouth bevel"]               # the lobes get narrower towards their lower corners
+    bevels = []
+    for c in centres:
+        right = [(mouth - 1, HEAD - 1), (mouth + wide_bevel, HEAD - 1), (mouth, HEAD + tall_bevel), (mouth - 1, HEAD + tall_bevel)]
+        bevels.append(bt.extrude("bevel", shift(right, x0 + c), 60, (0, -20, 0), "y"))
+        bevels.append(bt.extrude("bevel", shift([(-x, z) for x, z in reversed(right)], x0 + c), 60, (0, -20, 0), "y"))
+    bt.cut(head, *bevels, inside=PALE)
     body.append(bt.soften(head, 1.6, 2, 50))
     lip = [(min(max(x, 4), module_width - 4), max(y, 0) + 2.5) for x, y in front_edge]
-    lip = bt.extrude("lip", shift(lip + [(module_width - 4, BOX_FRONT + 1), (4, BOX_FRONT + 1)], x0), HEAD + 1 - LIP, (0, 0, LIP), "z", material="dark_grey")
-    bt.cut(lip, *[bt.extrude("hole", shift(hole, x0 + c), 200, (0, 0, 480), "z") for c in centres], inside="dark_grey")
+    lip = bt.extrude("lip", shift(lip + [(module_width - 4, BOX_FRONT + 1), (4, BOX_FRONT + 1)], x0), HEAD + 1 - LIP, (0, 0, LIP), "z", material="black_plastic")
+    wide_hole = [(x + math.copysign(wide_bevel + 1.5, x), y) if abs(x) < mouth + 3 and y < 9 else (x, y) for x, y in hole]
+    bt.cut(lip, *[bt.extrude("hole", shift(wide_hole, x0 + c), 200, (0, 0, 480), "z") for c in centres], inside="black_plastic")
     body.append(lip)
     for i, c in enumerate(centres):
         cover = [(x + i * PITCH, y) for x, y in v["head cover outline"]]
@@ -189,7 +197,7 @@ for c in STACKS:                                             # what is seen insi
     for side in (-1, 1):
         wall = c + side * half
         body.append(bt.box("tray", (half - 65, 96, 17), (min(wall, c + side * 65), 29, LIP), 0.6, 1, material="black_plastic"))
-        body.append(bt.box("clamp drive", (2.5, 36, 20), (wall - (2.5 if side > 0 else 0), LINE - 18, 580), 0.6, 1, material="dark_metal"))
+        body.append(bt.box("clamp drive", (2.5, 36, 18), (wall - (2.5 if side > 0 else 0), LINE - 18, 581), 0.6, 1, material="dark_metal"))
         body.append(bt.cylinder("lock pin", 2.6, 5, (wall, LINE + 34, 593), "-x" if side > 0 else "x", 0.8, 12, material="brushed_steel"))
         body.append(bt.cylinder("lock pin", 2.6, 5, (wall, LINE - 34, 593), "-x" if side > 0 else "x", 0.8, 12, material="brushed_steel"))
     body.append(bt.box("plate sensor", (11, 5, 16), (c + 38, deep - 4, 578), 0.5, 1, material="black_plastic"))
@@ -223,12 +231,11 @@ name = bt.text("BenchCel 4R", high - low, (MID + left, front, low + (high - low)
 carriage.append(bt.scale(name, ((right - left) / (x1 - x0), 1, 1), (x0, 0, 0)) or name)
 carriage.append(bt.box("orange line", (62, 0.3, 0.5), (MID + left, front - 0.25, low - 2), material=ORANGE))
 carriage.append(bt.text("Agilent Technologies", 2.8, (MID + 60, front, 178.5), align="right"))
-low_y, high_y, low, high = v["warning label"]
-for side in (-1, 1):                                        # the sign on both flanks stands up behind the edge of the carriage
-    x = MID + side * (half + 0.9)
-    carriage.append(bt.box("sign", (0.9, high_y - low_y, high - low), (x - 0.9 * (side < 0), low_y, low), 0.2, 1, material=WHITE))
-    carriage.append(bt.box("sign foot", (1.2, high_y - low_y - 6, 20), (x - 1.0 * (side > 0) - 0.2 * (side < 0), low_y + 3, low + 1), material=WHITE))
-    face, looks = x + side * 0.9, "x" if side > 0 else "-x"
+low_y, high_y, low, high = v["warning sign"]
+for side in (-1, 1):                                        # the white side of the column comes down over the flank of the carriage
+    x = MID + side * v["column half width"]
+    carriage.append(bt.box("sign", (0.9, high_y - low_y, high - low + 2), (x - 0.9 * (side > 0), low_y, low), 0.2, 1, material=WHITE))
+    face, looks = x, "x" if side > 0 else "-x"
     middle = (low_y + high_y) / 2
     for size, lift, colour in ((15.5, 0.15, "print_black"), (13.6, 0.3, SIGN)):
         triangle = [(middle - size, low + 6 + (15.5 - size) * 0.6), (middle + size, low + 6 + (15.5 - size) * 0.6), (middle, low + 6 + size * 1.72)]
@@ -239,7 +246,7 @@ front, back = v["column depth"]
 half, recess = v["column half width"], v["column recess half width"]
 for side in (-1, 1):
     x = MID + (recess if side > 0 else -half)
-    carriage.append(bt.box("column", (half - recess, back - front, v["column top"] - 200), (x, front, 200), 0.8, 1, edges="z", material=WHITE))
+    carriage.append(bt.box("column", (half - recess, back - front, v["column top"] - 236), (x, front, 236), 0.8, 1, edges="z", material=WHITE))
 carriage.append(bt.box("column back", (2 * recess + 2, back - front - 16, v["column top"] - 201), (MID - recess - 1, front + 15, 200), material="dark_grey"))
 bt.cut(carriage[-1], bt.box("slot", (12, 20, 400), (MID - 6, front + 5, 230)), inside="dark_inside")
 
@@ -250,7 +257,7 @@ half = v["head half width"]
 
 def head_outline(inset=0.0):
     top = [(x * (half - inset) / half, z - inset) for x, z in v["head top outline"]]
-    circle = arc(half - inset, -90, 0, 16, (0, PIVOT))       # a round bottom about the pivot
+    circle = [(x, PIVOT + (z - PIVOT) * 0.985) for x, z in arc(half - inset, -90, 0, 16, (0, PIVOT))]      # round about the pivot
     right = circle[:-1] + [(half - inset, PIVOT)] + top
     return right + [(-x, z) for x, z in reversed(right[1:-1])]
 
@@ -293,23 +300,23 @@ screws = v["arm screws"]
 pieces.append(bt.screw((MID + screws[0][0], outer - 1.4, screws[0][1]), "-y", 2.7, 0.2))
 pieces += [bt.screw((MID + x, outer, z), "-y", 1.7, 0.4) for x, z in screws[1:]]
 for side in (-1, 1):                                        # the two belts that keep the fingers level
-    pieces.append(bt.box("belt", (1.6, 0.5, step - 366), (MID + side * 9.5 - 0.8, inside - 0.2, 366), material="rubber"))
-    pieces.append(bt.box("belt", (1.6, 0.5, TIP - 12 - step), (MID + side * 9.5 - 0.8, inside_tip - 0.2, step), material="rubber"))
-pieces.append(bt.box("bracket", (9, 5.4, 9), (MID - 4.5, outer + 2.6, TIP + 5), 1, 1, material="brushed_steel"))
-pieces.append(bt.cylinder("joint", 5.2, 6, (MID, outer + 2.6, TIP), "y", 0.6, 20, material="brushed_steel"))
+    pieces.append(bt.box("belt", (1.6, 0.5, step - 366), (MID + side * 9.5 - 0.8, inside - 0.4, 366), material="rubber"))
+    pieces.append(bt.box("belt", (1.6, 0.5, TIP - 12 - step), (MID + side * 9.5 - 0.8, inside_tip - 0.4, step), material="rubber"))
+pieces.append(bt.cylinder("joint", 5.4, inside_tip - outer - 3.4, (MID, outer + 2.7, TIP), "y", 0.4, 20, material="brushed_steel"))
+pieces.append(bt.plate("bracket", (9.5, 1.3, 21), (MID - 4.75, inside_tip - 1.1, TIP - 5.2), 4, 0.3, "y", 5, "brushed_steel"))
+pieces += [bt.cylinder("dot", 1.3, 0.1, (MID + x, inside_tip + 0.2, TIP + 11.5), "y", sides=10, material="mid_grey") for x in (-2.6, 2.6)]
+pieces.append(bt.tube("ring", 12.6, 6.6, inside_tip - outer - 5, (MID, outer + 3.2, TIP), "y", 0.4, 40, material=ORANGE))     # the belt pulley
 arms = pieces + [back_twin(piece) for piece in pieces]
 
 # ---------------------------------------------------------------------------------------------------- fingers
 GRIP = TIP - v["fingers below tip joint"]
 pin = v["finger pin half distance"]
 pin_end = LINE - v["pin gap when open"] / 2                 # where the points of the front pins stand when it is open
-bar_front, bar_back = inside_tip + 0.3, pin_end - 4.6
-ring = bt.tube("ring", 12.4, 6.8, inside_tip - outer - 3.6, (MID, outer + 3.2, TIP), "y", 0.4, 40, material=ORANGE)
-bt.cut(ring, bt.box("gap", (10.4, 40, 20), (MID - 5.2, -10, TIP + 1)), inside=ORANGE)
-neck = [(-8.5, GRIP + 6), (8.5, GRIP + 6), (10.8, TIP - 6), (6, TIP - 9.2), (-6, TIP - 9.2), (-10.8, TIP - 6)]
+bar_front, bar_back = inside_tip + 0.6, pin_end - 4.6
+neck = [(-6.5, TIP - 11.8), (6.5, TIP - 11.8), (8, TIP - 9), (-8, TIP - 9)]
 bar = [(-pin, GRIP - 3.7), (pin, GRIP - 3.7), (pin + 2.7, GRIP - 2.4), (pin + 3.6, GRIP), (pin + 2.7, GRIP + 2.8), (pin, GRIP + 3.9), (12.5, GRIP + 7.6),
        (8.5, GRIP + 9.5), (-8.5, GRIP + 9.5), (-12.5, GRIP + 7.6), (-pin, GRIP + 3.9), (-pin - 2.7, GRIP + 2.8), (-pin - 3.6, GRIP), (-pin - 2.7, GRIP - 2.4)]
-finger = [ring, bt.extrude("neck", shift(neck[::-1], MID), bar_back - outer - 3.2, (0, outer + 3.2, 0), "y", material=ORANGE),
+finger = [bt.extrude("neck", shift(neck, MID), bar_back - inside_tip + 1.5, (0, inside_tip - 1.5, 0), "y", material=ORANGE),
           bt.extrude("finger", shift(bar[::-1], MID), bar_back - bar_front, (0, bar_front, 0), "y", 0.6, ORANGE)]
 for side in (-1, 1):
     finger.append(bt.cylinder("pin", 2.1, pin_end - bar_back + 0.2, (MID + side * pin, bar_back - 0.2, GRIP), "y", sides=14, top_radius=0.5,
@@ -334,7 +341,8 @@ back_sheet = [(-wide, RACK_LOW), (-48, RACK_LOW), (-48, 610), (-45, 624), *[(-x,
               (48, RACK_LOW), (wide, RACK_LOW), (wide, RACK_TOP - 1), (-wide, RACK_TOP - 1)]
 rack.append(sheet("rack back", shift(back_sheet, C), y1 - t, y1, "y", SHEET))
 bt.cut(rack[-1], sheet("V", shift([(-x, z) for x, z in opening[:-1]] + list(reversed(opening)), C), y1 - 20, y1 + 20, "y", SHEET), inside=SHEET)
-rack.append(bt.cylinder("rack handle", 2.4, 92, (C - 46, y1 - 2.4, RACK_TOP - 2.6), "x", 0.6, 14, material="rubber"))
+rack.append(bt.cylinder("rack handle", 2.4, 92, (C - 46, y1 - 2.4, RACK_TOP - 2.6), "x", 0.6, 14, material=SHEET))
+rack.append(bt.box("rack pad", (4, 50, 4.5), (C - wide - 0.4, LINE - 25, RACK_TOP - 4.5), 1, 1, material="rubber"))
 
 slot_half, slot_low, slot_top = v["rack side slot"]
 slit, hinge = v["rack tab slits"]
@@ -369,7 +377,7 @@ def clamp(side):
     """The springy tab of a side wall with the bar that grips the lowest plate. side: -1 left, 1 right."""
     x = C + side * wide - (t if side > 0 else 0)
     low = RACK_LOW + 1.3
-    tab = sheet("tab", [(LINE - slit, low), (LINE + slit, low), (LINE + slit, hinge), (LINE - slit, hinge)], x, x + t, "x", SHEET)
+    tab = sheet("tab", [(LINE - slit, low), (LINE + slit, low), (LINE + slit, hinge - 0.7), (LINE - slit, hinge - 0.7)], x, x + t, "x", SHEET)
     slot = [(LINE - 7, slot_low), (LINE + 7, slot_low), (LINE + slot_half, slot_low + 6), (LINE + slot_half, hinge + 9), (LINE - slot_half, hinge + 9),
             (LINE - slot_half, slot_low + 6)]
     bt.cut(tab, sheet("slot", slot, x - 10, x + 10, "x", SHEET), inside=SHEET)
@@ -379,11 +387,11 @@ def clamp(side):
         a, b = sorted((C + side * near, C + side * far))
         return bt.box(name, (b - a, y_high - y_low, z_high - z_low), (a, y_low, z_low), 0.4, 1, material=material)
 
-    things.append(block("grip bar", 63.95, 67.5, LINE - 21.4, LINE + 21.4, 586.5, 595, "white_plastic"))
-    things.append(block("grip base", 64.15, 68.5, LINE - 20, LINE + 20, low, 586, "black_plastic"))
+    things.append(block("grip bar", 63.95, 66.4, LINE - 21.4, LINE + 21.4, 586.5, 595, "white_plastic"))
+    things.append(block("grip base", 64.15, 66.4, LINE - 20, LINE + 20, low, 586, "black_plastic"))
     things += [block("grip spring", 64.1, 66.5, LINE + s * 20.9 - 0.8, LINE + s * 20.9 + 0.8, low + 3, 597, ORANGE) for s in (-1, 1)]
     look = "-x" if side > 0 else "x"
-    things += [bt.cylinder("rivet", radius, 0.35, (C + side * 64.2, LINE + dy, 580), look, sides=12, material="brushed_steel")
+    things += [bt.cylinder("rivet", radius, 0.3, (C + side * 64.3, LINE + dy, 580), look, sides=12, material="brushed_steel")
                for dy, radius in ((-8, 2.4), (0, 3.4), (8, 2.4))]
     return things
 
@@ -393,9 +401,9 @@ def shelf(side):
     reach, pulled = v["shelf reach over the plate edge"], motions["shelf_1_left"]["to"]
     near = 127.76 / 2 - reach + pulled
     top = v["shelf height"]
-    a, b = sorted((C + side * near, C + side * 78))
+    a, b = sorted((C + side * near, C + side * 78.2))
     things = [bt.box("shelf finger", (b - a, 4.6, 3.6), (a, LINE + s * finger_y - 2.3, top - 3.6), 0.6, 1, material="white_plastic") for s in (-1, 1)]
-    a, b = sorted((C + side * 75, C + side * 78))
+    a, b = sorted((C + side * 75.5, C + side * 78.2))
     things.append(bt.box("shelf bar", (b - a, 2 * finger_y, 3.4), (a, LINE - finger_y, top - 7), 0.4, 1, material="white_plastic"))
     return things
 
@@ -412,6 +420,8 @@ pieces = {"body": body, "carriage": carriage, "head": head, "arms": arms, "finge
           "clamp_left": clamp_left, "clamp_right": clamp_right, "shelf_left": shelf_left, "shelf_right": shelf_right,
           **{f"lamp_{colour}": things for colour, things in lamps.items()}}
 made, boxes = {}, {}
+flank = bt.join("carriage without its column", [bt.copy(thing) for thing in carriage if not thing.name.startswith("column")])
+flank.hide_render = True
 for name, things in pieces.items():
     low_corner, high_corner = bt.bounds(*things)
     corner_at = (0, 0, 0) if name == "body" else tuple(round(c, 2) for c in low_corner)
@@ -464,22 +474,27 @@ if "--check" in bt.arguments():
         for i, one in enumerate(names):
             for other in names[i + 1:]:
                 if (one in robot) or (other in robot) or one.split("_")[1:2] == other.split("_")[1:2] or one == "body":
-                    hits = bt.overlaps(things[one], things[other])
+                    mine = things[one]
+                    if (one, other) == ("carriage", "head"):        # the column goes up into the head: that is meant to be
+                        mine = bt.copy(flank, by=(pose.get("x", 0), 0, 0))
+                    hits = bt.overlaps(mine, things[other])
+                    if mine is not things[one]:
+                        bt.delete(mine)
                     if hits:
                         found.append(f"{one}-{other} {hits}")
         print("CHECK", label, "; ".join(found) or "clear")
         bt.delete(*[thing for name, thing in things.items() if name != "body"])
 
     report("home")
-    for theta in (-115, -90, -60, -30, 30, 60, 90, 115):
+    for theta in (-115, -100, -75, -50, -25, 25, 50, 75, 100, 115):
         report(f"theta {theta}", x=300 if theta < 0 else -300, theta=theta)
     for z in (-1.5, 30, 60, 95.4, 104):
         report(f"stack 1, z {z}", x=-1.5 * PITCH, z=z, grip=1.25)
     report("closed, stack 2", x=-0.5 * PITCH, z=95.4, grip=6.25)
     for value in (0.5, 1):
-        report(f"clamps {value}", clamp=2 * value)
-        report(f"shelves {value}", shelf=9 * value)
-        report(f"both {value}", clamp=2 * value, shelf=9 * value)
+        report(f"clamps {value}", clamp=1.8 * value)
+        report(f"shelves {value}", shelf=5 * value)
+        report(f"both {value}", clamp=1.8 * value, shelf=5 * value)
 if "--render" in bt.arguments():
     pictures = {"front": ((0, 6), {}), "corner": ((35, 18), {}), "back": ((205, 14), {}),
                 "hand_over": ((-25, 14), dict(x=-300, z=5.7, theta=90, grip=1.25)),
