@@ -1363,3 +1363,19 @@ A process started from a virtual environment is two processes; a Windows job obj
 **Changed in the plan.** One master session and one builder per task, side by side where tasks do not depend on each other. All stand-ins share one
 small process, because the control program may not touch the hidden world. New Task 14: the same experiments run in a version
 simulated only inside PyLabRobot (`docs/equipment/deep-dive/plr-simulation.md`).
+
+## 2026-12-26 — The arm carries plates between the machines (plan 14, Tasks 6 to 9)
+
+**What works.** Incubator and arm have their own mock servers and talk to PyLabRobot's unmodified drivers. The arm picks and places at all 42
+combinations of place and grip in both rooms, over the checked ways, and never moves its rail or height outside the fold pose. `Lab.move` carries a
+plate from machine to machine, over a turning place if the grips differ, with one journal line before and after every physical act. After every step the
+program's list of plates equals the hidden world. Two plates that need each other's places finish in 50 random starts.
+
+**Measured.** One trip costs 2.5 to 4.6 real seconds at any speed, because the arm's driver waits about 0.2 real seconds around every move. Four plates in
+both rooms, with the real mock servers: 65 s each. 434 tests in about 40 s.
+
+**What was surprising.** At speed 200 those small waits looked like minutes of lab time: a trip with 11 s of motion took 550 lab seconds. Now the
+clock runs fast only while a machine really works. The jaws of the arm look the same with and without a plate if they are sent to a width; only
+closing them fully tells the difference. PyLabRobot's setting `closed_gripper_position=70` from the plan refuses the short sides of a plate; 60 is right.
+
+**Changed in the plan.** A move reserves all its places in one step, or none; that cannot dead-lock, so the fixed order of the plan was not needed.
