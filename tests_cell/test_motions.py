@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.cell.control.motions import Film, cytomat, freezer, hand_on, stacker, treat
+from src.cell.control.motions import Film, hand_on, stacker, transport, treat
 from src.cell.rooms.machines import STACKER_REACH, STACKER_SEAT
 from tests_cell.test_machines_stand import make
 
@@ -69,7 +69,7 @@ def test_the_incubator_fetches_and_stores_on_its_shovel(tree, store, slot):
     rest = moving(model)
     for way, end in (("fetch", store), ("store", place)):
         steps = getattr(model, way)(tower + 1, level + 1)
-        ways = watch(cytomat(model, steps), 12, lambda: (middle(plate), model.gate.value), 400)
+        ways = watch(transport(model, steps), 12, lambda: (middle(plate), model.gate.value), 400)
         assert plate.parent is tree.nest(end)
         assert longest_leap([at for at, _ in ways]) < 45, "it travels, it does not jump"
         assert max(gate for _, gate in ways) == model.gate.end and model.gate.value == 0
@@ -83,10 +83,12 @@ def test_the_freezer_does_the_same(tree, slot):
     tree.add("P1", "freezer")
     plate, rest = tree.tree.get_resource("P1"), moving(model)
     for storing in (True, False):
-        ways = watch(freezer(model, slot, storing), 20, lambda: middle(plate), 400)
+        ways = watch(transport(model, (model.store if storing else model.fetch)(slot)), 20, lambda: middle(plate), 400)
         assert plate.parent is (model.slots[slot] if storing else model.transfer)
         assert longest_leap(ways) < 25
-        assert moving(model) == pytest.approx(rest, abs=1e-6)
+        now = moving(model)
+        now["turntable"] = rest["turntable"]        # it stays turned to the stacker where it was last
+        assert now == pytest.approx(rest, abs=1e-6)
     plate.unassign()
 
 

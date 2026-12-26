@@ -59,27 +59,14 @@ BODIES = {              # the housing. The arm reaches into none of them, so the
     "tecan": {"housing": (0, 0, 0, 425, 457, 253)},
     "sealer": {"housing": (0, 0, 0, 230, 507, 276)},
     "capper": {"housing": (0, 0, 0, 256, 464, 340)},
-    "freezer": {"base": (0, 0, 0, 485, 541, 390), "cabinet": (0, 0, 390, 485, 440, 1223)},
+    "freezer": {},            # its own list has the whole housing
     "stacker": {"housing": (0, 0, 0, 864, 214, 1260), "cable flap": (-11, 138, 192, 0, 201, 241)}}
-STATION = {             # Cytomat: table in src/plr_models/cytomat/NOTES.md
-    "corner of the station 1": (203, 545, 207, 222.6, 565, 217), "corner of the station 2": (282.4, 545, 207, 302, 565, 217),
-    "corner of the station 3": (203, 667, 207, 222.6, 687, 217), "corner of the station 4": (282.4, 667, 207, 302, 687, 217),
-    "platform of the station": (214.5, 511, 60, 290.5, 675, 207), "foot of the station": (188, 511, 60, 318, 527, 207),
-    "gate cover, sides": (90.5, 511, 297.4, 367, 571.5, 473.3), "gate frame": (91.5, 511, 160, 366, 540, 303),
-    "plugs": (480, 511, 164, 544, 551, 603)}
 AROUND_THE_PLACE = {    # until spec.json of the model has a list `solid`: then that one counts
-    "incubator": STATION, "cold": STATION,
     "camera_reader": {      # cytation-report: carrier out
         "carrier": (181, -135, 170, 291, 0, 189), "edge of the carrier, left": (181, -135, 189, 193, -32, 192),
         "edge of the carrier, right": (279, -135, 189, 291, -32, 192), "edge of the carrier, front": (181, -135, 189, 291, -131.5, 192),
         "rail of the carrier, left": (181, -32, 189, 191.5, 0, 202.4), "rail of the carrier, right": (280.5, -32, 189, 291, 0, 202.4),
-        "open flap": (164.5, -55, 143, 308, 0, 183)},
-    "freezer": {            # table in its NOTES.md
-        "gate cover": (95, 440, 655, 419, 474, 1143), "transfer plate": (208, 476, 988, 282, 608, 1000),
-        "arm of the transfer plate": (208, 476, 895, 282, 600, 905), "post of the transfer plate": (228, 476, 905, 262, 600, 988),
-        "end pad 1": (208, 605, 1000, 215, 610, 1003), "end pad 2": (275, 605, 1000, 282, 610, 1003),
-        "side guide 1": (198, 502, 1000, 208, 512, 1004), "side guide 2": (282, 502, 1000, 292, 512, 1004),
-        "side guide 3": (198, 572, 1000, 208, 582, 1004), "side guide 4": (282, 572, 1000, 292, 582, 1004)}}
+        "open flap": (164.5, -55, 143, 308, 0, 183)}}
 SHUT_DOOR = "shut door"
 LEG = 19                # mm, one leg of a corner guide: `guides` in container_room/build.py
 PLAY = 0.4              # mm between a plate and the corners around it

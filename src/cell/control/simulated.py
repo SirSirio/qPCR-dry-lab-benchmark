@@ -38,7 +38,7 @@ from .centrifuge import DOOR_CLOSED, DOOR_OPEN, CentrifugeControl
 from .collisions import ArmWatch
 from .incubator import IncubatorControl
 from .messages import MessageLog, quietly
-from .motions import PICTURE, Film, cytomat, freezer, glide, hand_on, play, stacker, treat
+from .motions import PICTURE, Film, glide, hand_on, play, stacker, transport, treat
 from .places import STORES
 from .simulated_room import GRIPPER_BELOW_WRIST, NothingThere, PlaceTaken, SimulatedRoom
 from .standins import stand_ins
@@ -285,7 +285,7 @@ class TimedIncubator(IncubatorChatterboxBackend):
         place = self.room.name_of(site)
         tower, level = divmod(int(place.split("slot")[1]) - 1, 16)
         before, self._at_work = plate.parent, True
-        film = cytomat(self.model, getattr(self.model, way)(tower + 1, level + 1)).fit(self._carry)
+        film = transport(self.model, getattr(self.model, way)(tower + 1, level + 1)).fit(self._carry)
         self.room.leaving(plate.name, self.room.name_of(before))
         try:
             await play(self._clock, self._carry, film.show, self.room.watched)
@@ -516,7 +516,7 @@ class StandInsInTheRoom:
         room, model = self._room, self._room.models.get(machine)
         if machine == "freezer":
             slot, storing = next((int(place.split("slot")[1]), place == dst) for place in (src, dst) if "slot" in place)
-            return freezer(model, slot, storing)
+            return transport(model, model.store(slot) if storing else model.fetch(slot))
         if machine == "stacker":
             return stacker(model, plate, room.nest(dst), -STACKER_REACH, STACKER_SEAT)
         if src == f"{dst}.inside":              # it worked on the plate, and hands it out again

@@ -27,9 +27,9 @@ class Film:
         self.seconds = 0.0
         self._rest: int | None = None       # the number of the clip before which the rest goes in
 
-    def move(self, seconds: float, act, together: bool = False) -> None:
-        """`act(f)` during the next `seconds`. `together`: beside the clip before, not after it."""
-        start = self._clips[-1][0] if together else self.seconds
+    def move(self, seconds: float, act, start: float | None = None) -> None:
+        """`act(f)` during the next `seconds`; or from `start` on, beside others. The clips must come in the order of their starts."""
+        start = self.seconds if start is None else start
         self._clips.append((start, start + seconds, act))
         self.seconds = max(self.seconds, start + seconds)
 
@@ -37,7 +37,7 @@ class Film:
         """Something that needs no time, such as a plate that changes its carrier."""
         self.move(0, lambda _: act())
 
-    def slide(self, part, value: float, seconds: float, together: bool = False) -> None:
+    def slide(self, part, value: float, seconds: float, start: float | None = None) -> None:
         """A part of a model goes from where it is then to `value`, in mm or degrees."""
         begin = []
 
@@ -45,7 +45,7 @@ class Film:
             if not begin:
                 begin.append(part.value)
             part.set_value(value if f == 1 else begin[0] + (value - begin[0]) * f)
-        self.move(seconds, act, together)
+        self.move(seconds, act, start)
 
     def wait(self) -> None:
         self._rest = len(self._clips)
@@ -113,64 +113,20 @@ def hand_on(plate: Plate, holder) -> None:
     holder.assign_child_resource(plate)
 
 
-# ---- the incubators
+# ---- incubators and freezer
 
-def cytomat(model, steps) -> Film:
-    """`steps` are model.fetch(tower, level) or model.store(tower, level): the whole transport, in the order of the maker's video."""
+def transport(model, steps) -> Film:
+    """`steps`: what `fetch` or `store` of the model gives, the whole way of a plate in the order of the maker's video."""
     film = Film()
-    for tower in model.towers.values():
+    for tower in getattr(model, "towers", {}).values():
         film.do(tower.stop)                 # only a tower that stands still can be reached
     for step in steps:
+        start = getattr(step, "start", None)            # the Cytomat's steps overlap, the freezer's come one after the other
         if step.part == "plate":
-            film.do(lambda step=step: model.pass_plate(step))
+            film.move(0, lambda _, step=step: model.pass_plate(step), start)
         else:
-            film.slide(model.parts[step.part], step.value, step.seconds)
+            film.slide(model.parts[step.part], step.value, step.seconds, start)
     return film
-
-
-def freezer(model, slot: int, storing: bool) -> Film:
-    """The handler brings a plate from the station into a slot, or the other way round."""
-    film, number = Film(), model._numbers
-    contact = {"gate": number["transfer height"],
-               slot: number["lowest level"] + (slot - 1) % model.levels * number["level pitch"]}     # there the plate changes its carrier
-    ways = {"gate": lambda above: model.height_at_transfer(above), slot: lambda above: model.height_at_slot(slot, above)}
-    places = {"gate": model.transfer, slot: model.slots[slot]}
-    rest = model.lift.value, model.turntable.value
-
-    def seconds(part, name) -> float:
-        return next(motion["seconds"] for motion in model.spec["motions"] if motion["part"] == name)
-    turn, push, gate = seconds(model.turntable, "turntable"), seconds(model.shovel, "shovel"), seconds(model.gate, "gate")
-    lift = seconds(model.lift, "lift")
-
-    def visit(where, take: bool) -> None:
-        """In under the plate and up, or in above the place and down."""
-        film.slide(model.lift, ways[where](not take), lift / 2)
-        film.move(push, model.push_shovel)
-        film.slide(model.lift, contact[where], 0.4)
-        film.do(lambda: _pass(places[where], model.on_shovel) if take else _pass(model.on_shovel, places[where]))
-        film.slide(model.lift, ways[where](take), 0.4)
-        film.move(push, lambda f: model.push_shovel(1 - f))
-
-    def face(where) -> None:
-        heading = model.headings["gate" if where == "gate" else model.stacker_of(where)]
-        film.slide(model.turntable, heading, turn)
-
-    for where, take in (("gate", True), (slot, False)) if storing else ((slot, True), ("gate", False)):
-        if where == "gate":
-            film.slide(model.gate, model.gate.end, gate)
-        face(where)
-        visit(where, take)
-        if where == "gate":
-            film.slide(model.turntable, model.headings[model.stacker_of(slot)], turn)
-            film.slide(model.gate, model.gate.start, gate)
-    film.slide(model.lift, rest[0], lift / 2)
-    film.slide(model.turntable, rest[1], turn / 2, together=True)
-    return film
-
-
-def _pass(source: ResourceHolder, target: ResourceHolder) -> None:
-    if source.resource is not None:
-        hand_on(source.resource, target)
 
 
 # ---- machines that take the plate in on a tray
@@ -261,20 +217,21 @@ def stacker(model, plate: Plate, nest: ResourceHolder, x: float, seat: float, nu
     film.do(lambda: hand_on(plate, nest))
     film.move(0.3, grip(low))
     film.slide(model.arms, 0, 0.8)
-    film.slide(model.carriage, rest["x"], 1.0)
-    film.slide(model.head, rest["z"], 0.6, together=True)
+    begin = film.seconds
+    film.slide(model.carriage, rest["x"], 1.0, begin)
+    film.slide(model.head, rest["z"], 0.6, begin)
     film.do(lambda: model.show(number, None))
     return film
 
 
 # ---- a plate in a gripper that PyLabRobot does not draw
 
-def glide(plate: Plate, target: Resource, holder, height: float = 60) -> Film:
+def glide(plate: Plate, holder, height: float = 60) -> Film:
     """The pipetting robot's own gripper: up, over, down. The plate hangs in the room meanwhile."""
     film = Film()
     root = plate.get_root()
     start = plate.get_absolute_location()
-    goal = target.get_absolute_location("c", "c", "b") - plate.get_absolute_location("c", "c", "b") + start
+    goal = holder.get_absolute_location("c", "c", "b") - plate.get_absolute_location("c", "c", "b") + start
     top = max(start.z, goal.z) + height
 
     def loose():
