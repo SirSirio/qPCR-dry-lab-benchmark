@@ -436,10 +436,10 @@ there); create `src/cell/screen/server.py`, `page/src/live.js`, `tests_cell/test
   **reported joints**, not its own animation; the From/To and route buttons are hidden; plate list, clock, speed and machine messages
   are shown in the style of the present page. Stand-ins are marked.
 - `python -m src.cell run ...` opens the page. The run waits, paused, until the player presses Start.
-- [ ] Failing tests: a new client gets the full state at once; two clients see the same; a client that vanishes does not disturb
+- [x] Failing tests: a new client gets the full state at once; two clients see the same; a client that vanishes does not disturb
       the run; no message contains anything that `Lab` does not know (compare the keys and values with `Lab`'s own state); speed and
       pause reach the clock.
-- [ ] Implement. Look at it in a browser at 1440x900 and 390x844, light and dark: `spin_rounds` at speed 20, arm and plate in the
+- [x] Implement. Look at it in a browser at 1440x900 and 390x844, light and dark: `spin_rounds` at speed 20, arm and plate in the
       right places at each hand-over, no console errors. `docs/lab-view.html` still passes its own checks. Commit.
 
 ### Task 13: the learning page, and the end check

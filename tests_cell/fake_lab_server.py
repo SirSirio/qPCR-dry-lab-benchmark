@@ -105,7 +105,7 @@ class FakeRun:
         self.started = False
         self.moments = []                 # (moment, station, joints): what the tests look at
         self.state = {
-            "room": room, "run": "waiting", "time": 0.0, "speed": speed, "paused": True, "alarms": [],
+            "room": room, "run": "waiting", "time": 0.0, "speed": speed, "paused": True, "rate": 0, "alarms": [],
             "message": "The lab is ready. Press Start.", "step": "", "arm": self.arm.now,
             "plates": {
                 "P1": {"place": "incubator.slot1", "certain": True, "minutes_outside": 0},
@@ -203,6 +203,7 @@ class FakeRun:
             self.state["paused"] = kind == "pause"
         elif kind == "speed":
             self.state["speed"] = message["value"]
+        self.state["rate"] = 0 if self.state["paused"] else self.state["speed"]
 
 
 class FakeServer:

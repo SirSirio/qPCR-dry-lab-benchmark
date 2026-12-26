@@ -93,7 +93,7 @@ def test_robot_spots():
     assert f["robot.in"]["station"] == f["robot.out"]["station"] == "STARlet nest"
 
 
-# ---------- the scripted server, which stands in for the real one until it exists ----------
+# ---------- the scripted server: it shows alarms, stand-ins and uncertain plates without a real run ----------
 @pytest.mark.parametrize("room", "gf")
 def test_scripted_arm_is_at_the_station_at_every_hand_over(room):
     run = FakeRun(room)
@@ -120,7 +120,7 @@ async def test_server_sends_everything_first_and_then_only_news():
         async with connect(f"ws://127.0.0.1:{server.port}/ws") as page:
             first = json.loads(await page.recv())
             assert first.pop("type") == "state"
-            assert set(first) == {"room", "run", "message", "alarms", "time", "speed", "paused", "arm", "plates", "machines", "step"}
+            assert set(first) == {"room", "run", "message", "alarms", "time", "speed", "paused", "rate", "arm", "plates", "machines", "step"}
             assert first["run"] == "waiting"
             await page.send('{"type": "start"}')
             news = json.loads(await page.recv())
@@ -137,12 +137,17 @@ const { toPose, Track, LabClock, clockText, locate, placeText, isCertain, inHand
 { const t = new Track(200), A = {}, B = {};                       // stands still for a second, then a report 100 mm further
   t.push(0, { s: 0 }, A); t.push(1000, { s: 100 }, B);
   near(t.at(1000).pose.s, 0); near(t.at(1100).pose.s, 50); near(t.at(1200).pose.s, 100); near(t.at(9000).pose.s, 100);
+  const d = new Track(200); d.push(0, {}, A, 'closed'); d.push(100, {}, A, 'open');
+  same([d.at(299).door, d.at(300).door], ['closed', 'open']);                                          // the door keeps time with the arm
   if (t.at(1199).plates !== A || t.at(1200).plates !== B || t.at(1200).moving) throw new Error('plates change with the arm');
   for (let i = 0; i < 5000; i++) t.push(2000 + i * 50, { s: i }, B); if (t.reports.length > 10) throw new Error('old reports stay'); }
-{ const c = new LabClock(); c.set(0, { time: 100, speed: 20, runs: true }); near(c.read(1000), 120);
-  c.set(1000, { time: 119, speed: 20, runs: true }); near(c.read(1000), 120); near(c.read(1100), 121);      // never backwards
-  c.set(1100, { speed: 1, runs: false }); near(c.read(9000), 121); c.restart(); c.set(0, { time: 5, speed: 1, runs: false }); near(c.read(0), 5);
-  same(clockText(3661.9), '1:01:01'); }
+{ const c = new LabClock(200); near(c.read(0), 0); c.set(0, 100, 20); near(c.read(0), 100); near(c.read(1200), 120);       // 0.2 s behind, like the picture
+  c.set(1200, 122, 1); near(c.read(1300), 122); near(c.read(1400), 122); near(c.read(2400), 123);              // slower now: it was never ahead
+  c.set(2400, 900, 1); near(c.read(2500), 123.1); near(c.read(2600), 900); near(c.read(2800), 900.2);          // a jump
+  c.set(2800, 900.4, 0); near(c.read(3000), 900.4); near(c.read(9000), 900.4);                                 // a pause
+  c.set(9000, 900.4, 20); c.stop(9500); near(c.read(9100), 900.4); near(c.read(99000), 900.4);                 // the connection is lost
+  let last = 0; for (let t = 0; t < 400; t++) { c.set(1e5 + t * 50, 1000 + t * 0.7, t % 3 ? 1 : 200); for (const u of [0, 25]) { const x = c.read(1e5 + t * 50 + u); if (x < last) throw new Error('backwards'); last = x; } }
+  if (c.reports.length > 10) throw new Error('old times stay'); c.restart(); c.set(0, 5, 0); near(c.read(0), 5); same(clockText(3661.9), '1:01:01'); }
 for (const room of ['g', 'f']) { const P = PLACES[room];
   same(placeText('incubator.slot12', P), 'Incubator, slot 12'); same(placeText('cold.slot1', P), 'Cold store, slot 1'); same(locate('incubator.slot12', P).at, 'inside');
   same(placeText('uncertain: arm or centrifuge.bucket1', P), 'in the gripper or Centrifuge, bucket 1'); same(locate('gone', P).at, 'gone'); same(locate('moon', P).at, 'unknown');

@@ -11,31 +11,37 @@ function toPose(arm) {
 }
 
 /* The arm between two reports. The picture runs a little behind the reports, so there is always a next report to move to.
-   A report holds the pose and the plates together: a plate changes its place exactly when the arm is there. */
+   A report holds pose, plates and door together: a plate changes its place when the arm is there, and the door waits for the arm. */
 class Track {
   constructor(delay = 200) { this.delay = delay; this.reports = []; }
-  push(now, pose, plates) {
+  push(now, pose, plates, door) {
     const r = this.reports, last = r.at(-1);
     if (last && last.t < now - this.delay) r.push({ ...last, t: now - this.delay });      // it stood still until now
-    r.push({ t: now, pose, plates });
+    r.push({ t: now, pose, plates, door });
     while (r.length > 2 && r[1].t <= now - this.delay) r.shift();
   }
   clear() { this.reports = []; }
   at(now) {
     const r = this.reports, t = now - this.delay; if (!r.length) return null;
     let i = 0; while (i < r.length - 1 && r[i + 1].t <= t) i++;
-    const a = r[i], b = r[i + 1]; if (!b || t <= a.t) return { pose: a.pose, plates: a.plates, moving: !!b };
+    const a = r[i], b = r[i + 1]; if (!b || t <= a.t) return { pose: a.pose, plates: a.plates, door: a.door, moving: !!b };
     const f = (t - a.t) / (b.t - a.t), pose = {}; for (const k in a.pose) pose[k] = a.pose[k] + (b.pose[k] - a.pose[k]) * f;
-    return { pose, plates: a.plates, moving: true };
+    return { pose, plates: a.plates, door: a.door, moving: true };
   }
 }
 
-/* Lab time between two messages. It never runs backwards: if the page was a little too fast, it waits. */
+/* Lab time between two messages. "rate": lab seconds per real second just now. The clock shows the same moment as the picture, a little
+   behind the reports: so it knows the next report already, slows down in time and never has to go back. A jump is shown when it is reported. */
 class LabClock {
-  constructor() { this.base = 0; this.since = 0; this.speed = 1; this.runs = false; this.shown = 0; }
-  set(now, { time, speed, runs }) { this.base = time ?? this.read(now); this.since = now; this.speed = speed; this.runs = runs; }
-  read(now) { const t = this.base + (this.runs ? (now - this.since) / 1000 * this.speed : 0); return this.shown = Math.max(this.shown, t); }
-  restart() { this.shown = 0; this.base = 0; this.runs = false; }
+  constructor(delay = 200) { this.delay = delay; this.restart(); }
+  restart() { this.reports = []; this.shown = 0; }
+  set(now, time, rate) { const r = this.reports; r.push({ t: now, time, rate }); while (r.length > 2 && r[1].t <= now - this.delay) r.shift(); }
+  stop(now) { const last = this.reports.at(-1); if (last) this.set(now, last.time, 0); }       // no news any more: stay at the last known time
+  read(now) {
+    const r = this.reports, t = now - this.delay; if (!r.length) return this.shown;
+    let i = 0; while (i < r.length - 1 && r[i + 1].t <= t) i++;
+    const time = r[i].time + Math.max(0, t - r[i].t) / 1000 * r[i].rate; return this.shown = Math.max(this.shown, Math.min(time, r[i + 1]?.time ?? time));
+  }
 }
 function clockText(seconds) { const s = Math.floor(seconds), two = n => String(n).padStart(2, '0'); return `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; }
 

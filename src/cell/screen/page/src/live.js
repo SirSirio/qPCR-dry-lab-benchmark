@@ -6,7 +6,7 @@
 {
 const C = LiveCore, SETTINGS = JSON.parse($('#live-data').textContent), SPEEDS = [1, 5, 20, 60];
 const track = new C.Track(), clock = new C.LabClock();
-let run = null, socket = null, connected = false, wait = 500, lostAt = 0, room = SETTINGS.room, room3d = null, shownPlates = {}, lastHeld = null;
+let run = null, socket = null, connected = false, wait = 500, lostAt = 0, room = SETTINGS.room, room3d = null, shownPlates = {}, lastHeld = null, lastDoor;
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const places = () => SETTINGS.places[room];
 /* writes only when something is new, so a screen reader and the scroll position stay calm */
@@ -57,7 +57,7 @@ function dressRoom(door) {
     const r = track.at(now); if (!r) return false;
     if (reduced.matches && r.moving && now - lastTime < 1000) return true;               // reduced motion: one picture per second
     const passed = Math.min(50, now - lastTime); lastTime = now; if (r.plates !== drawn) { drawPlates(r.plates); last = null; }
-    const spin = Object.entries(run.machines ?? {}).find(([k]) => C.machineOf(k, places())?.machine === 'spin')?.[1], open = spin?.door === 'open' ? 1 : 0;
+    const open = r.door === 'open' ? 1 : 0;
     const turn = pose.door !== open; if (turn) pose.door = reduced.matches ? open : pose.door + Math.sign(open - pose.door) * Math.min(passed / 300, Math.abs(open - pose.door));
     if (turn || !last || Object.keys(r.pose).some(k => r.pose[k] !== last[k])) {
       Object.assign(pose, r.pose); last = r.pose; door.applyPose();
@@ -131,11 +131,12 @@ function take(message) {
   const now = performance.now(), { type, ...news } = message, old = run;
   if (type === 'state') { run = news; track.clear(); if (!old || (news.time ?? 0) < (old.time ?? 0)) clock.restart(); wait = 500; }      // an earlier time: a new run
   else if (type === 'change' && run) run = { ...run, ...news }; else return;
-  clock.set(now, { time: news.time, speed: run.speed ?? 1, runs: run.run === 'running' && !run.paused });
+  clock.set(now, run.time ?? 0, over() ? 0 : run.rate ?? 0);
   enterRoom();
-  if (run.arm && (news.arm || news.plates)) {
-    const held = run.arm.jaws?.holds ?? null; if (type === 'state' || news.plates || held !== lastHeld) shownPlates = C.inHand(run.plates ?? {}, held); lastHeld = held;
-    track.push(now, C.toPose(run.arm), shownPlates); room3d.invalidate();
+  const spin = reportsOf('spin')[0]?.[1].door;
+  if (news.arm || news.plates || spin !== lastDoor) {
+    const held = run.arm?.jaws?.holds ?? null; if (type === 'state' || news.plates || held !== lastHeld) shownPlates = C.inHand(run.plates ?? {}, held); lastHeld = held;
+    track.push(now, run.arm ? C.toPose(run.arm) : {}, shownPlates, lastDoor = spin); room3d.invalidate();
   }
   if (type === 'state' || news.plates) showPlates(); if (type === 'state' || news.machines) { showMachines(); room3d.invalidate(); } if (type === 'state' || news.alarms) showAlarms();
   showRun(); showLink(); showClock();
@@ -144,7 +145,7 @@ function connect() {
   socket = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${SETTINGS.ws}`);
   socket.onmessage = e => { connected = true; take(JSON.parse(e.data)); };
   socket.onclose = () => {                         // also after a try that failed
-    connected = false; clock.set(performance.now(), { speed: 1, runs: false }); showLink(); showRun(); setTimeout(connect, wait); wait = Math.min(3000, wait * 1.5);
+    connected = false; clock.stop(performance.now()); showLink(); showRun(); setTimeout(connect, wait); wait = Math.min(3000, wait * 1.5);
   };
 }
 const send = message => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message)); };
