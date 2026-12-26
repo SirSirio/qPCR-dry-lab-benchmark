@@ -122,5 +122,5 @@ and plate contents alone unless Sirio brings them back.
 The design is approved: [13-cell-workcell-design.md](13-cell-workcell-design.md) (2026-12-26). Order: lab running (stages 0 to 3),
 faults and hidden mode (4, 5), an AI that runs the lab (6), room comparison (7), then the other machines.
 
-1. Write the task files for stages 0 to 3.
-2. Build them, tests first. Stop after stage 3 and look at it with Sirio.
+1. Task file for stages 0 to 3: [14-lab-running.md](14-lab-running.md) (written, waiting for the start).
+2. Build it, tests first. Stop after stage 3 and look at it with Sirio.

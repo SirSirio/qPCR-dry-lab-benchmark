@@ -1343,3 +1343,7 @@ fixes the simple faults and calls Sirio for the rest; plates and tips need stack
 now with a cold Cytomat, a Liconic freezer, a BenchCel plate stacker and shelves for tips, plates and racks of empty tubes.
 `prototypes/container-room/layout_e.py` checks a collision-free path, with a plate, to every station: all pass.
 Interactive page: `docs/lab-view.html`. Decided by Sirio: IntelliXcap instead of the LVL capper.
+
+**Design approved, plan written (same day):** `docs/plans/13-cell-workcell-design.md` and the build plan for stages 0 to 3,
+`docs/plans/14-lab-running.md`. Sirio wants the lab running soon, with different experiments, then faults, then an AI that runs it.
+Two room versions are kept: G (both readers on shelves, built first) and F (Cytation beside the STARlet).
