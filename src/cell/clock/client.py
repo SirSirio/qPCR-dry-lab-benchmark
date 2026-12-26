@@ -61,6 +61,10 @@ class Clock:
             self._forget(asyncio.current_task())
             await self._ask("leave", task=member.number)
 
+    def takes_part(self, task: asyncio.Task) -> bool:
+        """Has this task joined, and not left?"""
+        return task in self._members and self._members[task].joined
+
     async def now(self) -> float:
         """Lab seconds since the start."""
         return (await self._ask("now"))["time"]

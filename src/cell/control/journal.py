@@ -11,7 +11,8 @@ The kinds of lines:
     appeared    "at"                    a plate is there at the start, or is new
     planned     "from", "to"            the next act. "to": "arm" means that the arm takes the plate
     in_hand     "from"                  the jaws hold it, both signs say so
-    placed      "at"                    it stands there now ("gone": in the waste bin)
+    placed      "at"                    it stands there now ("gone": in the waste bin). If the arm brought it, also
+                                        "grip": the sides by which the jaws held it, "long" or "short"
     uncertain   "places"                it can be at any of these
     spin, spun  "plates", "g", "duration"       before and after a spin. "plates" is bucket -> plate
     error       "error"                 the first error, word for word
@@ -32,6 +33,7 @@ class Plate:
     places: list[str]                   # one place; more than one if it is uncertain
     outside_since: float | None = None  # lab time; None while it is in the incubator or the cold store
     longest: float = 0                  # seconds, of the trips that are over
+    grip: str | None = None             # how the arm held it when it put it down here; None if somebody else did
 
 
 class PlateList:
@@ -56,7 +58,7 @@ class PlateList:
 
     def _now_at(self, line: dict, places: list[str]) -> None:
         plate = self._plates[line["plate"]]
-        plate.places = list(places)
+        plate.places, plate.grip = list(places), line.get("grip")
         if all(place == "gone" or (is_inside(place) and place.split(".")[0] in STORES) for place in places):
             if plate.outside_since is not None:
                 plate.longest = max(plate.longest, line["t"] - plate.outside_since)
@@ -88,6 +90,10 @@ class PlateList:
     def perhaps_at(self, place: str) -> str | None:
         """An uncertain plate that could be there."""
         return next((name for name, plate in self._plates.items() if len(plate.places) > 1 and place in plate.places), None)
+
+    def grip(self, plate: str) -> str | None:
+        """By which sides the arm held it when it put it down where it is now. None if the arm did not bring it."""
+        return self._plates[plate].grip
 
     def outside_since(self, plate: str) -> float | None:
         return self._plates[plate].outside_since

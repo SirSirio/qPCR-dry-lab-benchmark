@@ -1,6 +1,7 @@
 """Moving plates with fakes instead of machines: the order of the acts, waiting, and mistakes in an experiment."""
 
 import asyncio
+import gc
 import json
 import random
 
@@ -59,6 +60,26 @@ async def test_already_there_moves_nothing(tmp_path):
     for plate, place in [("P1", "incubator"), ("P1", "incubator.slot7"), ("P2", "robot.in"), ("P2", "robot.out")]:
         await soon(lab.move(plate, place))
     assert lab.truth.calls == [] and lab.where("P1") == "incubator.slot7" and lab.where("P2") == "robot.in"
+
+
+@pytest.mark.parametrize("room", "gf")
+@pytest.mark.parametrize("start, way", [
+    ("tecan", ["rescue", "incubator"]), ("rescue", ["incubator"]), ("incubator", ["rescue", "tecan"]),
+    ("incubator", ["rescue", "cold"]), ("rescue", ["tecan"]), ("turn.left", ["rescue", "tecan", "rescue", "waste"])])
+async def test_the_rescue_place_does_not_turn_a_plate(tmp_path, room, start, way):
+    """The arm reaches it from one side only, so it must take the plate there as it has put it down. The fake arm checks it."""
+    lab = await fake_lab(tmp_path, {"P1": start}, room=room)
+    for place in way:
+        await soon(lab.move("P1", place))
+    assert lab.truth.place["P1"].split(".")[0] == {"waste": "gone"}.get(way[-1], way[-1])
+
+
+async def test_the_journal_tells_by_which_sides_the_arm_held_a_plate(tmp_path):
+    lab = await fake_lab(tmp_path, {"P1": "incubator"})
+    await soon(lab.move("P1", "rescue"))
+    assert PlateList(read_journal(lab.path)).grip("P1") == "long"
+    lab.record("P1", "rescue", by="a person")
+    assert PlateList(read_journal(lab.path)).grip("P1") is None
 
 
 # ---- mistakes in an experiment: a clear answer, and nothing has moved
@@ -160,6 +181,15 @@ async def test_four_plates_and_few_places(tmp_path, seed):
                 await lab.centrifuge.spin(g=300, duration=60)
     await soon(lab.together(*(wander(f"P{k}") for k in range(1, 5))))
     assert lab.truth.place == {f"P{k}": f"incubator.slot{k}" for k in range(1, 5)}
+
+
+async def test_the_hint_about_together_comes_only_without_it(tmp_path):
+    lab = await fake_lab(tmp_path, {"P1": "incubator", "P2": "sealer", "P3": "tecan"})
+    with pytest.raises(PlaceError, match="cannot go to centrifuge.bucket1: .* is at centrifuge.bucket1. Nobody else") as error:
+        await soon(lab.together(lab.move("P1", "centrifuge.bucket1"), lab.move("P2", "centrifuge.bucket1")))
+    assert "lab.together" not in str(error.value)
+    with pytest.raises(PlaceError, match="need `lab.together`"):
+        await soon(lab.move("P3", "centrifuge.bucket1"))
 
 
 async def test_two_plates_that_can_never_swap(tmp_path):
@@ -325,6 +355,55 @@ async def test_what_the_page_gets(tmp_path):
     assert set(state["machines"]) == {"arm", "incubator", "cold", "centrifuge"}
     json.dumps(state)
     assert (await lab.state())["step"] == ""
+
+
+# ---- waiting, and things side by side
+
+async def test_sleeping_for_some_time(tmp_path):
+    lab = await fake_lab(tmp_path, {"P1": "tecan"})
+    await soon(lab.move("P1", "sealer"))
+    before = lab.truth.clock.t
+    await soon(lab.sleep(10 * 60))
+    assert lab.truth.clock.t == before + 600
+
+
+@pytest.mark.parametrize("how", ["sleep", "sleep_until"])
+async def test_sleeping_in_a_task_that_the_lab_does_not_know(tmp_path, how):
+    """The task that has begun is awake and waits for the others, so the clock could never jump."""
+    lab = await fake_lab(tmp_path, {"P1": "tecan"})
+    words = "Use `lab.together.* not `asyncio.gather`"
+
+    async def child_with_gather():
+        await asyncio.gather(getattr(lab, how)(3600))
+    with pytest.raises(PlaceError, match=words):
+        await soon(lab.together(child_with_gather()))
+    await lab.clock.join()                  # this task has started the lab, and now takes part as in a real run
+    with pytest.raises(PlaceError, match=words):
+        await soon(getattr(lab, how)(3600))     # `soon` starts a task, like `gather`
+    await lab.clock.leave()
+    await soon(lab.together(getattr(lab, how)(3600), getattr(lab, how)(7200)))
+    assert lab.truth.clock.t >= 7200
+
+
+@pytest.mark.parametrize("wrong", [-5, "8", None, float("nan"), float("inf")])
+async def test_a_time_that_is_none(tmp_path, wrong):
+    lab = await fake_lab(tmp_path, {})
+    for sleep in (lab.sleep, lab.sleep_until):
+        with pytest.raises(ValueError, match=f"{sleep.__name__} needs a number of lab seconds, 0 or more, not {wrong!r}"):
+            await soon(sleep(wrong))
+
+
+async def test_together_needs_calls_that_have_not_begun(tmp_path, recwarn):
+    lab = await fake_lab(tmp_path, {"P1": "tecan", "P2": "sealer"})
+
+    def moves():
+        return [lab.move("P1", "capper"), lab.move("P2", "rescue")]
+    for wrong in ([None, None], [moves()], [*moves(), None], [(lab.move(plate, "waste") for plate in ("P1", "P2"))]):
+        with pytest.raises(TypeError, match="together needs calls without `await`, and no list"):
+            await soon(lab.together(*wrong))
+    assert lab.truth.calls == [] and lab.locks.running == 1
+    gc.collect()
+    assert not [warning for warning in recwarn.list if "never awaited" in str(warning.message)], "Python must not say that an `await` is missing: here it is the other way round"
 
 
 # ---- for the stand-ins

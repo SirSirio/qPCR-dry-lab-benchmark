@@ -8,7 +8,7 @@ machine and its hand-over place are free, and keeps the arm away while it works.
 if it is not, as far as the program knows, the method raises WrongPlace and nothing moves.
 """
 
-import asyncio
+import contextvars
 import itertools
 import json
 import pathlib
@@ -28,6 +28,15 @@ DECK = [f"robot.deck{k}" for k in range(1, 6)]                  # estimate: one 
 
 class WrongPlace(PlaceError):
     """The plate is not where the machine needs it. Nothing was sent to the machine."""
+
+
+IN_STEPS = contextvars.ContextVar("in_steps", default=False)    # also True in all tasks that the steps start
+
+
+def check_not_in_steps() -> None:
+    """The steps of `pipette` keep the robot busy. If they waited for something in the lab, they could wait for themselves."""
+    if IN_STEPS.get():
+        raise PlaceError("the robot is busy with the steps of `pipette`; call this before or after them")
 
 
 class StandInError(RuntimeError):
@@ -204,7 +213,6 @@ class Robot(StandIn):
     def __init__(self, address: str, lab):
         super().__init__(address, lab)
         self._pipetting = Pipetting(self._messages.received)
-        self._steps_task: asyncio.Task | None = None
 
     async def take_in(self, plate: str | None = None) -> None:
         """From "robot.in" to the first free place of the deck. Without a name: the plate that is there."""
@@ -245,6 +253,7 @@ class Robot(StandIn):
         The time: published are 320 s for a plate of 96 wells, which is 48 commands of the 8 channels, 4 for
         each column as above. So every command counts 320 / 48 s. How many channels take part and how much
         they pipette makes no difference. The steps run first, at once; then the robot is busy for that time.
+        So the steps cannot move plates or sleep: do that before or after `pipette`.
         """
         async with self._hold():
             await self._lab.to_the_end(self._pipette(steps))
@@ -255,16 +264,12 @@ class Robot(StandIn):
         await self._timed("pipetting", seconds, self._send("work", seconds=seconds))
 
     async def _run(self, steps) -> int:
-        self._steps_task = asyncio.current_task()
-        try:
-            return await self._pipetting.run(steps, self._on_deck())
-        finally:
-            self._steps_task = None
+        IN_STEPS.set(True)          # `within` runs this in a task of its own, so it ends with the steps
+        return await self._pipetting.run(steps, self._on_deck())
 
     def _hold(self, *places: str, until_empty: bool = False):
-        """The robot and these places. The steps have the robot already: if they called `take_in`, it would wait for itself."""
-        if self._steps_task is asyncio.current_task():
-            raise RuntimeError("the robot is busy with the steps of `pipette`; call it before or after them")
+        """The robot and these places."""
+        check_not_in_steps()
         return self._lab.hold(self.name, *places, until_empty=until_empty)
 
     def _on_deck(self) -> list[str | None]:

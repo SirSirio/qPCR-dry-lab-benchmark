@@ -20,6 +20,7 @@ plate is `uncertain` between two places, both stay blocked, and the error goes u
 """
 
 import asyncio
+import inspect
 import logging
 import math
 
@@ -31,7 +32,7 @@ from .incubator import ErrorNotCleared, IncubatorControl
 from .journal import Journal
 from .locks import Locks
 from .places import STORES, Blocked, PlaceError, any_place, hand_over, is_bucket, is_inside, room_place, start_places
-from .standins import CameraReader, Capper, Freezer, Robot, Sealer, Stacker, Tecan, stand_ins
+from .standins import CameraReader, Capper, Freezer, Robot, Sealer, Stacker, Tecan, check_not_in_steps, stand_ins
 
 MINUTES_ALLOWED = 30            # outside the incubator, for every plate
 ADDRESSES = ("microspin", "incubator", "cold", "arm", "standins")       # the names in machines.json
@@ -59,6 +60,7 @@ class Lab:
         self._moving: dict[str, str] = {}   # plate -> "incubator to tecan"; also while it waits for its turn
         self._spinning = ""
         self._arm_error = ""                # after an error the arm stays where it is, and nobody uses it
+        self._tasks: set[asyncio.Task] = set()      # those of the experiment: the first one, and the children of `together`
 
     # ---- start and end
 
@@ -107,6 +109,7 @@ class Lab:
     async def start(self, plates: dict[str, str]) -> None:
         """Write down where the plates are, and start all machines side by side."""
         await self.clock.join()             # the task that runs the experiment takes part in the clock
+        self._tasks.add(asyncio.current_task())
         for plate, place in plates.items():
             self._write("appeared", plate, at=place)
         starts = [machine.start(self._slots(name, plates)) if name in STORES else machine.start()
@@ -206,12 +209,13 @@ class Lab:
         If the plate is there already, nothing happens. If another plate is there, wait until it has gone;
         PlaceError if nobody is left who could move it away. That always comes before anything moves.
         """
+        check_not_in_steps()
         target = self._check_target(plate, to)
         start = self._plates.places(plate)[0]
         if _is_there(start, target):
             return
         self._check_can_leave(plate, start)
-        options = self._places_needed(start, target)
+        options = self._places_needed(plate, start, target)
         self._moving[plate] = f"{hand_over(start)} to {target}"
         try:
             async with self.locks.take(plate, options, f"go to {target}", self._deadline(plate)) as reserved:
@@ -219,8 +223,18 @@ class Lab:
         finally:
             del self._moving[plate]
 
+    async def sleep(self, seconds: float) -> None:
+        """Wait this long from now: `await lab.sleep(10 * 60)`. For a fixed time of the run, use `sleep_until`."""
+        _check_seconds("sleep", seconds)
+        await self.sleep_until(self._now() + seconds)
+
     async def sleep_until(self, t: float) -> None:
-        """Wait until lab time t, in seconds since the start."""
+        """Wait until lab time t, in seconds since the start: "8 hours after the start". To wait "10 minutes", use `sleep`."""
+        _check_seconds("sleep_until", t)
+        check_not_in_steps()
+        if not self.clock.takes_part(asyncio.current_task()) and any(map(self.clock.takes_part, self._tasks)):
+            raise PlaceError("the lab clock cannot jump over this sleep, so it would last for real hours. "
+                             "Use `lab.together(...)`, not `asyncio.gather` or a task of your own")
         await self.locks.all_back()
         await self.clock.sleep_until(t)
 
@@ -233,11 +247,19 @@ class Lab:
         first, one that still waits for its turn does not begin. Then the first error goes up. A `Blocked` counts
         only if there is nothing else: it follows from another error, and may still be heard before that one.
         """
+        if not all(map(inspect.iscoroutine, coroutines)):
+            for given in coroutines:
+                for call in given if isinstance(given, (list, tuple)) else [given]:
+                    if inspect.iscoroutine(call):
+                        call.close()            # otherwise Python says that an `await` is missing
+            raise TypeError("together needs calls without `await`, and no list: "
+                            "lab.together(lab.move(...), lab.move(...)). For a list, write a star: lab.together(*moves)")
         if not coroutines:
             return []
         errors, left = [], len(coroutines)
 
         async def child(coroutine):
+            self._tasks.add(asyncio.current_task())
             try:
                 await self.clock.join()
                 return await coroutine
@@ -249,6 +271,7 @@ class Lab:
                 errors.append(error)
                 raise
             finally:
+                self._tasks.discard(asyncio.current_task())
                 await self.locks.all_back()
 
         def ended(task: asyncio.Task) -> None:
@@ -260,6 +283,7 @@ class Lab:
 
         tasks = [asyncio.create_task(child(coroutine)) for coroutine in coroutines]
         self.locks.running += len(tasks) - 1    # this task only waits
+        self.locks.together += 1
         for task in tasks:
             task.add_done_callback(ended)
         try:
@@ -271,6 +295,7 @@ class Lab:
             await asyncio.wait(tasks)
             for coroutine in coroutines:
                 coroutine.close()               # does nothing, unless one was stopped before it began
+            self.locks.together -= 1
             await self.clock.join()
         if errors:
             raise next((error for error in errors if not isinstance(error, Blocked)), errors[0])
@@ -416,7 +441,7 @@ class Lab:
 
     # ---- the way of a plate
 
-    def _places_needed(self, start: str, target: str) -> list[set[str]]:
+    def _places_needed(self, plate: str, start: str, target: str) -> list[set[str]]:
         """All places that this trip touches. With a turning place there are several sets, the shortest way first."""
         begin = hand_over(start)
         needed = {begin, target} - {"waste"}            # the waste bin takes any number of plates
@@ -432,10 +457,11 @@ class Lab:
         if fetch == bring:                              # for example, it stands on the shelf of its incubator
             return [needed]
         self._check_arm()
-        if self._grips(fetch) & self._grips(bring):
+        first, last = self._sides(plate, fetch), self._grips(bring)
+        if first & last:
             return [needed]
         turns = [spot.name for spot in self.room.turning_places() if spot.name not in needed]
-        turns.sort(key=lambda turn: self._rail_travel(fetch, turn) + self._rail_travel(turn, bring))
+        turns.sort(key=lambda turn: self._rail_travel(first, fetch, turn) + self._rail_travel(last, turn, bring))
         return [needed | {turn} for turn in turns]
 
     def _arms_end(self, place: str) -> str:
@@ -444,9 +470,9 @@ class Lab:
         by_robot = place == "camera_reader" and "robot" in self.machines and not self.room.spot(place).grips
         return "robot.in" if by_robot else place
 
-    def _rail_travel(self, a: str, b: str) -> float:
+    def _rail_travel(self, sides: set[str], a: str, b: str) -> float:
         """The shortest way along the rail, in mm. This is what costs time; the rest of a trip is always the same."""
-        return min(abs(one.rail - other.rail) for grip in self._grips(a) & self._grips(b)
+        return min(abs(one.rail - other.rail) for grip in sides & self._grips(a) & self._grips(b)
                    for one in self.room.spot(a).grips[grip] for other in self.room.spot(b).grips[grip])
 
     def _check_arm(self) -> None:
@@ -459,6 +485,19 @@ class Lab:
         grips = self.arm.grips(self.room.spot(place))
         if not grips:
             raise PlaceError(f"the arm cannot reach {place} in room {self.room.version}")
+        return grips
+
+    def _sides(self, plate: str, place: str) -> set[str]:
+        """The sides by which the arm can take this plate there.
+
+        At a turning place it comes from two directions, one for each pair of sides. At the rescue place it always comes
+        from the same one, so only the sides fit by which it put the plate down. A plate that somebody else put there
+        lies for the short sides.
+        """
+        grips, spot = self._grips(place), self.room.spot(place)
+        along_the_room = {way.inward[0] != 0 for grip in grips for way in spot.grips[grip]}
+        if len(grips) > 1 and len(along_the_room) == 1:
+            return {self._plates.grip(plate) or "short"}
         return grips
 
     async def _trip(self, plate: str, start: str, target: str, reserved) -> None:
@@ -513,8 +552,9 @@ class Lab:
         """Carry it, over the reserved turning place if there is one. The arm is ours."""
         turn = next((spot.name for spot in self.room.turning_places() if spot.name in reserved.places - {begin, target}), None)
         try:
+            sides = self._sides(plate, begin)
             if turn:
-                grip = min(self._grips(begin))
+                grip = min(sides)
                 await self._take(plate, begin, grip)
                 self._left(begin, target, reserved)
                 await self._put(plate, turn, grip)
@@ -522,7 +562,7 @@ class Lab:
                 await self._take(plate, turn, grip)
                 self.locks.free(reserved, turn)
             else:
-                grip = min(self._grips(begin) & self._grips(target))
+                grip = min(sides & self._grips(target))
                 await self._take(plate, begin, grip)
                 self._left(begin, target, reserved)
             if is_bucket(begin):
@@ -544,16 +584,16 @@ class Lab:
         await self._act(plate, place, "arm", lambda done: self.arm.pick(plate, self.room.spot(place), grip, done))
 
     async def _put(self, plate: str, place: str, grip: str) -> None:
-        await self._act(plate, "arm", place, lambda done: self.arm.place(plate, self.room.spot(place), grip, done))
+        await self._act(plate, "arm", place, lambda done: self.arm.place(plate, self.room.spot(place), grip, done), grip=grip)
 
-    async def _act(self, plate: str, start: str, target: str, act) -> None:
+    async def _act(self, plate: str, start: str, target: str, act, **facts) -> None:
         """One physical act with its lines in the journal. `act` awaits the function it gets as soon as it is certain
-        that the plate has changed its place."""
+        that the plate has changed its place. `facts` go into the line "placed"."""
         async def done():
             if target == "arm":
                 self._write("in_hand", plate, **{"from": start})
             else:
-                self._write("placed", plate, at="gone" if target == "waste" else target)
+                self._write("placed", plate, at="gone" if target == "waste" else target, **facts)
 
         self._write("planned", plate, **{"from": start, "to": target})
         try:
@@ -652,6 +692,11 @@ def _is_there(start: str, target: str) -> bool:
     if target in STORES:
         return is_inside(start) and hand_over(start) == target
     return start == ("gone" if target == "waste" else target)
+
+
+def _check_seconds(method: str, value) -> None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value < math.inf:
+        raise ValueError(f"{method} needs a number of lab seconds, 0 or more, not {value!r}")
 
 
 def _text(error: BaseException | str) -> str:

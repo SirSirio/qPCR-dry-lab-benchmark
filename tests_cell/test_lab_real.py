@@ -9,6 +9,7 @@ import random
 import pytest
 
 from src.cell.control.journal import read_journal
+from src.cell.control.places import PlaceError
 from tests_cell.lab_bench import assert_safe_moves, assert_the_same_story, cell, run  # noqa: F401
 
 
@@ -33,6 +34,18 @@ async def test_two_plates_that_want_each_others_place(cell):
     held = [state.result() for state in states if state.result()["arm"]["jaws"]["holds"]]
     assert {state["arm"]["jaws"]["holds"] for state in held} == {"P1", "P2"}
     assert all(state["arm"]["jaws"]["width"] > 80 for state in held)
+
+
+async def test_gather_with_a_sleep_says_what_to_write(cell):
+    bench = await cell("g", {})
+
+    async def experiment(lab):
+        with pytest.raises(PlaceError, match="lab.together"):
+            await asyncio.gather(lab.sleep(3600), lab.sleep_until(7200))
+        await lab.together(lab.sleep(3600), lab.sleep_until(7200))
+        await lab.sleep(3600)
+        assert await lab.clock.now() >= 3 * 3600
+    await run(bench, experiment)
 
 
 @pytest.mark.slow

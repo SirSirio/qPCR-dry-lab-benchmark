@@ -29,6 +29,9 @@ class FakeClock:
     async def state(self):
         return {"time": self.t, "speed": 20, "paused": False, "rate": 1}
 
+    def takes_part(self, task):
+        return task in self.members and not task.done()
+
     async def join(self):
         self.members.add(asyncio.current_task())
         asyncio.current_task().add_done_callback(lambda task: self._jump())
@@ -64,6 +67,7 @@ class Truth:
     def __init__(self, clock: FakeClock, seed: int):
         self.clock, self.random = clock, random.Random(seed)
         self.place: dict[str, str] = {}
+        self.lies: dict[str, str] = {}  # plate -> "along" or "across" the room, if the arm has put it down there
         self.open_bucket = None
         self.arm_inside = False         # in the door of the centrifuge
         self.fail_at: dict[str, BaseException] = {}     # "arm.pick" -> the error of the next one
@@ -78,6 +82,7 @@ class Truth:
         assert self.place[plate] == start, f"{plate} is at {self.place[plate]}, not at {start}"
         assert target == "gone" or target not in self.place.values(), f"{target} is full"
         self.place[plate] = target
+        self.lies.pop(plate, None)      # a machine puts every plate down as `lies_at` says
 
     def begin(self, act: str) -> None:
         self.calls.append(act)
@@ -156,7 +161,16 @@ class FakeCentrifuge(FakeMachine):
         return {**super().state(), "door": "open" if self.truth.open_bucket else "closed"}
 
 
+def lies_at(spot, grip=None):
+    """How a plate lies there if the arm holds it by these sides. Without `grip`: how people and machines put it down."""
+    grip = grip or next(iter(spot.grips))
+    comes_along_the_room = spot.grips[grip][0].inward[0] != 0
+    return "along" if comes_along_the_room == (grip == "long") else "across"
+
+
 class FakeArm(FakeMachine):
+    held_by = None                      # the sides that the jaws touch
+
     def grips(self, spot):
         return set(spot.grips)
 
@@ -166,6 +180,9 @@ class FakeArm(FakeMachine):
             self.fail("pick")
             if self.truth.place[plate] != spot.name:
                 raise EmptyGrip(plate, spot.name, f"the jaws closed on nothing: {plate} is not at {spot.name}")
+            lies = self.truth.lies.get(plate, lies_at(spot))
+            assert lies == lies_at(spot, grip), f"{plate} lies {lies} the room at {spot.name}: the {grip} grip misses it"
+            self.held_by = grip
             self.truth.carry(plate, spot.name, "arm")
             await on_grip()
             await self.truth.work(5)
@@ -175,7 +192,9 @@ class FakeArm(FakeMachine):
         with self.at_work("place"), self._reach(spot, grip):
             await self.truth.work(5)
             self.fail("place")
+            assert grip == self.held_by, f"the jaws hold {plate} by its {self.held_by} sides, not by the {grip} ones"
             self.truth.carry(plate, "arm", "gone" if spot.name == "waste" else spot.name)
+            self.truth.lies[plate] = lies_at(spot, grip)
             await on_release()
             await self.truth.work(5)
             self.fail("place, going out")

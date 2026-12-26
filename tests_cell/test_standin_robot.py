@@ -4,6 +4,7 @@ import asyncio
 
 import pytest
 
+from src.cell.control.places import PlaceError
 from src.cell.control.standins import WrongPlace
 from tests_cell.standins_bench import LIMIT, TIMES, standins_bench
 
@@ -78,7 +79,7 @@ async def test_a_mistake_in_the_steps_reaches_the_experiment(start_module, tmp_p
 
         with pytest.raises(NotImplementedError, match="put_out"):
             await asyncio.wait_for(robot.pipette(moves_a_plate), LIMIT)
-        with pytest.raises(RuntimeError, match="busy with the steps"):
+        with pytest.raises(PlaceError, match="busy with the steps"):
             await asyncio.wait_for(robot.pipette(calls_the_robot), LIMIT)
         assert robot.state()["state"] == "failed: pipetting"
         with pytest.raises(Exception, match="P9"):

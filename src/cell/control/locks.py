@@ -39,7 +39,8 @@ class Request:
 class Locks:
     """`plate_at(place)` tells which plate stands there, `blocked(place)` why nobody can use it; or None.
 
-    `running` is the number of tasks of the experiment that can do something. `Lab.together` keeps it right.
+    `running` is the number of tasks of the experiment that can do something, `together` how many calls of
+    `Lab.together` go on now. `Lab.together` keeps both right.
     """
 
     def __init__(self, clock, plate_at, blocked):
@@ -49,7 +50,7 @@ class Locks:
         self._away: set[Request] = set()        # waiting, and out of the clock
         self._back = asyncio.Event()
         self._numbers = itertools.count()
-        self.running = 1
+        self.running, self.together = 1, 0
 
     @contextlib.asynccontextmanager
     async def take(self, who: str, options: list[set[str]], goal: str, deadline: float = math.inf,
@@ -121,8 +122,9 @@ class Locks:
                            for place in sorted(option) if self._blocked(place)}
                 self._refuse(request, Blocked, ", ".join(blocked.values()))
         if self._waiting and self._nobody_can_help():
-            why = ("Nobody else is at work who could change this. (Several plates at once need `lab.together`.)"
-                   if len(self._waiting) == 1 else "Everybody waits for somebody else, so this would never change.")
+            why = ("Everybody waits for somebody else, so this would never change." if len(self._waiting) > 1 else
+                   "Nobody else is at work who could change this." +
+                   ("" if self.together else " (Several plates at once need `lab.together`.)"))
             for request, text in [(request, self._problems(request)) for request in self._waiting]:
                 self._refuse(request, PlaceError, f"{text}. {why}")
 

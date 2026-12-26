@@ -78,6 +78,19 @@ async def test_freezer_and_robot_wait_until_their_place_is_empty(tmp_path, monke
     assert [lab.where(plate) for plate in plates] == ["tecan", "freezer", "sealer", "robot.out"]
 
 
+async def test_the_steps_of_pipette_cannot_wait_for_the_lab(tmp_path, monkeypatch):
+    """The robot is busy until its steps end, so they would wait for themselves."""
+    lab = await lab_with_standins(monkeypatch, tmp_path, {"P1": "robot.in", "P2": "tecan"})
+    for call in (lambda: lab.move("P2", "robot.in"), lambda: lab.move("P2", "sealer"), lambda: lab.sleep(60),
+                 lambda: lab.robot.take_in("P1"), lambda: asyncio.gather(lab.robot.take_in("P1"))):
+        async def steps(robot):
+            await call()
+        with pytest.raises(PlaceError, match="busy with the steps of `pipette`"):
+            await soon(lab.robot.pipette(steps))
+    assert (lab.where("P1"), lab.where("P2")) == ("robot.in", "tecan") and lab.truth.calls == []
+    await soon(lab.move("P2", "sealer"))
+
+
 # ---- errors
 
 @pytest.mark.parametrize("answer", ["nothing there", "the command failed"])

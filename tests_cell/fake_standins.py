@@ -12,6 +12,7 @@ class AwaitedClock:
     def __init__(self, clock):
         self._clock = clock
         self.join, self.leave, self.state, self.close = clock.join, clock.leave, clock.state, clock.close
+        self.takes_part = clock.takes_part
 
     async def now(self):
         return self._clock.now()
