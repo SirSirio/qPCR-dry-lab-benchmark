@@ -3,7 +3,7 @@
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const DATA = JSON.parse($('#lab-data').textContent);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const phone = matchMedia('(max-width: 1399px)');
+const phone = matchMedia('(max-width: 759px)');
 const canvas = $('#view'), stage = $('#stage');
 let renderer = null, lab = null;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); } catch (e) { $('#no3d').hidden = false; }
@@ -31,4 +31,11 @@ $$('input[name=version]').forEach(r => r.addEventListener('change', () => show(r
   $('#jobs').innerHTML = DATA.compare.map(j => `<table><caption>${j.name}</caption><thead><tr><td></td><th scope="col">On shelves (main)</th><th scope="col">Beside the pipetting robot</th></tr></thead><tbody>${rows.map(([k, n, u]) => `<tr><th scope="row">${n}</th>${word.map((v, i) => { const x = j[v][k], better = x < j[word[1 - i]][k]; return `<td${better ? ' class="better"' : ''}>${x}${u}${better ? ' <b>better</b>' : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`).join('');
   const d = $('#compare'); $('#compare-open').addEventListener('click', () => d.showModal()); $('#compare-close').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close(); });
 }
+/* parts that fold away, so that the picture gets their room. The choice is kept for the next visit */
+function fold(part, button, first) {
+  let open = first; try { open = (localStorage.getItem('lab-view-' + part) ?? (first ? 'open' : 'closed')) === 'open'; } catch (e) {}
+  const put = () => { $('#app').dataset[part] = open ? 'open' : 'closed'; button.setAttribute('aria-expanded', open); };
+  button.addEventListener('click', () => { open = !open; try { localStorage.setItem('lab-view-' + part, open ? 'open' : 'closed'); } catch (e) {} put(); }); put();
+}
+fold('list', $('#list-toggle'), innerWidth >= 1100); fold('move', $('#move-toggle'), false);
 showTheme(); tab('machines'); show($('input[name=version]:checked').value);

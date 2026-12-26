@@ -151,7 +151,7 @@ const send = message => { if (socket.readyState === WebSocket.OPEN) socket.send(
 $('#run-button').addEventListener('click', () => send({ type: run.run === 'waiting' ? 'start' : run.paused ? 'resume' : 'pause' }));
 $('#run-speed').addEventListener('change', e => send({ type: 'speed', value: +e.target.value }));
 
-document.title = 'Automated lab: live'; $('#title h1').textContent = 'Automated lab, live'; $('[data-tab-b=move]').textContent = 'Plates'; $('#side').append($('#plates')); $('#info').setAttribute('aria-live', 'off');
+document.title = 'Automated lab: live'; $('#title h1').textContent = 'Automated lab, live'; $('[data-tab-b=move]').textContent = 'Plates'; $('#side').append($('#plates')); $('#list-toggle').insertAdjacentHTML('afterend', '<button class="btn fold" id="plates-toggle" aria-controls="plates">Plates</button>'); fold('plates', $('#plates-toggle'), true); $('#info').setAttribute('aria-live', 'off');
 tab('move'); showRun(); showLink(); setInterval(showClock, 100); connect();
 window.labLive = { run: () => run, track, clock };          // small door for tests
 }

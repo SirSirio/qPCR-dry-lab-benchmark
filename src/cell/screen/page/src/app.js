@@ -555,7 +555,7 @@ function tick(dt) {
 const icon = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 function showSim(text) {
   const n = sim.steps.length, run = n && !sim.done;
-  $('#step').textContent = text ?? (!n ? 'Choose two places and press Go, or use a ready route.' : sim.done ? `Done. The ${NOUN[pose.load]} is ${sim.job.at(-1) === BIN ? 'in' : isMain && OWN[sim.job.at(-1)] ? 'on' : 'at'} ${the(sim.job.at(-1))}.` : sim.steps[sim.i].text + '.');
+  $('#step').textContent = text ?? (!n ? '' : sim.done ? `Done. The ${NOUN[pose.load]} is ${sim.job.at(-1) === BIN ? 'in' : isMain && OWN[sim.job.at(-1)] ? 'on' : 'at'} ${the(sim.job.at(-1))}.` : sim.steps[sim.i].text + '.');
   $('#count').textContent = n && !sim.done ? `Step ${sim.i + 1} of ${n}` : ''; $('#bar').style.transform = `scaleX(${sim.done ? 1 : n ? sim.i / n : 0})`;
   const b = $('#play'), label = sim.playing ? 'Pause' : 'Play'; if (b.dataset.l !== label) { b.innerHTML = icon(sim.playing ? 'pause' : 'play') + `<span>${label}</span>`; b.dataset.l = label; } b.disabled = !run; $('#stop').disabled = !n; invalidate();
 }
@@ -564,9 +564,7 @@ const KIND = { silent: 'Silent', error: 'Error', none: 'No answer', gap: 'Open p
 const BASIS = { published: 'published by the maker', proposal: 'our proposal', assumption: 'our assumption', estimate: 'our estimate', 'room plan': 'from our room plan' };
 function showPanel() {
   const p = $('#info'), m = selected && machine(selected);
-  if (!m) { p.innerHTML = `<h2>Look around</h2><p>Click a machine in the picture or in the list. You see what it does, how the program talks to it, and what can go wrong.</p>
-    <dl><div><dt>Room, inside</dt><dd>${room.L} × ${room.W} × ${room.H} mm</dd></div><div><dt>Rail of the arm</dt><dd>${rail.travel} mm of travel</dd></div><div><dt>Floor grid</dt><dd>one square is 500 mm</dd></div></dl>
-    <h3>Move the picture</h3><ul class="keys"><li>Turn: drag, or the arrow keys</li><li>Zoom: wheel, two fingers, or + and -</li><li>Move sideways: right mouse button, two fingers, or Shift and the arrow keys</li></ul>`; return; }
+  if (!m) { p.replaceChildren(); return; }
   const h = heightsOf(m), row = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
   p.innerHTML = `<div class="head"><div><h2>${m.name}</h2><p class="model">${m.model}</p></div><button class="btn quiet" id="close">Close</button></div><p>${m.does}</p><dl>
     ${m.size ? row(m.sizeName ? m.sizeName + ', width × depth × height' : 'Width × depth × height', m.size.map(fmt).join(' × ') + ' mm') : ''}
