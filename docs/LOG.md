@@ -1420,3 +1420,11 @@ of a move, so we now show the way), a machine must be one thing to click on (the
 
 The collision reports work: the arm stops before it touches something and says what, where and when. Already on the first evening they found real mistakes in our own layout; they are listed in
 `docs/plans/15-accurate-3d-in-pylabrobot.md`. All of this is still on branches and not merged.
+
+## 2026-12-27 — All machines modelled, checked by critics, and moving in one lab (plan 15, the night)
+
+One builder for each machine, then for each result a fresh critic who had to prove every finding, then a second full pass. The critics were worth it: they found slots that a lift could not reach, parts that cut each other,
+numbers called "measured" that were not, and a check that did not know the plate in the arm's own hand. The builders found more mistakes of their own while they repaired the list.
+
+The models also showed that the room was partly wrong: six hand-over places were 5 to 73 mm off. The machines were moved, so that the arm's checked ways could stay. All machines, racks, the container and the arm now stand in one simulated lab
+and move while they work. Not merged yet: the whole suite and a critic for the lab as a whole come first.

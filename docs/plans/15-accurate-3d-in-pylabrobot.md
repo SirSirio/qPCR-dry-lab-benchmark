@@ -10,26 +10,23 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-State on 2026-12-27, 0:17. "Draft" = the builder says done. Then a fresh critic checks it, and the builder does a second full pass.
+State on 2026-12-27, 0:47. "Second pass done" = a fresh critic has checked the draft, the builder has fixed the list and gone through everything once more.
 
 | Part | Branch | State |
 |---|---|---|
-| Shared Blender tools, and the MicroSpin (the reference for all machines) | `16-base` | second pass done |
-| Cytomat, warm and cold | `16-cytomat` | critic: 6 must, 9 should; second pass running |
-| Freezer Liconic STX44 | `16-freezer` | critic: 3 must, 10 should; second pass running |
-| Cytation 5, Tecan, a4S sealer, BenchCel 4R, container room with racks and rail | `16-cytation`, `16-tecan`, `16-sealer`, `16-benchcel`, `16-room` | critics done, second passes running |
-| IntelliXcap 96 | `16-capper` | draft done, critic at work |
-| MicroSpin inside the simulated lab; smooth arm; one click takes a whole machine | `17-lab-3d` | works |
-| Collision reports, a module that needs only PyLabRobot (`docs/plr-collisions.md` on that branch) | `15-plr-collisions` | critic: 5 must, 10 should; second pass running |
-| Run panel in PyLabRobot's viewer: play, step, speed, list of steps, "run to here" | `18-run-panel` | works; critic at work |
-| Better look of the 3D view | `19-look` | first version |
-| All machines, the room and the run panel together in one lab | `20-machines` | every machine stands as its model; motions come next |
+| Shared Blender tools; MicroSpin; Cytomat warm and cold; freezer STX44; Cytation 5; Tecan; a4S sealer | `16-base`, `16-cytomat`, `16-freezer`, `16-cytation`, `16-tecan`, `16-sealer` | second pass done |
+| BenchCel 4R, IntelliXcap 96, container room with racks and rail | `16-benchcel`, `16-capper`, `16-room` | second pass running |
+| Collision reports, a module that needs only PyLabRobot (`docs/plr-collisions.md` on that branch) | `18-run-panel` | second pass done |
+| Run panel in PyLabRobot's viewer: play, step, speed, list of steps, "run to here" | `18-run-panel` | critic: 4 must, 9 should; second pass running |
+| Better look of the 3D view: light, shadows, quiet floor, buttons for good views | `19-look` | first version; now the speed with all machines |
+| All machines, the room and the run panel together in one lab | `20-machines` | all machines stand as models and move while they work; next the collision check with the real shapes, then the whole suite, then a critic for the lab as a whole |
 
 **Found on the way**
 
 - Our room has the plate 35 mm too near to the front of the MicroSpin, and 5.5 mm too low (measured in two maker's pictures and a video). In the simulated lab the machine is moved, so the arm's ways stay.
+- A flat plate (14 mm) needs the maker's adapter in the a4S sealer; the lab uses it.
 - MicroSpin: the arm now goes in above the lower edge of the opening, then down, and leaves upwards, as in the maker's video. A flat plate (14 mm) is lower than the arm's straight fingers (33 mm), so
-  beside the plate the fingers still stand in the machine's inner lip. A real arm needs fingers that hang below the hand. Open, a question of hardware.
+  beside the plate the fingers still stand in the machine's inner lip. A real arm needs fingers that hang below the hand. The same at the rails beside the plate of the Cytation 5. Open, a question of hardware.
 - The models show more wrong hand-over places in the room files: Cytomats 66.5 mm to the side (checked twice), Tecan about 40 mm in height, Cytation about 73 mm in height, BenchCel about 40 mm in depth (all three confirmed by a second, independent measurement).
   The machines are moved, the arm's checked ways stay.
 - PyLabRobot does not notice when a plate in the hand of the PF400 hits the arm's own column. Our check now does. The best candidate for a contribution; a bigger, general engine exists there as draft pull request 1470.
