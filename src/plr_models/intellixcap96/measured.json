@@ -1,10 +1,11 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "tray.glb": "dd054842725b31496fd7337b61073b1cda2481a1f5f24f43b9a93a15f366b1dd",
-  "body.glb": "fa808cab91264f1bd04a8c500d5d7d3849e83989b82c112760b506b5e7a41428",
-  "door.glb": "a432872db91b48c5c8a9bf3a9e08e6daabff0788cfcc37f3dfb70c1012396649",
-  "head.glb": "a5f4e4a29e1f4dafbefa07a5f804412c73f2a6a4642beadf7a6cfed7a2a49306"
+  "tray.glb": "3d52f50f78a1f3e5535bd865baf69a6aada759a970c7884bce47755f54e871bb",
+  "body.glb": "5eb00c9b34958985adcbab2712fc560c36a6c4b94156a8a20ad1a1d69ce20b36",
+  "door.glb": "3253ee1ed94f255f3f9d7293833dcbf028d91f26ef58a7c7256c7c157561c92c",
+  "head.glb": "3b92dad7d8151eebb002b9cf96c043dd2f19d1b19e15d122dbdc56927ed6e00d",
+  "drivers.glb": "133d39518d84b9566db7637fe000e3aa51aa26802889ea0644d5a353576f4dee"
  },
  "probes": [
   {
@@ -176,7 +177,7 @@
    ]
   },
   {
-   "glb": "head.glb",
+   "glb": "drivers.glb",
    "from": [
     60,
     130,
@@ -187,6 +188,146 @@
     60.0,
     130.0,
     114.0
+   ]
+  },
+  {
+   "glb": "drivers.glb",
+   "from": [
+    132.5,
+    110,
+    160
+   ],
+   "towards": "-z",
+   "hit": [
+    132.5,
+    110.0,
+    144.5
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    100,
+    64,
+    36
+   ],
+   "towards": "-x",
+   "hit": [
+    75.0,
+    64.0,
+    36.0
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    60.5,
+    114,
+    36
+   ],
+   "towards": "-y",
+   "hit": [
+    60.5,
+    78.5,
+    36.0
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    61,
+    114,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    61.0,
+    114.0,
+    34.0
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    128,
+    300,
+    28
+   ],
+   "towards": "-y",
+   "hit": [
+    128.0,
+    166.5,
+    28.0
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    60
+   ],
+   "towards": "x",
+   "hit": [
+    241.25,
+    4.0,
+    60.0
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    60
+   ],
+   "towards": "-x",
+   "hit": [
+    14.75,
+    4.0,
+    60.0
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    250
+   ],
+   "towards": "-z",
+   "hit": [
+    128.0,
+    4.0,
+    128.29
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    128,
+    20,
+    60
+   ],
+   "towards": "-x",
+   "hit": [
+    18.79,
+    20.0,
+    60.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    128,
+    20,
+    60
+   ],
+   "towards": "x",
+   "hit": [
+    237.21,
+    20.0,
+    60.0
    ]
   }
  ]
