@@ -1,0 +1,11 @@
+{
+  "note": "Lab seconds. A fetch and a store are travel + shovel + travel + shovel + the two gate times = 12 s.",
+  "travel": {"value": 2.5, "label": "estimate: cytomat.md §8, part of the published 12 s; turn and height together"},
+  "half_shovel": {"value": 1.25, "label": "estimate: cytomat.md §8, half of 2.5 s: out and lift, or back in"},
+  "gate_wait": {"value": 0.5, "label": "estimate: cytomat.md §8; most of the opening happens while the handler travels"},
+  "gate": {"value": 1.5, "label": "estimate: cytomat.md §8, part of the published 12 s"},
+  "initialise": {"value": 30, "label": "estimate: cytomat.md §8; the driver allows 300 s"},
+  "shaker_initialise": {"value": 10, "label": "estimate: cytomat.md §8, like a homing move"},
+  "shaker_start_stop": {"value": 5, "label": "estimate: cytomat.md §8; the driver says several seconds"},
+  "climate": {"value": 1200, "label": "estimate: no source; after this time 63 % of a change is done"}
+}

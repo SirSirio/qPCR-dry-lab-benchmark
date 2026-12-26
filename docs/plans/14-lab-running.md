@@ -302,11 +302,11 @@ positions 4096 counts apart, door refuses to open while the rotor turns, `status
 hand-over spot), `store(plate: str) -> None` (from it, into its own old slot), `slots() -> dict[str, int]`, `climate() -> dict`, `stop()`.
 Two racks `cytomat_c2_tower_shaker_23mm_16`, slots 1 to 32. The same mock runs twice, as `incubator` (37 °C) and `cold` (4 °C).
 
-- [ ] Failing tests: `setup()` works over `socket://`; store and fetch move the plate in the world and in PyLabRobot's plate list; a
+- [x] Failing tests: `setup()` works over `socket://`; store and fetch move the plate in the world and in PyLabRobot's plate list; a
       fetch with a plate on the spot gives `CytomatTransferStationOccupiedError`; `take_in` from an empty spot gives
       `CytomatTransferStationEmptyError`; ready is withdrawn after one `ch:bs`; an unknown command gets `er 02`; shaking is set in rpm and
       read back; each run of a move lasts 12 s of lab time (tolerance: one driver question, 0.1 s real).
-- [ ] Implement moves as small steps (gate, turn, shovel, sensor), pass, commit.
+- [x] Implement moves as small steps (gate, turn, shovel, sensor), pass, commit.
 
 ### Task 7: the arm's mock
 
