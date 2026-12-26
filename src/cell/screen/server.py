@@ -69,6 +69,7 @@ class PageServer:
         self.url = f"http://127.0.0.1:{port}/"
         self._names = {f"127.0.0.1:{port}", f"localhost:{port}"}
         lab.changed.append(self._journal_line)
+        self._loop = asyncio.get_running_loop()
         self._watching = asyncio.create_task(self._watch())
         return self
 
@@ -191,6 +192,15 @@ class PageServer:
         else:
             return False
         return True
+
+    # ---- for the play button in PyLabRobot's viewer (src/plr_collisions/viewer.py). Both are called from another thread
+
+    def short_state(self) -> dict:
+        self._loop.call_soon_threadsafe(self._look_now.set)         # a fresh look, for the next question
+        return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
+
+    def order_from_a_thread(self, order: dict) -> None:
+        asyncio.run_coroutine_threadsafe(self._obey(json.dumps(order)), self._loop).result(5)
 
     # ---- plain web requests
 

@@ -19,6 +19,9 @@ from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder
 from pylabrobot.resources.resource_holder import get_child_location
 from pylabrobot.visualizer3D.facility import Facility
 
+from src.plr_models.common.parts import NOTHING, mesh, values
+from src.plr_models.microspin.resource import MicroSpin as MicroSpinModel
+
 from ..rooms.room import CARRIAGE_START, GRIP_ABOVE_SEAT, HEIGHT_AT_Z0, JAW_WIDTH, RAIL_Y, Room
 from .incubator import SIZE, new_plate
 from .places import SLOTS, STORES, is_bucket
@@ -58,19 +61,21 @@ class SimulatedRoom:
         """`obstacles`: name -> (x, y, z, width, depth, height), things that should not be there."""
         self.room, self.centrifuge = room, centrifuge
         self.tree = Facility("room", *room.size)
-        self.at_door: str | None = None             # the bucket that the arm can reach; None while the door is shut
+        self._at_door: str | None = None
         self._arm: Resource | None = None
         self._hand: Resource | None = None
         self._nests: dict[str, ResourceHolder] = {}
         self.incubators = {store: self._incubator(store, incubator_backends[store]) for store in STORES}
-        self._stand("centrifuge", centrifuge)
         self._stand("robot", STARlet(simulation=True, name="robot", extension_housing=False))     # our plate spots stand at its open left side
         real = {FURNITURE[machine] for machine in (*STORES, "centrifuge", "robot")}
         self.solids = {f"{name} (box)": box for name, box in room.boxes.items() if name not in real} | (obstacles or {})
+        self.microspin = self._centrifuge(centrifuge)
         for name, (x, y, z, *size) in self.solids.items():      # all other things are plain boxes
             self.tree.assign_child_resource(Resource(name, *size), Coordinate(x, y, z))
         self._nests |= {"centrifuge.bucket1": centrifuge.bucket1, "centrifuge.bucket2": centrifuge.bucket2}
         for place in dict.fromkeys(map(room.canonical, room.places())):
+            if is_bucket(place):                # it hangs in the rotor: see `_centrifuge`
+                continue
             spot = room.spot(place)
             nest = self._nests.get(place)
             if nest is None:
@@ -81,6 +86,19 @@ class SimulatedRoom:
             nest.rotate_to(z=90 if along_y else 0)
             corner = Coordinate(SHORT / 2, -LONG / 2, 0) if along_y else Coordinate(-LONG / 2, -SHORT / 2, 0)
             nest.location = Coordinate(spot.x, spot.y, spot.seat) + corner - nest.parent.get_absolute_location()
+
+    @property
+    def at_door(self) -> str | None:
+        """The bucket that the arm can reach; None while the door is shut."""
+        return self._at_door
+
+    @at_door.setter
+    def at_door(self, bucket: str | None) -> None:
+        self._at_door = bucket
+        if bucket and is_bucket(bucket):
+            self.microspin.show_bucket(int(bucket[-1]))
+        x, y, z = self._door_shut
+        self._door.location = Coordinate(x, y, 0 if bucket else z)      # open: out of the way, inside the solid base
 
     # ---- the machines
 
@@ -94,6 +112,41 @@ class SimulatedRoom:
         for slot in SLOTS:                                              # 1 to 16 are tower 1, 17 to 32 are tower 2
             self._nests[f"{store}.slot{slot}"] = towers[(slot - 1) // 16].sites[(slot - 1) % 16]
         return incubator
+
+    def _centrifuge(self, centrifuge: Centrifuge) -> MicroSpinModel:
+        """PyLabRobot's centrifuge gets our 3D model, and its two buckets are the ones in the rotor of the model.
+
+        The machine stands so that bucket 1 is at the place where the arm hands over. The room was drawn before we knew the
+        machine well: measured, the plate is 35 mm deeper inside and 5.5 mm higher. So the machine stands that much nearer to the
+        arm than in rooms/*.json, and its frame is that much lower. The ways of the arm stay as they are.
+        """
+        model = MicroSpinModel("microspin")
+        for old in (centrifuge.bucket1, centrifuge.bucket2):
+            old.unassign()
+        centrifuge.bucket1, centrifuge.bucket2 = model.plate_places[1], model.plate_places[2]
+        centrifuge._size_x, centrifuge._size_y, centrifuge._size_z = (wide, deep, _) = model.spec["size"]
+        centrifuge.mesh = mesh(NOTHING)                 # the model is the picture, not this box
+        spot = self.room.spot("centrifuge.bucket1")
+        from_the_back = next(iter(spot.grips.values()))[0].inward[1] < 0       # the arm comes in against y: the front looks that way
+        model.rotate_to(z=180 if from_the_back else 0)
+        centrifuge.assign_child_resource(model, Coordinate(wide, deep, 0) if from_the_back else Coordinate.zero())
+        self.tree.assign_child_resource(centrifuge, Coordinate.zero())
+        plate = centrifuge.bucket1.get_absolute_location("c", "c", "b")
+        centrifuge.location = corner = Coordinate(spot.x - plate.x, spot.y - plate.y, spot.seat - plate.z)
+        x, y, z, w, d, _ = self.solids["microspin_frame (box)"]
+        self.solids["microspin_frame (box)"] = (x, y, z, w, d, corner.z - z)
+        shell = Resource("centrifuge_shell", wide, deep, 0)
+        for name, (*at, w, d, h) in _solid_parts(model).items():
+            part = Resource(f"centrifuge_{name}", w, d, h)
+            shell.assign_child_resource(part, Coordinate(*at))
+            if name == "door":
+                self._door, self._door_shut = part, at
+        for part in (shell, *shell.children):
+            part.mesh = mesh(NOTHING)
+        shell.rotate_to(z=model.rotation.z)
+        self.tree.assign_child_resource(shell, corner + model.location)
+        centrifuge.backend.model = model                # it moves the door, the rotor and the buckets: simulated.py
+        return model
 
     def _stand(self, machine: str, resource: Resource) -> None:
         self.tree.assign_child_resource(resource, Coordinate(*self.room.boxes[FURNITURE[machine]][:3]))
@@ -210,6 +263,28 @@ class SimulatedRoom:
             across = ways[0].inward[1] != 0
             return 90 if across == (sides == "long") else 0
         return 0
+
+
+def _solid_parts(model: MicroSpinModel) -> dict[str, tuple]:
+    """The centrifuge for the collision check: name -> (x, y, z, width, depth, height), in the frame of the model.
+
+    Boxes around the real opening, and the shut door in it. The sides follow the round body in steps. A little larger than
+    the machine everywhere, except inside the chamber: there the check knows only the floor and the axle, not the rotor's arms.
+    """
+    v, (wide, deep, high) = values(model.spec), model.spec["size"]
+    r, half, floor, edge = v["body radius"], v["opening half width"], v["chamber floor"], v["opening bottom"]
+    back = r - v["opening back from axis"]                              # so far the opening goes in, seen from above
+    lip = r - math.sqrt(v["chamber inner radius"] ** 2 - half ** 2)     # and so deep is its lower edge
+    axle, under = r - 15, v["chamber top"]
+    parts = {"base": (0, 0, 0, wide, deep, floor), "lip": (r - half, 0, floor, 2 * half, lip, edge - floor),
+             "back": (0, axle, floor, wide, deep - axle, high - floor), "cover": (0, back, under, wide, axle - back, high - under),
+             "door": (r - half, 0, edge, 2 * half, back, high - edge)}
+    steps = (r - math.sqrt(r ** 2 - half ** 2), 35, 60, 90, axle)
+    for k, (near, far) in enumerate(zip(steps, steps[1:]), 1):
+        out = math.sqrt(r ** 2 - (r - far) ** 2)                        # half the width of the round body there
+        parts[f"left{k}"] = (r - out, near, floor, out - half, far - near, high - floor)
+        parts[f"right{k}"] = (r + half, near, floor, out - half, far - near, high - floor)
+    return parts
 
 
 def _near(plate: Plate, x: float, y: float, seat: float) -> bool:

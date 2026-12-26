@@ -65,6 +65,7 @@ PLACES = [(version, place) for version in "gf" for place, spot in ((name, Room.l
 async def test_no_way_hits_anything(version, place):
     watch = await go_everywhere(version, place, Room.load(version).spot(place).grips)
     assert watch.checks > 40        # a collision would have ended the trip with an error
+    print([found["text"] for found in watch.reported])
     assert {found["thing"]: found["gap"] for found in watch.reported} == VERY_CLOSE.get((version, place), {})
 
 

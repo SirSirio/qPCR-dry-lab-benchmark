@@ -91,9 +91,12 @@ class Workflow:
         viewer = await self.simulation.open_viewer() if self.wanted.viewer else None
         try:
             if viewer:
-                open_in_browser(viewer.url, "PyLabRobot's own viewer is at")
-            open_in_browser(page.url)               # prints the address, too
-            print("Press Start on the page.")
+                viewer.state, viewer.order = page.short_state, page.order_from_a_thread
+                open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # it has a play button of its own
+                print(f"The lab is shown at {page.url}\nPress Play in the viewer, or Start on the page.")
+            else:
+                open_in_browser(page.url)           # prints the address, too
+                print("Press Start on the page.")
             await page.wait_for_start()             # after it the clock runs, at the speed chosen on the page
             code, message = await self._experiment(main, lab)
             await page.status("finished" if code == DONE else "failed", message)

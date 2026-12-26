@@ -30,7 +30,7 @@ from pylabrobot.visualizer3D import Viewer3D
 from src.plr_collisions.viewer import CollisionView
 
 from ..rooms.room import forward
-from ..times import rpm_for, timing
+from ..times import g_at, rpm_for, timing
 from ..times.motion import plan
 from .arm import NAMES, ArmControl, CollisionAhead
 from .centrifuge import DOOR_CLOSED, DOOR_OPEN, CentrifugeControl
@@ -43,6 +43,8 @@ from .standins import stand_ins
 
 MARK = "(simulated) "
 RAIL_LIMITS, Z_LIMITS = [-1000, 1000], [1.5, 1161.5]    # mm, of our arm; the one recorded in PyLabRobot has no rail and a short column
+PICTURE = 0.04                                          # real seconds from one position of a moving part to the next
+MOST_TURN = 37                                          # degrees between two of them: a faster rotor would seem to stand or to turn back
 FULLY_SHUT = 2                                          # mm from the end of the jaws' way, as in PyLabRobot's `sense_fully_closed`
 
 
@@ -125,6 +127,7 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
         self.messages = SimulatedMessages()
         self._clock, self._times = clock, timing("microspin")
         self._homed = self._open = False
+        self.model = None               # the 3D model, from simulated_room.py; without it only the time passes
 
     async def setup(self):
         await quietly(super().setup(), self.messages.received)
@@ -145,15 +148,39 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
         self._homed = True
 
     async def go_to_bucket1(self):
-        await self._present(super().go_to_bucket1())
+        await self._present(1, super().go_to_bucket1())
 
     async def go_to_bucket2(self):
-        await self._present(super().go_to_bucket2())
+        await self._present(2, super().go_to_bucket2())
 
-    async def _present(self, printing) -> None:
+    async def _present(self, bucket: int, printing) -> None:
+        """The door shuts, the rotor turns the bucket to the front, the door opens."""
         await quietly(printing, self.messages.received)
-        await self._clock.work(self._times["open"])
+        whole, door = self._times["open"], self._times["door"]
+        begin, was_open = self.model.rotor.value if self.model else 0, self._open
+        way = ((0 if bucket == 1 else 180) - begin + 180) % 360 - 180
+
+        def draw(t: float) -> None:
+            self.model.door.open_to(max((1 - t / door) if was_open else 0, (t - whole + door) / door, 0))
+            self.model.rotor.turn_to(begin + way * min(max((t - door) / (whole - 2 * door), 0), 1))
+        await self._work(whole, draw)
         self._open = True
+
+    async def _work(self, seconds: float, draw) -> None:
+        """Lab time passes, and meanwhile the model moves: `draw(t)` is called again and again with the seconds since the start."""
+        if not self.model:
+            await self._clock.work(seconds)
+            return
+        start = await self._clock.now()
+        work = asyncio.create_task(self._clock.work(seconds, since=start))
+        try:
+            while not work.done():
+                draw(min(max(await self._clock.now() - start, 0), seconds))
+                await asyncio.wait({work}, timeout=PICTURE)
+            await work
+            draw(seconds)
+        finally:
+            work.cancel()               # does nothing, unless we were cancelled ourselves
 
     async def spin(self, g: float, duration: float, acceleration: float = 0.5, deceleration: float = 0.5):
         """PyLabRobot's simulator takes any number, and does not know `deceleration`. The real driver refuses what we refuse."""
@@ -166,8 +193,16 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
         shut_door = self._times["door"] if self._open else 0
         speed_up = rpm / (acceleration * self._times["speed_up_rpm_per_s"])
         brake = rpm / (deceleration * self._times["brake_rpm_per_s"])
+        whole = shut_door + speed_up + round(duration) + brake
+
+        def draw(t: float) -> None:
+            if shut_door:
+                self.model.door.open_to(max(1 - t / shut_door, 0))
+            now = rpm * max(min((t - shut_door) / speed_up, 1, (whole - t) / brake), 0)
+            self.model.rotor.turn_to((self.model.rotor.value + min(now * 6 * PICTURE, MOST_TURN)) % 360)
+            self.model.swing_buckets(self.model.swing_at(g_at(now)))
         self._open = False
-        await self._clock.work(shut_door + speed_up + round(duration) + brake)
+        await self._work(whole, draw)
 
 
 # ---- the incubators

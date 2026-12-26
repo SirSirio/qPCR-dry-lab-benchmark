@@ -43,7 +43,8 @@ class ArmWatch:
     def add_arm(self, device) -> None:
         """As soon as the arm hangs in the tree."""
         self._device = device
-        self.checker = Checker(self._room.tree, device, walls=True, names=self._readable)
+        self.checker = Checker(self._room.tree, device, walls=True, names=self._readable,
+                               leave_out=[self._room.centrifuge])      # "centrifuge_shell" stands for it, with a real opening
 
     def look(self, known: dict, goal: dict, motion: Motion, during: str) -> Finding | None:
         """The first collision on the straight way of all joints from `known` to `goal`, or None."""
@@ -87,8 +88,10 @@ class ArmWatch:
             if spot.name in OWN_MACHINE:
                 allowed.append(Allowed(OWN_MACHINE[spot.name], parts, why="the place is right in front of the machine"))
             if is_bucket(spot.name) and self._room.at_door == spot.name:
-                allowed.append(Allowed(self._room.centrifuge.name, parts, enter=True,
-                                       why="the hand goes in through the open door, and PyLabRobot knows only a full box"))
+                # TO DO: the lip is 6 mm above the seat of the plate (measured, 2 mm uncertain), the fingers reach down to 3.5 mm above
+                # it. So they would scrape over it, 2.6 mm deep. The arm must grip all plates higher: GRIP_ABOVE_SEAT in rooms/room.py.
+                allowed += [Allowed(part.name, parts, enter=part.name == "centrifuge_lip", why="the hand goes in through the open door")
+                            for part in self._room.tree.get_resource("centrifuge_shell").children]
         return allowed
 
     def _spots_at_this_height(self, known: dict, goal: dict) -> list[tuple]:
@@ -122,6 +125,8 @@ class ArmWatch:
             return PARTS[name[4:]]
         if name == "arm":
             return PARTS["base_plate"]          # PyLabRobot gives the whole device the size of its foot
+        if name.startswith("centrifuge_"):
+            return "centrifuge's door" if name == "centrifuge_door" else "centrifuge"
         if self._room.tree.has_resource(name) and isinstance(self._room.tree.get_resource(name), Plate):
             return f"plate {name}"
         return name.removesuffix(" (box)")

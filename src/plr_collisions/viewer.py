@@ -42,6 +42,8 @@ class CollisionView:
 
     def __init__(self, viewer: Viewer3D, port: int = 0, say: Callable[[Finding], str] = str):
         self.viewer, self.found, self.say = viewer, [], say
+        self.state: Callable[[], Optional[dict]] = lambda: None     # {"run", "paused", "speed", "time"}: then the page shows a play button
+        self.order: Callable[[dict], None] = lambda order: None     # gets what the player pressed: {"type": "start"}, ... From another thread
         self._port, self._server = port, None  # type: int, Optional[http.server.ThreadingHTTPServer]
 
     @property
@@ -86,6 +88,8 @@ def _handler(view: CollisionView) -> type:
                 self.answer(403)                            # a page from elsewhere must not read ours under another name
             elif path == OURS + "findings.json":
                 self.answer(200, json.dumps(view.as_data()).encode(), "application/json")
+            elif path == OURS + "run.json":
+                self.answer(200, json.dumps(view.state()).encode(), "application/json")
             elif path.startswith(OURS):
                 file = STATIC / path[len(OURS):]
                 if file.resolve().parent == STATIC.resolve() and file.is_file():
@@ -94,6 +98,16 @@ def _handler(view: CollisionView) -> type:
                     self.answer(404)
             else:
                 self.hand_on(path)
+
+        def do_POST(self) -> None:
+            """Only our own page may steer: a browser always says where such a request comes from."""
+            host, length = self.headers.get("Host", ""), int(self.headers.get("Content-Length") or 0)
+            if urlsplit(f"//{host}").hostname not in OWN_NAMES or self.headers.get("Origin") != f"http://{host}" or self.path != OURS + "order" \
+                    or length > 1000:
+                self.close_connection = True
+                return self.answer(403)
+            view.order(json.loads(self.rfile.read(length)))
+            self.answer(200, b"{}", "application/json")
 
         def hand_on(self, path: str) -> None:
             """The answer of PyLabRobot's own server."""
