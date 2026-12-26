@@ -10,12 +10,25 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-| Part | Branch | State on 2026-12-26 |
+State on 2026-12-26, 23:00. "Draft" = the builder says done. Then a fresh critic checks it, and the builder does a second full pass.
+
+| Part | Branch | State |
 |---|---|---|
-| Collision reports, with the ideas of the older qPCR twin (`src/twin/collisions.py`); a module that needs only PyLabRobot | `15-plr-collisions` | started |
-| Shared Blender tools, and the MicroSpin | `16-base` | started |
-| Cytomat (warm and cold), Cytation 5, Tecan, a4S sealer, IntelliXcap 96, BenchCel 4R, freezer STX44 | `16-cytomat`, `16-cytation`, `16-tecan`, `16-sealer`, `16-capper`, `16-benchcel`, `16-freezer` | started, one builder each |
-| Container room, racks, rail of the arm | `16-room` | started |
+| Shared Blender tools, and the MicroSpin (the reference for all machines) | `16-base` | draft done; seen by the owner in the lab: "very good"; critic at work |
+| MicroSpin inside the simulated lab: door, rotor and buckets move with the experiment; smooth arm; one click takes a whole machine | `17-lab-3d` | works, its tests pass; whole suite not run yet |
+| Collision reports, a module that needs only PyLabRobot (`docs/plr-collisions.md` on that branch) | `15-plr-collisions` | draft done, 733 tests pass |
+| Run panel in PyLabRobot's viewer: play, step, speed, list of steps, "run to here" | `18-run-panel` | first version works |
+| Better look of the 3D view | `19-look` | started |
+| Cytomat (warm and cold), BenchCel 4R | `16-cytomat`, `16-benchcel` | first complete stage |
+| Cytation 5, Tecan, a4S sealer, IntelliXcap 96, freezer STX44 | `16-cytation`, `16-tecan`, `16-sealer`, `16-capper`, `16-freezer` | in work |
+| Container room, racks, rail of the arm | `16-room` | in work |
+
+**Found on the way**
+
+- Our room has the plate 35 mm too near to the front of the MicroSpin, and 5.5 mm too low (measured in two maker's pictures and a video). In the simulated lab the machine is moved, so the arm's ways stay.
+- The arm's fingers would scrape about 3 mm over the lower edge of the MicroSpin's opening. Plates must be gripped a little higher. Open.
+- Two ways of the arm at the middle turning place hit the plate that stands there. They are taken out on the collision branch.
+- PyLabRobot's viewer: a page that is opened or reloaded after a plate has moved can stay empty. A possible first, small contribution.
 
 The Hamilton STARlet and the PF400 arm come from PyLabRobot itself.
 
@@ -28,6 +41,8 @@ The Hamilton STARlet and the PF400 arm come from PyLabRobot itself.
 | A newer Blender, and the skill sets text-to-cad, blender-skills (EL4CTEO), blender-to-web and blender-anything where they help | owner |
 | Blender 5.2 LTS, used only by script. Skill sets are pinned copies to read; the program of text-to-cad is not run, because it sends usage data and updates itself. Its library build123d may be used alone | builder |
 | Learning PyLabRobot goes on in a separate chat that changes no code of the lab | owner |
+| A machine is one thing in the picture: no helper boxes, one click takes all of it. Only parts that move are separate | owner |
+| Every result of a builder is a first draft: a critic, then a second full pass, a third if there is time | owner |
 | Direction: machines in 3D and collision reports together, as a better simulation environment that can stand in for a physical lab. A contribution to PyLabRobot is wanted | owner |
 
 Open: does PyLabRobot's viewer replace our own page? In which form and size to contribute? Each post there still needs the owner's yes.

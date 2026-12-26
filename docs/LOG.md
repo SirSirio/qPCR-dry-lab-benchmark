@@ -1411,3 +1411,12 @@ of collisions, as the older qPCR twin already gives. Perhaps a contribution to P
 For the models: Blender 5.2 LTS (portable, from the official site), and four public skill sets for modelling, pinned and read before use. Nobody has photos or manuals of the machines, so the sources are public documents, photos and
 videos; three subagents take still pictures and measured motions from videos. These pictures stay out of this repository. Learning PyLabRobot, the main goal, goes on in its own chat with
 `docs/cell/first-experiment.md`.
+
+## 2026-12-26 — The first accurate machine stands in the lab (plan 15, first evening)
+
+The MicroSpin is modelled from the maker's pictures and videos, with a door, a rotor and two buckets that move. It stands in the simulated lab, in PyLabRobot's own viewer, and does what the experiment says.
+The owner looked at it: very good, the reference for all other machines. Three wishes came from that look, and all three are built in a first version: the arm must not jump (PyLabRobot's simulator knows only the end
+of a move, so we now show the way), a machine must be one thing to click on (the boxes of the collision check are out of sight), and the list of steps from the older qPCR view must come back.
+
+The collision reports work: the arm stops before it touches something and says what, where and when. Already on the first evening they found real mistakes in our own layout; they are listed in
+`docs/plans/15-accurate-3d-in-pylabrobot.md`. All of this is still on branches and not merged.
