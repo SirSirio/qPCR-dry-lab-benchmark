@@ -713,7 +713,7 @@
    "uncertainty": "1"
   },
   {
-   "what": "cable cover x, z",
+   "what": "legend plate x, z",
    "value": [
     416.5,
     466,
@@ -721,7 +721,7 @@
     603.5
    ],
    "unit": "mm",
-   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions; its blue-grey colour and the print with the names of the connectors: Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 25.5 s",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -968,7 +968,7 @@
    "uncertainty": "0"
   },
   {
-   "what": "tallest plate in a tower",
+   "what": "tallest plate in a slot",
    "value": 18,
    "unit": "mm",
    "source": "Thermo brochure FL81014 (2025), https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
@@ -1267,7 +1267,7 @@
    "what": "stacker slots",
    "value": 21,
    "unit": "1",
-   "source": "Thermo software manual 50069763 p. 19: two stackers of pitch 23 with 21 plates each, https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1",
+   "source": "Thermo software manual 50069763 p. 19: two stackers of pitch 23 with 21 plates each, https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1; 21 plates in each stacker are seen in Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 12.4 s; 21 plates in each stacker are seen in Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 12.4 s",
    "label": "published",
    "uncertainty": "0"
   },
@@ -1286,9 +1286,94 @@
    "what": "stacker first slot above base",
    "value": 17.6,
    "unit": "mm",
-   "source": "PyLabRobot legacy/storage/cytomat/racks.py ('roughly measured')",
+   "source": "PyLabRobot legacy/storage/cytomat/racks.py ('roughly measured'); checked with Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s: 21 plates at 18.70 pixels = 23 mm, the lowest stands 15 mm above the shelf plate; checked with Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s: 21 plates at 18.70 pixels = 23 mm, the lowest stands 15 mm above the shelf plate",
    "label": "code",
-   "uncertainty": "3"
+   "uncertainty": "4"
+  },
+  {
+   "what": "gate cover word x, z",
+   "value": [
+    141,
+    309,
+    370,
+    399
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, rear and isometric view, measured: thick slanted outline letters in a band; their colour is not known",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "gate cover band z",
+   "value": [
+    365.4,
+    404.4
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, rear view, measured",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "gate cover sign x, z",
+   "value": [
+    141,
+    191,
+    303,
+    351
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, rear view, measured; the sign inside is not readable, it looks like the crushed hand on the older machine (seller's photos, see NOTES.md)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "shovel blade thickness",
+   "value": 2,
+   "unit": "mm",
+   "source": "must fit under a plate of 18 mm at a pitch of 23 mm, with the depth it goes in under the seat",
+   "label": "estimate",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "time to take or put down a plate",
+   "value": 0.55,
+   "unit": "s",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 37.6 to 38.2 s: from below the seat until the plate stands clear",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "time of a short lift",
+   "value": 0.3,
+   "unit": "s",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 25.25 to 25.55 s: pause between shovel in and turn",
+   "label": "measured",
+   "uncertainty": "0.15"
+  },
+  {
+   "what": "glass plug x, z",
+   "value": [
+    220,
+    423
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s, measured: white plug in the middle of the glass",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "C425 box in front of the spindle x, z",
+   "value": [
+    100,
+    320,
+    120,
+    155
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s (machine with plain stackers), measured",
+   "label": "measured",
+   "uncertainty": "10"
   }
  ],
  "parts": [
@@ -1311,12 +1396,12 @@
    "glb": "../door_hose.glb",
    "at": [
     466.6,
-    104.6,
+    105.11,
     666.0
    ],
    "size": [
     20.8,
-    20.8,
+    19.78,
     196.0
    ]
   },
@@ -1373,7 +1458,7 @@
    "size": [
     93.5,
     56.0,
-    94.0
+    68.0
    ],
    "on": "handler"
   },
@@ -1397,12 +1482,12 @@
    "glb": "../shovel.glb",
    "at": [
     216.5,
-    359.72,
+    356.92,
     207.1
    ],
    "size": [
     72.0,
-    159.16,
+    166.96,
     37.9
    ],
    "on": "arm"
@@ -1469,14 +1554,14 @@
    "part": "lift",
    "kind": "slide",
    "axis": "z",
-   "from": 194,
-   "to": 640,
+   "from": 196,
+   "to": 670,
    "unit": "mm",
    "seconds": 2.0,
-   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 17.9 to 19.9 s from a high slot to the station, so about 2 s for the whole way. The value is the height of the top of the shovel",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 17.9 to 19.8 s: from a high slot down to the station; the ends of the way follow from the lowest and the highest slot. The value is the height of the top of the shovel",
    "label": "estimate",
    "drawn_at": 214,
-   "rest": 214
+   "rest": 222
   },
   {
    "part": "arm",
@@ -1486,7 +1571,7 @@
    "to": 180,
    "unit": "deg",
    "seconds": 1.05,
-   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 25.55 to 26.60 s and 35.30 to 36.40 s. 0 = to the station, 90 = to the left (at rest), 180 = to the towers",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 25.55 to 26.60 s and 35.30 to 36.40 s. 0 = to the station, 180 = to the towers; rest at 180: the motor is seen through the opening before the gate shuts (27.1 s) and when it opens (34.7 s)",
    "label": "measured",
    "pivot": [
     252.5,
@@ -1494,7 +1579,7 @@
     0
    ],
    "drawn_at": 0,
-   "rest": 90
+   "rest": 180
   },
   {
    "part": "shovel",
@@ -1540,6 +1625,7 @@
     200.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1551,6 +1637,7 @@
     223.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1562,6 +1649,7 @@
     246.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1573,6 +1661,7 @@
     269.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1584,6 +1673,7 @@
     292.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1595,6 +1685,7 @@
     315.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1606,6 +1697,7 @@
     338.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1617,6 +1709,7 @@
     361.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1628,6 +1721,7 @@
     384.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1639,6 +1733,7 @@
     407.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1650,6 +1745,7 @@
     430.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1661,6 +1757,7 @@
     453.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1672,6 +1769,7 @@
     476.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1683,6 +1781,7 @@
     499.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1694,6 +1793,7 @@
     522.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1705,6 +1805,7 @@
     545.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1716,6 +1817,7 @@
     568.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1727,6 +1829,7 @@
     591.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1738,6 +1841,7 @@
     614.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1749,6 +1853,7 @@
     637.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1760,6 +1865,7 @@
     660.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1771,6 +1877,7 @@
     200.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1782,6 +1889,7 @@
     223.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1793,6 +1901,7 @@
     246.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1804,6 +1913,7 @@
     269.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1815,6 +1925,7 @@
     292.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1826,6 +1937,7 @@
     315.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1837,6 +1949,7 @@
     338.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1848,6 +1961,7 @@
     361.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1859,6 +1973,7 @@
     384.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1870,6 +1985,7 @@
     407.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1881,6 +1997,7 @@
     430.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1892,6 +2009,7 @@
     453.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1903,6 +2021,7 @@
     476.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1914,6 +2033,7 @@
     499.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1925,6 +2045,7 @@
     522.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1936,6 +2057,7 @@
     545.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1947,6 +2069,7 @@
     568.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1958,6 +2081,7 @@
     591.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1969,6 +2093,7 @@
     614.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1980,6 +2105,7 @@
     637.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
   },
@@ -1991,8 +2117,417 @@
     660.6
    ],
    "turn": 270,
+   "highest": 18,
    "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
    "label": "estimate"
+  }
+ ],
+ "probes": [
+  {
+   "what": "station corner top z",
+   "glb": "body.glb",
+   "from": [
+    215,
+    549,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "station plate centre x, y, z",
+   "glb": "body.glb",
+   "from": [
+    215,
+    560,
+    400
+   ],
+   "towards": "-z",
+   "index": 2,
+   "within": 0.6
+  },
+  {
+   "what": "station platform z",
+   "glb": "body.glb",
+   "from": [
+    240,
+    600,
+    400
+   ],
+   "towards": "-z",
+   "index": 1
+  },
+  {
+   "what": "station nest size x, y",
+   "glb": "body.glb",
+   "from": [
+    252.5,
+    800,
+    205
+   ],
+   "towards": "-y",
+   "value": 675.5
+  },
+  {
+   "what": "station nest size x, y",
+   "glb": "body.glb",
+   "from": [
+    218,
+    800,
+    210
+   ],
+   "towards": "-y",
+   "value": 687
+  },
+  {
+   "what": "station nest size x, y",
+   "glb": "body.glb",
+   "from": [
+    400,
+    672,
+    205
+   ],
+   "towards": "-x",
+   "value": 302
+  },
+  {
+   "what": "station nest size x, y",
+   "glb": "body.glb",
+   "from": [
+    100,
+    672,
+    205
+   ],
+   "towards": "x",
+   "value": 203
+  },
+  {
+   "what": "free height over station",
+   "glb": "body.glb",
+   "from": [
+    250,
+    536,
+    214.5
+   ],
+   "towards": "z",
+   "zero": 214
+  },
+  {
+   "what": "gate cover sides stand out",
+   "glb": "body.glb",
+   "from": [
+    110,
+    800,
+    400
+   ],
+   "towards": "-y",
+   "zero": 511
+  },
+  {
+   "what": "gate cover middle stands out",
+   "glb": "body.glb",
+   "from": [
+    300,
+    800,
+    440
+   ],
+   "towards": "-y",
+   "zero": 511
+  },
+  {
+   "what": "gate cover middle x",
+   "glb": "body.glb",
+   "from": [
+    250,
+    560,
+    330
+   ],
+   "towards": "x",
+   "index": 1
+  },
+  {
+   "what": "gate cover middle x",
+   "glb": "body.glb",
+   "from": [
+    250,
+    560,
+    330
+   ],
+   "towards": "-x",
+   "index": 0
+  },
+  {
+   "what": "gate opening x",
+   "glb": "body.glb",
+   "from": [
+    250,
+    500,
+    250
+   ],
+   "towards": "x",
+   "index": 1
+  },
+  {
+   "what": "gate opening x",
+   "glb": "body.glb",
+   "from": [
+    250,
+    500,
+    250
+   ],
+   "towards": "-x",
+   "index": 0
+  },
+  {
+   "what": "gate opening bottom z",
+   "glb": "body.glb",
+   "from": [
+    250,
+    500,
+    250
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "gate opening top z",
+   "glb": "body.glb",
+   "from": [
+    250,
+    500,
+    250
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "width",
+   "glb": "body.glb",
+   "from": [
+    800,
+    300,
+    600
+   ],
+   "towards": "-x",
+   "within": 1.2
+  },
+  {
+   "what": "depth without station",
+   "glb": "body.glb",
+   "from": [
+    430,
+    900,
+    700
+   ],
+   "towards": "-y",
+   "within": 1.2
+  },
+  {
+   "what": "height with feet",
+   "glb": "body.glb",
+   "from": [
+    228,
+    300,
+    2000
+   ],
+   "towards": "-z",
+   "within": 1.2
+  },
+  {
+   "what": "side cabinet front y",
+   "glb": "body.glb",
+   "from": [
+    520,
+    -200,
+    600
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "stacker first slot above base",
+   "glb": "body.glb",
+   "from": [
+    78,
+    200,
+    199.9
+   ],
+   "towards": "z",
+   "value": 200.55
+  },
+  {
+   "what": "stacker first slot above base",
+   "glb": "body.glb",
+   "from": [
+    78,
+    200,
+    672
+   ],
+   "towards": "-z",
+   "value": 660.55
+  }
+ ],
+ "solid": [
+  {
+   "what": "corner of the station, left at the gate",
+   "box": [
+    282.4,
+    545,
+    201.5,
+    302,
+    565,
+    217
+   ]
+  },
+  {
+   "what": "corner of the station, right at the gate",
+   "box": [
+    203,
+    545,
+    201.5,
+    222.6,
+    565,
+    217
+   ]
+  },
+  {
+   "what": "corner of the station, left outside",
+   "box": [
+    282.4,
+    667,
+    201.5,
+    302,
+    687,
+    217
+   ]
+  },
+  {
+   "what": "corner of the station, right outside",
+   "box": [
+    203,
+    667,
+    201.5,
+    222.6,
+    687,
+    217
+   ]
+  },
+  {
+   "what": "platform of the station",
+   "box": [
+    214.5,
+    555,
+    201.5,
+    290.5,
+    676,
+    208
+   ]
+  },
+  {
+   "what": "foot of the station",
+   "box": [
+    188,
+    511,
+    60,
+    318,
+    573,
+    201.5
+   ]
+  },
+  {
+   "what": "gate cover, left box seen from the machine's front",
+   "box": [
+    90.5,
+    511,
+    297.4,
+    138.2,
+    571.5,
+    473.3
+   ]
+  },
+  {
+   "what": "gate cover, right box",
+   "box": [
+    318,
+    511,
+    297.4,
+    366.8,
+    571.5,
+    473.3
+   ]
+  },
+  {
+   "what": "gate cover, middle",
+   "box": [
+    138.2,
+    511,
+    297.4,
+    318,
+    537,
+    473.3
+   ]
+  },
+  {
+   "what": "gate frame, left",
+   "box": [
+    91.5,
+    511,
+    160,
+    112.5,
+    540,
+    303.4
+   ]
+  },
+  {
+   "what": "gate frame, right",
+   "box": [
+    344.8,
+    511,
+    160,
+    365.8,
+    540,
+    303.4
+   ]
+  },
+  {
+   "what": "gas filters with nipples",
+   "box": [
+    482,
+    511,
+    457,
+    542,
+    551,
+    592
+   ]
+  },
+  {
+   "what": "plugs and mains plug",
+   "box": [
+    485,
+    511,
+    164,
+    543,
+    548,
+    365
+   ]
+  },
+  {
+   "what": "overpressure outlet",
+   "box": [
+    77.4,
+    511,
+    99,
+    125.4,
+    542,
+    147
+   ]
+  },
+  {
+   "what": "rear wall of the cabinet",
+   "box": [
+    0,
+    91,
+    10,
+    572,
+    511,
+    905
+   ]
   }
  ]
 }
