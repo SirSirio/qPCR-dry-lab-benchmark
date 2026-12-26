@@ -380,11 +380,11 @@ An exception from a driver leaves `uncertain` with the two possible places, keep
 
 Waiting for the arm goes to the plate with the least time left (30 min outside, from `workflow` settings).
 
-- [ ] Failing tests: incubator to centrifuge uses `turn.middle` and ends in the open bucket; after every step the journal's places equal
+- [x] Failing tests: incubator to centrifuge uses `turn.middle` and ends in the open bucket; after every step the journal's places equal
       the world's; `move` to an unknown place lists the known ones; to an occupied place names both plates; **two plates that swap
       through centrifuge and incubator finish, 50 random starts**; a driver error in the middle gives `uncertain` with two places; the
       journal file is complete after the process is killed between pick and place.
-- [ ] Implement, pass, log entry, commit.
+- [x] Implement, pass, log entry, commit.
 
 ### Task 10: stand-ins for all other machines
 

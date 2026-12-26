@@ -151,7 +151,7 @@ class IncubatorControl:
             self._check_started()
             if slot := self.slot_of(plate):
                 raise ValueError(f"{self.name}: {plate} is inside already, in slot {slot}")
-            slot = self._slot_for(plate)
+            slot = self.slot_for(plate)
             await self._do(f"storing {plate}", lambda: self._store(plate, self._site(slot)))
             self._own_slot[plate] = slot
 
@@ -181,7 +181,8 @@ class IncubatorControl:
         """The slot where the plate is now; None if it is not in a slot."""
         return self.slots().get(plate)
 
-    def _slot_for(self, plate: str) -> int:
+    def slot_for(self, plate: str) -> int:
+        """The slot that `store` would take. ValueError if the incubator is full."""
         inside = self.slots()
         free = [slot for slot in range(1, 33) if slot not in inside.values()]
         kept = [slot for name, slot in self._own_slot.items() if name not in inside and name != plate]
