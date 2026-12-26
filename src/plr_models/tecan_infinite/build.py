@@ -32,11 +32,18 @@ FRONT = bt.paint("front_black", (0.020, 0.021, 0.024), roughness=0.55, shine=0.3
 UPPER = bt.paint("front_black_upper", (0.040, 0.041, 0.045), roughness=0.50, shine=0.35)      # the sides of the arrow catch the light differently;
 LOWER = bt.paint("front_black_lower", (0.014, 0.0145, 0.017), roughness=0.55, shine=0.35)     # own colours also keep the edges between them sharp
 INNER = bt.paint("front_black_inner", (0.0185, 0.0195, 0.022), roughness=0.55, shine=0.35)
-PULL = bt.paint("finger_pull", (0.055, 0.056, 0.060), roughness=0.45, shine=0.35)
+PULL_DARK = bt.paint("finger_pull_upper", (0.0095, 0.0098, 0.011), roughness=0.55, shine=0.2)
+PULL_LIGHT = bt.paint("finger_pull_lower", (0.060, 0.061, 0.066), roughness=0.45, shine=0.35)
+EDGE = bt.paint("lit_edge", (0.062, 0.063, 0.068), roughness=0.32)          # the rounded rims shine: they make this black machine readable
+PANEL_EDGE = bt.paint("lit_edge_of_the_front", (0.040, 0.041, 0.045), roughness=0.36, shine=0.7)
+COVER_EDGE = bt.paint("lit_edge_of_the_cover", (0.052, 0.053, 0.057), roughness=0.40, shine=0.6)
+SEAM = bt.paint("seam_black", (0.0015, 0.0015, 0.0016), roughness=0.95, shine=0.0)
+METAL = bt.paint("dull_metal", (0.11, 0.11, 0.115), metallic=0.3, roughness=0.5)
+GOLD = bt.paint("contact_gold", (0.42, 0.30, 0.10), metallic=0.3, roughness=0.45)
 COVER = bt.paint("cover_black", (0.030, 0.031, 0.034), roughness=0.62, shine=0.35)
 TRAY = bt.paint("tray_black", (0.022, 0.022, 0.024), roughness=0.50, shine=0.35)
 HOOD = bt.paint("tray_hood_black", (0.028, 0.028, 0.030), roughness=0.42, shine=0.35)
-BLACK, DARK = "black_plastic", "dark_inside"
+BLACK, DARK = bt.paint("matt_black", (0.012, 0.012, 0.013), roughness=0.65, shine=0.2), "dark_inside"
 WHITE = bt.paint("corner_white", (0.72, 0.73, 0.74), roughness=0.45)
 YELLOW = bt.paint("warning_yellow", (0.78, 0.62, 0.02), roughness=0.5)
 ZINC = bt.paint("zinc", (0.42, 0.42, 0.41), metallic=0.15, roughness=0.45)          # bright metal turns black in the viewer
@@ -53,6 +60,10 @@ ARROW = {       # three facets, each a triangle or four corners: (x, z, depth)
 }
 pull_top, pull_tip, pull_low = (tuple(p) for p in v["finger pull"])
 PULL_DEEP = (pull_top[0], pull_tip[1])      # the deepest point of the finger pull, at the left edge of the small door
+PULL = {        # what is seen of it: the upper half dark, a lit line along its lower edge, the lower half light
+    PULL_LIGHT: [pull_top, pull_tip, pull_low],
+    PULL_DARK: [(pull_top[0] + 0.1, pull_top[1] - 1.1), (pull_tip[0] - 3.2, pull_tip[1] + 0.35), (pull_top[0] + 0.1, pull_tip[1] + 0.35)],
+}
 
 
 def side(p, a, b):
@@ -99,25 +110,28 @@ def surface(x, z, arrow=True, pull=False):
     return depth
 
 
-ROUND = 1.3                 # radius of the rounded rims along the gaps
-ROUND_AT = (0.12, 0.45, 1.3)                # where the rim has its own lines, counted from the edge
+ROUND = 1.8                 # radius of the rounded rims along the gaps
+ROUND_AT = (0.15, 0.6, 1.8)                 # where the rim has its own lines, counted from the edge
+
+
+def to_edge(x, z, rims):
+    """Distance to the closest edge. rims: (box, True) = the piece ends at this box, (box, False) = an opening in the piece."""
+    ways = [math.inf]
+    for (x0, z0, x1, z1), piece in rims:
+        if piece:
+            ways.append(min(x - x0, x1 - x, z - z0, z1 - z))
+        else:
+            ways.append(math.hypot(max(x0 - x, 0, x - x1), max(z0 - z, 0, z - z1)))
+    return max(0.0, min(ways))
 
 
 def rim_depth(x, z, rims):
-    """How far the face falls back close to an edge. rims: (box, True) = the piece ends at this box, (box, False) = an opening in the piece."""
-    deepest = 0.0
-    for (x0, z0, x1, z1), piece in rims:
-        if piece:
-            away = min(x - x0, x1 - x, z - z0, z1 - z)
-        else:
-            away = math.hypot(max(x0 - x, 0, x - x1), max(z0 - z, 0, z - z1))
-        if away < ROUND:
-            away = max(away, 0.0)
-            deepest = max(deepest, ROUND - math.sqrt(ROUND ** 2 - (ROUND - away) ** 2))
-    return deepest
+    """How far the face falls back close to an edge."""
+    away = to_edge(x, z, rims)
+    return ROUND - math.sqrt(ROUND ** 2 - (ROUND - away) ** 2) if away < ROUND else 0.0
 
 
-def slab(name, box, arrow=True, pull=False, lift=0.0, back=None, thick=PANEL, material=FRONT, steps=(18, 8), rims=()):
+def slab(name, box, arrow=True, pull=False, lift=0.0, back=None, thick=PANEL, material=FRONT, steps=(18, 8), rims=(), lit=EDGE):
     """A plate whose face follows the front surface. box = (x0, z0, x1, z1). `back` = flat back at this y, or `thick` behind the face."""
     x0, z0, x1, z1 = shrink(box, -0.7) if rims else box         # `prism` then cuts the piece to its true size
     b = bmesh.new()
@@ -129,7 +143,7 @@ def slab(name, box, arrow=True, pull=False, lift=0.0, back=None, thick=PANEL, ma
         for corners in ARROW.values():
             edges += list(zip(corners, corners[1:] + corners[:1]))
     if pull:
-        edges += [(pull_top, pull_tip), (pull_low, pull_tip), (PULL_DEEP, pull_tip)]
+        edges += [(a, c) for corners in PULL.values() for a, c in zip(corners, corners[1:] + corners[:1])]
     lines += [(a[:2], (c[0] - a[0], c[1] - a[1])) for a, c in edges if abs(c[0] - a[0]) > 1e-6]
     for rim, piece in rims:
         for away in ROUND_AT:
@@ -138,13 +152,17 @@ def slab(name, box, arrow=True, pull=False, lift=0.0, back=None, thick=PANEL, ma
     for (px, pz), (dx, dz) in lines:
         length = math.hypot(dx, dz)
         bmesh.ops.bisect_plane(b, geom=[*b.verts, *b.edges, *b.faces], dist=0.02, plane_co=(px, 0, pz), plane_no=(-dz / length, 0, dx / length))
-    slots = [material] + ([UPPER, LOWER, INNER] if arrow and material == FRONT else []) + ([PULL] if pull else [])
+    slots = [material] + ([UPPER, LOWER, INNER] if arrow and material == FRONT else []) + ([PULL_DARK, PULL_LIGHT] if pull else []) + ([lit] if rims else [])
     for face in b.faces:
         middle = face.calc_center_median()
         found = facet((middle.x, middle.z)) if arrow and material == FRONT else None
         face.material_index = slots.index(found[0]) if found else 0
-        if pull and inside((middle.x, middle.z), [pull_top, pull_tip, pull_low]):
-            face.material_index = slots.index(PULL)
+        if pull:
+            for name_, corners in PULL.items():
+                if inside((middle.x, middle.z), corners):
+                    face.material_index = slots.index(name_)
+        if rims and to_edge(middle.x, middle.z, rims) < ROUND * 0.95:
+            face.material_index = slots.index(lit)
     bmesh.ops.triangulate(b, faces=b.faces)
     front = list(b.faces)
     depths = {vert: surface(vert.co.x, vert.co.z, arrow, pull) + rim_depth(vert.co.x, vert.co.z, rims) - lift for vert in b.verts}
@@ -236,7 +254,7 @@ tunnel_end = v["tray tunnel end"]
 bay = (153, 95.5, 223.5, 178)               # room behind the small door
 BAY_END = 72
 
-frame = slab("front frame", whole, arrow=False, back=seam_y, material=COVER, rims=[(whole, True)])
+frame = slab("front frame", whole, arrow=False, back=seam_y, material=COVER, rims=[(whole, True)], lit=COVER_EDGE)
 bt.common(frame, prism("round", whole, 4, material=COVER))
 bt.cut(frame, prism("room for the panel", shrink(whole, RIM), 3, material=COVER))
 body.append(frame)
@@ -255,19 +273,33 @@ bt.cut(body[-1], bt.box("tunnel", (164, 60, 61.5), (152, 0, 30.5)), bt.box("bay"
 
 openings = [(LEFT, LOW, RIGHT, HIGH), (LEFT, LOW + 20, DOOR_RIGHT, DOOR_TOP)]
 panel_box = shrink(whole, RIM + 0.6)
-panel = slab("front panel", panel_box, steps=(26, 12), rims=[(panel_box, True), *((opening, False) for opening in openings)])
+panel = slab("front panel", panel_box, steps=(26, 12), rims=[(panel_box, True), *((opening, False) for opening in openings)], lit=PANEL_EDGE)
 bt.common(panel, prism("round", panel_box, 2.4))
-bt.cut(panel, prism("flap opening", openings[0], 2.5), prism("door opening", openings[1], 2.5), inside=BLACK)
+bt.cut(panel, prism("flap opening", openings[0], 2.5), prism("door opening", openings[1], 2.5), inside=SEAM)
 body.append(panel)
 
 # the black room behind the two openings: walls with a step around them, as far as somebody can look in
 for low, high, back, outer in (((152, 30.5), (316, 92), 28, (145, 26, 324, 94)), ((bay[0], bay[1]), (bay[2], bay[3]), 28, (146, 93.6, 230, 186))):
-    walls = bt.box("walls", (outer[2] - outer[0], back - 17, outer[3] - outer[1]), (outer[0], 17, outer[1]), material=BLACK)
-    body.append(bt.cut(walls, bt.box("room", (high[0] - low[0], 60, high[1] - low[1]), (low[0], 0, low[1])), inside=DARK))
-step = bt.box("step", (173, 3, 40), (147, 12.7, 53), material=TRAY)     # ends above the way of the open flap
-notched = [(156, 20), (156, 84), (160, 86), (164, 90.4), (304, 90.4), (308, 86), (311.6, 84), (311.6, 20)]
-body.append(bt.soften(bt.cut(step, bt.extrude("notched", notched, 40, (0, 0, 0), "y"), inside=TRAY), 0.7, 1, 60))
-body.append(bt.box("light barrier", (26, 6, 3), (250, 20, 88), material="dark_grey"))
+    walls = bt.box("walls", (outer[2] - outer[0], back - 19, outer[3] - outer[1]), (outer[0], 19, outer[1]), material=SEAM)
+    body.append(bt.cut(walls, bt.box("room", (high[0] - low[0], 60, high[1] - low[1]), (low[0], 0, low[1])), inside=SEAM))
+# A frame with stepped corners stands a little behind the front. Its lit rim is what is seen of it; a plate must pass under it.
+rim_left, rim_right = v["inner rim left right"]
+rim_top, rim_y = v["inner rim top"], v["inner rim depth"]
+way_of_flap = 47                            # below this height the open flap needs the room
+
+
+def stepped(grow, low):
+    """The outline of the frame, larger by `grow`."""
+    x0, x1, z = rim_left - grow, rim_right + grow, rim_top + grow
+    return [(x0, low), (x0, z - 6), (x0 + 3.5, z - 4), (x0 + 6, z), (x1 - 6, z), (x1 - 3.5, z - 4), (x1, z - 6), (x1, low)]
+
+
+step = bt.box("step", (173, 2.6, 93 - way_of_flap), (147, 12.6, way_of_flap), material=SEAM)
+body.append(bt.cut(step, bt.extrude("notched", stepped(0, 20), 40, (0, 0, 0), "y"), inside=SEAM))
+rim_line = bt.extrude("rim of the step", stepped(0.6, way_of_flap), 5, (0, rim_y, 0), "y", material=bt.paint("step_rim", (0.042, 0.042, 0.045), roughness=0.45, shine=0.6))
+body.append(bt.cut(rim_line, bt.extrude("notched", stepped(0, 20), 40, (0, 0, 0), "y"), inside=SEAM))
+body.append(bt.box("window of a sensor", (33, 1.5, 3.4), (228, 20, 80), material=bt.paint("sensor_window", (0.055, 0.035, 0.028), roughness=0.4, shine=0.5)))
+body += [bt.box("clip", (4, 3, 5), (x, 18.6, 79), material=BLACK) for x in (225, 260)]
 body.append(bt.box("end of the tunnel", (166, 2, 63), (151, tunnel_end - 3, 30), material=DARK))
 
 # print on the front
@@ -276,17 +308,17 @@ top_z, right_x = line[0][1], line[-1][0]
 body.append(sheet("white corner", [*line, (right_x, top_z - 3), (right_x - 0.9, top_z - 0.9), (right_x - 3, top_z)], WHITE))
 
 
-def print_line(words, left, right, height, z, material, bold):
+def print_line(words, left, right, height, z, material, bold, font):
     """Text stretched to its true width, on the front."""
-    letters = bt.text(words, height, (left, 0, z), align="left", bold=bold, material=material)
+    letters = bt.text(words, height, (left, 0, z), align="left", bold=bold, material=material, font=font)
     (x0, _, _), (x1, _, _) = bt.bounds(letters)
     return bt.scale(letters, ((right - left) / (x1 - x0), 1, 1), (x0, 0, 0))
 
 
-body.append(on_front(print_line("INFINITE M PLEX", *v["name left right"], v["name height"], v["name centre height"], "print_white", 0.55)))
+body.append(on_front(print_line("INFINITE M PLEX", *v["name left right"], v["name height"], v["name centre height"], "print_white", 0.6, "Inter.woff2")))
 x, z, r = v["name dot"]
 body.append(on_front(bt.cylinder("dot", r, 0.3, (x, 0.05, z), "-y", sides=20, material=RED)))
-body.append(on_front(print_line("TECAN", *v["maker left right"], v["maker height"], v["maker centre height"], "print_black", 0.0), lift=0.6))
+body.append(on_front(print_line(bt.serif("TECAN"), *v["maker left right"], v["maker height"], v["maker centre height"], "print_black", -0.22, "NotoSansMath-Regular.woff2"), lift=0.6))
 (lx, l_top), (_, l_low), (l_tip, l_mid) = v["light"]         # read at the round corners; 1.1 mm further out the straight sides meet
 light = rounded([(lx, l_top + 1.1), (lx, l_low - 1.1), (l_tip + 1.1, l_mid)], 1.6)
 body.append(sheet("unlit light", light, "lamp_off", lift=0.2, steps=(1, 1)))
@@ -366,16 +398,22 @@ def small_print(words, height, x, z, align="left", bold=0.0, material="print_bla
 plate_box = v["name plate"]
 right, high = plate_box[1] - 4, plate_box[3]
 body += [label(plate_box), label(v["option plate"], "light_grey")]
-body += [small_print("Tecan Austria GmbH", 1.7, right - 6, high - 4), small_print("MODEL  INFINITE 200 PRO", 1.9, right, high - 12.5, bold=0.15),
+body += [small_print("MODEL  INFINITE 200 PRO", 1.9, right, high - 12.5, bold=0.15),
          small_print("AC 100-120 / 220-240, 50/60 Hz", 1.6, right - 5, high - 26), small_print("150 VA", 1.6, right - 5, high - 21.5),
          small_print("Made in Austria", 1.5, right - 28, high - 30.5)]
+def grey_line(long, height, x, z, material="light_grey"):
+    """A line of print that cannot be read: no text of the maker's in this file."""
+    return bt.box("print", (long, 0.1, height), (x - long, DEEP + 0.15, z - height / 2), material=material)
+
+
+body += [grey_line(long, 1.0, right - 6, high - 3.5 - 2 * i, "mid_grey") for i, long in enumerate((22, 18, 20))]
 for i in range(16):                         # a bar code that says nothing
     body.append(bt.box("bar", (0.7 + 0.5 * (i * 7 % 3), 0.1, 4), (plate_box[0] + 4 + 1.9 * i, DEEP + 0.15, high - 7), material="print_black"))
 x, z, r = v["injector socket"]
-body.append(bt.tube("injector socket", r, r - 1.6, 2, (x, DEEP - 1, z), "y", 0.3, 32, material="dark_metal"))
+body.append(bt.tube("injector socket", r, r - 1.6, 2, (x, DEEP - 1, z), "y", 0.3, 32, material=METAL))
 body.append(bt.cylinder("socket", r - 1.6, 1.15, (x, DEEP - 1, z), "y", sides=32, material=DARK))
 for angle in range(0, 360, 60):
-    body.append(bt.cylinder("contact", 0.6, 0.3, (x + 3.4 * math.cos(math.radians(angle)), DEEP + 0.1, z + 3.4 * math.sin(math.radians(angle))), "y", sides=8, material="brass"))
+    body.append(bt.cylinder("contact", 0.6, 0.3, (x + 3.4 * math.cos(math.radians(angle)), DEEP + 0.1, z + 3.4 * math.sin(math.radians(angle))), "y", sides=8, material=GOLD))
 x0, x1, z0, z1 = v["usb socket"]
 body.append(bt.box("usb", (x1 - x0, 1.8, z1 - z0), (x0, DEEP - 1, z0), 0.5, 1, material=ZINC))
 body.append(bt.box("usb hole", (x1 - x0 - 3, 0.2, z1 - z0 - 5), (x0 + 1.5, DEEP + 0.75, z0 + 2.5), material=DARK))
@@ -384,8 +422,7 @@ for words, box in zip(("INJECTOR", "USB"), v["socket labels"]):
 x0, x1, z0, z1 = v["seal"]
 body.append(label((x0, x1, z0, z1), "yellow_plastic"))
 body.append(small_print("ATTENTION !", 4.2, (x0 + x1) / 2, z1 - 7, "centre", 0.2))
-for i, words in enumerate(("REMOVING OR BREAKING", "THIS SEAL VOIDS", "YOUR WARRANTY !")):
-    body.append(small_print(words, 2.6, (x0 + x1) / 2, z1 - 14.5 - 4.6 * i, "centre"))
+body += [grey_line(long, 1.6, (x0 + x1 + long) / 2, z1 - 14.5 - 4.6 * i, "dark_grey") for i, long in enumerate((52, 42, 44))]
 for (x, z, r), colour in zip(v["test marks"], ("blue_paint", "lamp_orange")):
     body.append(bt.turn(bt.cylinder("mark", r, 0.15, (x, DEEP, z), "y", sides=8, material=colour), 22.5, "y", (x, 0, z)))
 for x, z in v["rear screws"]:
@@ -395,20 +432,25 @@ for x, z in v["rear screws"]:
 
 # ---------------------------------------------------------------------------------------------------- flap and small door
 g = GAP
-flap_box = (LEFT + g + 0.4, LOW + g, RIGHT - g, HIGH - 0.2)
+between = v["gap between door and flap"] / 2
+flap_box = (LEFT + g, LOW + g - 0.6, RIGHT - g, HIGH + 0.4 - between)
 flap_y = v["flap thickness"] + 1.0
 flap = slab("flap plate", flap_box, back=flap_y, steps=(8, 4), rims=[(flap_box, True)])
 bt.common(flap, prism("round", flap_box, 2.0))
-hollow = [bt.box("hollow", (51, 20, 44), (flap_box[0] + 4 + i * 53.2, 8.2, flap_box[1] + 9), 1.5, 1) for i in range(3)]
-bt.cut(flap, *hollow, inside=BLACK)
+inner = flap_box[2] - flap_box[0] - 2.2                     # the lip of the shut flap lies around the stepped frame
+hollow = [bt.box("hollow", (inner / 3 - 2.2, 20, 40), (flap_box[0] + 1.1 + i * (inner + 2.2) / 3, 8.2, flap_box[1] + 9), 1.0, 1) for i in range(3)]
+bt.cut(flap, *hollow, bt.box("room for the frame", (inner, 20, 9.4), (flap_box[0] + 1.1, 8.2, flap_box[3] - 13.0), 1.0, 1), inside=BLACK)
+bt.cut(flap, *(bt.box("room for the frame", (3.4, 20, 40), (x, 8.2, flap_box[1] + 11)) for x in (flap_box[0] + 1.1, flap_box[2] - 4.5)), inside=BLACK)
 flap = [flap]
+for x in (flap_box[0] + 7.5, flap_box[2] - 8.5):            # two light brackets inside, one at each end
+    flap.append(bt.box("bracket", (1.0, 3.2, 9), (x, 8.0, flap_box[1] + 17), 0.3, 1, material=METAL))
 hinge_z = v["flap pivot"][1]
 for x in (178, 226, 274):                   # the springs that shut the flap
     flap.append(bt.box("knuckle", (22, 1.5, 7), (x - 3, flap_y - 0.9, hinge_z - 5), material=DARK))
     flap += [bt.tube("coil", 2.3, 1.2, 1.5, (x + 2.6 * i, flap_y + 0.9, hinge_z - 1.5), "x", sides=12, material=ZINC) for i in range(6)]
 flap.append(bt.cylinder("rod", 1.0, 130, (168, flap_y + 0.9, hinge_z - 1.5), "x", sides=10, material=ZINC))
 
-door_box = (LEFT + g + 0.4, HIGH + 0.6, DOOR_RIGHT - g, DOOR_TOP - g)
+door_box = (LEFT + g, HIGH + 0.4 + between, DOOR_RIGHT - g, DOOR_TOP - g)
 door = slab("small door", door_box, pull=True, back=15, steps=(5, 5), rims=[(door_box, True)])
 bt.common(door, prism("round", door_box, 2.0))
 bt.cut(door, bt.box("hollow", (62, 20, 36), (door_box[0] + 9, 11.8, door_box[1] + 6), 1.5, 1),
@@ -450,23 +492,34 @@ base = bt.extrude("tray frame", tray_outline(), thick + rim, (0, 0, seat - thick
 bt.cut(base, bt.extrude("bed", tray_outline(4.5, 80), 20, (0, 0, seat)), inside=TRAY)
 bt.cut(base, bt.plate("window", (2 * window_half, window_back - window_front, 60), (-window_half, window_front, seat - 30), 5, 0), inside=TRAY)
 tray = [base]
+lever = [tuple(p) for p in v["clamp lever"]]                   # it presses the plate into its corner; drawn as it stands with the tray out
+wide = [(53.5, 53), (53.5, 43.2), (58.2, 41), (63.2, 28.4), (71.4, 28.4), (71.4, 53)]
+bt.cut(base, bt.extrude("pocket of the clamp", wide, 20, (0, 0, seat - 4.5)), inside=SEAM)
+tray.append(bt.extrude("clamp lever", rounded(lever, [0, 0, 2.5, 2.5, 3]), 4.2, (0, 0, seat - 4.4), edge=0.4, material=bt.paint("clamp_black", (0.040, 0.040, 0.043), roughness=0.4, shine=0.5)))
+tray.append(bt.cylinder("clamp knob", 2.0, 3.4, (*v["clamp knob"], seat - 0.4), edge=0.6, sides=14, material=TRAY))
+tray.append(bt.cylinder("second post", v["pin radius"], pin_high + 0.5, (*v["second post at the left"], seat - 0.5), edge=0.8, sides=16, material=TRAY))
 hood = bt.extrude("hood", rounded([(-hood_half, hood_end), (-hood_half, hood_side), (-37, hood_side), (-26, hood_mid), (29, hood_mid), (36, hood_side),
                                    (hood_half, hood_side), (hood_half, hood_end)], [3, 0, 2, 2, 2, 2, 0, 3]), thick + v["tray hood height"], (0, 0, seat - thick), edge=0.5, material=HOOD)
-bt.cut(hood, bt.box("groove", (17, 26, 10), (-62, 59, seat + v["tray hood height"] - 1.4)), inside=TRAY)
-tray.append(hood)
+r_left, r_right, r_back = v["recess of the hood"]
+bt.cut(hood, bt.box("recess", (r_right - r_left, 60, 10), (r_left, r_back - 60, seat + v["tray hood height"] - 1.2)), inside=TRAY)
+DARK_FROM = v["plate centre in front"]      # with the tray out, all behind this line is inside the housing
 top = seat + v["tray hood height"]
 for flip in (-1, 1):                        # two slanted faces that run from the sign to the pins
-    points = [(flip * 13, 78), (flip * 20, 78), (flip * 46, 49.5), (flip * 36, 49.5), (flip * 27, 54)]
-    tray.append(bt.extrude("slanted face", points if flip > 0 else points[::-1], 0.35, (0, 0, top - 0.05), material=bt.paint("hood_light", (0.050, 0.050, 0.053), roughness=0.4)))
+    points = [(flip * 3, 94), (flip * 9, 94), (flip * 21, 78.5), (flip * 43, 59.5), (flip * 46.6, 51.8), (flip * 44, 52.6), (flip * 9.8, 66.5), (flip * 3.5, 77)]
+    tray.append(bt.extrude("slanted face", points if flip > 0 else points[::-1], 0.35, (0, 0, top - 0.05), material=bt.paint("hood_light", (0.058, 0.058, 0.062), roughness=0.4, shine=0.5)))
 for x, y in v["pins from plate centre"]:
     high = v["rear pin height"] if y > 40 else pin_high
     for flip in (-1, 1):
         if y > 40:
             bt.cut(hood, bt.cylinder("notch", v["pin radius"] + 0.8, 30, (flip * x, y, seat), sides=24), inside=TRAY)
         tray.append(bt.cylinder("pin", v["pin radius"], high + 0.5, (flip * x, y, seat - 0.5), edge=0.8, sides=16, material=TRAY))
-tray.append(bt.box("clamp slot", (9, 5, 0.2), (56, 42.6, seat - 0.05), material=DARK))
 for x in (-15.4, 16.6):
     tray.append(bt.cylinder("small hole", 1.1, 0.1, (x, -46.5, seat), sides=12, material="mid_grey"))
+hood_and_faces = [hood, *[t for t in tray if t.name.startswith("slanted face")]]
+tray = [t for t in tray if t not in hood_and_faces]
+for thing in hood_and_faces:
+    behind = bt.common(bt.copy(thing), bt.box("behind", (200, 200, 60), (-100, DARK_FROM, seat - 20)))
+    tray += [bt.cut(thing, bt.box("behind", (200, 200, 60), (-100, DARK_FROM, seat - 20)), inside=SEAM), *bt.shade([behind], 0.45)]
 sign = [tuple(p) for p in v["warning triangle"]]
 sx, sy = sum(p[0] for p in sign) / 3, sum(p[1] for p in sign) / 3
 for factor, colour, z in ((1.0, "print_white", 0.10), (0.90, "print_black", 0.16), (0.82, YELLOW, 0.22)):
@@ -502,10 +555,15 @@ bt.measure(HERE)                            # compares the numbers of spec.json 
 
 
 def flap_angle(out):
-    """The same rule as in resource.py: the tray knocks the flap open just before it comes through."""
-    start, end = 36.0, 10.0
+    """As in resource.py: the tray opens the flap when it touches it."""
     y = travel - v["plate centre in front"] - front - out
-    return 90 * min(1.0, max(0.0, (start - y) / (start - end)))
+    line = v["flap angle over tray front"]
+    if y >= line[0][0]:
+        return line[0][1]
+    for (y1, a1), (y2, a2) in zip(line, line[1:]):
+        if y >= y2:
+            return a1 + (a2 - a1) * (y1 - y) / (y1 - y2)
+    return line[-1][1]
 
 
 def posed(out=0.0, door=0.0, holder=0.0, lit=True):
@@ -518,14 +576,14 @@ def posed(out=0.0, door=0.0, holder=0.0, lit=True):
 
 
 if "--check" in bt.arguments():
-    for out in range(0, travel + 1, 4):
+    for out in (*range(0, 88, 11), *range(88, 124, 2), *range(124, travel + 1, 9)):
         t = posed(out)
         print("CHECK tray", out, "flap", round(flap_angle(out)), "tray-body", bt.overlaps(t[1], t[0]), "tray-flap", bt.overlaps(t[1], t[2]), "flap-body",
               bt.overlaps(t[2], t[0]), "flap-door", bt.overlaps(t[2], t[3]), "tray-holder", bt.overlaps(t[1], t[4]))
         bt.delete(*t[1:])
     for angle in range(0, 96, 5):
         share = angle / 95 / 1.5                # as open_cuvette_port in resource.py
-        t = posed(0, angle, 50 * max(0.0, share * 2 - 1))
+        t = posed(0, angle, 50 * max(0.0, share * 3 - 2))
         print("CHECK door", angle, "door-body", bt.overlaps(t[3], t[0]), "door-flap", bt.overlaps(t[3], t[2]), "door-holder", bt.overlaps(t[3], t[4]),
               "holder-body", bt.overlaps(t[4], t[0]))
         bt.delete(*t[1:])
@@ -536,10 +594,7 @@ if "--check" in bt.arguments():
 if "--render" in bt.arguments():
     ready = travel
     for file, view, pose in (("closed", (-30, 18), {"lit": False}), ("open", (-28, 32), {"out": ready}), ("back", (150, 20), {}),
-                             ("half_way", (20, 30), {"out": 150}), ("cuvette_port", (-35, 20), {"door": 95, "holder": 50})):
+                             ("half_way", (18, 34), {"out": 100}), ("cuvette_port", (-35, 20), {"door": 95, "holder": 50})):
         things = posed(**pose)
         bt.render(HERE / "preview" / f"{file}.png", view, things)
         bt.delete(*things[1:])
-if "--photo" in bt.arguments():             # python script with the fitted cameras, outside the repository
-    script = pathlib.Path(bt.arguments()[bt.arguments().index("--photo") + 1])
-    exec(compile(script.read_text(encoding="utf-8"), str(script), "exec"))
