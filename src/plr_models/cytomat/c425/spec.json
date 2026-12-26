@@ -1,0 +1,1998 @@
+{
+ "name": "Thermo Scientific Cytomat 2 C425-LiN",
+ "variant": "4 to 25 C, bench version, gate B1, two plain stackers of pitch 23 with 21 slots (Tower Shakers are not offered for it), hoses of the outside thermostat",
+ "size": [
+  572,
+  511,
+  905
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   0,
+   -16.4,
+   0
+  ],
+  "max": [
+   572,
+   687,
+   905
+  ],
+  "why": "the plate station stands 176 mm behind the cabinet (published), the display 16.4 mm in front of it (measured in the drawing)"
+ },
+ "features": [
+  {
+   "what": "width",
+   "value": 572,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "depth without station",
+   "value": 511,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "height with feet",
+   "value": 905,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "foot height",
+   "value": 10,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "foot diameter",
+   "value": 24,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "depth with station",
+   "value": 687,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf: 511 + 176",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "foot places x",
+   "value": [
+    26,
+    431
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf: 252.5 - 226.5 and 252.5 + 178.5",
+   "label": "published",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "foot places y",
+   "value": [
+    125.7,
+    485.7
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions; 360 apart is published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "main cabinet x",
+   "value": [
+    0,
+    456.2
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "cabinet front y",
+   "value": 91,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side cabinet x",
+   "value": [
+    457,
+    572
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side cabinet front y",
+   "value": 135,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "door slab y",
+   "value": [
+    0,
+    59.7
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door liner back y",
+   "value": 78,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door hinge pin x, y",
+   "value": [
+    465.2,
+    78.8
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions, top and side view agree within 0.5 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hinge heights",
+   "value": [
+    [
+     807,
+     855.7
+    ],
+    [
+     60.6,
+     109
+    ]
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "display housing x",
+   "value": [
+    50,
+    251
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "display housing z",
+   "value": [
+    639,
+    878.4
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "display housing front y",
+   "value": -16.4,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "display strip x",
+   "value": [
+    93,
+    208
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "screen z",
+   "value": [
+    705.7,
+    790
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "maker label x, z",
+   "value": [
+    100.5,
+    200.7,
+    813,
+    853.8
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "model name x, z",
+   "value": [
+    292.6,
+    392,
+    828,
+    841
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "ribbon right edge x",
+   "value": 450.7,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "ribbon z",
+   "value": [
+    16,
+    900
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "ribbon front y",
+   "value": -8.2,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "ribbon left edge x, z",
+   "value": [
+    [
+     400.2,
+     900
+    ],
+    [
+     400.2,
+     804
+    ],
+    [
+     398,
+     735
+    ],
+    [
+     396,
+     645
+    ],
+    [
+     392,
+     585
+    ],
+    [
+     389,
+     526
+    ],
+    [
+     387,
+     466
+    ],
+    [
+     382.6,
+     405
+    ],
+    [
+     378.7,
+     376
+    ],
+    [
+     374.4,
+     316
+    ],
+    [
+     369,
+     256
+    ],
+    [
+     362,
+     198
+    ],
+    [
+     358,
+     165
+    ],
+    [
+     352,
+     107
+    ],
+    [
+     346,
+     47
+    ],
+    [
+     340.3,
+     16
+    ]
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "ribbon rib count",
+   "value": 29,
+   "unit": "1",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "0"
+  },
+  {
+   "what": "ribbon highest rib z",
+   "value": 884.7,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "ribbon rib pitch",
+   "value": 29.93,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "read-the-manual sign x, z",
+   "value": [
+    49.7,
+    58.7
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hot-surface sign x, z",
+   "value": [
+    96.8,
+    144,
+    38.8,
+    80.6
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door handle recess y, z",
+   "value": [
+    12,
+    47,
+    412,
+    504
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "water tank door x, z",
+   "value": [
+    469,
+    560,
+    19,
+    304
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "water tank handle x, z",
+   "value": [
+    486,
+    542.6,
+    20,
+    45
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hose upper elbow y, z",
+   "value": [
+    100,
+    130,
+    846,
+    896
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hose lower elbow y, z",
+   "value": [
+    15,
+    60,
+    631,
+    684
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hose outer x",
+   "value": 492,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf: 456 + 36",
+   "label": "published",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side vents y",
+   "value": [
+    184,
+    458
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side vents z",
+   "value": [
+    [
+     794.7,
+     868
+    ],
+    [
+     271.5,
+     345
+    ]
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "top seam x, y",
+   "value": [
+    53,
+    403.5,
+    142.8
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear upper cover x, z",
+   "value": [
+    91.5,
+    365.8,
+    595.6,
+    887.6
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rear upper cover narrow part x, z",
+   "value": [
+    131.5,
+    325.8,
+    494.6
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate cover x",
+   "value": [
+    90.5,
+    366.8
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions; 90.5 is published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate cover z",
+   "value": [
+    297.4,
+    473.3
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf: 287.4 above the bottom sheet; top measured",
+   "label": "published",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate cover sides stand out",
+   "value": 60.5,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "gate cover middle stands out",
+   "value": 26,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate cover middle x",
+   "value": [
+    138.2,
+    318
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate frame x",
+   "value": [
+    91.5,
+    365.8
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate frame stands out",
+   "value": 29,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate frame bottom z",
+   "value": 160,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "station plate centre x, y, z",
+   "value": [
+    252.5,
+    616,
+    214
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf: 252.5 from the left, 105 behind the rear wall, 214 high",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "station nest size x, y",
+   "value": [
+    99,
+    142
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "free height over station",
+   "value": 83.5,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "station platform x",
+   "value": [
+    214.5,
+    290.5
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "station platform z",
+   "value": [
+    201.5,
+    207
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "station corner top z",
+   "value": 217,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "station corner size x, y",
+   "value": [
+    19.6,
+    20
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "station bracket z",
+   "value": [
+    84,
+    141
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "connector panel x, z",
+   "value": [
+    480,
+    544,
+    199.5,
+    603.5
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "cable cover x, z",
+   "value": [
+    416.5,
+    466,
+    199.5,
+    603.5
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gas filter z",
+   "value": [
+    487,
+    562
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gas filter radius",
+   "value": 30,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "overpressure opening x, z",
+   "value": [
+    101.4,
+    123
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "round plug x, z",
+   "value": [
+    355,
+    123
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "heat liquid ports x, z",
+   "value": [
+    51,
+    404,
+    68.5
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "type plate x, z",
+   "value": [
+    459,
+    554,
+    28,
+    95.6
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "gate opening x",
+   "value": [
+    129,
+    317
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 25.5 s, camera fitted to ten corners known from the drawing",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gate opening bottom z",
+   "value": 192,
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 25.5 s, camera fitted to ten corners known from the drawing",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gate opening top z",
+   "value": 330,
+   "unit": "mm",
+   "source": "hidden behind the cover; high enough for the tallest plate (83.5 over the station) and the block of the shovel",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "gate plate x",
+   "value": [
+    132,
+    328
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 25.5 s, camera fitted to ten corners known from the drawing",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gate plate z closed",
+   "value": [
+    165,
+    337
+   ],
+   "unit": "mm",
+   "source": "lower edge: Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions; upper edge: so that the open gate just fills the cover, whose top is known",
+   "label": "estimate",
+   "uncertainty": "5"
+  },
+  {
+   "what": "chamber opening x",
+   "value": [
+    55,
+    395
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale of the front face: 456 mm = 651 pixels",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "chamber opening z",
+   "value": [
+    55,
+    800
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale of the front face: 456 mm = 651 pixels",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "chamber opening corner radius",
+   "value": 28,
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale of the front face: 456 mm = 651 pixels",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "front gasket x, z",
+   "value": [
+    44,
+    414,
+    39.5,
+    813.7
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale of the front face: 456 mm = 651 pixels",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "chamber inside x",
+   "value": [
+    26,
+    426
+   ],
+   "unit": "mm",
+   "source": "wider than its opening: in the photo (Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf) the side walls run outwards behind the edge",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "chamber inside z",
+   "value": [
+    30,
+    820
+   ],
+   "unit": "mm",
+   "source": "the same reason as for x",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "chamber inside y",
+   "value": [
+    96,
+    472
+   ],
+   "unit": "mm",
+   "source": "the front edge is seen; the rear wall is about 40 mm thick, as the sides",
+   "label": "estimate",
+   "uncertainty": "12"
+  },
+  {
+   "what": "glass door x, z",
+   "value": [
+    34,
+    421,
+    30,
+    825
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s, scale from the width of the front",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "glass door hinge pin x, y",
+   "value": [
+    427,
+    86
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale of the front face: 456 mm = 651 pixels",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "glass knob x, z",
+   "value": [
+    85,
+    428
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "tower pitch",
+   "value": 23,
+   "unit": "mm",
+   "source": "Thermo brochure FL81014 (2025), https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tower slots",
+   "value": 16,
+   "unit": "1",
+   "source": "Thermo brochure FL81014 (2025), https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tallest plate in a tower",
+   "value": 18,
+   "unit": "mm",
+   "source": "Thermo brochure FL81014 (2025), https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tower orbit diameter",
+   "value": 3,
+   "unit": "mm",
+   "source": "Thermo brochure FL81014 (2025), https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tower centres x",
+   "value": [
+    118,
+    243
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "tower width",
+   "value": 120,
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "cage width",
+   "value": 113,
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "plate centre in a tower y",
+   "value": 204,
+   "unit": "mm",
+   "source": "the inside of the photo is 2.65 % smaller than the front face, so the plates start about 50 mm behind it; the exact value makes the shovel go as far to a tower as to the station",
+   "label": "estimate",
+   "uncertainty": "20"
+  },
+  {
+   "what": "tower y",
+   "value": [
+    133,
+    268
+   ],
+   "unit": "mm",
+   "source": "about PyLabRobot legacy/storage/cytomat/racks.py (142 mm, 'roughly measured'), a little less so that the block of the shovel stays outside",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "first slot z",
+   "value": 236,
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels; lowest plate",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "tower base z",
+   "value": [
+    183,
+    197.3
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "cage z",
+   "value": [
+    216.8,
+    616.2
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "cage window z",
+   "value": [
+    226.2,
+    605.4
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "tower head z",
+   "value": [
+    621,
+    660,
+    692,
+    752.5
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "cage window x from centre",
+   "value": [
+    19.5,
+    39
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "front bar width",
+   "value": 22,
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "front bar z",
+   "value": [
+    188.6,
+    630
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "shelf plate x",
+   "value": [
+    62,
+    394
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "shelf plate y",
+   "value": [
+    122,
+    278
+   ],
+   "unit": "mm",
+   "source": "a little more than the towers on it, seen in seller's photos of the inside of a Cytomat 2 C-LIN from 2010, https://questpair.com/marketplace/facilities-and-equipment/laboratory-equipment/biotech-and-life-sciences/incubators/thermo-cytomat-2-c-lin-automated-incubator-lab-28711",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "shelf plate z",
+   "value": [
+    173,
+    183
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "shelf beam z",
+   "value": [
+    137,
+    173
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "shelf beam holes x",
+   "value": [
+    139,
+    184,
+    229,
+    273,
+    318
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "shelf frame x",
+   "value": [
+    98,
+    354
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "spindle x",
+   "value": [
+    185,
+    325
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "spindle z",
+   "value": 98,
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "lift column x from pivot",
+   "value": [
+    66,
+    114
+   ],
+   "unit": "mm",
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; scale inside: the published pitch of 23 mm = 31.9 pixels; the column stands right of tower 2",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "lift column z",
+   "value": [
+    125,
+    680
+   ],
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 12.4 s: the pulley on its top is 687 high",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "handler pivot y",
+   "value": 410,
+   "unit": "mm",
+   "source": "middle between the station (616) and the plates in a tower (204)",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "plate centre from pivot",
+   "value": 48,
+   "unit": "mm",
+   "source": "so that handler and plate turn clear of towers, column and station; the plate stands wholly in front of the block in Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001 at 21.2 s",
+   "label": "estimate",
+   "uncertainty": "20"
+  },
+  {
+   "what": "shovel way",
+   "value": 158,
+   "unit": "mm",
+   "source": "616 - 410 - 48",
+   "label": "estimate",
+   "uncertainty": "20"
+  },
+  {
+   "what": "shovel blade width",
+   "value": 54,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions: it passes between the corners of the station, which leave 60 mm",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "handler reach",
+   "value": 118,
+   "unit": "mm",
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, picture at 25.5 s: the side walls end just in front of the station",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "stacker slots",
+   "value": 21,
+   "unit": "1",
+   "source": "Thermo software manual 50069763 p. 19: two stackers of pitch 23 with 21 plates each, https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "stacker size x, z",
+   "value": [
+    109,
+    541
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot legacy/storage/cytomat/racks.py ('roughly measured')",
+   "label": "code",
+   "uncertainty": "5"
+  },
+  {
+   "what": "stacker first slot above base",
+   "value": 17.6,
+   "unit": "mm",
+   "source": "PyLabRobot legacy/storage/cytomat/racks.py ('roughly measured')",
+   "label": "code",
+   "uncertainty": "3"
+  }
+ ],
+ "parts": [
+  {
+   "name": "door",
+   "glb": "door.glb",
+   "at": [
+    0.0,
+    -16.29,
+    10.0
+   ],
+   "size": [
+    492.0,
+    106.89,
+    895.0
+   ]
+  },
+  {
+   "name": "door_hose",
+   "glb": "../door_hose.glb",
+   "at": [
+    466.6,
+    104.6,
+    666.0
+   ],
+   "size": [
+    20.8,
+    20.8,
+    196.0
+   ]
+  },
+  {
+   "name": "glass_door",
+   "glb": "../glass_door.glb",
+   "at": [
+    34.0,
+    72.5,
+    30.0
+   ],
+   "size": [
+    397.0,
+    17.5,
+    795.0
+   ]
+  },
+  {
+   "name": "gate",
+   "glb": "../gate.glb",
+   "at": [
+    128.0,
+    514.2,
+    165.0
+   ],
+   "size": [
+    204.0,
+    11.72,
+    172.0
+   ]
+  },
+  {
+   "name": "handler",
+   "glb": "../handler.glb",
+   "at": [
+    233.5,
+    314.0,
+    87.0
+   ],
+   "size": [
+    148.5,
+    121.0,
+    614.0
+   ]
+  },
+  {
+   "name": "lift",
+   "glb": "../lift.glb",
+   "at": [
+    224.5,
+    382.0,
+    154.0
+   ],
+   "size": [
+    93.5,
+    56.0,
+    94.0
+   ],
+   "on": "handler"
+  },
+  {
+   "name": "arm",
+   "glb": "../arm.glb",
+   "at": [
+    203.58,
+    384.0,
+    172.0
+   ],
+   "size": [
+    102.92,
+    144.0,
+    46.0
+   ],
+   "on": "lift"
+  },
+  {
+   "name": "shovel",
+   "glb": "../shovel.glb",
+   "at": [
+    216.5,
+    359.72,
+    207.1
+   ],
+   "size": [
+    72.0,
+    159.16,
+    57.9
+   ],
+   "on": "arm"
+  }
+ ],
+ "motions": [
+  {
+   "part": "door",
+   "kind": "turn",
+   "axis": "z",
+   "from": 0,
+   "to": 105,
+   "unit": "deg",
+   "seconds": 1.4,
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 6.2 to 7.6 s, opened by hand; angle from the picture, +-10",
+   "label": "measured",
+   "pivot": [
+    465.2,
+    78.8,
+    0
+   ]
+  },
+  {
+   "part": "glass_door",
+   "kind": "turn",
+   "axis": "z",
+   "from": 0,
+   "to": 100,
+   "unit": "deg",
+   "seconds": 1.4,
+   "source": "Thermo flyer FL90654 (2021), photo of the open cabinet with two Tower Shakers, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf; angle read from the photo, +-15; time as the door",
+   "label": "estimate",
+   "pivot": [
+    427,
+    86,
+    0
+   ]
+  },
+  {
+   "part": "gate",
+   "kind": "slide",
+   "axis": "z",
+   "from": 0,
+   "to": 133,
+   "unit": "mm",
+   "seconds": 1.0,
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, opens 34.10 to 35.15 s, closes 27.05 to 27.95 s; way = height of the opening below the cover",
+   "label": "measured"
+  },
+  {
+   "part": "handler",
+   "kind": "slide",
+   "axis": "x",
+   "from": 118,
+   "to": 252.5,
+   "unit": "mm",
+   "seconds": 0.9,
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 20.0 to 20.9 s; way = from tower 1 to the station. The value is the x of the pivot",
+   "label": "measured",
+   "drawn_at": 252.5,
+   "rest": 252.5
+  },
+  {
+   "part": "lift",
+   "kind": "slide",
+   "axis": "z",
+   "from": 194,
+   "to": 640,
+   "unit": "mm",
+   "seconds": 2.0,
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 17.9 to 19.9 s from a high slot to the station, about 1.5 to 2 s for the whole way. The value is the height of the top of the shovel",
+   "label": "estimate",
+   "drawn_at": 214,
+   "rest": 214
+  },
+  {
+   "part": "arm",
+   "kind": "turn",
+   "axis": "z",
+   "from": 0,
+   "to": 180,
+   "unit": "deg",
+   "seconds": 1.05,
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, 25.55 to 26.60 s and 35.30 to 36.40 s. 0 = to the station, 90 = to the left (at rest), 180 = to the towers",
+   "label": "measured",
+   "pivot": [
+    252.5,
+    410,
+    0
+   ],
+   "drawn_at": 0,
+   "rest": 90
+  },
+  {
+   "part": "shovel",
+   "kind": "slide",
+   "axis": "y",
+   "from": 0,
+   "to": 158,
+   "unit": "mm",
+   "seconds": 1.0,
+   "source": "Thermo video Cytomat 2 C-LiN Series, https://players.brightcove.net/665001591001/zuNB0843J_default/index.html?videoId=6050540983001, out 36.55 to 37.60 s, in 24.50 to 25.40 s; way: see 'shovel way'",
+   "label": "estimate"
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "station",
+   "at": [
+    252.5,
+    616,
+    214
+   ],
+   "turn": 90,
+   "label": "published",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf: 252.5 from the left, 105 behind the rear wall, 214 high"
+  },
+  {
+   "name": "shovel_plate",
+   "on": "shovel",
+   "at": [
+    252.5,
+    458,
+    214
+   ],
+   "turn": 90,
+   "label": "estimate",
+   "source": "top of the shovel, see 'plate centre from pivot'"
+  },
+  {
+   "name": "slot_1",
+   "at": [
+    118,
+    204,
+    200.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_2",
+   "at": [
+    118,
+    204,
+    223.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_3",
+   "at": [
+    118,
+    204,
+    246.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_4",
+   "at": [
+    118,
+    204,
+    269.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_5",
+   "at": [
+    118,
+    204,
+    292.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_6",
+   "at": [
+    118,
+    204,
+    315.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_7",
+   "at": [
+    118,
+    204,
+    338.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_8",
+   "at": [
+    118,
+    204,
+    361.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_9",
+   "at": [
+    118,
+    204,
+    384.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_10",
+   "at": [
+    118,
+    204,
+    407.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_11",
+   "at": [
+    118,
+    204,
+    430.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_12",
+   "at": [
+    118,
+    204,
+    453.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_13",
+   "at": [
+    118,
+    204,
+    476.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_14",
+   "at": [
+    118,
+    204,
+    499.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_15",
+   "at": [
+    118,
+    204,
+    522.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_16",
+   "at": [
+    118,
+    204,
+    545.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_17",
+   "at": [
+    118,
+    204,
+    568.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_18",
+   "at": [
+    118,
+    204,
+    591.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_19",
+   "at": [
+    118,
+    204,
+    614.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_20",
+   "at": [
+    118,
+    204,
+    637.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_21",
+   "at": [
+    118,
+    204,
+    660.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_22",
+   "at": [
+    243,
+    204,
+    200.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_23",
+   "at": [
+    243,
+    204,
+    223.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_24",
+   "at": [
+    243,
+    204,
+    246.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_25",
+   "at": [
+    243,
+    204,
+    269.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_26",
+   "at": [
+    243,
+    204,
+    292.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_27",
+   "at": [
+    243,
+    204,
+    315.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_28",
+   "at": [
+    243,
+    204,
+    338.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_29",
+   "at": [
+    243,
+    204,
+    361.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_30",
+   "at": [
+    243,
+    204,
+    384.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_31",
+   "at": [
+    243,
+    204,
+    407.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_32",
+   "at": [
+    243,
+    204,
+    430.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_33",
+   "at": [
+    243,
+    204,
+    453.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_34",
+   "at": [
+    243,
+    204,
+    476.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_35",
+   "at": [
+    243,
+    204,
+    499.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_36",
+   "at": [
+    243,
+    204,
+    522.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_37",
+   "at": [
+    243,
+    204,
+    545.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_38",
+   "at": [
+    243,
+    204,
+    568.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_39",
+   "at": [
+    243,
+    204,
+    591.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_40",
+   "at": [
+    243,
+    204,
+    614.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_41",
+   "at": [
+    243,
+    204,
+    637.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  },
+  {
+   "name": "slot_42",
+   "at": [
+    243,
+    204,
+    660.6
+   ],
+   "turn": 270,
+   "source": "Thermo software manual 50069763 p. 19: 21 slots of pitch 23, numbered from below, stacker 1 first; places as in the C450",
+   "label": "estimate"
+  }
+ ]
+}
