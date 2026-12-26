@@ -7,6 +7,7 @@ them into places relative to the parent part, so nobody has to do that by hand.
 Nothing here knows the time. Whoever calls `move_to` decides how fast a door opens.
 """
 
+import inspect
 import json
 import math
 import pathlib
@@ -14,6 +15,8 @@ from typing import Dict, List, Optional, Sequence, Tuple, Type, Union
 
 from pylabrobot.resources import Coordinate, Resource, ResourceHolder
 from pylabrobot.resources.resource_holder import get_child_location
+from pylabrobot.serializer import deserialize
+from pylabrobot.utils.object_parsing import find_subclass
 
 PLATE_LONG, PLATE_SHORT = 127.76, 85.48     # mm, the footprint of every standard plate
 NOTHING = pathlib.Path(__file__).resolve().parent / "nothing.glb"      # an empty model: the viewer then draws no box
@@ -35,7 +38,29 @@ def mesh(path: Union[str, pathlib.Path]) -> dict:
     return {"path": str(pathlib.Path(path).resolve()), "units": "m", "up": "Z"}
 
 
-class Part(Resource):
+class _Saved(Resource):
+    """A part as it was written into a file. It only carries the data to the machine, which has built the real part already."""
+
+    def __init__(self, data: dict):
+        super().__init__(data["name"], data["size_x"], data["size_y"], data["size_z"])
+        self.data = data
+
+
+class BuiltByMachine:
+    """For everything that a machine makes for itself: it is not loaded from a file, only put back into its place.
+
+    A class of your own that a machine creates in its `__init__` gets this too: `class RackStack(BuiltByMachine, ResourceStack)`.
+    """
+
+    @classmethod
+    def deserialize(cls, data: dict, allow_marshal: bool = False):
+        return _Saved(data)
+
+    def copy(self):
+        raise TypeError(f"{self.name} is a part of a machine and cannot be copied alone; copy the machine")
+
+
+class Part(BuiltByMachine, Resource):
     """A piece with its own GLB that does not move by itself. It travels with the part that carries it."""
 
     def __init__(self, name: str, size: Sequence[float], glb: Optional[Union[str, pathlib.Path]] = None,
@@ -64,6 +89,13 @@ class MovingPart(Part):
 
     def _place(self) -> None:
         raise NotImplementedError
+
+    def _read_place(self) -> None:
+        """The other way round: work out the value from where the part stands. For loading and copying."""
+
+    def load_state(self, state: dict) -> None:
+        super().load_state(state)
+        self._read_place()
 
     @property
     def value(self) -> float:
@@ -101,6 +133,11 @@ class SlidingPart(MovingPart):
         way = self._value - self.drawn_at
         self.location = self._home + Coordinate(*(a * way for a in self.axis))
 
+    def _read_place(self) -> None:
+        moved = self.location - self._home
+        way = sum(a * m for a, m in zip(self.axis, (moved.x, moved.y, moved.z))) / sum(a * a for a in self.axis)
+        self._value = round(self.drawn_at + way, 6)
+
 
 class TurningPart(MovingPart):
     """A door, a lid, a rotor. It turns about `pivot`, a point on its axis, in its own frame."""
@@ -127,8 +164,16 @@ class TurningPart(MovingPart):
         moved = [sum(turned[row][i] * p[i] for i in range(3)) for row in range(3)]
         self.location = self._home + self.pivot - Coordinate(*moved)
 
+    def _read_place(self) -> None:
+        turned = self.rotation.get_rotation_matrix()
+        about = next(i for i in range(3) if self.axis[i])
+        one, two = (about + 1) % 3, (about + 2) % 3
+        angle = math.degrees(math.atan2(turned[two][one], turned[one][one])) * self.axis[about]
+        value, low = self.drawn_at + angle, min(self.start, self.end)
+        self._value = round(low + (value - low + 1e-6) % 360 - 1e-6, 6)     # -10 and 350 look the same: take the one in range
 
-class Lamp(Resource):
+
+class Lamp(BuiltByMachine, Resource):
     """A lamp with one GLB per colour. The one that shines stands in its place; the others hide inside the body.
 
     The viewer cannot change the colour of a drawn part, but it can move one. `hide_by` says where the dark ones go.
@@ -153,6 +198,10 @@ class Lamp(Resource):
         for name, part in self.colours.items():
             part.location = Coordinate.zero() if name == colour else self.hide_by
 
+    def load_all_state(self, state: dict) -> None:
+        super().load_all_state(state)
+        self.showing = next((n for n, part in self.colours.items() if part.location == Coordinate.zero()), None)
+
 
 class PlateNest(ResourceHolder):
     """The place where a robot puts a plate. Its middle is the middle of the plate; its height is the seat of the plate.
@@ -160,9 +209,24 @@ class PlateNest(ResourceHolder):
     The viewer draws only a faint line around it. A second plate is refused.
     """
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, highest: Optional[float] = None):
+        """`highest`: the maker's limit for the height of a plate in mm. A higher one is refused."""
         super().__init__(name, PLATE_LONG, PLATE_SHORT, 0, category="plate_nest")
         self.mesh = mesh(NOTHING)
+        self.highest = highest
+
+    def check_can_drop_resource_here(self, resource: Resource, *, reassign: bool = True) -> None:
+        super().check_can_drop_resource_here(resource, reassign=reassign)
+        if self.highest is not None and resource.get_size_z() > self.highest + 1e-6:
+            raise ValueError(f"{resource.name} is {resource.get_size_z():g} mm high; {self.name} takes {self.highest:g} mm at most")
+
+    @classmethod
+    def deserialize(cls, data: dict, allow_marshal: bool = False):
+        nest = cls(data["name"])
+        nest.rotation = deserialize(data["rotation"]) if "rotation" in data else nest.rotation
+        for child in data.get("children", []):
+            _load_child(nest, child, allow_marshal)
+        return nest
 
     def get_default_child_location(self, resource: Resource) -> Coordinate:
         along, across = resource.get_size_x(), resource.get_size_y()
@@ -175,7 +239,32 @@ class PlateNest(ResourceHolder):
         return super().assign_child_resource(resource, location=location, reassign=reassign)
 
 
-class Machine(Resource):
+def _load_child(parent: Resource, data: dict, allow_marshal: bool) -> None:
+    """Make a resource from saved data, for example a plate, and hang it where it was."""
+    child = find_subclass(data["type"], cls=Resource).deserialize(data, allow_marshal=allow_marshal)
+    parent.assign_child_resource(child, location=deserialize(data["location"]))
+
+
+class _MachineType(type(Resource)):
+    """Lets every machine be loaded and copied, although its own `__init__` knows only its name.
+
+    PyLabRobot loads a resource by calling its class with everything that was saved (`size_x=...`, `model=...`). A machine takes
+    all that from its spec.json, so only the name and the arguments it was made with are handed on.
+    """
+
+    def __call__(cls, *args, **kwargs):
+        loading = "size_x" in kwargs and "name" in kwargs
+        if loading:
+            args, kwargs = (), {"name": kwargs["name"], **kwargs.get("made_with", {})}
+        machine = super().__call__(*args, **kwargs)
+        given = inspect.signature(cls.__init__).bind(machine, *args, **kwargs).arguments
+        machine._made_with = {key: str(value) if isinstance(value, pathlib.PurePath) else value
+                              for key, value in list(given.items())[1:] if key != "name"}
+        machine._loading = loading
+        return machine
+
+
+class Machine(Resource, metaclass=_MachineType):
     """The whole machine. It is the standing body itself (body.glb); the parts in spec.json hang in it.
 
     A machine folder makes a small subclass with names for its parts:
@@ -206,7 +295,7 @@ class Machine(Resource):
                 part.set_value(part.motion.get("rest", part.start))
             self.parts[part_name], corners[part_name] = part, corner
         for entry in self.spec.get("hand_over", []):
-            nest = PlateNest(f"{name}_{entry['name']}")
+            nest = PlateNest(f"{name}_{entry['name']}", entry.get("highest"))
             middle, turn = Coordinate(*entry["at"]), entry.get("turn", 0)
             c, s = round(math.cos(math.radians(turn)), 9), round(math.sin(math.radians(turn)), 9)
             half_x, half_y = PLATE_LONG / 2, PLATE_SHORT / 2
@@ -230,6 +319,47 @@ class Machine(Resource):
         if motion["kind"] == "turn":
             return TurningPart(full, size, glb, motion, Coordinate(*motion["pivot"]) - corner, model)
         raise ValueError(f"motion of {entry['name']}: kind is slide or turn, not {motion['kind']!r}")
+
+    def serialize(self) -> dict:
+        saved = super().serialize()
+        if self._made_with:
+            saved["made_with"] = self._made_with
+        return saved
+
+    @classmethod
+    def deserialize(cls, data: dict, allow_marshal: bool = False):
+        """A machine from saved data: built new from its spec.json, then every part goes to its place, and the plates come back."""
+        kind = find_subclass(data["type"], cls=Resource) or cls
+        whole = {key: value for key, value in data.items() if key not in ("children", "location", "parent_name")}
+        machine = super().deserialize(whole) if kind is cls else kind.deserialize(whole)
+        for child in data.get("children", []):
+            machine._take_back(machine, child, allow_marshal)
+        return machine
+
+    def _take_back(self, parent: Resource, data: dict, allow_marshal: bool = False) -> None:
+        """One saved child: a part that is here already only moves; anything else, such as a plate, is made new."""
+        if not self.has_resource(data["name"]):
+            _load_child(parent, data, allow_marshal)
+            return
+        known = self.get_resource(data["name"])
+        if known.parent is not parent:
+            known.unassign()
+            parent.assign_child_resource(known, location=deserialize(data["location"]))
+        for child in data.get("children", []):
+            self._take_back(known, child, allow_marshal)
+        place = {"location": data["location"], "rotation": data.get("rotation", {"type": "Rotation", "x": 0, "y": 0, "z": 0})}
+        if isinstance(known, Lamp):
+            known.load_all_state({known.name: place})
+        else:
+            known.load_state(place)
+
+    def assign_child_resource(self, resource: Resource, location: Optional[Coordinate] = None, reassign: bool = True):
+        if isinstance(resource, _Saved):
+            return self._take_back(self, resource.data)
+        if getattr(self, "_loading", False) and resource.parent is None and self.has_resource(resource.name):
+            # A nest, or a part whose class has the name of one of PyLabRobot's own classes, such as Carrier
+            return self._take_back(self, {**resource.serialize(), "location": location.serialize()})
+        return super().assign_child_resource(resource, location=location, reassign=reassign)
 
     def moving_parts(self) -> List[str]:
         """Names of all parts that slide or turn."""
