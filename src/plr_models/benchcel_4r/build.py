@@ -28,7 +28,7 @@ bt.start()
 GREY = bt.paint("anodised_grey", bt.from_hex("#8e929a"), metallic=0.2, roughness=0.45)
 PALE = bt.paint("anodised_pale", bt.from_hex("#9a9ea6"), metallic=0.2, roughness=0.45)
 WHITE = bt.paint("panel_white", (0.80, 0.80, 0.81), roughness=0.4)
-SHEET = bt.paint("rack_steel", bt.from_hex("#aeaba4"), metallic=0.35, roughness=0.4)
+SHEET = bt.paint("rack_steel", bt.from_hex("#cbc8c2"), metallic=0.3, roughness=0.38)
 ORANGE = bt.paint("finger_orange", bt.from_hex("#dd6a14"), metallic=0.2, roughness=0.4)
 SIGN = bt.paint("sign_yellow", bt.from_hex("#f5b800"), roughness=0.5)
 
@@ -341,7 +341,7 @@ back_sheet = [(-wide, RACK_LOW), (-48, RACK_LOW), (-48, 610), (-45, 624), *[(-x,
               (48, RACK_LOW), (wide, RACK_LOW), (wide, RACK_TOP - 1), (-wide, RACK_TOP - 1)]
 rack.append(sheet("rack back", shift(back_sheet, C), y1 - t, y1, "y", SHEET))
 bt.cut(rack[-1], sheet("V", shift([(-x, z) for x, z in opening[:-1]] + list(reversed(opening)), C), y1 - 20, y1 + 20, "y", SHEET), inside=SHEET)
-rack.append(bt.cylinder("rack handle", 2.4, 92, (C - 46, y1 - 2.4, RACK_TOP - 2.6), "x", 0.6, 14, material=SHEET))
+rack.append(bt.box("rack handle", (92, 2.2, 15), (C - 46, y1 - 0.2, RACK_TOP - 15.5), 0.9, 2, material=SHEET))
 rack.append(bt.box("rack pad", (4, 50, 4.5), (C - wide - 0.4, LINE - 25, RACK_TOP - 4.5), 1, 1, material="rubber"))
 
 slot_half, slot_low, slot_top = v["rack side slot"]

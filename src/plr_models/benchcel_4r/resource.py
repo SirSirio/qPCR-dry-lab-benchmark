@@ -18,7 +18,7 @@ from typing import Dict, Optional
 
 from pylabrobot.resources import Coordinate, Resource, ResourceStack
 
-from ..common.parts import NOTHING, PLATE_LONG, PLATE_SHORT, Machine, MovingPart, SlidingPart, TurningPart, mesh, values
+from ..common.parts import NOTHING, PLATE_LONG, PLATE_SHORT, Machine, SlidingPart, TurningPart, mesh, values
 
 FOLDER = pathlib.Path(__file__).resolve().parent
 SIDES = ("left", "right")
@@ -134,6 +134,7 @@ class BenchCel4R(Machine):
 
     def _make(self, folder: pathlib.Path, entry: dict, motion: Optional[dict], corner: Coordinate) -> Resource:
         part = super()._make(folder, entry, motion, corner)
+        # The shared Machine builds plain sliding and turning parts. Arms and fingers are the same, plus "stay level".
         if entry["name"] == "arms":
             part.__class__ = Arms
         elif entry["name"].startswith("finger"):
@@ -233,5 +234,3 @@ class BenchCel4R(Machine):
         """The ring around the rack button: green = plates unloaded, blue = loaded, red = clamps open without a rack, None = off."""
         self.lamps[number].show(colour)
 
-
-__all__ = ["BenchCel4R", "RackStack", "MovingPart"]
