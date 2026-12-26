@@ -30,6 +30,7 @@ Not drawn here: machines with their trays, and `buffer_*`, `tips_*`, `plates_*`,
 ## Looking through the walls
 The picture library of the viewer (three.js) leaves out the back of a face when the GLB does not call its material double sided. So the open
 container is made of sheets that look only into the room. A wall between the camera and the room is not drawn, and there is nothing to select.
+Therefore beads and guard of the walls are flat strips in this view: a slanted side would be seen from outside when one looks along the wall.
 `view="closed"` shows a real container from outside, with two door leaves that turn.
 
 ## Main sizes

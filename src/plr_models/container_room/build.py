@@ -279,8 +279,11 @@ def floor(size):
     return made
 
 
-def wall(size):
-    """A long wall: steel outside, foam, stainless lining with upright beads, a cable duct. Drawn as the back wall: its inside is y = 0."""
+def wall(size, flat=False):
+    """A long wall: steel outside, foam, stainless lining with upright beads, a cable duct. Drawn as the back wall: its inside is y = 0.
+
+    `flat`: beads and guard are only lighter strips. Slanted sides could be seen from outside when one looks along the wall.
+    """
     long, deep, high = size
     bars, bead, wide, pitch = V["floor bar height"], V["wall rib depth"], V["wall rib width"], V["wall rib pitch"]
     guard, top = bars + V["scuff liner height"], high - V["wall rib end below ceiling"]
@@ -289,12 +292,17 @@ def wall(size):
     count = int((long - wide) // pitch)
     first = (long - count * pitch) / 2
     shape = [(-wide / 2, bead), (-wide * 0.08, 0), (wide * 0.08, 0), (wide / 2, bead)]      # flat slopes: from outside one never looks at them
-    made += [bt.extrude("bead", shape, top - guard - 20, (first + i * pitch, 0, guard + 20), "z", material="liner") for i in range(count + 1)]
-    step, lines = V["scuff liner height"] / 6, []
-    for i in range(6):                                      # the aluminium guard at the foot: six flat bands with grooves between
-        z = i * step
-        lines += [(3, z), (0, z + 2), (0, z + step - 4), (3, z + step - 2)]
-    made.append(bt.extrude("guard", [(bead, 0), *lines, (bead, 6 * step)], long, (0, 0, bars), "x", material="trim"))
+    if flat:
+        made += [bt.box("bead", (wide * 0.7, 1, top - guard - 20), (first + i * pitch - wide * 0.35, bead - 1.5, guard + 20), material="trim") for i in range(count + 1)]
+    else:
+        made += [bt.extrude("bead", shape, top - guard - 20, (first + i * pitch, 0, guard + 20), "z", material="liner") for i in range(count + 1)]
+    step, lines = V["scuff liner height"] / 6, []           # the aluminium guard at the foot: six flat bands with grooves between
+    if flat:
+        made += [bt.box("guard", (long, 1, step - 5), (0, bead - 2, bars + i * step + 2.5), material="trim") for i in range(6)]
+    else:
+        for z in (i * step for i in range(6)):
+            lines += [(3, z), (0, z + 2), (0, z + step - 4), (3, z + step - 2)]
+        made.append(bt.extrude("guard", [(bead, 0), *lines, (bead, 6 * step)], long, (0, 0, bars), "x", material="trim"))
     count = int((long - 60) // V["outer rib pitch"])
     first = (long - count * V["outer rib pitch"]) / 2
     shape = [(-28, 0), (-16, 6), (16, 6), (28, 0)]
@@ -499,7 +507,8 @@ def open_container(room):
     side, made = (V["outside width"] - width) / 2, []
     for piece in [*pieces.container(room), *pieces.doors(room)]:
         if piece.name in INSIDE:
-            seen = [t for t in DRAW[piece.kind](piece.size) if t.name.split(".")[0] in SEEN_INSIDE[piece.kind]]
+            shapes = wall(piece.size, flat=True) if piece.kind == "wall" else DRAW[piece.kind](piece.size)
+            seen = [t for t in shapes if t.name.split(".")[0] in SEEN_INSIDE[piece.kind]]
             sheets = only_facing(put(seen, piece), INSIDE[piece.name])
             made += sheets if piece.name == "end_wall" else cut_off(sheets, 0)
     near, far = -37, length + V["door leaf thickness"]      # where the floor is cut
