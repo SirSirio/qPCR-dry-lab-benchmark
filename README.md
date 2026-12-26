@@ -169,6 +169,7 @@ The agent runner starts a headless Claude Code session, so it needs a Claude Cod
 | `docs/DECISIONS.md` | Every design decision, dated, with the reasoning and what was rejected |
 | `docs/LOG.md` | A dated record of what was built and what surprised me |
 | `docs/GLOSSARY.md` | Lab and PyLabRobot terms, each defined once |
+| `docs/cell/README.md`, `docs/cell/first-experiment.md` | A second project in this repository, a digital model of an automated lab: how to run it, and a first experiment step by step |
 | `docs/PLAN.md`, `docs/plans/` | The build stages and the road ahead |
 | `docs/HANDOFF.md` | Current status and next steps |
 | `src/lab/` | The workcell, hidden physics (`truth.py`), noise, recipe and the lab commands |
