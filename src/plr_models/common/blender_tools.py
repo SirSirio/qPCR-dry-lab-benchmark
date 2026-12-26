@@ -545,30 +545,48 @@ def screw(at, normal="-y", radius=3.0, head=1.6, material="brushed_steel", up="z
     return on_surface(join("screw", [rim, socket]), at, normal, up)
 
 
-def _capital():
-    """Height of a capital letter of the built-in font at size 1. Measured, because the font differs between versions."""
-    if "capital" not in _MEASURED:
+def _font(name):
+    """None = the built-in font. Otherwise a file that comes with Blender, for example "Inter.woff2"; all of them are free."""
+    if name is None:
+        return None
+    folder = pathlib.Path(bpy.utils.system_resource("DATAFILES")) / "fonts"
+    return bpy.data.fonts.get(pathlib.Path(name).stem) or bpy.data.fonts.load(str(folder / name), check_existing=True)
+
+
+def serif(words):
+    """The same words in the serif letters of "NotoSansMath-Regular.woff2": the only serif letters that come with Blender."""
+    return "".join(chr(0x1D400 + ord(c) - 65) if "A" <= c <= "Z" else chr(0x1D41A + ord(c) - 97) if "a" <= c <= "z" else c
+                   for c in words)
+
+
+def _capital(font=None):
+    """Height of a capital letter at size 1. Measured, because it differs between fonts."""
+    if font not in _MEASURED:
         curve = bpy.data.curves.new("H", "FONT")
         curve.body = "H"
+        if font:
+            curve.font = _font(font)
         letter = _from_curve("H", curve, "print_black")
         low, high = bounds(letter)
-        _MEASURED["capital"] = high[1] - low[1]
+        _MEASURED[font] = high[1] - low[1]
         delete(letter)
-    return _MEASURED["capital"]
+    return _MEASURED[font]
 
 
 _MEASURED = {}
 
 
 def text(words, height, at, normal="-y", up="z", thick=0.3, align="centre", material="print_black", bold=0.0,
-         spacing=1.0, detail=2):
-    """Print on a surface, as geometry, in Blender's own free font. `height` = height of a capital letter in mm.
+         spacing=1.0, detail=2, font=None):
+    """Print on a surface, as geometry, in Blender's own free font or another one that comes with it (see `_font`, `serif`). `height` = height of a capital letter in mm.
 
     align: "left", "centre" or "right" of `at`; `at` is at half the height of the capitals. `bold` thickens the strokes (mm).
     """
     curve = bpy.data.curves.new("text", "FONT")
     curve.body = words
-    curve.size = height / _capital()
+    curve.size = height / _capital(font)
+    if font:
+        curve.font = _font(font)
     curve.align_x = {"left": "LEFT", "centre": "CENTER", "right": "RIGHT"}[align]
     curve.space_character = spacing
     curve.resolution_u = detail
