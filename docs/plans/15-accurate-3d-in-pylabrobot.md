@@ -19,6 +19,18 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 The Hamilton STARlet and the PF400 arm come from PyLabRobot itself.
 
+## Decided on 2026-12-26
+
+| Decision | By |
+|---|---|
+| Accuracy like PyLabRobot's Hamilton model, for all machines, with moving parts; collision reports; PyLabRobot's viewer first | owner |
+| Sources are what is public online, also videos (the owner has no photos or manuals) | owner |
+| A newer Blender, and the skill sets text-to-cad, blender-skills (EL4CTEO), blender-to-web and blender-anything where they help | owner |
+| Blender 5.2 LTS, used only by script. Skill sets are pinned copies to read; the program of text-to-cad is not run, because it sends usage data and updates itself. Its library build123d may be used alone | builder |
+| Learning PyLabRobot goes on in a separate chat that changes no code of the lab | owner |
+
+Open: does PyLabRobot's viewer replace our own page? A contribution, and in which form?
+
 ## Rules for the models
 
 - Every size and motion has a source and a label: `published`, `code`, `measured` (in a public drawing, photo or video, with its uncertainty) or `estimate`. Each machine has a `spec.json`, a Blender script
