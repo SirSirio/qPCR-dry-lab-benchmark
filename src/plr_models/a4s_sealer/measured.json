@@ -1,9 +1,11 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "tray.glb": "2385abca8ba939fc3d3d62470fafb8347e540b5476b6381c423361d4070bee78",
-  "body.glb": "424f2c77304ef7d4e46f66882e4e4924fa4e9bb4f703690d3d635b0e83d9e520",
-  "door.glb": "1fb86d28b97bd383f171af283189bbfc01745939ca698d9930d4ccb47462be7b",
+  "tray.glb": "662b7aa2b95b7547ae4b662ea459e4437923425b4347b036eb3d1d0510588eb8",
+  "body.glb": "319c80ba89feb39565977d404dc667f13b3c0432f312602f51bc610e9d418703",
+  "film_roll.glb": "d5535761571054f3237cc6104fe742b51868be9e952efbdd37ed99dd3535bb9a",
+  "door.glb": "ed6239d1bbc02070b8379bf143717d673b6426bfc9c2d6de077d397a18629f1c",
+  "adapter.glb": "4aed3a4dc7ef22919f035ed7fa0e3a1090851e772bcb5a77bee42ca02af38fa2",
   "heater.glb": "538c3cc120d313283ea0d0d0f97e13c90f53f19732620e905b12cc1fa23a29bb"
  },
  "probes": [
@@ -18,7 +20,7 @@
    "hit": [
     158.5,
     138.0,
-    78.29
+    78.35
    ]
   },
   {
@@ -260,6 +262,20 @@
    ]
   },
   {
+   "glb": "film_roll.glb",
+   "from": [
+    163.5,
+    472.7,
+    100
+   ],
+   "towards": "z",
+   "hit": [
+    163.5,
+    472.7,
+    228.2
+   ]
+  },
+  {
    "glb": "door.glb",
    "from": [
     168.5,
@@ -271,6 +287,62 @@
     168.5,
     1.2,
     138.6
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    126.5,
+    60,
+    100
+   ],
+   "towards": "-y",
+   "hit": [
+    126.5,
+    6.99,
+    100.0
+   ]
+  },
+  {
+   "glb": "adapter.glb",
+   "from": [
+    166.7,
+    138,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    166.7,
+    138.0,
+    107.56
+   ]
+  },
+  {
+   "glb": "adapter.glb",
+   "from": [
+    120.75,
+    138,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    120.75,
+    138.0,
+    111.56
+   ]
+  },
+  {
+   "glb": "adapter.glb",
+   "from": [
+    166.0,
+    206.5,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    166.0,
+    206.5,
+    122.06
    ]
   },
   {
