@@ -311,6 +311,7 @@ async def test_other_web_pages_cannot_listen(page):
 # ---------- the browser, and the places of the picture ----------
 def test_the_address_is_printed_and_handed_to_explorer(monkeypatch, capsys):
     started = []
+    monkeypatch.delenv("CELL_LAB_NO_BROWSER", raising=False)
     monkeypatch.setattr(subprocess, "Popen", lambda command, **more: started.append(command))
     monkeypatch.setattr(server.sys, "platform", "win32")
     open_in_browser("http://127.0.0.1:5/#token=a")
@@ -321,6 +322,7 @@ def test_the_address_is_printed_and_handed_to_explorer(monkeypatch, capsys):
 def test_a_browser_that_cannot_be_opened_does_not_stop_the_run(monkeypatch, capsys):
     def fail(*_, **__):
         raise OSError("no")
+    monkeypatch.delenv("CELL_LAB_NO_BROWSER", raising=False)
     monkeypatch.setattr(subprocess, "Popen", fail)
     monkeypatch.setattr(server.sys, "platform", "win32")
     open_in_browser("http://127.0.0.1:5/")
@@ -341,3 +343,13 @@ def test_the_picture_knows_every_place_of_the_room(version):
         point = shown[spot.name]["point"]
         seat = 12 if spot.name == "waste" else spot.seat            # the arm lets go above the bin, the plate falls to its bottom
         assert point == pytest.approx([spot.x, spot.y, seat], abs=0.5), spot.name      # the room files hold full mm
+
+
+def test_the_players_browser_can_be_left_alone(monkeypatch, capsys):
+    opened = []
+    monkeypatch.setattr("src.cell.screen.server.subprocess.Popen", lambda *a, **k: opened.append(a))
+    monkeypatch.setattr("src.cell.screen.server.webbrowser.open", lambda *a, **k: opened.append(a))
+    for value, count in (("1", 0), ("0", 1), ("", 2)):
+        monkeypatch.setenv("CELL_LAB_NO_BROWSER", value)
+        open_in_browser("http://127.0.0.1:5/")
+        assert len(opened) == count and "http://127.0.0.1:5/" in capsys.readouterr().out
