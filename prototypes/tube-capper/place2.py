@@ -1,6 +1,6 @@
 """LVL SAFE CAP and IntelliXcap 96 in layout D. Reuses prototypes/container-room/layoutd.py (read only)."""
 import sys; sys.dont_write_bytecode=True
-sys.path.insert(0,"D:/04. Hoobies & Passions/27. PCR Agent Lab/prototypes/container-room")
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "container-room"))
 import layoutd as LD
 from layout import b,hit
 ARMS={"standard":(225,210,162),"extended":(302,289,162)}

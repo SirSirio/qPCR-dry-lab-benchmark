@@ -1,6 +1,6 @@
 """Both arm lengths in layout D, with PyLabRobot outlines (gripper, link 2), real heights per part. Shoulder rides on y=1045."""
 import sys,math,numpy as np
-sys.path.insert(0,"D:/04. Hoobies & Passions/27. PCR Agent Lab/prototypes/container-room")
+sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "container-room"))
 import layoutd as LD
 from strip import g,ccw,flood
 room,_,B,T,G=LD.build("D"); YR=G["yr"]; MARG=10; T["cytomat"]["long"]="x"; T={"cytomat":T["cytomat"],"microspin":T["microspin"]}

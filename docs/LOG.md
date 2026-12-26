@@ -1338,3 +1338,8 @@ inside; a plate sealer and an LVL SAFE capper/decapper join the list; focus on a
 processes. The PF400 report settles the arm length: extended. Surprising: LVL publishes no commands for its capper, the
 sealer driver can report an old temperature, and homing the PF400 drops a held plate. Decided by Sirio: the program
 fixes the simple faults and calls Sirio for the rest; plates and tips need stacks. Open: capper model, cold store, new layout.
+
+**Room and machines settled (same day):** a 20 ft refrigerated container (5451 x 2290 x 2264 mm inside) and ten machines,
+now with a cold Cytomat, a Liconic freezer, a BenchCel plate stacker and shelves for tips, plates and racks of empty tubes.
+`prototypes/container-room/layout_e.py` checks a collision-free path, with a plate, to every station: all pass.
+Interactive page: `docs/lab-view.html`. Decided by Sirio: IntelliXcap instead of the LVL capper.
