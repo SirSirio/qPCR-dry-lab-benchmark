@@ -4,7 +4,7 @@ State on 2026-12-26. Read this first when picking the work up again. It continue
 [13-cell-workcell-brief.md](13-cell-workcell-brief.md); where the two disagree, this file is newer.
 The research behind it is in [../equipment/deep-dive/](../equipment/deep-dive/README.md).
 
-**Stage: research. Nothing of the workcell is built yet. Branch: `13-cell-workcell`.**
+**Stage: design approved, task files next. Nothing of the workcell is built yet. Branch: `13-cell-workcell`.**
 
 ## Goal
 
@@ -119,8 +119,8 @@ and plate contents alone unless Sirio brings them back.
 
 ## Next steps
 
-1. Interactive page of the lab: `docs/lab-view.html` (done; sources in `prototypes/lab-view/`). Sirio looks at the plan.
-2. Settle the open points above.
-3. Write the design document, then numbered task files, as for the earlier plans.
-4. First piece to build (proposed): incubator, arm and centrifuge, with all three fault modes.
-5. Inside that piece, start with the MicroSpin mock with faults, because its mock server already exists.
+The design is approved: [13-cell-workcell-design.md](13-cell-workcell-design.md) (2026-12-26). Order: lab running (stages 0 to 3),
+faults and hidden mode (4, 5), an AI that runs the lab (6), room comparison (7), then the other machines.
+
+1. Write the task files for stages 0 to 3.
+2. Build them, tests first. Stop after stage 3 and look at it with Sirio.
