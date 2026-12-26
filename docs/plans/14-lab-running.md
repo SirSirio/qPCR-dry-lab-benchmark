@@ -418,10 +418,10 @@ A path to any other `.py` file works too. At the end it prints a table: plate, p
 - `sample_and_read`: plate from the incubator to the pipetting robot, a new plate from the stacker is filled, photographed,
   measured in the Tecan, thrown away; the first plate goes back.
 
-- [ ] Failing tests: `spin_rounds` in G **and** F: all four plates in their slots, longest time outside under 30 min, journal equals
+- [x] Failing tests: `spin_rounds` in G **and** F: all four plates in their slots, longest time outside under 30 min, journal equals
       world after every step (full run marked `slow`, both rooms side by side; one pair and one round in the normal suite); `tour` visits every place
       of the table; an experiment with a wrong place name ends with the message of `PlaceError` and exit code 2, no traceback, no process left.
-- [ ] Implement, pass, commit.
+- [x] Implement, pass, commit.
 
 ### Task 12: the live page
 

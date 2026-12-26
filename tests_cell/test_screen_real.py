@@ -37,7 +37,8 @@ async def test_a_page_sees_a_real_trip(cell):
         try:
             await page.wait_for_start()
             await lab.move("P1", "turn.middle")
-            assert "wherej" not in " ".join(lab.machines["arm"].state()["last_messages"])
+            answered = lab.machines["arm"].state()["last_messages"][:-1]        # a question on its way may stand at the end
+            assert answered and "wherej" not in " ".join(answered)
             await page.status("finished", "done")
             last_state.update(await lab.state())
         finally:
