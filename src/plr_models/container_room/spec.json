@@ -33,6 +33,9 @@
   {"what": "bar diameter", "value": 34, "unit": "mm", "source": "Triton data sheet as above, rear view, scaled on its 2438 x 2591 mm; the usual pipe is 1 inch", "label": "measured", "uncertainty": "6 mm"},
   {"what": "door gasket width", "value": 45, "unit": "mm", "source": "Triton data sheet as above, rear view, scaled on its 2438 x 2591 mm", "label": "measured", "uncertainty": "10 mm"},
   {"what": "corner casting", "value": [178, 162, 118], "unit": "mm", "source": "ISO 1161, corner fittings, as quoted by makers", "label": "published", "uncertainty": "none"},
+  {"what": "cable duct", "value": [60, 40], "unit": "mm", "source": "our design: a common size of trunking; height and depth", "label": "estimate", "uncertainty": "not from a product"},
+  {"what": "cable duct height above the floor", "value": 2070, "unit": "mm", "source": "our design: above the racks (2050 mm) and in the zone the layout keeps free for ducts and lights", "label": "estimate", "uncertainty": "40 mm"},
+  {"what": "ceiling lamp", "value": [150, 1200], "unit": "mm", "source": "our design: a common size of LED light, width and length", "label": "estimate", "uncertainty": "not from a product"},
   {"what": "outer rib pitch", "value": 215, "unit": "mm", "source": "Triton data sheet as above, side view, scaled on its 2438 x 2591 mm", "label": "measured", "uncertainty": "40 mm"},
   {"what": "post slot opening", "value": 10, "unit": "mm", "source": "Bosch Rexroth MGE 13.2 catalogue, strut profiles with 10 mm slot, p. 2-24, https://docs.rs-online.com/8ee6/0900766b816ca1cb.pdf", "label": "published", "uncertainty": "none"},
   {"what": "post slot width inside", "value": 20.1, "unit": "mm", "source": "Bosch Rexroth MGE 13.2 catalogue, strut profiles with 10 mm slot, p. 2-24, https://docs.rs-online.com/8ee6/0900766b816ca1cb.pdf", "label": "published", "uncertainty": "none"},
@@ -52,7 +55,7 @@
   {"what": "foot height", "value": 35, "unit": "mm", "source": "Bosch Rexroth levelling foot D44, no. 3842352061, https://assets.rs-online.com/v1699011857/Datasheets/b4f2542b4b17bb125eba9d8e920a9e59.pdf: at least 35 mm", "label": "published", "uncertainty": "none"},
   {"what": "plate footprint", "value": [127.76, 85.48], "unit": "mm", "source": "ANSI SLAS 1-2004, as in PyLabRobot", "label": "published", "uncertainty": "none"},
   {"what": "guide play", "value": 0.6, "unit": "mm", "source": "our reasoning: enough for the arm's 0.1 mm and a plate of up to 128.0 mm", "label": "estimate", "uncertainty": "0.4 mm"},
-  {"what": "guide height", "value": 5, "unit": "mm", "source": "our reasoning: open jaws come in 9 mm above the seat (room.py: grip 20 mm, jaws reach 11 mm lower)", "label": "estimate", "uncertainty": "1 mm"},
+  {"what": "guide height", "value": 3, "unit": "mm", "source": "our reasoning: the open jaws must pass above. The v23 fingers reach 16.5 mm below the grip line, so 3.5 mm above the seat at a grip of 20 mm, 8.5 at 25", "label": "estimate", "uncertainty": "0.5 mm"},
   {"what": "guide thickness", "value": 4, "unit": "mm", "source": "our own part", "label": "estimate", "uncertainty": "1 mm"},
   {"what": "guide leg", "value": 15, "unit": "mm", "source": "our own part", "label": "estimate", "uncertainty": "3 mm"},
   {"what": "rail longer than travel", "value": 381, "unit": "mm", "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 24, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf", "label": "published", "uncertainty": "none"},
@@ -67,8 +70,8 @@
   {"what": "carriage cable cover", "value": [90, 88], "unit": "mm", "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 24, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf, top drawing", "label": "measured", "uncertainty": "3 mm"},
   {"what": "carriage cable channels", "value": [41, 50], "unit": "mm", "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 24, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf, top drawing: along and across", "label": "measured", "uncertainty": "3 mm"},
   {"what": "socket stick-out", "value": 6, "unit": "mm", "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 24, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf, side drawing", "label": "measured", "uncertainty": "3 mm"},
-  {"what": "arm foot plate", "value": [201, 235], "unit": "mm", "source": "PyLabRobot, precise_flex base_plate, see pf400.md section 10", "label": "code", "uncertainty": "none"},
-  {"what": "arm shoulder on foot plate", "value": [201, 117.5], "unit": "mm", "source": "PyLabRobot, see pf400.md section 10", "label": "code", "uncertainty": "none"},
+  {"what": "arm foot plate", "value": [201, 235], "unit": "mm", "source": "PyLabRobot, precise_flex base_plate, see docs/equipment/deep-dive/pf400.md section 10", "label": "code", "uncertainty": "none"},
+  {"what": "arm shoulder on foot plate", "value": [201, 117.5], "unit": "mm", "source": "PyLabRobot, see docs/equipment/deep-dive/pf400.md section 10", "label": "code", "uncertainty": "none"},
   {"what": "rail speed", "value": 750, "unit": "mm/s", "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 63, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf", "label": "published", "uncertainty": "none"},
   {"what": "cooler body height", "value": 397, "unit": "mm", "source": "Thermo drawing 50118298, sheet 1, external thermostat, scaled on its 200 x 559 mm, https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf", "label": "measured", "uncertainty": "8 mm"},
   {"what": "cooler head", "value": [122, 122], "unit": "mm", "source": "Thermo drawing 50118298, sheet 1, external thermostat, scaled on its 200 x 559 mm, https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf", "label": "measured", "uncertainty": "6 mm"},
@@ -80,5 +83,14 @@
   {"part": "carriage", "kind": "slide", "axis": "x", "from": -1000, "to": 1000, "drawn_at": -1000, "rest": 0, "unit": "mm", "seconds": 3.0, "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 17, 24 and 63, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf; time = 2000 mm at 750 mm/s, without ramps", "label": "published"},
   {"part": "door_front", "kind": "turn", "axis": "-z", "pivot": [5560, -45, 0], "from": 0, "to": 255, "unit": "deg", "seconds": 8, "source": "our reasoning: containers fold their doors along the side wall; at 260 degrees the handles would touch the wall of our model. A person opens them", "label": "estimate"},
   {"part": "door_back", "kind": "turn", "axis": "z", "pivot": [5560, 2335, 0], "from": 0, "to": 255, "unit": "deg", "seconds": 8, "source": "as door_front", "label": "estimate"}
+ ],
+ "probes": [
+  {"what": "rail height", "glb": "glb/rail_2381.glb", "from": [600, 60, 300], "towards": "-z"},
+  {"what": "rail width", "glb": "glb/rail_2381.glb", "from": [600, 400, 30], "towards": "-y"},
+  {"what": "carriage top", "glb": "glb/carriage.glb", "from": [20, 60, 300], "towards": "-z", "add": -65},
+  {"what": "floor thickness", "glb": "glb/container_closed_5451x2290x2264.glb", "from": [2700, 1145, -400], "towards": "z"},
+  {"what": "inside size of this container", "index": 1, "glb": "glb/container_open_5451x2290x2264.glb", "from": [2700, 1145, 60], "towards": "y"},
+  {"what": "inside size of this container", "index": 2, "glb": "glb/container_open_5451x2290x2264.glb", "from": [2700, 400, 500], "towards": "z"},
+  {"what": "inside size of this container", "index": 0, "glb": "glb/container_open_5451x2290x2264.glb", "from": [2700, 400, 500], "towards": "x"}
  ]
 }
