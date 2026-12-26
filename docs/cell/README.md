@@ -41,11 +41,32 @@ is not ten times faster, because the driver of the arm waits a little at every m
 **The simulated version.** `--simulated` starts no mock servers: PyLabRobot's own simulators play the machines.
 It is faster (`spin_rounds` at speed 200: about 35 seconds), so it is good for trying out a new experiment.
 But the machines never fail in it, and it cannot show their messages. The arm stops if it would hit something: see
-[collision reports](../plr-collisions.md). With `--viewer` it also opens PyLabRobot's own 3D picture.
+[collision reports](../plr-collisions.md).
 
 ```powershell
 .venv-cell\Scripts\python -m src.cell run spin_rounds --simulated --no-page --speed 200
 ```
+
+### In PyLabRobot's 3D viewer
+
+```powershell
+.venv-cell\Scripts\python -m src.cell run tour --simulated --viewer
+```
+
+This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The address of our other page is only printed in the terminal.
+
+| Where | What |
+|---|---|
+| top bar | **Play / Pause** (Space), **Step** (right arrow), the speed, the step that runs, the lab time |
+| button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
+| a step in the list | click it for its details. **Run to here** at a later step: the lab goes on and stops before it |
+
+- **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
+- A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
+  also ends when that one has to wait for another.
+- Going back is not possible, and there is no Stop or Restart. Ctrl-C in the terminal ends the run; then start it again.
+- The list is made before the run: your file is run once in no time, without machines. If your file writes something to the disk, that happens
+  twice. If this rehearsal fails or takes longer than 3 seconds, the steps appear as they happen.
 
 ## Stop
 

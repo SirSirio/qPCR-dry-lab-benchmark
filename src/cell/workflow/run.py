@@ -116,7 +116,11 @@ class Workflow:
         from .rehearsal import RehearsalFailed, rehearse
         from .steps import STEP, Steps
         try:
-            steps = Steps(lab, rehearse(self.experiment, self.wanted.room))
+            with warnings.catch_warnings():         # a forgotten `await` is explained when it happens in the run itself
+                warnings.simplefilter("ignore")
+                planned = rehearse(self.experiment, self.wanted.room)
+                gc.collect()
+            steps = Steps(lab, planned)
         except RehearsalFailed as error:
             steps = Steps(lab, note=f"The steps appear as they happen. There is no list before the run: {error}")
         watch = self.simulation.watch

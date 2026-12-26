@@ -11,8 +11,8 @@ Windows PowerShell, in the main folder of the repository:
 .venv-cell\Scripts\python -m src.cell run forgotten_box --simulated --viewer
 ```
 
-Two pages open. Press **Start** on the page "Automated lab". In PyLabRobot's 3D viewer a red box (the gripper) and an orange box (the forgotten
-box) appear, with the report beside them. **Look at it** brings the camera there. Ctrl-C in the terminal ends everything. The report:
+PyLabRobot's 3D viewer opens. Press **Play** there. A red box (the gripper) and an orange box (the forgotten
+box) appear, with the report beside them. **Look at it** brings the camera there, **Show its step** opens the step in the list. Ctrl-C in the terminal ends everything. The report:
 
 ```text
 Collision: the gripper would hit forgotten box at x 1560, y 1500, height 553 mm (up to 2 mm deep in this movement), at lab time 65 s,
@@ -87,7 +87,8 @@ would not help anybody. New from us would be: an arm that turns and rides on a r
 
 1. **A bug in the 3D viewer that we met.** If a plate has moved to a part that comes later in the tree (from a shelf into the gripper), and the page is
    opened or reloaded after that, it stays empty: `Cannot read properties of undefined (reading 'clone')` in `world.js`. `_moves` in `server.py` breaks
-   the rule "parents before children". A few lines and one test. It needs nothing of our collision code.
+   the rule "parents before children". A few lines and one test. It needs nothing of our collision code. Until then we work around it
+   (`fresh_scene` in `src/plr_collisions/front.py`). A smaller fault: in a window below about 1200 px the box with the numbers lies on the scale.
 2. **The PF400 against its surroundings, on top of PR 1470**, after asking its author. Our arm geometry and our tests would go in, not our engine.
 3. Our own small engine only if PR 1470 is given up.
 

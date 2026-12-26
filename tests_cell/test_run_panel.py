@@ -91,3 +91,16 @@ def test_without_a_rehearsal_the_steps_appear_as_they_happen(command, write):
     assert panel.status(state) == ["done"] * 3
     run.press_ctrl_c()
     assert "ZeroDivisionError" in run.end()[1]
+
+
+def test_a_forgotten_await_is_still_explained_once(command, write):
+    """The rehearsal meets it first. That must not reach the terminal."""
+    path = write(THREE.replace("    await lab.sleep(600)", "    lab.sleep(600)"))
+    run = command(path, "--simulated", "--viewer", "--speed", "200")
+    panel = Panel(run)
+    panel.send(type="start")
+    state = panel.until("failed")
+    assert [step["text"] for step in state["steps"]] == ["Measure P1", "Move P1 to the sealer"]
+    run.press_ctrl_c()
+    output = run.end()[1]
+    assert output.count("`await` is missing") == 1 and f'File "{path}", line 5' in output and "never awaited" not in output, output
