@@ -1,0 +1,28 @@
+{
+  "note": [
+    "How each machine is reached. The control program reads this file; nothing else says where a machine is.",
+    "Here every machine is a mock server on this computer. Its port is new at every start and replaces {port}.",
+    "To use a real machine, write its real address instead, without {port}. The control code stays the same.",
+    "Examples: arm '192.168.0.1:10100', microspin '192.168.127.60:1000', incubator 'COM4' (a serial cable)."
+  ],
+  "microspin": {
+    "model": "MicroSpin",
+    "address": "127.0.0.1:{port}"
+  },
+  "incubator": {
+    "model": "C2C_450_LIN",
+    "address": "socket://127.0.0.1:{port}"
+  },
+  "cold": {
+    "model": "C2C_450_LIN",
+    "address": "socket://127.0.0.1:{port}"
+  },
+  "arm": {
+    "model": "PreciseFlex400",
+    "address": "127.0.0.1:{port}"
+  },
+  "standins": {
+    "note": "One process plays all machines without a mock server of their own. A real machine gets its own entry and its PyLabRobot driver.",
+    "address": "127.0.0.1:{port}"
+  }
+}

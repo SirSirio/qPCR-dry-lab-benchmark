@@ -148,9 +148,9 @@ server runs inside the workflow process.
 
 **Interfaces, produces:** `plr.install_serial_seam() -> None`; `plr.PLR_COMMIT: str`; `net.py` as in "Shared rules between the parts".
 
-- [ ] Write `requirements-cell.txt`: `PyLabRobot[serial] @ git+https://github.com/PyLabRobot/pylabrobot@d17623222b13e44484bda24b2a2cac8581fb6c35`, `numpy`, `websockets`, `pytest`, `pytest-asyncio`.
+- [x] Write `requirements-cell.txt`: `PyLabRobot[serial] @ git+https://github.com/PyLabRobot/pylabrobot@d17623222b13e44484bda24b2a2cac8581fb6c35`, `numpy`, `websockets`, `pytest`, `pytest-asyncio`.
       Create the environment: `py -3.10 -m venv .venv-cell`, then `.venv-cell\Scripts\python -m pip install -r requirements-cell.txt`.
-- [ ] Failing tests:
+- [x] Failing tests:
 
 ```python
 def test_drivers_can_be_created():
@@ -168,11 +168,11 @@ def test_commit_is_the_pinned_one():             # pip's direct_url.json
     assert installed_commit("PyLabRobot") == plr.PLR_COMMIT
 ```
 
-- [ ] `test_net.py`: answers reach the right caller when a later question is answered first; a handler that raises gives `RemoteError` and the
+- [x] `test_net.py`: answers reach the right caller when a later question is answered first; a handler that raises gives `RemoteError` and the
       connection lives on; a client that vanishes sets `session["closed"]`; waiting calls end with `ConnectionError` when the server dies.
-- [ ] `test_isolation.py`: walk the syntax trees like `tests/test_agent_isolation.py`; the five public packages import nothing from
+- [x] `test_isolation.py`: walk the syntax trees like `tests/test_agent_isolation.py`; the five public packages import nothing from
       `mocks`, `world`, `referee`, also not by `importlib` or a string.
-- [ ] Implement; run `tests_cell`; run the old suite in `.venv` (`python -m pytest`): 516 passed. Commit.
+- [x] Implement; run `tests_cell`; run the old suite in `.venv` (`python -m pytest`): 516 passed. Commit.
 
 ### Task 2: the lab clock
 
