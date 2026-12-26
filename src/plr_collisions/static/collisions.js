@@ -6,7 +6,7 @@ import * as THREE from "three";
 const PART = 0xc1121f;
 const THING = 0xf77f00;
 const ASK_MS = 500;
-const AROUND = 250; // mm shown around the two things
+const AROUND = 350; // mm shown around the two things
 
 // The page first finds out how it can draw. If we loaded its modules before that, it would draw in the wrong way.
 while (!window.plrViewer) await new Promise((done) => setTimeout(done, 100));
@@ -41,7 +41,7 @@ function element(name, text, parent, className = "") {
 function lookAt(finding) {
   const box = new THREE.Box3().setFromPoints(finding.boxes.map(({ middle }) => new THREE.Vector3(...middle)));
   setProjection("perspective");
-  frameBox(box.expandByScalar(AROUND), new THREE.Vector3(-0.5, -1, 0.45));
+  frameBox(box.expandByScalar(AROUND), new THREE.Vector3(0.5, -1, 0.7));
   invalidate();
 }
 

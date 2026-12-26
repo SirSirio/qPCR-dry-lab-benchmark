@@ -1,7 +1,7 @@
 /* Only our own panel. The colours are those of collisions.js. */
 #collisions {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
-  width: min(620px, calc(100% - 40px)); max-height: 45%; overflow: auto; box-sizing: border-box; padding: 12px 16px;
+  position: absolute; top: 12px; left: 12px; z-index: 20;     /* on the left: in the middle PyLabRobot opens its pictures of tools */
+  width: min(430px, calc(100% - 24px)); max-height: 60%; overflow: auto; box-sizing: border-box; padding: 12px 16px;
   background: #fff; color: #333; border: 1px solid #ced4da; border-left: 6px solid #c1121f; border-radius: 6px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); font-size: 14px; line-height: 1.45;
 }

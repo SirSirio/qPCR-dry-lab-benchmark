@@ -206,7 +206,7 @@ def test_two_joints_together_end_where_pylabrobot_puts_them():
 def test_a_folding_arm_and_a_box_that_only_the_fore_arm_reaches():
     tree, upper, fore = arm(box=((1290, 1150, 540), (60, 60, 60)))
     [found] = Checker(tree, names={"fore": "the forearm"}.get).check([Move(fore, turn=120)])
-    assert str(found).startswith("the forearm would hit box at x 1") and " mm deep)" in str(found)
+    assert str(found).startswith("the forearm would hit box at x 1") and " mm deep in this movement)" in str(found)
 
 
 def test_moving_away_from_a_thing_that_is_near_is_allowed():

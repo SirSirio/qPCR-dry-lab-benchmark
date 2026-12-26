@@ -53,7 +53,8 @@ class SimulatedMessages(MessageLog):
 class Simulation:
     """`room` is there as soon as `machines` was called."""
 
-    CANNOT_SHOW = ("Simulated inside PyLabRobot, without mock servers: every machine does what it is told, and nothing goes wrong.\n"
+    CANNOT_SHOW = ("Simulated inside PyLabRobot, without mock servers: every machine does what it is told. Only one thing can go wrong:\n"
+                   "the arm stops if it would hit something.\n"
                    "This version cannot show the messages of the machines, a silent machine, or a lost answer.\n"
                    "Times outside can only be compared at the same speed and in the same version; the lower the speed, the closer to a real lab.")
     NOTE = "Simulated inside PyLabRobot, without mock servers."         # for the page
