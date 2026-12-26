@@ -206,7 +206,7 @@ planned -> in hand -> placed
 
 - A plate changes its place in the list only after a sign that it happened: jaw width, machine sensor, or a person.
 - `uncertain` blocks the plate and both places until it is resolved.
-- The arm follows the checked paths of the room: `prototypes/lab-view/plan/paths_g.json` and `paths_f.json` (fold pose, way to the
+- The arm follows the checked paths of the room: `src/cell/screen/page/plan/paths_g.json` and `paths_f.json` (fold pose, way to the
   front of the place, straight in). Rail and height change **only** in the fold pose, with one exception: the plate goes in
   10 mm high, is lowered at the place, and is lifted 10 mm before it leaves. Checked: 10 mm higher works at every place in both rooms.
 - PyLabRobot refuses pick and place on a rail. We use its allowed single moves: joints, rail, jaws (`pf400.md` §9).

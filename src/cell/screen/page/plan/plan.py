@@ -1,9 +1,9 @@
 """Folding paths of the arm for the lab view: from the folded pose to 220 mm in front of every place, with the collision
-check of the layout (../../container-room). Reads layout_X.json and extras_X.json (parts that only the drawing adds), writes
+check of the layout (prototypes/container-room). Reads layout_X.json and extras_X.json (parts that only the drawing adds), writes
 paths_X.json. X is the version of the room, f or g. Takes a minute or two. Run: python plan.py g"""
 import sys, json, math, os, heapq, time
 sys.dont_write_bytecode=True
-H=os.path.dirname(os.path.abspath(__file__)); C0=os.path.join(H,"..","..","container-room"); sys.path.insert(0,C0)
+H=os.path.dirname(os.path.abspath(__file__)); C0=os.path.join(H,"..","..","..","..","..","prototypes","container-room"); sys.path.insert(0,C0)
 import numpy as np, layout_e as E, layout_f, layout_g
 from concurrent.futures import ProcessPoolExecutor
 V=sys.argv[1]; D=json.load(open(os.path.join(C0,f"layout_{V}.json"))); X=json.load(open(os.path.join(H,f"extras_{V}.json")))

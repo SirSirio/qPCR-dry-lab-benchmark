@@ -9,7 +9,7 @@ gives lab time, a private world process knows where every plate really is. One c
 locks, and sends its own view of the lab to the 3D page.
 
 **Tech stack:** Python 3.10, asyncio, PyLabRobot `main` at a fixed commit, pyserial, websockets, numpy, pytest, the three.js page in
-`prototypes/lab-view/`.
+`src/cell/screen/page/` (until 2026-12-26 in `prototypes/lab-view/`).
 
 **Spec:** [13-cell-workcell-design.md](13-cell-workcell-design.md), sections 5, 6, 9 (stand-ins) and stages 0 to 3 of section 10.
 Faults, player actions, scoring and the AI are **not** in this plan (plans 15 and later).
@@ -34,7 +34,7 @@ Faults, player actions, scoring and the AI are **not** in this plan (plans 15 an
 |---|---|---|
 | Rail position (mm, driver) | shoulder x in the room minus 1452 | `layout_e.py`: shoulder 452 to 2452 = rail -1000 to +1000 |
 | Z joint (mm) | grip height above the floor minus 152.52 | 126.2 + 77.57 - 51.25, `pf400.md` §5 |
-| Wrist joint (degrees) | gripper direction in the room minus shoulder minus elbow | `prototypes/lab-view/src/app.js` |
+| Wrist joint (degrees) | gripper direction in the room minus shoulder minus elbow | `src/cell/screen/page/src/app.js` |
 | Fold pose (shoulder, elbow, direction) | `home` in the paths file, (-36, 186, 0) | `paths_g.json` |
 | Grip line above the plate seat | 20 mm | `layout_e.py` |
 | Lift at the place | 10 mm | design §6 |
@@ -248,7 +248,7 @@ class World:                                        # model.py, no sockets
 tests, the arm mock and the arm control all use them. `world/client.py`: `WorldClient.connect(port, token)` with the same methods, awaited.
 
 - [ ] Add to `layout_f.build()`: `T["rescue place, front, plate turned"] = st((700, 620), 300, "y", (F,), ["rackA_shelf300"])`. Run
-      `layout_f.py`, `layout_g.py` and `prototypes/lab-view/plan/plan.py` for f and g. `export.py` joins layout and paths into
+      `layout_f.py`, `layout_g.py` and `src/cell/screen/page/plan/plan.py` for f and g. `export.py` joins layout and paths into
       `rooms/g.json` and `f.json` and merges every "..., plate turned" station into its main one.
 - [ ] Failing tests: every place of the table exists in both rooms; `rescue` and `waste` have both grips; every way starts at the
       fold pose, and its end lies 220 mm in front of the spot (check with the arm's forward calculation, 1 mm); 1000 random world moves
@@ -413,7 +413,7 @@ A path to any other `.py` file works too. At the end it prints a table: plate, p
 
 ### Task 12: the live page
 
-**Files:** move `prototypes/lab-view/{src,icons,plan,build.py,pkg}` to `src/cell/screen/page/` (keep `docs/lab-view.html` building from
+**Files:** `src/cell/screen/page/` (moved there before Task 1 ended; keep `docs/lab-view.html` building from
 there); create `src/cell/screen/server.py`, `page/src/live.js`, `tests_cell/test_screen.py`.
 
 **Interfaces:** the server sends JSON over one websocket, first a full `state`, then changes:
