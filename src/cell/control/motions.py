@@ -153,16 +153,17 @@ def treat(machine: str, model, job: str = "") -> Film:
         film.do(lambda: model.lamp.show(None))
         go(True, seconds("tray"))
     elif machine == "sealer":
-        film.do(lambda: (model.seal_button.show("busy"), model.status.show("heating")))
-        go(False, seconds("tray"))
-        plate = model.plate_place.resource
-        height = max(plate.get_size_z() if plate else 0, model._sizes["lowest plate without adapter"])
-        film.move(2, _feeder(model))
-        film.move(seconds("heater"), _presser(model, height))
-        film.wait()
-        film.move(seconds("heater"), lambda f, down=_presser(model, height): down(1 - f))
-        go(True, seconds("tray"))
-        film.do(lambda: (model.seal_button.show("ready"), model.status.show("ready")))
+        film.do(lambda: model.show_state("sealing"))
+        steps = model.seal(seconds=2)
+        for step in steps[:1]:              # the tray, in
+            film.slide(model.parts[step.part], step.value, step.seconds)
+        film.wait()                         # the film is laid over the plate and cut
+        for step in steps[1:]:
+            if step.part == "plate":
+                film.do(lambda step=step: model.pass_plate(step))       # from now on it carries its film
+            else:
+                film.slide(model.parts[step.part], step.value, step.seconds)
+        film.do(lambda: model.show_state("ready"))
     elif machine == "capper":
         film.do(lambda: (model.lamp.show("orange"), model.screen.show("recapping" if job == "closing" else "decapping")))
         go(False, seconds("tray") + seconds("door"))
@@ -174,23 +175,6 @@ def treat(machine: str, model, job: str = "") -> Film:
         go(True, seconds("tray") + seconds("door"))
         film.do(lambda: (model.lamp.show("green"), model.screen.show("home")))
     return film
-
-
-def _feeder(model):
-    """The roll turns by the film for one plate."""
-    done = [0.0]
-
-    def act(f):
-        length = model._sizes["film length per seal"]
-        model.feed_film(length * (f - done[0]))
-        done[0] = f
-    return act
-
-
-def _presser(model, height: float):
-    """The hot block comes down until it touches the plate."""
-    way = min(model.heater.end, model._sizes["heater bottom"] - model._sizes["seat height"] - height)
-    return lambda f: model.heater.slide_to(way * f)
 
 
 # ---- the stacker

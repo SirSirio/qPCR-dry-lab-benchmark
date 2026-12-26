@@ -41,7 +41,7 @@ LONG, SHORT = PLATE_LONG, PLATE_SHORT       # mm, the sides of a plate
 NEAR = 2                        # mm: so far the gripper may be from the plate, or the plate from the place
 GRIPPER_BELOW_WRIST = 51.25     # mm, the driver's gripper_z_offset
 TUBE_RACK = next(thing for thing in load_spec(INTELLIXCAP)["labware"] if thing["name"] == "rack")
-CORNERS = 7.5                   # mm above the seat: so high are the corners and pins that hold a plate, 7.2 at the sealer
+CORNERS = 14                    # mm above the seat: so high are the corners and pins that hold a plate, 13 at the sealer
 STACKED = 12                    # new plates in the first rack of the stacker at the start, an estimate: they are only there to be seen
 
 

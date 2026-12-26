@@ -34,7 +34,7 @@ STANDS = {
     "centrifuge": Stand("centrifuge.bucket1", "microspin", "plate_1", "microspin", 180),
     "camera_reader": Stand("camera_reader", "cytation5", "plate", "cytation5"),
     "tecan": Stand("tecan", "tecan_infinite", "plate", "tecan"),
-    "sealer": Stand("sealer", "a4s_sealer", "plate", "sealer", 90),
+    "sealer": Stand("sealer", "a4s_sealer", "plate_on_adapter", "sealer", 90),
     "capper": Stand("capper", "intellixcap96", "rack", "intellixcap", 180),
     "freezer": Stand("freezer", "liconic_stx44", "transfer", "freezer"),
     "stacker": Stand("stacker", "benchcel_4r", "", "benchcel"),

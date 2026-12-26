@@ -25,7 +25,8 @@ from ..rooms import machines
 from ..rooms.room import Room
 
 MODELS = {"incubator": CytomatC450, "cold": CytomatC425, "centrifuge": MicroSpinModel, "camera_reader": Cytation5, "tecan": InfiniteMPlex,
-          "sealer": A4SSealer, "capper": IntelliXcap96, "freezer": LiconicSTX44, "stacker": BenchCel4R}
+          "sealer": lambda name: A4SSealer(name, adapter="B"),       # our plates are flat: 14 mm
+           "capper": IntelliXcap96, "freezer": LiconicSTX44, "stacker": BenchCel4R}
 TRAYS = {               # machine -> how far its tray is out, 0 to 1. The door or flap in front of it goes along
     "camera_reader": lambda model, out: model.carrier.open_to(out),
     "tecan": lambda model, out: model.move_tray(out),
@@ -104,7 +105,7 @@ def solid_shape(machine: str, model: Machine) -> dict[str, tuple]:
     if machine != "stacker":
         place, nest = machines.plate_place(machine), machines.STANDS[machine].nest
         lies = next(entry for entry in model.spec["hand_over"] if entry["name"] == nest).get("turn", 0) % 180 == 90
-    listed = [(entry["what"], tuple(entry["box"])) for entry in model.spec.get("solid", ())]
+    listed = [(entry["what"], tuple(entry["box"])) for entry in model.spec.get("solid", []) + (model.spec["solid_with_adapter"] if machine == "sealer" else [])]
     for what, box in listed or AROUND_THE_PLACE.get(machine, {}).items():
         pieces += [(what, box)] if machine == "stacker" else [(what, part) for part in without_the_plate(box, *place, lies)]
     for what, box in pieces:
