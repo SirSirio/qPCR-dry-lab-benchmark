@@ -1,7 +1,7 @@
-"""A calmer, clearer look for PyLabRobot's 3D viewer: light, floor, solid blocks with names, and buttons for good views.
+"""A calmer, clearer look for PyLabRobot's 3D viewer: light, floor, solid blocks with names, and a menu that leads to every machine.
 
     view = CollisionView(Viewer3D(tree, open_browser=False))        # or any other Front, see src/plr_collisions/front.py
-    view.add(better_look([View("Whole lab"), View("Centrifuge", ["centrifuge"])], names={"cytation5 (box)": "Cytation 5"}))
+    view.add(better_look(View("Whole lab"), names={"camera_reader": "Cytation 5"}))
     await view.start()
 
 It knows nothing about our lab. What is shown how:
@@ -15,7 +15,7 @@ No file of PyLabRobot is changed: the script works on the scene that the page ha
 an addition on the way to the browser, so that a click takes the solid machine and not what stands behind it (PICK).
 """
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -30,23 +30,23 @@ Point = Tuple[float, float, float]
 
 @dataclass(frozen=True)
 class View:
-    """A button. It shows the resources `look_at`, or a `box` (two corners in mm), or everything. `from_` is the direction of the camera."""
+    """A `box` (two corners in mm), or everything. `from_` is the direction in which the camera stands."""
     name: str
-    look_at: Sequence[str] = ()
     box: Optional[Tuple[Point, Point]] = None
     from_: Point = (-0.45, -1, 0.7)
 
 
-def better_look(views: Sequence[View] = (), names: Optional[Dict[str, str]] = None) -> Addon:
-    """The page begins with the first of the `views`. `names`: a resource -> the name that stands on its block."""
-    settings = {"views": [_as_data(view) for view in views], "names": dict(names or {})}
+def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]] = None, sides: Optional[Dict[str, Point]] = None,
+                furniture: Sequence[str] = ("stand", "rail")) -> Addon:
+    """The page begins with the view `start`. All machines of the tree are in a menu beside it.
+
+    `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
+    without it, in front of the machine. The camera goes a little further round when something stands in the way.
+    `furniture`: categories of resources that stand in the room and are no machines.
+    """
+    settings = {"start": {"name": start.name, "box": start.box, "from": start.from_}, "names": dict(names or {}),
+                "sides": dict(sides or {}), "furniture": list(furniture)}
     return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": (PICK, PICK_SOLID)})
-
-
-def _as_data(view: View) -> dict:
-    data = asdict(view)
-    data["from"] = data.pop("from_")
-    return data
 
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.
@@ -54,6 +54,7 @@ LANDMARKS: Dict[str, List[str]] = {
     "/": ['id="home-button"', "<main>", '"three"'],
     "/app.js": ["plrViewer", "resources: () =>"],
     "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn"],
+    "/models.js": ["for (const mesh of built.meshes) {", "remember(index, mesh, slot, mesh.userData.at)", "mesh.userData.asModelled = "],
     "/boxes.js": ["entry.modelIndex = ", "entry.instances = ", "edges: ", "overlays: "],
     "/frame.js": ["view.userData.roomEnvironment", "for (const prepare of preparers) prepare();"],
     "/live.js": ['kind: "moves"'],

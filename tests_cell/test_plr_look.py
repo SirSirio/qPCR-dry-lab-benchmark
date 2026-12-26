@@ -22,7 +22,7 @@ IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)"
 
 @pytest.fixture
 async def front(capsys):
-    look = better_look([View("All"), View("Post", ["post"], from_=(0, -1, 0.5))], names={"post": "The post"})
+    look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"])
     front = Front(Viewer3D(Resource("room", 2000, 1000, 1000), fs_port=18348, ws_port=18132, open_browser=False), [look])
     await front.start()
     yield front
@@ -42,8 +42,8 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
     for script in STATIC.glob("*.js"):
         assert await get(front, f"/plr_look/{script.name}") == script.read_text(encoding="utf-8")
     settings = json.loads(await get(front, "/plr_look/settings.json"))
-    assert settings["names"] == {"post": "The post"}
-    assert settings["views"][1] == {"name": "Post", "look_at": ["post"], "box": None, "from": [0, -1, 0.5]}
+    assert settings == {"start": {"name": "All", "box": None, "from": [0, -1, 0.5]}, "names": {"post": "The post"},
+                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"]}
 
 
 async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
@@ -63,11 +63,10 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
     assert imported > 15
 
 
-@pytest.mark.parametrize("version", ["f", "g"])
-def test_our_lab_names_only_things_that_are_in_the_room(version):
-    settings = LAB_LOOK.data["settings.json"]()
-    there = {f"{name} (box)" for name in Room.load(version).boxes} | {"incubator", "cold", "centrifuge", "robot"}
-    assert set(settings["names"]) <= there
-    looked_at = {name for view in settings["views"] for name in view["look_at"]}
-    assert {name for name in looked_at if not name.startswith("arm")} <= there
-    assert min(SIZE) >= 150     # so the incubators get their names, see NAMED_FROM in blocks.js
+def test_a_machine_that_waits_for_its_model_has_a_good_name():
+    """The boxes of our room that are large enough to get a name (NAMED_FROM in blocks.js). A new one should not be called "xy (box)"."""
+    names = LAB_LOOK.data["settings.json"]()["names"]
+    furniture = ("microspin", "starlet", "cytomat", "freezer", "power_cabinet")        # have another name in the tree, or a plain one
+    large = {name for name, box in Room.load("g").boxes.items() if min(box[3:]) >= 150 and not name.startswith(furniture)}
+    assert {f"{name} (box)" for name in large - {"sealer"}} <= set(names)
+    assert min(SIZE) >= 150

@@ -2,37 +2,56 @@
 
 import * as THREE from "three";
 
-import { isVisible, meshes } from "/drawn.js";
+import { isVisible, meshes, modelMeshes } from "/drawn.js";
 import { sizeOf, world } from "/world.js";
 
 const TURNS = [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 120, -120, 140, -140, 160, -160, 180]; // degrees around the thing
 const HEIGHTS = [null, 8, 20, 35, 50, 65]; // degrees above the floor; null: as wanted
 const SMALL = 100; // mm: what is smaller does not hide much
+const ELBOW_ROOM = 60; // mm around the camera
+const FINALISTS = 16; // so many directions are looked at closely
 
-/** The direction nearest to `wanted` from which `points` can be seen by a camera that is `far` away from the first of them, the middle. */
-export function freeSight(points, wanted, far) {
-  const things = obstacles(points);
+/**
+ * The direction nearest to `wanted` from which `points` can be seen. `eyeOf` tells where the camera stands for a direction.
+ * Machines are looked at as boxes. A rack is mostly air, so for `furniture` (categories) the real shape counts, for the best directions only.
+ */
+export function freeSight(points, wanted, eyeOf, furniture = []) {
+  const things = obstacles(points, furniture);
   const around = Math.atan2(wanted.y, wanted.x);
   const above = Math.asin(wanted.clone().normalize().z);
-  let best = null;
+  const found = [];
   for (const height of HEIGHTS)
     for (const turn of TURNS) {
       const up = height === null ? above : height * THREE.MathUtils.DEG2RAD;
       const side = around + turn * THREE.MathUtils.DEG2RAD;
       const direction = new THREE.Vector3(Math.cos(up) * Math.cos(side), Math.cos(up) * Math.sin(side), Math.sin(up));
-      const eye = direction.clone().multiplyScalar(far).add(points[0]);
+      const eye = eyeOf(direction);
+      const inside = things.some(({ box, inverse }) => box.distanceToPoint(eye.clone().applyMatrix4(inverse)) < ELBOW_ROOM);
       const hidden = points.filter((point) => things.some((thing) => isBetween(thing, point, eye))).length / points.length;
-      const cost = hidden + Math.abs(turn) / 300 + Math.abs(up - above) / 4; // a little hidden is better than a view from behind
-      if (!best || cost < best.cost - 1e-9) best = { cost, direction };
+      found.push({ direction, eye, cost: (inside ? 5 : 0) + hidden + Math.abs(turn) / 300 + Math.abs(up - above) / 4 }); // a little hidden is better than a view from behind
     }
-  return best.direction;
+  found.sort((a, b) => a.cost - b.cost);
+  const racks = modelMeshes.filter(({ modelIndex }) => furniture.includes(world.models[modelIndex].category)).flatMap((built) => built.meshes);
+  const some = points.filter((_, k) => k % 3 === 0);
+  for (const one of found.slice(0, FINALISTS)) one.cost += some.filter((point) => isBehind(racks, point, one.eye)).length / some.length;
+  return found.slice(0, FINALISTS).reduce((a, b) => (b.cost < a.cost ? b : a)).direction;
+}
+
+const caster = new THREE.Raycaster();
+
+function isBehind(racks, point, eye) {
+  caster.ray.origin.copy(eye); // from the camera on, as one sees it
+  caster.ray.direction.copy(point).sub(eye).normalize();
+  caster.near = 0;
+  caster.far = eye.distanceTo(point) - 1;
+  return racks.some((mesh) => mesh.visible && caster.intersectObject(mesh, false).length > 0);
 }
 
 /** The boxes of all that is solid. What a point lies in is no obstacle: it is the thing itself, or the room around it. */
-function obstacles(points) {
+function obstacles(points, furniture) {
   const found = [];
   for (const { look, model, instances } of meshes) {
-    if (look !== "block" && !model.mesh?.url) continue;
+    if ((look !== "block" && !model.mesh?.url) || furniture.includes(model.category)) continue;
     const size = new THREE.Vector3(...sizeOf(model));
     if (Math.max(...size) < SMALL) continue;
     const box = new THREE.Box3(new THREE.Vector3(), size);

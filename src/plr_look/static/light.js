@@ -6,19 +6,17 @@ import * as THREE from "three";
 import * as drawn from "/drawn.js";
 import { view, renderer } from "/renderer.js";
 import { invalidate, qualityNow } from "/frame.js";
-import { sizeOf, world } from "/world.js";
+import { world } from "/world.js";
 
 const EXPOSURE = 1.0;
 const SURROUNDINGS = 0.38; // the light from all sides
-const SURROUNDINGS_MISSING = 1.7; // the viewer's lowest quality has no surroundings: this much light from the sky instead
 const LAMP = 1.95;
 const LAMP_FROM = new THREE.Vector3(-0.75, -0.5, 1.35); // over the left shoulder of somebody who stands in front of the room
 const FROM_BEHIND = 0.6; // for the sides that the lamp does not reach
 const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
 const AT_CAMERA = 0.5;
 const SHADOW_PIXELS = 2048;
-const SHADOW_EVERY_MS = 90; // while something moves
-const SMALL = 45; // mm: a smaller part throws no shadow of its own, nobody would see it
+const SHADOW_EVERY_MS = [90, 200, 400]; // while something moves, for the three steps of quality of the viewer
 
 /** A white room with large lamps, made in code. Up is z, as in the lab. */
 function studio() {
@@ -54,15 +52,13 @@ export function makeLight() {
   maker.dispose();
   room.traverse((wall) => wall.material?.dispose());
 
-  let sky = null;
-  let first = true;
+  // Of the viewer's own lights one lamp stays, weak. A light that is not visible costs nothing, one with intensity 0 costs as much as any.
+  let own = null;
   view.traverse((light) => {
-    if (light.isHemisphereLight) sky = light;
-    if (light.isDirectionalLight) {
-      light.intensity = first ? AT_CAMERA : 0;
-      first = false;
-    }
+    if (light.isDirectionalLight) own ??= light;
+    if (light.isLight) light.visible = light === own;
   });
+  own.intensity = AT_CAMERA;
 
   const lamp = new THREE.DirectionalLight(0xfffdf8, LAMP);
   lamp.castShadow = true;
@@ -78,17 +74,16 @@ export function makeLight() {
   let state = "";
   let last = 0;
   return () => {
-    if (sky) sky.intensity = view.environment ? 0 : SURROUNDINGS_MISSING;
+    // On its lowest step of quality the viewer takes the surroundings away. Metal shows nothing else, so it would turn black. They cost
+    // little (see README.md), so they stay, and the picture looks the same on every step.
+    view.environment ??= view.userData.roomEnvironment;
     if (known !== drawn.meshes) {
       known = drawn.meshes;
       reach(lamp);
     }
-    const wanted = qualityNow() === 0;
-    if (lamp.castShadow !== wanted) lamp.castShadow = wanted;
-    if (!wanted) return;
     const now = whereAll();
     if (now === state) return;
-    if (performance.now() - last < SHADOW_EVERY_MS) return invalidate(); // in one of the next frames
+    if (performance.now() - last < SHADOW_EVERY_MS[qualityNow()]) return invalidate(); // in one of the next frames
     state = now;
     last = performance.now();
     lamp.shadow.needsUpdate = true;
@@ -116,35 +111,25 @@ function reach(lamp) {
 function whereAll() {
   let moved = 0;
   let count = 0;
-  const solid = (mesh, scale) => {
-    const throws = mesh.visible && isLarge(mesh, scale) && mesh.material.visible && !(mesh.material.transparent && mesh.material.opacity < 0.9);
+  const solid = (mesh) => {
+    const throws = mesh.visible && mesh.material.visible && !(mesh.material.transparent && mesh.material.opacity < 0.9);
     if (mesh.castShadow !== throws) mesh.castShadow = throws;
     if (!mesh.receiveShadow) mesh.receiveShadow = true;
     if (throws) count++;
   };
-  for (const { mesh, model } of drawn.meshes) {
-    solid(mesh, Math.max(...sizeOf(model)));
+  for (const { mesh } of drawn.meshes) {
+    solid(mesh);
     if (mesh.castShadow) moved += mesh.instanceMatrix.version;
   }
   for (const { meshes } of drawn.modelMeshes)
     for (const mesh of meshes) {
-      solid(mesh, mesh.userData.at[0].getMaxScaleOnAxis());
+      solid(mesh);
       moved += mesh.instanceMatrix.version;
     }
   for (const root of drawn.meshRoots) {
-    if (root.visible) root.traverse((part) => part.isMesh && solid(part, part.matrixWorld.getMaxScaleOnAxis()));
+    if (root.visible) root.traverse((part) => part.isMesh && solid(part));
     const { elements } = root.matrix;
     moved += elements[12] + 3 * elements[13] + 7 * elements[14] + 1000 * elements[0];
   }
   return `${count} ${moved}`;
-}
-
-const large = new WeakMap(); // a shape in a file never changes
-
-function isLarge({ geometry }, scale) {
-  if (!large.has(geometry)) {
-    geometry.boundingSphere ?? geometry.computeBoundingSphere();
-    large.set(geometry, geometry.boundingSphere.radius * 2);
-  }
-  return large.get(geometry) * scale > SMALL;
 }

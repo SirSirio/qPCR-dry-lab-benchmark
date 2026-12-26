@@ -9,10 +9,11 @@ const { beforeDraw, invalidate } = await import("/frame.js");
 const scene = await import("/world.js");
 const { makeLight } = await import("./light.js");
 const { makeFloor } = await import("./floor.js");
+const { makeMerged } = await import("./merge.js");
 const { makeBlocks, stopsClick } = await import("./blocks.js");
 const { makeViews } = await import("./views.js");
 
-const parts = [makeBlocks(settings), makeFloor(), makeLight()]; // in this order: the light looks at what is solid
+const parts = [makeMerged(), makeBlocks(settings), makeFloor(), makeLight()]; // in this order: the light looks at what is solid
 beforeDraw(() => {
   if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come
 });
@@ -28,4 +29,5 @@ setInterval(() => {
   arrived = now;
 }, 250);
 
-await makeViews(settings);
+parts.push(await makeViews(settings));
+invalidate();

@@ -1,11 +1,12 @@
-/* The buttons for the views stand beside the viewer's house button and look like its other small buttons. */
+/* The button for the first view and the menu of the machines stand beside the viewer's house button and look like its other small buttons. */
 #plr-look-views {
   position: absolute; bottom: 54px; left: 176px; z-index: 5; display: flex; overflow: hidden; border: 1px solid #ced4da; border-radius: 6px;
   background: rgba(255, 255, 255, 0.85);
 }
-#plr-look-views button { height: 30px; padding: 0 11px; border: 0; background: none; color: #444; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
-#plr-look-views button + button { border-left: 1px solid #dee2e6; }
-#plr-look-views button:hover { background: #e9ecef; }
-#plr-look-views button:focus-visible { outline: 2px solid #1a4b8c; outline-offset: -2px; }
+#plr-look-views > * { height: 30px; padding: 0 11px; border: 0; background: none; color: #444; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
+#plr-look-views > * + * { border-left: 1px solid #dee2e6; }
+#plr-look-views > select { width: 168px; padding: 0 6px; }
+#plr-look-views > :hover { background: #e9ecef; }
+#plr-look-views > :focus-visible { outline: 2px solid #1a4b8c; outline-offset: -2px; }
 /* The house stands on dark machines, too. */
 #home-button { opacity: 1; background: rgba(255, 255, 255, 0.85); }
