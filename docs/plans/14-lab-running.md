@@ -63,7 +63,7 @@ src/cell/
   clock/server.py client.py
   world/server.py model.py client.py        private
   referee/supervisor.py                     private: starts and stops everything
-  mocks/microspin.py cytomat.py pf400.py pf400_replies.json timing.json      private
+  mocks/microspin.py cytomat.py pf400.py standin.py pf400_replies.json timing.json      private
   rooms/room.py g.json f.json export.py     places, arm paths, sizes
   control/plr.py                            the serial line, imports of PyLabRobot
   control/centrifuge.py incubator.py arm.py standins.py standins.json
@@ -73,6 +73,61 @@ src/cell/
   screen/server.py  screen/page/ (sources moved from prototypes/lab-view)
 tests_cell/
 ```
+
+## How it is built (changed on 2026-12-26)
+
+One master session coordinates; one builder per task works in its own git worktree on its own branch. The master checks each result,
+runs the tests again and puts it on `13-cell-workcell` as one commit. Builders do not touch this file; the master ticks the boxes. One
+fresh reviewer checks the whole branch at the end, not every task.
+
+| Wave | Tasks at the same time | Waits for |
+|---|---|---|
+| A | 1 (with `net.py`) | |
+| B | 2 clock, 3 supervisor, 4 rooms and world | 1 |
+| C | 5 MicroSpin, 6 incubator, 7 arm mock | 2, 3, 4 |
+| D | 8 moving the arm; 12a the page moved and its live mode against a scripted server | 7; 4 |
+| E | 9 hand-over, journal, locks | 5, 6, 8 |
+| F | 10 stand-ins; 12b the live server on `Lab` | 9 |
+| G | 11 experiments; 13 learning page | 10, 12 |
+
+## Shared rules between the parts (added before the build)
+
+These close gaps found while preparing the parallel build.
+
+**Processes.** Every process of ours is started as `python -m MODULE [public settings]`, reads **one JSON line** from standard input
+(`{}` if there is nothing secret; mocks get `{"clock_port", "world_port", "token"}`), then prints the ready line. `net.py` (now in Task 1) has the
+helpers, so that Tasks 2 to 7 do not each write their own:
+
+```python
+def read_secret() -> dict                                           # the one JSON line from standard input
+def announce(name: str, port: int) -> None                          # prints {"ready": NAME, "port": N}, flushed
+async def serve_json(handle, name: str) -> None                     # 127.0.0.1, port 0, announce, run until killed
+    # handle(message: dict, session: dict) -> dict; awaited; requests of ONE connection may overlap; session["closed"] is an asyncio.Event
+class JsonClient:                                                   # one connection, many tasks at once; answers matched by "id"
+    @classmethod
+    async def connect(cls, port: int) -> "JsonClient"
+    async def call(self, op: str, **fields) -> dict                 # raises RemoteError(message) if the server answers {"error": ...}
+    async def close(self) -> None                                   # calls that still wait get ConnectionError
+```
+
+**Clock.** One `Clock` object serves many asyncio tasks. `join`, `leave` and `sleep_until` count for the **asyncio task that calls them**.
+`sleep_until` from a task that has not joined joins it for the sleep. A task that waits for a lock, a driver or another task does not sleep, so the
+clock runs and does not jump. A parent that waits for its children must therefore leave: `Lab.together(*coroutines)` lets the children
+join, lets the parent leave, runs them side by side, and joins the parent again. Experiments use `lab.together`, not `asyncio.gather`.
+
+**Places inside machines.** The world also knows `incubator.slot1` to `.slot32` (same for `cold`), `incubator.shovel`, and `arm` (the jaws).
+`incubator` is the hand-over spot. `centrifuge.bucket1` and `.bucket2` share one hand-over point: the centrifuge mock tells the world which bucket is
+open, `World.expose(station: str, place: str | None)`; with nothing exposed a grip there finds nothing and a release is a crash.
+
+**One physical spot, two names.** In room F `robot.in` and `robot.out` are the same nest. `Room.canonical(place) -> str` gives the one name used for
+locks, the journal and the world. `Room.places() -> list[str]` lists the names an experiment may use.
+
+**Stand-ins move real plates.** A stand-in that takes a plate in, or hands out a new one, changes the hidden world, and `control/` may not talk to the world.
+So one small process, `mocks/standin.py`, plays all stand-ins: it works in lab time and moves plates in the world. `control/standins.py` is only its client.
+
+**Who starts what.** `src/cell/__main__.py` belongs to the referee side: it reads `PLATES`, starts the supervisor, puts the plates in the
+world and starts the workflow as a **child process of its own**, which gets machine addresses and the clock's port, nothing else. The page
+server runs inside the workflow process.
 
 ## Review Focus
 
@@ -88,12 +143,12 @@ tests_cell/
 ### Task 1: environment, package, isolation
 
 **Files:** create `requirements-cell.txt`, `src/cell/__init__.py` and the empty sub-packages, `src/cell/control/plr.py`,
-`src/cell/machines.json`, `tests_cell/conftest.py`, `tests_cell/test_env.py`, `tests_cell/test_isolation.py`; modify `.gitignore`
+`src/cell/machines.json`, `src/cell/net.py`, `tests_cell/conftest.py`, `tests_cell/test_env.py`, `tests_cell/test_net.py`, `tests_cell/test_isolation.py`; modify `.gitignore`
 (`.venv-cell/`).
 
-**Interfaces, produces:** `plr.install_serial_seam() -> None`; `plr.PLR_COMMIT: str`.
+**Interfaces, produces:** `plr.install_serial_seam() -> None`; `plr.PLR_COMMIT: str`; `net.py` as in "Shared rules between the parts".
 
-- [ ] Write `requirements-cell.txt`: `PyLabRobot[serial] @ git+https://github.com/PyLabRobot/pylabrobot@d17623222b13e44484bda24b2a2cac8581fb6c35`, `numpy`, `pytest`, `pytest-asyncio`.
+- [ ] Write `requirements-cell.txt`: `PyLabRobot[serial] @ git+https://github.com/PyLabRobot/pylabrobot@d17623222b13e44484bda24b2a2cac8581fb6c35`, `numpy`, `websockets`, `pytest`, `pytest-asyncio`.
       Create the environment: `py -3.10 -m venv .venv-cell`, then `.venv-cell\Scripts\python -m pip install -r requirements-cell.txt`.
 - [ ] Failing tests:
 
@@ -113,13 +168,15 @@ def test_commit_is_the_pinned_one():             # pip's direct_url.json
     assert installed_commit("PyLabRobot") == plr.PLR_COMMIT
 ```
 
+- [ ] `test_net.py`: answers reach the right caller when a later question is answered first; a handler that raises gives `RemoteError` and the
+      connection lives on; a client that vanishes sets `session["closed"]`; waiting calls end with `ConnectionError` when the server dies.
 - [ ] `test_isolation.py`: walk the syntax trees like `tests/test_agent_isolation.py`; the five public packages import nothing from
       `mocks`, `world`, `referee`, also not by `importlib` or a string.
 - [ ] Implement; run `tests_cell`; run the old suite in `.venv` (`python -m pytest`): 516 passed. Commit.
 
 ### Task 2: the lab clock
 
-**Files:** `src/cell/net.py`, `src/cell/clock/{server,client}.py`, `tests_cell/test_clock.py`. Start from
+**Files:** `src/cell/clock/{server,client}.py`, `tests_cell/test_clock.py`. Start from
 `prototypes/mock-servers/proto_clock.py`.
 
 **Interfaces, produces:**
@@ -174,6 +231,7 @@ class Room:
     def load(cls, version: str) -> "Room"           # "g" or "f"
     fold: tuple[float, float, float]
     def spot(self, place: str) -> Spot              # names of the table above; KeyError lists the known places
+    def canonical(self, place: str) -> str ; def places(self) -> list[str]
     def turning_places(self) -> list[Spot]
 
 class World:                                        # model.py, no sockets
@@ -182,8 +240,12 @@ class World:                                        # model.py, no sockets
     def release(self, x, y, z, yaw) -> str          # "placed", "crash" or "fell"
     def transfer(self, machine: str, src: str, dst: str) -> str    # "moved", "nothing there", "crash"
     def at(self, place: str) -> str | None
+    def expose(self, station: str, place: str | None) -> None
     journal: list[dict]
 ```
+
+`rooms/room.py` also has the arm's `forward(rail, z, shoulder, elbow, wrist)` and `inverse(...)` calculations (from `layout_e.ik`): the world
+tests, the arm mock and the arm control all use them. `world/client.py`: `WorldClient.connect(port, token)` with the same methods, awaited.
 
 - [ ] Add to `layout_f.build()`: `T["rescue place, front, plate turned"] = st((700, 620), 300, "y", (F,), ["rackA_shelf300"])`. Run
       `layout_f.py`, `layout_g.py` and `prototypes/lab-view/plan/plan.py` for f and g. `export.py` joins layout and paths into
@@ -272,7 +334,7 @@ class ArmControl:
 ```
 
 One pick: fold pose; rail; Z to seat + 20; joints along the way to the front; straight in, in 5 steps of the inverse calculation
-(`layout_e.ik`, copied into `rooms/room.py`); close; read jaw width **and** `sense_fully_closed()`; Z +10; straight out; fold pose. One
+(`inverse` in `rooms/room.py`); close; read jaw width **and** `sense_fully_closed()`; Z +10; straight out; fold pose. One
 place is the reverse, coming in 10 mm high. Of several ways, take the one with the shortest rail travel. Use
 `move_to_joint_state`, `move_to_jaw_position` only; never `pick_up_*` or `drop_*` (refused on a rail).
 
@@ -293,6 +355,8 @@ class Lab:
     async def move(self, plate: str, to: str) -> None
     def where(self, plate: str) -> str                 # a place, "arm", or "uncertain: A or B"
     async def sleep_until(self, t: float) -> None
+    async def together(self, *coroutines) -> list      # side by side, see "Shared rules"
+    def state(self) -> dict                            # everything the page may show; Task 12 sends exactly this
     def minutes_outside(self, plate: str) -> float
 class PlaceError(ValueError): ...                      # unknown or occupied place; raised before anything moves
 ```
@@ -312,7 +376,7 @@ Waiting for the arm goes to the plate with the least time left (30 min outside, 
 
 ### Task 10: stand-ins for all other machines
 
-**Files:** `src/cell/control/{standins.py,standins.json}`, `tests_cell/test_standins.py`.
+**Files:** `src/cell/control/{standins.py,standins.json}`, `src/cell/mocks/standin.py`, `tests_cell/test_standins.py`.
 
 **Interfaces, produces on `Lab`:** `camera_reader.picture(plate)`, `tecan.measure(plate)`, `sealer.seal(plate)`, `capper.open(rack)`,
 `capper.close(rack)`, `freezer.store(plate)`, `freezer.fetch(plate)`, `stacker.next() -> str`, `robot.take_in()`, `robot.put_out()`,
