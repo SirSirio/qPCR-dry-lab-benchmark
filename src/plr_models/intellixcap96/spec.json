@@ -405,6 +405,14 @@
    "uncertainty": "1.5"
   },
   {
+   "what": "sill front y",
+   "value": 18.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 38: step in the sill",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
    "what": "deck top",
    "value": 23.7,
    "unit": "mm",

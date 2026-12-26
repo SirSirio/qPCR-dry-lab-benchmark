@@ -26,14 +26,14 @@ ROWS = [CENTRE + (i - 3.5) * PITCH for i in range(8)]
 bt.start()
 SHELL = bt.paint("shell_white", (0.80, 0.80, 0.79), roughness=0.38)
 BLACK = bt.paint("glossy_black", (0.010, 0.011, 0.014), roughness=0.16)
-SMOKED = bt.paint("tinted_glass", (0.045, 0.040, 0.034), roughness=0.10, opacity=0.52)
+SMOKED = bt.paint("tinted_glass", (0.040, 0.034, 0.027), roughness=0.10, opacity=0.34)
 DECK = bt.paint("deck_black", (0.022, 0.022, 0.024), roughness=0.50)
 SILL = bt.paint("sill_grey", (0.13, 0.125, 0.12), metallic=0.4, roughness=0.5)
 WALL = bt.paint("inner_wall", (0.50, 0.47, 0.42), roughness=0.60)
 CAVE = bt.paint("inner_dark", (0.030, 0.030, 0.032), roughness=0.80)
 REAR = bt.paint("rear_grey", (0.085, 0.085, 0.092), roughness=0.55)
-SHEET = bt.paint("sheet_metal", (0.50, 0.485, 0.45), metallic=0.75, roughness=0.42)
-TRAY = bt.paint("machined_tray", (0.60, 0.605, 0.60), metallic=0.75, roughness=0.40)
+SHEET = bt.paint("sheet_metal", (0.50, 0.485, 0.45), metallic=0.35, roughness=0.42)
+TRAY = bt.paint("machined_tray", (0.58, 0.585, 0.58), metallic=0.4, roughness=0.40)
 SCREEN = bt.paint("screen_glass", (0.004, 0.005, 0.009), roughness=0.12)
 LILAC = bt.paint("screen_lilac", bt.from_hex("#9d94cf"), glow=0.6)
 WHITE = bt.paint("screen_white", (0.75, 0.75, 0.78), glow=0.6)
@@ -110,18 +110,19 @@ body.append(bt.extrude("base", [(x0 + 8, 4), (x1 - 8, 4), (x1, 12), (x1, v["base
                        base_top - v["base plate bottom"], (0, 0, v["base plate bottom"]), edge=0.6, material=DECK))
 body.append(bt.feet([(x, y) for x in v["feet x"] for y in v["feet y"]], v["foot radius"], v["base plate bottom"] + 0.5))
 deck, channel = v["deck top"], v["channel x"]
-plate = span("deck", (left, right), (glass_y + 1.5, 338), (base_top - 0.5, deck), material=DECK)
+sill_y = v["sill front y"]
+plate = span("deck", (left, right), (sill_y + 1.5, 338), (base_top - 0.5, deck), material=DECK)
 bt.cut(plate, span("channel", tuple(channel), (0, 330), (v["channel floor"], deck + 5)), inside=DECK)
 body.append(plate)
-sill = span("sill", (left + 4, right - 4), (glass_y, glass_y + 1.8), (bottom - 1, deck), material=SILL)
-bt.cut(sill, span("notch", tuple(channel), (0, 20), (v["channel floor"], deck + 5)), inside=SILL)
+sill = span("sill", (left + 4, right - 4), (sill_y, sill_y + 1.8), (bottom - 1, deck), material=SILL)
+bt.cut(sill, span("notch", tuple(channel), (0, 40), (v["channel floor"], deck + 5)), inside=SILL)
 body.append(bt.soften(sill, 0.3))
 for x in (46, 210):                                     # the two stickers against trapped fingers
-    body.append(bt.panel("sticker", 24, 17, (x, 24, deck), "z", "y", 0.15, 1, 0, material="print_white"))
+    body.append(bt.panel("sticker", 24, 17, (x, 32, deck), "z", "y", 0.15, 1, 0, material="print_white"))
     for grow, colour, high in ((1.0, "print_black", 0.25), (0.8, "yellow_plastic", 0.35)):
         triangle = bt.extrude("triangle", [(-7.5 * grow, -4.4 * grow), (7.5 * grow, -4.4 * grow), (0, 8.4 * grow)], 0.1, (0, 0, high), material=colour)
-        body.append(bt.on_surface(triangle, (x, 22.5, deck), "z", "y"))
-    body.append(bt.on_surface(bt.box("sign", (1.4, 4.6, 0.1), (-0.7, -1.6, 0.5), material="print_black"), (x, 22.5, deck), "z", "y"))
+        body.append(bt.on_surface(triangle, (x, 30.5, deck), "z", "y"))
+    body.append(bt.on_surface(bt.box("sign", (1.4, 4.6, 0.1), (-0.7, -1.6, 0.5), material="print_black"), (x, 30.5, deck), "z", "y"))
 
 # What is seen inside: posts at the glass, light side walls, dark back with rails, spindle and motor
 post_x, post_y = v["front post x"], v["front post y"]
@@ -271,7 +272,7 @@ for x in COLUMNS:
         drivers.append(bt.cylinder("rod", v["driver rod radius"], gz0 - lz1 + 1, (x, y, lz1 - 0.5), sides=6, material="brushed_steel"))
         drivers.append(bt.cylinder("sleeve", v["driver sleeve radius"], lz1 - lz0 + 0.5, (x, y, lz0 - 0.5), sides=10, material="brass"))
         drivers.append(bt.cylinder("driver", v["cap driver radius"], cz0 - end + 0.5, (x, y, end), sides=10, material=BLACK))
-        drivers.append(bt.cylinder("bit", 1.7, bit, (x, y, end - bit), sides=6, top_radius=2.1, material="dark_grey"))
+        drivers.append(bt.cylinder("bit", 1.7, bit, (x, y, end - bit), sides=6, top_radius=1.9, material="dark_grey"))
 head += drivers
 holder = [(CENTRE - 48, mz1), (CENTRE - 48, mz0 + 8), (CENTRE - 45, mz0), (CENTRE + 48, mz0), (CENTRE + 48, mz1)]
 ox0, ox1 = v["frame opening x"]
@@ -410,10 +411,10 @@ r_low, round_r, under = v["tube inner width bottom"] / 2, v["tube inner bottom r
 outside = [(0, 0), (r_foot - 0.3, 0), (r_foot, 0.6), (r_foot + 0.75, 4.8), (r_out, shoulder - 1), (r_out, shoulder), (r_neck, shoulder), (r_neck, tall)]
 hollow = [(r_in, tall), (r_in - 0.05, 10), (r_low, under + round_r)]
 hollow += [(round_r * math.cos(math.radians(a)), under + round_r - round_r * math.sin(math.radians(a))) for a in (30, 60)] + [(0, under)]
-tube = [bt.revolve("tube", outside + hollow, sides=16, material=CLEAR)]
+tube = [bt.revolve("tube", outside + hollow, sides=14, material=CLEAR)]
 tube.append(bt.cylinder("code foot", r_foot + 0.1, 0.9, (0, 0, 0), sides=16, top_radius=r_foot + 0.2, material="print_black"))
 tube.append(bt.revolve("label", [(r_foot + 0.95, 5.2), (r_out + 0.0, shoulder - 3), (r_out - 0.2, shoulder - 3), (r_foot + 0.75, 5.2)], sides=16, material="print_black"))
-tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.25, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=16, material=CLEAR))
+tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.12, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=14, material=CLEAR))
 
 r_cap, ribs, cap_tall = v["cap width"] / 2, v["cap ribs"], v["cap height"]
 outline = [((r_cap - (0.28 if i % 2 else 0)) * math.cos(math.pi * i / ribs), (r_cap - (0.28 if i % 2 else 0)) * math.sin(math.pi * i / ribs)) for i in range(2 * ribs)]
