@@ -1,0 +1,78 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "body.glb": "9d82850ac0f244422e0fd9e01b06092bee59f8ff5f0e3d593aaf70dac4035d51"
+ },
+ "probes": [
+  {
+   "glb": "body.glb",
+   "from": [
+    300,
+    40,
+    390
+   ],
+   "towards": "-x",
+   "hit": [
+    200.0,
+    40.0,
+    390.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    20,
+    800,
+    390
+   ],
+   "towards": "-y",
+   "hit": [
+    20.0,
+    430.4,
+    390.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    100,
+    290,
+    900
+   ],
+   "towards": "-z",
+   "hit": [
+    100.0,
+    290.0,
+    580.35
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    20,
+    20,
+    900
+   ],
+   "towards": "-z",
+   "hit": [
+    20.0,
+    20.0,
+    399.99
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    300,
+    60,
+    250
+   ],
+   "towards": "-x",
+   "hit": [
+    197.0,
+    60.0,
+    250.0
+   ]
+  }
+ ]
+}

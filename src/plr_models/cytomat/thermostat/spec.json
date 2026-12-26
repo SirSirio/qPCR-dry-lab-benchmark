@@ -191,5 +191,60 @@
  ],
  "parts": [],
  "motions": [],
- "hand_over": []
+ "hand_over": [],
+ "probes": [
+  {
+   "what": "width",
+   "glb": "body.glb",
+   "from": [
+    300,
+    40,
+    390
+   ],
+   "towards": "-x"
+  },
+  {
+   "what": "depth",
+   "glb": "body.glb",
+   "from": [
+    20,
+    800,
+    390
+   ],
+   "towards": "-y"
+  },
+  {
+   "what": "height with feet",
+   "glb": "body.glb",
+   "from": [
+    100,
+    290,
+    900
+   ],
+   "towards": "-z",
+   "within": 1.5
+  },
+  {
+   "what": "top sheet z",
+   "glb": "body.glb",
+   "index": 1,
+   "from": [
+    20,
+    20,
+    900
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "body x",
+   "glb": "body.glb",
+   "index": 1,
+   "from": [
+    300,
+    60,
+    250
+   ],
+   "towards": "-x"
+  }
+ ]
 }

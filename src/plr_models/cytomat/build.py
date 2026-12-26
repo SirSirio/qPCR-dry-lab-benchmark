@@ -917,7 +917,7 @@ def thermostat():
     x0, x1 = t["body x"]
     top0, top1 = t["top sheet z"]
     a, b, c, d = t["vents x, z"]
-    case = block("case", (x0, x1), (4, deep - 14), (12, top0), "white_steel", 2)
+    case = block("case", (x0, x1), (4, deep - 14), (12, top0), WHITE, 2)
     rows = int(t["vent rows"])
     pitch = (d - c) / rows
     for i in range(rows):
@@ -970,6 +970,7 @@ bodies = {}
 if "--thermostat" in bt.arguments():
     made = bt.export("body", thermostat(), HERE / "thermostat" / "body.glb")
     bt.render(HERE / "thermostat" / "preview" / "closed.png", (30, 14), [made])
+    bt.measure(HERE / "thermostat")
     sys.exit()
 
 made, boxes = {}, {}

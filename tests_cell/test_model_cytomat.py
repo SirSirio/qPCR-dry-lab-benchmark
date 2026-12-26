@@ -4,7 +4,9 @@ That no part cuts another is looked for by src/plr_models/cytomat/motion_check.p
 for every slot of both machines.
 """
 
+import asyncio
 import math
+import warnings
 
 import pytest
 from pylabrobot.legacy.storage.cytomat.cytomat import CytomatBackend
@@ -104,7 +106,9 @@ def test_the_open_gate_leaves_the_published_height_free(machine):
 def test_slot_numbers_and_heights_are_those_of_pylabrobots_driver(kind, model, rack):
     machine, racks = kind("m"), [rack("tower1"), rack("tower2")]
     driver = CytomatBackend(model, "no port")
-    driver._racks = racks
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")             # a reminder to set the racks in the maker's software
+        asyncio.run(driver.set_racks(racks))        # refuses racks that do not suit the machine
     assert machine.levels == racks[0].capacity
     for number in range(1, 2 * machine.levels + 1):
         tower, level = machine.tower_and_level(number)
