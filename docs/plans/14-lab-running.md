@@ -450,11 +450,11 @@ there); create `src/cell/screen/server.py`, `page/src/live.js`, `tests_cell/test
 
 **Files:** `docs/cell/first-experiment.md`, `docs/cell/README.md`, `docs/LOG.md`, `docs/HANDOFF.md`, state file.
 
-- [ ] `first-experiment.md`, short and in plain words: what a driver, a mock server and an experiment are; `spin_rounds.py` line by line;
+- [x] `first-experiment.md`, short and in plain words: what a driver, a mock server and an experiment are; `spin_rounds.py` line by line;
       what happens below, down to the text on the wire (a real excerpt from a run); five small tasks, from "spin for 10 minutes" to
       "write an experiment that takes a plate to the Tecan and back", each with a way to check the result.
-- [ ] `README.md`: install, run, stop, where the logs are, what is a mock server and what only a stand-in.
-- [ ] Success check 1 of the design in both rooms; the whole `tests_cell` suite; the 516 old tests in `.venv`. Write the numbers
+- [x] `README.md`: install, run, stop, where the logs are, what is a mock server and what only a stand-in.
+- [x] Success check 1 of the design in both rooms; the whole `tests_cell` suite; the 516 old tests in `.venv`. Write the numbers
       into `docs/LOG.md`. Stop here: Sirio starts and changes an experiment alone, before plan 15 (faults) is written.
 
 ### Task 14: the same lab simulated inside PyLabRobot (added on 2026-12-26, wish of the project owner; built before Task 13)

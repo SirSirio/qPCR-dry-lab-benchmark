@@ -85,6 +85,7 @@ Every run makes two new folders and prints their names.
 ## Tests
 
 ```powershell
-.venv-cell\Scripts\python -m pytest tests_cell              # about 8 minutes
-.venv-cell\Scripts\python -m pytest tests_cell -m slow      # the long runs, about 9 minutes
+.venv-cell\Scripts\python tests_cell\run_all.py            # all, many side by side: a little over 1 minute
+.venv-cell\Scripts\python tests_cell\run_all.py --slow     # the long experiments: about 4 minutes
+.venv-cell\Scripts\python -m pytest tests_cell\test_lab.py  # one file
 ```

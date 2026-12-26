@@ -1379,3 +1379,27 @@ clock runs fast only while a machine really works. The jaws of the arm look the 
 closing them fully tells the difference. PyLabRobot's setting `closed_gripper_position=70` from the plan refuses the short sides of a plate; 60 is right.
 
 **Changed in the plan.** A move reserves all its places in one step, or none; that cannot dead-lock, so the fixed order of the plan was not needed.
+
+## 2026-12-26 — The lab is up and running (plan 14, Tasks 10 to 14)
+
+**What works.** `python -m src.cell run EXPERIMENT` starts clock, hidden world and all machines, shows the live 3D page, runs a short Python file and prints
+where every plate ended. Three experiments: `tour`, `spin_rounds`, `sample_and_read`. All other machines are stand-ins that take time and move plates.
+With `--simulated` the same files run inside PyLabRobot alone, without mock servers. For learning: `docs/cell/first-experiment.md`, with five small tasks.
+
+**End check, on the final code** (success check 1 of the design). Rooms G and F, 4 plates, 3 rounds: all plates in their slots, none late (longest time outside about 9.3 min),
+the program's journal equal to the hidden world after every step, no process left. 680 tests in 67 files pass in 75 s with `tests_cell/run_all.py`,
+**15 s over the limit of one minute** in the plan. Seven long tests pass, the longest in 153 s. The 516 tests of the qPCR project pass in `.venv`; none of its files changed.
+
+| Full `spin_rounds` | Real time |
+|---|---|
+| speed 20 | about 5 min |
+| speed 200 | about 2.5 min |
+| `--simulated`, speed 200 | about 35 s |
+
+**Reviews.** Two reviewers checked the foundation and the machines half-way, one fresh reviewer the whole branch, and one agent played a learner with the two pages. No
+critical finding; 12 important and most of the small ones are fixed. What stays open is in `docs/plans/13-cell-workcell-state.md`, "Notes for plan 15".
+
+**What was surprising.** A forgotten `await`, the most usual mistake of a beginner, first ended as a success. A plate parked on the rescue place was "lost",
+because the lab did not remember which way it lay. In Python 3.10 `asyncio.wait_for` can lose a cancellation, so the program could have waited for ever for a silent machine.
+
+**Limits to know.** Minutes outside depend a little on the chosen speed: compare only runs at the same speed. Most durations are estimates. Nothing was compared with a real machine.
