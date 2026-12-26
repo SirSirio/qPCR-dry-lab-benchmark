@@ -222,11 +222,11 @@ def corners(where, material, level):
 
 lamps.update({f"set_temperature_{name}": [words(f"{name}°C" if name.isdigit() else "- - -", 142, 240, 32, UI_YELLOW)] + corners((34, 148, 250, 333), UI_BLUE, 0.4)
               for name in next(p for p in spec["parts"] if p["name"] == "set_temperature")["colours"]})
-WINDOW = (228, 104, 535, 360)               # where the machine shows its messages, over the other fields
+WINDOW = (152, 83, 585, 357)               # where the machine shows its messages, over the other fields
 for name, title in (("warning", UI_TITLE), ("error", UI_TITLE_2)):
-    window = field(WINDOW, UI_WINDOW, UI_RIM, level=1.7) + field((228, 104, 535, 160), title, level=2.05) + field((332, 296, 431, 342), UI_BLUE, UI_RIM, level=2.0)
-    window += [words(name.capitalize(), 382, 132, 22, level=2.75), words("OK", 382, 319, 15, level=2.95)]
-    window += [on_screen(bt.box("line", (w * DOT, 1.0, 0.3), (dots(x, 0, x, 0)[0], dots(0, y, 0, y)[1], 0), material=UI_BACK), 2.4) for x, y, w in ((252, 200, 258), (252, 222, 236), (252, 244, 196))]
+    window = field(WINDOW, UI_WINDOW, UI_RIM, level=1.7) + field((152, 83, 585, 153), title, level=2.05) + field((289, 304, 438, 349), UI_BLUE, UI_RIM, level=2.0)
+    window += [words(name.capitalize(), 368, 118, 26, level=2.95), words("OK", 363, 327, 17, level=2.95)]
+    window += [on_screen(bt.box("line", (w * DOT, 1.0, 0.3), (dots(x, 0, x, 0)[0], dots(0, y, 0, y)[1], 0), material=UI_BACK), 2.4) for x, y, w in ((186, 190, 365), (186, 218, 340), (186, 246, 270))]
     lamps[f"message_{name}"] = window
 body.append(print_on("AZENTA", 4.6, on_slope(-60, 174), OUT, UP, "left"))
 body.append(print_on("LIFE SCIENCES", 1.9, on_slope(-60, 168.8), OUT, UP, "left", detail=0))
@@ -601,7 +601,7 @@ if "--check" in bt.arguments():
             bt.delete(*[t[k] for k in t if k != "body"])
 if "--render" in bt.arguments():
     for file, view, pose, more in (("closed", (-35, 22), {}, {}), ("open", (30, 27), {"out": TRAVEL}, {}), ("back", (152, 27), {}, {}),
-                                   ("inside", (-68, 20), {"out": 60, "hatch_off": 150, "down": 0}, {}), ("half_open", (28, 16), {"out": 63, "status": "heating", "seal": "busy", "message": "warning"}, {})):
+                                   ("adapter", (32, 34), {"out": TRAVEL, "adapter": True}, {"around": [(MIDDLE - 75, -190, 40), (MIDDLE + 90, 20, 170)]}), ("half_open", (-32, 24), {"out": 63, "status": "heating", "seal": "busy", "message": "warning"}, {})):
         t = posed(**pose)
         bt.render(HERE / "preview" / f"{file}.png", view, list(t.values()), **more)
         bt.delete(*[t[k] for k in t if k != "body"])
