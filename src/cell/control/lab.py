@@ -191,6 +191,10 @@ class Lab:
         self._check_known(plate)
         return self._plates.where(plate)
 
+    def now(self) -> float:
+        """Lab time in seconds, since the start."""
+        return self._now()
+
     def minutes_outside(self, plate: str) -> float:
         """Lab minutes since it left the incubator or the cold store; 0 inside. A new plate counts from its first moment."""
         self._check_known(plate)

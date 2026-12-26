@@ -112,6 +112,10 @@ class Locks:
         """Who has this place now."""
         return self._holders[place].who if place in self._holders else None
 
+    def is_waiting(self, task: asyncio.Task) -> bool:
+        """Does this task wait for a place that somebody else has?"""
+        return any(request.task is task for request in self._waiting)
+
     def look_again(self) -> None:
         """After every change: let everybody go who can go now, and tell those who wait in vain."""
         for request in sorted(self._waiting, key=lambda request: (request.deadline, request.number)):

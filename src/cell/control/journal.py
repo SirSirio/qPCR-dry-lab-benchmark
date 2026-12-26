@@ -108,26 +108,29 @@ class PlateList:
 
 
 class Journal:
-    """The file, and `plates`: the list that belongs to it."""
+    """The file, and `plates`: the list that belongs to it. Without a path only the list, for a rehearsal."""
 
     def __init__(self, path):
+        self._count, self.plates, self._file = 0, PlateList(), None
+        if path is None:
+            return
         path = pathlib.Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self._file = open(path, "x", encoding="utf-8", newline="\n")      # "x": never write over an old journal
-        self._count = 0
-        self.plates = PlateList()
 
     def write(self, t: float, kind: str, plate: str | None, **facts) -> dict:
         self._count += 1
         line = {"n": self._count, "t": t, "kind": kind, "plate": plate, **facts}
-        self._file.write(json.dumps(line, ensure_ascii=False) + "\n")
-        self._file.flush()
-        os.fsync(self._file.fileno())       # out of Windows' memory too: a power cut must not lose it
+        if self._file:
+            self._file.write(json.dumps(line, ensure_ascii=False) + "\n")
+            self._file.flush()
+            os.fsync(self._file.fileno())   # out of Windows' memory too: a power cut must not lose it
         self.plates.add(line)
         return line
 
     def close(self) -> None:
-        self._file.close()
+        if self._file:
+            self._file.close()
 
 
 def read_journal(path) -> list[dict]:
