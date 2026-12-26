@@ -182,6 +182,14 @@ def test_a_turning_arm_is_followed_along_its_arc():
     assert Checker(tree).check([Move(upper, turn=20)]) == []
 
 
+def test_a_thin_post_between_two_wide_steps_is_found():
+    """At the end of a 2 m bar one wide step, 1 degree, is 35 mm. The post stands in the middle between two of them."""
+    a = math.radians(4.5)
+    tree = room(bar=((1000, 1000, 0), (2000, 4, 20)), post=((1000 + 1900 * math.cos(a), 1000 + 1900 * math.sin(a), 0), (2, 2, 100)))
+    [found] = Checker(tree).check([Move(tree.get_resource("bar"), turn=10)])
+    assert (found.kind, found.thing) == ("collision", "post") and 10 * found.when == pytest.approx(4.5, abs=0.2)
+
+
 def test_two_joints_together_end_where_pylabrobot_puts_them():
     """The check has its own arithmetic. PyLabRobot's own `rotate` must bring every part to the same place."""
     tree, upper, fore = arm()

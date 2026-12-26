@@ -36,7 +36,7 @@ def test_very_close_is_said_at_the_end_and_the_run_is_fine(command, write):
     run = command(write(CLOSE), "--simulated", *OPTIONS)
     code, output = run.end()
     assert code == 0, output
-    assert "Very close, but no contact:\nthe " in output and "comes very close to near thing: 3 mm" in output
+    assert "Very close, but no contact:\nthe " in output and "comes very close to near thing: 2.8 mm" in output
 
 
 def test_the_page_gets_the_collision_as_an_alarm(command):
