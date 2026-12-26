@@ -4,7 +4,7 @@ State on 2026-12-26. Read this first when picking the work up again. It continue
 [13-cell-workcell-brief.md](13-cell-workcell-brief.md); where the two disagree, this file is newer.
 The research behind it is in [../equipment/deep-dive/](../equipment/deep-dive/README.md).
 
-**Stage: plan 14 is built, the healthy lab runs. Next: the owner starts and changes an experiment alone, then plan 15 (faults). Branch: `13-cell-workcell`.**
+**Stage: plan 14 is built, the healthy lab runs. In progress: [plan 15](15-accurate-3d-in-pylabrobot.md), accurate machines and collision reports in PyLabRobot's 3D viewer. The faults come after it; where notes below say "plan 15", they mean the plan for the faults. Branch: `13-cell-workcell`.**
 
 ## Goal
 

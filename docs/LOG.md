@@ -1403,3 +1403,10 @@ critical finding; 12 important and most of the small ones are fixed. What stays 
 because the lab did not remember which way it lay. In Python 3.10 `asyncio.wait_for` can lose a cancellation, so the program could have waited for ever for a silent machine.
 
 **Limits to know.** Minutes outside depend a little on the chosen speed: compare only runs at the same speed. Most durations are estimates. Nothing was compared with a real machine.
+
+## 2026-12-26 — New direction: accurate machines in PyLabRobot's own viewer
+
+The owner looked at the running lab and set the next goal: the lab inside PyLabRobot and its 3D viewer, machines as accurate as PyLabRobot's Hamilton model with their moving parts, and reports
+of collisions, as the older qPCR twin already gives. Perhaps a contribution to PyLabRobot later. Work started the same evening, one builder for each machine: `docs/plans/15-accurate-3d-in-pylabrobot.md`.
+For the models: Blender 5.2 LTS beside the older Blender 4.2, and four public skill sets for modelling, pinned and read before use. Learning PyLabRobot, the main goal, goes on in its own chat with
+`docs/cell/first-experiment.md`.

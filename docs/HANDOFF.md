@@ -8,7 +8,9 @@
   (for learning), `docs/plans/13-cell-workcell-design.md` (what), `docs/plans/14-lab-running.md` (how it was built, shared rules),
   `docs/plans/13-cell-workcell-state.md` (decisions, open points, notes for plan 15), `docs/equipment/deep-dive/README.md` (index of facts).
 - Sirio's order: lab running first, with different experiments; then faults and the hidden mode; then an AI that runs the lab.
-  **Next: the owner starts and changes an experiment alone. Only then write plan 15 (faults).**
+  **Two things go on side by side, each in its own chat:**
+  1. **Learning:** the owner works through `docs/cell/first-experiment.md`. The main goal of the whole project is to learn PyLabRobot. That chat changes no code of the lab.
+  2. **Building:** plan 15, accurate machines and collision reports in PyLabRobot's own 3D viewer (`docs/plans/15-accurate-3d-in-pylabrobot.md`). Faults and recovery come after it.
 - To look at: `docs/lab-view.html` (3D room, two versions) and `docs/layout-lesson.html` (rules for placing machines).
 - **Paused: the qPCR benchmark**, exactly as described in the next block. Plan 12 is on
   branch `12-levels`, not merged into `main`.
