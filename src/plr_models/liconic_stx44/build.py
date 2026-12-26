@@ -101,7 +101,7 @@ body.append(seal)
 for z in (v["glass"][2] + 128, v["glass"][3] - 128):        # the standing halves of the hinges of the glass door
     body.append(block("hinge", (450, 468), (floor_y - 5, floor_y + 0.2), (z - 24, z + 24), "brushed_steel", 0.6))
 for x, y in v["top screws"]:
-    body.append(bt.screw((x, y, TOP), "z", 4.5, 0.9))
+    body.append(bt.screw((x, y, TOP), "z", 4.5, 0.6))
 
 # the flat cover behind which the gate slides
 cx0, cx1, cz0, cz1 = v["gate cover"]
@@ -109,6 +109,9 @@ cover = block("gate cover", (cx0, cx1), (BACK - 0.5, COVER_Y), (cz0, cz1), WHITE
 bt.cut(cover, block("room for the gate", (cx0 + 4, cx1 - 4), (BACK - 20, COVER_Y - 4), (cz0 + 4, cz1 - 4), "dark_grey"), inside="dark_grey")
 bt.cut(cover, sheet("window", win_x, (COVER_Y - 15, COVER_Y + 10), win_z, WHITE, v["window corner radius"], segments=8), inside=WHITE)
 body.append(cover)
+gap = block("shadow gap", (cx0 - 1.6, cx1 + 1.6), (BACK - 0.5, BACK + 1.2), (cz0 - 1.6, cz1 + 1.6), "dark_grey")
+bt.cut(gap, block("hole", (cx0 + 3, cx1 - 3), (BACK - 20, BACK + 20), (cz0 + 3, cz1 - 3), "dark_grey"), inside="dark_grey")
+body.append(gap)
 rim = sheet("window rim", (win_x[0] - 2.5, win_x[1] + 2.5), (COVER_Y - 0.5, COVER_Y + 1.2), (win_z[0] - 2.5, win_z[1] + 2.5), "dark_grey",
             v["window corner radius"] + 2.5, 0.4, segments=8)
 bt.cut(rim, sheet("hole", (win_x[0] + 0.5, win_x[1] - 0.5), (COVER_Y - 9, COVER_Y + 9), (win_z[0] + 0.5, win_z[1] - 0.5), "dark_grey",
@@ -136,7 +139,7 @@ bt.cut(base, bt.join("back vents", [sheet("slot", (vx0 + i * step, vx0 + i * ste
                                     for i in range(count) for z in (vz0, vz1 - slot)]), inside="dark_inside")
 body.append(base)
 for y, z in v["side screws of the base"]:
-    body += [bt.screw((0, y, z), "-x", 4.0, 0.9), bt.screw((WIDE, y, z), "x", 4.0, 0.9)]
+    body += [bt.screw((0, y, z), "-x", 4.0, 0.6), bt.screw((WIDE, y, z), "x", 4.0, 0.6)]
 ix0, ix1, iz0, iz1 = v["mains inlet"]                       # mains socket with switch and fuse, an upright block
 inlet = [(-17, iz0 - iz1 + 85 - 8 - 42.5), (-17, 34), (-9, 42.5), (9, 42.5), (17, 34), (17, -34), (9, -42.5), (-9, -42.5), (-17, -34)][1:]
 body.append(bt.on_surface(bt.extrude("mains", inlet, 3, edge=0.6, material="black_plastic"), ((ix0 + ix1) / 2, END - 0.5, (iz0 + iz1) / 2), "y"))
@@ -322,7 +325,7 @@ body.append(bt.pipe("handler cable", [(kx0 + 8, 380, z1), (kx0 - 6, 340, z1 - 60
 # ---------------------------------------------------------------------------------------------------- people's doors
 door_low, door_high, lip_y = SPLIT + v["door gap"], TOP, 81 - 0.8
 outline = [p for p in front_outline(lip_y)]
-door_skin = bt.extrude("door", outline, door_high - door_low, (0, 0, door_low), "z", 1.2, WHITE)
+door_skin = bt.extrude("door skin", outline, door_high - door_low, (0, 0, door_low), "z", 1.2, WHITE)
 bt.cut(door_skin, block("recess", (14, WIDE - 14), (DOOR_Y + 8, 120), (door_low + 20, door_high - 20), FRAME), inside=FRAME)
 door = [door_skin]
 magnet = block("magnetic seal", (4, WIDE - 4), (lip_y - 0.2, HOUSE_Y - 1.2), (door_low + 5, door_high - 5), "rubber")
@@ -357,7 +360,7 @@ for z in (gz0 + 128, gz1 - 128):
 
 # ---------------------------------------------------------------------------------------------------- gate
 gate_y = (BACK + 12, BACK + 21)
-gate = [sheet("gate", (win_x[0] - 13, win_x[1] + 13), gate_y, (win_z[0] - 10, win_z[1] + 10), STEEL, 4, 0.6)]
+gate = [sheet("gate sheet", (win_x[0] - 13, win_x[1] + 13), gate_y, (win_z[0] - 10, win_z[1] + 10), STEEL, 4, 0.6)]
 inside_seal = sheet("gate seal", (win_x[0] - 11, win_x[1] + 11), (BACK + 3, gate_y[0] + 0.2), (win_z[0] - 9, win_z[1] + 9), "rubber", 18)
 bt.cut(inside_seal, sheet("hole", (win_x[0] - 7, win_x[1] + 7), (0, 900), (win_z[0] - 6, win_z[1] + 6), "rubber", 14), inside="rubber")
 gate.append(inside_seal)
@@ -398,7 +401,7 @@ cx, clen, tower_w = v["crank axis before the turning axis"], v["crank arm"], v["
 cl = v["crank axis beside the middle"]
 long = PLATE_IN + 57
 outline = [(-42, -20), (-30, -34), (0, -45), (52, -45), (74, -28), (long, -28), (long, 28), (78, 30), (56, cl + 17), (18, cl + 17), (-14, 48), (-32, 34), (-42, 20)]
-turntable = [part_shape("turntable", outline, table_h, ALU, 0.8),
+turntable = [part_shape("table", outline, table_h, ALU, 0.8),
              bt.cylinder("belt wheel", wheel, wheel_h[1] - wheel_h[0] - 0.4, (AXIS_X, AXIS_Y, z + wheel_h[0] + 0.2), edge=0.4, sides=72, material=BELT),
              part_block("shovel rail", (-44, long - 2), (1, 10), (table_h[1] - 0.2, -3.4), "brushed_steel")]
 for side in (-1, 1):                                        # bent sheets that keep a plate straight
@@ -426,7 +429,7 @@ turntable.append(part_block("cap holder", (cx - tower_w + 0.4, cx + tower_w - 4)
 shovel_half, thick = v["shovel width"] / 2, v["shovel thickness"]
 bar = PLATE_IN - 78                                         # middle of the slider bar, behind the plate
 front_end = PLATE_IN + half - 3
-sheet_piece = part_shape("shovel", [(bar + 4, -shovel_half + 2), (front_end - 2, -shovel_half), (front_end, -shovel_half + 2), (front_end, shovel_half - 2),
+sheet_piece = part_shape("blade", [(bar + 4, -shovel_half + 2), (front_end - 2, -shovel_half), (front_end, -shovel_half + 2), (front_end, shovel_half - 2),
                                     (front_end - 2, shovel_half), (bar + 4, shovel_half - 2)], (-thick, 0), "brushed_steel", 0.3)
 shovel = [sheet_piece]
 for side in (-1, 1):                                        # the small noses that hold a plate from inside its rim

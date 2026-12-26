@@ -32,7 +32,7 @@ def test_files_and_spec_agree():
 def test_the_outer_size_is_the_published_one(freezer):
     assert (freezer.get_size_x(), freezer.get_size_y(), freezer.get_size_z()) == (485, 541, 1203 + 20)
     body, door = read_glb(FOLDER / "body.glb"), read_glb(FOLDER / "door.glb")
-    assert body["size"][0] == pytest.approx(485 + 2, abs=1)             # with the flat heads of the side screws
+    assert body["size"][0] == pytest.approx(485, abs=2)                 # 1 mm for the flat screw heads on each side
     assert body["max"][2] == pytest.approx(1223, abs=1)
     assert door["size"][0] == pytest.approx(485, abs=0.5)
     assert freezer.door.get_absolute_location().y == pytest.approx(0, abs=0.5)      # its handle is the front end

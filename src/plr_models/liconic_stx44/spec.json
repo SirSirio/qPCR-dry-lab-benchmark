@@ -9,14 +9,14 @@
  "body": "body.glb",
  "drawn_box": {
   "min": [
-   -0.9,
+   -0.7,
    0,
    0
   ],
   "max": [
-   485.9,
+   485.7,
    610.3,
-   1223.9
+   1223.7
   ],
   "why": "flat screw heads at the sides and on top; the transfer station stands out behind the base; the published depth of 541 ends in the middle of its plate"
  },
