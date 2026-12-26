@@ -20,9 +20,38 @@ button,select{font:inherit;color:inherit}
 .i{width:18px;height:18px;fill:currentColor;flex:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #app{height:100dvh;display:grid;grid-template:"head head head" auto "list tools info" auto "list stage info" minmax(0,1fr) "list move info" auto / 212px minmax(0,1fr) 336px}
-header{grid-area:head;display:flex;align-items:center;gap:4px 18px;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header{grid-area:head;display:flex;align-items:center;gap:4px 12px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 h1{font-size:18px;line-height:1.3;font-weight:650;white-space:nowrap}
-header p{color:var(--ink2);flex:1}
+header p{color:var(--ink2);font-size:14px;line-height:1.4}
+#title{width:196px;margin-right:4px;flex:none}
+#title p{font-size:13px}
+#versions{flex:1;min-width:0}
+#versions fieldset{display:inline-flex;max-width:100%}
+#versions label{position:relative;display:flex}
+#versions input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#versions label>span{display:grid;place-items:center;text-align:center;min-height:34px;padding:3px 14px;border:1px solid var(--ctl);background:var(--panel);line-height:1.25}
+#versions label:first-of-type>span{border-radius:var(--r) 0 0 var(--r)}
+#versions label:last-of-type>span{border-radius:0 var(--r) var(--r) 0;margin-left:-1px}
+#versions input:hover+span{background:var(--soft)}
+#versions input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:650}
+#versions input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px;z-index:1}
+#difference{margin-top:3px}
+#compare{width:min(1120px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#compare::backdrop{background:rgb(10 18 22/.55)}
+#compare>div{padding:16px 20px 20px}
+#compare h2{font-size:19px;line-height:1.3}
+#compare .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#compare .head+p{margin-top:6px;max-width:75ch}
+#compare .fine{margin-top:6px;max-width:80ch}
+#jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px 28px;margin-top:16px}
+#jobs table{width:100%;border-collapse:collapse;align-self:start;table-layout:fixed}
+#jobs caption{text-align:left;font-weight:650;padding-bottom:3px}
+#jobs th,#jobs td{text-align:left;vertical-align:top;padding:3px 8px 3px 0;font-weight:400;font-size:14px;line-height:1.4}
+#jobs thead th{color:var(--ink2);font-size:13px;border-bottom:1px solid var(--line)}
+#jobs thead td{border-bottom:1px solid var(--line);width:38%}
+#jobs tbody th{color:var(--ink2)}
+#jobs .better{color:var(--accent);font-weight:650}
+#jobs .better b{font-size:12.5px;font-weight:650;border:1px solid currentColor;border-radius:4px;padding:0 5px;white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:5px 12px;border:1px solid var(--ctl);border-radius:var(--r);background:var(--panel);cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:background-color .15s}
 .btn:hover:not(:disabled){background:var(--soft)}
 .btn:active:not(:disabled){transform:translateY(1px)}
@@ -96,11 +125,15 @@ header p{color:var(--ink2);flex:1}
 .fine{font-size:13px;color:var(--ink2)}
 #tabs{display:none}
 @media (max-width:1399px){
- #app{grid-template:"head" auto "stage" minmax(200px,46%) "tabs" auto "side" minmax(0,1fr) / minmax(0,1fr)}
+ #app{grid-template:"head" auto "stage" minmax(200px,41%) "tabs" auto "side" minmax(0,1fr) / minmax(0,1fr)}
  header{flex-wrap:wrap;padding:7px 12px;position:relative}
  h1{font-size:17px}
- header p{order:3;flex-basis:100%;font-size:14px;line-height:1.35}
- header #theme{margin-left:auto}
+ #title{width:auto;flex:1;min-width:0}
+ #versions{order:3;flex-basis:100%}
+ #versions fieldset{display:grid;grid-template-columns:1fr 1.15fr}
+ #versions label>span{min-height:44px;width:100%;padding:3px 8px;font-size:14px}
+ #versions label{align-items:stretch}
+ #difference{font-size:13px;line-height:1.35}
  .btn,#move select{min-height:44px}
  #speed span{min-height:44px;min-width:46px}
  #tabs{grid-area:tabs;display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-block:1px solid var(--line)}
@@ -126,14 +159,18 @@ header p{color:var(--ink2);flex:1}
  #now{order:-3;min-height:48px}#line{order:-2}#move .job{order:-1}
 }
 @media (min-width:1400px){#side{display:contents}#ready{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#ready .btn{padding:5px 10px}#move select{width:158px}#play{min-width:88px}.pair{display:flex;align-items:center;gap:6px}}
-@media (min-width:760px) and (max-width:1399px){#app{grid-template:"head head" auto "stage tabs" auto "stage side" minmax(0,1fr) / minmax(0,1fr) 356px}#tabs,#side{border-left:1px solid var(--line)}#tabs{border-top:0}header{flex-wrap:nowrap}header p{order:0;flex-basis:auto}}
+@media (min-width:760px) and (max-width:1399px){#app{grid-template:"head head" auto "stage tabs" auto "stage side" minmax(0,1fr) / minmax(0,1fr) 356px}#tabs,#side{border-left:1px solid var(--line)}#tabs{border-top:0}header{flex-wrap:nowrap}#title{width:190px;flex:none}#versions{order:0;flex-basis:auto}#versions fieldset{display:inline-grid;grid-template-columns:auto auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>@@ICONS@@</defs></svg>
 <div id="app" data-tab="machines" data-sel="">
-<header><h1>Automated lab in 3D</h1><p>Digital model of a proposed layout, not a built lab.</p><button class="btn" id="theme"></button></header>
+<header>
+ <div id="title"><h1>Automated lab in 3D</h1><p>Digital model of a proposed layout, not a built lab.</p></div>
+ <div id="versions"><fieldset><legend class="sr">Version of the room</legend><label><input type="radio" name="version" value="g" checked><span>Readers on shelves (main)</span></label><label><input type="radio" name="version" value="f"><span>Picture reader beside the pipetting robot</span></label></fieldset><p id="difference" role="status"></p></div>
+ <button class="btn" id="compare-open">Compare</button><button class="btn" id="theme"></button>
+</header>
 <section id="stage" aria-label="3D picture of the lab">
  <canvas id="view" tabindex="0" role="application" aria-label="3D view of the room. Arrow keys turn the picture, plus and minus zoom, Shift and arrow keys move it. Use the list of machines to select one."></canvas>
  <svg id="leaders" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>
@@ -158,6 +195,11 @@ header p{color:var(--ink2);flex:1}
 </section>
 </div>
 </div>
+<dialog id="compare" aria-labelledby="compare-title"><div>
+<div class="head"><h2 id="compare-title">Compare the two versions</h2><button class="btn" id="compare-close">Close</button></div>
+<p>The main version keeps the pipetting robot freer and is much shorter for plates that go straight from the incubator to the picture reader; the other version needs fewer arm moves to take a picture of a plate the pipetting robot has just filled.</p>
+<p class="fine">These are distances and counts from the digital model, not times. Rides with an empty gripper are not counted. A lower number is better.</p>
+<div id="jobs"></div></div></dialog>
 <script type="application/json" id="lab-data">@@DATA@@</script>
 <!-- three.js @@VERSION@@, https://threejs.org
 @@LICENSE@@
@@ -166,6 +208,7 @@ Icons: Phosphor Icons, MIT License, Copyright (c) 2023 Phosphor Icons -->
 <script>
 @@FACTS@@
 @@APP@@
+@@SHELL@@
 </script>
 </body>
 </html>

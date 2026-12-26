@@ -1,16 +1,16 @@
 """Folding paths of the arm for the lab view: from the folded pose to 220 mm in front of every place, with the collision
-check of the layout (../../container-room). Reads layout_f.json and extras.json (parts that only the drawing adds), writes
-paths.json. Takes a few minutes. Run: python plan.py"""
+check of the layout (../../container-room). Reads layout_X.json and extras_X.json (parts that only the drawing adds), writes
+paths_X.json. X is the version of the room, f or g. Takes a minute or two. Run: python plan.py g"""
 import sys, json, math, os, heapq, time
 sys.dont_write_bytecode=True
 H=os.path.dirname(os.path.abspath(__file__)); C0=os.path.join(H,"..","..","container-room"); sys.path.insert(0,C0)
-import numpy as np, layout_e as E, layout_f
+import numpy as np, layout_e as E, layout_f, layout_g
 from concurrent.futures import ProcessPoolExecutor
-D=json.load(open(os.path.join(C0,"layout_f.json"))); X=json.load(open(os.path.join(H,"extras.json")))
+V=sys.argv[1]; D=json.load(open(os.path.join(C0,f"layout_{V}.json"))); X=json.load(open(os.path.join(H,f"extras_{V}.json")))
 E.BAND=E.BAND[:3]+((-20,40),)                       # the carried thing may be 60 mm high (a tip box), not only 47 mm
-B,T=layout_f.build()
+B,T=layout_g.build() if V=="g" else layout_g.build_f()
 SOL=[q for q in B if q["kind"]=="solid" and q["id"]!="rail"]+X
-SK={"STARlet nest":["starlet_bracket"],"BenchCel nest":["benchcel_bracket"],"Freezer STX44-DF":["freezer_tray"],"Cytomat cold, below":["cold_tray"],"Cytomat warm, above":["warm_tray"]}
+SK={"STARlet nest":["starlet_bracket"],"pipetting robot, spot A":["spot_a_bracket"],"pipetting robot, spot B":["spot_b_bracket"],"BenchCel nest":["benchcel_bracket"],"Freezer STX44-DF":["freezer_tray"],"Cytomat cold, below":["cold_tray"],"Cytomat warm, above":["warm_tray"]}
 G=E.GRID; SH=G[0].shape
 def clear(P,s,j,z,skip=(),ztop=None):
     j=np.atleast_2d(j); return E.pose(SOL,P,s,j[:,0],j[:,1],j[:,2],z,skip,ztop)
@@ -78,7 +78,7 @@ def job(a):
     return name,d,e["grip"],[o for k,o in sorted(best.items()) if air(o)>=top/2]
 if __name__=="__main__":
     t0=time.time()
-    with ProcessPoolExecutor(10) as ex:
+    with ProcessPoolExecutor(8) as ex:
         A,Bm=ex.map(travel,(True,False)); m=np.minimum(A,Bm)
         print("travel best air",m.max(),flush=True)
         # largest free component for each grip
@@ -97,4 +97,4 @@ if __name__=="__main__":
         for n,d,g,o in ex.map(job,J):
             print(n,d,g,[(v["s"],v["sg"],round(v["air_in"]),round(v["air_fold"]),v["turn"],len(v["way"])) for v in o],round(time.time()-t0),flush=True)
             res.append(dict(station=n,dir=d,grip=g,ways=o))
-    json.dump(dict(home=hj,home_air=float(mm.max()),paths=res),open(os.path.join(H,"paths.json"),"w"),indent=1)
+    json.dump(dict(home=hj,home_air=float(mm.max()),paths=res),open(os.path.join(H,f"paths_{V}.json"),"w"),indent=1)
