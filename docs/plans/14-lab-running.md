@@ -64,12 +64,16 @@ src/cell/
   world/server.py model.py client.py        private
   referee/supervisor.py                     private: starts and stops everything
   mocks/microspin.py cytomat.py pf400.py standin.py pf400_replies.json      private
-  mocks/common.py          start and private log of every mock; times in MACHINE_timing.json
+  mocks/common.py          start and private log of every mock
+  times/                   times and speeds of the machines, MACHINE_timing.json, with labels; used by mocks and by the simulated version
   rooms/room.py g.json f.json export.py     places, arm paths, sizes
   control/plr.py                            the serial line, imports of PyLabRobot
-  control/centrifuge.py incubator.py arm.py standins.py standins.json
-  control/journal.py locks.py lab.py
-  workflow/run.py          python -m src.cell run EXPERIMENT --room g --speed 20
+  control/centrifuge.py incubator.py arm.py arm_line.py standins.py standins.json pipetting.py
+  control/limits.py messages.py            our own time limits, the last lines on the wire
+  control/journal.py locks.py places.py lab.py
+  control/simulated.py                     the same lab inside PyLabRobot, no mock servers
+  __main__.py              python -m src.cell run EXPERIMENT --room g --speed 20
+  workflow/run.py experiment.py    the process that runs the experiment
   experiments/tour.py spin_rounds.py sample_and_read.py
   screen/server.py  screen/page/ (sources moved from prototypes/lab-view)
 tests_cell/
@@ -135,7 +139,7 @@ locks, the journal and the world. `Room.places() -> list[str]` lists the names a
 **Stand-ins move real plates.** A stand-in that takes a plate in, or hands out a new one, changes the hidden world, and `control/` may not talk to the world.
 So one small process, `mocks/standin.py`, plays all stand-ins: it works in lab time and moves plates in the world. `control/standins.py` is only its client.
 
-**Times of the mocks** stand in one file per machine, `mocks/MACHINE_timing.json`: `{"home": {"value": 15, "label": "published: microspin.md §8"}}`.
+**Times of the machines** stand in one file per machine, `src/cell/times/MACHINE_timing.json`: `{"home": {"value": 15, "label": "published: microspin.md §8"}}`.
 
 **Who starts what.** `src/cell/__main__.py` belongs to the referee side: it reads `PLATES`, starts the supervisor, puts the plates in the
 world and starts the workflow as a **child process of its own**, which gets machine addresses and the clock's port, nothing else. The page
@@ -269,7 +273,7 @@ tests, the arm mock and the arm control all use them. `world/client.py`: `WorldC
 
 ### Task 5: MicroSpin, and the first PyLabRobot program
 
-**Files:** `src/cell/mocks/{microspin.py,microspin_timing.json}`, `src/cell/control/centrifuge.py`, `tests_cell/test_microspin.py`,
+**Files:** `src/cell/mocks/microspin.py`, `src/cell/times/microspin_timing.json`, `src/cell/control/centrifuge.py`, `tests_cell/test_microspin.py`,
 `docs/cell/01-first-program.py`.
 
 **Interfaces, produces:**

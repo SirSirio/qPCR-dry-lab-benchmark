@@ -3,11 +3,12 @@
 ## Now (2026-12-26) — two projects; read this block first
 
 - **Active: the cell workcell**, a digital model of a multi-machine lab with one mock server per machine and
-  injected faults. Focus on automation. Research, room and design are finished; **the design is approved, nothing of `src/cell/` is
-  built yet.** Read in this order: `docs/plans/13-cell-workcell-design.md` (what), `docs/plans/14-lab-running.md` (the next build, 13
-  tasks), `docs/plans/13-cell-workcell-state.md` (decisions, open points), `docs/equipment/deep-dive/README.md` (index of facts).
+  injected faults. Focus on automation. **Plan 14 is built: the healthy lab runs** (`python -m src.cell run spin_rounds`, environment
+  `.venv-cell`). Read in this order: `docs/cell/README.md` (install, run, what is real and what is a stand-in), `docs/cell/first-experiment.md`
+  (for learning), `docs/plans/13-cell-workcell-design.md` (what), `docs/plans/14-lab-running.md` (how it was built, shared rules),
+  `docs/plans/13-cell-workcell-state.md` (decisions, open points, notes for plan 15), `docs/equipment/deep-dive/README.md` (index of facts).
 - Sirio's order: lab running first, with different experiments; then faults and the hidden mode; then an AI that runs the lab.
-  After plan 14 stop and look at it with Sirio before plan 15 (faults) is written.
+  **Next: Sirio starts and changes an experiment alone. Only then write plan 15 (faults).**
 - To look at: `docs/lab-view.html` (3D room, two versions) and `docs/layout-lesson.html` (rules for placing machines).
 - **Paused: the qPCR benchmark**, exactly as described in the next block. Plan 12 is on
   branch `12-levels`, not merged into `main`.

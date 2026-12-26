@@ -4,7 +4,7 @@ State on 2026-12-26. Read this first when picking the work up again. It continue
 [13-cell-workcell-brief.md](13-cell-workcell-brief.md); where the two disagree, this file is newer.
 The research behind it is in [../equipment/deep-dive/](../equipment/deep-dive/README.md).
 
-**Stage: design approved, build plan written (`14-lab-running.md`). Nothing of `src/cell/` is built yet. Branch: `13-cell-workcell`.**
+**Stage: plan 14 is built, the healthy lab runs. Next: the owner starts and changes an experiment alone, then plan 15 (faults). Branch: `13-cell-workcell`.**
 
 ## Goal
 
@@ -117,10 +117,23 @@ and plate contents alone unless Sirio brings them back.
 - Check the finished reports against each other: machine sizes, hand-over heights and arm reach.
 - Real reply texts are partly inferred from PyLabRobot's code. Keep the `label` on each one.
 
+## Notes for plan 15, from the build and its reviews
+
+- **Decide first:** no mock can be told anything while it runs ("a person freed the shovel", "the bottle was changed"). Either one private connection
+  per mock, or a table of conditions in the hidden world that the mocks ask.
+- A silent machine is noticed after our limit in lab time. If no other machine works, lab time runs at speed 1, so 300 s are five real minutes: choose smaller limits.
+- A mock that never ends a motion must leave the clock, or the clock can never jump again.
+- A dropped plate: the arm's mock must also let its jaws close, or the program goes on believing that it holds the plate.
+- After TooSlow or a cancelled call: stop the control object and make a new one. `Lab.connect` closes everything when a start fails, so `clear_error()` of the
+  incubator cannot be reached through `Lab` yet. A plate's own slot survives a reconnect, not a new program: read it from the journal.
+- The clock's `rate` shows that some machine works. Decide whether the page may show it in hidden mode.
+- The private folder of a run has a name that can be guessed. Hidden mode needs a random part, and for an AI a separate account.
+- A server that is reset while it accepts a client can stop listening (Python 3.10 on Windows). Plan 15 cuts lines on purpose.
+- Two stand-stills end with a clear message, not with a solution: in room F one plate in the picture reader and the next in the nest; a freezer plate for the
+  Tecan while the Tecan's plate wants the freezer.
+- A plate in the freezer counts as "outside". Open: should it?
+
 ## Next steps
 
-The design is approved: [13-cell-workcell-design.md](13-cell-workcell-design.md) (2026-12-26). Order: lab running (stages 0 to 3),
-faults and hidden mode (4, 5), an AI that runs the lab (6), room comparison (7), then the other machines.
-
-1. Task file for stages 0 to 3: [14-lab-running.md](14-lab-running.md) (written, waiting for the start).
-2. Build it, tests first. Stop after stage 3 and look at it with Sirio.
+Order as in the design: faults and hidden mode (stages 4, 5), an AI that runs the lab (6), room comparison (7), then the other machines. The healthy lab (stages 0 to 3)
+is built: [14-lab-running.md](14-lab-running.md), [../cell/README.md](../cell/README.md).
