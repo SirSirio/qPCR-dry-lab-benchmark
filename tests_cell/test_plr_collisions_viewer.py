@@ -60,6 +60,12 @@ async def test_the_findings_are_told_as_data(view):
     assert json.loads((await get(view, "/collisions/findings.json"))[2])[0]["text"] == "in our words"
 
 
+async def test_a_finding_can_name_a_step(view):
+    assert view.as_data()[0]["step"] is None
+    view.step_of = lambda finding: 7
+    assert view.as_data()[0]["step"] == 7
+
+
 async def test_foreign_names_and_other_files_are_refused(view):
     assert (await get(view, "/", Host="evil.example"))[0] == 403
     assert (await get(view, "/collisions/../viewer.py"))[0] == 404

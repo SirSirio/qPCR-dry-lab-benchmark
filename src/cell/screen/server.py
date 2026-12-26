@@ -212,8 +212,10 @@ class PageServer:
     # ---- for the run panel in PyLabRobot's viewer (run_panel.py). Both are called from another thread
 
     def short_state(self) -> dict:
-        self._loop.call_soon_threadsafe(self._look_now.set)         # a fresh look, for the next question
-        return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
+        async def look() -> dict:
+            await self._look()              # a fresh one: after "start", an old one would still say "paused"
+            return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
+        return asyncio.run_coroutine_threadsafe(look(), self._loop).result(5)
 
     def order_from_a_thread(self, order: dict) -> str:
         """Why it was not done, or nothing."""

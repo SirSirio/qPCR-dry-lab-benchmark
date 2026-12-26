@@ -21,7 +21,7 @@
 #lab-run :focus-visible, #lab-workflow :focus-visible, #lab-workflow-btn:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 2px; }
 
 /* ---- in the top bar */
-#lab-run { display: flex; align-items: center; gap: 6px; height: 100%; margin-left: 12px; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+#lab-run { display: flex; align-items: center; gap: 6px; height: 100%; margin: 0 14px 0 12px; white-space: nowrap; flex: 0 1 auto; min-width: 0; }
 .lab-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--lab-border-2);
   border-radius: 4px; background: var(--lab-card); color: var(--lab-text); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; flex: none;
@@ -98,9 +98,9 @@ body.lab-panel #source-filename { flex: 0 1 auto; margin-right: 0; }
   .lab-current { flex-basis: 170px; }
   #lab-workflow { width: 260px; }
 }
-/* Beside the list, the 3D picture is narrow: PyLabRobot's box with numbers about the page would lie on its scale. */
+/* Beside the list, the 3D picture is narrow: PyLabRobot's box with numbers about the page would lie on its scale. (In a window below about
+ * 1200 px it does that also without us.) */
 @media (max-width: 1540px) { body.lab-list-open #stats-panel { display: none; } }
-@media (max-width: 1240px) { body.lab-panel #stats-panel { display: none; } }
 /* PyLabRobot's picture of a gripper opens at the top. The collision report then goes below it. */
 main:has(.dt-panel) #collisions { top: 165px; }
 @media (max-width: 1180px) {
