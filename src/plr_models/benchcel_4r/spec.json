@@ -1,0 +1,2286 @@
+{
+ "name": "Agilent BenchCel 4R",
+ "variant": "four top-load racks of 660 mm, on 146 mm risers, without the safety shield",
+ "size": [
+  864,
+  203,
+  1260
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   -11,
+   0,
+   0
+  ],
+  "max": [
+   864,
+   214,
+   1260
+  ],
+  "why": "two black cable flaps stand out of the published size: 11 mm on the left side, 11 mm at the back"
+ },
+ "features": [
+  {
+   "what": "width",
+   "value": 864,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Install.05.03.html",
+   "label": "published",
+   "uncertainty": "rounded to 1 mm"
+  },
+  {
+   "what": "depth",
+   "value": 203,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Install.05.03.html",
+   "label": "published",
+   "uncertainty": "rounded to 1 mm; without safety shield and cable flaps"
+  },
+  {
+   "what": "height on risers with 660 mm racks",
+   "value": 1260,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Install.05.03.html",
+   "label": "published",
+   "uncertainty": "photos give 1258 to 1262"
+  },
+  {
+   "what": "height on risers without racks",
+   "value": 608,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Install.05.03.html",
+   "label": "published",
+   "uncertainty": "photos give 607.4"
+  },
+  {
+   "what": "riser height",
+   "value": 146,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Install.05.03.html",
+   "label": "published"
+  },
+  {
+   "what": "plates per rack",
+   "value": 47,
+   "unit": "plates",
+   "source": "https://www.chem-agilent.com/pdf/01_Agilent_BioTek_BenchCel_brochure-Final.pdf (660 mm rack, plates of 14 mm)",
+   "label": "published"
+  },
+  {
+   "what": "plate height behind that number",
+   "value": 14,
+   "unit": "mm",
+   "source": "https://www.chem-agilent.com/pdf/01_Agilent_BioTek_BenchCel_brochure-Final.pdf (Stack height/capacity, 14 mm plates)",
+   "label": "published"
+  },
+  {
+   "what": "stack pitch",
+   "value": 215.9,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Setup.06.8.html (2 stacks: x from -145 to 145), https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/PerfRun.08.5.html (screen: stacker 3 of 6 at x = -107.95) and pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0)",
+   "label": "published",
+   "uncertainty": "photos give 216.6"
+  },
+  {
+   "what": "x limit",
+   "value": 360.9,
+   "unit": "mm",
+   "source": "pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0)",
+   "label": "code"
+  },
+  {
+   "what": "z limits",
+   "value": [
+    -1.5,
+    104.0
+   ],
+   "unit": "mm",
+   "source": "pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0)",
+   "label": "code"
+  },
+  {
+   "what": "theta limit",
+   "value": 115,
+   "unit": "deg",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Setup.06.8.html; same in pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0)",
+   "label": "published"
+  },
+  {
+   "what": "gripper limits",
+   "value": [
+    -1.5,
+    11.0
+   ],
+   "unit": "mm on the machine's screen",
+   "source": "pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0)",
+   "label": "code",
+   "uncertainty": "what one unit moves is not published"
+  },
+  {
+   "what": "robot grip above plate underside",
+   "value": 5.0,
+   "unit": "mm",
+   "source": "pylabrobot/agilent/benchcel/labware.py, DEFAULT_MIN_ROBOT_GRIPPER_OFFSET; the guide says 5 to 10 mm",
+   "label": "code",
+   "uncertainty": "5 to 8, set per plate type"
+  },
+  {
+   "what": "foot plate thickness",
+   "value": 12.5,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss). The heights only fit if this plate lies under the 146 mm riser",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rail plate bottom",
+   "value": 158.5,
+   "unit": "mm",
+   "source": "riser height + foot plate; dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "rail plate top",
+   "value": 170,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "rail top",
+   "value": 177,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "rails from front",
+   "value": [
+    22.3,
+    99.9
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; photos agree within 0.5",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "rail width",
+   "value": 12,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.3"
+  },
+  {
+   "what": "rail hole pitch",
+   "value": 25,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "centre line from front",
+   "value": 61.5,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png: middle of the rails, of the plate openings and of the robot",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "box front from front",
+   "value": 127.5,
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "head bottom",
+   "value": 563.5,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "head lip bottom",
+   "value": 556,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "carriage half width",
+   "value": 68.4,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "carriage depth",
+   "value": [
+    0.3,
+    122.7
+   ],
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "carriage corner",
+   "value": [
+    57.4,
+    246
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (from the middle; height)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "cradle radius",
+   "value": 74.6,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arm pivot height",
+   "value": 293.5,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss); three arcs around the pivot give 291, 294 and 295",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "arm tip joint from pivot",
+   "value": 224.1,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss); middle of the round arm end",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "fingers below tip joint",
+   "value": 20.3,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "finger pin half distance",
+   "value": 27.25,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "pin gap when open",
+   "value": 88.0,
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm; the robot was switched off, we take it as fully open",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "head half width",
+   "value": 73.5,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "head top",
+   "value": 438.2,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "head depth",
+   "value": [
+    18.5,
+    104.5
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (front); back = the same on the other side of the centre line",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "head top outline",
+   "value": [
+    [
+     73.5,
+     392
+    ],
+    [
+     72.5,
+     402
+    ],
+    [
+     70,
+     410
+    ],
+    [
+     64.5,
+     418
+    ],
+    [
+     57,
+     424.5
+    ],
+    [
+     48,
+     429.5
+    ],
+    [
+     32,
+     434.5
+    ],
+    [
+     16,
+     437.3
+    ],
+    [
+     0,
+     438.2
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (from the middle; height)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arm outline",
+   "value": [
+    [
+     16.3,
+     517.6
+    ],
+    [
+     15.8,
+     478
+    ],
+    [
+     15.8,
+     388
+    ],
+    [
+     18.4,
+     358
+    ],
+    [
+     22.6,
+     343
+    ],
+    [
+     26.1,
+     328.5
+    ],
+    [
+     35.5,
+     297.6
+    ],
+    [
+     48.3,
+     267.4
+    ],
+    [
+     57.9,
+     252.2
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (from the middle; height)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arm bottom radius",
+   "value": 72.4,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "arm cover outline",
+   "value": [
+    [
+     6.2,
+     386
+    ],
+    [
+     13.5,
+     358.1
+    ],
+    [
+     22.4,
+     328.5
+    ],
+    [
+     31.5,
+     297.8
+    ],
+    [
+     43,
+     270
+    ],
+    [
+     53.6,
+     250
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arm outer face from front",
+   "value": 1.6,
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arm thickness",
+   "value": [
+    13.4,
+    7.8
+   ],
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm (below and above the step)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "arm step height",
+   "value": 437,
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "hub radius",
+   "value": 43,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "column half width",
+   "value": 69.2,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss): the white side with the warning sign disappears in the head at z = 271, where the head is 70 wide to each side",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "column recess half width",
+   "value": 29,
+   "unit": "mm",
+   "source": "video of the maker https://www.youtube.com/watch?v=oJunfYglmWk, 18.4 s",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "column top",
+   "value": 392,
+   "unit": "mm",
+   "source": "hidden in the head; high enough to stay inside it at the highest z",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "column depth",
+   "value": [
+    61.6,
+    101
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (white side beside the warning sign)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "arm screws",
+   "value": [
+    [
+     0,
+     383.2
+    ],
+    [
+     -3.7,
+     531
+    ],
+    [
+     3.7,
+     531
+    ],
+    [
+     -2.6,
+     517.1
+    ],
+    [
+     2.6,
+     517.1
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (from the middle; height)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "head panel screws",
+   "value": [
+    [
+     38.5,
+     423.5
+    ],
+    [
+     65.2,
+     281.4
+    ],
+    [
+     62.8,
+     272.8
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (from the middle; height)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "carriage screws",
+   "value": [
+    59.3,
+    195.9
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "arm window",
+   "value": [
+    [
+     6.2,
+     329.2
+    ],
+    [
+     7.6,
+     309
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "print on the carriage",
+   "value": [
+    -59.2,
+    -7.1,
+    205.8,
+    209.7
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (left, right, bottom, top)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "warning sign",
+   "value": [
+    61.6,
+    101,
+    211.5,
+    250
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (front, back, bottom, top on the flank of the carriage)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rack seat height",
+   "value": 587.7,
+   "unit": "mm",
+   "source": "maker's screen, robot at stacker 1 with Z = 95.40 (https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/MaintTrble.09.7.html, picture RetractShelf.png) + our grip height at z = 0; the white grip bars in the photos give 585.5",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "rack outer size",
+   "value": [
+    131.4,
+    90.4
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (width), dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm (depth)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "rack sheet",
+   "value": 1.5,
+   "unit": "mm",
+   "source": "fits between the outer size and a plate of 127.76 x 85.48 with 0.5 mm play",
+   "label": "estimate",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "rack bottom",
+   "value": 573.2,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rack front outline",
+   "value": [
+    [
+     -65.7,
+     1260
+    ],
+    [
+     -42.5,
+     1260
+    ],
+    [
+     -42.5,
+     1130
+    ],
+    [
+     -41.8,
+     1080
+    ],
+    [
+     -40.2,
+     1040
+    ],
+    [
+     -37.8,
+     1007
+    ],
+    [
+     -34.5,
+     976
+    ],
+    [
+     -30.7,
+     945.5
+    ],
+    [
+     -26,
+     915
+    ],
+    [
+     -20.4,
+     884.5
+    ],
+    [
+     -13.3,
+     854
+    ],
+    [
+     -4.7,
+     823.6
+    ],
+    [
+     6.6,
+     793.3
+    ],
+    [
+     21.5,
+     763
+    ],
+    [
+     33,
+     747
+    ],
+    [
+     45,
+     737
+    ],
+    [
+     55,
+     732
+    ],
+    [
+     65.7,
+     730.3
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss), edge traced in the photo (from the middle of the rack; height)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "rack front arch",
+   "value": [
+    [
+     -41,
+     634
+    ],
+    [
+     -41,
+     741
+    ],
+    [
+     -38,
+     753
+    ],
+    [
+     -31,
+     760.5
+    ],
+    [
+     -22,
+     759
+    ],
+    [
+     -10,
+     750
+    ],
+    [
+     3,
+     735
+    ],
+    [
+     14.3,
+     719.8
+    ],
+    [
+     25.1,
+     689.2
+    ],
+    [
+     32.8,
+     658.7
+    ],
+    [
+     38,
+     634
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rack back opening",
+   "value": [
+    [
+     47.8,
+     1243
+    ],
+    [
+     47.8,
+     1060
+    ],
+    [
+     46.3,
+     1025
+    ],
+    [
+     44.8,
+     993
+    ],
+    [
+     43.3,
+     961
+    ],
+    [
+     41.5,
+     928
+    ],
+    [
+     39,
+     896
+    ],
+    [
+     36,
+     864
+    ],
+    [
+     32.3,
+     832
+    ],
+    [
+     28,
+     800
+    ],
+    [
+     21,
+     762
+    ],
+    [
+     12,
+     733
+    ],
+    [
+     5,
+     725.5
+    ],
+    [
+     0,
+     724
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss), edge traced in the photo (from the middle of the rack; height)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rack back arch",
+   "value": [
+    [
+     39,
+     634
+    ],
+    [
+     34,
+     655
+    ],
+    [
+     27,
+     671
+    ],
+    [
+     14,
+     689
+    ],
+    [
+     0,
+     694.6
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photo of the back https://reuzeit.com/product/3375577",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "rack right wall front edge",
+   "value": [
+    [
+     82,
+     1260
+    ],
+    [
+     80,
+     1050
+    ],
+    [
+     74,
+     1002
+    ],
+    [
+     57,
+     897
+    ],
+    [
+     44,
+     845
+    ],
+    [
+     27,
+     792
+    ],
+    [
+     16.3,
+     745
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm (from the front of the machine; height)",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "rack left wall slot",
+   "value": [
+    [
+     0,
+     1227
+    ],
+    [
+     9,
+     1215
+    ],
+    [
+     15,
+     1185
+    ],
+    [
+     19,
+     1140
+    ],
+    [
+     21.5,
+     1070
+    ],
+    [
+     21,
+     1000
+    ],
+    [
+     17,
+     900
+    ],
+    [
+     11,
+     820
+    ],
+    [
+     6,
+     775
+    ],
+    [
+     0,
+     757
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (half width; height)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "rack side slot",
+   "value": [
+    11.6,
+    598,
+    710.7
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (half width, bottom, top)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "rack tab slits",
+   "value": [
+    22,
+    704
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (from the middle, top)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "shelf fingers from centre line",
+   "value": 25.2,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "shelf height",
+   "value": 584,
+   "unit": "mm",
+   "source": "just under the plates held by the rack; no source gives it",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "shelf reach over the plate edge",
+   "value": 4.3,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png (drawn extended)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "opening half width",
+   "value": 78.6,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "opening mouth half width",
+   "value": 49,
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; photos give 48.8",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "opening depth",
+   "value": [
+    7,
+    115.5
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "opening back bulge",
+   "value": [
+    [
+     -53.8,
+     117
+    ],
+    [
+     -49.7,
+     119.1
+    ],
+    [
+     -40,
+     123.5
+    ],
+    [
+     -27.8,
+     127
+    ],
+    [
+     20.7,
+     127
+    ],
+    [
+     27,
+     125.8
+    ],
+    [
+     30.1,
+     123.2
+    ],
+    [
+     32.6,
+     114.4
+    ],
+    [
+     36.4,
+     110
+    ],
+    [
+     41.7,
+     111.9
+    ],
+    [
+     53.6,
+     115.3
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png (from the middle of the stack; from the front)",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "head corner",
+   "value": [
+    [
+     0,
+     77
+    ],
+    [
+     0.8,
+     62
+    ],
+    [
+     3.4,
+     48.6
+    ],
+    [
+     7.5,
+     34
+    ],
+    [
+     12.5,
+     20
+    ],
+    [
+     18,
+     9
+    ],
+    [
+     24,
+     2.5
+    ],
+    [
+     31,
+     0
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png as far as 48.6, the rest from the photos",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "mouth bevel",
+   "value": [
+    5.5,
+    24
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (width at the bottom, height)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "head valley",
+   "value": [
+    [
+     190,
+     0
+    ],
+    [
+     198,
+     1.5
+    ],
+    [
+     206,
+     6.5
+    ],
+    [
+     211.5,
+     11.5
+    ],
+    [
+     215.9,
+     13
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (place); its depth is an estimate",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "head cover outline",
+   "value": [
+    [
+     3.4,
+     195.8
+    ],
+    [
+     7.5,
+     199.9
+    ],
+    [
+     208.5,
+     199.9
+    ],
+    [
+     212.3,
+     195.8
+    ],
+    [
+     212.3,
+     145.7
+    ],
+    [
+     207,
+     140
+    ],
+    [
+     196,
+     135.4
+    ],
+    [
+     183.5,
+     132.2
+    ],
+    [
+     59.8,
+     132.2
+    ],
+    [
+     47.3,
+     130
+    ],
+    [
+     33.2,
+     123.2
+    ],
+    [
+     23.8,
+     112.8
+    ],
+    [
+     19.1,
+     101.9
+    ],
+    [
+     15,
+     96.5
+    ],
+    [
+     9.7,
+     95.3
+    ],
+    [
+     5,
+     97.2
+    ],
+    [
+     3.4,
+     101.9
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "button place",
+   "value": [
+    15.7,
+    124.4
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "button radii",
+   "value": [
+    9.4,
+    6.6
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "head cover screws",
+   "value": [
+    [
+     10,
+     188
+    ],
+    [
+     206.3,
+     188
+    ],
+    [
+     206.3,
+     146
+    ],
+    [
+     10,
+     101.6
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "head screws",
+   "value": [
+    [
+     18.2,
+     78.7
+    ],
+    [
+     198.8,
+     78.1
+    ],
+    [
+     18.2,
+     49.6
+    ],
+    [
+     198.8,
+     49.6
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "round covers",
+   "value": [
+    [
+     292.3,
+     526.3
+    ],
+    [
+     727.1,
+     526.9
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "round cover radius",
+   "value": 30.6,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "front screws",
+   "value": [
+    [
+     16.7,
+     450.3,
+     413.5,
+     846.4
+    ],
+    [
+     466.8,
+     364.6,
+     262.1
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (the one at 413.5 stands behind the robot in the photo: from the back)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "back screws",
+   "value": [
+    [
+     14.6,
+     413.6,
+     450.2,
+     849.2
+    ],
+    [
+     535,
+     355,
+     172
+    ]
+   ],
+   "unit": "mm",
+   "source": "dealer's photo of the back https://reuzeit.com/product/3375577, flat face with four known corners",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "connector plate",
+   "value": [
+    817.6,
+    856.7,
+    176,
+    349.1
+   ],
+   "unit": "mm",
+   "source": "dealer's photo of the back https://reuzeit.com/product/3375577 (left, right, bottom, top)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "connectors",
+   "value": {
+    "air": [
+     837.5,
+     336.3
+    ],
+    "power": [
+     837.4,
+     286.7
+    ],
+    "ethernet": [
+     838.2,
+     238.3
+    ],
+    "serial": [
+     837.8,
+     218.8
+    ],
+    "pendant": [
+     837.5,
+     200.9
+    ]
+   },
+   "unit": "mm",
+   "source": "dealer's photo of the back https://reuzeit.com/product/3375577; what they are: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "back flap",
+   "value": [
+    720.4,
+    774.6,
+    204.8,
+    251.4
+   ],
+   "unit": "mm",
+   "source": "dealer's photo of the back https://reuzeit.com/product/3375577",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "side flap",
+   "value": [
+    138,
+    201,
+    192.5,
+    241
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "flap stands out",
+   "value": 11,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "foot rectangle",
+   "value": [
+    124,
+    1,
+    193
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (width; front and back edge)",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "foot bulge",
+   "value": 166,
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "pillar",
+   "value": [
+    99,
+    149,
+    23,
+    178
+   ],
+   "unit": "mm",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) and dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm (outer face, inner face, front, back)",
+   "label": "measured",
+   "uncertainty": "5"
+  }
+ ],
+ "parts": [
+  {
+   "name": "carriage",
+   "glb": "carriage.glb",
+   "at": [
+    362.25,
+    -0.15,
+    170.5
+   ],
+   "size": [
+    139.5,
+    122.85,
+    221.5
+   ]
+  },
+  {
+   "name": "head",
+   "glb": "head.glb",
+   "on": "carriage",
+   "at": [
+    358.5,
+    16.1,
+    221.1
+   ],
+   "size": [
+    147.0,
+    90.8,
+    217.1
+   ]
+  },
+  {
+   "name": "arms",
+   "glb": "arms.glb",
+   "on": "head",
+   "at": [
+    374.1,
+    -0.15,
+    221.1
+   ],
+   "size": [
+    115.8,
+    123.3,
+    312.8
+   ]
+  },
+  {
+   "name": "finger_front",
+   "glb": "finger_front.glb",
+   "on": "arms",
+   "at": [
+    401.15,
+    7.9,
+    493.6
+   ],
+   "size": [
+    61.7,
+    9.6,
+    15.0
+   ]
+  },
+  {
+   "name": "finger_back",
+   "glb": "finger_back.glb",
+   "on": "arms",
+   "at": [
+    401.15,
+    105.5,
+    493.6
+   ],
+   "size": [
+    61.7,
+    9.6,
+    15.0
+   ]
+  },
+  {
+   "name": "rack_1",
+   "glb": "rack.glb",
+   "at": [
+    42.05,
+    16.3,
+    573.2
+   ],
+   "size": [
+    131.8,
+    92.4,
+    686.8
+   ]
+  },
+  {
+   "name": "clamp_1_left",
+   "glb": "clamp_left.glb",
+   "on": "rack_1",
+   "at": [
+    41.65,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "clamp_1_right",
+   "glb": "clamp_right.glb",
+   "on": "rack_1",
+   "at": [
+    172.1,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "shelf_1_left",
+   "glb": "shelf_left.glb",
+   "at": [
+    29.95,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "shelf_1_right",
+   "glb": "shelf_right.glb",
+   "at": [
+    172.73,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "lamp_1",
+   "colours": {
+    "green": "lamp_green.glb",
+    "blue": "lamp_blue.glb",
+    "red": "lamp_red.glb"
+   },
+   "hide_by": [
+    0,
+    0,
+    -12
+   ],
+   "at": [
+    6.5,
+    115.0,
+    608.0
+   ],
+   "size": [
+    18.8,
+    18.8,
+    0.5
+   ]
+  },
+  {
+   "name": "rack_2",
+   "glb": "rack.glb",
+   "at": [
+    257.95,
+    16.3,
+    573.2
+   ],
+   "size": [
+    131.8,
+    92.4,
+    686.8
+   ]
+  },
+  {
+   "name": "clamp_2_left",
+   "glb": "clamp_left.glb",
+   "on": "rack_2",
+   "at": [
+    257.55,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "clamp_2_right",
+   "glb": "clamp_right.glb",
+   "on": "rack_2",
+   "at": [
+    388.0,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "shelf_2_left",
+   "glb": "shelf_left.glb",
+   "at": [
+    245.85,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "shelf_2_right",
+   "glb": "shelf_right.glb",
+   "at": [
+    388.63,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "lamp_2",
+   "colours": {
+    "green": "lamp_green.glb",
+    "blue": "lamp_blue.glb",
+    "red": "lamp_red.glb"
+   },
+   "hide_by": [
+    0,
+    0,
+    -12
+   ],
+   "at": [
+    222.4,
+    115.0,
+    608.0
+   ],
+   "size": [
+    18.8,
+    18.8,
+    0.5
+   ]
+  },
+  {
+   "name": "rack_3",
+   "glb": "rack.glb",
+   "at": [
+    473.85,
+    16.3,
+    573.2
+   ],
+   "size": [
+    131.8,
+    92.4,
+    686.8
+   ]
+  },
+  {
+   "name": "clamp_3_left",
+   "glb": "clamp_left.glb",
+   "on": "rack_3",
+   "at": [
+    473.45,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "clamp_3_right",
+   "glb": "clamp_right.glb",
+   "on": "rack_3",
+   "at": [
+    603.9,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "shelf_3_left",
+   "glb": "shelf_left.glb",
+   "at": [
+    461.75,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "shelf_3_right",
+   "glb": "shelf_right.glb",
+   "at": [
+    604.53,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "lamp_3",
+   "colours": {
+    "green": "lamp_green.glb",
+    "blue": "lamp_blue.glb",
+    "red": "lamp_red.glb"
+   },
+   "hide_by": [
+    0,
+    0,
+    -12
+   ],
+   "at": [
+    438.3,
+    115.0,
+    608.0
+   ],
+   "size": [
+    18.8,
+    18.8,
+    0.5
+   ]
+  },
+  {
+   "name": "rack_4",
+   "glb": "rack.glb",
+   "at": [
+    689.75,
+    16.3,
+    573.2
+   ],
+   "size": [
+    131.8,
+    92.4,
+    686.8
+   ]
+  },
+  {
+   "name": "clamp_4_left",
+   "glb": "clamp_left.glb",
+   "on": "rack_4",
+   "at": [
+    689.35,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "clamp_4_right",
+   "glb": "clamp_right.glb",
+   "on": "rack_4",
+   "at": [
+    819.8,
+    39.5,
+    574.5
+   ],
+   "size": [
+    2.55,
+    44.0,
+    128.8
+   ]
+  },
+  {
+   "name": "shelf_4_left",
+   "glb": "shelf_left.glb",
+   "at": [
+    677.65,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "shelf_4_right",
+   "glb": "shelf_right.glb",
+   "at": [
+    820.43,
+    34.0,
+    577.0
+   ],
+   "size": [
+    13.62,
+    55.0,
+    7.0
+   ]
+  },
+  {
+   "name": "lamp_4",
+   "colours": {
+    "green": "lamp_green.glb",
+    "blue": "lamp_blue.glb",
+    "red": "lamp_red.glb"
+   },
+   "hide_by": [
+    0,
+    0,
+    -12
+   ],
+   "at": [
+    654.2,
+    115.0,
+    608.0
+   ],
+   "size": [
+    18.8,
+    18.8,
+    0.5
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "carriage",
+   "kind": "slide",
+   "axis": "x",
+   "from": -360.9,
+   "to": 360.9,
+   "rest": 0,
+   "drawn_at": 0,
+   "unit": "mm",
+   "seconds": 1.4,
+   "source": "way: pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0); 0 = middle, plus = right: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Setup.06.8.html; time: video of the maker https://www.youtube.com/watch?v=oJunfYglmWk, 15.8 to 16.0 s, about 0.6 m/s",
+   "label": "code",
+   "uncertainty": "time 40 %"
+  },
+  {
+   "part": "head",
+   "kind": "slide",
+   "axis": "z",
+   "from": -1.5,
+   "to": 104.0,
+   "rest": 0,
+   "drawn_at": 0,
+   "unit": "mm",
+   "seconds": 0.7,
+   "source": "way: pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0); time: video of the maker https://www.youtube.com/watch?v=oJunfYglmWk, 16.6 to 17.2 s",
+   "label": "code",
+   "uncertainty": "time 40 %"
+  },
+  {
+   "part": "arms",
+   "kind": "turn",
+   "axis": "-y",
+   "pivot": [
+    432,
+    61.5,
+    293.5
+   ],
+   "from": -115,
+   "to": 115,
+   "rest": 0,
+   "drawn_at": 0,
+   "unit": "deg",
+   "seconds": 0.7,
+   "source": "way, 0 = straight up, plus = to the left: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Setup.06.8.html; pivot: dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss); time: video of the maker https://www.youtube.com/watch?v=oJunfYglmWk, half a turn from 16.2 to 16.8 s (frames 0.2 s apart)",
+   "label": "published",
+   "uncertainty": "pivot 2 mm, time 30 %"
+  },
+  {
+   "part": "finger_front",
+   "kind": "slide",
+   "axis": "y",
+   "from": 0,
+   "to": 6.25,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "the fingers close from front and back: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (Robot grippers); way: half of the 12.5 units in pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0), because both move",
+   "label": "estimate",
+   "uncertainty": "2 mm; the fingers also stay level when the arms turn (resource.py)"
+  },
+  {
+   "part": "finger_back",
+   "kind": "slide",
+   "axis": "-y",
+   "from": 0,
+   "to": 6.25,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "the fingers close from front and back: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (Robot grippers); way: half of the 12.5 units in pylabrobot/agilent/benchcel/benchcel_tests.py, test_request_axis_limits (limits of a real 4R, firmware 3.2.20.0), because both move",
+   "label": "estimate",
+   "uncertainty": "2 mm; the fingers also stay level when the arms turn (resource.py)"
+  },
+  {
+   "part": "clamp_1_left",
+   "kind": "turn",
+   "axis": "y",
+   "pivot": [
+    43.2,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "clamp_1_right",
+   "kind": "turn",
+   "axis": "-y",
+   "pivot": [
+    173.1,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "shelf_1_left",
+   "kind": "slide",
+   "axis": "x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "shelf_1_right",
+   "kind": "slide",
+   "axis": "-x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "clamp_2_left",
+   "kind": "turn",
+   "axis": "y",
+   "pivot": [
+    259.1,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "clamp_2_right",
+   "kind": "turn",
+   "axis": "-y",
+   "pivot": [
+    389.0,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "shelf_2_left",
+   "kind": "slide",
+   "axis": "x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "shelf_2_right",
+   "kind": "slide",
+   "axis": "-x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "clamp_3_left",
+   "kind": "turn",
+   "axis": "y",
+   "pivot": [
+    475.0,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "clamp_3_right",
+   "kind": "turn",
+   "axis": "-y",
+   "pivot": [
+    604.9,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "shelf_3_left",
+   "kind": "slide",
+   "axis": "x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "shelf_3_right",
+   "kind": "slide",
+   "axis": "-x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "clamp_4_left",
+   "kind": "turn",
+   "axis": "y",
+   "pivot": [
+    690.9,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "clamp_4_right",
+   "kind": "turn",
+   "axis": "-y",
+   "pivot": [
+    820.8,
+    61.5,
+    704
+   ],
+   "from": 0,
+   "to": 1.8,
+   "unit": "deg",
+   "seconds": 0.3,
+   "source": "the tab with the grip bar bends outwards: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html (picture of the rack held open); it bends where the slits end; angle and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "1 deg = 2 mm at the plate"
+  },
+  {
+   "part": "shelf_4_left",
+   "kind": "slide",
+   "axis": "x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "part": "shelf_4_right",
+   "kind": "slide",
+   "axis": "-x",
+   "from": 0,
+   "to": 5,
+   "unit": "mm",
+   "seconds": 0.3,
+   "source": "two shelves per stack, moved by air: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/Introduction.04.3.html; end from the top view https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png; way and time are our estimate",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "in_gripper",
+   "on": "arms",
+   "at": [
+    432,
+    61.5,
+    492.4
+   ],
+   "turn": 0,
+   "source": "pins at 497.4 with the arms straight up (dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)); the plate hangs 5 mm lower; long sides to front and back: https://www.chem-agilent.com/pdf/01_Agilent_BioTek_BenchCel_brochure-Final.pdf, page 6",
+   "label": "measured",
+   "uncertainty": "2 mm in height, 1.5 mm in depth"
+  }
+ ]
+}
