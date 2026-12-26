@@ -251,6 +251,11 @@ VIEWS = {"front": (0, 5), "right": (90, 5), "back": (180, 5), "left": (-90, 5), 
          "corner": (-35, 25), "corner_right": (35, 25), "corner_back": (145, 25), "corner_high": (-30, 45)}
 
 
+# Only the picture itself: no lists, no buttons, no information panel.
+CLEAN = ("#toolbar-left, #sidepanel, #zoom-controls, #scale-bar, #stats-panel, #home-button, #hover-readout, .uml-panel "
+         "{ display: none !important; }")
+
+
 class Stage:
     """PyLabRobot's 3D viewer in a headless Chrome.
 
@@ -259,7 +264,7 @@ class Stage:
             machine.door.open_to(1)
             await stage.picture("open.png", "corner")
 
-    Several machines: give a parent resource. `only_models` hides the lines of the boxes around the models.
+    Several machines: give a parent resource.
     """
 
     def __init__(self, root, width: int = 1100, height: int = 850):
@@ -280,6 +285,8 @@ class Stage:
             wanted = sorted(r.name for r in [self.root, *self.root.get_all_children()]
                             if getattr(r, "mesh", None) and min(r.get_size_x(), r.get_size_y(), r.get_size_z()) > 0)
             await self.chrome.until("window.plrViewer && plrViewer.resources().length > 0")
+            await self.chrome.ask(f"""(() => {{ const s = document.createElement("style"); s.textContent = {json.dumps(CLEAN)};
+                document.head.append(s); }})()""")
             await self.chrome.until(f"{json.dumps(wanted)}.every(n => plrViewer.models().some(m => m.name === n))")
         except BaseException:
             await self.__aexit__()
@@ -315,17 +322,16 @@ class Stage:
         azimuth, elevation = VIEWS[view] if isinstance(view, str) else view
         target = json.dumps(around or self.root.name)
         await self.chrome.ask(f"""(async () => {{
-            plrViewer.focus({target}, "iso");
-            const r = await import(location.origin + "/renderer.js");
+            const [r, f, d, w] = await Promise.all(["renderer", "frame", "drawn", "world"].map(
+                n => import(`${{location.origin}}/${{n}}.js`)));
             const a = {azimuth} * Math.PI / 180, e = {elevation} * Math.PI / 180;
-            const far = r.camera.position.distanceTo(r.controls.target) / {zoom}, t = r.controls.target;
-            r.controls.enableDamping = false;
-            r.camera.position.set(t.x + far * Math.sin(a) * Math.cos(e), t.y - far * Math.cos(a) * Math.cos(e),
-                                  t.z + far * Math.sin(e));
-            r.controls.update();
-            const f = await import(location.origin + "/frame.js");
+            const from = new r.controls.target.constructor(Math.sin(a) * Math.cos(e), -Math.cos(a) * Math.cos(e), Math.sin(e));
+            plrViewer.projection("perspective");
+            r.resize();
+            r.frameBox(d.worldBox(w.world.indexOfName.get({target})), from);
+            r.dolly(1 / {zoom});
             f.invalidate();
-            await new Promise(done => {{ let n = 6; const step = () => n-- ? requestAnimationFrame(step) : done(); step(); }});
+            await new Promise(done => {{ let n = 8; const step = () => n-- ? requestAnimationFrame(step) : done(); step(); }});
             return true; }})()""")
         box = await self.chrome.ask("(() => { const b = document.getElementById('viewport').getBoundingClientRect(); "
                                     "return {x: b.x, y: b.y, width: b.width, height: b.height, scale: 1}; })()")

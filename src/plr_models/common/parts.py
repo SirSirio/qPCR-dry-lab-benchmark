@@ -16,6 +16,7 @@ from pylabrobot.resources import Coordinate, Resource, ResourceHolder
 from pylabrobot.resources.resource_holder import get_child_location
 
 PLATE_LONG, PLATE_SHORT = 127.76, 85.48     # mm, the footprint of every standard plate
+NOTHING = pathlib.Path(__file__).resolve().parent / "nothing.glb"      # an empty model: the viewer then draws no box
 AXES = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1), "-x": (-1, 0, 0), "-y": (0, -1, 0), "-z": (0, 0, -1)}
 
 
@@ -136,6 +137,7 @@ class Lamp(Resource):
 
     def __init__(self, name: str, size: Sequence[float], glbs: Dict[str, pathlib.Path], hide_by: Coordinate):
         super().__init__(name, *size, category="lamp")
+        self.mesh = mesh(NOTHING)
         self.hide_by = hide_by
         self.showing: Optional[str] = None
         self.colours: Dict[str, Part] = {}
@@ -155,11 +157,12 @@ class Lamp(Resource):
 class PlateNest(ResourceHolder):
     """The place where a robot puts a plate. Its middle is the middle of the plate; its height is the seat of the plate.
 
-    Size 0 in height, so the viewer draws no box for it. A second plate is refused.
+    The viewer draws only a faint line around it. A second plate is refused.
     """
 
     def __init__(self, name: str):
         super().__init__(name, PLATE_LONG, PLATE_SHORT, 0, category="plate_nest")
+        self.mesh = mesh(NOTHING)
 
     def get_default_child_location(self, resource: Resource) -> Coordinate:
         along, across = resource.get_size_x(), resource.get_size_y()

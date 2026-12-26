@@ -5,12 +5,14 @@ No Blender, no browser and no internet here. The GLB files are plain boxes, writ
 
 import json
 import math
+import pathlib
 import struct
 
 import pytest
 from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.resources.corning import cor_96_wellplate_360uL_Fb
 
+from src.plr_models.common import parts
 from src.plr_models.common.check import check_files, read_glb
 from src.plr_models.common.parts import Lamp, Machine, PLATE_LONG, PLATE_SHORT
 
@@ -191,3 +193,16 @@ def test_check_finds_a_mistake(folder, change, words):
     change(spec)
     (folder / "spec.json").write_text(json.dumps(spec))
     assert any(words in text for text in check_files(folder)), check_files(folder)
+
+
+def test_the_example_is_a_good_machine_folder():
+    folder = pathlib.Path(parts.__file__).parent / "example"
+    assert check_files(folder) == []
+    assert Machine("example", folder).moving_parts() == ["door", "tray"]
+
+
+def test_nests_and_lamps_carry_the_empty_model(machine):
+    """Without it the viewer draws them as sheets and boxes."""
+    for thing in (machine.nests["plate"], machine.parts["lamp"]):
+        assert thing.mesh["path"] == str(parts.NOTHING)
+    assert b'"meshes"' not in parts.NOTHING.read_bytes()
