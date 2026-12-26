@@ -1,9 +1,9 @@
-"""Builds one GLB for every different piece of the room, from the room files and spec.json.
+"""Builds one GLB for every stand of the room, for the container and for the rail, from the room files and spec.json.
 
-    blender --background --factory-startup --python src/plr_models/container_room/build.py -- [g f ...] [--render]
+    blender --background --factory-startup --python-exit-code 1 --python src/plr_models/container_room/build.py -- [g f ...] [--render]
 
 Every function below draws one kind of piece in its own frame: left, front, bottom corner at 0, 0, 0, sizes in mm.
-Which pieces exist, how big they are and where they stand is worked out in pieces.py.
+Which pieces make a stand, how big they are and where they stand is worked out in pieces.py.
 """
 
 import math
@@ -13,19 +13,22 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "common")]
 import blender_tools as bt
+import bmesh
 import pieces
 
 V = pieces.spec_values()
 POST, STRUT, BOARD = V["post"], V["strut"], V["shelf board"]
 
-bt.paint("liner", (0.60, 0.61, 0.61), 0.75, 0.42)           # stainless sheet; not a full mirror, or the viewer shows it black
+# The viewer adds much light and has nothing to mirror: white burns out there, and a real mirror turns black. So: greyer, and half metal.
+bt.paint("liner", (0.56, 0.57, 0.57), 0.35, 0.45)           # stainless sheet
 bt.paint("alu", (0.66, 0.67, 0.68), 0.55, 0.45)             # clear anodised profile
-bt.paint("floor_alu", (0.55, 0.56, 0.57), 0.60, 0.50)
-bt.paint("board", (0.72, 0.73, 0.73), 0.0, 0.55)            # compact laminate, light grey
+bt.paint("floor_alu", (0.44, 0.45, 0.46), 0.30, 0.70)
+bt.paint("rail_white", (0.62, 0.62, 0.62), 0.0, 0.50)       # a little under the usual white, so that seams stay visible on the flat top
+bt.paint("board", (0.40, 0.41, 0.42), 0.0, 0.60)            # compact laminate, light grey
 bt.paint("ral7035", bt.from_hex("#CBD0CC"), 0.0, 0.50)
 bt.paint("unit_blue", (0.012, 0.020, 0.075), 0.0, 0.45)     # housing of the refrigeration unit, from the maker's picture
-bt.paint("foam", (0.62, 0.50, 0.28), 0.0, 0.9)
-bt.paint("shell_glass", (0.82, 0.85, 0.88), 0.0, 0.25, 0.10)
+bt.paint("foam", (0.66, 0.62, 0.50), 0.0, 0.9)
+bt.paint("green_plastic", (0.02, 0.30, 0.06), 0.0, 0.4)
 
 
 # ------------------------------------------------------------------------------------------------ profiles
@@ -105,7 +108,7 @@ def stand(size):
 
 # ------------------------------------------------------------------------------------------------ plate places
 def nest(size):
-    return [bt.plate("nest", size, (0, 0, 0), 4, 1, segments=3, material="aluminium")]
+    return [bt.plate("nest", size, (0, 0, 0), 4, 1, segments=3, material="alu")]
 
 
 def guides(size, material="black_plastic"):
@@ -182,11 +185,11 @@ def rail(size):
     cap, (low, top), r = V["rail end cap"], V["rail seal band"], 7
     half = [(0, 0), (0, 14), (1, 14.5), (1, 15.5), (0, 16), (0, 40), (1, 40.5), (1, 41.5), (0, 42), (0, low), (4, low), (4, top), (0, top), (0, high - r),
             (r * 0.3, high - r * 0.3), (r, high)]
-    body = bt.extrude("body", [*half, *[(deep - a, b) for a, b in reversed(half)]][::-1], long - 2 * cap, (cap, 0, 0), "x", material="white_steel")
+    body = bt.extrude("body", [*half, *[(deep - a, b) for a, b in reversed(half)]][::-1], long - 2 * cap, (cap, 0, 0), "x", material="rail_white")
     made = [body, *[bt.box("tape", (long - 2 * cap, 1.5, top - low), (cap, y, low), material="black_plastic") for y in (2.6, deep - 4.1)]]
     for x in (0, long - cap):
-        made.append(bt.box("end cap", (cap, deep, high), (x, 0, 0), 4, 2, "white_plastic"))
-        made += [bt.screw((x if x == 0 else long, y, z), "-x" if x == 0 else "x", 3.5, 0.8) for y in (12, deep - 12) for z in (14, high - 14)]
+        made.append(bt.box("end cap", (cap, deep, high), (x, 0, 0), 4, 2, "rail_white"))
+        made += [bt.screw((1 if x == 0 else long - 1, y, z), "-x" if x == 0 else "x", 3.5, 0.8) for y in (12, deep - 12) for z in (14, high - 14)]
     # the sockets, seen from outside: right is towards -y. Places from the maker's picture of the panel.
     stick = V["socket stick-out"]
     def socket(name, wide, tall, right, up, thick, material="black_plastic", corner=1.5):
@@ -194,8 +197,8 @@ def rail(size):
     made += [socket("network", 18, 26, 7, 68, 1.5, "mid_grey"), socket("network hole", 13, 11, 7, 64, 1.7, "dark_inside", 0.5),
              socket("digital I/O", 39, 9, 8, 43, stick, "brushed_steel", 3), socket("I/O holes", 35, 6, 8, 43, stick + 0.2),
              socket("emergency stop", 18, 8, 9, 20, stick, "brushed_steel", 3), socket("stop holes", 14, 5.5, 9, 20, stick + 0.2),
-             socket("switch", 13, 20, 57, 72, 2.5, "lamp_green"), socket("mains", 27, 33, 57, 34, 1.5), socket("mains hole", 20, 14, 57, 41, 1.7, "dark_inside", 3),
-             socket("type plate", 42, 30, -52, 27, 0.4, "brushed_steel", 2)]
+             socket("switch", 13, 20, 57, 72, 2.5, "green_plastic"), socket("mains", 27, 33, 57, 34, 1.5), socket("mains hole", 20, 14, 57, 41, 1.7, "dark_inside", 3),
+             socket("type plate", 42, 30, -52, 27, 0.4, "light_grey", 2)]
     made += [bt.text(words, 3.2, (-0.05, deep / 2 - right, up), "-x") for words, right, up in
              (("ETHERNET", -18, 68), ("DIGITAL I/O", -30, 50), ("E-STOP", -14, 20), ("100-240 VAC", 57, 56))]
     return made
@@ -207,7 +210,7 @@ def carriage(size):
     inner, floor = V["rail width"] + 4, V["rail height"] + 1.5 - V["carriage bottom"]
     wall = (deep - inner) / 2
     body = bt.extrude("carriage", [(0, 0), (wall, 0), (wall, floor), (deep - wall, floor), (deep - wall, 0), (deep, 0), (deep, high - 3),
-                                   (deep - 3, high), (3, high), (0, high - 3)], long, axis="x", edge=2, material="white_steel")
+                                   (deep - 3, high), (3, high), (0, high - 3)], long, axis="x", edge=2, material="rail_white")
     (cover_x, cover_y), (along, across) = V["carriage cable cover"], V["carriage cable channels"]
     bt.seam_frame(body, cover_x, cover_y, (long / 2, deep / 2, high), "z", "y", 3, 1.2, 2)
     for a, b, n in (((long / 2 - across / 2, deep / 2 + cover_y / 2 + 3), (long / 2 - across / 2, deep + 1), 0),
@@ -262,8 +265,8 @@ def wall(size):
     shape = [(-25, 0), (-15, 4), (15, 4), (25, 0)]
     made += [bt.extrude("outer bead", shape, high - 160, (first + i * pitch, deep - 4, 80), "z", material="white_steel") for i in range(count + 1)]
     for x in (long * 0.3, long * 0.72):                     # the red and white load-line labels of the photo, without words
-        made += [bt.panel("label", 60, 85, (x, bead, high - 62), "-y", thick=0.4, corner=1, material="print_white"),
-                 bt.panel("label head", 60, 18, (x, bead, high - 29), "-y", thick=0.6, corner=1, material="red_plastic")]
+        made += [bt.panel("label", 60, 85, (x, bead, high - 90), "-y", thick=0.4, corner=1, material="print_white"),
+                 bt.panel("label head", 60, 18, (x, bead, high - 57), "-y", thick=0.6, corner=1, material="red_plastic")]
     return made
 
 
@@ -289,7 +292,7 @@ def end_wall(size):
     case = bt.box("case", (front - 45, wide, high), (25, 0, 0), material="white_steel")
     recess = bt.box("recess", (300, 1870, 1239), (0, 214, 231), 60, 2, edges="x")
     bt.cut(case, recess, inside="light_grey")
-    made = [case, bt.box("dark", (4, wide - 2, high - 2), (front - 21, 1, 1), material="dark_inside"),
+    made = [case, bt.box("dark", (4, wide - 2 * margin, high - 2), (front - 21, margin, 1), material="dark_inside"),
             bt.box("left", (37, margin, high), (deep - 37, 0, 0), 1, 1, "liner"), bt.box("right", (37, margin, high), (deep - 37, wide - margin, 0), 1, 1, "liner"),
             bt.box("header", (37, wide - 2 * margin, header), (deep - 37, margin, high - header), 1, 1, "liner")]
     # two panels, with a slot for the supply air below them
@@ -300,8 +303,10 @@ def end_wall(size):
     slot = gap - header
     made += [bt.box("grille", (16, wide - 2 * margin, 3), (front - 8, margin, top + (i + 0.5) * slot / 5), material="brushed_steel") for i in range(5)]
     # outside, from the maker's front view: blue housing with fan and control box, compressor and power box below
-    blue = [(214, 654), (2084, 654), (2084, 1330), (1950, 1466), (350, 1466), (214, 1330)]
+    blue = [(214, 654), (2084, 654), (2084, 1180), (1765, 1466), (533, 1466), (214, 1180)]
     made.append(bt.extrude("housing", [(y, z) for y, z in blue], 200, (60, 0, 0), "x", 6, "unit_blue"))
+    bt.seam(made[-1], (60, 1115, 660), (60, 1115, 1460), "-x", 3, 3)
+    made += [bt.panel("sticker", w, 216, (60, y, 941), "-x", thick=0.6, material="print_white") for y, w in ((739, 150), (544, 200))]
     fan_y, fan_z, r = 1465, 1041, 273
     made += [bt.cylinder("fan", r, 3, (60, fan_y, fan_z), "-x", sides=48, material="dark_inside")]
     made += [bt.tube("ring", q + 4, q, 6, (57, fan_y, fan_z), "-x", sides=40, material="black_plastic") for q in (60, 115, 170, 225, r - 4)]
@@ -316,7 +321,13 @@ def end_wall(size):
              ([(150, 581, 560), (150, 581, 610), (150, 760, 610), (150, 760, 700)], [(150, 880, 590), (150, 880, 620), (150, 1010, 620), (150, 1010, 300), (220, 1010, 300)])]
     for y in (606, 1659):
         made.append(bt.plate("cover", (14, 530, 420), (12, y - 265, 1800), 40, 3, "x", material="white_steel"))
-        made += [bt.screw((12, y + a, 2010 + b), "-x", 8, 3) for a in (-235, 0, 235) for b in (-180, 180)]
+        for a in (-235, 0, 235):
+            for b in (-180, 180):
+                made.append(bt.screw((12, y + a, 2010 + b), "-x", 8, 3))
+                made[-1].name = "screw outside"
+    rim = [(175 + i * 418 - 74, z) for i in range(6) for z in (105, 2230)] + [(y, 105 + i * 354) for i in range(1, 6) for y in (101, 2188)]
+    for y, z in rim:                                        # the bolts that hold the unit in the end frame
+        made.append(bt.cylinder("screw outside", 11, 6, (25, y, z), "-x", sides=10, material="mid_grey"))
     made.append(bt.tube("air vent", 120, 100, 6, (12, 1659, 2010), "-x", sides=32, material="light_grey"))
     return made
 
@@ -345,9 +356,11 @@ def frame(size):
         made.append(bt.box("front post", (cl, side, high - 2 * ch), (0, y, ch), 3, 1, "white_steel"))
         made.append(bt.box("rear post", (post, side, high - 2 * ch), (inner, y, ch), 3, 1, "white_steel"))
     top = low + ROOM["size"][2]
-    made += [bt.box("front sill", (cl, wide - 2 * cw, low - 4), (0, cw, 2), 3, 1, "white_steel"), bt.box("front header", (cl, wide - 2 * cw, high - top - 6), (0, cw, top), 3, 1, "white_steel"),
+    made += [bt.box("front sill", (cl - 1, wide - 2 * cw, low - 4), (1, cw, 2), 3, 1, "white_steel"), bt.box("front header", (cl, wide - 2 * cw, high - top - 6), (0, cw, top), 3, 1, "white_steel"),
              bt.box("rear sill", (post - 10, wide - 2 * cw, low - 6), (inner, cw, 4), 3, 1, "white_steel"), bt.box("rear header", (post - 10, wide - 2 * cw, high - top - 6), (inner, cw, top), 3, 1, "white_steel"),
              bt.box("threshold", (post - 10, wide - 2 * side, 3), (inner, side, low - 3), material="floor_alu")]
+    for y in (177, wide - 177 - 176):                       # the pockets at the foot of both end frames
+        made += [bt.box("pocket", (6, 176, 70), (x, y, 2), material="dark_inside") for x in (0, inner + post - 15)]
     pin_x, pin_y = HINGE[0] - ROOM["size"][0] + inner, HINGE[1] + side
     for z in V["hinge heights above the floor"]:
         for y, way in ((pin_y, 1), (wide - pin_y, -1)):
@@ -403,18 +416,86 @@ def door_back(size):
     return [bt.mirror(t, "y", size[1] / 2) for t in door_front(size)]
 
 
-def glass(size):
-    """A see-through box in place of a wall, with a thin edge that shows where it ends."""
-    made = [bt.box("glass", size, material="shell_glass")]
-    t = 8
-    for a in range(3):
-        b, c = [i for i in range(3) if i != a]
-        for i in (0, 1):
-            for j in (0, 1):
-                bar, at = [t, t, t], [0, 0, 0]
-                bar[a], at[b], at[c] = size[a], i * (size[b] - t), j * (size[c] - t)
-                made.append(bt.box("edge", bar, at, material="light_grey"))
-    return made
+# ------------------------------------------------------------------------------------------------ the open container
+def only_facing(things, direction, least=0.05):
+    """Keep only the faces that look in this direction (a tuple), and make them one-sided: from behind they are not drawn.
+
+    A viewer that leaves out the backs of faces then looks through every wall that stands between the camera and the room.
+    """
+    for thing in things:
+        for slot in thing.material_slots:
+            name = f"{slot.material.name}_one_sided"
+            if name not in bt.PALETTE:
+                bt.PALETTE[name] = bt.PALETTE[slot.material.name]
+            slot.material = bt.material(name)
+            slot.material.use_backface_culling = True
+        b = bmesh.new()
+        b.from_mesh(thing.data)
+        b.normal_update()
+        away = [f for f in b.faces if sum(a * c for a, c in zip(f.normal, direction)) < least]
+        bmesh.ops.delete(b, geom=away, context="FACES")
+        b.to_mesh(thing.data)
+        b.free()
+    return [thing for thing in things if thing.data.polygons]
+
+
+def cut_off(things, x):
+    """Take away everything in front of the plane x."""
+    for thing in things:
+        b = bmesh.new()
+        b.from_mesh(thing.data)
+        bmesh.ops.bisect_plane(b, geom=[*b.verts, *b.edges, *b.faces], plane_co=(x, 0, 0), plane_no=(1, 0, 0), clear_inner=True)
+        b.to_mesh(thing.data)
+        b.free()
+    return [thing for thing in things if thing.data.polygons]
+
+
+def put(things, piece):
+    """Shapes drawn in the frame of a piece -> their place in the room."""
+    wide, deep, _ = piece.size
+    x, y = {0: (0, 0), 90: (deep, 0), 180: (wide, deep)}[piece.turn]
+    return [bt.move(bt.turn(t, piece.turn) if piece.turn else t, (piece.at[0] + x, piece.at[1] + y, piece.at[2])) for t in things]
+
+
+INSIDE = {"wall_front": (0, 1, 0), "wall_back": (0, -1, 0), "ceiling": (0, 0, -1), "end_wall": (1, 0, 0), "door_front": (-1, 0, 0), "door_back": (-1, 0, 0)}
+
+
+def open_container(room):
+    """What a person inside sees of the container, one-sided, on a cut floor. The cut walls show their insulation from above."""
+    (length, width, height), side = room["size"], (V["outside width"] - room["size"][1]) / 2
+    made = []
+    for piece in [*pieces.container(room), *pieces.doors(room)]:
+        if piece.name in INSIDE:
+            seen = [t for t in DRAW[piece.kind](piece.size) if t.name.split(".")[0] not in OUTSIDE]
+            sheets = only_facing(put(seen, piece), INSIDE[piece.name])
+            made += sheets if piece.name == "end_wall" else cut_off(sheets, 0)
+    near, far = -40, length + V["door leaf thickness"]     # where the floor and the two end walls are cut
+    ground = pieces.container(room)[0]
+    slab = put(floor(ground.size), ground)
+    cutter = bt.box("cut", (near - ground.at[0] + 50, 3000, 600), (ground.at[0] - 50, -300, -400))
+    made += [t if t.name.startswith("bar") else bt.cut(t, cutter, keep=True) for t in slab]
+    bt.delete(cutter)
+    made.append(bt.box("threshold", (far - length, V["outside width"], V["floor thickness"] - 3), (length, -side, -V["floor thickness"]), 2, 1, "light_grey"))
+    made = [t for thing in made for t in (cut_off([thing], near) if thing.name.startswith("bar") else [thing])]
+    # The cut edge of each wall slopes up to the outside: so the edge of the wall in front of the camera is not in the way either.
+    rims = []
+    for turn, at, long, thick in ((0, (0, width, height), length, side), (180, (length, 0, height), length, side),
+                                  (90, (0, 0, height), width, -near), (270, (length, width, height), width, far - length)):
+        for low, high, material in ((0, 0.1, "white_steel"), (0.1, 0.9, "foam"), (0.9, 1, "white_steel")):
+            low, high = low * thick, high * thick
+            strip = bt.extrude("rim", [(low, low), (low + 0.1, low - 0.1), (high + 0.1, high - 0.1), (high, high)], long, axis="x", material=material)
+            c, s = round(math.cos(math.radians(turn))), round(math.sin(math.radians(turn)))
+            rims += only_facing([bt.move(bt.turn(strip, turn), at)], (0.7 * s, -0.7 * c, 0.7), 0.9)
+    return made + rims
+
+
+OUTSIDE = {"wall", "outer bead", "roof top", "case", "housing", "fan", "ring", "spoke", "control box", "display", "keys", "compressor", "receiver", "power box",
+           "pipe", "cover", "screw outside", "sticker", "air vent", "blade", "ear", "knuckle", "bar", "cam", "guide", "foot", "handle hub", "handle", "handle rest", "skin", "gasket"}
+
+
+def closed_container(room):
+    """The whole container as it stands on a yard, without the two leaves of the door: those turn."""
+    return [t for piece in pieces.container(room) for t in put(DRAW[piece.kind](piece.size), piece)]
 
 
 # ------------------------------------------------------------------------------------------------ all together
@@ -426,56 +507,43 @@ HINGE = next(m["pivot"] for m in bt.load_spec(HERE)["motions"] if m["part"] == "
 
 
 def build(rooms):
-    """All GLB files that these rooms need. Returns file name -> drawn piece."""
+    """All GLB files that these rooms need. Returns file name -> drawn thing, standing at its place in the room."""
     global ROOM
     folder, drawn = HERE / "glb", {}
     folder.mkdir(exist_ok=True)
     for room in rooms:
-        ROOM = room
-        shell = pieces.container(room)
-        for piece in [*shell, *pieces.rail(room)[:2], *pieces.furniture(room)]:
-            if piece.glb not in drawn:
-                drawn[piece.glb] = bt.export(piece.kind, DRAW[piece.kind](piece.size), folder / piece.glb)
-        for piece in shell:
-            if piece.kind not in ("floor", "frame") and piece.glass not in drawn:
-                drawn[piece.glass] = bt.export("glass", glass(piece.size), folder / piece.glass)
+        ROOM, names = room, pieces.files(room)
+        jobs = {"container_open": (lambda: open_container(room), (0, 0, 0)), "container_closed": (lambda: closed_container(room), (0, 0, 0))}
+        for piece in [*pieces.doors(room), *pieces.rail(room)[:2]]:
+            jobs[piece.name] = (lambda p=piece: put(DRAW[p.kind](p.size), p), piece.at)
+        for one in pieces.stands(room):
+            jobs[one.name] = (lambda s=one: [t for p in s.pieces for t in put(DRAW[p.kind](p.size), p)], one.at)
+        for name, (draw, origin) in jobs.items():
+            if names[name] not in drawn:
+                drawn[names[name]] = bt.export(name, draw(), folder / names[name], origin)
     for old in folder.glob("*.glb"):
         if old.name not in drawn:
             old.unlink()
     return drawn
 
 
-def assemble(room, drawn, without=()):
-    """Copies of all pieces of a room at their places, for a picture."""
-    things = {}
-    for piece in [*pieces.container(room), *pieces.rail(room)[:2], *pieces.furniture(room)]:
-        if piece.name in without:
-            continue
-        wide, deep, _ = piece.size
-        shift = {0: (0, 0), 90: (deep, 0), 180: (wide, deep)}[piece.turn]
-        thing = bt.turn(bt.copy(drawn[piece.glb], piece.name), piece.turn)
-        things[piece.name] = bt.move(thing, (piece.at[0] + shift[0], piece.at[1] + shift[1], piece.at[2]))
-    return things
-
-
-def pictures(drawn):
-    folder, g = HERE / "preview", pieces.load_room("g")
-    room = assemble(g, drawn)
-    inside = [t for n, t in room.items() if n not in ("wall_front", "ceiling", "frame", "door_front")]
-    bt.render(folder / "room_g.png", (-28, 32), inside, 1300, 800)
-    rail_things = [room["rail"], bt.move(bt.copy(room["carriage"]), (1000, 0, 0))]
-    bt.render(folder / "rail.png", (-62, 28), rail_things, 1200, 700)
-    corner = [t for n, t in room.items() if n in ("wall_front", "end_wall", "floor", "chiller") or "rackA" in n or "nest" in n or n.startswith("guides")]
-    bt.render(folder / "rack.png", (150, 22), corner, 1200, 900, around=[room["rackA_post0"], room["rackA_post3"]])
-    door = [t for n, t in room.items() if n in ("wall_front", "wall_back", "ceiling", "end_wall", "floor", "frame", "door_back")]
+def pictures(room, drawn):
+    folder = HERE / "preview"
+    things = {name: drawn[file] for name, file in pieces.files(room).items()}
+    stands = [things[s.name] for s in pieces.stands(room)]
+    carriage = bt.move(bt.copy(things["carriage"]), (1000, 0, 0))
+    bt.render(folder / "room_g.png", (-32, 33), [things["container_open"], things["rail"], carriage, *stands], 1300, 800)
+    bt.render(folder / "rail.png", (-62, 28), [things["rail"], carriage], 1200, 600)
+    bt.render(folder / "rack.png", (150, 20), [things["racks_ab"], things["cooler"]], 1000, 900)
     x, y, _ = HINGE
-    door.append(bt.turn(bt.copy(room["door_front"]), -110, "z", (x, y, 0)))
-    bt.render(folder / "door_end.png", (62, 14), door, 1200, 900, around=[room["door_front"], room["door_back"]])
+    leaf = bt.turn(bt.copy(things["door_front"]), -115, "z", (x, y, 0))
+    bt.render(folder / "door_end.png", (62, 12), [things["container_closed"], things["door_back"], leaf], 1100, 800)
 
 
 if __name__ == "__main__":
     bt.start()
     names = [a for a in bt.arguments() if not a.startswith("--")] or ["g", "f"]
-    made = build([pieces.load_room(n) for n in names])
+    rooms = [pieces.load_room(n) for n in names]
+    made = build(rooms)
     if "--render" in bt.arguments():
-        pictures(made)
+        pictures(rooms[0], made)
