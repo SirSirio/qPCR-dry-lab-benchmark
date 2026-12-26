@@ -1,6 +1,16 @@
 # Handoff — where the project stands
 
-## Now (2026-12-20) — read this block first; everything below it is older history
+## Now (2026-12-26) — two projects; read this block first
+
+- **Active: the cell workcell**, a digital model of a multi-machine lab with one mock server per machine and
+  injected faults. Focus on automation. Start with `docs/plans/13-cell-workcell-state.md`, then
+  `docs/equipment/deep-dive/README.md`. Research stage; nothing built.
+- **Paused: the qPCR benchmark**, exactly as described in the next block. Plan 12 is on
+  branch `12-levels`, not merged into `main`.
+- The workcell has its own branch, `13-cell-workcell`, made from `12-levels` on 2026-12-26. It therefore
+  contains plan 12 as well.
+
+## qPCR benchmark (2026-12-20) — everything below this block is older history
 
 - **Plans 11 and 12 are built** (`docs/plans/11-guard-before-batches.md`, `docs/plans/12-levels.md`).
   Plan 11 closed the guard hole parked in plan 10 (merged). Plan 12 adds **levels**: start a run with

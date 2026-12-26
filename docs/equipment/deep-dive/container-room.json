@@ -1,0 +1,4157 @@
+{
+ "id": "container-room",
+ "name": "Shipping container as the lab room",
+ "snapshot": "2026-12-26",
+ "containers": {
+  "20std": {
+   "name": "20 ft standard (ISO type 1CC)",
+   "outside_mm": {
+    "l": {
+     "value": 6058,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "w": {
+     "value": 2438,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2591,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "inside_mm": {
+    "l": {
+     "value": 5898,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "w": {
+     "value": 2352,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2393,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "inside_iso_minimum_mm": {
+    "l": {
+     "value": 5867,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "w": {
+     "value": 2330,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "h": {
+     "value": 2350,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    }
+   },
+   "door_opening_mm": {
+    "w": {
+     "value": 2340,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2280,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "tare_kg": {
+    "value": 2100,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+   },
+   "floor_test_axle_kg": {
+    "value": 7260,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+   },
+   "note": ""
+  },
+  "20hc": {
+   "name": "20 ft high cube (1CCC)",
+   "outside_mm": {
+    "l": {
+     "value": 6058,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+    },
+    "w": {
+     "value": 2438,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+    },
+    "h": {
+     "value": 2896,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+    }
+   },
+   "inside_mm": {
+    "l": {
+     "value": 5898,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+    },
+    "w": {
+     "value": 2350,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+    },
+    "h": {
+     "value": 2698,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+    }
+   },
+   "inside_iso_minimum_mm": {
+    "l": {
+     "value": 5867,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "w": {
+     "value": 2330,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "h": {
+     "value": 2655,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    }
+   },
+   "door_opening_mm": {
+    "w": {
+     "value": 2340,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://www.budgetshippingcontainers.co.uk/sales/20ft-high-cube-shipping-containers-new-one-trip/ (upper end of 2335-2340 x 2580-2585)"
+    },
+    "h": {
+     "value": 2585,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://www.budgetshippingcontainers.co.uk/sales/20ft-high-cube-shipping-containers-new-one-trip/ (upper end of 2335-2340 x 2580-2585)"
+    }
+   },
+   "tare_kg": {
+    "value": 2300,
+    "unit": "kg",
+    "label": "reseller",
+    "source": "https://www.seacontainers.co.nz/shipping-container-dimensions/20ft-high-cube/"
+   },
+   "floor_test_axle_kg": {
+    "value": null,
+    "unit": "kg",
+    "label": "not found",
+    "source": "no open source for this type; Triton gives 7260 kg for its other types"
+   },
+   "note": "The layouts use 2352 mm inside width (Triton, other types). Other tare figures: 1800-2400 kg (dealer), 2527 kg (Algeco)."
+  },
+  "40std": {
+   "name": "40 ft standard (1AA)",
+   "outside_mm": {
+    "l": {
+     "value": 12192,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "w": {
+     "value": 2438,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2591,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "inside_mm": {
+    "l": {
+     "value": 12032,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "w": {
+     "value": 2352,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2393,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "inside_iso_minimum_mm": {
+    "l": {
+     "value": 11998,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "w": {
+     "value": 2330,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "h": {
+     "value": 2350,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    }
+   },
+   "door_opening_mm": {
+    "w": {
+     "value": 2340,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2280,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "tare_kg": {
+    "value": 3540,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+   },
+   "floor_test_axle_kg": {
+    "value": 7260,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+   },
+   "note": ""
+  },
+  "40hc": {
+   "name": "40 ft high cube (1AAA)",
+   "outside_mm": {
+    "l": {
+     "value": 12192,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "w": {
+     "value": 2438,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2896,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "inside_mm": {
+    "l": {
+     "value": 12032,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "w": {
+     "value": 2352,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2698,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "inside_iso_minimum_mm": {
+    "l": {
+     "value": 11998,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "w": {
+     "value": 2330,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    },
+    "h": {
+     "value": 2655,
+     "unit": "mm",
+     "label": "reseller",
+     "source": "https://en.wikipedia.org/wiki/ISO_668"
+    }
+   },
+   "door_opening_mm": {
+    "w": {
+     "value": 2340,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    },
+    "h": {
+     "value": 2585,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+    }
+   },
+   "tare_kg": {
+    "value": 3700,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+   },
+   "floor_test_axle_kg": {
+    "value": 7260,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://tools.tritoncontainer.com/tritoncontainer/unitSpecs/fleet"
+   },
+   "note": ""
+  },
+  "common": {
+   "side_wall_corrugation_depth_mm": {
+    "value": 36,
+    "unit": "mm",
+    "label": "reseller",
+    "source": "https://modpools.zendesk.com/hc/en-us/article_attachments/360018441293 (dealer's typical specification, 40 ft, 6.5.2)"
+   },
+   "end_wall_corrugation_depth_mm": {
+    "value": null,
+    "unit": "mm",
+    "label": "not found",
+    "source": "no openly published source; looked in builder and dealer specifications"
+   },
+   "side_wall_steel_mm": {
+    "value": 1.6,
+    "unit": "mm",
+    "label": "reseller",
+    "source": "https://modpools.zendesk.com/hc/en-us/article_attachments/360018441293 (dealer's typical specification, 40 ft, 6.5.2)"
+   },
+   "plywood_floor_mm": {
+    "value": 28,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://permitbulletin.mercerisland.gov/public/2307-086/SUB2/giants%20typical%20technical%20specifications%20for%20purpose-built%20containers.pdf"
+   },
+   "iso_floor_test_axle_kg": {
+    "value": 5460,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://law.resource.org/pub/us/cfr/ibr/004/iso.1496-1.1990.pdf (ISO 1496-1:1990, 4.3, 5.7, 6.9)"
+   },
+   "iso_wheel_contact_cm2": {
+    "value": 142,
+    "unit": "cm2",
+    "label": "published",
+    "source": "https://law.resource.org/pub/us/cfr/ibr/004/iso.1496-1.1990.pdf (ISO 1496-1:1990, 4.3, 5.7, 6.9)"
+   },
+   "roof_test_kg_on_600x300": {
+    "value": 300,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://law.resource.org/pub/us/cfr/ibr/004/iso.1496-1.1990.pdf (ISO 1496-1:1990, 4.3, 5.7, 6.9)"
+   },
+   "door_minimum_1CC_1AA_mm": {
+    "w": {
+     "value": 2286,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://law.resource.org/pub/us/cfr/ibr/004/iso.1496-1.1990.pdf (ISO 1496-1:1990, 4.3, 5.7, 6.9)"
+    },
+    "h": {
+     "value": 2261,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://law.resource.org/pub/us/cfr/ibr/004/iso.1496-1.1990.pdf (ISO 1496-1:1990, 4.3, 5.7, 6.9)"
+    }
+   },
+   "door_minimum_high_cube_mm": {
+    "value": null,
+    "unit": "mm",
+    "label": "not found",
+    "source": "the free 1990 text of ISO 1496-1 has no high-cube class"
+   }
+  }
+ },
+ "fit_out": {
+  "wall_panel_mm": {
+   "value": 80,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://uniteam.com/wp-content/uploads/2025/07/Lab-container-Uniteam-02.pdf"
+  },
+  "underfloor_insulation_mm": {
+   "value": 100,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://uniteam.com/wp-content/uploads/2025/07/Lab-container-Uniteam-02.pdf"
+  },
+  "floor_cover_and_vinyl_mm": {
+   "value": 20,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "steel cover, levelling and vinyl; thickness not published"
+  },
+  "ceiling_panel_mm": {
+   "value": 80,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "same panel as the walls"
+  },
+  "door_end_wall_mm": {
+   "value": 100,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "80 mm panel plus 20 mm gap to the cargo doors"
+  },
+  "duct_and_light_zone_mm": {
+   "value": 150,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "flat duct, cable tray, lights"
+  },
+  "alternative_wall_mm": {
+   "value": 75,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://uniteam.com/wp-content/uploads/2025/10/Customized-lab-Data-sheet-1.pdf (25 mm B15 panel + 50 mm rockwool)"
+  },
+  "check_germfree_40ft_inside_mm": {
+   "w": {
+    "value": 2308,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://www.labrepco.com/wp-content/uploads/2020/03/bioGO-BSL-3-Laboratory-Buildings-Specifications-v1.0.pdf (90 7/8 in)"
+   },
+   "h": {
+    "value": 2435,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://www.labrepco.com/wp-content/uploads/2020/03/bioGO-BSL-3-Laboratory-Buildings-Specifications-v1.0.pdf (95 7/8 in)"
+   }
+  },
+  "net_mm": {
+   "20std": {
+    "l": {
+     "value": 5718,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "w": {
+     "value": 2192,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h": {
+     "value": 2193,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h_under_ducts": {
+     "value": 2043,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "net height minus 150 mm"
+    }
+   },
+   "20hc": {
+    "l": {
+     "value": 5718,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "w": {
+     "value": 2192,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h": {
+     "value": 2498,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h_under_ducts": {
+     "value": 2348,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "net height minus 150 mm"
+    }
+   },
+   "40std": {
+    "l": {
+     "value": 11852,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "w": {
+     "value": 2192,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h": {
+     "value": 2193,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h_under_ducts": {
+     "value": 2043,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "net height minus 150 mm"
+    }
+   },
+   "40hc": {
+    "l": {
+     "value": 11852,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "w": {
+     "value": 2192,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h": {
+     "value": 2498,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "bare inside size minus the fit-out above"
+    },
+    "h_under_ducts": {
+     "value": 2348,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "net height minus 150 mm"
+    }
+   }
+  }
+ },
+ "utilities": {
+  "power": {
+   "starlet_max_va": {
+    "value": 600,
+    "unit": "VA",
+    "label": "published",
+    "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37); a second box says 1000 VA for another configuration"
+   },
+   "cytomat_c450_rated_kw_230v": {
+    "value": "0.25 + 2.3",
+    "unit": "kW",
+    "label": "published",
+    "source": "http://web.archive.org/web/2015if_/http://htbc.stanford.edu/equipment/Cytomat.pdf (Thermo Cytomat brochure, p. 3) (incubator + external thermostat)"
+   },
+   "cytation5_max_w": {
+    "value": 250,
+    "unit": "W",
+    "label": "published",
+    "source": "https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf; the 2015 manual says 130 W"
+   },
+   "pf400_typical_w": {
+    "value": "100-250",
+    "unit": "W",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 78"
+   },
+   "pf400_rail_w": {
+    "value": "200 typical, 400 maximum",
+    "unit": "W",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (Brooks 663245 Rev. A), p. 63"
+   },
+   "microspin_w": {
+    "value": null,
+    "unit": "W",
+    "label": "not found",
+    "source": "https://www.highres.com/lab-instruments/microspin-centrifuge gives only 120/240 VAC"
+   },
+   "contain_supply_a": {
+    "value": 16,
+    "unit": "A",
+    "label": "published",
+    "source": "https://www.biorxiv.org/content/10.1101/2020.05.20.106625v1.full"
+   }
+  },
+  "compressed_air_microspin_psi": {
+   "value": "70-135",
+   "unit": "psi",
+   "label": "code",
+   "source": "see microspin.md"
+  },
+  "heat": {
+   "cytomat_c450_w": {
+    "value": 400,
+    "unit": "W",
+    "label": "published",
+    "source": "http://web.archive.org/web/2015if_/http://htbc.stanford.edu/equipment/Cytomat.pdf (Thermo Cytomat brochure, p. 3) (0.4 kWh/h)"
+   },
+   "inside_total_w": {
+    "value": 2100,
+    "unit": "W",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "cooling_20hc_w": {
+    "value": 3440,
+    "unit": "W",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "cooling_40hc_w": {
+    "value": 4760,
+    "unit": "W",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "contain_air_conditioners": {
+    "value": "2 x 12000",
+    "unit": "BTU/h",
+    "label": "published",
+    "source": "https://www.biorxiv.org/content/10.1101/2020.05.20.106625v1.full"
+   },
+   "sim_loss_w_per_k": {
+    "value": 32,
+    "unit": "W/K",
+    "label": "estimate",
+    "source": "64.6 m2 x 0.5 W/m2K"
+   },
+   "sim_heat_capacity_j_per_k": {
+    "value": 238000,
+    "unit": "J/K",
+    "label": "estimate",
+    "source": "room air plus 400 kg of equipment at 500 J/kgK"
+   }
+  },
+  "room_temperature_c": {
+   "starlet": {
+    "value": "15-35",
+    "unit": "degC",
+    "label": "published",
+    "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+   },
+   "cytation5": {
+    "value": "18-30",
+    "unit": "degC",
+    "label": "published",
+    "source": "https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+   },
+   "cytomat": {
+    "value": null,
+    "unit": "degC",
+    "label": "not found",
+    "source": "looked in Thermo brochures and drawings"
+   },
+   "thermo_heracell_for_comparison": {
+    "value": "18-34",
+    "unit": "degC",
+    "label": "published",
+    "source": "https://assets.thermofisher.com/TFS-Assets/LED/manuals/50163129_B_250621_en_Heracell%20Vios%20160i%20250i%20CR.pdf"
+   }
+  },
+  "co2": {
+   "limit_8h_ppm": {
+    "value": 5000,
+    "unit": "ppm",
+    "label": "published",
+    "source": "https://www.hse.gov.uk/coshh/basics/carbondioxide.htm"
+   },
+   "limit_15min_ppm": {
+    "value": 15000,
+    "unit": "ppm",
+    "label": "published",
+    "source": "https://www.hse.gov.uk/coshh/basics/carbondioxide.htm"
+   },
+   "gas_per_kg_m3": {
+    "value": 0.54,
+    "unit": "m3/kg",
+    "label": "published",
+    "source": "https://www.safety.admin.cam.ac.uk/files/hsd053c.pdf"
+   },
+   "cylinder_VK_kg": {
+    "value": 34,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://hertstools.co.uk/wp-content/uploads/2020/10/Carbon_Dioxide_factsheet_uk.pdf (BOC factsheet)"
+   },
+   "cylinder_VK_size_mm": {
+    "value": "230 x 1460",
+    "unit": "mm",
+    "label": "published",
+    "source": "https://hertstools.co.uk/wp-content/uploads/2020/10/Carbon_Dioxide_factsheet_uk.pdf (BOC factsheet)"
+   },
+   "cylinder_VB_kg": {
+    "value": 6.35,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://hertstools.co.uk/wp-content/uploads/2020/10/Carbon_Dioxide_factsheet_uk.pdf (BOC factsheet)"
+   },
+   "room_volume_20hc_m3": {
+    "value": 31.3,
+    "unit": "m3",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "kg_to_reach_15min_limit_20hc": {
+    "value": 0.87,
+    "unit": "kg",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "co2_percent_if_VK_empties_20hc": {
+    "value": "44-59",
+    "unit": "%",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "co2_percent_if_VB_empties_20hc": {
+    "value": "10-11",
+    "unit": "%",
+    "label": "estimate",
+    "source": "own calculation, section 5"
+   },
+   "monitor_height_mm": {
+    "value": 300,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://www.safety.admin.cam.ac.uk/files/hsd053c.pdf (appendix 2)"
+   },
+   "supply_pressure_bar_similar_incubator": {
+    "value": "0.8-1.0",
+    "unit": "bar",
+    "label": "published",
+    "source": "https://assets.thermofisher.com/TFS-Assets/LED/manuals/50163129_B_250621_en_Heracell%20Vios%20160i%20250i%20CR.pdf"
+   },
+   "minimum_room_volume_rule_m3": {
+    "value": 50,
+    "unit": "m3",
+    "label": "published",
+    "source": "https://www.epfl.ch/campus/security-safety/wp-content/uploads/2026/08/LEX_1.5.1_DTC_Gaz_EN_11072024_2.2.pdf (4.3.2)"
+   }
+  },
+  "ventilation_air_changes_per_h": {
+   "value": 4,
+   "unit": "1/h",
+   "label": "published",
+   "source": "https://www.epfl.ch/campus/security-safety/wp-content/uploads/2026/08/LEX_1.5.1_DTC_Gaz_EN_11072024_2.2.pdf (4.3.1, the minimum for work outside a gas cabinet)"
+  },
+  "vibration_vc_a_um_s": {
+   "value": 50,
+   "unit": "um/s",
+   "label": "published",
+   "source": "https://www.newport.com/t/environmental-vibration-criteria (2000 uin/s, optical microscopes to 400x)"
+  }
+ },
+ "clearances": {
+  "escape_route_width_mm": {
+   "value": 900,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a2_3/5.htm"
+  },
+  "escape_door_width_mm": {
+   "value": "800, 900 advised",
+   "unit": "mm",
+   "label": "published",
+   "source": "https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a2_3/5.htm"
+  },
+  "escape_route_height_mm": {
+   "value": "2100, never below 2000",
+   "unit": "mm",
+   "label": "published",
+   "source": "https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a2_3/5.htm"
+  },
+  "maintenance_gap_mm": {
+   "value": 600,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a1_8/4.htm"
+  },
+  "body_space_in_front_of_work_mm": {
+   "value": 1000,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a1_2/5.htm"
+  },
+  "bench_nobody_passes_mm": {
+   "value": 1000,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://hseo.hkust.edu.hk/sm_23"
+  },
+  "bench_second_person_passes_mm": {
+   "value": 1200,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://hseo.hkust.edu.hk/sm_23"
+  },
+  "two_to_four_workers_mm": {
+   "value": 1450,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://www.bgrci.de/fachwissen-portal/topic-list/laboratories/guidelines-for-laboratories/changes-in-the-guidelines/aenderungen-fassung-maerz-2015/2015-kapitel-621"
+  },
+  "work_room_height_mm": {
+   "value": 2500,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a1_2/6.htm"
+  },
+  "osha_exit_width_mm": {
+   "value": 711,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://www.law.cornell.edu/cfr/text/29/1910.36"
+  },
+  "osha_exit_height_mm": {
+   "value": 2300,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://www.law.cornell.edu/cfr/text/29/1910.36"
+  },
+  "star_to_wall_mm": {
+   "value": 50,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://ia601901.us.archive.org/22/items/manual_Hamilton_Microlab_STAR_Service_Manual/Hamilton_Microlab_STAR_Service_Manual.pdf (2.2, 4.2.1, 4.2.3.2)"
+  },
+  "cytation_rear_mm": {
+   "value": 152,
+   "unit": "mm",
+   "label": "published",
+   "source": "https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf (six inches)"
+  },
+  "cytomat_door_mm": {
+   "value": 550,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "layouts A-C; not published"
+  },
+  "cytomat_door_layout_d_mm": {
+   "value": 600,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "see cytomat.md"
+  },
+  "microspin_mm": {
+   "value": null,
+   "unit": "mm",
+   "label": "not found",
+   "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+  }
+ },
+ "layouts": {
+  "frame": "origin = inside front-left floor corner of the fitted room; x along the length, y from front wall to back wall, z up; mm; boxes by their low corner; w along x, d along y, h along z",
+  "view_boxes_20hc": [
+   {
+    "id": "floor",
+    "what": "floor slab",
+    "x": 0,
+    "y": 0,
+    "z": -120,
+    "w": 5718,
+    "d": 2192,
+    "h": 120,
+    "note": "insulation and cover; top at z = 0"
+   },
+   {
+    "id": "wall_back",
+    "what": "back wall",
+    "x": 0,
+    "y": 2192,
+    "z": 0,
+    "w": 5718,
+    "d": 80,
+    "h": 2498,
+    "note": ""
+   },
+   {
+    "id": "wall_front",
+    "what": "front wall, hide or make see-through",
+    "x": 0,
+    "y": -80,
+    "z": 0,
+    "w": 5718,
+    "d": 80,
+    "h": 2498,
+    "note": ""
+   },
+   {
+    "id": "wall_left",
+    "what": "closed end",
+    "x": -80,
+    "y": -80,
+    "z": 0,
+    "w": 80,
+    "d": 2352,
+    "h": 2498,
+    "note": ""
+   },
+   {
+    "id": "wall_right_a",
+    "what": "right wall, before the door",
+    "x": 5718,
+    "y": -80,
+    "z": 0,
+    "w": 100,
+    "d": 130,
+    "h": 2498,
+    "note": ""
+   },
+   {
+    "id": "wall_right_b",
+    "what": "right wall, after the door",
+    "x": 5718,
+    "y": 950,
+    "z": 0,
+    "w": 100,
+    "d": 1322,
+    "h": 2498,
+    "note": ""
+   },
+   {
+    "id": "wall_right_c",
+    "what": "right wall, above the door",
+    "x": 5718,
+    "y": 50,
+    "z": 2100,
+    "w": 100,
+    "d": 900,
+    "h": 398,
+    "note": ""
+   },
+   {
+    "id": "door_opening",
+    "what": "door opening, no solid",
+    "x": 5718,
+    "y": 50,
+    "z": 0,
+    "w": 100,
+    "d": 900,
+    "h": 2100,
+    "note": "personnel door, opens outward"
+   },
+   {
+    "id": "ceiling",
+    "what": "ceiling, hide by default",
+    "x": -80,
+    "y": -80,
+    "z": 2498,
+    "w": 5898,
+    "d": 2352,
+    "h": 80,
+    "note": ""
+   },
+   {
+    "id": "duct",
+    "what": "flat duct and lights",
+    "x": 0,
+    "y": 1692,
+    "z": 2348,
+    "w": 5718,
+    "d": 400,
+    "h": 150,
+    "note": "estimate"
+   },
+   {
+    "id": "shell",
+    "what": "outer steel container, wire frame",
+    "x": -160,
+    "y": -123,
+    "z": -290,
+    "w": 6058,
+    "d": 2438,
+    "h": 2896,
+    "note": "z start is an estimate"
+   }
+  ],
+  "provisional_machine_sizes": {
+   "starlet": {
+    "size_mm": {
+     "value": "1124 x 781 x 903",
+     "unit": "mm",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    },
+    "width_with_96_head_mm": {
+     "value": 1387,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    },
+    "depth_with_autoload_mm": {
+     "value": 1011,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    },
+    "weight_kg": {
+     "value": "135 (150 with multi-probe head)",
+     "unit": "kg",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    }
+   },
+   "star": {
+    "size_mm": {
+     "value": "1664 x 781 x 903",
+     "unit": "mm",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    },
+    "width_with_96_head_mm": {
+     "value": 1927,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    },
+    "depth_with_autoload_mm": {
+     "value": 1011,
+     "unit": "mm",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    },
+    "weight_kg": {
+     "value": "145 (160 with multi-probe head)",
+     "unit": "kg",
+     "label": "published",
+     "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37)"
+    }
+   },
+   "cytomat": {
+    "box_used_mm": {
+     "value": "570 x 592 x 1101",
+     "unit": "mm",
+     "label": "estimate",
+     "source": "widest and tallest of two Thermo figures: 491 x 592 x 1101 (C450) and 570 wide, 892 high (C4xx LiN)"
+    },
+    "c450_mm": {
+     "value": "491 x 592 x 1101",
+     "unit": "mm",
+     "label": "published",
+     "source": "http://web.archive.org/web/2015if_/http://htbc.stanford.edu/equipment/Cytomat.pdf (Thermo Cytomat brochure, p. 3)"
+    },
+    "c4xx_lin_mm": {
+     "value": "570 x 609 x 892",
+     "unit": "mm",
+     "label": "published",
+     "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf (depth includes the plate station)"
+    },
+    "c450_lin_mm": {
+     "value": "572 x 511 x 905, plus 176 for the plate station",
+     "unit": "mm",
+     "label": "published",
+     "source": "see cytomat.md; used in layout D"
+    },
+    "external_thermostat_mm": {
+     "value": "200 x 460 x 559",
+     "unit": "mm",
+     "label": "published",
+     "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf"
+    }
+   },
+   "cytation5": {
+    "size_mm": {
+     "value": "416 x 514 x 445",
+     "unit": "mm",
+     "label": "published",
+     "source": "https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf (16.4 x 20.2 x 17.5 in, rounded); the 2015 manual says 394 wide"
+    }
+   },
+   "microspin": {
+    "size_mm": {
+     "value": "406 x 406 x 381",
+     "unit": "mm",
+     "label": "published",
+     "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "weight_kg": {
+     "value": 43,
+     "unit": "kg",
+     "label": "published",
+     "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    }
+   }
+  },
+  "A": {
+   "name": "line along the back wall",
+   "container": "20hc",
+   "room_mm": [
+    5718,
+    2192,
+    2498
+   ],
+   "label": "estimate",
+   "source": "proposed layout",
+   "boxes": [
+    {
+     "id": "microspin_stand",
+     "kind": "solid",
+     "x": 50,
+     "y": 1592,
+     "z": 710,
+     "w": 600,
+     "d": 600,
+     "h": 40,
+     "note": "own floor stand"
+    },
+    {
+     "id": "microspin",
+     "kind": "solid",
+     "x": 147,
+     "y": 1612,
+     "z": 750,
+     "w": 406,
+     "d": 406,
+     "h": 381,
+     "note": ""
+    },
+    {
+     "id": "starlet_table",
+     "kind": "solid",
+     "x": 700,
+     "y": 1292,
+     "z": 710,
+     "w": 1250,
+     "d": 900,
+     "h": 40,
+     "note": "height is an estimate"
+    },
+    {
+     "id": "starlet",
+     "kind": "solid",
+     "x": 763,
+     "y": 1361,
+     "z": 750,
+     "w": 1124,
+     "d": 781,
+     "h": 903,
+     "note": "50 mm to the wall behind"
+    },
+    {
+     "id": "starlet_autoload",
+     "kind": "solid",
+     "x": 763,
+     "y": 1131,
+     "z": 750,
+     "w": 1124,
+     "d": 230,
+     "h": 200,
+     "note": "loading trays; box height is an estimate"
+    },
+    {
+     "id": "arm_zone",
+     "kind": "zone",
+     "x": 2000,
+     "y": 1131,
+     "z": 0,
+     "w": 900,
+     "d": 1061,
+     "h": 2348,
+     "note": "free floor for an arm"
+    },
+    {
+     "id": "cytomat_stand",
+     "kind": "solid",
+     "x": 3120,
+     "y": 1572,
+     "z": 560,
+     "w": 592,
+     "d": 570,
+     "h": 40,
+     "note": "stand height is an estimate"
+    },
+    {
+     "id": "cytomat",
+     "kind": "solid",
+     "x": 3120,
+     "y": 1572,
+     "z": 600,
+     "w": 592,
+     "d": 570,
+     "h": 1101,
+     "note": "rotated: its rear points to -x"
+    },
+    {
+     "id": "cytomat_transfer",
+     "kind": "zone",
+     "x": 2950,
+     "y": 1572,
+     "z": 0,
+     "w": 170,
+     "d": 570,
+     "h": 2101,
+     "note": "plate lift and hand-over"
+    },
+    {
+     "id": "cytomat_door",
+     "kind": "zone",
+     "x": 3712,
+     "y": 1572,
+     "z": 0,
+     "w": 550,
+     "d": 570,
+     "h": 1701,
+     "note": "front door swing and loading"
+    },
+    {
+     "id": "cytation_bench",
+     "kind": "solid",
+     "x": 4300,
+     "y": 1492,
+     "z": 710,
+     "w": 800,
+     "d": 700,
+     "h": 40,
+     "note": "own stiff bench"
+    },
+    {
+     "id": "cytation5",
+     "kind": "solid",
+     "x": 4492,
+     "y": 1526,
+     "z": 750,
+     "w": 416,
+     "d": 514,
+     "h": 445,
+     "note": "152 mm free behind"
+    },
+    {
+     "id": "controller_pc",
+     "kind": "solid",
+     "x": 4320,
+     "y": 1700,
+     "z": 0,
+     "w": 200,
+     "d": 400,
+     "h": 450,
+     "note": "under the bench"
+    },
+    {
+     "id": "sink",
+     "kind": "solid",
+     "x": 5168,
+     "y": 1692,
+     "z": 0,
+     "w": 500,
+     "d": 500,
+     "h": 900,
+     "note": "hand wash and eyewash (estimate)"
+    },
+    {
+     "id": "door_zone",
+     "kind": "zone",
+     "x": 4818,
+     "y": 0,
+     "z": 0,
+     "w": 900,
+     "d": 1000,
+     "h": 2100,
+     "note": "keep clear inside the exit"
+    }
+   ],
+   "checks": {
+    "problems": [],
+    "min_aisle_mm": {
+     "value": 1131,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "at_x_mm": {
+     "value": 770,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "aisle_ge_1000_at_starlet": true,
+    "escape_ok": true,
+    "top_mm": {
+     "value": 1701,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "floor_m2": {
+     "value": 12.53,
+     "unit": "m2",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "free_floor_m2": {
+     "value": 9.72,
+     "unit": "m2",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "arm_zone_mm": [
+     900,
+     1061
+    ],
+    "arm_centre": [
+     2450.0,
+     1661.5
+    ],
+    "nearest_edge_mm": {
+     "microspin": 1897,
+     "starlet": 563,
+     "cytomat_transfer": 500,
+     "cytation5": 2042
+    },
+    "cytomat_plate_centre": [
+     3015,
+     1915.5
+    ],
+    "arm_to_cytomat_plate_mm": {
+     "value": 619,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "microspin_to_cytation_mm": {
+     "value": 4350,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    }
+   }
+  },
+  "B": {
+   "name": "machines around one arm position",
+   "container": "20hc",
+   "room_mm": [
+    5718,
+    2192,
+    2498
+   ],
+   "label": "estimate",
+   "source": "proposed layout",
+   "boxes": [
+    {
+     "id": "starlet_table",
+     "kind": "solid",
+     "x": 150,
+     "y": 1292,
+     "z": 710,
+     "w": 1250,
+     "d": 900,
+     "h": 40,
+     "note": "height is an estimate"
+    },
+    {
+     "id": "starlet",
+     "kind": "solid",
+     "x": 213,
+     "y": 1361,
+     "z": 750,
+     "w": 1124,
+     "d": 781,
+     "h": 903,
+     "note": "50 mm to the wall behind"
+    },
+    {
+     "id": "starlet_autoload",
+     "kind": "solid",
+     "x": 213,
+     "y": 1131,
+     "z": 750,
+     "w": 1124,
+     "d": 230,
+     "h": 200,
+     "note": "loading trays; box height is an estimate"
+    },
+    {
+     "id": "arm_zone",
+     "kind": "zone",
+     "x": 1450,
+     "y": 930,
+     "z": 0,
+     "w": 950,
+     "d": 550,
+     "h": 2348,
+     "note": "free floor for an arm"
+    },
+    {
+     "id": "cytation_bench",
+     "kind": "solid",
+     "x": 1450,
+     "y": 1492,
+     "z": 710,
+     "w": 560,
+     "d": 700,
+     "h": 40,
+     "note": "own stiff bench"
+    },
+    {
+     "id": "cytation5",
+     "kind": "solid",
+     "x": 1522,
+     "y": 1526,
+     "z": 750,
+     "w": 416,
+     "d": 514,
+     "h": 445,
+     "note": "152 mm free behind"
+    },
+    {
+     "id": "microspin_stand",
+     "kind": "solid",
+     "x": 2080,
+     "y": 1592,
+     "z": 710,
+     "w": 600,
+     "d": 600,
+     "h": 40,
+     "note": "own floor stand"
+    },
+    {
+     "id": "microspin",
+     "kind": "solid",
+     "x": 2177,
+     "y": 1612,
+     "z": 750,
+     "w": 406,
+     "d": 406,
+     "h": 381,
+     "note": ""
+    },
+    {
+     "id": "cytomat_stand",
+     "kind": "solid",
+     "x": 2620,
+     "y": 930,
+     "z": 560,
+     "w": 592,
+     "d": 570,
+     "h": 40,
+     "note": "stand height is an estimate"
+    },
+    {
+     "id": "cytomat",
+     "kind": "solid",
+     "x": 2620,
+     "y": 930,
+     "z": 600,
+     "w": 592,
+     "d": 570,
+     "h": 1101,
+     "note": "rotated: its rear points to -x"
+    },
+    {
+     "id": "cytomat_transfer",
+     "kind": "zone",
+     "x": 2450,
+     "y": 930,
+     "z": 0,
+     "w": 170,
+     "d": 570,
+     "h": 2101,
+     "note": "plate lift and hand-over"
+    },
+    {
+     "id": "cytomat_door",
+     "kind": "zone",
+     "x": 3212,
+     "y": 930,
+     "z": 0,
+     "w": 550,
+     "d": 570,
+     "h": 1701,
+     "note": "front door swing and loading"
+    },
+    {
+     "id": "storage",
+     "kind": "solid",
+     "x": 2700,
+     "y": 1692,
+     "z": 0,
+     "w": 700,
+     "d": 500,
+     "h": 1800,
+     "note": "consumables, UPS"
+    },
+    {
+     "id": "pc_bench",
+     "kind": "solid",
+     "x": 3850,
+     "y": 1592,
+     "z": 710,
+     "w": 1200,
+     "d": 600,
+     "h": 40,
+     "note": "controller PC and manual work"
+    },
+    {
+     "id": "pc",
+     "kind": "solid",
+     "x": 4350,
+     "y": 1750,
+     "z": 750,
+     "w": 600,
+     "d": 300,
+     "h": 500,
+     "note": "screen"
+    },
+    {
+     "id": "sink",
+     "kind": "solid",
+     "x": 5168,
+     "y": 1692,
+     "z": 0,
+     "w": 500,
+     "d": 500,
+     "h": 900,
+     "note": "hand wash and eyewash (estimate)"
+    },
+    {
+     "id": "door_zone",
+     "kind": "zone",
+     "x": 4818,
+     "y": 0,
+     "z": 0,
+     "w": 900,
+     "d": 1000,
+     "h": 2100,
+     "note": "keep clear inside the exit"
+    }
+   ],
+   "checks": {
+    "problems": [],
+    "min_aisle_mm": {
+     "value": 930,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "at_x_mm": {
+     "value": 2620,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "aisle_ge_1000_at_starlet": true,
+    "escape_ok": true,
+    "top_mm": {
+     "value": 1800,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "floor_m2": {
+     "value": 12.53,
+     "unit": "m2",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "free_floor_m2": {
+     "value": 8.82,
+     "unit": "m2",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "arm_zone_mm": [
+     950,
+     550
+    ],
+    "arm_centre": [
+     1925.0,
+     1205.0
+    ],
+    "nearest_edge_mm": {
+     "starlet": 608,
+     "cytation5": 321,
+     "microspin": 479,
+     "cytomat_transfer": 525
+    },
+    "cytomat_plate_centre": [
+     2515,
+     1273.5
+    ],
+    "arm_to_cytomat_plate_mm": {
+     "value": 594,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "microspin_to_cytation_mm": {
+     "value": 651,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    }
+   }
+  },
+  "C": {
+   "name": "40 ft with technical room and entry room",
+   "container": "40hc",
+   "room_mm": [
+    11852,
+    2192,
+    2498
+   ],
+   "label": "estimate",
+   "source": "proposed layout",
+   "boxes": [
+    {
+     "id": "tech_partition_a",
+     "kind": "solid",
+     "x": 1200,
+     "y": 900,
+     "z": 0,
+     "w": 80,
+     "d": 1292,
+     "h": 2498,
+     "note": ""
+    },
+    {
+     "id": "tech_partition_lintel",
+     "kind": "solid",
+     "x": 1200,
+     "y": 0,
+     "z": 2100,
+     "w": 80,
+     "d": 900,
+     "h": 398,
+     "note": ""
+    },
+    {
+     "id": "tech_room_kit",
+     "kind": "solid",
+     "x": 50,
+     "y": 1192,
+     "z": 0,
+     "w": 1100,
+     "d": 950,
+     "h": 2000,
+     "note": "power board, UPS, air handling, compressor"
+    },
+    {
+     "id": "microspin_stand",
+     "kind": "solid",
+     "x": 1450,
+     "y": 1592,
+     "z": 710,
+     "w": 600,
+     "d": 600,
+     "h": 40,
+     "note": "own floor stand"
+    },
+    {
+     "id": "microspin",
+     "kind": "solid",
+     "x": 1547,
+     "y": 1612,
+     "z": 750,
+     "w": 406,
+     "d": 406,
+     "h": 381,
+     "note": ""
+    },
+    {
+     "id": "star_table",
+     "kind": "solid",
+     "x": 2400,
+     "y": 1292,
+     "z": 710,
+     "w": 1800,
+     "d": 900,
+     "h": 40,
+     "note": "height is an estimate"
+    },
+    {
+     "id": "star",
+     "kind": "solid",
+     "x": 2468,
+     "y": 1361,
+     "z": 750,
+     "w": 1664,
+     "d": 781,
+     "h": 903,
+     "note": "50 mm to the wall behind"
+    },
+    {
+     "id": "star_autoload",
+     "kind": "solid",
+     "x": 2468,
+     "y": 1131,
+     "z": 750,
+     "w": 1664,
+     "d": 230,
+     "h": 200,
+     "note": "loading trays; box height is an estimate"
+    },
+    {
+     "id": "arm_zone",
+     "kind": "zone",
+     "x": 4250,
+     "y": 1131,
+     "z": 0,
+     "w": 1000,
+     "d": 1061,
+     "h": 2348,
+     "note": "free floor for an arm"
+    },
+    {
+     "id": "cytomat_stand",
+     "kind": "solid",
+     "x": 5470,
+     "y": 1572,
+     "z": 560,
+     "w": 592,
+     "d": 570,
+     "h": 40,
+     "note": "stand height is an estimate"
+    },
+    {
+     "id": "cytomat",
+     "kind": "solid",
+     "x": 5470,
+     "y": 1572,
+     "z": 600,
+     "w": 592,
+     "d": 570,
+     "h": 1101,
+     "note": "rotated: its rear points to -x"
+    },
+    {
+     "id": "cytomat_transfer",
+     "kind": "zone",
+     "x": 5300,
+     "y": 1572,
+     "z": 0,
+     "w": 170,
+     "d": 570,
+     "h": 2101,
+     "note": "plate lift and hand-over"
+    },
+    {
+     "id": "cytomat_door",
+     "kind": "zone",
+     "x": 6062,
+     "y": 1572,
+     "z": 0,
+     "w": 550,
+     "d": 570,
+     "h": 1701,
+     "note": "front door swing and loading"
+    },
+    {
+     "id": "cytation_bench",
+     "kind": "solid",
+     "x": 6900,
+     "y": 1492,
+     "z": 710,
+     "w": 800,
+     "d": 700,
+     "h": 40,
+     "note": "own stiff bench"
+    },
+    {
+     "id": "cytation5",
+     "kind": "solid",
+     "x": 7092,
+     "y": 1526,
+     "z": 750,
+     "w": 416,
+     "d": 514,
+     "h": 445,
+     "note": "152 mm free behind"
+    },
+    {
+     "id": "pc_bench",
+     "kind": "solid",
+     "x": 7850,
+     "y": 1492,
+     "z": 710,
+     "w": 1400,
+     "d": 700,
+     "h": 40,
+     "note": "controller PC and manual work"
+    },
+    {
+     "id": "pc",
+     "kind": "solid",
+     "x": 8250,
+     "y": 1700,
+     "z": 750,
+     "w": 600,
+     "d": 300,
+     "h": 500,
+     "note": "screen"
+    },
+    {
+     "id": "fridge",
+     "kind": "solid",
+     "x": 9300,
+     "y": 1542,
+     "z": 0,
+     "w": 600,
+     "d": 650,
+     "h": 1850,
+     "note": "2-8 C medium (estimate)"
+    },
+    {
+     "id": "entry_partition_a",
+     "kind": "solid",
+     "x": 10220,
+     "y": 900,
+     "z": 0,
+     "w": 80,
+     "d": 1292,
+     "h": 2498,
+     "note": ""
+    },
+    {
+     "id": "entry_partition_lintel",
+     "kind": "solid",
+     "x": 10220,
+     "y": 0,
+     "z": 2100,
+     "w": 80,
+     "d": 900,
+     "h": 398,
+     "note": ""
+    },
+    {
+     "id": "coat_bench",
+     "kind": "solid",
+     "x": 10350,
+     "y": 1692,
+     "z": 0,
+     "w": 700,
+     "d": 500,
+     "h": 1800,
+     "note": "lab coats"
+    },
+    {
+     "id": "sink",
+     "kind": "solid",
+     "x": 11252,
+     "y": 1692,
+     "z": 0,
+     "w": 500,
+     "d": 500,
+     "h": 900,
+     "note": "hand wash and eyewash (estimate)"
+    },
+    {
+     "id": "door_zone",
+     "kind": "zone",
+     "x": 10952,
+     "y": 0,
+     "z": 0,
+     "w": 900,
+     "d": 1000,
+     "h": 2100,
+     "note": "keep clear inside the exit"
+    }
+   ],
+   "checks": {
+    "problems": [],
+    "min_aisle_mm": {
+     "value": 900,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "at_x_mm": {
+     "value": 1200,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "aisle_ge_1000_at_starlet": true,
+    "escape_ok": true,
+    "top_mm": {
+     "value": 2000,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "floor_m2": {
+     "value": 25.98,
+     "unit": "m2",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "free_floor_m2": {
+     "value": 19.62,
+     "unit": "m2",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "arm_zone_mm": [
+     1000,
+     1061
+    ],
+    "arm_centre": [
+     4750.0,
+     1661.5
+    ],
+    "nearest_edge_mm": {
+     "microspin": 2797,
+     "star": 618,
+     "cytomat_transfer": 550,
+     "cytation5": 2342
+    },
+    "cytomat_plate_centre": [
+     5365,
+     1915.5
+    ],
+    "arm_to_cytomat_plate_mm": {
+     "value": 665,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "microspin_to_cytation_mm": {
+     "value": 5550,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    }
+   }
+  },
+  "arm_pf400": {
+   "rail_travel_mm": {
+    "value": "1000, 1500, 2000",
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 25"
+   },
+   "rail_length_minus_travel_mm": {
+    "value": 378.8,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 45"
+   },
+   "rail_width_mm": {
+    "value": 206,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 45"
+   },
+   "carriage_width_mm": {
+    "value": 234,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 45"
+   },
+   "carriage_top_mm": {
+    "value": 113.2,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 45"
+   },
+   "links_standard_mm": {
+    "value": "225 + 210",
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40"
+   },
+   "links_extended_mm": {
+    "value": "302 + 289",
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40"
+   },
+   "reach_standard_mm": {
+    "value": 575,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40; the table on p. 78 says 579"
+   },
+   "reach_extended_mm": {
+    "value": 731,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40; the table on p. 78 says 734"
+   },
+   "wrist_to_plate_mm": {
+    "value": 140,
+    "unit": "mm",
+    "label": "estimate",
+    "source": "575 - 225 - 210; PyLabRobot main uses 162 (kinematics.py:114)"
+   },
+   "shoulder_limit_deg": {
+    "value": 93,
+    "unit": "deg",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 78"
+   },
+   "elbow_limits_deg": {
+    "value": "10-168",
+    "unit": "deg",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 22, 78"
+   },
+   "inner_dead_zone_wrist_mm": {
+    "value": 48,
+    "unit": "mm",
+    "label": "estimate",
+    "source": "own calculation from links and 168 deg"
+   },
+   "column_height_mm": {
+    "value": "679, 1029, 1439 for 400, 750, 1160 mm of travel",
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40"
+   },
+   "lowest_grip_above_base_mm": {
+    "value": 30,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40"
+   },
+   "turn_radius_standard_mm": {
+    "value": 282,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 40"
+   },
+   "turn_radius_extended_mm": {
+    "value": 359,
+    "unit": "mm",
+    "label": "estimate",
+    "source": "302 + 57"
+   },
+   "rail_speed_mm_s": {
+    "value": 750,
+    "unit": "mm/s",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (Brooks 663245 Rev. A), p. 63"
+   },
+   "stop_distance_mm_at_500_mm_s": {
+    "value": 100,
+    "unit": "mm",
+    "label": "published",
+    "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (Brooks 615287 Rev. C), p. 33"
+   }
+  },
+  "facing_pairs_free_width": [
+   {
+    "back_wall": "STARlet with autoload",
+    "front_wall": "Cytation rack",
+    "free_mm": {
+     "value": 431,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": false,
+    "escape_900": false
+   },
+   {
+    "back_wall": "STARlet with autoload",
+    "front_wall": "MicroSpin bay",
+    "free_mm": {
+     "value": 481,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": false,
+    "escape_900": false
+   },
+   {
+    "back_wall": "STARlet with autoload",
+    "front_wall": "storage rack",
+    "free_mm": {
+     "value": 731,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": false
+   },
+   {
+    "back_wall": "STARlet with autoload",
+    "front_wall": "nothing",
+    "free_mm": {
+     "value": 1131,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "STARlet without autoload",
+    "front_wall": "Cytation rack",
+    "free_mm": {
+     "value": 661,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": false
+   },
+   {
+    "back_wall": "STARlet without autoload",
+    "front_wall": "MicroSpin bay",
+    "free_mm": {
+     "value": 711,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": false
+   },
+   {
+    "back_wall": "STARlet without autoload",
+    "front_wall": "storage rack",
+    "free_mm": {
+     "value": 961,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "STARlet without autoload",
+    "front_wall": "nothing",
+    "free_mm": {
+     "value": 1361,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "Cytomat, rear to the centre",
+    "front_wall": "Cytation rack",
+    "free_mm": {
+     "value": 205,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": false,
+    "arm_can_turn": false,
+    "escape_900": false
+   },
+   {
+    "back_wall": "Cytomat, rear to the centre",
+    "front_wall": "MicroSpin bay",
+    "free_mm": {
+     "value": 255,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": false,
+    "arm_can_turn": false,
+    "escape_900": false
+   },
+   {
+    "back_wall": "Cytomat, rear to the centre",
+    "front_wall": "storage rack",
+    "free_mm": {
+     "value": 505,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": false,
+    "escape_900": false
+   },
+   {
+    "back_wall": "Cytomat, rear to the centre",
+    "front_wall": "nothing",
+    "free_mm": {
+     "value": 905,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "Cytomat sideways, against the wall",
+    "front_wall": "Cytation rack",
+    "free_mm": {
+     "value": 920,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "Cytomat sideways, against the wall",
+    "front_wall": "MicroSpin bay",
+    "free_mm": {
+     "value": 970,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "Cytomat sideways, against the wall",
+    "front_wall": "storage rack",
+    "free_mm": {
+     "value": 1220,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "Cytomat sideways, against the wall",
+    "front_wall": "nothing",
+    "free_mm": {
+     "value": 1620,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "cupboard",
+    "front_wall": "Cytation rack",
+    "free_mm": {
+     "value": 1092,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "cupboard",
+    "front_wall": "MicroSpin bay",
+    "free_mm": {
+     "value": 1142,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "cupboard",
+    "front_wall": "storage rack",
+    "free_mm": {
+     "value": 1392,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   },
+   {
+    "back_wall": "cupboard",
+    "front_wall": "nothing",
+    "free_mm": {
+     "value": 1792,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "column_passes": true,
+    "arm_can_turn": true,
+    "escape_900": true
+   }
+  ],
+  "D": {
+   "name": "racks on one wall, arm on a rail in the middle, large machines on the other wall",
+   "container": "20hc",
+   "room_mm": [
+    5718,
+    2192,
+    2498
+   ],
+   "label": "estimate",
+   "source": "proposed layout",
+   "assumption": "nobody is inside while the arm moves (interlocked door)",
+   "rail": {
+    "x0": 250,
+    "travel": 2000,
+    "yr": 1045,
+    "star": "starlet"
+   },
+   "boxes": [
+    {
+     "id": "rack1_post1",
+     "kind": "solid",
+     "x": 200,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post2",
+     "kind": "solid",
+     "x": 955,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post3",
+     "kind": "solid",
+     "x": 200,
+     "y": 655,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post4",
+     "kind": "solid",
+     "x": 955,
+     "y": 655,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_shelf1",
+     "kind": "solid",
+     "x": 245,
+     "y": 0,
+     "z": 360,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "UPS, PC, network"
+    },
+    {
+     "id": "rack1_shelf2",
+     "kind": "solid",
+     "x": 245,
+     "y": 0,
+     "z": 860,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "Cytation shelf"
+    },
+    {
+     "id": "rack1_shelf3",
+     "kind": "solid",
+     "x": 245,
+     "y": 0,
+     "z": 1460,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "cytation5",
+     "kind": "solid",
+     "x": 392,
+     "y": 152,
+     "z": 900,
+     "w": 416,
+     "d": 514,
+     "h": 445,
+     "note": "front faces the arm; 152 mm behind"
+    },
+    {
+     "id": "rack2_post1",
+     "kind": "solid",
+     "x": 1050,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_post2",
+     "kind": "solid",
+     "x": 1705,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_post3",
+     "kind": "solid",
+     "x": 1050,
+     "y": 355,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_post4",
+     "kind": "solid",
+     "x": 1705,
+     "y": 355,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_shelf1",
+     "kind": "solid",
+     "x": 1095,
+     "y": 0,
+     "z": 260,
+     "w": 610,
+     "d": 400,
+     "h": 40,
+     "note": "bottles, spares"
+    },
+    {
+     "id": "rack2_shelf2",
+     "kind": "solid",
+     "x": 1095,
+     "y": 0,
+     "z": 660,
+     "w": 610,
+     "d": 400,
+     "h": 40,
+     "note": "plates, tips"
+    },
+    {
+     "id": "rack2_shelf3",
+     "kind": "solid",
+     "x": 1095,
+     "y": 0,
+     "z": 1060,
+     "w": 610,
+     "d": 400,
+     "h": 40,
+     "note": "plates, tips"
+    },
+    {
+     "id": "rack2_shelf4",
+     "kind": "solid",
+     "x": 1095,
+     "y": 0,
+     "z": 1460,
+     "w": 610,
+     "d": 400,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "rack3_post1",
+     "kind": "solid",
+     "x": 1750,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_post2",
+     "kind": "solid",
+     "x": 2305,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_post3",
+     "kind": "solid",
+     "x": 1750,
+     "y": 605,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_post4",
+     "kind": "solid",
+     "x": 2305,
+     "y": 605,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_shelf1",
+     "kind": "solid",
+     "x": 1795,
+     "y": 0,
+     "z": 1060,
+     "w": 510,
+     "d": 650,
+     "h": 40,
+     "note": "place for one more bench machine"
+    },
+    {
+     "id": "rack3_shelf2",
+     "kind": "solid",
+     "x": 1795,
+     "y": 0,
+     "z": 1560,
+     "w": 510,
+     "d": 650,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "microspin_frame",
+     "kind": "solid",
+     "x": 1825,
+     "y": 150,
+     "z": 360,
+     "w": 450,
+     "d": 450,
+     "h": 40,
+     "note": "own heavy frame, touches no rack"
+    },
+    {
+     "id": "microspin",
+     "kind": "solid",
+     "x": 1847,
+     "y": 194,
+     "z": 400,
+     "w": 406,
+     "d": 406,
+     "h": 381,
+     "note": "front faces the arm"
+    },
+    {
+     "id": "utility_cabinet",
+     "kind": "solid",
+     "x": 0,
+     "y": 1792,
+     "z": 0,
+     "w": 650,
+     "d": 400,
+     "h": 2000,
+     "note": "power board, controls"
+    },
+    {
+     "id": "starlet_table",
+     "kind": "solid",
+     "x": 1000,
+     "y": 1361,
+     "z": 783,
+     "w": 1124,
+     "d": 831,
+     "h": 40,
+     "note": "table top height from Hamilton's bench"
+    },
+    {
+     "id": "starlet",
+     "kind": "solid",
+     "x": 1000,
+     "y": 1361,
+     "z": 823,
+     "w": 1124,
+     "d": 781,
+     "h": 903,
+     "note": "no autoload; 50 mm to the wall behind"
+    },
+    {
+     "id": "nest",
+     "kind": "solid",
+     "x": 839,
+     "y": 1517,
+     "z": 1048,
+     "w": 128,
+     "d": 86,
+     "h": 40,
+     "note": "plate nest for the iSWAP, left side"
+    },
+    {
+     "id": "cytomat_stand",
+     "kind": "solid",
+     "x": 3126,
+     "y": 1000,
+     "z": 560,
+     "w": 511,
+     "d": 572,
+     "h": 40,
+     "note": "stand height is an estimate"
+    },
+    {
+     "id": "cytomat",
+     "kind": "solid",
+     "x": 3126,
+     "y": 1000,
+     "z": 600,
+     "w": 511,
+     "d": 572,
+     "h": 905,
+     "note": "turned: rear to the arm, door to the manual corner"
+    },
+    {
+     "id": "cytomat_transfer",
+     "kind": "zone",
+     "x": 2950,
+     "y": 1000,
+     "z": 700,
+     "w": 176,
+     "d": 572,
+     "h": 300,
+     "note": "plate station"
+    },
+    {
+     "id": "cytomat_door",
+     "kind": "zone",
+     "x": 3637,
+     "y": 1000,
+     "z": 0,
+     "w": 600,
+     "d": 572,
+     "h": 1505,
+     "note": "front door, loading by a person"
+    },
+    {
+     "id": "rail",
+     "kind": "solid",
+     "x": 250,
+     "y": 942,
+     "z": 0,
+     "w": 2379,
+     "d": 206,
+     "h": 97,
+     "note": "2000 mm of travel"
+    },
+    {
+     "id": "arm_path",
+     "kind": "zone",
+     "x": 327,
+     "y": 928,
+     "z": 0,
+     "w": 2234,
+     "d": 234,
+     "h": 1552,
+     "note": "carriage and column, all positions"
+    },
+    {
+     "id": "manual_bench",
+     "kind": "solid",
+     "x": 4300,
+     "y": 1592,
+     "z": 710,
+     "w": 800,
+     "d": 600,
+     "h": 40,
+     "note": "hand pipettes, screen, small work"
+    },
+    {
+     "id": "sink",
+     "kind": "solid",
+     "x": 5168,
+     "y": 1692,
+     "z": 0,
+     "w": 500,
+     "d": 500,
+     "h": 900,
+     "note": "hand wash and eyewash (estimate)"
+    },
+    {
+     "id": "door_zone",
+     "kind": "zone",
+     "x": 4818,
+     "y": 0,
+     "z": 0,
+     "w": 900,
+     "d": 1000,
+     "h": 2100,
+     "note": "keep clear inside the exit"
+    }
+   ],
+   "checks": {
+    "problems": [],
+    "rail_travel_needed_mm": {
+     "value": 1700,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "hand_over": {
+     "cytation5": {
+      "plate_centre_xy_mm": [
+       600,
+       733
+      ],
+      "hand_over_height_mm": {
+       "value": 1016,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        546,
+        806
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 137,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "microspin": {
+      "plate_centre_xy_mm": [
+       2050,
+       505
+      ],
+      "hand_over_height_mm": {
+       "value": 645,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        1886,
+        2176
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 198,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "star": {
+      "plate_centre_xy_mm": [
+       903,
+       1560
+      ],
+      "hand_over_height_mm": {
+       "value": 1088,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        686,
+        816
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 33,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "cytomat": {
+      "plate_centre_xy_mm": [
+       3021,
+       1252.5
+      ],
+      "hand_over_height_mm": {
+       "value": 814,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        2506,
+        2546
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 62,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     }
+    },
+    "turn_wall_to_wall_x_mm": [
+     [
+      546,
+      2546
+     ]
+    ],
+    "turn_extended_arm_x_mm": [
+     [
+      2146,
+      2546
+     ]
+    ],
+    "narrowest_wall_to_wall_mm": {
+     "value": 711,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "narrowest_front_strip_mm": {
+     "value": 242,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "narrowest_back_strip_mm": {
+     "value": 213,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "aisle_past_cytomat_mm": {
+     "value": 1000,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "microspin_to_cytation_mm": {
+     "value": 1450,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "top_mm": {
+     "value": 2200,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    }
+   },
+   "arm_height_range_mm": {
+    "low": {
+     "value": 630,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "lowest hand-over minus 15"
+    },
+    "high": {
+     "value": 1138,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "highest hand-over plus 50"
+    },
+    "chosen_z_travel_mm": {
+     "value": 1160,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "rail on the floor, reaches 143-1303"
+    }
+   }
+  },
+  "D2": {
+   "name": "all machines on one wall, rail off-centre, front wall empty",
+   "container": "20hc",
+   "room_mm": [
+    5718,
+    2192,
+    2498
+   ],
+   "label": "estimate",
+   "source": "proposed layout",
+   "assumption": "nobody is inside while the arm moves (interlocked door)",
+   "rail": {
+    "x0": 100,
+    "travel": 2000,
+    "yr": 1219,
+    "star": "starlet"
+   },
+   "boxes": [
+    {
+     "id": "starlet_table",
+     "kind": "solid",
+     "x": 1300,
+     "y": 1361,
+     "z": 783,
+     "w": 1124,
+     "d": 831,
+     "h": 40,
+     "note": "table top height from Hamilton's bench"
+    },
+    {
+     "id": "starlet",
+     "kind": "solid",
+     "x": 1300,
+     "y": 1361,
+     "z": 823,
+     "w": 1124,
+     "d": 781,
+     "h": 903,
+     "note": "no autoload; 50 mm to the wall behind"
+    },
+    {
+     "id": "nest",
+     "kind": "solid",
+     "x": 1139,
+     "y": 1517,
+     "z": 1048,
+     "w": 128,
+     "d": 86,
+     "h": 40,
+     "note": "plate nest for the iSWAP, left side"
+    },
+    {
+     "id": "cytomat_stand",
+     "kind": "solid",
+     "x": 3026,
+     "y": 1000,
+     "z": 560,
+     "w": 511,
+     "d": 572,
+     "h": 40,
+     "note": "stand height is an estimate"
+    },
+    {
+     "id": "cytomat",
+     "kind": "solid",
+     "x": 3026,
+     "y": 1000,
+     "z": 600,
+     "w": 511,
+     "d": 572,
+     "h": 905,
+     "note": "turned: rear to the arm, door to the manual corner"
+    },
+    {
+     "id": "cytomat_transfer",
+     "kind": "zone",
+     "x": 2850,
+     "y": 1000,
+     "z": 700,
+     "w": 176,
+     "d": 572,
+     "h": 300,
+     "note": "plate station"
+    },
+    {
+     "id": "cytomat_door",
+     "kind": "zone",
+     "x": 3537,
+     "y": 1000,
+     "z": 0,
+     "w": 600,
+     "d": 572,
+     "h": 1505,
+     "note": "front door, loading by a person"
+    },
+    {
+     "id": "rail",
+     "kind": "solid",
+     "x": 100,
+     "y": 1116,
+     "z": 0,
+     "w": 2379,
+     "d": 206,
+     "h": 97,
+     "note": "2000 mm of travel"
+    },
+    {
+     "id": "arm_path",
+     "kind": "zone",
+     "x": 177,
+     "y": 1102,
+     "z": 0,
+     "w": 2234,
+     "d": 234,
+     "h": 1552,
+     "note": "carriage and column, all positions"
+    },
+    {
+     "id": "rack1_post1",
+     "kind": "solid",
+     "x": 100,
+     "y": 2147,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post2",
+     "kind": "solid",
+     "x": 855,
+     "y": 2147,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post3",
+     "kind": "solid",
+     "x": 100,
+     "y": 1492,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post4",
+     "kind": "solid",
+     "x": 855,
+     "y": 1492,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_shelf1",
+     "kind": "solid",
+     "x": 145,
+     "y": 1492,
+     "z": 910,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "Cytation shelf"
+    },
+    {
+     "id": "rack1_shelf2",
+     "kind": "solid",
+     "x": 145,
+     "y": 1492,
+     "z": 1510,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "cytation5",
+     "kind": "solid",
+     "x": 292,
+     "y": 1526,
+     "z": 950,
+     "w": 416,
+     "d": 514,
+     "h": 445,
+     "note": "front faces the arm"
+    },
+    {
+     "id": "microspin_frame",
+     "kind": "solid",
+     "x": 275,
+     "y": 1592,
+     "z": 360,
+     "w": 450,
+     "d": 450,
+     "h": 40,
+     "note": "own heavy frame below the shelf"
+    },
+    {
+     "id": "microspin",
+     "kind": "solid",
+     "x": 297,
+     "y": 1592,
+     "z": 400,
+     "w": 406,
+     "d": 406,
+     "h": 381,
+     "note": ""
+    },
+    {
+     "id": "manual_bench",
+     "kind": "solid",
+     "x": 4300,
+     "y": 1592,
+     "z": 710,
+     "w": 800,
+     "d": 600,
+     "h": 40,
+     "note": "hand pipettes, screen"
+    },
+    {
+     "id": "sink",
+     "kind": "solid",
+     "x": 5168,
+     "y": 1692,
+     "z": 0,
+     "w": 500,
+     "d": 500,
+     "h": 900,
+     "note": "hand wash and eyewash (estimate)"
+    },
+    {
+     "id": "door_zone",
+     "kind": "zone",
+     "x": 4818,
+     "y": 0,
+     "z": 0,
+     "w": 900,
+     "d": 1000,
+     "h": 2100,
+     "note": "keep clear inside the exit"
+    }
+   ],
+   "checks": {
+    "problems": [],
+    "rail_travel_needed_mm": {
+     "value": 1670,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "hand_over": {
+     "cytation5": {
+      "plate_centre_xy_mm": [
+       500,
+       1459
+      ],
+      "hand_over_height_mm": {
+       "value": 1066,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        396,
+        676
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 137,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "microspin": {
+      "plate_centre_xy_mm": [
+       500,
+       1687
+      ],
+      "hand_over_height_mm": {
+       "value": 645,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        396,
+        686
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 253,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "star": {
+      "plate_centre_xy_mm": [
+       1203,
+       1560
+      ],
+      "hand_over_height_mm": {
+       "value": 1088,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        826,
+        1026
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 33,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "cytomat": {
+      "plate_centre_xy_mm": [
+       2921,
+       1252.5
+      ],
+      "hand_over_height_mm": {
+       "value": 814,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        2356,
+        2396
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 62,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     }
+    },
+    "turn_wall_to_wall_x_mm": [
+     [
+      926,
+      1026
+     ]
+    ],
+    "turn_extended_arm_x_mm": [
+     [
+      876,
+      906
+     ]
+    ],
+    "narrowest_wall_to_wall_mm": {
+     "value": 1361,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "narrowest_front_strip_mm": {
+     "value": 1116,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "narrowest_back_strip_mm": {
+     "value": 39,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "aisle_past_cytomat_mm": {
+     "value": 1000,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "microspin_to_cytation_mm": {
+     "value": 12,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "top_mm": {
+     "value": 2200,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    }
+   }
+  },
+  "D40": {
+   "name": "layout D with a STAR and a separate room for people",
+   "container": "40hc",
+   "room_mm": [
+    11852,
+    2192,
+    2498
+   ],
+   "label": "estimate",
+   "source": "proposed layout",
+   "assumption": "nobody is inside while the arm moves (interlocked door)",
+   "rail": {
+    "x0": 1650,
+    "travel": 2000,
+    "yr": 1045,
+    "star": "star"
+   },
+   "boxes": [
+    {
+     "id": "rack1_post1",
+     "kind": "solid",
+     "x": 1500,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post2",
+     "kind": "solid",
+     "x": 2255,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post3",
+     "kind": "solid",
+     "x": 1500,
+     "y": 655,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_post4",
+     "kind": "solid",
+     "x": 2255,
+     "y": 655,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack1_shelf1",
+     "kind": "solid",
+     "x": 1545,
+     "y": 0,
+     "z": 360,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "UPS, PC, network"
+    },
+    {
+     "id": "rack1_shelf2",
+     "kind": "solid",
+     "x": 1545,
+     "y": 0,
+     "z": 860,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "Cytation shelf"
+    },
+    {
+     "id": "rack1_shelf3",
+     "kind": "solid",
+     "x": 1545,
+     "y": 0,
+     "z": 1460,
+     "w": 710,
+     "d": 700,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "cytation5",
+     "kind": "solid",
+     "x": 1692,
+     "y": 152,
+     "z": 900,
+     "w": 416,
+     "d": 514,
+     "h": 445,
+     "note": "front faces the arm; 152 mm behind"
+    },
+    {
+     "id": "rack2_post1",
+     "kind": "solid",
+     "x": 2350,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_post2",
+     "kind": "solid",
+     "x": 3205,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_post3",
+     "kind": "solid",
+     "x": 2350,
+     "y": 355,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_post4",
+     "kind": "solid",
+     "x": 3205,
+     "y": 355,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack2_shelf1",
+     "kind": "solid",
+     "x": 2395,
+     "y": 0,
+     "z": 260,
+     "w": 810,
+     "d": 400,
+     "h": 40,
+     "note": "bottles, spares"
+    },
+    {
+     "id": "rack2_shelf2",
+     "kind": "solid",
+     "x": 2395,
+     "y": 0,
+     "z": 660,
+     "w": 810,
+     "d": 400,
+     "h": 40,
+     "note": "plates, tips"
+    },
+    {
+     "id": "rack2_shelf3",
+     "kind": "solid",
+     "x": 2395,
+     "y": 0,
+     "z": 1060,
+     "w": 810,
+     "d": 400,
+     "h": 40,
+     "note": "plates, tips"
+    },
+    {
+     "id": "rack2_shelf4",
+     "kind": "solid",
+     "x": 2395,
+     "y": 0,
+     "z": 1460,
+     "w": 810,
+     "d": 400,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "rack3_post1",
+     "kind": "solid",
+     "x": 3250,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_post2",
+     "kind": "solid",
+     "x": 3805,
+     "y": 0,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_post3",
+     "kind": "solid",
+     "x": 3250,
+     "y": 605,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_post4",
+     "kind": "solid",
+     "x": 3805,
+     "y": 605,
+     "z": 0,
+     "w": 45,
+     "d": 45,
+     "h": 2200,
+     "note": "45 mm profile (estimate)"
+    },
+    {
+     "id": "rack3_shelf1",
+     "kind": "solid",
+     "x": 3295,
+     "y": 0,
+     "z": 1060,
+     "w": 510,
+     "d": 650,
+     "h": 40,
+     "note": "place for one more bench machine"
+    },
+    {
+     "id": "rack3_shelf2",
+     "kind": "solid",
+     "x": 3295,
+     "y": 0,
+     "z": 1560,
+     "w": 510,
+     "d": 650,
+     "h": 40,
+     "note": "light storage"
+    },
+    {
+     "id": "microspin_frame",
+     "kind": "solid",
+     "x": 3325,
+     "y": 150,
+     "z": 360,
+     "w": 450,
+     "d": 450,
+     "h": 40,
+     "note": "own heavy frame, touches no rack"
+    },
+    {
+     "id": "microspin",
+     "kind": "solid",
+     "x": 3347,
+     "y": 194,
+     "z": 400,
+     "w": 406,
+     "d": 406,
+     "h": 381,
+     "note": "front faces the arm"
+    },
+    {
+     "id": "star_table",
+     "kind": "solid",
+     "x": 2300,
+     "y": 1361,
+     "z": 783,
+     "w": 1664,
+     "d": 831,
+     "h": 40,
+     "note": "table top height from Hamilton's bench"
+    },
+    {
+     "id": "star",
+     "kind": "solid",
+     "x": 2300,
+     "y": 1361,
+     "z": 823,
+     "w": 1664,
+     "d": 781,
+     "h": 903,
+     "note": "no autoload; 50 mm to the wall behind"
+    },
+    {
+     "id": "nest",
+     "kind": "solid",
+     "x": 2139,
+     "y": 1517,
+     "z": 1048,
+     "w": 128,
+     "d": 86,
+     "h": 40,
+     "note": "plate nest for the iSWAP, left side"
+    },
+    {
+     "id": "cytomat_stand",
+     "kind": "solid",
+     "x": 4476,
+     "y": 1000,
+     "z": 560,
+     "w": 511,
+     "d": 572,
+     "h": 40,
+     "note": "stand height is an estimate"
+    },
+    {
+     "id": "cytomat",
+     "kind": "solid",
+     "x": 4476,
+     "y": 1000,
+     "z": 600,
+     "w": 511,
+     "d": 572,
+     "h": 905,
+     "note": "turned: rear to the arm, door to the manual corner"
+    },
+    {
+     "id": "cytomat_transfer",
+     "kind": "zone",
+     "x": 4300,
+     "y": 1000,
+     "z": 700,
+     "w": 176,
+     "d": 572,
+     "h": 300,
+     "note": "plate station"
+    },
+    {
+     "id": "cytomat_door",
+     "kind": "zone",
+     "x": 4987,
+     "y": 1000,
+     "z": 0,
+     "w": 600,
+     "d": 572,
+     "h": 1505,
+     "note": "front door, loading by a person"
+    },
+    {
+     "id": "rail",
+     "kind": "solid",
+     "x": 1650,
+     "y": 942,
+     "z": 0,
+     "w": 2379,
+     "d": 206,
+     "h": 97,
+     "note": "2000 mm of travel"
+    },
+    {
+     "id": "arm_path",
+     "kind": "zone",
+     "x": 1727,
+     "y": 928,
+     "z": 0,
+     "w": 2234,
+     "d": 234,
+     "h": 1552,
+     "note": "carriage and column, all positions"
+    },
+    {
+     "id": "tech_partition_a",
+     "kind": "solid",
+     "x": 1200,
+     "y": 900,
+     "z": 0,
+     "w": 80,
+     "d": 1292,
+     "h": 2498,
+     "note": ""
+    },
+    {
+     "id": "tech_partition_lintel",
+     "kind": "solid",
+     "x": 1200,
+     "y": 0,
+     "z": 2100,
+     "w": 80,
+     "d": 900,
+     "h": 398,
+     "note": ""
+    },
+    {
+     "id": "tech_room_kit",
+     "kind": "solid",
+     "x": 50,
+     "y": 1192,
+     "z": 0,
+     "w": 1100,
+     "d": 950,
+     "h": 2000,
+     "note": "power board, UPS, air handling, compressor"
+    },
+    {
+     "id": "cell_partition_a",
+     "kind": "solid",
+     "x": 5700,
+     "y": 900,
+     "z": 0,
+     "w": 80,
+     "d": 1292,
+     "h": 2498,
+     "note": "separates arm and people"
+    },
+    {
+     "id": "cell_partition_lintel",
+     "kind": "solid",
+     "x": 5700,
+     "y": 0,
+     "z": 2100,
+     "w": 80,
+     "d": 900,
+     "h": 398,
+     "note": "interlocked door below"
+    },
+    {
+     "id": "manual_bench",
+     "kind": "solid",
+     "x": 6300,
+     "y": 1492,
+     "z": 710,
+     "w": 2400,
+     "d": 700,
+     "h": 40,
+     "note": "controller PC and manual work"
+    },
+    {
+     "id": "fridge",
+     "kind": "solid",
+     "x": 9300,
+     "y": 1542,
+     "z": 0,
+     "w": 600,
+     "d": 650,
+     "h": 1850,
+     "note": "2-8 C medium (estimate)"
+    },
+    {
+     "id": "entry_partition_a",
+     "kind": "solid",
+     "x": 10220,
+     "y": 900,
+     "z": 0,
+     "w": 80,
+     "d": 1292,
+     "h": 2498,
+     "note": ""
+    },
+    {
+     "id": "entry_partition_lintel",
+     "kind": "solid",
+     "x": 10220,
+     "y": 0,
+     "z": 2100,
+     "w": 80,
+     "d": 900,
+     "h": 398,
+     "note": ""
+    },
+    {
+     "id": "coat_bench",
+     "kind": "solid",
+     "x": 10350,
+     "y": 1692,
+     "z": 0,
+     "w": 700,
+     "d": 500,
+     "h": 1800,
+     "note": "lab coats"
+    },
+    {
+     "id": "sink",
+     "kind": "solid",
+     "x": 11252,
+     "y": 1692,
+     "z": 0,
+     "w": 500,
+     "d": 500,
+     "h": 900,
+     "note": "hand wash and eyewash (estimate)"
+    },
+    {
+     "id": "door_zone",
+     "kind": "zone",
+     "x": 10952,
+     "y": 0,
+     "z": 0,
+     "w": 900,
+     "d": 1000,
+     "h": 2100,
+     "note": "keep clear inside the exit"
+    }
+   ],
+   "checks": {
+    "problems": [],
+    "rail_travel_needed_mm": {
+     "value": 1750,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "hand_over": {
+     "cytation5": {
+      "plate_centre_xy_mm": [
+       1900,
+       733
+      ],
+      "hand_over_height_mm": {
+       "value": 1016,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        1946,
+        2106
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 137,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "microspin": {
+      "plate_centre_xy_mm": [
+       3550,
+       505
+      ],
+      "hand_over_height_mm": {
+       "value": 645,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        3386,
+        3676
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 198,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "star": {
+      "plate_centre_xy_mm": [
+       2203,
+       1560
+      ],
+      "hand_over_height_mm": {
+       "value": 1088,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        1986,
+        2116
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 33,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     },
+     "cytomat": {
+      "plate_centre_xy_mm": [
+       4371,
+       1252.5
+      ],
+      "hand_over_height_mm": {
+       "value": 814,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "shelf or table height plus the figure in the machine report"
+      },
+      "shoulder_x_positions_mm": [
+       [
+        3856,
+        3946
+       ]
+      ],
+      "best_gap_mm": {
+       "value": 62,
+       "unit": "mm",
+       "label": "measured",
+       "source": "own layout script, section 7"
+      }
+     }
+    },
+    "turn_wall_to_wall_x_mm": [
+     [
+      1946,
+      3946
+     ]
+    ],
+    "turn_extended_arm_x_mm": [],
+    "narrowest_wall_to_wall_mm": {
+     "value": 711,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "narrowest_front_strip_mm": {
+     "value": 242,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "narrowest_back_strip_mm": {
+     "value": 213,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "aisle_past_cytomat_mm": {
+     "value": 1000,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "microspin_to_cytation_mm": {
+     "value": 1650,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    },
+    "top_mm": {
+     "value": 2200,
+     "unit": "mm",
+     "label": "measured",
+     "source": "own layout script, section 7"
+    }
+   }
+  }
+ },
+ "faults": [
+  {
+   "id": "room-01",
+   "name": "Power cut, whole room",
+   "cause": "Mains or main breaker lost",
+   "wire": "nothing from any machine",
+   "exception": "STARlet TimeoutError (pylabrobot (installed) io/usb.py:287); Cytomat RuntimeError 'did not respond' (pylabrobot (installed) legacy/storage/cytomat/cytomat.py:118); Cytation TimeoutError (pylabrobot (installed) agilent/biotek/plate_reader_base.py:199); MicroSpin TimeoutError (io/socket.py:211)",
+   "kind": "no answer",
+   "recovery": "Do not resend the last command. Restore power. Look at every plate and tip by eye. Initialise STARlet, home MicroSpin, check Cytomat temperature and CO2, then decide per plate by time out of the incubator.",
+   "label": "estimate",
+   "source": "exceptions read in code; order of events is reasoning"
+  },
+  {
+   "id": "room-02",
+   "name": "Short power dip",
+   "cause": "Supply drops for less than a second",
+   "wire": "first commands after the dip fail; MicroSpin reports 'not homed' (docstring); other exact replies: not found",
+   "exception": "MicroSpinError on the next motion (pylabrobot (installed) legacy/centrifuge/highres/microspin_backend.py:61, 533-545); others depend on how long each machine holds up: not found",
+   "kind": "loud",
+   "recovery": "Check each machine's state, not only the one that complained. Re-home MicroSpin, re-initialise STARlet if it says it is not initialised. Repeat a step only after seeing where the plate is.",
+   "label": "code",
+   "source": "pylabrobot (installed) legacy/centrifuge/highres/microspin_backend.py:533-545; pylabrobot (installed) legacy/liquid_handling/backends/hamilton/STAR_backend.py:1118-1127"
+  },
+  {
+   "id": "room-03",
+   "name": "Air conditioning fails, room warms",
+   "cause": "Compressor, filter or breaker",
+   "wire": "normal replies",
+   "exception": "none until a machine passes its own limit; Cytomat error register 0A 'stepper motor controller temperature too high' could follow",
+   "kind": "silent",
+   "recovery": "Read a room sensor. Stop imaging above 30 degC and pipetting above 35 degC. Keep plates in the incubator. Open the door, cut heat sources, repair, let the room settle, repeat a control read.",
+   "label": "estimate",
+   "source": "limits: https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf; https://info.hamiltoncompany.com/view/449349329/36-37/ (Hamilton Microlab STAR brochure, p. 36-37); register: pylabrobot (installed) legacy/storage/cytomat/constants.py:48"
+  },
+  {
+   "id": "room-04",
+   "name": "CO2 bottle empty",
+   "cause": "No gas left, or valve shut",
+   "wire": "'ch ic' still answers; the actual value falls below the set value",
+   "exception": "none: get_co2() only returns both numbers",
+   "kind": "silent",
+   "recovery": "Poll get_co2(). Compare with the set value and its trend. Change the bottle, wait for the set value, note how long the plates were low, check medium colour or pH.",
+   "label": "code",
+   "source": "pylabrobot (installed) legacy/storage/cytomat/cytomat.py:385-395"
+  },
+  {
+   "id": "room-05",
+   "name": "Network switch down",
+   "cause": "Switch loses power or fails",
+   "wire": "MicroSpin only: no answer. Cytomat (RS232), STARlet (USB) and Cytation (USB) go on",
+   "exception": "TimeoutError (io/socket.py:211) or ConnectionError (pylabrobot (installed) legacy/centrifuge/highres/microspin_backend.py:200)",
+   "kind": "no answer",
+   "recovery": "If only the network machines are lost, suspect the switch first. The rotor may still be spinning: wait, reconnect, read the status, never assume it stopped.",
+   "label": "code",
+   "source": "pylabrobot (installed) legacy/centrifuge/highres/microspin_backend.py:160,200; pylabrobot (installed) legacy/storage/cytomat/cytomat.py:84; pylabrobot (installed) hamilton/star/driver/master.py:144; pylabrobot (installed) agilent/biotek/plate_reader_base.py:79"
+  },
+  {
+   "id": "room-06",
+   "name": "Incubator door left open",
+   "cause": "Operator did not latch it",
+   "wire": "overview register bit 1 (device door open); warning register 09 possible",
+   "exception": "none raised for a warning: the driver never calls get_warning_register() itself",
+   "kind": "silent",
+   "recovery": "Read the overview register before each step. Close the door, let the machine initialise, wait for temperature and CO2, log the time.",
+   "label": "code",
+   "source": "pylabrobot (installed) legacy/storage/cytomat/constants.py:13,32; pylabrobot (installed) legacy/storage/cytomat/cytomat.py:210,342-362"
+  },
+  {
+   "id": "room-07",
+   "name": "Room door left open",
+   "cause": "Person or door closer",
+   "wire": "nothing",
+   "exception": "none",
+   "kind": "silent",
+   "recovery": "A door switch and a room sensor are the only witnesses. Close the door, wait for a stable temperature, treat plates that stood on the deck as exposed.",
+   "label": "estimate",
+   "source": "no machine has a sensor for the room door"
+  },
+  {
+   "id": "room-08",
+   "name": "Centrifuge shakes the reader",
+   "cause": "Spin and image at the same time, or an unbalanced rotor",
+   "wire": "Cytation: normal reply, blurred image. MicroSpin: ERROR! only if its own imbalance trip fires",
+   "exception": "none on the reader; MicroSpinError on a trip (pylabrobot (installed) legacy/centrifuge/highres/microspin_backend.py:440-441)",
+   "kind": "silent",
+   "recovery": "Compare image time with spin time. Repeat the image with the rotor stopped. After an imbalance trip: balance the plates, then home. Add a rule: no imaging while spinning.",
+   "label": "estimate",
+   "source": "https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf (avoid vibration); pylabrobot (installed) legacy/centrifuge/highres/microspin_backend.py:440-441,533-545"
+  },
+  {
+   "id": "room-09",
+   "name": "CO2 leak into the room",
+   "cause": "Loose hose or failed regulator",
+   "wire": "incubator CO2 may stay normal at first; room alarm sounds",
+   "exception": "none",
+   "kind": "silent",
+   "recovery": "People first: leave, close the gas valve from outside, ventilate, do not go back until the monitor is clear. Software: stop starting new steps and raise an alarm outside.",
+   "label": "estimate",
+   "source": "https://www.safety.admin.cam.ac.uk/files/hsd053c.pdf; https://www.hse.gov.uk/coshh/basics/carbondioxide.htm"
+  },
+  {
+   "id": "room-10",
+   "name": "One circuit trips",
+   "cause": "Overload on one breaker",
+   "wire": "one machine silent, the rest normal",
+   "exception": "same as room-01, for that machine only",
+   "kind": "no answer",
+   "recovery": "Tell it from room-05 by the kind of link: a dead USB or serial machine is not the switch. Check its lamp and breaker, find the overload, then reset.",
+   "label": "estimate",
+   "source": "reasoning from room-01 and room-05"
+  }
+ ],
+ "open_questions": [
+  "Which Cytomat exactly? Layout D assumes the C450-LiN, bench version, 905 mm high. Another version changes the hand-over height.",
+  "PF400 at the MicroSpin: does the wrist touch the housing? The distance from wrist to plate is 140 mm in the manual and 162 mm in PyLabRobot; the seat depth is an estimate.",
+  "How much space behind it and how much power does the MicroSpin need?",
+  "PF400: width of the gripper (100 mm used) and height of the arm above the fingers (215 mm used, read off a drawing) are estimates. Paths between stations are not checked.",
+  "Is 711 mm over a rail accepted for a room that people enter only while the arm is stopped?",
+  "How much does the floor pass shaking from the MicroSpin to the Cytation? Measure it.",
+  "Can the STARlet's own gripper, or an arm in the free zone, really reach each hand-over point in layouts A to C? Only edges and the Cytomat plate centre were measured there.",
+  "How high is the STAR with its front cover open?",
+  "Which country's rules apply? They decide escape routes, a second exit, gas and pressure rules.",
+  "How long do the machines run through a power dip, and what do they report afterwards?",
+  "Allowed room temperature and clearances for the Cytomat.",
+  "Real wall, floor and duct thickness from the chosen container builder."
+ ]
+}

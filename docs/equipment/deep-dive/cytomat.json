@@ -1,0 +1,939 @@
+{
+  "id": "cytomat",
+  "name": "Thermo Fisher Cytomat 2 C450-LiN with two Tower Shakers (pitch 52 mm, gate B1)",
+  "snapshot": "2026-12-26",
+  "size_mm": {
+    "w": {
+      "value": 572,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+    },
+    "d": {
+      "value": 511,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+      "note": "Body only. The transfer station adds 176 mm at the rear"
+    },
+    "h": {
+      "value": 905,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+      "note": "Includes 10 mm feet"
+    },
+    "d_with_transfer_station": {
+      "value": 687,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+    }
+  },
+  "weight_kg": {
+    "value": 90,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://www.thermofisher.com/order/catalog/product/51033035"
+  },
+  "clearance_mm": {
+    "front": {
+      "value": 600,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "One door over the full 572 mm width, plus the handle"
+    },
+    "left": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "Looked in the LiN brochures, flyers, drawings and catalogue pages. The LiN operating manual is not public"
+    },
+    "right": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "Looked in the LiN brochures, flyers, drawings and catalogue pages. The LiN operating manual is not public"
+    },
+    "rear": {
+      "value": 176,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+      "note": "Transfer station only. Add room for the robot gripper"
+    },
+    "related_mph_hotel_sides": {
+      "value": 50,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://knowledge1.thermofisher.com/@api/deki/files/2574/50074174-DE_-_Rev_C_-_Heraeus_Cytomat_MPH_-_Betriebsanleitung.pdf?revision=1",
+      "note": "Another Cytomat product"
+    }
+  },
+  "utilities": {
+    "voltage": {
+      "options": [
+        {
+          "value": 100,
+          "unit": "V",
+          "label": "published",
+          "source": "https://www.thermofisher.com/order/catalog/product/51033035"
+        },
+        {
+          "value": 120,
+          "unit": "V",
+          "label": "published",
+          "source": "https://www.thermofisher.com/order/catalog/product/51033035"
+        },
+        {
+          "value": 230,
+          "unit": "V",
+          "label": "published",
+          "source": "https://www.thermofisher.com/order/catalog/product/51033035"
+        }
+      ]
+    },
+    "power": {
+      "value": null,
+      "unit": "kW",
+      "label": "not found",
+      "source": "Looked in the LiN brochures, flyers, drawings and catalogue pages. The LiN operating manual is not public"
+    },
+    "power_older_c450_2007": {
+      "first": {
+        "value": 0.25,
+        "unit": "kW",
+        "label": "published",
+        "source": "https://web.archive.org/web/2015/http://htbc.stanford.edu/equipment/Cytomat.pdf"
+      },
+      "second_high": {
+        "value": 2.3,
+        "unit": "kW",
+        "label": "published",
+        "source": "https://web.archive.org/web/2015/http://htbc.stanford.edu/equipment/Cytomat.pdf"
+      },
+      "second_low": {
+        "value": 1.4,
+        "unit": "kW",
+        "label": "published",
+        "source": "https://web.archive.org/web/2015/http://htbc.stanford.edu/equipment/Cytomat.pdf"
+      },
+      "note": "Sheet writes 0.25+2.3/1.4 kW. Older model"
+    },
+    "heat": {
+      "value": null,
+      "unit": "kW",
+      "label": "not found",
+      "source": "Looked in the LiN brochures, flyers, drawings and catalogue pages. The LiN operating manual is not public"
+    },
+    "heat_older_c450_2007": {
+      "value": 0.4,
+      "unit": "kWh/h",
+      "label": "published",
+      "source": "https://web.archive.org/web/2015/http://htbc.stanford.edu/equipment/Cytomat.pdf",
+      "note": "Older model"
+    },
+    "co2_range": {
+      "min": {
+        "value": 0,
+        "unit": "%",
+        "label": "published",
+        "source": "https://documents.thermofisher.com/TFS-Assets/CMD/brochures/br-905099-cytomat-incubators-br905099-en.pdf"
+      },
+      "max": {
+        "value": 20,
+        "unit": "%",
+        "label": "published",
+        "source": "https://documents.thermofisher.com/TFS-Assets/CMD/brochures/br-905099-cytomat-incubators-br905099-en.pdf"
+      }
+    },
+    "co2_pressure": {
+      "value": null,
+      "unit": "bar",
+      "label": "not found",
+      "source": "Looked in the LiN brochures, flyers, drawings and catalogue pages. The LiN operating manual is not public"
+    },
+    "co2_pressure_related_240i": {
+      "min": {
+        "value": 0.8,
+        "unit": "bar",
+        "label": "published",
+        "source": "https://knowledge1.thermofisher.com/@api/deki/files/5079/50156913_-_Cytomat_Heracell_240i_Operating_Instructions.pdf?revision=1"
+      },
+      "max": {
+        "value": 1.0,
+        "unit": "bar",
+        "label": "published",
+        "source": "https://knowledge1.thermofisher.com/@api/deki/files/5079/50156913_-_Cytomat_Heracell_240i_Operating_Instructions.pdf?revision=1"
+      }
+    },
+    "co2_purity_related_240i": {
+      "value": 99.5,
+      "unit": "%",
+      "label": "published",
+      "source": "https://knowledge1.thermofisher.com/@api/deki/files/5079/50156913_-_Cytomat_Heracell_240i_Operating_Instructions.pdf?revision=1"
+    },
+    "noise": {
+      "value": null,
+      "unit": "dB(A)",
+      "label": "not found",
+      "source": "Looked in the LiN brochures, flyers, drawings and catalogue pages. The LiN operating manual is not public"
+    },
+    "noise_related_240i": {
+      "value": 50,
+      "unit": "dB(A)",
+      "label": "published",
+      "source": "https://knowledge1.thermofisher.com/@api/deki/files/5079/50156913_-_Cytomat_Heracell_240i_Operating_Instructions.pdf?revision=1",
+      "note": "less than"
+    },
+    "temperature_range": {
+      "min": {
+        "value": 4,
+        "unit": "degC",
+        "label": "published",
+        "source": "https://documents.thermofisher.com/TFS-Assets/CMD/brochures/br-905099-cytomat-incubators-br905099-en.pdf"
+      },
+      "max": {
+        "value": 50,
+        "unit": "degC",
+        "label": "published",
+        "source": "https://documents.thermofisher.com/TFS-Assets/CMD/brochures/br-905099-cytomat-incubators-br905099-en.pdf"
+      }
+    },
+    "humidity_max": {
+      "value": 95,
+      "unit": "%",
+      "label": "published",
+      "source": "https://documents.thermofisher.com/TFS-Assets/CMD/brochures/br-905099-cytomat-incubators-br905099-en.pdf"
+    },
+    "humidity_max_with_shaking_control": {
+      "value": 80,
+      "unit": "%",
+      "label": "published",
+      "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Flyers/FL-LA-ToS-Cytomat-FLLAToS-EN.pdf"
+    },
+    "serial": {
+      "type": "RS-232",
+      "baud": {
+        "value": 9600,
+        "unit": "baud",
+        "label": "published",
+        "source": "https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1"
+      },
+      "data_bits": {
+        "value": 8,
+        "unit": "bit",
+        "label": "published",
+        "source": "https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1"
+      },
+      "parity": "none",
+      "stop_bits": {
+        "value": 1,
+        "unit": "bit",
+        "label": "published",
+        "source": "https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1"
+      }
+    },
+    "external_chiller_optional": {
+      "w": {
+        "value": 200,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "d": {
+        "value": 430.4,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "h": {
+        "value": 581.28,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "hose": {
+        "value": 2000,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      }
+    }
+  },
+  "handover": {
+    "frame": "Origin front left bottom corner, x right, y to the back, z up from the bench. Point = plate centre, height = shelf",
+    "bench_gate_b1": {
+      "x": {
+        "value": 252.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "y": {
+        "value": 616,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+        "note": "511 depth + 105 behind the rear wall"
+      },
+      "z": {
+        "value": 214,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "behind_rear": {
+        "value": 105,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "clear_height": {
+        "value": 83.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      }
+    },
+    "under_bench_gate_top": {
+      "behind_rear": {
+        "value": 105,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf"
+      },
+      "height_above_base": {
+        "value": 654,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf"
+      },
+      "from_right_seen_from_front": {
+        "value": 224.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50118298-Cytomat-2-C4xx-LIN-UB-Dimensions-PS50118298-EN.pdf"
+      },
+      "note": "These are the figures now in docs/equipment/README.md"
+    },
+    "cytomat_5": {
+      "behind_rear": {
+        "value": 73.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/ps-90619-cytomat-5-benchtop-option1-ps90619-en.pdf"
+      },
+      "height": {
+        "value": 260,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/ps-90619-cytomat-5-benchtop-option1-ps90619-en.pdf"
+      },
+      "from_right_seen_from_front": {
+        "value": 153,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/ps-90619-cytomat-5-benchtop-option1-ps90619-en.pdf"
+      }
+    },
+    "cytomat_10": {
+      "behind_rear": {
+        "value": 73.5,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50138797-Cytomat-10-C-Dimensions-PS50138797-EN.pdf"
+      },
+      "height": {
+        "value": 260,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50138797-Cytomat-10-C-Dimensions-PS50138797-EN.pdf"
+      },
+      "from_right_seen_from_front": {
+        "value": 153,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/Specification-Sheets/PS-50138797-Cytomat-10-C-Dimensions-PS50138797-EN.pdf"
+      }
+    },
+    "orientation": "portrait: long side of the plate points away from the machine",
+    "orientation_source": "https://documents.thermofisher.com/TFS-Assets/CMD/brochures/br-905099-cytomat-incubators-br905099-en.pdf",
+    "nest": {
+      "x": {
+        "value": 99,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      },
+      "y": {
+        "value": 142,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+      }
+    },
+    "max_plate_height": {
+      "value": 47,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+      "note": "Tower Shaker pitch 52"
+    },
+    "slots": {
+      "towers": {
+        "value": 2,
+        "unit": "count",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf"
+      },
+      "per_tower": {
+        "value": 7,
+        "unit": "count",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf"
+      },
+      "pitch": {
+        "value": 52,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf"
+      }
+    },
+    "tower_load": {
+      "value": 850,
+      "unit": "g",
+      "label": "published",
+      "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+      "note": "Per tower at 1200 rpm. The 2018 and 2021 flyers say per position"
+    },
+    "shaking": {
+      "orbit": {
+        "value": 3,
+        "unit": "mm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf"
+      },
+      "min": {
+        "value": 300,
+        "unit": "rpm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+        "note": "Flyers say 100"
+      },
+      "max": {
+        "value": 1200,
+        "unit": "rpm",
+        "label": "published",
+        "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf"
+      }
+    },
+    "arms": "PF400, standing behind the machine. iSWAP not checked"
+  },
+  "timings_s": {
+    "fetch_plate": {
+      "value": 12,
+      "unit": "s",
+      "label": "published",
+      "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+      "note": "mean access time, contents not defined by Thermo"
+    },
+    "store_plate": {
+      "value": 12,
+      "unit": "s",
+      "label": "published",
+      "source": "https://assets.thermofisher.com/TFS-Assets/CMD/brochures/br-90468-cytomat-2-c-lin-br90468-en.pdf",
+      "note": "same figure used"
+    },
+    "gate_move": {
+      "value": 1.5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "share of the 12 s"
+    },
+    "travel": {
+      "value": 2.5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "share of the 12 s, happens twice"
+    },
+    "shovel_cycle": {
+      "value": 2.5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "share of the 12 s, happens twice"
+    },
+    "initialise": {
+      "value": 30,
+      "unit": "s",
+      "label": "estimate",
+      "source": "driver allows 300 s, comment 'sometimes times out'"
+    },
+    "shaker_initialise": {
+      "value": 10,
+      "unit": "s",
+      "label": "estimate",
+      "source": "like a homing move, no source"
+    },
+    "shaker_start": {
+      "value": 5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "driver comment 'takes several seconds'"
+    },
+    "shaker_stop": {
+      "value": 5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "same as start"
+    },
+    "gate_retry_max": {
+      "value": 10,
+      "unit": "s",
+      "label": "published",
+      "source": "https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1"
+    },
+    "handler_retry_max": {
+      "value": 60,
+      "unit": "s",
+      "label": "published",
+      "source": "https://knowledge1.thermofisher.com/@api/deki/files/5074/50069763_-_Cytomat_2_Software_Documentation.pdf?revision=1"
+    },
+    "driver_timeout_fetch": {
+      "value": 60,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot main d17623222, pylabrobot/legacy/storage/cytomat/cytomat.py L329"
+    },
+    "driver_timeout_store": {
+      "value": 120,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot main d17623222, pylabrobot/legacy/storage/cytomat/cytomat.py L508"
+    },
+    "driver_timeout_initialise": {
+      "value": 300,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot main d17623222, pylabrobot/legacy/storage/cytomat/cytomat.py L444"
+    },
+    "driver_timeout_no_byte": {
+      "value": 1,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot main d17623222, pylabrobot/legacy/storage/cytomat/cytomat.py L131"
+    },
+    "driver_poll": {
+      "value": 0.1,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot main d17623222, pylabrobot/legacy/storage/cytomat/cytomat.py L592"
+    }
+  },
+  "pylabrobot": {
+    "frontend": "pylabrobot.legacy.storage.Incubator",
+    "model": "C2C_450_LIN",
+    "constructor": "CytomatBackend(model: CytomatType | str, port: str)",
+    "needs": "main (d17623222); the type is missing in 1.0.0b1",
+    "extra_package": "pyserial",
+    "port_created": "pylabrobot/legacy/storage/cytomat/cytomat.py L124-133",
+    "port_opened": "pylabrobot/io/serial.py L259",
+    "rack": "_cytomat_rack(name, site_height=52, num_sites=7, model=..., plate_height=47)",
+    "pull_requests": {
+      "merged": [
+        "https://github.com/PyLabRobot/pylabrobot/pull/1739"
+      ],
+      "open": [
+        "https://github.com/PyLabRobot/pylabrobot/pull/1484"
+      ]
+    },
+    "if_cytomat_5c": {
+      "model": "C5C",
+      "shaking": false,
+      "climate_setters": false,
+      "slot_digits": {
+        "value": 3,
+        "unit": "digits",
+        "label": "code",
+        "source": "pylabrobot main d17623222, pylabrobot/legacy/storage/cytomat/cytomat.py L359"
+      },
+      "line_end": "CR LF"
+    },
+    "class": "pylabrobot.legacy.storage.cytomat.CytomatBackend"
+  },
+  "offline": {
+    "existing": "CytomatChatterbox: prints commands; get_temperature, get_co2 and start_shaking crash on C2C_450_LIN",
+    "separate_process_unmodified_driver": {
+      "linux_pty": "yes, measured",
+      "windows_tcp": "needs one seam: serial.Serial replaced by serial.serial_for_url, measured",
+      "windows_virtual_com_pair": "not tested"
+    },
+    "tests_run": {
+      "passed": {
+        "value": 40,
+        "unit": "count",
+        "label": "measured",
+        "source": "cytomat_tests.py on Windows, Python 3.10"
+      },
+      "failed": {
+        "value": 1,
+        "unit": "count",
+        "label": "measured",
+        "source": "test_busy_action_times_out, timeout=0"
+      }
+    },
+    "modes": [
+      "healthy",
+      "known faults",
+      "hidden faults"
+    ]
+  },
+  "model_3d": {
+    "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484",
+    "file": "pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb",
+    "licence": "MIT (repository)",
+    "size": {
+      "w": {
+        "value": 572,
+        "unit": "mm",
+        "label": "code",
+        "source": "README of the model folder, pr-1484"
+      },
+      "d": {
+        "value": 687,
+        "unit": "mm",
+        "label": "code",
+        "source": "README of the model folder, pr-1484"
+      },
+      "h": {
+        "value": 905,
+        "unit": "mm",
+        "label": "code",
+        "source": "README of the model folder, pr-1484"
+      }
+    },
+    "unit": "metre",
+    "origin": "front left bottom corner, x right, y back, z up",
+    "gate_centre": {
+      "x": {
+        "value": 347.5,
+        "unit": "mm",
+        "label": "measured",
+        "source": "node JOINT_Rear_automatic_gate"
+      },
+      "z": {
+        "value": 659,
+        "unit": "mm",
+        "label": "measured",
+        "source": "node JOINT_Rear_automatic_gate"
+      }
+    },
+    "movable_nodes": [
+      "JOINT_Handler_rotation",
+      "JOINT_Handler_height",
+      "JOINT_Radial_shovel",
+      "JOINT_Rear_automatic_gate",
+      "JOINT_Right_manual_door"
+    ],
+    "warning": "Gate is at the under-bench height, not at 214 mm. No Tower Shakers, no plates, visual only, Draco compressed"
+  },
+  "faults": [
+    {
+      "id": "shovel_stuck",
+      "name": "Plate stuck half-way on the shovel",
+      "cause": "Plate too heavy, tilted, or caught on the gate or on a slot",
+      "wire": "`ok 01`, then `bs 38` or similar (error + shovel occupied + gate open), then `be 08` (not retracted) or `be 04` (not extended)",
+      "exception": "`CytomatShovelNotRetractedError` / `CytomatShovelNotExtendedAutomaticUnitPositionError`, raised at cytomat.py L585",
+      "operator_sees": "Handler has stopped, plate visible in the open gate, gate stays open",
+      "kind": "loud",
+      "tell_apart": "Shovel bit 0x10 AND gate bit 0x20 are set. Gate fault 07 has the same bits: read `be`",
+      "recovery": "Remove the plate by hand, `reset_error_register()`, `initialize()`, correct the plate list",
+      "label": "code",
+      "source": "Codes: constants.py L73-83 and errors.py L271-287 (cite manual 50132654 table 75). Cause and stop position: manual 50069763 p. 39-44. The `bs` value is built from the bit table"
+    },
+    {
+      "id": "gate_not_closed",
+      "name": "Gate does not close",
+      "cause": "Foreign object or plate edge in the gate, worn motor",
+      "wire": "`be 07` after the machine tried again by itself (reopen, wait 5 s, close; under 10 s)",
+      "exception": "`CytomatAutomaticLiftDoorNotClosedError`, cytomat.py L585",
+      "operator_sees": "Gate open, chamber cools and loses CO2, move takes longer than normal",
+      "kind": "loud",
+      "tell_apart": "`be 07`, not 08. Temperature and CO2 start to fall",
+      "recovery": "Clear the gate, reset, `close_door()`, check the climate before going on",
+      "label": "published",
+      "source": "manual 50069763 section 5 and p. 39-44; same code in constants.py L82"
+    },
+    {
+      "id": "gate_not_opened",
+      "name": "Gate does not open",
+      "cause": "Gate frozen or blocked, motor fault",
+      "wire": "`be 06`",
+      "exception": "`CytomatAutomaticLiftDoorNotOpenError`, cytomat.py L585",
+      "operator_sees": "Gate closed, no plate outside",
+      "kind": "loud",
+      "tell_apart": "Gate bit 0x20 is 0. In 07 it is 1",
+      "recovery": "Reset, `open_door()` as a test, then `initialize()`",
+      "label": "published",
+      "source": "manual 50069763 section 3.6; constants.py L81"
+    },
+    {
+      "id": "slot_empty",
+      "name": "Plate missing from its slot",
+      "cause": "Someone took it by hand, or the plate list is wrong",
+      "wire": "One of three: `er 29` at once; `ok 01` then `be 13`; or `ok 01` then `be 02`. Which one depends on the plate-detection option. Not known for a given unit",
+      "exception": "`Exception` with text STACKER_POSITION_EMPTY (L277) or STORAGE_POSITION_EMPTY (L586); or `CytomatNoMtpLoadedOnHandlerShovelError` (L585)",
+      "operator_sees": "Handler goes to the slot and comes back empty. Transfer station stays empty",
+      "kind": "loud",
+      "tell_apart": "Shovel bit is 0 and station bit is 0 after the error",
+      "recovery": "Look in the slot. Correct the plate list, then reset. PyLabRobot still says the plate is there",
+      "label": "code",
+      "source": "errors.py L214, constants.py L87; 02 also in manual 50069763 p. 39-44"
+    },
+    {
+      "id": "slot_occupied",
+      "name": "Slot already has a plate",
+      "cause": "A plate was put in by hand, or the list is wrong",
+      "wire": "`er 28` at once, or `be 14`, or `be 03` (not unloaded)",
+      "exception": "`Exception` STACKER_POSITION_OCCUPIED (L277) or STORAGE_POSITION_OCCUPIED (L586); or `CytomatNoMtpUnloadedFromHandlerShovelError` (L585)",
+      "operator_sees": "Handler returns with the plate still on the shovel",
+      "kind": "loud",
+      "tell_apart": "With 03 and 14 the shovel bit stays 1. With `er 28` nothing moved",
+      "recovery": "Do not send `initialize()` first: the shovel is loaded. Reset, then `action_wait_to_storage(free site)`",
+      "label": "code",
+      "source": "errors.py L213, constants.py L88; 03 also in manual 50069763 p. 39-44"
+    },
+    {
+      "id": "station_empty",
+      "name": "Transfer station empty when it should hold a plate",
+      "cause": "The robot arm dropped or missed the plate, or the plate sensor failed",
+      "wire": "`mv:ts 0001` gets `er 31`",
+      "exception": "`CytomatTransferStationEmptyError`, cytomat.py L277",
+      "operator_sees": "Nothing moves",
+      "kind": "loud",
+      "tell_apart": "No motion, and station bit 0x80 is 0. If a plate IS there, suspect the sensor",
+      "recovery": "Find the plate (look at the arm first). Send the command again when bit 0x80 is 1",
+      "label": "published",
+      "source": "manual 50069763 section 3.4; errors.py L216"
+    },
+    {
+      "id": "station_occupied",
+      "name": "Transfer station occupied when it should be free",
+      "cause": "The arm did not collect the last plate, or something covers the sensor",
+      "wire": "`mv:st 0003` gets `er 32`",
+      "exception": "`CytomatTransferStationOccupiedError`, cytomat.py L277",
+      "operator_sees": "Nothing moves, a plate stands on the station",
+      "kind": "loud",
+      "tell_apart": "Bit 0x80 is 1. Compare with what PyLabRobot thinks is on the loading tray",
+      "recovery": "Take the plate away, then send the same command again",
+      "label": "published",
+      "source": "manual 50069763 section 3.4; errors.py L217-219"
+    },
+    {
+      "id": "wrong_plate",
+      "name": "Wrong plate comes out",
+      "cause": "Someone swapped two plates by hand",
+      "wire": "Normal: `ok 01`, `bs 01`, `bs 82`",
+      "exception": "None. The driver cannot detect it",
+      "operator_sees": "Everything looks healthy. The barcode on the plate is wrong",
+      "kind": "silent",
+      "tell_apart": "Only a barcode, a weight or a cell count shows it",
+      "recovery": "Read the barcode outside the machine after every fetch. Then stop and check every slot",
+      "label": "measured",
+      "source": "Reproduced here with a mock (section 9): PyLabRobot returned plate PY while the machine held P3"
+    },
+    {
+      "id": "shaker_not_init",
+      "name": "Tower shakers not initialised",
+      "cause": "After `ll:in` or a restart, firmware 50168497 leaves the shakers uninitialised",
+      "wire": "`ll:va` gets `er 64`",
+      "exception": "`Exception` TOWER_SHAKER_NOT_INITIALIZED, cytomat.py L277",
+      "operator_sees": "Handler works, plates do not shake",
+      "kind": "loud",
+      "tell_apart": "Storage moves still work",
+      "recovery": "`init_shakers()`, then `start_shaking(rpm)`, then `get_shaking()`",
+      "label": "code",
+      "source": "errors.py L253; reason in the comment at cytomat.py L445-446"
+    },
+    {
+      "id": "shaker_stopped",
+      "name": "Shaker is not shaking, nobody asked",
+      "cause": "Power dip, a person stopped it on the display, or `initialize()` was sent again",
+      "wire": "No message at all. `ch:as` gives `as 0`, only if asked",
+      "exception": "None. The driver never asks by itself",
+      "operator_sees": "Cells settle on the bottom, growth falls hours later",
+      "kind": "silent",
+      "tell_apart": "`get_shaking()` returns `[]`",
+      "recovery": "Poll `get_shaking()` every few minutes. Start again and mark the plates as doubtful",
+      "label": "code",
+      "source": "cytomat.py L677-683. That `initialize()` stops shaking is an inference"
+    },
+    {
+      "id": "shaker_1rpm",
+      "name": "Shaker turns at 1 rpm",
+      "cause": "`Incubator.start_shaking()` has the default 1.0 and calls it Hz. This machine reads rpm",
+      "wire": "`se:pb 20 0001`, `se:pb 21 0001`, `ll:va`, all answered `ok`",
+      "exception": "None",
+      "operator_sees": "Shaker looks still",
+      "kind": "silent",
+      "tell_apart": "`get_shaking()` says `[1, 2]`, `get_shaking_frequency(1)` says 1",
+      "recovery": "Always give the speed in rpm. Read it back",
+      "label": "measured",
+      "source": "incubator.py L186 and cytomat.py L612-631; reproduced with a mock (section 9)"
+    },
+    {
+      "id": "shaker_motor",
+      "name": "Shaker does not start, or its clamp does not move",
+      "cause": "Overloaded or unbalanced tower, bad plug contact, jammed clamp",
+      "wire": "`ok 01`, then `be 60`, `be 61`, `be 62`, `be 63`, `be 64` or `be 65`",
+      "exception": "`Exception` with text SHAKER_..., cytomat.py L586",
+      "operator_sees": "Noise or no motion. With 64 the plate cannot be taken out",
+      "kind": "loud",
+      "tell_apart": "`be 64` (clamp) is NOT `er 64` (not initialised). One is the error register, the other a refusal",
+      "recovery": "Reset, `init_shakers()`. If it comes back, lower the speed or the load, then call service",
+      "label": "code",
+      "source": "constants.py L116-121, cites manual 50132654 table 75"
+    },
+    {
+      "id": "temp_drift",
+      "name": "Temperature drifts",
+      "cause": "Heater, chiller or sensor fault, gate or door left open",
+      "wire": "`ch:it` gives for example `it +37.0 +34.1`. `?:2000:00::c2` gives a non-zero temperature field. Bit meaning: not found",
+      "exception": "None. The driver only returns numbers",
+      "operator_sees": "Handler works normally",
+      "kind": "silent",
+      "tell_apart": "CO2 still correct: heater. Both fall: gate or door open",
+      "recovery": "Poll `get_temperature()` and `get_incubator_state()`. Limits and alarm belong to our program",
+      "label": "code",
+      "source": "cytomat.py L401-436 and L685-704; example reply in cytomat_tests.py"
+    },
+    {
+      "id": "co2_drift",
+      "name": "CO2 falls",
+      "cause": "Empty bottle, closed valve, kinked hose, blocked filter",
+      "wire": "`ch:ic` gives for example `ic +05.0 +00.4`. CO2 field of `?:2000` non-zero. Bit meaning: not found",
+      "exception": "None",
+      "operator_sees": "Medium turns pink-purple after some time (pH rises)",
+      "kind": "silent",
+      "tell_apart": "Temperature still correct",
+      "recovery": "Change the bottle, wait until the value is back, mark the plates",
+      "label": "code",
+      "source": "cytomat.py L694-695. The numbers in the example are ours, the format is from cytomat_tests.py"
+    },
+    {
+      "id": "door_open",
+      "name": "Front door open",
+      "cause": "A person opened the door",
+      "wire": "Bit 0x40 set (`bs 40`). A move gets `er 40`",
+      "exception": "`Exception` DOOR_OPEN, cytomat.py L277. Without a move: none",
+      "operator_sees": "Door open, moves refused",
+      "kind": "loud",
+      "tell_apart": "`device_door_open` is True in `get_overview_register()`",
+      "recovery": "Close the door, wait for the climate, then retry. Check the slots: a hand was inside",
+      "label": "code",
+      "source": "errors.py L229, bit from manual 50069763 p. 23. What happens when the door opens DURING a move: not found"
+    },
+    {
+      "id": "comms_lost",
+      "name": "Communication lost during a move",
+      "cause": "Cable pulled, adapter fault, frozen controller",
+      "wire": "`mv:ts` got `ok 01`, then `ch:bs` gets no bytes",
+      "exception": "`TimeoutError` \"Incomplete Cytomat response: b''\", cytomat.py L234. After that every command: `RuntimeError` \"exchange incomplete\", L251",
+      "operator_sees": "The machine finishes the move alone. The program does not know",
+      "kind": "no answer",
+      "tell_apart": "Text \"Incomplete response\" means the line is dead. Text \"did not complete task in time\" means the machine still answers",
+      "recovery": "`connect()`, NOT `setup()` (setup moves the handler). Read `ch:bs`, look at the station and the slot, correct the list",
+      "label": "measured",
+      "source": "Reproduced here with a mock (section 9)"
+    },
+    {
+      "id": "task_timeout",
+      "name": "Move takes too long",
+      "cause": "Slow or hanging handler, or many repeats inside the machine",
+      "wire": "`bs 01` again and again, longer than 60 s (`mv:st`) or 120 s (`mv:ts`)",
+      "exception": "`TimeoutError` \"Cytomat did not complete task in time\", cytomat.py L594",
+      "operator_sees": "Machine still busy, perhaps still moving",
+      "kind": "no answer",
+      "tell_apart": "The machine still answers `ch:bs`",
+      "recovery": "Do not send the move again. Wait for busy = 0, then compare the station and shovel bits with the list",
+      "label": "measured",
+      "source": "cytomat.py L329, L508 and L592-594; reproduced with a mock"
+    },
+    {
+      "id": "ready_eaten",
+      "name": "A second reader takes the ready bit",
+      "cause": "A monitor also sends `ch:bs`. The machine withdraws ready after one read",
+      "wire": "`bs 82` goes to the monitor. The driver only sees `bs 80`",
+      "exception": "`TimeoutError` \"Cytomat did not complete task in time\", cytomat.py L594",
+      "operator_sees": "The move finished well, but the program says it failed",
+      "kind": "no answer",
+      "tell_apart": "Busy = 0, error = 0 and the plate is where it should be",
+      "recovery": "One reader only. Put one lock around the driver, and let the monitor use other queries",
+      "label": "measured",
+      "source": "Ready rule: manual 50069763 p. 23-24 (older machine). Reproduced with a mock that follows this rule. Not confirmed for the LiN"
+    },
+    {
+      "id": "process_timeout",
+      "name": "Machine reports a process timeout",
+      "cause": "Handler motor blocked or lost steps, bad sensor",
+      "wire": "`be 05`",
+      "exception": "`CytomatProcessTimeoutError`, cytomat.py L585",
+      "operator_sees": "Handler stops after about one minute of retries",
+      "kind": "loud",
+      "tell_apart": "The machine gives up by itself. A driver timeout has no `be` code",
+      "recovery": "Reset, `initialize()`. If it repeats, call service",
+      "label": "published",
+      "source": "manual 50069763 sections 3.6 and 5; constants.py L80"
+    },
+    {
+      "id": "busy",
+      "name": "Command sent while busy",
+      "cause": "Two programs, or a program that does not wait",
+      "wire": "`er 01`",
+      "exception": "`CytomatBusyError` at once, cytomat.py L277 (the older models retry 10 times)",
+      "operator_sees": "First move goes on normally",
+      "kind": "loud",
+      "tell_apart": "Bit 0x01 is set",
+      "recovery": "Wait for the first move. Do not reset anything",
+      "label": "published",
+      "source": "manual 50069763 section 3.4; errors.py L185"
+    },
+    {
+      "id": "wrong_pitch",
+      "name": "Slot distance set wrong in the machine",
+      "cause": "Stackers were changed, but the machine's own setting (`se:cs`) was not",
+      "wire": "Normal at first. Later 02, 03, 04 or 08",
+      "exception": "None at first. PyLabRobot only gives a warning text",
+      "operator_sees": "Handler goes between two slots, hits a plate or a shelf",
+      "kind": "silent",
+      "tell_apart": "Slot 0001 works, higher slots fail. The error grows with the slot number",
+      "recovery": "Stop. Set the pitch with the service software. Test with empty plates",
+      "label": "published",
+      "source": "manual 50069763 CAUTION at `se:cs`; warning at cytomat.py L213"
+    },
+    {
+      "id": "warning_ignored",
+      "name": "Machine had trouble, then solved it",
+      "cause": "First attempt failed, the repeat worked",
+      "wire": "Warning bit 0x04, `bw 07` for example, while busy",
+      "exception": "None. `wait_for_task_completion` never looks at the warning bit",
+      "operator_sees": "Move is OK but slow (up to 10 s or 1 min longer)",
+      "kind": "silent",
+      "tell_apart": "Call `get_warning_register()` after every move",
+      "recovery": "Write it in the log. Often it is the first sign of a real failure",
+      "label": "published",
+      "source": "manual 50069763 section 5; cytomat.py L565-594"
+    }
+  ],
+  "open_questions": [
+    "Which machine does the user have? Read type plate, article number and firmware number",
+    "Does a 3 mm orbit keep CHO cells suspended in 24 deep-well plates? Published only for 96 deep-well plates",
+    "Bench version (gate 214 mm) or under-bench version (gate 654 mm)? The 3D file shows the second",
+    "Software manual 50132654 rev. E is not public: meaning of the ?:2000 bits unknown",
+    "Operating manual of the LiN not found: CO2 pressure, noise, heat, side clearance, ContraCon data",
+    "Which code is sent for an empty slot: er 29, be 13 or be 02?",
+    "Is the ready bit cleared after one read on the LiN, as on the 2007 machine?",
+    "What happens when the door opens during a move, after a power cut, or at ll:in with a loaded shovel?",
+    "Weight of a filled 24 deep-well plate with lid"
+  ]
+}

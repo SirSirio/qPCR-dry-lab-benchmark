@@ -1,0 +1,854 @@
+{
+  "id": "hamilton-star",
+  "name": "Hamilton Microlab STAR family (STARlet, STAR, STARplus) with iSWAP",
+  "snapshot": {
+    "date": "2026-12-26",
+    "pylabrobot_installed": "1.0.0b1",
+    "pylabrobot_main": "d17623222",
+    "recommended_model": "STARlet, 8 x 1000 uL channels, iSWAP, left side open"
+  },
+  "size_mm": {
+    "w": {
+      "value": 1124,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; STARlet"
+    },
+    "d": {
+      "value": 795,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; STARlet without autoload"
+    },
+    "h": {
+      "value": 903,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "axes": "w = left-right facing the front, d = front-back, h = up. STARlet, front cover closed, without extension housing or cables",
+    "starlet_depth_autoload": {
+      "value": 1006,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "starlet_depth_autoload_carrier_load_position": {
+      "value": 1236.5,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 drawings, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "starlet_width_with_96_head": {
+      "value": 1450,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "starlet_width_with_96_head_brochure": {
+      "value": 1387,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://info.hamiltoncompany.com/view/449349329/36-37/"
+    },
+    "star_width": {
+      "value": 1664,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "star_width_with_96_head": {
+      "value": 1927,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://info.hamiltoncompany.com/view/449349329/36-37/ (MR-0805-03 says 1990)"
+    },
+    "starplus_width": {
+      "value": 2160,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "starplus_width_with_96_head": {
+      "value": 2486,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "deck_surface_above_bench": {
+      "value": 178.5,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 drawings, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; feet included"
+    },
+    "max_labware_height_above_deck": {
+      "value": 140,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; also https://info.hamiltoncompany.com/view/449349329/36-37/"
+    }
+  },
+  "weight_kg": {
+    "starlet": {
+      "value": 135,
+      "unit": "kg",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; 8 channels"
+    },
+    "starlet_with_96_head": {
+      "value": 150,
+      "unit": "kg",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "star": {
+      "value": 145,
+      "unit": "kg",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "star_with_96_head": {
+      "value": 160,
+      "unit": "kg",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "starplus": {
+      "value": 205,
+      "unit": "kg",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "starplus_with_96_head": {
+      "value": 220,
+      "unit": "kg",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1 p.167, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "iswap_alone": {
+      "value": null,
+      "unit": "kg",
+      "label": "not found",
+      "source": "manual, brochures"
+    }
+  },
+  "clearance_mm": {
+    "left": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "manual p.6 only says front and sides must be accessible"
+    },
+    "right": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "manual p.6"
+    },
+    "front": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "manual p.6"
+    },
+    "rear": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "manual p.6"
+    },
+    "front_extra_for_autoload_loading": {
+      "value": 441.5,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "1236.5 (carrier load position) minus 795 (body without autoload)"
+    },
+    "bench_width_starlet": {
+      "value": 1824,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; with doors, includes PC space"
+    },
+    "bench_depth_starlet": {
+      "value": 1007,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "bench_table_height": {
+      "value": 822.5,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    }
+  },
+  "utilities": {
+    "voltage": "100/115/230 VAC (600 VA version), 115/230 VAC (1000 VA version), 50/60 Hz",
+    "voltage_label": "published",
+    "voltage_source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf",
+    "power_max_small": {
+      "value": 600,
+      "unit": "VA",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "power_max_large": {
+      "value": 1000,
+      "unit": "VA",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "power_standby": {
+      "value": 100,
+      "unit": "VA",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.1, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "fuse_600va_230v": {
+      "value": 3.15,
+      "unit": "A",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "fuse_600va_115v": {
+      "value": 6.3,
+      "unit": "A",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "fuse_1000va_115v": {
+      "value": 10,
+      "unit": "A",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "fuse_1000va_230v": {
+      "value": 5,
+      "unit": "A",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.171, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "heat_max": {
+      "value": 600,
+      "unit": "W",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5 p.172, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; all power becomes heat (600 VA version)"
+    },
+    "compressed_air": {
+      "value": null,
+      "unit": "bar",
+      "label": "not found",
+      "source": "none listed in the manual's technical data"
+    },
+    "noise_running_max": {
+      "value": 65,
+      "unit": "dB(A)",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "noise_standby_max": {
+      "value": 46,
+      "unit": "dB(A)",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "temperature_min": {
+      "value": 15,
+      "unit": "°C",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "temperature_max": {
+      "value": 35,
+      "unit": "°C",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "humidity_min": {
+      "value": 30,
+      "unit": "% RH",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "humidity_max": {
+      "value": 85,
+      "unit": "% RH",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.5, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; non-condensing"
+    },
+    "connection": "USB 08AF:8000; Ethernet or USB with LAN board; plugs on the left side"
+  },
+  "handover": {
+    "iswap_left_beyond_wall_no_housing": {
+      "value": 97,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 STARlet drawing, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; plate centre"
+    },
+    "iswap_left_beyond_wall_with_housing": {
+      "value": 92,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 STARlet drawing, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "iswap_left_beyond_wall_computed": {
+      "value": 97.1,
+      "unit": "mm",
+      "label": "measured",
+      "source": "computed from the installed iSWAP geometry and recorded configuration; arm fully straight"
+    },
+    "iswap_right_beyond_wall": {
+      "value": 27,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 STARlet drawing, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "iswap_right_beyond_wall_computed": {
+      "value": 29.1,
+      "unit": "mm",
+      "label": "measured",
+      "source": "computed from the installed iSWAP geometry and recorded configuration; arm fully straight"
+    },
+    "iswap_rear_inside_wall": {
+      "value": 61,
+      "unit": "mm",
+      "label": "measured",
+      "source": "computed from the installed iSWAP geometry and recorded configuration; arm fully straight; grip centre stays at least this far INSIDE the rear wall"
+    },
+    "band_depth_left": {
+      "value": 469,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 STARlet drawing, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "band_start_from_rear": {
+      "value": 123,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §8.3 STARlet drawing, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf (123-124)"
+    },
+    "grip_height_min_above_bench": {
+      "value": 78.5,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "178.5 (deck above bench) - 100 (manual §7.15 Z 0, deck at Z 100); iSWAP revision 03 or later"
+    },
+    "grip_height_max_above_bench": {
+      "value": 360.5,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "178.5 + 182 (manual §7.15 Z 282, deck at Z 100)"
+    },
+    "plate_height_min": {
+      "value": 5,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "plate_height_max": {
+      "value": 43,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "plate_mass_max": {
+      "value": 300,
+      "unit": "g",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "gripper_opening_min": {
+      "value": 72,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "gripper_opening_max": {
+      "value": 132,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; Landscape version, otherwise 108"
+    },
+    "grip_force_default": {
+      "value": 9,
+      "unit": "N",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf"
+    },
+    "repeatability": {
+      "value": 0.5,
+      "unit": "mm",
+      "label": "published",
+      "source": "Hamilton Operator's Manual 627043_04 §7.15 p.177, https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf; plus or minus"
+    },
+    "axygen_24_deep_well_height": {
+      "value": 44.24,
+      "unit": "mm",
+      "label": "code",
+      "source": "cor_axy_24_wellplate_10mL_Vb, pylabrobot 1.0.0b1; ABOVE the 43 mm limit"
+    },
+    "thomson_24_deep_well_height": {
+      "value": 44.0,
+      "unit": "mm",
+      "label": "code",
+      "source": "Thomson 931568, pylabrobot main d17623222; ABOVE the 43 mm limit"
+    },
+    "empty_24_deep_well_mass": {
+      "value": null,
+      "unit": "g",
+      "label": "not found",
+      "source": "plate web pages and PyLabRobot"
+    },
+    "neighbours": "One neighbour on the left only, with its nest centre within 97 mm of its own side wall. Rear not reachable. Right only with a tray that slides into the STAR."
+  },
+  "timings_s": {
+    "throughput_96_wells_100uL_8_channels": {
+      "value": 320,
+      "unit": "s",
+      "label": "published",
+      "source": "https://info.hamiltoncompany.com/view/449349329/36-37/"
+    },
+    "head96_plate_copy": {
+      "value": 35,
+      "unit": "s",
+      "label": "published",
+      "source": "https://info.hamiltoncompany.com/view/449349329/36-37/"
+    },
+    "iswap_get_and_put_without_x_min": {
+      "value": 10,
+      "unit": "s",
+      "label": "estimate",
+      "source": "four Z strokes of 100 mm at 118 mm/s, two Y moves of 300 mm at 220 mm/s, two sets of joint turns, jaws"
+    },
+    "iswap_get_and_put_without_x_max": {
+      "value": 15,
+      "unit": "s",
+      "label": "estimate",
+      "source": "same, with ramps"
+    },
+    "initialise": {
+      "value": null,
+      "unit": "s",
+      "label": "not found",
+      "source": "code gives only a 300 s timeout for C0VI"
+    },
+    "timeout_aspirate_dispense": {
+      "value": 300,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/pipettes.py (installed 1.0.0b1) lines 5472, 6447"
+    },
+    "timeout_default": {
+      "value": 120,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/master.py read_timeout"
+    },
+    "speed_channel_y": {
+      "value": 250,
+      "unit": "mm/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/pipettes.py (installed 1.0.0b1) line 398; main uses 275"
+    },
+    "speed_channel_z": {
+      "value": 125,
+      "unit": "mm/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/pipettes.py (installed 1.0.0b1)"
+    },
+    "speed_iswap_y": {
+      "value": 220,
+      "unit": "mm/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/iswap.py (installed 1.0.0b1) line 339"
+    },
+    "speed_iswap_z": {
+      "value": 118,
+      "unit": "mm/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/iswap.py (installed 1.0.0b1) line 369"
+    },
+    "speed_iswap_elbow": {
+      "value": 75,
+      "unit": "deg/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/iswap.py (installed 1.0.0b1) line 381"
+    },
+    "speed_iswap_wrist": {
+      "value": 100,
+      "unit": "deg/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/iswap.py (installed 1.0.0b1) line 390"
+    },
+    "speed_iswap_jaws": {
+      "value": 48,
+      "unit": "mm/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/iswap.py (installed 1.0.0b1) line 400"
+    },
+    "speed_iswap_jaws_close": {
+      "value": 27.7,
+      "unit": "mm/s",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/iswap.py (installed 1.0.0b1) line 403"
+    },
+    "speed_x_arm": {
+      "value": null,
+      "unit": "mm/s",
+      "label": "not found",
+      "source": "PyLabRobot code, manual, brochures"
+    }
+  },
+  "pylabrobot": {
+    "v1_class": "pylabrobot.hamilton.star.device.STARlet (also STAR, STARPlus)",
+    "v1_driver": "pylabrobot.hamilton.star.driver.master.STARDriver",
+    "legacy_class": "pylabrobot.legacy.liquid_handling.backends.hamilton.STAR_backend.STARBackend",
+    "plate_move": "legacy only (lh.move_plate); v1 iSWAP is joint level",
+    "tadm": {
+      "installed": "reads pressure curves, cannot write limit curves",
+      "main": "reads curves and writes limit curves (#1717)"
+    },
+    "max_volume_1000uL_channel": {
+      "value": 1065,
+      "unit": "uL",
+      "label": "code",
+      "source": "1000 uL filter tip definitions, pylabrobot 1.0.0b1"
+    },
+    "broken": [
+      "4 mL and 5 mL tips raise NotImplementedError",
+      "gripper_probe_for_object raises instead of returning None on er94",
+      "setup() on a running machine discards tips and parks the iSWAP without asking C0QP",
+      "a dropped link kills the reader thread; the waiting command does not fail"
+    ],
+    "open_pull_requests": [
+      "1735",
+      "1736",
+      "1741",
+      "1756"
+    ]
+  },
+  "offline": {
+    "seam": "STARDriver(io=<IOBase>) at pylabrobot/hamilton/star/driver/master.py:144; legacy: backend.io = <IOBase>",
+    "separate_process_possible": true,
+    "driver_unmodified": true,
+    "usb_emulation_needed": false,
+    "transport_proposed": "TCP, ASCII, one line per message, CRLF (same framing as HamiltonTextTCP in main)",
+    "tested": {
+      "installed_v1": [
+        "setup",
+        "tip pick-up, aspirate, dispense, tip drop",
+        "no tip",
+        "clog",
+        "cover open",
+        "hang",
+        "dropped link",
+        "restart"
+      ],
+      "main_v1": [
+        "setup",
+        "full cycle",
+        "clog",
+        "restart",
+        "dropped link"
+      ],
+      "legacy": [
+        "move_plate",
+        "plate not found"
+      ]
+    },
+    "setup_time_with_mock": {
+      "value": 1.88,
+      "unit": "s",
+      "label": "measured",
+      "source": "scratch run, installed driver against a separate mock process"
+    },
+    "existing": [
+      "STARlet(simulation=True): in process, no reply text, no faults",
+      "STARChatterboxBackend: prints commands",
+      "LiquidHandlerChatterboxBackend: prints actions, no iSWAP",
+      "io.capture and io.validation: replay of a fixed order"
+    ],
+    "reply_status": "Most mock replies are inferred from the parser. One captured USB log of a real run would confirm them."
+  },
+  "model_3d": {
+    "path": "pylabrobot/hamilton/star/resource_model/ (installed and main)",
+    "licence": "MIT (repository); shapes derived from the manufacturer's models, no separate notice found",
+    "units": "metres, Z up",
+    "origin": "front left bottom",
+    "starlet_w": {
+      "value": 1130,
+      "unit": "mm",
+      "label": "measured",
+      "source": "STARlet.glb"
+    },
+    "starlet_d": {
+      "value": 792.6,
+      "unit": "mm",
+      "label": "measured",
+      "source": "STARlet.glb"
+    },
+    "starlet_h": {
+      "value": 903,
+      "unit": "mm",
+      "label": "measured",
+      "source": "STARlet.glb"
+    },
+    "star_w": {
+      "value": 1667,
+      "unit": "mm",
+      "label": "measured",
+      "source": "STAR.glb"
+    },
+    "starplus_w": {
+      "value": 2163.5,
+      "unit": "mm",
+      "label": "measured",
+      "source": "STARPlus.glb"
+    },
+    "moving_parts": [
+      "X-arm (X)",
+      "iSWAP column (Y, Z)",
+      "iSWAP link 1 (elbow)",
+      "gripper body (wrist)",
+      "two fingers",
+      "autoload sled and tray"
+    ],
+    "not_moving": [
+      "front cover: part of the base"
+    ],
+    "animation": false
+  },
+  "faults": [
+    {
+      "id": "clog_tadm_on",
+      "name": "Clogged tip, TADM on",
+      "cause": "cells or a clump block the tip",
+      "wire": "er99/00 P120/82",
+      "exception": "TADMMeasurementError (errors.py:222)",
+      "kind": "loud",
+      "recovery": "discard tip and content, new tip, measure the well again, mix, retry",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:719; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "clog_default",
+      "name": "Clogged tip, default settings",
+      "cause": "same clog, no limit curve sent",
+      "wire": "er00/00",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "switch TADM on; check level after aspirating",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/features/pipettes.py (installed 1.0.0b1): gj0 gk0, lm0 sent"
+    },
+    {
+      "id": "clot_clld",
+      "name": "Clot hanging from the tip, cLLD on",
+      "cause": "string of material between tip and liquid",
+      "wire": "er99/00 P104/81",
+      "exception": "ClotDetectedError (errors.py:59)",
+      "kind": "loud",
+      "recovery": "move up 10 mm, dispense back, new tip",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:718; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "short_sample",
+      "name": "Air aspirated",
+      "cause": "too little liquid or tip too high",
+      "wire": "TADM on: er99/00 P120/83. TADM off: er00/00",
+      "exception": "TADMMeasurementError (errors.py:222) or none",
+      "kind": "silent",
+      "recovery": "dispense back, find the level, retry lower",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:720; main/trace pair inferred by joining the two tables, not recorded. Loud only with TADM on"
+    },
+    {
+      "id": "no_liquid_level",
+      "name": "No liquid level found",
+      "cause": "empty well, foam, tip not conductive",
+      "wire": "er99/00 P106/70",
+      "exception": "TipTooLittleVolumeError (errors.py:79); legacy TooLittleLiquidError",
+      "kind": "loud",
+      "recovery": "check volume and plate, retry or skip the well",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:707; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "not_enough_liquid",
+      "name": "Not enough liquid for the depth",
+      "cause": "volume in the well lower than the record",
+      "wire": "er99/00 P106/71",
+      "exception": "TipTooLittleVolumeError (errors.py:79); legacy TooLittleLiquidError",
+      "kind": "loud",
+      "recovery": "take less",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:708; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "aspiration_error",
+      "name": "Liquid not correctly aspirated",
+      "cause": "aspiration monitoring failed",
+      "wire": "er99/00 P117/80",
+      "exception": "AspirationError (errors.py:191)",
+      "kind": "loud",
+      "recovery": "discard, new tip",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:717; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "no_tip",
+      "name": "No tip at pick-up",
+      "cause": "empty spot or shifted rack",
+      "wire": "er99/00 P208/75",
+      "exception": "HamiltonNoTipError (errors.py:100); legacy NoTipError",
+      "kind": "loud",
+      "recovery": "ask C0RT, use the next spot",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:713; pair recorded in PyLabRobot tests"
+    },
+    {
+      "id": "tip_already_fitted",
+      "name": "Tip already fitted",
+      "cause": "old tip still on after a restart",
+      "wire": "er99/00 P107/76",
+      "exception": "TipAlreadyFittedError (errors.py:90); legacy HasTipError",
+      "kind": "loud",
+      "recovery": "ask tips and pistons, empty, discard",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:714; pair recorded in PyLabRobot tests"
+    },
+    {
+      "id": "tip_not_dropped",
+      "name": "Tip not dropped",
+      "cause": "tip sticks to the channel",
+      "wire": "trace 77; main code not found",
+      "exception": "not found",
+      "kind": "loud",
+      "recovery": "discard again, look at the deck",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:715"
+    },
+    {
+      "id": "channel_drive_blocked",
+      "name": "Channel drive blocked or crashed",
+      "cause": "collision with labware",
+      "wire": "er99/00 P102/62 (Z) or P102/57 (Y)",
+      "exception": "HardwareError (errors.py:39)",
+      "kind": "loud",
+      "recovery": "person clears it, all channels up, initialise",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:698,701; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "x_arm_error",
+      "name": "X-arm drive error",
+      "cause": "collision or blocked rail",
+      "wire": "C0KX er02/00; submodule form X0 with trace 50-55 inferred",
+      "exception": "HardwareError (errors.py:39)",
+      "kind": "loud",
+      "recovery": "person checks, initialise",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:845-850"
+    },
+    {
+      "id": "plate_not_found",
+      "name": "iSWAP finds no plate",
+      "cause": "empty or shifted nest",
+      "wire": "er99/00 R021/94",
+      "exception": "NoElementError (errors.py:232)",
+      "kind": "loud",
+      "recovery": "look before retrying: the plate may be elsewhere",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:824; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "plate_lost",
+      "name": "Plate lost while moving",
+      "cause": "weak grip, plate too heavy",
+      "wire": "main code 23, trace 96; pair inferred",
+      "exception": "ElementLostError (errors.py:252)",
+      "kind": "loud",
+      "recovery": "stop, a person is needed, never retry",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:825; main/trace pair inferred by joining the two tables, not recorded"
+    },
+    {
+      "id": "plate_crooked",
+      "name": "Plate slipped or crooked, still gripped",
+      "cause": "bad grip position",
+      "wire": "er00/00",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "check jaw width after each grip; camera",
+      "label": "estimate",
+      "source": "no code found in errors.py for this case"
+    },
+    {
+      "id": "cover_open",
+      "name": "Front cover opened during a run",
+      "cause": "a person opens the hood",
+      "wire": "er99/00 P125/36 P225/36",
+      "exception": "IllegalUserAccessError (errors.py:273)",
+      "kind": "loud",
+      "recovery": "close, ask the state, initialise",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:688; main/trace pair inferred by joining the two tables, not recorded. Stop on open cover is published in the manual p.25"
+    },
+    {
+      "id": "hang",
+      "name": "Machine stops answering",
+      "cause": "controller hang",
+      "wire": "no reply",
+      "exception": "TimeoutError after read_timeout",
+      "kind": "no answer",
+      "recovery": "own clock around each command; then ask the state",
+      "label": "measured",
+      "source": "scratch run against the mock"
+    },
+    {
+      "id": "link_dropped",
+      "name": "Link dropped",
+      "cause": "cable or PC problem",
+      "wire": "connection closes",
+      "exception": "none until another command is sent",
+      "kind": "no answer",
+      "recovery": "reconnect with skip_pipettes and skip_iswap, ask the state",
+      "label": "measured",
+      "source": "scratch run, installed and main; pr-1736 addresses it"
+    },
+    {
+      "id": "iswap_not_parked",
+      "name": "iSWAP not parked when pipetting starts",
+      "cause": "earlier plate move not finished",
+      "wire": "main code 24, trace not found",
+      "exception": "IllegalTargetPlatePositionError (errors.py:262)",
+      "kind": "loud",
+      "recovery": "park if the gripper is empty",
+      "label": "code",
+      "source": "pylabrobot/hamilton/star/driver/errors.py:262"
+    },
+    {
+      "id": "wrong_plate",
+      "name": "Wrong plate or carrier in the wrong track",
+      "cause": "loading mistake",
+      "wire": "er00/00",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "read barcodes at each hand-over",
+      "label": "estimate",
+      "source": "no sensor except the barcode reader can tell"
+    }
+  ],
+  "open_questions": [
+    "Which 24 deep-well plate stays under 43 mm and 300 g? Both known ones are 44 mm high.",
+    "Which single neighbour gets the left side?",
+    "Autoload or manual load?",
+    "Installed version or main? Only main sets TADM limits.",
+    "Real recorded replies for clog, plate errors and cover open",
+    "X-arm speed and start-up time",
+    "Service clearance as a number",
+    "Mass of an empty 24 deep-well plate",
+    "Safe pipetting speed for CHO cells"
+  ]
+}

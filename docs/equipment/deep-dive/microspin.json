@@ -1,0 +1,783 @@
+{
+  "id": "microspin",
+  "name": "HighRes Biosolutions MicroSpin (automated microplate centrifuge; spins plates, not tubes)",
+  "snapshot": "2026-12-26",
+  "size_mm": {
+    "w": {
+      "value": 406,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "d": {
+      "value": 406,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "h": {
+      "value": 381,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "note": "round body; the maker does not say if cables and vents are included. PyLabRobot microspin.py:25-27 wrongly uses w=381"
+  },
+  "weight_kg": {
+    "value": 43,
+    "unit": "kg",
+    "label": "published",
+    "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+  },
+  "clearance_mm": {
+    "value": null,
+    "unit": "mm",
+    "label": "not found",
+    "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+  },
+  "utilities": {
+    "voltage_low": {
+      "value": 120,
+      "unit": "VAC",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "voltage_high": {
+      "value": 240,
+      "unit": "VAC",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "frequency_low": {
+      "value": 50,
+      "unit": "Hz",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "frequency_high": {
+      "value": 60,
+      "unit": "Hz",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "power": {
+      "value": null,
+      "unit": "W",
+      "label": "not found",
+      "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+    },
+    "compressed_air_required": {
+      "value": true,
+      "unit": "boolean",
+      "label": "code",
+      "source": "PyLabRobot guide highres_microspin.ipynb at commit 50f08a479, quoting manual 1058675"
+    },
+    "air_pressure_min": {
+      "value": 70,
+      "unit": "psi",
+      "label": "code",
+      "source": "PyLabRobot guide highres_microspin.ipynb at commit 50f08a479, quoting manual 1058675"
+    },
+    "air_pressure_max": {
+      "value": 135,
+      "unit": "psi",
+      "label": "code",
+      "source": "PyLabRobot guide highres_microspin.ipynb at commit 50f08a479, quoting manual 1058675"
+    },
+    "air_flow": {
+      "value": null,
+      "unit": "L/min",
+      "label": "not found",
+      "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+    },
+    "tcp_port": {
+      "value": 1000,
+      "unit": "port",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:122"
+    },
+    "default_ip": {
+      "value": "192.168.127.60",
+      "unit": "address",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin.py:47"
+    },
+    "noise": {
+      "value": null,
+      "unit": "dB",
+      "label": "not found",
+      "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+    },
+    "heat": {
+      "value": null,
+      "unit": "W",
+      "label": "not found",
+      "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+    }
+  },
+  "performance": {
+    "max_g": {
+      "value": 3000,
+      "unit": "x g",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "max_rpm": {
+      "value": 4729,
+      "unit": "rpm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "rotor_radius": {
+      "value": 119.78,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "rcf_formula": "g = 1.12 * R_mm * (rpm/1000)^2",
+    "warn_below_g": {
+      "value": 30,
+      "unit": "x g",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:128"
+    },
+    "buckets": {
+      "value": 2,
+      "unit": "count",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "max_labware_height": {
+      "value": 65,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "max_mass_per_bucket": {
+      "value": null,
+      "unit": "g",
+      "label": "not found",
+      "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+    },
+    "max_imbalance": {
+      "value": 75,
+      "unit": "g",
+      "label": "published",
+      "source": "https://43688375.fs1.hubspotusercontent-na1.net/hubfs/43688375/PDF%20Content/HRB044%20Lab%20Essentials%20Brochure%20NOV24_SINGLE.pdf"
+    },
+    "max_imbalance_full_speed": {
+      "value": 15,
+      "unit": "g",
+      "label": "code",
+      "source": "PyLabRobot guide highres_microspin.ipynb at commit 50f08a479, quoting manual 1058675"
+    },
+    "cooling": {
+      "value": false,
+      "unit": "boolean",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge (no cooling listed; the 2013 brochure listed it as an option)"
+    }
+  },
+  "workflow": {
+    "plate_height": {
+      "value": 44.24,
+      "unit": "mm",
+      "label": "code",
+      "source": "pylabrobot/resources/corning/axygen/plates.py:32"
+    },
+    "plate_fits": {
+      "value": true,
+      "unit": "boolean",
+      "label": "estimate",
+      "source": "44.24 mm is below the 65 mm limit"
+    },
+    "liquid_mass_min": {
+      "value": 72,
+      "unit": "g",
+      "label": "estimate",
+      "source": "24 wells x 3 mL x 1.0 g/mL"
+    },
+    "liquid_mass_max": {
+      "value": 120,
+      "unit": "g",
+      "label": "estimate",
+      "source": "24 wells x 5 mL x 1.0 g/mL"
+    },
+    "plate_empty_mass": {
+      "value": null,
+      "unit": "g",
+      "label": "not found",
+      "source": "Corning page and two sellers"
+    },
+    "plate_max_g_similar_product": {
+      "value": 4000,
+      "unit": "x g",
+      "label": "reseller",
+      "source": "https://www.cplabsafety.com/10-4ml-24-well-deep-well-plate-u-bottom-square-well-sterile-5-per-pack-50-per-case/nst-504362"
+    },
+    "counterweight_required": {
+      "value": true,
+      "unit": "boolean",
+      "label": "estimate",
+      "source": "72-120 g of liquid alone is at or above the 75 g limit"
+    },
+    "suggested_g": {
+      "value": 200,
+      "unit": "x g",
+      "label": "estimate",
+      "source": "middle of four published CHO settings, 60-300 x g"
+    },
+    "suggested_hold": {
+      "value": 300,
+      "unit": "s",
+      "label": "estimate",
+      "source": "published settings use 5-10 min"
+    },
+    "cho_settings": [
+      {
+        "g": {
+          "value": 60,
+          "unit": "x g",
+          "label": "published",
+          "source": "https://discovery.ucl.ac.uk/10167967/1/1-s2.0-S1369703X23001018-main.pdf"
+        },
+        "minutes": {
+          "value": 5,
+          "unit": "min",
+          "label": "published",
+          "source": "https://discovery.ucl.ac.uk/10167967/1/1-s2.0-S1369703X23001018-main.pdf"
+        }
+      },
+      {
+        "g": {
+          "value": 100,
+          "unit": "x g",
+          "label": "published",
+          "source": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0007311_CD_CHO_Medium_UG.pdf"
+        },
+        "minutes_min": {
+          "value": 5,
+          "unit": "min",
+          "label": "published",
+          "source": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0007311_CD_CHO_Medium_UG.pdf"
+        },
+        "minutes_max": {
+          "value": 10,
+          "unit": "min",
+          "label": "published",
+          "source": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0007311_CD_CHO_Medium_UG.pdf"
+        }
+      },
+      {
+        "g": {
+          "value": 200,
+          "unit": "x g",
+          "label": "published",
+          "source": "https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0017764_CreatScaleup_StableCellExpiCHO_UB.pdf"
+        },
+        "minutes": {
+          "value": 5,
+          "unit": "min",
+          "label": "published",
+          "source": "https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0017764_CreatScaleup_StableCellExpiCHO_UB.pdf"
+        }
+      },
+      {
+        "g": {
+          "value": 300,
+          "unit": "x g",
+          "label": "published",
+          "source": "https://kuhner.com/wAssets/docs/download/Publikationen/Nicht-schwenkbare-Halter/J-of-Chemical-Tech-Biotech-2021-Mayrhofer-Shake-tube-perfusion-cell-cultures-are-suitable-tools-for-the-prediction.pdf"
+        },
+        "minutes": {
+          "value": 7,
+          "unit": "min",
+          "label": "published",
+          "source": "https://kuhner.com/wAssets/docs/download/Publikationen/Nicht-schwenkbare-Halter/J-of-Chemical-Tech-Biotech-2021-Mayrhofer-Shake-tube-perfusion-cell-cultures-are-suitable-tools-for-the-prediction.pdf"
+        }
+      }
+    ]
+  },
+  "handover": {
+    "point": "seat of the presented bucket, at the front opening; same point for both buckets",
+    "door": "one L-shaped door that opens top and front together and slides about the vertical axis",
+    "access": "front or top; use the front for a PF400",
+    "orientation": {
+      "value": "long side faces the front; maker's arm grips the short sides",
+      "unit": "text",
+      "label": "measured",
+      "source": "HighRes videos VD-DIG-230815-01 and -02"
+    },
+    "opening_width": {
+      "value": 170,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "maker render 'AP-MicroSpin (Door Open)' and video VD-DIG-230815-01, range 150-185"
+    },
+    "opening_bottom_height": {
+      "value": 245,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "maker render 'AP-MicroSpin (Door Open)' and video VD-DIG-230815-01, +/- 20"
+    },
+    "seat_height": {
+      "value": 245,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "maker render 'AP-MicroSpin (Door Open)' and video VD-DIG-230815-01, +/- 20"
+    },
+    "seat_centre_from_front_min": {
+      "value": 75,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "3D file has 77.5 mm; not a maker value"
+    },
+    "seat_centre_from_front_max": {
+      "value": 115,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "widened range"
+    },
+    "max_plate_height": {
+      "value": 65,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://www.highres.com/lab-instruments/microspin-centrifuge"
+    },
+    "exact_coordinates": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "maker page, brochures, reseller page, PyLabRobot source and docs"
+    },
+    "lid": {
+      "value": "remove a loose lid first",
+      "unit": "text",
+      "label": "estimate",
+      "source": "nothing holds it in the bucket"
+    }
+  },
+  "timings_s": {
+    "door_move": {
+      "value": 0.5,
+      "unit": "s",
+      "label": "measured",
+      "source": "HighRes videos VD-DIG-230815-01 and -02, 10 frames/s, if played at real speed"
+    },
+    "open_bucket": {
+      "value": 4,
+      "unit": "s",
+      "label": "estimate",
+      "source": "placeholder, driver limit 60 s"
+    },
+    "home": {
+      "value": 15,
+      "unit": "s",
+      "label": "estimate",
+      "source": "placeholder, driver limit 120 s"
+    },
+    "accel_rate_100pct": {
+      "value": 65,
+      "unit": "rpm/s",
+      "label": "estimate",
+      "source": "free placeholder, no source"
+    },
+    "brake_rate_100pct": {
+      "value": 32.5,
+      "unit": "rpm/s",
+      "label": "estimate",
+      "source": "2730 rpm / 420 s at 20 %, scaled linearly; the real brake has two rates"
+    },
+    "brake_1000g_20pct": {
+      "value": 420,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:129-133, 'about 7 minutes' on the real machine"
+    },
+    "brake_1000g_10pct_lower_bound": {
+      "value": 1020,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:667-669; another test did not end in 30 min"
+    },
+    "brake_threshold": {
+      "value": 300,
+      "unit": "x g",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:434-436"
+    },
+    "cycle_200g_300s_50pct": {
+      "value": 413,
+      "unit": "s",
+      "label": "estimate",
+      "source": "38 up + 300 hold + 75 down with the placeholder rates"
+    },
+    "driver_timeout_default": {
+      "value": 30,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:144"
+    },
+    "driver_timeout_home": {
+      "value": 120,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:543"
+    },
+    "driver_timeout_open": {
+      "value": 60,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:298"
+    },
+    "driver_timeout_abort": {
+      "value": 180,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:561"
+    },
+    "driver_timeout_spin_extra": {
+      "value": 180,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:523"
+    }
+  },
+  "pylabrobot": {
+    "module": "pylabrobot.legacy.centrifuge",
+    "factory": "MicroSpin(name, host, port=1000, timeout=30.0, backend=None)",
+    "backend": "MicroSpinBackend(host, port=1000, timeout=30.0)",
+    "installed_vs_main": "identical (1.0.0b1 against main d176232)",
+    "transport": "asyncio.open_connection, pylabrobot/io/socket.py:86",
+    "separate_process_possible": true,
+    "pull_requests": {
+      "merged": [
+        1047,
+        1103
+      ],
+      "open": [
+        1484
+      ]
+    },
+    "hardware_evidence": "one 300 g, 5 s spin and slow-brake tests, reported by the driver author in #1047 and the source",
+    "known_problems": [
+      "abort() on the same object waits for a running spin",
+      "after a cancelled or timed-out spin, abort() and reset() on the same object send nothing and time out",
+      "setup() does not clear the counter of missing replies, so a new MicroSpin object is needed",
+      "door_open is never True",
+      "both bucket locations are (0,0,0)"
+    ]
+  },
+  "offline": {
+    "type": "mock server",
+    "class": "pylabrobot.legacy.centrifuge.highres.mock_server.MicroSpinMockServer",
+    "command": "python -m pylabrobot.legacy.centrifuge.highres.mock_server --port 10001",
+    "shipped_tests_passed": {
+      "value": 73,
+      "unit": "tests",
+      "label": "measured",
+      "source": "python -m unittest, 2026-12-26"
+    },
+    "spin_time_factor": {
+      "value": 0.005,
+      "unit": "real s per s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/mock_server.py:669"
+    },
+    "home_time": {
+      "value": 0.05,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/mock_server.py:353"
+    },
+    "open_time": {
+      "value": 0.05,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/mock_server.py:354"
+    },
+    "stuck_rotor_switch": "server.state.simulate_low_g_hang = True; Python only, not from a separate process; spin still returns OK! and the next status hangs",
+    "extension": "subclassing is enough; re-register handlers in _handlers, replace _begin_motion, extend MockState; relay layer only for network faults",
+    "missing": [
+      "imbalance",
+      "plate presence and height",
+      "door block and lock",
+      "compressed air",
+      "realistic durations",
+      "rotor coasting after abort",
+      "bucket-dependent spindle position",
+      "refusal of open during a spin",
+      "network faults"
+    ]
+  },
+  "model_3d": {
+    "file": "pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb",
+    "branch": "pr-1484",
+    "commit": "d0f554fa6",
+    "licence": "MIT (repository); none stated for the model",
+    "bytes": {
+      "value": 25612,
+      "unit": "bytes",
+      "label": "measured",
+      "source": "git show"
+    },
+    "w": {
+      "value": 406,
+      "unit": "mm",
+      "label": "measured",
+      "source": "decoded mesh"
+    },
+    "d": {
+      "value": 406.2,
+      "unit": "mm",
+      "label": "measured",
+      "source": "decoded mesh"
+    },
+    "h": {
+      "value": 381,
+      "unit": "mm",
+      "label": "measured",
+      "source": "decoded mesh"
+    },
+    "x_min": {
+      "value": -12.5,
+      "unit": "mm",
+      "label": "measured",
+      "source": "decoded mesh"
+    },
+    "up_axis": "Z",
+    "units": "m",
+    "origin": "front bottom left of the 381 mm wide PyLabRobot box",
+    "movable_nodes": [],
+    "empty_joint_nodes": [
+      "JOINT_Centrifuge access door",
+      "JOINT_Two-bucket rotor"
+    ],
+    "usable": false,
+    "reason": "square box with a hinged lid; the real machine is a cylinder with a door sliding about the vertical axis"
+  },
+  "faults": [
+    {
+      "id": "F01",
+      "name": "not homed",
+      "cause": "power cycle or imbalance stop",
+      "wire": "ERROR! after an error line containing 'not homed' (exact text inferred)",
+      "exception": "MicroSpinError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:286)",
+      "kind": "loud",
+      "recovery": "home()",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:534-542"
+    },
+    {
+      "id": "F02",
+      "name": "imbalance trip",
+      "cause": "counterweight missing or lighter, wrong volume, plate not seated",
+      "wire": "not found",
+      "exception": "MicroSpinError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:286) or its subclass MicroSpinAbortedError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:285)",
+      "kind": "loud",
+      "recovery": "wait for stop, clear abort, open and check both plates, balance, home, spin again",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:440-441, 540; message text not found"
+    },
+    {
+      "id": "F03",
+      "name": "small imbalance below trip level",
+      "cause": "unequal volumes",
+      "wire": "OK!",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "weigh both plates before the spin",
+      "label": "estimate",
+      "source": "reasoning from the 75 g / 15 g limits"
+    },
+    {
+      "id": "F04",
+      "name": "rotor stop not detected",
+      "cause": "spin below about 30 g; stopped sensor does not latch",
+      "wire": "ACK! and then nothing",
+      "exception": "UserWarning before the spin, then asyncio.TimeoutError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:227)",
+      "kind": "no answer",
+      "recovery": "new MicroSpin object, reset(); power cycle if it fails; home",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:443-452"
+    },
+    {
+      "id": "F05",
+      "name": "brake too gentle, looks like a hang",
+      "cause": "deceleration below 0.40",
+      "wire": "ACK!, long wait, OK!",
+      "exception": "UserWarning, possibly asyncio.TimeoutError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:227)",
+      "kind": "no answer",
+      "recovery": "wait_for_spindle_stopped() on a new object; use 0.5 or more",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:129-138, 523"
+    },
+    {
+      "id": "F06",
+      "name": "abort latched",
+      "cause": "front-panel button or earlier abort",
+      "wire": "ACK! then ABORTED! at once, no error line",
+      "exception": "MicroSpinAbortedError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:285)",
+      "kind": "loud",
+      "recovery": "find the reason, clear_button_abort(), check home",
+      "label": "code",
+      "source": "pylabrobot/legacy/centrifuge/highres/microspin_backend.py:89-101"
+    },
+    {
+      "id": "F07",
+      "name": "aborted during a spin",
+      "cause": "abort command or button",
+      "wire": "ABORTED! <spin command> <id>",
+      "exception": "MicroSpinAbortedError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:285)",
+      "kind": "loud",
+      "recovery": "wait for stop with status, clear, repeat the full spin",
+      "label": "measured",
+      "source": "transcript with the shipped mock, 2026-12-26"
+    },
+    {
+      "id": "F08",
+      "name": "door blocked",
+      "cause": "arm, plate or tube in the opening",
+      "wire": "not found",
+      "exception": "MicroSpinError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:286) expected",
+      "kind": "loud",
+      "recovery": "remove the obstacle, inspect the plate, home",
+      "label": "estimate",
+      "source": "message text not found"
+    },
+    {
+      "id": "F09",
+      "name": "compressed air low or missing",
+      "cause": "supply below 70 psi",
+      "wire": "not found; sister HighRes SteriStore: 'Error 1: (00:32:44) 13: Unable to close all doors'",
+      "exception": "MicroSpinError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:286) expected",
+      "kind": "loud",
+      "recovery": "restore 70-135 psi, home",
+      "label": "estimate",
+      "source": "main pylabrobot/high_res/sample_storage/tests/driver_tests.py:73-78 (another machine)"
+    },
+    {
+      "id": "F10",
+      "name": "plate missing or dropped",
+      "cause": "arm lost the plate",
+      "wire": "OK!",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "find the plate, clean, use the gripper's own check",
+      "label": "estimate",
+      "source": "no plate sensor in commands, status or settings names"
+    },
+    {
+      "id": "F11",
+      "name": "plate not seated",
+      "cause": "corner rests on the bucket edge",
+      "wire": "OK! at open; later like F02",
+      "exception": "none at loading",
+      "kind": "silent",
+      "recovery": "stop, clean, teach the position again",
+      "label": "estimate",
+      "source": "no seating sensor known"
+    },
+    {
+      "id": "F12",
+      "name": "wrong bucket",
+      "cause": "program and machine disagree",
+      "wire": "OK!",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "read the barcode after unloading",
+      "label": "estimate",
+      "source": "status has no bucket field"
+    },
+    {
+      "id": "F13",
+      "name": "pellet disturbed by hard braking",
+      "cause": "deceleration too high for a soft pellet",
+      "wire": "OK!",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "spin again with a softer brake before removing liquid",
+      "label": "estimate",
+      "source": "reasoning"
+    },
+    {
+      "id": "F14",
+      "name": "weak pellet, wrong g or time",
+      "cause": "g or seconds too low, minutes given as seconds",
+      "wire": "OK!",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "check the log, spin again",
+      "label": "estimate",
+      "source": "duration is in seconds: pylabrobot/legacy/centrifuge/highres/microspin_backend.py:429"
+    },
+    {
+      "id": "F15",
+      "name": "leaking plate or loose membrane",
+      "cause": "crack or poor seal",
+      "wire": "OK!; later like F02",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "discard plate, clean the unsealed chamber",
+      "label": "estimate",
+      "source": "no leak sensor known"
+    },
+    {
+      "id": "F16",
+      "name": "connection closed during a spin",
+      "cause": "controller or program restarted",
+      "wire": "TCP end of stream",
+      "exception": "ConnectionError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:200)",
+      "kind": "loud",
+      "recovery": "new object, status to wait for stop, is_homed()",
+      "label": "measured",
+      "source": "mock process killed during a spin, 2026-12-26"
+    },
+    {
+      "id": "F17",
+      "name": "network cable out during a spin",
+      "cause": "network failure without a close",
+      "wire": "nothing",
+      "exception": "asyncio.TimeoutError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:227)",
+      "kind": "no answer",
+      "recovery": "repair network, new object, status",
+      "label": "estimate",
+      "source": "timeout path pylabrobot/legacy/centrifuge/highres/microspin_backend.py:227, 523"
+    },
+    {
+      "id": "F18",
+      "name": "old error shown again",
+      "cause": "the stored error list is sent with each new error",
+      "wire": "several 'Error n:' lines, then ERROR!",
+      "exception": "MicroSpinError (pylabrobot/legacy/centrifuge/highres/microspin_backend.py:286), message includes old lines",
+      "kind": "loud",
+      "recovery": "read the last line and its time",
+      "label": "measured",
+      "source": "transcript with the shipped mock"
+    },
+    {
+      "id": "F19",
+      "name": "cells left too long as a pellet",
+      "cause": "queue or slow brake",
+      "wire": "OK!",
+      "exception": "none",
+      "kind": "silent",
+      "recovery": "deadline in the scheduler",
+      "label": "estimate",
+      "source": "reasoning"
+    }
+  ],
+  "open_questions": [
+    "manual 1058675 Rev C is not public",
+    "imbalance message, code and trip level",
+    "door-blocked and air-loss messages",
+    "maximum mass per bucket",
+    "where the radius 119.78 mm is measured",
+    "real times for home, open, acceleration and braking",
+    "second TCP client during a spin on the real machine",
+    "home state after a normal abort",
+    "plate sensor",
+    "exact hand-over coordinates, clearance, power, noise",
+    "mass and force limit of the chosen 24 deep-well plate"
+  ]
+}

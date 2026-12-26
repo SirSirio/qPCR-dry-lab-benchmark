@@ -1,0 +1,975 @@
+{
+ "id": "plate-reader",
+ "name": "Agilent BioTek Cytation 5",
+ "snapshot": "2026-12-26",
+ "size_mm": {
+  "w": {
+   "value": 416,
+   "unit": "mm",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf; IFU 2015 says 394"
+  },
+  "d": {
+   "value": 514,
+   "unit": "mm",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf; tray in, cables not included"
+  },
+  "h": {
+   "value": 445,
+   "unit": "mm",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf"
+  }
+ },
+ "weight_kg": {
+  "value": 36.3,
+  "unit": "kg",
+  "label": "published",
+  "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf"
+ },
+ "clearance_mm": {
+  "rear": {
+   "value": 152,
+   "unit": "mm",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf PDF p.16 (6 inches)"
+  },
+  "left": {
+   "value": null,
+   "unit": "mm",
+   "label": "not found",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "right": {
+   "value": null,
+   "unit": "mm",
+   "label": "not found",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "top": {
+   "value": null,
+   "unit": "mm",
+   "label": "not found",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "front_for_tray": {
+   "value": 150,
+   "unit": "mm",
+   "label": "estimate",
+   "source": "H1 pocket reaches 131 mm in front of the housing (H1 manual, Appendix C) plus margin"
+  }
+ },
+ "utilities": {
+  "power_max": {
+   "value": 250,
+   "unit": "W",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf; IFU 2015 says 130 W"
+  },
+  "supply": "external 24 V supply, 100-240 V AC, 50-60 Hz (published, IFU)",
+  "room_temp_min": {
+   "value": 18,
+   "unit": "degC",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "room_temp_max": {
+   "value": 30,
+   "unit": "degC",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "humidity_min": {
+   "value": 10,
+   "unit": "%RH",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "humidity_max": {
+   "value": 85,
+   "unit": "%RH",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "gas": "CO2/O2 only with the optional gas controller (published, data sheet)",
+  "data": "USB for the reader, separate USB3 for the camera",
+  "noise": {
+   "value": null,
+   "unit": "dB",
+   "label": "not found",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and IFU"
+  },
+  "heat": {
+   "value": 250,
+   "unit": "W",
+   "label": "estimate",
+   "source": "all electrical power ends as heat"
+  }
+ },
+ "handover": {
+  "max_plate_height": {
+   "value": 25.4,
+   "unit": "mm",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf PDF p.114 (1.0 inch)"
+  },
+  "deep_well_24_height": {
+   "value": 44.24,
+   "unit": "mm",
+   "label": "code",
+   "source": ".venv pylabrobot/resources/corning/axygen/plates.py:32"
+  },
+  "orientation": "portrait: long side front to back, A1 at the right rear corner of the tray (published, IFU PDF p.71)",
+  "carrier_height_above_bench": {
+   "value": 116,
+   "unit": "mm",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484, JOINT_Plate drawer z; the model's author says it is not verified"
+  },
+  "carrier_height_official": {
+   "value": null,
+   "unit": "mm",
+   "label": "not found",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, data sheet; H1 value is 89.7 mm"
+  },
+  "carrier_height_synergy_h1": {
+   "value": 89.7,
+   "unit": "mm",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf Appendix C, underside 2.708 in plus feet 0.825 in; computed"
+  },
+  "pocket_width_h1": {
+   "value": 86.2,
+   "unit": "mm",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf Appendix C (3.395 in)"
+  },
+  "pocket_depth_h1": {
+   "value": 128.5,
+   "unit": "mm",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf Appendix C (5.060 in)"
+  },
+  "pocket_front_edge_in_front_of_housing_h1": {
+   "value": 131.2,
+   "unit": "mm",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf Appendix C (5.166 in)"
+  },
+  "drawer_travel_model": {
+   "value": 155,
+   "unit": "mm",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484, joint limit, not verified by the maker"
+  },
+  "x_from_left_model": {
+   "value": 208,
+   "unit": "mm",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484, JOINT_Plate drawer x"
+  }
+ },
+ "imaging": {
+  "sensor_w": {
+   "value": 1384,
+   "unit": "px",
+   "label": "published",
+   "source": "Cytation imaging primer, https://www.fishersci.co.uk/webfiles/uk/web-docs/11445_Cytation%20Imaging%20Primer_FS.pdf"
+  },
+  "sensor_h": {
+   "value": 1036,
+   "unit": "px",
+   "label": "published",
+   "source": "same primer"
+  },
+  "gen5_image_w": {
+   "value": 1280,
+   "unit": "px",
+   "label": "published",
+   "source": "same primer"
+  },
+  "gen5_image_h": {
+   "value": 960,
+   "unit": "px",
+   "label": "published",
+   "source": "same primer"
+  },
+  "bit_depth_file": {
+   "value": 16,
+   "unit": "bit",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf"
+  },
+  "adc_bits": {
+   "value": 14,
+   "unit": "bit",
+   "label": "published",
+   "source": "Grasshopper3 reference, https://www.physics.utoronto.ca/~phy326/gran/GS3-U3-Technical-Reference.pdf"
+  },
+  "pixel_size_sensor": {
+   "value": 6.45,
+   "unit": "um",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf PDF p.72"
+  },
+  "exposure_min": {
+   "value": 0.03,
+   "unit": "ms",
+   "label": "published",
+   "source": "Grasshopper3 reference"
+  },
+  "exposure_max_camera": {
+   "value": 4000,
+   "unit": "ms",
+   "label": "published",
+   "source": "Grasshopper3 reference"
+  },
+  "exposure_max_gen5": {
+   "value": 1000,
+   "unit": "ms",
+   "label": "published",
+   "source": "same primer"
+  },
+  "dof_4x": {
+   "value": 34.7,
+   "unit": "um",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf PDF p.72"
+  },
+  "dof_10x": {
+   "value": 6.3,
+   "unit": "um",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf PDF p.72"
+  },
+  "objectives": {
+   "4x": {
+    "um_per_px": {
+     "value": 1.613,
+     "unit": "um",
+     "label": "estimate",
+     "source": "6.45 um sensor pixel / 4; assumes no extra zoom in the tube lens. IFU p.72 gives the 6.45 um pixel"
+    },
+    "fov_w": {
+     "value": 2.23,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1384 px x um per px"
+    },
+    "fov_h": {
+     "value": 1.67,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1036 px x um per px"
+    },
+    "plr_square_fov": {
+     "value": 3.474,
+     "unit": "mm",
+     "label": "code",
+     "source": "main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:583-594 (larger camera; the 10x value is an estimate in the code)"
+    }
+   },
+   "10x": {
+    "um_per_px": {
+     "value": 0.645,
+     "unit": "um",
+     "label": "estimate",
+     "source": "6.45 um sensor pixel / 10; assumes no extra zoom in the tube lens. IFU p.72 gives the 6.45 um pixel"
+    },
+    "fov_w": {
+     "value": 0.89,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1384 px x um per px"
+    },
+    "fov_h": {
+     "value": 0.67,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1036 px x um per px"
+    },
+    "plr_square_fov": {
+     "value": 1.388,
+     "unit": "mm",
+     "label": "code",
+     "source": "main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:583-594 (larger camera; the 10x value is an estimate in the code)"
+    }
+   },
+   "20x": {
+    "um_per_px": {
+     "value": 0.323,
+     "unit": "um",
+     "label": "estimate",
+     "source": "6.45 um sensor pixel / 20; assumes no extra zoom in the tube lens. IFU p.72 gives the 6.45 um pixel"
+    },
+    "fov_w": {
+     "value": 0.45,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1384 px x um per px"
+    },
+    "fov_h": {
+     "value": 0.33,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1036 px x um per px"
+    },
+    "plr_square_fov": {
+     "value": 0.694,
+     "unit": "mm",
+     "label": "code",
+     "source": "main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:583-594 (larger camera; the 10x value is an estimate in the code)"
+    }
+   },
+   "40x": {
+    "um_per_px": {
+     "value": 0.161,
+     "unit": "um",
+     "label": "estimate",
+     "source": "6.45 um sensor pixel / 40; assumes no extra zoom in the tube lens. IFU p.72 gives the 6.45 um pixel"
+    },
+    "fov_w": {
+     "value": 0.22,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1384 px x um per px"
+    },
+    "fov_h": {
+     "value": 0.17,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "1036 px x um per px"
+    },
+    "plr_square_fov": {
+     "value": 0.347,
+     "unit": "mm",
+     "label": "code",
+     "source": "main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:583-594 (larger camera; the 10x value is an estimate in the code)"
+    }
+   }
+  }
+ },
+ "timings_s": {
+  "read_absorbance_96": {
+   "value": 11,
+   "unit": "s",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf"
+  },
+  "image_96_wells_1_colour_4x_image_af": {
+   "value": 360,
+   "unit": "s",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf"
+  },
+  "image_96_wells_1_colour_4x_laser_af": {
+   "value": 180,
+   "unit": "s",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf ('less than')"
+  },
+  "image_96_wells_3_colours_4x_image_af": {
+   "value": 720,
+   "unit": "s",
+   "label": "published",
+   "source": "Agilent data sheet 5994-3580EN (2024), https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf"
+  },
+  "image_per_well_1_colour": {
+   "value": 3.75,
+   "unit": "s",
+   "label": "estimate",
+   "source": "360 s / 96 wells"
+  },
+  "tray_open": {
+   "value": 5,
+   "unit": "s",
+   "label": "estimate",
+   "source": "no value found; CLARIOstar takes about 4 s (code, drawer.py:104)"
+  },
+  "tray_close": {
+   "value": 5,
+   "unit": "s",
+   "label": "estimate",
+   "source": "no value found; CLARIOstar takes about 8 s (code, drawer.py:129)"
+  },
+  "auto_calibration_max": {
+   "value": 900,
+   "unit": "s",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "power_on_self_test": {
+   "value": null,
+   "unit": "s",
+   "label": "not found",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf"
+  },
+  "warm_up_to_37": {
+   "value": null,
+   "unit": "s",
+   "label": "not found",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, data sheet"
+  },
+  "objective_change_timeout": {
+   "value": 60,
+   "unit": "s",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:452-454 (limit, not duration)"
+  },
+  "camera_settle_at_setup": {
+   "value": 1,
+   "unit": "s",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/cytation/microscope/aravis_camera.py:227"
+  },
+  "shake_cycle": {
+   "value": 960,
+   "unit": "s",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:649"
+  },
+  "timeout_default": {
+   "value": 20,
+   "unit": "s",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py constructor"
+  },
+  "timeout_geometry_y": {
+   "value": 1,
+   "unit": "s",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:297"
+  },
+  "timeout_absorbance_body": {
+   "value": 180,
+   "unit": "s",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:366"
+  }
+ },
+ "pylabrobot": {
+  "class": "pylabrobot.agilent.biotek.cytation.Cytation5",
+  "installed": "1.0.0b1, .venv, direct USB (FTDI) only, no status checks",
+  "main": "d176232, adds port= and status checks",
+  "constructor_main": "Cytation5(name, camera_serial=None, device_id=None, imaging_config=None, use_cam=True, port=None)",
+  "constructor_installed": "Cytation5(name, camera_serial=None, device_id=None, imaging_config=None, use_cam=True)",
+  "transport": "_reader.py:44-58 (FTDI line 48, Serial line 50); the port really opens in io/serial.py:259",
+  "camera": "microscope.py:75 AravisCamera()",
+  "open_pull_requests": [
+   1750,
+   1751,
+   1752,
+   1753,
+   1754
+  ],
+  "serial_settings": {
+   "baud": {
+    "value": 9600,
+    "unit": "baud",
+    "label": "code",
+    "source": "main d176232, pylabrobot/agilent/biotek/_reader.py:53"
+   },
+   "baud_fallback": {
+    "value": 38461,
+    "unit": "baud",
+    "label": "code",
+    "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:96"
+   },
+   "data_bits": {
+    "value": 8,
+    "unit": "bit",
+    "label": "code",
+    "source": "main d176232, pylabrobot/agilent/biotek/_reader.py"
+   },
+   "stop_bits": {
+    "value": 2,
+    "unit": "bit",
+    "label": "code",
+    "source": "main d176232, pylabrobot/agilent/biotek/_reader.py:54"
+   },
+   "flow_control": "RTS/CTS"
+  },
+  "wavelength_nm": {
+   "min": {
+    "value": 230,
+    "unit": "nm",
+    "label": "code",
+    "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:104"
+   },
+   "max": {
+    "value": 999,
+    "unit": "nm",
+    "label": "code",
+    "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:104"
+   }
+  }
+ },
+ "offline": {
+  "exists": "PlateReaderChatterboxBackend: prints and returns zeros, no imaging, no faults (run on 2026-12-26)",
+  "mock_server_exists": false,
+  "serial_seam": "port=COMx with a virtual COM pair needs no code change (not tested). port='socket://host:port' fails unmodified; it works after replacing serial.Serial by serial.serial_for_url in pylabrobot.io.serial (tested)",
+  "camera_seam": "replace the module names Aravis and HAS_ARAVIS in aravis_camera.py; driver decoding code stays real (tested)",
+  "firmware_to_report": "2.x for main and installed, 1.12 is the recorded real one but main then sees only 2 objective slots"
+ },
+ "model_3d": {
+  "file": "pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb in open PR 1484",
+  "licence": "MIT (PyLabRobot repository)",
+  "bytes": {
+   "value": 35820,
+   "unit": "byte",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484"
+  },
+  "w": {
+   "value": 416,
+   "unit": "mm",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484"
+  },
+  "d": {
+   "value": 514.5,
+   "unit": "mm",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484"
+  },
+  "h": {
+   "value": 445,
+   "unit": "mm",
+   "label": "measured",
+   "source": "biotek_cytation_5.glb, branch pr-1484"
+  },
+  "units": "metre, Z up, origin front left bottom corner, front at y=0",
+  "compression": "Draco",
+  "moving_parts": "two empty joint nodes (drawer, front hatch) with no geometry below them; the drawer must be drawn separately"
+ },
+ "faults": [
+  {
+   "id": "wrong-baud",
+   "name": "Wrong baud rate",
+   "cause": "Reader is set to a speed that is neither 9600 nor 38400, or the link is noisy",
+   "wire": "A wrong byte in place of ACK. Example F8 (reader at 38400, host at 9600)",
+   "exception": "BioTekHandshakeError, _reader.py:200, after both speeds failed",
+   "operator_sees": "setup() fails within a second; the machine looks fine",
+   "kind": "loud",
+   "how_to_tell": "Garbage bytes come back. With no power, nothing comes back",
+   "recovery": "Set the reader to 9600 or 38400. Make a new Cytation5 object, then setup()",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/_reader.py:200; F8 example in main biotek tests; run on our mock"
+  },
+  {
+   "id": "no-answer",
+   "name": "Machine silent",
+   "cause": "Power off, still doing its self-test, or cable loose at the reader",
+   "wire": "nothing",
+   "exception": "TimeoutError, _reader.py:230",
+   "operator_sees": "setup() fails after about 2-3 s; no lamp or motor noise",
+   "kind": "no answer",
+   "how_to_tell": "The port opens (so the adapter is there) but no byte arrives",
+   "recovery": "Power on, wait for the tray to come out, make a NEW object (the old one stays at 38461 baud), setup()",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/_reader.py:230; run on our mock"
+  },
+  {
+   "id": "port-missing",
+   "name": "Port missing or held",
+   "cause": "USB unplugged at the PC, wrong COM number, or another program (Gen5, or an old Python object) holds it",
+   "wire": "nothing is sent",
+   "exception": "serial.SerialException, io/serial.py:259 (COM port); RuntimeError from io/ftdi.py (direct USB)",
+   "operator_sees": "setup() fails at once",
+   "kind": "loud",
+   "how_to_tell": "Fails before any byte is written",
+   "recovery": "Close the other program or old object, check the cable and port name, setup()",
+   "label": "code",
+   "source": "main d176232, pylabrobot/io/serial.py:259; run on our mock"
+  },
+  {
+   "id": "tray-must-be-out",
+   "name": "Plate geometry refused, 5B00",
+   "cause": "A new plate height is sent while the tray is inside",
+   "wire": "5B00 ETX as the answer to y",
+   "exception": "BioTekError code 0x5B00 command y, _reader.py:212",
+   "operator_sees": "No motion. close(plate) or a read fails, then every later call fails too",
+   "kind": "loud",
+   "how_to_tell": "Letter is y, code 5B00. An obstruction is 5A0x and comes from a motion",
+   "recovery": "setup(), open(), close(plate=...). PR 1751 does this by itself",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf error list (5B00 = carrier must be ejected); PR 1751 recovers 0x5B00 on a Cytation 5"
+  },
+  {
+   "id": "tray-obstructed",
+   "name": "Tray hits something",
+   "cause": "Lid left on, plate not seated, gripper still in the way, wrong plate height",
+   "wire": "5A00 (x axis) or 5A01 (y axis) ETX as the answer to A or J",
+   "exception": "BioTekError code 0x5A00 or 0x5A01 command A or J, _reader.py:212",
+   "operator_sees": "Grinding noise, tray stops part way",
+   "kind": "loud",
+   "how_to_tell": "Comes after motion started. 5B00 comes with no motion",
+   "recovery": "Do not repeat. Look, free the plate, setup(), home(), open()",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf error list (5A0x = carrier obstructed, x=0, y=1)"
+  },
+  {
+   "id": "motor-not-homed",
+   "name": "Motor did not find home",
+   "cause": "Worn or blocked axis, broken home sensor",
+   "wire": "55xy ETX, xy = axis; which axis number is which: not found for Cytation 5",
+   "exception": "BioTekError code 0x55xy, _reader.py:212",
+   "operator_sees": "Repeats after every restart",
+   "kind": "loud",
+   "how_to_tell": "Same code even with an empty tray",
+   "recovery": "Power cycle once. If it returns: service",
+   "label": "published",
+   "source": "Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf error list"
+  },
+  {
+   "id": "focus-move-failed",
+   "name": "Focus motor fails",
+   "cause": "Focus axis blocked or out of range",
+   "wire": "570F ETX as the answer to iF...",
+   "exception": "BioTekError code 0x570F command i, _reader.py:212",
+   "operator_sees": "capture() fails, no image, reader link closed",
+   "kind": "loud",
+   "how_to_tell": "Letter is i. A blurred image gives no error at all",
+   "recovery": "setup(), home(), retry at a safe height, then service",
+   "label": "code",
+   "source": "Code used in PR 1754 microscope_tests.py; the H1 manual gives 570x = axis obstruction; not seen recorded"
+  },
+  {
+   "id": "self-test-failed",
+   "name": "Self-test fails at power-on",
+   "cause": "Lamp, motor, detector or heater out of limits",
+   "wire": "not found",
+   "exception": "Probably TimeoutError at setup() if the reader does not answer: estimate",
+   "operator_sees": "Repeated beeps, red light, tray may not come out",
+   "kind": "no answer",
+   "how_to_tell": "You hear and see it at the machine; the program only sees silence",
+   "recovery": "Read the code in the maker's software, power cycle, service",
+   "label": "published",
+   "source": "Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, system test chapter"
+  },
+  {
+   "id": "cable-drop-mid-read",
+   "name": "Link lost during a read",
+   "cause": "USB pulled, PC sleeps, adapter resets",
+   "wire": "Rows stop in the middle, then the port disappears",
+   "exception": "serial.SerialException, io/serial.py:330",
+   "operator_sees": "read_...() fails. No partial data is returned",
+   "kind": "loud",
+   "how_to_tell": "The port itself fails",
+   "recovery": "Reconnect, wait until the reader is idle, setup(), read the whole plate again",
+   "label": "measured",
+   "source": "Run on our mock (socket closed after 200 bytes); main d176232, pylabrobot/io/serial.py:330"
+  },
+  {
+   "id": "stall-mid-read",
+   "name": "Reader stops in the middle of a read",
+   "cause": "Carrier or firmware hangs; cable fails without the port vanishing",
+   "wire": "Rows stop, no ETX",
+   "exception": "TimeoutError, _reader.py:174, after 180 s (absorbance)",
+   "operator_sees": "Nothing for 3 minutes, then an error",
+   "kind": "no answer",
+   "how_to_tell": "Port is still there. A slow read ends before the limit",
+   "recovery": "Wait for idle or power cycle, setup(), read again",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/_reader.py:174; main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:366"
+  },
+  {
+   "id": "error-in-result",
+   "name": "Error code inside the result block",
+   "cause": "Reader fails during the scan and reports it at the end",
+   "wire": "Rows, 1A, checksum, 1A, then a non-zero code (for example 4E01), ETX",
+   "exception": "none. The driver does not look at the last four digits",
+   "operator_sees": "Result returns; missing wells are None, or nothing looks wrong",
+   "kind": "silent",
+   "how_to_tell": "Only visible in the raw bytes in the log",
+   "recovery": "Log the raw body and check status and checksum yourself; read again",
+   "label": "measured",
+   "source": "Run on our mock: 60 of 96 wells None and no exception; main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:229-255"
+  },
+  {
+   "id": "half-result",
+   "name": "Half a plate comes back",
+   "cause": "Rows lost on the line, or the reader stopped early",
+   "wire": "Correct frame with fewer rows, status 0000",
+   "exception": "none. Missing wells are None",
+   "operator_sees": "A table with holes",
+   "kind": "silent",
+   "how_to_tell": "Count None among the wells you asked for",
+   "recovery": "Check that no requested well is None; read again",
+   "label": "measured",
+   "source": "Run on our mock; main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:250-255"
+  },
+  {
+   "id": "saturation",
+   "name": "Detector saturated",
+   "cause": "Too much light: gain too high, sample too bright or too dense",
+   "wire": "******* in place of the value; the maker's software shows 99999 (4Exy)",
+   "exception": "none. The value becomes NaN",
+   "operator_sees": "NaN in the brightest wells",
+   "kind": "silent",
+   "how_to_tell": "Follows the bright samples, not a fixed well",
+   "recovery": "Lower the gain or dilute, read again",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:247; Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf error list (4Exy)"
+  },
+  {
+   "id": "temperature-unavailable",
+   "name": "Temperature sensor not ready",
+   "cause": "Sensor fault, or reading not ready",
+   "wire": "111 or 999 as the answer to h, status 0000",
+   "exception": "RuntimeError, _reader.py:357. Also after a good read: the good data is LOST",
+   "operator_sees": "read_absorbance() fails although the plate was read",
+   "kind": "loud",
+   "how_to_tell": "The plate moved and was read, the failure comes at the very end",
+   "recovery": "setup(), ask the temperature alone, read again",
+   "label": "measured",
+   "source": "Run on our mock; main d176232, pylabrobot/agilent/biotek/_reader.py:356-357"
+  },
+  {
+   "id": "heater-not-warming",
+   "name": "Plate not at 37 °C",
+   "cause": "Heater fault, or the read started too early",
+   "wire": "g answered 0000; h stays low",
+   "exception": "none",
+   "operator_sees": "Everything OK, cells or enzyme too cold",
+   "kind": "silent",
+   "how_to_tell": "get_temperature() over time does not rise",
+   "recovery": "Wait and poll get_temperature() before the read",
+   "label": "code",
+   "source": "set_temperature does not wait: main d176232, cytation5.py:72-85"
+  },
+  {
+   "id": "shaking-stopped",
+   "name": "Shaking stops after 16 minutes",
+   "cause": "The renewal every 16 min fails",
+   "wire": "any error after the first cycle",
+   "exception": "none to the caller, one line in the log (plate_reader_base.py:654)",
+   "operator_sees": "Cells settle although the program thinks it shakes",
+   "kind": "silent",
+   "how_to_tell": "Look at the log or at the plate",
+   "recovery": "Listen to the log; stop_shaking(), setup(), shake()",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:645-654"
+  },
+  {
+   "id": "plate-missing",
+   "name": "No plate on the tray",
+   "cause": "Arm dropped or never delivered it",
+   "wire": "All answers normal",
+   "exception": "none",
+   "operator_sees": "All wells read alike and near empty; images show no well edge",
+   "kind": "silent",
+   "how_to_tell": "Every well is affected. A rotated plate keeps its pattern",
+   "recovery": "Check with a known pattern, or an arm or camera check before the read",
+   "label": "estimate",
+   "source": "No plate-present reply exists in the driver code; a plate sensor was not found in the manuals read"
+  },
+  {
+   "id": "plate-rotated",
+   "name": "Plate turned by 180°",
+   "cause": "Arm put it down the wrong way round",
+   "wire": "All answers normal",
+   "exception": "none",
+   "operator_sees": "Values look good but A1 holds the value of H12",
+   "kind": "silent",
+   "how_to_tell": "Put one odd well (blank in A1 only) on every plate",
+   "recovery": "Check the marker well, read again after turning, or remap the data",
+   "label": "estimate",
+   "source": "Outline is symmetric; no orientation check in the driver"
+  },
+  {
+   "id": "lid-left-on",
+   "name": "Lid still on, or wrong plate type in the program",
+   "cause": "No de-lid step, or wrong Plate object",
+   "wire": "y carries a wrong height; then 0000 or 5A0x",
+   "exception": "none, or BioTekError 0x5A0x",
+   "operator_sees": "Too high OD, foggy image, or the tray jams",
+   "kind": "silent",
+   "how_to_tell": "Offset on all wells, stronger where there is condensation",
+   "recovery": "Open, remove the lid, close(plate) with the right Plate object",
+   "label": "estimate",
+   "source": "Height logic: main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:275-279; Synergy H1 User Manual 8041000N (2021), a sister machine, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf names a lid left on as a cause of 5A0x"
+  },
+  {
+   "id": "plate-too-tall",
+   "name": "24 deep-well plate sent in",
+   "cause": "44.24 mm plate, limit is 25.4 mm",
+   "wire": "The driver sends height 4424 with no complaint. Real answer: not found",
+   "exception": "none from the driver. BioTekError if the machine refuses",
+   "operator_sees": "Plate hits the housing",
+   "kind": "silent",
+   "how_to_tell": "Only the height in the y message shows it",
+   "recovery": "Check plate height + lid <= 25.4 mm before close(). Never send this plate",
+   "label": "measured",
+   "source": "Run on our mock: y04060157806978018301083008548127764424; limit from Cytation 5 Instructions for Use, PN 1321022 Rev A (2015), https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf p.114"
+  },
+  {
+   "id": "tray-state-wrong",
+   "name": "Program and tray disagree",
+   "cause": "Somebody pressed the eject button, or a call failed half way",
+   "wire": "All answers normal",
+   "exception": "none. Main and installed versions do not track the tray",
+   "operator_sees": "Arm puts a plate on a closed door",
+   "kind": "silent",
+   "how_to_tell": "The program has no way to ask the reader where the tray is",
+   "recovery": "Always call open() again just before the arm moves",
+   "label": "code",
+   "source": "main d176232, pylabrobot/agilent/biotek/plate_reader_base.py:173-198; tracking exists only in PR 1751"
+  },
+  {
+   "id": "camera-not-found",
+   "name": "Camera not found",
+   "cause": "Camera USB cable out, wrong driver, camera held by other software",
+   "wire": "Reader link is healthy. The camera link has no device",
+   "exception": "RuntimeError 'No cameras found.', aravis_camera.py:175; wrong serial number :190; busy :198",
+   "operator_sees": "setup() fails although the reader answers",
+   "kind": "loud",
+   "how_to_tell": "Reads work with use_cam=False",
+   "recovery": "Fix the cable or driver, call stop() on the old object first (the port stays open), then setup()",
+   "label": "measured",
+   "source": "Run with a fake Aravis; main d176232, pylabrobot/agilent/biotek/cytation/microscope/aravis_camera.py:175,190,198"
+  },
+  {
+   "id": "aravis-missing",
+   "name": "Camera library not installed",
+   "cause": "Aravis is not on this computer",
+   "wire": "nothing is sent to the camera",
+   "exception": "ImportError, aravis_camera.py:161",
+   "operator_sees": "setup() fails with an install hint",
+   "kind": "loud",
+   "how_to_tell": "Text of the message",
+   "recovery": "Install Aravis, or use_cam=False",
+   "label": "measured",
+   "source": "Run on this computer; main d176232, pylabrobot/agilent/biotek/cytation/microscope/aravis_camera.py:161"
+  },
+  {
+   "id": "camera-no-frame",
+   "name": "Camera stops sending images",
+   "cause": "Camera cable out during a run, or trigger lost",
+   "wire": "Reader answers 0000. No frame",
+   "exception": "TimeoutError, aravis_camera.py:316, after 50 tries (up to about 265 s)",
+   "operator_sees": "Program hangs for minutes, then fails",
+   "kind": "no answer",
+   "how_to_tell": "Reader commands still work",
+   "recovery": "Set max_image_read_attempts=3; stop(), setup(), capture again",
+   "label": "measured",
+   "source": "Run with a fake Aravis and 2 tries; main d176232, pylabrobot/agilent/biotek/cytation/microscope/aravis_camera.py:316, main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:329-343"
+  },
+  {
+   "id": "camera-bad-frame",
+   "name": "Incomplete image",
+   "cause": "USB overload or a poor cable",
+   "wire": "Frame with a status that is not SUCCESS",
+   "exception": "RuntimeError, aravis_camera.py:319, after 50 tries",
+   "operator_sees": "Slow captures, then an error",
+   "kind": "loud",
+   "how_to_tell": "'incomplete frame' in the log",
+   "recovery": "Other USB port or cable, fewer devices on the hub",
+   "label": "measured",
+   "source": "Run with a fake Aravis; main d176232, pylabrobot/agilent/biotek/cytation/microscope/aravis_camera.py:319"
+  },
+  {
+   "id": "blurred",
+   "name": "Image out of focus",
+   "cause": "Wrong focal height, plate not flat, other plate type, cells not settled",
+   "wire": "iF... answered 0000",
+   "exception": "none",
+   "operator_sees": "Soft image; the count is too low or zero",
+   "kind": "silent",
+   "how_to_tell": "Sharpness changes when you step the focus. Dirt does not get sharp in the same place",
+   "recovery": "Focus scan of 5-10 images, keep the sharpest. Reject images below a sharpness limit",
+   "label": "code",
+   "source": "No autofocus in main or installed; main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:460-461. PR 1753 adds one"
+  },
+  {
+   "id": "led-dead",
+   "name": "LED or lamp failed",
+   "cause": "LED cube dead, cube loose, LED cable",
+   "wire": "iL0510 answered 0000",
+   "exception": "none",
+   "operator_sees": "Black or very dark image; count 0",
+   "kind": "silent",
+   "how_to_tell": "Mean grey value near the dark level in all wells and one colour only",
+   "recovery": "Reject images with a too low mean; test another cube",
+   "label": "measured",
+   "source": "Run with a fake Aravis (mean grey 300 of 65535 accepted); no light check in the driver"
+  },
+  {
+   "id": "over-exposed",
+   "name": "White image",
+   "cause": "Exposure or LED too high",
+   "wire": "normal",
+   "exception": "none",
+   "operator_sees": "Pixels at the maximum, cells vanish",
+   "kind": "silent",
+   "how_to_tell": "Histogram is stuck at the top",
+   "recovery": "Check the share of maximum pixels; lower the exposure",
+   "label": "code",
+   "source": "No check in main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:539-640"
+  },
+  {
+   "id": "dirty-bottom",
+   "name": "Dirt, scratch, bubble or water on the well bottom",
+   "cause": "Fingerprints, drops, condensation",
+   "wire": "normal",
+   "exception": "none",
+   "operator_sees": "Dark spots counted as cells, or a grey veil",
+   "kind": "silent",
+   "how_to_tell": "Dirt stays at the same place on the plate after shaking; cells move",
+   "recovery": "Take the picture again after shaking; clean the bottom; filter by size and roundness",
+   "label": "estimate",
+   "source": "Reasoning; the driver has no image check"
+  },
+  {
+   "id": "cells-moving",
+   "name": "Cells not settled",
+   "cause": "Image taken directly after pipetting",
+   "wire": "normal",
+   "exception": "none",
+   "operator_sees": "Cells at different depths, blurred, count changes between images",
+   "kind": "silent",
+   "how_to_tell": "A second image 5 min later gives another count",
+   "recovery": "Wait or spin the plate before imaging",
+   "label": "estimate",
+   "source": "Reasoning; settling time must be measured"
+  },
+  {
+   "id": "objective-mismatch",
+   "name": "Objective list does not match the turret",
+   "cause": "An objective was changed but the settings in the reader were not",
+   "wire": "Reader reports the old list (o1-o6), all status 0000",
+   "exception": "none",
+   "operator_sees": "Wrong scale: the count per mL is wrong by the square of the zoom error (10x in place of 4x: 6.25 times)",
+   "kind": "silent",
+   "how_to_tell": "Measure the well edge or a ruler slide; compare µm per pixel",
+   "recovery": "Correct the list in the maker's software, or give CytationImagingConfig; verify with a scale",
+   "label": "code",
+   "source": "PR 1752 notes that a configured slot is no proof that the objective is fitted"
+  },
+  {
+   "id": "objective-not-listed",
+   "name": "Requested objective or cube not in the list",
+   "cause": "Wrong name in the program, or firmware 1.x read with the old code",
+   "wire": "nothing is sent for it",
+   "exception": "ValueError, microscope.py:399 (objective) or :392 (cube)",
+   "operator_sees": "capture() fails before moving the turret",
+   "kind": "loud",
+   "how_to_tell": "The message prints the list",
+   "recovery": "Use one from the list, or set CytationImagingConfig",
+   "label": "measured",
+   "source": "Run on our mock; main d176232, pylabrobot/agilent/biotek/cytation/microscope/microscope.py:392,399"
+  }
+ ],
+ "open_questions": [
+  "Height of the tray above the bench on a Cytation 5",
+  "Tray travel and its open and close time",
+  "What the reader answers to y with a height above 25.4 mm",
+  "What the reader answers to J when the tray is already out",
+  "What the reader sends when it is asked to read with the tray out",
+  "Does this unit report firmware 1.x or 2.x, and which camera does it hold",
+  "Whether the reader has a plate-present sensor",
+  "Real layout of the result header fields",
+  "Settling time of CHO cells in the chosen sample plate"
+ ]
+}

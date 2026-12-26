@@ -1,0 +1,1038 @@
+{
+  "id": "pf400",
+  "name": "Brooks PreciseFlex 400 (PF400), extended reach, 1160 mm Z, s23 gripper, on a 2.0 m rail",
+  "snapshot": "2026-12-26",
+  "size_mm": {
+    "w": {
+      "value": 235,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.45; foot plate, left-right"
+    },
+    "d": {
+      "value": 201,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.45; foot plate, front-back; arm not included"
+    },
+    "h": {
+      "value": 1439,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.43; 1160 mm Z, without rail"
+    },
+    "h_400": {
+      "value": 679,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.43"
+    },
+    "h_750": {
+      "value": 1029,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.43"
+    },
+    "h_1160_other_manual": {
+      "value": 1472,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (615287 Rev C) p.38; disagrees with 1439"
+    },
+    "column": {
+      "w": {
+        "value": 181.6,
+        "unit": "mm",
+        "label": "measured",
+        "source": "GLB files, pylabrobot/brooks/precise_flex/resource_model, main d176232"
+      },
+      "d": {
+        "value": 124.5,
+        "unit": "mm",
+        "label": "measured",
+        "source": "GLB files, pylabrobot/brooks/precise_flex/resource_model, main d176232"
+      }
+    },
+    "foot_plate_h": {
+      "value": 9.6,
+      "unit": "mm",
+      "label": "measured",
+      "source": "GLB files, pylabrobot/brooks/precise_flex/resource_model, main d176232"
+    },
+    "colours": {
+      "column": "dark blue-grey RGB 33,33,40",
+      "front_strip": "light grey-white with two black vertical seals",
+      "cap_and_plate": "white",
+      "shoulder": "light grey with blue light ring",
+      "links": "white / light grey",
+      "fingers": "bronze-brown, black pads"
+    }
+  },
+  "rail": {
+    "recommended_m": {
+      "value": 2.0,
+      "unit": "m",
+      "label": "estimate",
+      "source": "covers about 2.4-2.6 m of both walls"
+    },
+    "variants": [
+      {
+        "travel": {
+          "value": 1000,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+        },
+        "length": {
+          "value": 1381,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.23-24, travel + 381"
+        },
+        "weight": {
+          "value": 30,
+          "unit": "kg",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+        }
+      },
+      {
+        "travel": {
+          "value": 1500,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+        },
+        "length": {
+          "value": 1881,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.23-24, travel + 381"
+        },
+        "weight": {
+          "value": null,
+          "unit": "kg",
+          "label": "not found",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A)"
+        }
+      },
+      {
+        "travel": {
+          "value": 2000,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+        },
+        "length": {
+          "value": 2381,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.23-24, travel + 381"
+        },
+        "weight": {
+          "value": 60,
+          "unit": "kg",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+        }
+      }
+    ],
+    "body_w": {
+      "value": 206,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.24"
+    },
+    "body_h": {
+      "value": 104.6,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.24"
+    },
+    "carriage_w": {
+      "value": 234,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.24"
+    },
+    "carriage_d": {
+      "value": 234,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.24"
+    },
+    "carriage_top": {
+      "value": 126.2,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.24"
+    },
+    "max_speed": {
+      "value": 750,
+      "unit": "mm/s",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63; older data sheet says 700"
+    },
+    "repeatability": {
+      "value": 0.05,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+    },
+    "side_force_to_withstand": {
+      "value": 200,
+      "unit": "N",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.23"
+    },
+    "mounting": "screwed to a rigid surface, M6 or 1/4-20; floor or table is not named",
+    "cables": "inside the rail, connectors at one end cap",
+    "zero": "middle of travel",
+    "arm_orientation": "90 degree mounting, robot X along the rail; parameter 16050 fifth value -90",
+    "arm_orientation_label": "published options, choice measured"
+  },
+  "weight_kg": {
+    "arm": {
+      "value": 35,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.63; extended, 1160 mm"
+    },
+    "arm_400": {
+      "value": 25,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.63"
+    },
+    "arm_750": {
+      "value": 30,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.63"
+    },
+    "rail_2000": {
+      "value": 60,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+    }
+  },
+  "clearance_mm": {
+    "service": {
+      "value": null,
+      "unit": "mm",
+      "label": "not found",
+      "source": "615287, 658057, 628700"
+    },
+    "turn_plate_strip_landscape": {
+      "value": 252,
+      "unit": "mm",
+      "label": "measured",
+      "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+    },
+    "turn_plate_strip_portrait": {
+      "value": 269,
+      "unit": "mm",
+      "label": "measured",
+      "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+    },
+    "easy_turn_landscape": {
+      "value": 429,
+      "unit": "mm",
+      "label": "measured",
+      "source": "2*sqrt((162+42.74)^2+63.88^2)"
+    },
+    "easy_turn_portrait": {
+      "value": 460,
+      "unit": "mm",
+      "label": "measured",
+      "source": "2*sqrt((162+63.88)^2+42.74^2)"
+    },
+    "turn_strip_default_mounting": {
+      "value": 348,
+      "unit": "mm",
+      "label": "measured",
+      "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+    },
+    "strip_recommended": {
+      "value": 800,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "both walls served with many poses, room for errors"
+    },
+    "strip_minimum_handover": {
+      "value": 600,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "430 mm works with few poses"
+    },
+    "own_column_margin": {
+      "value": 5,
+      "unit": "mm",
+      "label": "code",
+      "source": "features/arm.py _COLUMN_CLEARANCE"
+    },
+    "free_beside_carriage_in_1130_strip": {
+      "value": 448,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "(1130-234)/2; escape route needs 900, see container-room.md"
+    },
+    "shelf_free_height_gripper_only": {
+      "value": 86,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "20 + 46 (code) + 10 lift + 10 air, s23"
+    },
+    "shelf_free_height_with_outer_link": {
+      "value": 125,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "20 + 85.2 (code) + 10 + 10, s23"
+    },
+    "shelf_free_height_recommended": {
+      "value": 200,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "reserve for lid and teaching errors"
+    },
+    "shelf_free_width": {
+      "value": 170,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "open fingers about 157 mm outside"
+    }
+  },
+  "utilities": {
+    "voltage_low": {
+      "value": 100,
+      "unit": "VAC",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.19"
+    },
+    "voltage_high": {
+      "value": 240,
+      "unit": "VAC",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.19"
+    },
+    "power_typical_low": {
+      "value": 100,
+      "unit": "W",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.62"
+    },
+    "power_typical_high": {
+      "value": 175,
+      "unit": "W",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.62"
+    },
+    "power_max": {
+      "value": 400,
+      "unit": "W",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.19"
+    },
+    "power_with_rail_typical": {
+      "value": 200,
+      "unit": "W",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf (663245 Rev A) p.63"
+    },
+    "compressed_air": {
+      "value": 0,
+      "unit": "bar",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B): none needed"
+    },
+    "gas": "none",
+    "tcp_port": {
+      "value": 10100,
+      "unit": "port",
+      "label": "code",
+      "source": "driver/master.py:131"
+    },
+    "noise": {
+      "value": 40,
+      "unit": "dB",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.63, less than"
+    },
+    "heat": {
+      "value": null,
+      "unit": "W",
+      "label": "not found",
+      "source": "615287, 658057, 612736"
+    }
+  },
+  "handover": {
+    "reach_plate_centre": {
+      "value": 734,
+      "unit": "mm",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/3dd476e9-9925-41b4-b17f-0336f29e8bfa/PreciseFlex-400.pdf (612736); straight ahead, s23"
+    },
+    "reach_wrist": {
+      "value": 587.8,
+      "unit": "mm",
+      "label": "code",
+      "source": "l1 302, l2 289, elbow stop 12 degrees"
+    },
+    "reach_plrobot_v23": {
+      "value": 749.76,
+      "unit": "mm",
+      "label": "measured",
+      "source": "work_envelope in main"
+    },
+    "z_range_above_floor_on_rail": [
+      {
+        "z_travel": {
+          "value": 400,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B)"
+        },
+        "column_top": {
+          "value": 805,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "robot height + carriage top"
+        },
+        "grip_low": {
+          "value": 159,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset"
+        },
+        "grip_high": {
+          "value": 559,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; s23"
+        },
+        "fits_under_2348": true
+      },
+      {
+        "z_travel": {
+          "value": 750,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B)"
+        },
+        "column_top": {
+          "value": 1155,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "robot height + carriage top"
+        },
+        "grip_low": {
+          "value": 159,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset"
+        },
+        "grip_high": {
+          "value": 909,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; s23"
+        },
+        "fits_under_2348": true
+      },
+      {
+        "z_travel": {
+          "value": 1160,
+          "unit": "mm",
+          "label": "published",
+          "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B)"
+        },
+        "column_top": {
+          "value": 1565,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "robot height + carriage top"
+        },
+        "grip_low": {
+          "value": 159,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset"
+        },
+        "grip_high": {
+          "value": 1319,
+          "unit": "mm",
+          "label": "estimate",
+          "source": "sum: rail carriage top 126.2 (663245 p.24) + flange plane 77.57 (pf400_manipulator.py) + Z joint + gripper offset; s23"
+        },
+        "fits_under_2348": true
+      }
+    ],
+    "out_of_reach": "about 1300-1700 mm above the floor with the 1160 mm column on a floor rail",
+    "max_depth_behind_front": {
+      "value": 126,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "162 - 36: before the outer link enters"
+    },
+    "window_along_rail_strip_800": {
+      "from": {
+        "value": -150,
+        "unit": "mm",
+        "label": "measured",
+        "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5; from the shoulder, plate 115 mm deep"
+      },
+      "to": {
+        "value": 460,
+        "unit": "mm",
+        "label": "measured",
+        "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+      }
+    },
+    "window_along_rail_strip_1130": {
+      "from": {
+        "value": -140,
+        "unit": "mm",
+        "label": "measured",
+        "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+      },
+      "to": {
+        "value": 220,
+        "unit": "mm",
+        "label": "measured",
+        "source": "own search with PyLabRobot main outlines, 3 degree steps, checked with 2 degrees; see pf400.md section 5"
+      }
+    },
+    "grip_sides": {
+      "microspin": "short sides",
+      "cytomat": "long sides",
+      "cytation5": "long sides"
+    },
+    "payload": {
+      "value": 0.5,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.62, with s23 or v23"
+    },
+    "filled_plate": {
+      "value": 0.25,
+      "unit": "kg",
+      "label": "estimate",
+      "source": "upper value: 120 g liquid + about 100 g plate + 30 g lid"
+    },
+    "spring_only_hold": {
+      "value": 0.2,
+      "unit": "kg",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf (615287 Rev C) p.68"
+    },
+    "grip_force": {
+      "value": 23,
+      "unit": "N",
+      "label": "published",
+      "source": "662842 Rev A"
+    },
+    "jaw_min": {
+      "value": 69,
+      "unit": "mm",
+      "label": "code",
+      "source": "recorded reply pd 16078"
+    },
+    "jaw_max": {
+      "value": 134,
+      "unit": "mm",
+      "label": "code",
+      "source": "recorded reply pd 16077"
+    }
+  },
+  "timings_s": {
+    "z_1160": {
+      "value": 2.5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "500 mm/s"
+    },
+    "turn_180_wrist": {
+      "value": 0.5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "720 deg/s"
+    },
+    "rail_1000": {
+      "value": 1.6,
+      "unit": "s",
+      "label": "estimate",
+      "source": "750 mm/s plus acceleration"
+    },
+    "rail_2000": {
+      "value": 3.0,
+      "unit": "s",
+      "label": "estimate",
+      "source": "750 mm/s plus acceleration"
+    },
+    "jaws": {
+      "value": 0.5,
+      "unit": "s",
+      "label": "estimate",
+      "source": "50 % finger speed"
+    },
+    "one_transfer": {
+      "value": 20,
+      "unit": "s",
+      "label": "estimate",
+      "source": "15-25 s at careful speed"
+    },
+    "motion_timeout": {
+      "value": 60,
+      "unit": "s",
+      "label": "code",
+      "source": "features/arm.py:287"
+    },
+    "reply_timeout": {
+      "value": 30,
+      "unit": "s",
+      "label": "code",
+      "source": "pylabrobot/io/socket.py"
+    },
+    "stop_from_500_mm_s": {
+      "value": 0.4,
+      "unit": "s",
+      "label": "published",
+      "source": "https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf (658057 Rev B) p.37"
+    }
+  },
+  "pylabrobot": {
+    "main_commit": "d176232",
+    "installed": "1.0.0b1",
+    "main_class": "pylabrobot.brooks.precise_flex.PreciseFlex400",
+    "installed_class": "pylabrobot.brooks.precise_flex.PreciseFlex",
+    "use": "main",
+    "rail_pick_place": "NotImplementedError at driver/features/arm.py:442, after the carriage has moved",
+    "simulator_unsupported": "NotImplementedError at driver/simulator.py:130 for every raw command",
+    "works_with_rail_in_simulator": [
+      "setup",
+      "move_to_joint_state",
+      "request_gripper_pose",
+      "gripper open and close"
+    ],
+    "works_with_rail_over_tcp": [
+      "setup",
+      "rail.move_rail",
+      "move_to_location",
+      "move_to_joint_state",
+      "gripper"
+    ],
+    "installed_bug": "pick and place station written with locAngles and emptied by StationType, fixed in main by 77fc9cf32",
+    "open_pull_requests": [
+      "#1524 (general)"
+    ]
+  },
+  "offline": {
+    "official_simulator": "PreciseFlex400(simulation=True), main only; moves only",
+    "tcp_stand_in_possible": true,
+    "proof": "unmodified driver ran setup, home, move, pick, place, crash, lost link against a separate process (measured)",
+    "connection": "driver/master.py:131 creates the socket, connect() at master.py:512 opens it",
+    "rail_sequence": "own moves: fold, rail and above, down, move_to_jaw_position, check width, up"
+  },
+  "model_3d": {
+    "files": "https://github.com/PyLabRobot/pylabrobot/tree/main/pylabrobot/brooks/precise_flex/resource_model",
+    "count": {
+      "value": 17,
+      "unit": "files",
+      "label": "measured",
+      "source": "folder listing"
+    },
+    "format": "GLB, Draco compressed",
+    "unit": "metre",
+    "up": "Z",
+    "origin": "lower left front corner of each part",
+    "licence": "repository MIT; shapes taken from the maker's CAD",
+    "movable": [
+      "z_carriage",
+      "link_1",
+      "link_2",
+      "gripper_body",
+      "jaw_left",
+      "jaw_right"
+    ],
+    "rail_file": null,
+    "held_plate": "make the plate a child of the gripper resource; move the arm root with the rail (measured)"
+  },
+  "faults": [
+    {
+      "id": "hard-envelope",
+      "name": "Arm hits something hard",
+      "cause": "The arm is far from where it should be, usually a crash",
+      "wire": "next command answers `-3100` (hard envelope error)",
+      "exception": "PreciseFlexCollisionError, errors.py:2008",
+      "kind": "loud",
+      "recovery": "See the plate-in-hand recovery in section 8. Remove the obstacle first",
+      "label": "code",
+      "source": "errors.py:1471; 628700 Rev A p.11",
+      "seen": "Arm stops, motor power goes off, Z brake holds",
+      "tell_apart": "`sysState` is no longer 21. With `-3122` power stays on"
+    },
+    {
+      "id": "soft-envelope",
+      "name": "Arm pushes against something",
+      "cause": "Light contact, plate jammed in a nest",
+      "wire": "next command answers `-3122` (soft envelope error)",
+      "exception": "PreciseFlexCollisionError, errors.py:2008",
+      "kind": "loud",
+      "recovery": "Look, move away slowly in the direction it came from",
+      "label": "code",
+      "source": "errors.py:1636; 628700 Rev A p.11",
+      "seen": "Arm stops, power stays on",
+      "tell_apart": "`sysState` still 21"
+    },
+    {
+      "id": "slow-collision",
+      "name": "Slow collision",
+      "cause": "Contact at low speed",
+      "wire": "next command answers `-3147` (abnormal envelope error)",
+      "exception": "PreciseFlexServoError, errors.py:2002. `is_collision` is **False**",
+      "kind": "loud",
+      "recovery": "Same as hard-envelope",
+      "label": "code",
+      "source": "errors.py:1814",
+      "seen": "Same as a crash",
+      "tell_apart": "Only the number. Our code must list -3147 itself"
+    },
+    {
+      "id": "over-torque",
+      "name": "Motor overloaded or stalled",
+      "cause": "Finger pressed on a rigid part, tight joint, load too heavy",
+      "wire": "`-3101` output saturated, `-3104` duty cycle exceeded, `-3105` motor stalled",
+      "exception": "PreciseFlexServoError; for -3101 and -3105 PreciseFlexCollisionError",
+      "kind": "loud",
+      "recovery": "Open the way, cool down, power on, home only if no plate is held",
+      "label": "code",
+      "source": "errors.py:1481, 1497, 1507",
+      "seen": "Joint does not finish; -3104 switches power off",
+      "tell_apart": "-3104 comes after long load, -3105 at once"
+    },
+    {
+      "id": "joint-limit",
+      "name": "Joint outside its limit",
+      "cause": "Arm was pushed by hand, or it stopped past a limit",
+      "wire": "`-1012` (joint out-of-range)",
+      "exception": "OutOfRangeOfMotionError, errors.py:2031 (not a PreciseFlexError), after one automatic recovery try",
+      "kind": "loud",
+      "recovery": "`recover_axes_within_limits()` for Z, shoulder, elbow, gripper. Wrist and rail: by hand",
+      "label": "code",
+      "source": "errors.py:826; arm.py:1502, 1667",
+      "seen": "Arm makes a small correcting move by itself, or refuses all moves",
+      "tell_apart": "`wherej` shows the joint outside the range"
+    },
+    {
+      "id": "unreachable",
+      "name": "Target cannot be reached",
+      "cause": "Machine placed too far, too near, or behind the column",
+      "wire": "**nothing is sent**: PyLabRobot refuses first. A raw command would get `-1039` too close or `-1040` too far",
+      "exception": "IKError or ValueError from kinematics.py / arm.py:1400",
+      "kind": "loud",
+      "recovery": "Change the layout or the elbow side",
+      "label": "measured",
+      "source": "scripts run against main; errors.py:934, 938",
+      "seen": "Arm does not move",
+      "tell_apart": "The text names the reason: annulus, soft limit, column"
+    },
+    {
+      "id": "estop",
+      "name": "Emergency stop pressed",
+      "cause": "A person or a safety circuit",
+      "wire": "`-1028` (hard E-stop) or `-1602`; `sysState` 15",
+      "exception": "PreciseFlexPowerError, errors.py:1989",
+      "kind": "loud",
+      "recovery": "Release the button, check people and plate, then the plate-in-hand recovery",
+      "label": "code",
+      "source": "errors.py:890, 1175; 658057 Rev B p.36-37",
+      "seen": "Motors off after about 0.5 s, Z brake holds, elbow and wrist can be pushed by hand",
+      "tell_apart": "`sysState` 15 appears only here"
+    },
+    {
+      "id": "power-off",
+      "name": "Motor power lost",
+      "cause": "Fuse, supply fault, power request from elsewhere",
+      "wire": "`-1046` (power not enabled) or `-1600`; `sysState` 7",
+      "exception": "PreciseFlexNotReadyError (-1046) or PreciseFlexPowerError (-1600)",
+      "kind": "loud",
+      "recovery": "`hp 1`, `attach 1`, then decide about homing",
+      "label": "code",
+      "source": "errors.py:962, 1167",
+      "seen": "Arm limp except Z; spring closes the gripper",
+      "tell_apart": "`sysState` 7, not 15"
+    },
+    {
+      "id": "not-homed",
+      "name": "Not homed",
+      "cause": "After every controller restart the gripper motor has lost its position",
+      "wire": "`-1021` (robot not homed); `pd 2800` answers `0 0`",
+      "exception": "PreciseFlexNotReadyError, errors.py:1982",
+      "kind": "loud",
+      "recovery": "Home **only with an empty gripper**: homing opens the jaws",
+      "label": "code",
+      "source": "errors.py:862; 662842 Rev A; master.py:822",
+      "seen": "Arm refuses to move",
+      "tell_apart": "`pd 2800`"
+    },
+    {
+      "id": "not-attached",
+      "name": "Not attached",
+      "cause": "Another client or the pendant has the arm",
+      "wire": "`-1009` (no robot attached) or `-1007`",
+      "exception": "PreciseFlexNotReadyError",
+      "kind": "loud",
+      "recovery": "`attach 1`; find out who took it",
+      "label": "code",
+      "source": "errors.py:778, 810",
+      "seen": "Arm refuses to move",
+      "tell_apart": "`attach` answers 0"
+    },
+    {
+      "id": "empty-grip-pick",
+      "name": "Pick finds no plate",
+      "cause": "Nest empty, or plate moved",
+      "wire": "`pickplate` answers `0 0`",
+      "exception": "PreciseFlexError code -1, arm.py:2064",
+      "kind": "loud",
+      "recovery": "Look for the plate before the next step",
+      "label": "measured",
+      "source": "stand-in run with unmodified driver; arm.py:2062",
+      "seen": "Arm goes back up with an empty gripper",
+      "tell_apart": "Code is -1 with the text 'no plate present'. -1 is also used for reading errors, so check the text"
+    },
+    {
+      "id": "empty-grip-jaws",
+      "name": "Jaws close on nothing with `close()`",
+      "cause": "Our own pick sequence, plate not there",
+      "wire": "`GraspPlate` answers `0 0`",
+      "exception": "**none**, only a log warning, gripper.py:225-232",
+      "kind": "silent",
+      "recovery": "Our own code must check width and `IsFullyClosed`",
+      "label": "code",
+      "source": "gripper.py:225",
+      "seen": "Jaws closed, program goes on",
+      "tell_apart": "Read the jaw width after every grip"
+    },
+    {
+      "id": "dropped",
+      "name": "Plate falls on the way",
+      "cause": "Too little force, wet plate, bump, power loss with a heavy plate",
+      "wire": "all answers stay `0`",
+      "exception": "**none**",
+      "kind": "silent",
+      "recovery": "Check after each lift and before each place. Stop, clean, log cells as lost",
+      "label": "estimate",
+      "source": "no code path in arm.py/gripper.py checks the plate during a move",
+      "seen": "Plate on the floor",
+      "tell_apart": "`IsFullyClosed` gives -1 (jaws run closed), or jaw width has shrunk"
+    },
+    {
+      "id": "crooked",
+      "name": "Plate gripped crooked or too high",
+      "cause": "Nest a few mm off, plate not seated",
+      "wire": "all answers normal",
+      "exception": "**none**",
+      "kind": "silent",
+      "recovery": "Put down on a flat place, grip again",
+      "label": "estimate",
+      "source": "PyLabRobot reads only the jaw position",
+      "seen": "Plate tilted, may spill or jam at the next nest",
+      "tell_apart": "Jaw width can differ by some mm, or not at all. Camera or a machine's own sensor"
+    },
+    {
+      "id": "nest-moved",
+      "name": "Machine moved a few mm",
+      "cause": "Service, cleaning, vibration",
+      "wire": "normal at first; later perhaps `-3122`",
+      "exception": "none, or PreciseFlexCollisionError",
+      "kind": "silent",
+      "recovery": "Teach that station again",
+      "label": "estimate",
+      "source": "PyLabRobot has no taught-position store and no check",
+      "seen": "Plate scrapes, tilts, or sits beside its nest",
+      "tell_apart": "The same station fails again and again, others work"
+    },
+    {
+      "id": "stuck-at-nest",
+      "name": "Plate sticks when lifted or placed",
+      "cause": "Tight nest, lid caught",
+      "wire": "`-3122` or `-3105` on the next command, or nothing",
+      "exception": "PreciseFlexCollisionError or none",
+      "kind": "loud",
+      "recovery": "Lower, open, look. Do not pull harder",
+      "label": "estimate",
+      "source": "errors.py:1636, 1507",
+      "seen": "Machine or plate is lifted with the arm",
+      "tell_apart": "Happens at Z only, right after the grip"
+    },
+    {
+      "id": "link-lost",
+      "name": "Network cable pulled while moving",
+      "cause": "Cable, switch, PC",
+      "wire": "connection closes, or no reply",
+      "exception": "PreciseFlexError -1 'Empty reply from device.' (master.py:288), then ConnectionAbortedError; if the line is only dead: TimeoutError after 30 s",
+      "kind": "no answer",
+      "recovery": "Do not repeat the command. Reconnect with `setup(skip_home=True)`, read `wherej`, compare with the target",
+      "label": "measured",
+      "source": "stand-in run; pylabrobot/io/socket.py",
+      "seen": "**The arm finishes the move it accepted.** Then it stands still",
+      "tell_apart": "The next command also fails"
+    },
+    {
+      "id": "restarted",
+      "name": "Controller restarted",
+      "cause": "Power cut, watchdog",
+      "wire": "old link dead; new link works, `pd 2800` = `0 0`",
+      "exception": "as link-lost, then PreciseFlexNotReadyError -1021",
+      "kind": "no answer",
+      "recovery": "`setup(skip_home=True)`, find out about the plate, then home",
+      "label": "code",
+      "source": "658057 Rev B p.26; errors.py:862",
+      "seen": "Shoulder light blinks once per second",
+      "tell_apart": "`sysState` 7 and not homed"
+    },
+    {
+      "id": "wrong-width",
+      "name": "Wrong `closed_gripper_position`",
+      "cause": "Set-up mistake by the user",
+      "wire": "all normal",
+      "exception": "**none**",
+      "kind": "silent",
+      "recovery": "Measure once per gripper",
+      "label": "code",
+      "source": "gripper.py:115-126",
+      "seen": "Every grip is too loose or too tight by the same amount",
+      "tell_apart": "A gauge block of known width reads wrong"
+    },
+    {
+      "id": "lying-readings",
+      "name": "Encoder battery down",
+      "cause": "Old battery, cable off for long",
+      "wire": "`-3128` (latched)",
+      "exception": "PreciseFlexServoError",
+      "kind": "loud",
+      "recovery": "Service: new battery and calibration",
+      "label": "code",
+      "source": "errors.py:1673; 628700 Rev A",
+      "seen": "Arm refuses to move, positions are not valid",
+      "tell_apart": "Only this number"
+    },
+    {
+      "id": "second-client",
+      "name": "Second program connects",
+      "cause": "Two programs use port 10100",
+      "wire": "second connection is refused",
+      "exception": "ConnectionRefusedError or TimeoutError at setup",
+      "kind": "loud",
+      "recovery": "One owner only; others ask that program",
+      "label": "code",
+      "source": "master.py `_locked_exchange` docstring",
+      "seen": "First program keeps working",
+      "tell_apart": "First link still answers `nop`"
+    },
+    {
+      "id": "rail-obstacle",
+      "name": "RAIL: something lies in the way of the carriage",
+      "cause": "Tool, bottle, person, open drawer",
+      "wire": "`MoveRail` was already answered `0`; the **next** command gives `-3100`, `-3122` or `-3147`",
+      "exception": "PreciseFlexCollisionError or PreciseFlexServoError, but raised by the next, innocent command",
+      "kind": "loud",
+      "recovery": "Clear the rail, `sysState`, then the plate-in-hand recovery",
+      "label": "measured",
+      "source": "stand-in run (reply invented by us from the published codes); errors.py:1471",
+      "seen": "Carriage stops short; column may lean",
+      "tell_apart": "`wherej` value 6 is not the value asked for; the arm joints are where they should be"
+    },
+    {
+      "id": "rail-wrong-station",
+      "name": "RAIL: right arm pose, wrong rail position",
+      "cause": "Mistyped number, old station table, two stations mixed up",
+      "wire": "all normal",
+      "exception": "**none**",
+      "kind": "silent",
+      "recovery": "Stop all machines, find the plate, correct the record",
+      "label": "estimate",
+      "source": "arm.py:1791 moves the rail to any number it gets; no name of a machine is checked",
+      "seen": "Plate is put into the wrong machine or beside it",
+      "tell_apart": "Compare `wherej` value 6 with the station table. Barcode, or the plate sensor of the machine that expects it (Cytomat `er 31`)"
+    },
+    {
+      "id": "rail-not-at-station",
+      "name": "RAIL: controller says the rail is not at the station",
+      "cause": "Pick or place sent before the matching `MoveRail`",
+      "wire": "`-2853` (rail not at correct station)",
+      "exception": "PreciseFlexError, base class",
+      "kind": "loud",
+      "recovery": "Send `Rail` and `MoveRail` first",
+      "label": "code",
+      "source": "errors.py:1420",
+      "seen": "Arm does not move",
+      "tell_apart": "Only this number. It can only appear with `pickplate`/`placeplate`"
+    },
+    {
+      "id": "rail-position-lost",
+      "name": "RAIL: zero position lost after service",
+      "cause": "Battery wires off, new carriage board, configuration files replaced, calibrated at the wrong end stop",
+      "wire": "`-3128` or nothing at all",
+      "exception": "PreciseFlexServoError, or **none**",
+      "kind": "silent",
+      "recovery": "Calibrate at the stop on the connector side; test on a fixed mark",
+      "label": "published",
+      "source": "663245 Rev A (carriage board, calibration); 670845 Rev A p.14, 23",
+      "seen": "Every station is shifted by the same distance along the rail",
+      "tell_apart": "All stations wrong by one equal shift. A single moved machine gives one wrong station"
+    },
+    {
+      "id": "rail-axis-wrong",
+      "name": "RAIL: rail runs along the other axis in software",
+      "cause": "Robot turned on the carriage, parameter 16050 not changed",
+      "wire": "all normal",
+      "exception": "**none**; PyLabRobot does not read this value",
+      "kind": "silent",
+      "recovery": "Set the fifth value of 16050 to -90 for a rail along X",
+      "label": "published",
+      "source": "615287 Rev C p.64; 663245 Rev A, mounting check",
+      "seen": "`wherec` and PyLabRobot disagree, plate goes far off",
+      "tell_apart": "Push the carriage 300 mm while holding the gripper: X and Y must stay within 10 mm (maker's test)"
+    },
+    {
+      "id": "rail-moves-arm-out",
+      "name": "RAIL: carriage drives while the arm reaches into a machine",
+      "cause": "Program sends a rail move without folding the arm",
+      "wire": "`0`, later perhaps `-3100`",
+      "exception": "none, or PreciseFlexCollisionError",
+      "kind": "silent",
+      "recovery": "Fold the arm before every rail move; our own check",
+      "label": "code",
+      "source": "rail.py `move_rail` and arm.py:1791 check no obstacle and no arm pose",
+      "seen": "Gripper is dragged through a machine",
+      "tell_apart": "Happens at the start of a rail move"
+    },
+    {
+      "id": "rail-refused-late",
+      "name": "RAIL: pick refused after the carriage already moved",
+      "cause": "PyLabRobot main calls `move_rail` before it refuses",
+      "wire": "`Rail`, `MoveRail`, `GraspData` are answered `0`",
+      "exception": "NotImplementedError, arm.py:442",
+      "kind": "loud",
+      "recovery": "Do not call these methods on a rail arm. Use our own sequence",
+      "label": "measured",
+      "source": "stand-in run: rail went from -300 to 250, then the error",
+      "seen": "Carriage has travelled, no pick",
+      "tell_apart": "Rail stands at the new place, plate still in the nest"
+    }
+  ],
+  "open_questions": [
+    "TCS command manual and source not readable (HTTP 500)",
+    "no recorded messages of an arm with a rail or 1160 mm Z",
+    "mass of the empty 24 deep-well plate",
+    "gripper mass, weight of the 1.5 m rail, free space at the rail connector end",
+    "column height: two maker manuals differ by 33 mm",
+    "exact place of the foot plate on the carriage",
+    "speed at which medium spills",
+    "user decision: rail in the middle leaves no walkway or escape route",
+    "user decision: one or two turning places, s23 or v23"
+  ]
+}

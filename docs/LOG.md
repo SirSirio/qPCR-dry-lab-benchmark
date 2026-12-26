@@ -1310,3 +1310,25 @@ error is the larger of the observed spread and curve-plus-Poisson error; below 1
 outside its range), textbook+careful and random+careful none; level 3 — textbook misses the
 inhibited sample on **all 20 seeds** (reads ~10× low), careful none. The bracket the plan expected.
 16 tests, slowest chain 3.5 s.
+
+## 2026-12-26 — Cell workcell: research for a digital model of a multi-machine lab
+
+A second project beside the qPCR benchmark. Goal, decisions and open points:
+`docs/plans/13-cell-workcell-state.md`. Research only; nothing of the workcell is built.
+
+What was done: one agent per subject wrote a report in `docs/equipment/deep-dive/` (index in its README):
+Cytomat, MicroSpin, Cytation 5, Hamilton STAR, mock servers, 3D and hand-overs, container room, PF400.
+Reports on a plate sealer and a tube capper were still running when this entry was written. The working
+test servers are in `prototypes/` (throwaway proofs).
+
+What the result was: the real PyLabRobot drivers talked to separate mock processes for the MicroSpin, STAR,
+Cytation 5 and Cytomat. On Windows the serial machines need one start-up line. The project's 516 tests also
+passed against PyLabRobot `main` d176232 (some child processes may have used the installed copy).
+
+What was surprising: a clog on the STAR is silent by default; a running MicroSpin spin cannot be aborted with
+the same driver object; `lh.move_plate` fails after gripping when the target is off the deck; PyLabRobot
+refuses pick and place for a PF400 on a rail.
+
+Decided by Sirio: "digital model" as the term; one mock server per machine; three modes (healthy, known
+faults, hidden faults); the arm in the centre with machines on both long walls; everything automated, nobody
+inside; a plate sealer and an LVL SAFE capper/decapper join the list; focus on automation.

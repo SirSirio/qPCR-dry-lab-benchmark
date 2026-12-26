@@ -1,0 +1,1919 @@
+{
+ "id": "integration-3d",
+ "name": "Several machines in one PyLabRobot 3D scene, and plate hand-over",
+ "snapshot": "2026-12-26",
+ "versions": {
+  "installed": "1.0.0b1 in .venv",
+  "main": "d176232 (2026-12-24), also calls itself 1.0.0b1"
+ },
+ "viewer": {
+  "model_sources_in_order": [
+   "resource.mesh {path, units, up}",
+   "resource.reference_glb with Viewer3D(models_root=...)",
+   "<resource.model>.glb in the package",
+   "box"
+  ],
+  "origin": "left front bottom corner of the resource; X right, Y back, Z up",
+  "resource_units": "mm",
+  "glb_units": "m",
+  "smallest_model_on_screen": {
+   "value": 8,
+   "unit": "px",
+   "label": "code",
+   "source": "visualizer3D/static/appearance.js:323"
+  },
+  "moves_collected_for": {
+   "value": 0.05,
+   "unit": "s",
+   "label": "code",
+   "source": "visualizer3D/server.py SCENE_DEBOUNCE_S"
+  },
+  "file_port": {
+   "value": 1338,
+   "unit": "port",
+   "label": "code",
+   "source": "visualizer3D/server.py Viewer3D.__init__"
+  },
+  "websocket_port": {
+   "value": 2122,
+   "unit": "port",
+   "label": "code",
+   "source": "visualizer3D/server.py Viewer3D.__init__"
+  },
+  "pr1484_files_work_with_installed": true,
+  "declared_joints_move_standing_machines": false,
+  "gltf_animations_played": false
+ },
+ "models_3d": [
+  {
+   "id": "cytomat-2-c450-lin",
+   "file": "pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 572,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+    },
+    "d": {
+     "value": 687,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+    },
+    "h": {
+     "value": 905,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+    }
+   },
+   "triangles": {
+    "value": 28344,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+   },
+   "bytes": {
+    "value": 98008,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/thermo_cytomat.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": 572,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "d": {
+     "value": 511,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "h": {
+     "value": 905,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": 176,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [
+    {
+     "node": "JOINT_Rear_automatic_gate",
+     "axis": "z",
+     "type": "prismatic",
+     "min": {
+      "value": 0,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 62,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 347.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 503,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 659,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    },
+    {
+     "node": "JOINT_Right_manual_door",
+     "axis": "z",
+     "type": "revolute",
+     "min": {
+      "value": 0,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 100,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 538,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 32,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 467,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    },
+    {
+     "node": "JOINT_Radial_shovel",
+     "axis": "y",
+     "type": "prismatic",
+     "min": {
+      "value": -305.5,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 0,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 347.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 310.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 150,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    },
+    {
+     "node": "JOINT_Handler_height",
+     "axis": "z",
+     "type": "prismatic",
+     "min": {
+      "value": -3,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 504,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 347.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 310.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 150,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    },
+    {
+     "node": "JOINT_Handler_rotation",
+     "axis": "z",
+     "type": "revolute",
+     "min": {
+      "value": -34,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 193,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 347.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 310.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 138,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    }
+   ],
+   "note": "Depth includes the rear plate station; the cabinet alone is 572 x 511."
+  },
+  {
+   "id": "heraeus-cytomat-2c",
+   "file": "pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 491,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+    },
+    "d": {
+     "value": 710,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+    },
+    "h": {
+     "value": 1101,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+    }
+   },
+   "triangles": {
+    "value": 20676,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+   },
+   "bytes": {
+    "value": 76276,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/storage/cytomat/resource_model/heraeus_cytomat.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [],
+   "note": "Five empty joint markers."
+  },
+  {
+   "id": "cytation-5",
+   "file": "pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 416,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+    },
+    "d": {
+     "value": 514.5,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+    },
+    "h": {
+     "value": 445,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+    }
+   },
+   "triangles": {
+    "value": 7360,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+   },
+   "bytes": {
+    "value": 35820,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": 416,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "d": {
+     "value": 514,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "h": {
+     "value": 445,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": 0.5,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [
+    {
+     "node": "JOINT_Plate drawer",
+     "axis": "y",
+     "type": "prismatic",
+     "min": {
+      "value": -155,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 0,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 208,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 85.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 116.25,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    },
+    {
+     "node": "JOINT_Upper front service hatch",
+     "axis": "x",
+     "type": "revolute",
+     "min": {
+      "value": -62,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 0,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 249.6,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 8.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 395,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    }
+   ],
+   "note": "Maker size: data sheet 5994-3580EN, checked in plate-reader.md."
+  },
+  {
+   "id": "cytation-1",
+   "file": "pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 416,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+    },
+    "d": {
+     "value": 514.5,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+    },
+    "h": {
+     "value": 445,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+    }
+   },
+   "triangles": {
+    "value": 7280,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+   },
+   "bytes": {
+    "value": 35636,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_1.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [],
+   "note": null
+  },
+  {
+   "id": "cytation-microscope-module",
+   "file": "pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 180,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+    },
+    "d": {
+     "value": 160,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+    },
+    "h": {
+     "value": 160,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+    }
+   },
+   "triangles": {
+    "value": 42448,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+   },
+   "bytes": {
+    "value": 145996,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_microscope_module.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [],
+   "note": null
+  },
+  {
+   "id": "microspin",
+   "file": "pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 406,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+    },
+    "d": {
+     "value": 406.2,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+    },
+    "h": {
+     "value": 381,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": -12.5,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+    },
+    "y": {
+     "value": 0.1,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+    }
+   },
+   "triangles": {
+    "value": 5816,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+   },
+   "bytes": {
+    "value": 25612,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions MicroSpin.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": 406,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "d": {
+     "value": 406,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "h": {
+     "value": 381,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": 0.2,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [
+    {
+     "node": "JOINT_Centrifuge access door",
+     "axis": "x",
+     "type": "revolute",
+     "min": {
+      "value": -95,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 0,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 190.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 284.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 339.1,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    },
+    {
+     "node": "JOINT_Two-bucket rotor",
+     "axis": "z",
+     "type": "continuous",
+     "min": {
+      "value": 0,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "max": {
+      "value": 180,
+      "unit": "deg",
+      "label": "estimate",
+      "source": "marker in the GLB, not verified by the maker"
+     },
+     "point_mm": {
+      "x": {
+       "value": 190.5,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "y": {
+       "value": 154.6,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      },
+      "z": {
+       "value": 255.3,
+       "unit": "mm",
+       "label": "estimate",
+       "source": "marker in the GLB"
+      }
+     }
+    }
+   ],
+   "note": "Shape is wrong according to microspin.md: the real machine is a cylinder with a door sliding about the vertical axis. PyLabRobot's class is 381 x 406.4 x 381."
+  },
+  {
+   "id": "clariostar-pr1484",
+   "file": "pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb",
+   "where": "PR 1484, commit d0f554fa6",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Junyu Chen",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 450,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+    },
+    "d": {
+     "value": 510.3,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+    },
+    "h": {
+     "value": 400,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+    }
+   },
+   "triangles": {
+    "value": 7120,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+   },
+   "bytes": {
+    "value": 33524,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/legacy/plate_reading/bmg_labtech/resource_model/bmg_clariostar.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": 450,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "d": {
+     "value": 510,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "h": {
+     "value": 400,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": 0.3,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [],
+   "empty_joint_markers": [],
+   "note": "Empty markers for plate drawer (145 mm) and service hood."
+  },
+  {
+   "id": "clariostar-main",
+   "file": "pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb",
+   "where": "main d176232 only; CLARIOstarPlus.glb is the same",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Camillo Moschner",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 450,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+    },
+    "d": {
+     "value": 510,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+    },
+    "h": {
+     "value": 400,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+    },
+    "y": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+    }
+   },
+   "triangles": {
+    "value": 3274,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+   },
+   "bytes": {
+    "value": 87892,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/CLARIOstar.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": 450,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "d": {
+     "value": 510,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    },
+    "h": {
+     "value": 400,
+     "unit": "mm",
+     "label": "published",
+     "source": "docs/equipment/equipment.json"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [
+    "clariostar_plate_holder.glb (separate file)"
+   ],
+   "empty_joint_markers": [],
+   "note": null
+  },
+  {
+   "id": "clariostar-plate-holder",
+   "file": "pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb",
+   "where": "main d176232 only",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Camillo Moschner",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 190.8,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+    },
+    "d": {
+     "value": 225.8,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+    },
+    "h": {
+     "value": 10.1,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": -43,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+    },
+    "y": {
+     "value": -17.2,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+    },
+    "z": {
+     "value": -4.2,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+    }
+   },
+   "triangles": {
+    "value": 224,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+   },
+   "bytes": {
+    "value": 8788,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/bmg_labtech/clariostar/resource_model/clariostar_plate_holder.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [
+    "the whole file"
+   ],
+   "empty_joint_markers": [],
+   "note": null
+  },
+  {
+   "id": "starlet",
+   "file": "pylabrobot/hamilton/star/resource_model/STARlet.glb",
+   "where": "installed and main d176232",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Camillo Moschner",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 1130,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+    },
+    "d": {
+     "value": 792.6,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+    },
+    "h": {
+     "value": 903,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+    },
+    "y": {
+     "value": -6.8,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+    }
+   },
+   "triangles": {
+    "value": 15834,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+   },
+   "bytes": {
+    "value": 136440,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/hamilton/star/resource_model/STARlet.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [
+    "x arm",
+    "channels",
+    "iSWAP links, gripper, fingers (separate files)"
+   ],
+   "empty_joint_markers": [],
+   "note": "Class size in PyLabRobot: 1130 x 785.8 x 903."
+  },
+  {
+   "id": "star",
+   "file": "pylabrobot/hamilton/star/resource_model/STAR.glb",
+   "where": "installed and main d176232",
+   "licence": "MIT (repository); none stated in the file",
+   "author": "Camillo Moschner",
+   "units": "m",
+   "up_axis": "Z",
+   "front": "-Y",
+   "size_mm": {
+    "w": {
+     "value": 1667,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+    },
+    "d": {
+     "value": 792.6,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+    },
+    "h": {
+     "value": 903,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+    }
+   },
+   "min_corner_mm": {
+    "x": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+    },
+    "y": {
+     "value": -6.8,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+    },
+    "z": {
+     "value": 0,
+     "unit": "mm",
+     "label": "measured",
+     "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+    }
+   },
+   "triangles": {
+    "value": 18644,
+    "unit": "count",
+    "label": "measured",
+    "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+   },
+   "bytes": {
+    "value": 92608,
+    "unit": "bytes",
+    "label": "measured",
+    "source": "measured from pylabrobot/hamilton/star/resource_model/STAR.glb"
+   },
+   "maker_size_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "docs/equipment/equipment.json has no size"
+    }
+   },
+   "difference_mm": {
+    "w": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "d": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    },
+    "h": {
+     "value": null,
+     "unit": "mm",
+     "label": "not found",
+     "source": "file minus maker size"
+    }
+   },
+   "moving_parts": [
+    "same as starlet"
+   ],
+   "empty_joint_markers": [],
+   "note": null
+  }
+ ],
+ "tree": [
+  {
+   "machine": "STARlet",
+   "api": "v1 STARDevice, with legacy LiquidHandler",
+   "is_resource": true,
+   "plate_place": "deck sites"
+  },
+  {
+   "machine": "Cytomat",
+   "api": "legacy Incubator",
+   "is_resource": true,
+   "plate_place": "loading_tray (PlateHolder)",
+   "care": "racks have location None"
+  },
+  {
+   "machine": "Cytation 5",
+   "api": "v1 Cytation5",
+   "is_resource": false,
+   "plate_place": "plate_holder without a parent",
+   "care": "make a body resource; needs pylibftdi to construct in the installed version"
+  },
+  {
+   "machine": "MicroSpin",
+   "api": "legacy Centrifuge",
+   "is_resource": true,
+   "plate_place": "bucket1, bucket2",
+   "care": "both at 0,0,0"
+  },
+  {
+   "machine": "CLARIOstar",
+   "api": "v1 CLARIOstarDevice, main only",
+   "is_resource": true,
+   "plate_place": "plate_holder, moved by the drawer"
+  }
+ ],
+ "handover": {
+  "plate_centre_mm": {
+   "cytomat_2_lin_bench": {
+    "x": {
+     "value": 252.5,
+     "unit": "mm",
+     "label": "published",
+     "source": "cytomat.json, maker drawing PS 90629"
+    },
+    "y": {
+     "value": 616,
+     "unit": "mm",
+     "label": "published",
+     "source": "cytomat.json, maker drawing PS 90629"
+    },
+    "z": {
+     "value": 214,
+     "unit": "mm",
+     "label": "published",
+     "source": "cytomat.json, maker drawing PS 90629"
+    }
+   },
+   "cytomat_2_lin_under_bench": {
+    "x": {
+     "value": 347.5,
+     "unit": "mm",
+     "label": "published",
+     "source": "cytomat.json, maker drawing PS 50118298; x = 572 - 224.5, y = 511 + 105"
+    },
+    "y": {
+     "value": 616,
+     "unit": "mm",
+     "label": "published",
+     "source": "cytomat.json, maker drawing PS 50118298; x = 572 - 224.5, y = 511 + 105"
+    },
+    "z": {
+     "value": 654,
+     "unit": "mm",
+     "label": "published",
+     "source": "cytomat.json, maker drawing PS 50118298; x = 572 - 224.5, y = 511 + 105"
+    }
+   },
+   "cytation_5_drawer_out": {
+    "x": {
+     "value": 208,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "GLB marker, not verified"
+    },
+    "y": {
+     "value": -67,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "plate-reader.md: from the drawing of the sister machine Synergy H1"
+    },
+    "z": {
+     "value": 116,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "GLB marker, not verified"
+    }
+   },
+   "microspin": {
+    "x": {
+     "value": 190.5,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "GLB rotor marker"
+    },
+    "y": {
+     "value": 75,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "microspin.json, range 75 to 115"
+    },
+    "z": {
+     "value": 245,
+     "unit": "mm",
+     "label": "estimate",
+     "source": "microspin.json, +/- 20"
+    }
+   }
+  },
+  "journal_steps": [
+   "planned",
+   "in_hand",
+   "placed",
+   "uncertain"
+  ],
+  "recommended": "own hand_over function; the plate's parent is the hand while it travels",
+  "coordinate_destination_error_mm": {
+   "x": {
+    "value": 116.215,
+    "unit": "mm",
+    "label": "measured",
+    "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11; equals deck.location in the STARlet"
+   },
+   "y": {
+    "value": 97.8,
+    "unit": "mm",
+    "label": "measured",
+    "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11; equals deck.location in the STARlet"
+   },
+   "z": {
+    "value": 80.5,
+    "unit": "mm",
+    "label": "measured",
+    "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11; equals deck.location in the STARlet"
+   }
+  }
+ },
+ "timings_s": {
+  "build_tree": {
+   "value": 0.27,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "viewer_start": {
+   "value": 0.28,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "page_ready": {
+   "value": 1.8,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "location_change_to_client_max": {
+   "value": 0.002,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "plate_move_to_client_min": {
+   "value": 0.063,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run, main d176232"
+  },
+  "plate_move_to_client_max": {
+   "value": 0.078,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run, main d176232"
+  },
+  "full_scene_min": {
+   "value": 0.417,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "full_scene_max": {
+   "value": 0.647,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run, main d176232"
+  },
+  "sleep_1ms_really_a": {
+   "value": 0.0154,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "sleep_1ms_really_b": {
+   "value": 0.0079,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run, main d176232"
+  },
+  "collision_boxes_deck": {
+   "value": 0.0019,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "collision_boxes_room": {
+   "value": 0.0053,
+   "unit": "s",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  }
+ },
+ "performance": {
+  "resources": {
+   "value": 3883,
+   "unit": "count",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "draw_calls": {
+   "value": 181,
+   "unit": "count",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "scene_message": {
+   "value": 1708873,
+   "unit": "bytes",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "frame_median": {
+   "value": 17.6,
+   "unit": "ms",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  "frame_p95": {
+   "value": 27.4,
+   "unit": "ms",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  }
+ },
+ "tests": {
+  "installed_passed": {
+   "value": 516,
+   "unit": "count",
+   "label": "measured",
+   "source": "project suite in 6 processes, 1 deselected"
+  },
+  "main_passed": {
+   "value": 516,
+   "unit": "count",
+   "label": "measured",
+   "source": "same suite, PYTHONPATH at an extract of d176232, 1 deselected"
+  },
+  "duration_installed": {
+   "value": 221,
+   "unit": "s",
+   "label": "measured",
+   "source": "6 processes"
+  },
+  "duration_main": {
+   "value": 221,
+   "unit": "s",
+   "label": "measured",
+   "source": "6 processes"
+  }
+ },
+ "pylabrobot": {
+  "recommendation": "pin main by full commit hash for the new cell project; leave the qPCR project on the installed version"
+ },
+ "faults": [
+  {
+   "id": "move-outside-deck",
+   "name": "Destination is not under the deck",
+   "cause": "get_location_wrt only answers inside one subtree",
+   "wire": null,
+   "exception": "ValueError, resources/resource.py:409",
+   "kind": "loud",
+   "recovery": "use hand_over; clear the held plate of the liquid handler",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  {
+   "id": "return-home-not-drawn",
+   "name": "A part that returns to its first place stays away on screen",
+   "cause": "_placed_as_kept drops the location",
+   "wire": "state message with empty locations",
+   "exception": null,
+   "kind": "silent",
+   "recovery": "use main (commit 4cf4dc630) or return 0.1 mm away",
+   "label": "measured",
+   "source": "visualizer3D/server.py:370-375"
+  },
+  {
+   "id": "blank-page-after-move",
+   "name": "A page opened after a hand-over draws nothing",
+   "cause": "child listed before its parent in the kept scene",
+   "wire": "scene message",
+   "exception": "browser TypeError, static/world.js:55",
+   "kind": "silent",
+   "recovery": "rebuild the scene when the order is wrong",
+   "label": "measured",
+   "source": "installed and main; also in the qPCR workcell"
+  },
+  {
+   "id": "shared-port",
+   "name": "Two viewers on one port",
+   "cause": "allow_reuse_address on Windows",
+   "wire": "HTTP 404 for a model",
+   "exception": null,
+   "kind": "silent",
+   "recovery": "give every program its own ports",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  {
+   "id": "rack-location",
+   "name": "Wrong absolute place of an incubator site",
+   "cause": "racks are added with location None",
+   "wire": null,
+   "exception": "NoLocationError for the rack, nothing for its sites",
+   "kind": "silent",
+   "recovery": "set rack.location",
+   "label": "measured",
+   "source": "legacy/storage/incubator.py:90"
+  },
+  {
+   "id": "coordinate-move",
+   "name": "Plate filed in the wrong place after a move to a Coordinate",
+   "cause": "deck.location is subtracted although the value is relative to the deck",
+   "wire": null,
+   "exception": null,
+   "kind": "silent",
+   "recovery": "do not use a Coordinate when the deck is inside a STAR device",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  },
+  {
+   "id": "cytation-needs-usb-library",
+   "name": "Cytation5 cannot be created",
+   "cause": "pylibftdi is missing",
+   "wire": null,
+   "exception": "RuntimeError, io/ftdi.py:105",
+   "kind": "loud",
+   "recovery": "use main with port=",
+   "label": "measured",
+   "source": "scratch run 2026-12-26, installed 1.0.0b1, Windows 11"
+  }
+ ],
+ "open_questions": [
+  "Cytomat 2 bench or under-bench version? The GLB shows under-bench (station at 654 mm)",
+  "True tray height of the Cytation 5",
+  "Which plate goes to the reader? A 24 deep-well plate is 44.24 mm high, the Cytation 5 takes 25.4 mm",
+  "True bucket positions of the MicroSpin",
+  "Which arm serves machines out of the STAR's reach?",
+  "Will PR 1484 be merged, and with separate moving parts?",
+  "Not tested: turned deck, two decks, real mock servers, long runs"
+ ]
+}

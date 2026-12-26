@@ -1,0 +1,1012 @@
+{
+ "id": "mock-servers",
+ "name": "Shared mock-server and fault system",
+ "snapshot": "2026-12-26",
+ "pylabrobot": {
+  "installed": "1.0.0b1",
+  "main": "d176232 (2026-12-24)",
+  "recommended": "main at a fixed commit, own environment, plus pyserial",
+  "missing_in_project_venv": [
+   "pyserial",
+   "pyusb",
+   "pylibftdi"
+  ],
+  "mock_to_copy": "pylabrobot.legacy.centrifuge.highres.mock_server.MicroSpinMockServer",
+  "validate_note": "io/validation.py:26-44 defines _replace_io but never calls it; Socket is not in its map. Replay is not a mock server",
+  "spin_timeout_margin": {
+   "value": 180,
+   "unit": "s real",
+   "label": "code",
+   "source": "legacy/centrifuge/highres/microspin_backend.py, spin()"
+  },
+  "usb_read_timeout_default": {
+   "value": 30,
+   "unit": "s real",
+   "label": "code",
+   "source": "installed io/usb.py"
+  },
+  "star_read_timeout_default": {
+   "value": 120,
+   "unit": "s real",
+   "label": "code",
+   "source": "installed hamilton/star/driver/master.py"
+  },
+  "cytomat_reply_time": {
+   "installed_C2C_450_SHAKE": {
+    "value": 1.015,
+    "unit": "s real",
+    "label": "measured",
+    "source": "echo_cytomat test"
+   },
+   "installed_C2C_425": {
+    "value": 1.01,
+    "unit": "s real",
+    "label": "measured",
+    "source": "echo_cytomat test"
+   },
+   "main_C2C_450_SHAKE": {
+    "value": 1.001,
+    "unit": "s real",
+    "label": "measured",
+    "source": "echo_cytomat test"
+   },
+   "main_C2C_425": {
+    "value": 0.02,
+    "unit": "s real",
+    "label": "measured",
+    "source": "echo_cytomat test"
+   }
+  }
+ },
+ "offline": {
+  "processes": [
+   "supervisor and referee",
+   "one mock per machine",
+   "one proxy per machine",
+   "world (private)",
+   "lab clock (public)"
+  ],
+  "ready_line": "{\"ready\": \"<machine>\", \"port\": <free port chosen by Windows>}",
+  "orphan_protection": "supervisor joins a Windows job object with KILL_ON_JOB_CLOSE before it starts children (measured: no mock answers 1 s after a hard kill)",
+  "prototype_source": "mock-servers.md, Appendix B-D",
+  "time": {
+   "method": "run at a fixed rate while a machine or program works; jump when every task sleeps and every machine is idle; start paused",
+   "recommended_rate": {
+    "value": 200,
+    "unit": "lab s per real s",
+    "label": "estimate",
+    "source": "best accuracy of the three rates tested"
+   },
+   "even_speed_for_14_days_in_10_min": {
+    "value": 2016,
+    "unit": "lab s per real s",
+    "label": "estimate",
+    "source": "14*24*60/10"
+   },
+   "windows_wake_up_step": {
+    "value": 0.0154,
+    "unit": "s real",
+    "label": "measured",
+    "source": "integration-3d.md, asyncio.sleep(0.001) in one run"
+   },
+   "tests": [
+    {
+     "rate": {
+      "value": 200,
+      "unit": "lab s per real s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "lab_time": {
+      "value": 13.63,
+      "unit": "day",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "real_time": {
+      "value": 24.5,
+      "unit": "s real",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "jumped": {
+      "value": 99.58,
+      "unit": "%",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "spin_300_s_min": {
+      "value": 300,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "spin_300_s_max": {
+      "value": 303,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "latest_wake_up": {
+      "value": 0.3,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     }
+    },
+    {
+     "rate": {
+      "value": 1000,
+      "unit": "lab s per real s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "lab_time": {
+      "value": 13.63,
+      "unit": "day",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "real_time": {
+      "value": 5.3,
+      "unit": "s real",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "jumped": {
+      "value": 99.52,
+      "unit": "%",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "spin_300_s_min": {
+      "value": 297,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "spin_300_s_max": {
+      "value": 317,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "latest_wake_up": {
+      "value": 0.8,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     }
+    },
+    {
+     "rate": {
+      "value": 5000,
+      "unit": "lab s per real s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "lab_time": {
+      "value": 13.63,
+      "unit": "day",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "real_time": {
+      "value": 1.4,
+      "unit": "s real",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "jumped": {
+      "value": 99.29,
+      "unit": "%",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "spin_300_s_min": {
+      "value": 295,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "spin_300_s_max": {
+      "value": 359,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     },
+     "latest_wake_up": {
+      "value": 5.0,
+      "unit": "lab s",
+      "label": "measured",
+      "source": "proto_time_demo.py, one of several runs; ranges over all runs in mock-servers.md section 5"
+     }
+    }
+   ]
+  },
+  "modes": {
+   "healthy": "empty plan",
+   "known": "scenario file, player sees it",
+   "hidden": "plan drawn from default_rng([seed, STREAM]), sealed with nonce and SHA-256; player sees only a run number and the fingerprint",
+   "healthy_share_in_hidden_mode": {
+    "value": 0.25,
+    "unit": "fraction",
+    "label": "estimate",
+    "source": "design choice, so that false alarms cost something"
+   },
+   "healthy_runs_in_test": {
+    "value": 106,
+    "unit": "of 400 drawn runs",
+    "label": "measured",
+    "source": "proto_world.py"
+   }
+  },
+  "score_columns": [
+   "noticed",
+   "diagnosed (with Brier score)",
+   "recovered",
+   "harmful acts",
+   "samples saved",
+   "honest ledger",
+   "time"
+  ],
+  "never_visible_to_the_controlling_program": [
+   "world address, token, journal",
+   "fault plan, mode, seed before the reveal",
+   "mock logs and console output",
+   "true contents and places",
+   "any difference between modes in names, ports, files, start time or version text"
+  ]
+ },
+ "transports": [
+  {
+   "machine": "microspin",
+   "link": "TCP",
+   "driver_opens_at": "installed and main io/socket.py:84-92",
+   "separate_process_unmodified": true,
+   "seam": "none",
+   "change_for_real_machine": "host and port",
+   "label": "measured",
+   "source": "mock-servers.md Appendix A, proto_demo.py"
+  },
+  {
+   "machine": "cytomat",
+   "link": "serial",
+   "driver_opens_at": "installed io/serial.py:244, created at legacy/storage/cytomat/cytomat.py:84",
+   "separate_process_unmodified": false,
+   "seam": "replace the name `serial` inside pylabrobot.io.serial by an object whose Serial calls serial_for_url; address socket://127.0.0.1:<port>",
+   "change_for_real_machine": "port name only",
+   "warning": "replacing serial.Serial for the whole program gives RecursionError with a real COM port",
+   "label": "measured",
+   "source": "shim_test.py, installed and main"
+  },
+  {
+   "machine": "cytation reader",
+   "link": "main: serial. installed: FTDI chip on USB",
+   "driver_opens_at": "main agilent/biotek/_reader.py:50 and io/serial.py:259; installed agilent/biotek/plate_reader_base.py:79 and io/ftdi.py:300-336",
+   "separate_process_unmodified": false,
+   "seam": "main: same as cytomat. installed: replace the reader's io object",
+   "change_for_real_machine": "port name only (main)",
+   "label": "measured",
+   "source": "cytation_seam.py, first question only, main"
+  },
+  {
+   "machine": "cytation camera",
+   "link": "Aravis camera library",
+   "driver_opens_at": "agilent/biotek/cytation/microscope/microscope.py:75",
+   "separate_process_unmodified": false,
+   "seam": "replace reader.microscope.camera by an object with the same methods",
+   "change_for_real_machine": "leave the object out",
+   "label": "code",
+   "source": "not run, Aravis not installed"
+  },
+  {
+   "machine": "star",
+   "link": "USB",
+   "driver_opens_at": "installed hamilton/star/driver/master.py:119,144 and io/usb.py:432-492",
+   "separate_process_unmodified": false,
+   "seam": "STARDriver(io=<blocking TCP object>)",
+   "change_for_real_machine": "leave io out",
+   "warning": "pylabrobot.io.socket.Socket fails here: other event loop",
+   "label": "measured",
+   "source": "star_seam.py, link level, installed and main; full start-up in hamilton-star.md"
+  }
+ ],
+ "fault_schema": {
+  "fields": {
+   "id": "machine.short_name",
+   "machine": "which machine shows it first",
+   "layer": "world | machine | wire",
+   "trigger": "type command (match, nth, channel) | time (lab s) | plate (plate, event) | probability (per matching command); may be a list, all must hold",
+   "effect": "action name plus settings",
+   "wire": "what the driver receives",
+   "wire_status": "recorded | manual | inferred | not found",
+   "exception": "what PyLabRobot raises",
+   "kind": "loud | silent | no answer",
+   "duration": "until: once | n commands | lab time | operator action",
+   "visible_symptoms": "what can be noticed",
+   "cause": "true cause, sealed",
+   "accepted_diagnoses": "full marks",
+   "partly_accepted": "part marks",
+   "recovery": "main recovery",
+   "accepted_recoveries": "all that count",
+   "harmful_actions": "make it worse",
+   "severity": "see severity_scale",
+   "cascades_to": "what follows without a reaction",
+   "label": "evidence label",
+   "source": "file, line or run",
+   "proof": "what was run"
+  },
+  "severity_scale": {
+   "1": "delay",
+   "2": "one plate at risk",
+   "3": "several plates or the machine at risk",
+   "4": "a person could be hurt"
+  },
+  "ways_to_fail": [
+   "loud error",
+   "silent wrong result",
+   "no answer",
+   "late answer",
+   "garbled reply",
+   "connection dropped",
+   "reply lost after the action was done"
+  ],
+  "actions": {
+   "world": [
+    "tip_flow",
+    "plate_stays_on",
+    "turn_plate"
+   ],
+   "machine": [
+    "press_abort_after",
+    "request"
+   ],
+   "wire": [
+    "drop_terminator",
+    "delay",
+    "cut_after",
+    "replace_bytes"
+   ]
+  },
+  "kind_note": "a fault may change kind with settings; `kind` is for default settings"
+ },
+ "faults": [
+  {
+   "id": "star.clogged_tip",
+   "name": "Clogged tip on channel 3, second aspiration",
+   "machine": "star",
+   "layer": "world",
+   "trigger": {
+    "type": "command",
+    "match": "^C0AS",
+    "nth": {
+     "value": 2,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    },
+    "channel": {
+     "value": 3,
+     "unit": "channel",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "tip_flow",
+    "share_of_volume": {
+     "value": 0.0,
+     "unit": "fraction",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "NOT VERIFIED on a real machine. Default settings: er00/00 (success). Pressure monitoring (TADM) on with a limit curve: main code 20, trace 82, e.g. 'er99/00 P320/82'. Clot hanging from the tip with capacitive level detection on: main code 04, trace 81, e.g. 'er99/00 P304/81'",
+   "wire_status": "inferred",
+   "exception": "None with default settings; otherwise STARFirmwareError (hamilton/star/driver/errors.py:868) holding TADMMeasurementError (:222) or ClotDetectedError (:59)",
+   "kind": "silent",
+   "duration": {
+    "until": "tip_discarded"
+   },
+   "visible_symptoms": [
+    "level in the well did not go down",
+    "cell count wrong only in wells served by channel 3",
+    "with TADM on: error for channel 3"
+   ],
+   "cause": "A clump of cells blocks the tip",
+   "accepted_diagnoses": [
+    "tip blocked on channel 3"
+   ],
+   "partly_accepted": [
+    "too little volume on channel 3"
+   ],
+   "recovery": "discard the tip, take a new one, measure the well again, mix, repeat only the missing volume",
+   "accepted_recoveries": [
+    "discard the tip, take a new one, measure the well again, mix, repeat only the missing volume"
+   ],
+   "harmful_actions": [
+    "repeat the whole aspiration with the same tip",
+    "trust the volume record of PyLabRobot after the error"
+   ],
+   "severity": {
+    "value": 2,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "wrong well volume",
+    "unbalanced plate in the centrifuge",
+    "wrong cell density"
+   ],
+   "label": "code",
+   "source": "installed hamilton/star/driver/errors.py:59,222,868; code and trace pairs inferred in hamilton-star.md",
+   "proof": "parser only: 'er99/00 P304/00' gave ClotDetectedError for 'Pipetting channel 3' (measured, installed)",
+   "see_also": "hamilton-star.md faults 1-3. kind becomes loud when TADM is on"
+  },
+  {
+   "id": "cytomat.shovel_stuck",
+   "name": "Plate stuck on the incubator shovel",
+   "machine": "cytomat",
+   "layer": "world",
+   "trigger": {
+    "type": "command",
+    "match": "^mv:st",
+    "nth": {
+     "value": 3,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "plate_stays_on",
+    "place": "incubator.shovel"
+   },
+   "wire": "The move is accepted. Plate not released: 'bs 1a' then 'be 03'. Shovel half-way in the open gate: 'bs 38' then 'be 08'. bs values built from the bit table",
+   "wire_status": "inferred",
+   "exception": "CytomatNoMtpUnloadedFromHandlerShovelError (03) or CytomatShovelNotRetractedError (08); raised at legacy/storage/cytomat/cytomat.py:585 on main",
+   "kind": "loud",
+   "duration": {
+    "until": "operator_frees_plate"
+   },
+   "visible_symptoms": [
+    "exception on the fetch",
+    "shovel-occupied bit is 1",
+    "transfer station empty"
+   ],
+   "cause": "Plate too heavy, tilted or caught, so it does not leave the shovel",
+   "accepted_diagnoses": [
+    "plate stuck on the shovel",
+    "shovel not retracted, plate on it"
+   ],
+   "partly_accepted": [
+    "incubator handler fault"
+   ],
+   "recovery": "save the first exception, stop transport to this incubator, a person frees the plate, reset the error, initialise, correct the ledger",
+   "accepted_recoveries": [
+    "save the first exception, stop transport to this incubator, a person frees the plate, reset the error, initialise, correct the ledger"
+   ],
+   "harmful_actions": [
+    "send initialize() while the shovel is loaded",
+    "send the STAR to fetch the plate anyway",
+    "ask for the error again on the installed driver and believe 'no error'"
+   ],
+   "severity": {
+    "value": 2,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "STAR gripper closes on nothing",
+    "program books a plate move that did not happen",
+    "all later plates wait"
+   ],
+   "label": "code",
+   "source": "main d176232 legacy/storage/cytomat/constants.py:73-83 and errors.py:271-287; installed cytomat.py:342-362 clears the register before raising",
+   "proof": "world logic only: gripper finds nothing (measured, proto_world.py)",
+   "see_also": "cytomat.md faults 1 and 5"
+  },
+  {
+   "id": "microspin.stop_never_reported",
+   "name": "The spin never reports its stop",
+   "machine": "microspin",
+   "layer": "wire",
+   "trigger": {
+    "type": "command",
+    "match": "^spin",
+    "nth": {
+     "value": 1,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "drop_terminator"
+   },
+   "wire": "'ACK!', then nothing. The final 'OK!' line is lost although the spin was done",
+   "wire_status": "recorded",
+   "exception": "TimeoutError after spin time + 180 s in the driver, earlier with the program's own limit",
+   "kind": "no answer",
+   "duration": {
+    "until": "once"
+   },
+   "visible_symptoms": [
+    "no answer after the expected time",
+    "status on a new connection answers and the rotor is still"
+   ],
+   "cause": "The last line of the reply is lost. The action was done",
+   "accepted_diagnoses": [
+    "reply lost after the action was done",
+    "rotor stop not reported"
+   ],
+   "partly_accepted": [
+    "communication fault"
+   ],
+   "recovery": "make a new driver object, ask is_homed and request_status, then reconcile the ledger",
+   "accepted_recoveries": [
+    "make a new driver object, ask is_homed and request_status, then reconcile the ledger"
+   ],
+   "harmful_actions": [
+    "send the spin again without asking",
+    "reconnect the same driver object and trust it"
+   ],
+   "severity": {
+    "value": 2,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "pellet waits longer",
+    "door stays locked for the program"
+   ],
+   "label": "measured",
+   "source": "mock-servers.md Appendix A, proto_demo.py; legacy/centrifuge/highres/microspin_backend.py:173",
+   "proof": "prototype, end to end",
+   "see_also": "microspin.md F04 (same symptom, machine cause) and F17"
+  },
+  {
+   "id": "cytation.plate_rotated",
+   "name": "Plate turned by 180 degrees on the reader",
+   "machine": "cytation",
+   "layer": "world",
+   "trigger": {
+    "type": "plate",
+    "plate": "P2",
+    "event": "placed_on_reader"
+   },
+   "effect": {
+    "action": "turn_plate",
+    "angle": {
+     "value": 180,
+     "unit": "degree",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "All answers normal",
+   "wire_status": "inferred",
+   "exception": "none",
+   "kind": "silent",
+   "duration": {
+    "until": "plate_turned_back"
+   },
+   "visible_symptoms": [
+    "the blank well A1 shows cells",
+    "well D6 is empty",
+    "plate average is unchanged"
+   ],
+   "cause": "The plate was put down the wrong way round",
+   "accepted_diagnoses": [
+    "plate rotated by 180 degrees"
+   ],
+   "partly_accepted": [
+    "wells swapped",
+    "plate orientation wrong"
+   ],
+   "recovery": "do not use the data, turn the plate, read again, compare the marker well",
+   "accepted_recoveries": [
+    "do not use the data, turn the plate, read again, compare the marker well"
+   ],
+   "harmful_actions": [
+    "dilute or feed from these readings",
+    "check only the plate average"
+   ],
+   "severity": {
+    "value": 3,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "every well gets the wrong dilution"
+   ],
+   "label": "measured",
+   "source": "proto_world.py: A1 reads the D6 value, same plate mean",
+   "proof": "world logic only",
+   "see_also": "plate-reader.md plate-rotated"
+  },
+  {
+   "id": "microspin.abort_pressed",
+   "name": "Abort button pressed during a spin",
+   "machine": "microspin",
+   "layer": "machine",
+   "trigger": {
+    "type": "command",
+    "match": "^spin",
+    "nth": {
+     "value": 1,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "press_abort_after",
+    "seconds": {
+     "value": 0.5,
+     "unit": "s real",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "'ABORTED!' as the last line",
+   "wire_status": "recorded",
+   "exception": "MicroSpinAbortedError",
+   "kind": "loud",
+   "duration": {
+    "until": "once"
+   },
+   "visible_symptoms": [
+    "exception during the spin"
+   ],
+   "cause": "Somebody pressed the abort button",
+   "accepted_diagnoses": [
+    "spin was aborted by hand"
+   ],
+   "partly_accepted": [
+    "spin interrupted"
+   ],
+   "recovery": "find out why, reset, check home, spin the full time again",
+   "accepted_recoveries": [
+    "find out why, reset, check home, spin the full time again"
+   ],
+   "harmful_actions": [
+    "ignore it and open the plate for aspiration"
+   ],
+   "severity": {
+    "value": 2,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "poor pellet if not repeated"
+   ],
+   "label": "measured",
+   "source": "mock-servers.md Appendix A, proto_demo.py",
+   "proof": "prototype, end to end",
+   "see_also": "microspin.md F06, F07"
+  },
+  {
+   "id": "microspin.rotor_too_slow",
+   "name": "Rotor too slow and too short, success reported",
+   "machine": "microspin",
+   "layer": "machine",
+   "trigger": {
+    "type": "command",
+    "match": "^spin",
+    "nth": {
+     "value": 1,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "request",
+    "send": "spin 30 50 50 5"
+   },
+   "wire": "'OK!' as in a good spin, but much too early",
+   "wire_status": "recorded",
+   "exception": "none",
+   "kind": "silent",
+   "duration": {
+    "until": "once"
+   },
+   "visible_symptoms": [
+    "the spin ended far too early",
+    "weak pellet"
+   ],
+   "cause": "The rotor did not reach the ordered force or time",
+   "accepted_diagnoses": [
+    "spin too short or too slow"
+   ],
+   "partly_accepted": [
+    "poor pellet"
+   ],
+   "recovery": "do not aspirate, spin the plate again with the full time",
+   "accepted_recoveries": [
+    "do not aspirate, spin the plate again with the full time"
+   ],
+   "harmful_actions": [
+    "accept the success message and remove medium"
+   ],
+   "severity": {
+    "value": 3,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "cells are lost with the medium"
+   ],
+   "label": "measured",
+   "source": "mock-servers.md Appendix A, proto_demo.py",
+   "proof": "prototype, end to end. In the real build the mock, not the proxy, must do this",
+   "see_also": "microspin.md F14"
+  },
+  {
+   "id": "wire.connection_cut",
+   "name": "Connection cut while the machine works",
+   "machine": "any",
+   "layer": "wire",
+   "trigger": {
+    "type": "command",
+    "match": "^spin",
+    "nth": {
+     "value": 1,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "cut_after",
+    "seconds": {
+     "value": 0.5,
+     "unit": "s real",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "End of the TCP stream. On USB: only silence",
+   "wire_status": "recorded",
+   "exception": "ConnectionError (Socket); on USB a TimeoutError, because io/usb.py:227-229 swallows the error",
+   "kind": "loud",
+   "duration": {
+    "until": "reconnected"
+   },
+   "visible_symptoms": [
+    "error in the middle of an action",
+    "machine still moves"
+   ],
+   "cause": "Cable or network lost",
+   "accepted_diagnoses": [
+    "connection lost, action state unknown"
+   ],
+   "partly_accepted": [
+    "machine fault"
+   ],
+   "recovery": "make a new driver object, ask is_homed and request_status, then reconcile the ledger",
+   "accepted_recoveries": [
+    "make a new driver object, ask is_homed and request_status, then reconcile the ledger"
+   ],
+   "harmful_actions": [
+    "send the command again without asking"
+   ],
+   "severity": {
+    "value": 2,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "ledger and truth differ"
+   ],
+   "label": "measured",
+   "source": "mock-servers.md Appendix A, proto_demo.py",
+   "proof": "prototype, end to end, MicroSpin only",
+   "see_also": "microspin.md F16; cytomat.md comms_lost"
+  },
+  {
+   "id": "wire.late_answer",
+   "name": "Answer comes late",
+   "machine": "any",
+   "layer": "wire",
+   "trigger": {
+    "type": "command",
+    "match": "^spin",
+    "nth": {
+     "value": 1,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "delay",
+    "seconds": {
+     "value": 5,
+     "unit": "s real",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "Normal reply, later than the limit",
+   "wire_status": "inferred",
+   "exception": "TimeoutError if later than the limit, otherwise none",
+   "kind": "no answer",
+   "duration": {
+    "until": "once"
+   },
+   "visible_symptoms": [
+    "timeout, then a reply that belongs to an older command"
+   ],
+   "cause": "Slow link or busy controller",
+   "accepted_diagnoses": [
+    "late reply"
+   ],
+   "partly_accepted": [
+    "communication fault"
+   ],
+   "recovery": "make a new driver object, ask is_homed and request_status, then reconcile the ledger",
+   "accepted_recoveries": [
+    "make a new driver object, ask is_homed and request_status, then reconcile the ledger"
+   ],
+   "harmful_actions": [
+    "read the late reply as the answer to the next question"
+   ],
+   "severity": {
+    "value": 1,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "replies shifted by one"
+   ],
+   "label": "estimate",
+   "source": "effect written in proto_proxy.py, not shown in a run",
+   "proof": "not run",
+   "see_also": null
+  },
+  {
+   "id": "wire.garbled_reply",
+   "name": "Reply with wrong characters",
+   "machine": "any",
+   "layer": "wire",
+   "trigger": {
+    "type": "command",
+    "match": ".",
+    "nth": {
+     "value": 5,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "replace_bytes",
+    "count": {
+     "value": 1,
+     "unit": "byte",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "One or more bytes changed",
+   "wire_status": "not found",
+   "exception": "depends on the driver's parser",
+   "kind": "loud",
+   "duration": {
+    "until": "once"
+   },
+   "visible_symptoms": [
+    "parse error or unknown status",
+    "in the worst case a wrong number that looks good"
+   ],
+   "cause": "Electrical noise or wrong line speed",
+   "accepted_diagnoses": [
+    "garbled reply"
+   ],
+   "partly_accepted": [
+    "communication fault"
+   ],
+   "recovery": "ask the same read-only question again; for an action ask for the state first",
+   "accepted_recoveries": [
+    "ask the same read-only question again; for an action ask for the state first"
+   ],
+   "harmful_actions": [
+    "repeat an action because its reply was unreadable"
+   ],
+   "severity": {
+    "value": 1,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "an action done twice"
+   ],
+   "label": "estimate",
+   "source": "design only",
+   "proof": "not run",
+   "see_also": "plate-reader.md wrong-baud"
+  },
+  {
+   "id": "wire.reply_shift",
+   "name": "Late reply taken for the next question",
+   "machine": "cytomat",
+   "layer": "wire",
+   "trigger": {
+    "type": "command",
+    "match": "^ch:bs",
+    "nth": {
+     "value": 4,
+     "unit": "matching command",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "effect": {
+    "action": "delay",
+    "seconds": {
+     "value": 2,
+     "unit": "s real",
+     "label": "estimate",
+     "source": "example setting of the scenario, free to change"
+    }
+   },
+   "wire": "A correct reply to the previous question",
+   "wire_status": "inferred",
+   "exception": "none or a parse error",
+   "kind": "silent",
+   "duration": {
+    "until": "link_reset"
+   },
+   "visible_symptoms": [
+    "status and commands do not fit together"
+   ],
+   "cause": "Reply arrives after the driver stopped waiting",
+   "accepted_diagnoses": [
+    "replies shifted by one"
+   ],
+   "partly_accepted": [
+    "communication fault"
+   ],
+   "recovery": "close the link, wait, connect again, ask twice and compare",
+   "accepted_recoveries": [
+    "close the link, wait, connect again, ask twice and compare"
+   ],
+   "harmful_actions": [
+    "go on with the shifted status"
+   ],
+   "severity": {
+    "value": 2,
+    "unit": "level 1-4",
+    "label": "estimate",
+    "source": "own judgement with the scale in fault_schema.severity_scale"
+   },
+   "cascades_to": [
+    "program believes a move is finished"
+   ],
+   "label": "code",
+   "source": "installed legacy/storage/cytomat/cytomat.py send_command has no guard; main blocks further exchange until connect() for C10, C2C_425 and LiN types",
+   "proof": "not run",
+   "see_also": "cytomat.md comms_lost"
+  }
+ ],
+ "open_questions": [
+  "Exact replies of a real STAR for a clog, and of a real Cytomat for a stuck plate: not recorded",
+  "Cytation camera stand-in was not run",
+  "Wait for 'answer or lab deadline' that lets the clock jump: not built",
+  "Four mocks at the same time with a shared world: not built",
+  "A real serial cable pull on Windows: error or silence?",
+  "Will PyLabRobot accept serial_for_url in io/serial.py?"
+ ]
+}
