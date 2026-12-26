@@ -19,6 +19,7 @@ Each report has a `.md` for people and a `.json` with the same numbers for code 
 | [pf400](pf400.md) | Brooks PreciseFlex 400 arm and its rail | done |
 | [plate-sealer](plate-sealer.md) | Azenta a4S roll heat sealer | done |
 | [tube-capper](tube-capper.md) | LVL SAFE CAP and Azenta IntelliXcap 96 capper/decapper | done |
+| [layout-rules](layout-rules.md) | Rules for placing the machines, and layout F against E | done |
 
 ## The seven findings that change the design
 

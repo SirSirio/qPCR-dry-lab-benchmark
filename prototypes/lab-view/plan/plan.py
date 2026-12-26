@@ -1,14 +1,16 @@
+"""Folding paths of the arm for the lab view: from the folded pose to 220 mm in front of every place, with the collision
+check of the layout (../../container-room). Reads layout_f.json and extras.json (parts that only the drawing adds), writes
+paths.json. Takes a few minutes. Run: python plan.py"""
 import sys, json, math, os, heapq, time
 sys.dont_write_bytecode=True
-H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(H,"container-room"))
-import numpy as np, layout_e as E
+H=os.path.dirname(os.path.abspath(__file__)); C0=os.path.join(H,"..","..","container-room"); sys.path.insert(0,C0)
+import numpy as np, layout_e as E, layout_f
 from concurrent.futures import ProcessPoolExecutor
-D=json.load(open(os.path.join(H,"container-room","layout_e.json")))
-X=json.load(open(os.path.join(H,"extras.json")))
-json.dump(X,open(os.path.join(H,"extras_all.json"),"w"))
-B,T=E.build()
+D=json.load(open(os.path.join(C0,"layout_f.json"))); X=json.load(open(os.path.join(H,"extras.json")))
+E.BAND=E.BAND[:3]+((-20,40),)                       # the carried thing may be 60 mm high (a tip box), not only 47 mm
+B,T=layout_f.build()
 SOL=[q for q in B if q["kind"]=="solid" and q["id"]!="rail"]+X
-SK={"STARlet nest":["starlet_bracket"],"BenchCel nest":["benchcel_bracket"],"BenchCel nest, turned plate":["benchcel_bracket"],"Cytation 5":["reader_tray"],"Freezer STX44-DF":["freezer_tray"],"Cytomat cold, below":["cold_tray"],"Cytomat warm, above":["warm_tray"]}
+SK={"STARlet nest":["starlet_bracket"],"BenchCel nest":["benchcel_bracket"],"Freezer STX44-DF":["freezer_tray"],"Cytomat cold, below":["cold_tray"],"Cytomat warm, above":["warm_tray"]}
 G=E.GRID; SH=G[0].shape
 def clear(P,s,j,z,skip=(),ztop=None):
     j=np.atleast_2d(j); return E.pose(SOL,P,s,j[:,0],j[:,1],j[:,2],z,skip,ztop)
@@ -20,7 +22,7 @@ def dens(a,b,step=1.5):
     n=max(2,int(math.ceil(np.max(np.abs(np.degrees(b-a)))/step))+1); return a+(b-a)*np.linspace(0,1,n)[:,None]
 def job(a):
     e,home=a; name=e["station"]; t=T[name]; d=e["gripper_points"]; short=e["grip"]=="short sides"; yaw=math.atan2(d[1],d[0]); skip=tuple(t["skip"])+tuple(SK.get(name,()))
-    P=E.parts(short); C=E.parts(short,3); best=None; out=[]
+    P=E.parts(short); C=E.parts(short,3); out=[]
     for s in e["full_path_at_shoulder_x"]:
         free=E.pose(SOL,C,s,*G,t["z"]); F=free>=E.MARG
         # dijkstra from home over the grid, prefer air
@@ -70,10 +72,13 @@ def job(a):
                 turn=sum(float(np.abs(R[n+1]-R[n]).max()) for n in range(len(R)-1))
                 out.append(dict(s=s,sg=sg,air_in=mi,air_fold=ma,turn=round(math.degrees(turn)),way=[[round(math.degrees(v),3) for v in r] for r in R]))
     out.sort(key=lambda o:-(min(o["air_in"],o["air_fold"],120)-o["turn"]/6))
-    return name,d,e["grip"],out[:1]
+    best={}                                              # one path for each rail position; drop the ones with much less air than the best
+    for o in out: best.setdefault(o["s"],o)
+    air=lambda o:min(o["air_in"],o["air_fold"]); top=max((min(air(o),60) for o in best.values()),default=0)
+    return name,d,e["grip"],[o for k,o in sorted(best.items()) if air(o)>=top/2]
 if __name__=="__main__":
     t0=time.time()
-    with ProcessPoolExecutor(6) as ex:
+    with ProcessPoolExecutor(10) as ex:
         A,Bm=ex.map(travel,(True,False)); m=np.minimum(A,Bm)
         print("travel best air",m.max(),flush=True)
         # largest free component for each grip
@@ -91,5 +96,5 @@ if __name__=="__main__":
         res=[]
         for n,d,g,o in ex.map(job,J):
             print(n,d,g,[(v["s"],v["sg"],round(v["air_in"]),round(v["air_fold"]),v["turn"],len(v["way"])) for v in o],round(time.time()-t0),flush=True)
-            res.append(dict(station=n,dir=d,grip=g,best=o[0] if o else None))
+            res.append(dict(station=n,dir=d,grip=g,ways=o))
     json.dump(dict(home=hj,home_air=float(mm.max()),paths=res),open(os.path.join(H,"paths.json"),"w"),indent=1)

@@ -85,12 +85,13 @@ def dmap(SOL, a, c, skip):
     """map of the room seen from above: distance to the nearest wall or solid between heights a and c"""
     key = (a, c, skip)
     if key not in _maps:
-        X, Y = np.meshgrid(np.arange(0, L+CELL, CELL, dtype=np.float32), np.arange(0, W+CELL, CELL, dtype=np.float32), indexing="ij")
-        m = np.minimum(np.minimum(X, L-X), np.minimum(Y, W-Y))
+        x, y = np.arange(0, L+CELL, CELL, dtype=np.float32), np.arange(0, W+CELL, CELL, dtype=np.float32)
+        m = np.minimum(np.minimum(x, L-x)[:, None], np.minimum(y, W-y)[None, :]); m = np.maximum(m, 0)**2      # squared distances
         for q in SOL:
             if q["z"] >= c or q["z"]+q["h"] <= a or q["id"] in skip: continue
-            m = np.minimum(m, np.hypot(np.maximum(np.maximum(q["x"]-X, 0), X-q["x"]-q["w"]), np.maximum(np.maximum(q["y"]-Y, 0), Y-q["y"]-q["d"])))
-        _maps[key] = m
+            dx, dy = np.maximum(np.maximum(q["x"]-x, 0), x-q["x"]-q["w"])**2, np.maximum(np.maximum(q["y"]-y, 0), y-q["y"]-q["d"])**2
+            np.minimum(m, (dx[:, None]+dy[None, :]).astype(np.float32), out=m)
+        _maps[key] = np.sqrt(m)
     return _maps[key]
 def pose(SOL, P, s, j2, j3, yaw, z, skip=(), ztop=None):
     """arrays of joint angles (rad) -> least gap to walls and solids; -1 where the arm meets its own column"""
@@ -137,7 +138,7 @@ def station(a):
             if m[0] >= MARG: raw.append(s)
             if len(way) == 12 and m.min() >= MARG: ok.setdefault(s, []).append((float(m.min()), way[-1]))
     good = {}
-    pick = sorted(ok)[::max(1, len(ok)//6)]                          # the path search is slow: at most about 7 rail positions
+    pick = sorted(ok)[::max(1, len(ok)//4)]                          # the path search is slow: a few rail positions
     for s in pick:
         free = pose(SOL, C, s, *GRID, t["z"]) >= MARG; r = flood(free, home)
         for gp, (a2, a3) in ok[s]:

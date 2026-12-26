@@ -1,0 +1,1486 @@
+{
+ "note": "Layout F, output of layout_f.py. mm. Positions are our proposal (estimate).",
+ "room": {
+  "L": 5451,
+  "W": 2290,
+  "H": 2264,
+  "duct_zone": 150
+ },
+ "rail": {
+  "x0": 150,
+  "y": 1100,
+  "travel": 2000,
+  "shoulder_x": [
+   452,
+   2452
+  ]
+ },
+ "arm": {
+  "L1": 302,
+  "L2": 289,
+  "tool": 162
+ },
+ "boxes": [
+  {
+   "id": "rackA_post0",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_post1",
+   "x": 1000,
+   "y": 0,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_post2",
+   "x": 0,
+   "y": 655,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_post3",
+   "x": 1000,
+   "y": 655,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_shelf300",
+   "x": 400,
+   "y": 0,
+   "z": 260,
+   "w": 600,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_shelf600",
+   "x": 400,
+   "y": 0,
+   "z": 560,
+   "w": 600,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_shelf900",
+   "x": 45,
+   "y": 0,
+   "z": 860,
+   "w": 955,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackA_shelf1600",
+   "x": 45,
+   "y": 0,
+   "z": 1560,
+   "w": 955,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "chiller",
+   "x": 100,
+   "y": 60,
+   "z": 40,
+   "w": 200,
+   "d": 430,
+   "h": 581,
+   "kind": "solid"
+  },
+  {
+   "id": "sealer",
+   "x": 300,
+   "y": 475,
+   "z": 900,
+   "w": 507,
+   "d": 230,
+   "h": 276,
+   "kind": "solid"
+  },
+  {
+   "id": "sealer_tray",
+   "x": 807,
+   "y": 515,
+   "z": 960,
+   "w": 165,
+   "d": 150,
+   "h": 20,
+   "kind": "solid"
+  },
+  {
+   "id": "turning_nest_left",
+   "x": 775,
+   "y": 545,
+   "z": 600,
+   "w": 150,
+   "d": 150,
+   "h": 0.1,
+   "kind": "solid"
+  },
+  {
+   "id": "rackB_post1",
+   "x": 1565,
+   "y": 0,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackB_post3",
+   "x": 1565,
+   "y": 655,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackB_shelf1000",
+   "x": 1045,
+   "y": 0,
+   "z": 960,
+   "w": 520,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackB_shelf1500",
+   "x": 1045,
+   "y": 0,
+   "z": 1460,
+   "w": 520,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "microspin_frame",
+   "x": 1085,
+   "y": 244,
+   "z": 360,
+   "w": 450,
+   "d": 450,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "microspin",
+   "x": 1107,
+   "y": 288,
+   "z": 400,
+   "w": 406,
+   "d": 406,
+   "h": 381,
+   "kind": "solid"
+  },
+  {
+   "id": "intellixcap",
+   "x": 1182,
+   "y": 116,
+   "z": 1000,
+   "w": 256,
+   "d": 464,
+   "h": 340,
+   "kind": "solid"
+  },
+  {
+   "id": "intellixcap_tray",
+   "x": 1240,
+   "y": 580,
+   "z": 1012,
+   "w": 140,
+   "d": 121,
+   "h": 15,
+   "kind": "solid"
+  },
+  {
+   "id": "cytomat_cold",
+   "x": 1700,
+   "y": 60,
+   "z": 50,
+   "w": 572,
+   "d": 511,
+   "h": 905,
+   "kind": "solid"
+  },
+  {
+   "id": "cytomat_cold_station",
+   "x": 1700,
+   "y": 571,
+   "z": 150,
+   "w": 572,
+   "d": 176,
+   "h": 250,
+   "kind": "zone"
+  },
+  {
+   "id": "cytomat_warm",
+   "x": 1700,
+   "y": 60,
+   "z": 1000,
+   "w": 572,
+   "d": 511,
+   "h": 905,
+   "kind": "solid"
+  },
+  {
+   "id": "cytomat_warm_station",
+   "x": 1700,
+   "y": 571,
+   "z": 1100,
+   "w": 572,
+   "d": 176,
+   "h": 250,
+   "kind": "zone"
+  },
+  {
+   "id": "cytomat_skid",
+   "x": 1700,
+   "y": 60,
+   "z": 0,
+   "w": 572,
+   "d": 511,
+   "h": 50,
+   "kind": "solid"
+  },
+  {
+   "id": "cytomat_shelf",
+   "x": 1700,
+   "y": 60,
+   "z": 960,
+   "w": 572,
+   "d": 511,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "cyto_post0",
+   "x": 1650,
+   "y": 60,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 1000,
+   "kind": "solid"
+  },
+  {
+   "id": "cyto_post1",
+   "x": 2277,
+   "y": 60,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 1000,
+   "kind": "solid"
+  },
+  {
+   "id": "cyto_post2",
+   "x": 1650,
+   "y": 526,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 1000,
+   "kind": "solid"
+  },
+  {
+   "id": "cyto_post3",
+   "x": 2277,
+   "y": 526,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 1000,
+   "kind": "solid"
+  },
+  {
+   "id": "freezer_base",
+   "x": 2380,
+   "y": 130,
+   "z": 0,
+   "w": 485,
+   "d": 541,
+   "h": 400,
+   "kind": "solid"
+  },
+  {
+   "id": "freezer",
+   "x": 2380,
+   "y": 130,
+   "z": 400,
+   "w": 485,
+   "d": 440,
+   "h": 823,
+   "kind": "solid"
+  },
+  {
+   "id": "waste_bin",
+   "x": 2870,
+   "y": 620,
+   "z": 0,
+   "w": 180,
+   "d": 240,
+   "h": 460,
+   "kind": "solid"
+  },
+  {
+   "id": "reader_table",
+   "x": 100,
+   "y": 1840,
+   "z": 783,
+   "w": 620,
+   "d": 440,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "cytation5",
+   "x": 162,
+   "y": 1864,
+   "z": 823,
+   "w": 514,
+   "d": 416,
+   "h": 445,
+   "kind": "solid"
+  },
+  {
+   "id": "reader_tray",
+   "x": 676,
+   "y": 2007,
+   "z": 930,
+   "w": 135,
+   "d": 130,
+   "h": 10,
+   "kind": "solid"
+  },
+  {
+   "id": "reader_leg0",
+   "x": 100,
+   "y": 1840,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "reader_leg1",
+   "x": 675,
+   "y": 1840,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "reader_leg2",
+   "x": 100,
+   "y": 2235,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "reader_leg3",
+   "x": 675,
+   "y": 2235,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet_table",
+   "x": 840,
+   "y": 1459,
+   "z": 783,
+   "w": 1124,
+   "d": 831,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet",
+   "x": 840,
+   "y": 1459,
+   "z": 823,
+   "w": 1124,
+   "d": 781,
+   "h": 903,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet_nest",
+   "x": 679,
+   "y": 1615,
+   "z": 1048,
+   "w": 128,
+   "d": 86,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet_leg0",
+   "x": 840,
+   "y": 1459,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet_leg1",
+   "x": 1919,
+   "y": 1459,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet_leg2",
+   "x": 840,
+   "y": 2245,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "starlet_leg3",
+   "x": 1919,
+   "y": 2245,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 783,
+   "kind": "solid"
+  },
+  {
+   "id": "under_shelf",
+   "x": 885,
+   "y": 1459,
+   "z": 460,
+   "w": 1034,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "buffer_1",
+   "x": 906,
+   "y": 1496,
+   "z": 500,
+   "w": 128,
+   "d": 86,
+   "h": 45,
+   "kind": "solid"
+  },
+  {
+   "id": "buffer_2",
+   "x": 1076,
+   "y": 1496,
+   "z": 500,
+   "w": 128,
+   "d": 86,
+   "h": 45,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_post0",
+   "x": 1985,
+   "y": 1459,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_post1",
+   "x": 2620,
+   "y": 1459,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_post2",
+   "x": 1985,
+   "y": 2114,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_post3",
+   "x": 2620,
+   "y": 2114,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_shelf340",
+   "x": 2030,
+   "y": 1459,
+   "z": 300,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_shelf580",
+   "x": 2030,
+   "y": 1459,
+   "z": 540,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_shelf820",
+   "x": 2030,
+   "y": 1459,
+   "z": 780,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_shelf1060",
+   "x": 2030,
+   "y": 1459,
+   "z": 1020,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackC_shelf1500",
+   "x": 2030,
+   "y": 1459,
+   "z": 1460,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackD_post1",
+   "x": 3255,
+   "y": 1459,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackD_post3",
+   "x": 3255,
+   "y": 2114,
+   "z": 0,
+   "w": 45,
+   "d": 45,
+   "h": 2050,
+   "kind": "solid"
+  },
+  {
+   "id": "rackD_shelf580",
+   "x": 2665,
+   "y": 1459,
+   "z": 540,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackD_shelf1060",
+   "x": 2665,
+   "y": 1459,
+   "z": 1020,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "rackD_shelf1500",
+   "x": 2665,
+   "y": 1459,
+   "z": 1460,
+   "w": 590,
+   "d": 700,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "empty tubes_1",
+   "x": 2081,
+   "y": 1496,
+   "z": 340,
+   "w": 128,
+   "d": 86,
+   "h": 49,
+   "kind": "solid"
+  },
+  {
+   "id": "empty tubes_2",
+   "x": 2261,
+   "y": 1496,
+   "z": 340,
+   "w": 128,
+   "d": 86,
+   "h": 49,
+   "kind": "solid"
+  },
+  {
+   "id": "empty tubes_3",
+   "x": 2441,
+   "y": 1496,
+   "z": 340,
+   "w": 128,
+   "d": 86,
+   "h": 49,
+   "kind": "solid"
+  },
+  {
+   "id": "tips_1",
+   "x": 2081,
+   "y": 1496,
+   "z": 580,
+   "w": 128,
+   "d": 86,
+   "h": 60,
+   "kind": "solid"
+  },
+  {
+   "id": "tips_2",
+   "x": 2261,
+   "y": 1496,
+   "z": 580,
+   "w": 128,
+   "d": 86,
+   "h": 60,
+   "kind": "solid"
+  },
+  {
+   "id": "tips_3",
+   "x": 2441,
+   "y": 1496,
+   "z": 580,
+   "w": 128,
+   "d": 86,
+   "h": 60,
+   "kind": "solid"
+  },
+  {
+   "id": "plates_1",
+   "x": 2081,
+   "y": 1496,
+   "z": 820,
+   "w": 128,
+   "d": 86,
+   "h": 45,
+   "kind": "solid"
+  },
+  {
+   "id": "plates_2",
+   "x": 2261,
+   "y": 1496,
+   "z": 820,
+   "w": 128,
+   "d": 86,
+   "h": 45,
+   "kind": "solid"
+  },
+  {
+   "id": "plates_3",
+   "x": 2441,
+   "y": 1496,
+   "z": 820,
+   "w": 128,
+   "d": 86,
+   "h": 45,
+   "kind": "solid"
+  },
+  {
+   "id": "filled tubes_1",
+   "x": 2081,
+   "y": 1496,
+   "z": 1060,
+   "w": 128,
+   "d": 86,
+   "h": 49,
+   "kind": "solid"
+  },
+  {
+   "id": "filled tubes_2",
+   "x": 2261,
+   "y": 1496,
+   "z": 1060,
+   "w": 128,
+   "d": 86,
+   "h": 49,
+   "kind": "solid"
+  },
+  {
+   "id": "filled tubes_3",
+   "x": 2441,
+   "y": 1496,
+   "z": 1060,
+   "w": 128,
+   "d": 86,
+   "h": 49,
+   "kind": "solid"
+  },
+  {
+   "id": "turning_nest_right",
+   "x": 2685,
+   "y": 1270,
+   "z": 820,
+   "w": 150,
+   "d": 189,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "benchcel_table",
+   "x": 3060,
+   "y": 998,
+   "z": 660,
+   "w": 864,
+   "d": 203,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "benchcel",
+   "x": 3060,
+   "y": 998,
+   "z": 700,
+   "w": 864,
+   "d": 203,
+   "h": 1260,
+   "kind": "solid"
+  },
+  {
+   "id": "benchcel_nest",
+   "x": 2856,
+   "y": 1036,
+   "z": 860,
+   "w": 128,
+   "d": 128,
+   "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "power_cabinet",
+   "x": 4951,
+   "y": 1890,
+   "z": 0,
+   "w": 400,
+   "d": 400,
+   "h": 2000,
+   "kind": "solid"
+  },
+  {
+   "id": "rail",
+   "x": 150,
+   "y": 997,
+   "z": 0,
+   "w": 2381,
+   "d": 206,
+   "h": 105,
+   "kind": "solid"
+  },
+  {
+   "id": "arm_lane",
+   "x": 234,
+   "y": 983,
+   "z": 0,
+   "w": 2234,
+   "d": 234,
+   "h": 1565,
+   "kind": "zone"
+  }
+ ],
+ "stations": [
+  {
+   "station": "Sealer a4S",
+   "plate_centre": [
+    897,
+    590
+   ],
+   "seat_height": 980,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    452,
+    572,
+    692,
+    812,
+    932
+   ],
+   "least_air_mm": 30
+  },
+  {
+   "station": "turning place, left",
+   "plate_centre": [
+    850,
+    620
+   ],
+   "seat_height": 600,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    452,
+    532,
+    612,
+    692,
+    772,
+    852
+   ],
+   "least_air_mm": 75
+  },
+  {
+   "station": "turning place, left",
+   "plate_centre": [
+    850,
+    620
+   ],
+   "seat_height": 600,
+   "gripper_points": [
+    1,
+    0
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    452,
+    492,
+    532,
+    572,
+    612,
+    652,
+    692
+   ],
+   "least_air_mm": 85
+  },
+  {
+   "station": "rescue place, front",
+   "plate_centre": [
+    700,
+    620
+   ],
+   "seat_height": 300,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    452,
+    492,
+    532,
+    572,
+    612,
+    652,
+    692
+   ],
+   "least_air_mm": 209
+  },
+  {
+   "station": "MicroSpin",
+   "plate_centre": [
+    1310,
+    599
+   ],
+   "seat_height": 645,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    852,
+    972,
+    1092,
+    1212,
+    1332
+   ],
+   "least_air_mm": 31
+  },
+  {
+   "station": "IntelliXcap 96",
+   "plate_centre": [
+    1310,
+    649
+   ],
+   "seat_height": 1031.5,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    812,
+    932,
+    1052,
+    1172,
+    1292
+   ],
+   "least_air_mm": 180
+  },
+  {
+   "station": "Cytomat cold, below",
+   "plate_centre": [
+    2019,
+    676
+   ],
+   "seat_height": 264,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    1532,
+    1652,
+    1772,
+    1892,
+    2012
+   ],
+   "least_air_mm": 220
+  },
+  {
+   "station": "Cytomat warm, above",
+   "plate_centre": [
+    2019,
+    676
+   ],
+   "seat_height": 1214,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    1532,
+    1652,
+    1772,
+    1892,
+    2012
+   ],
+   "least_air_mm": 229
+  },
+  {
+   "station": "Freezer STX44-DF",
+   "plate_centre": [
+    2625,
+    671
+   ],
+   "seat_height": 1000,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    2132,
+    2212,
+    2292,
+    2372,
+    2452
+   ],
+   "least_air_mm": 225
+  },
+  {
+   "station": "waste bin",
+   "plate_centre": [
+    2940,
+    750
+   ],
+   "seat_height": 500,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2412,
+    2452
+   ],
+   "least_air_mm": 135
+  },
+  {
+   "station": "STARlet nest",
+   "plate_centre": [
+    743,
+    1658
+   ],
+   "seat_height": 1088,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    452,
+    532,
+    612,
+    692
+   ],
+   "least_air_mm": 20
+  },
+  {
+   "station": "buffer 1",
+   "plate_centre": [
+    970,
+    1539
+   ],
+   "seat_height": 500,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    452,
+    572,
+    692,
+    812,
+    932
+   ],
+   "least_air_mm": 10
+  },
+  {
+   "station": "buffer 2",
+   "plate_centre": [
+    1140,
+    1539
+   ],
+   "seat_height": 500,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    652,
+    772,
+    892,
+    1012,
+    1132
+   ],
+   "least_air_mm": 31
+  },
+  {
+   "station": "turning place, middle",
+   "plate_centre": [
+    1760,
+    1539
+   ],
+   "seat_height": 500,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1252,
+    1372,
+    1492,
+    1612,
+    1732
+   ],
+   "least_air_mm": 84
+  },
+  {
+   "station": "turning place, middle",
+   "plate_centre": [
+    1760,
+    1539
+   ],
+   "seat_height": 500,
+   "gripper_points": [
+    1,
+    0
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    1212,
+    1292,
+    1372,
+    1452,
+    1532,
+    1612
+   ],
+   "least_air_mm": 94
+  },
+  {
+   "station": "empty tubes 1",
+   "plate_centre": [
+    2145,
+    1539
+   ],
+   "seat_height": 340,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1652,
+    1772,
+    1892,
+    2012,
+    2132
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "empty tubes 2",
+   "plate_centre": [
+    2325,
+    1539
+   ],
+   "seat_height": 340,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1812,
+    1932,
+    2052,
+    2172,
+    2292
+   ],
+   "least_air_mm": 41
+  },
+  {
+   "station": "empty tubes 3",
+   "plate_centre": [
+    2505,
+    1539
+   ],
+   "seat_height": 340,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2012,
+    2132,
+    2252,
+    2372
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "tips 1",
+   "plate_centre": [
+    2145,
+    1539
+   ],
+   "seat_height": 580,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1652,
+    1772,
+    1892,
+    2012,
+    2132
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "tips 2",
+   "plate_centre": [
+    2325,
+    1539
+   ],
+   "seat_height": 580,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1812,
+    1932,
+    2052,
+    2172,
+    2292
+   ],
+   "least_air_mm": 41
+  },
+  {
+   "station": "tips 3",
+   "plate_centre": [
+    2505,
+    1539
+   ],
+   "seat_height": 580,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2012,
+    2132,
+    2252,
+    2372
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "plates 1",
+   "plate_centre": [
+    2145,
+    1539
+   ],
+   "seat_height": 820,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1652,
+    1772,
+    1892,
+    2012,
+    2132
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "plates 2",
+   "plate_centre": [
+    2325,
+    1539
+   ],
+   "seat_height": 820,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1812,
+    1932,
+    2052,
+    2172,
+    2292
+   ],
+   "least_air_mm": 41
+  },
+  {
+   "station": "plates 3",
+   "plate_centre": [
+    2505,
+    1539
+   ],
+   "seat_height": 820,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2012,
+    2132,
+    2252,
+    2372
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "filled tubes 1",
+   "plate_centre": [
+    2145,
+    1539
+   ],
+   "seat_height": 1060,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1652,
+    1772,
+    1892,
+    2012,
+    2132
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "filled tubes 2",
+   "plate_centre": [
+    2325,
+    1539
+   ],
+   "seat_height": 1060,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    1812,
+    1932,
+    2052,
+    2172,
+    2292
+   ],
+   "least_air_mm": 41
+  },
+  {
+   "station": "filled tubes 3",
+   "plate_centre": [
+    2505,
+    1539
+   ],
+   "seat_height": 1060,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2012,
+    2132,
+    2252,
+    2372
+   ],
+   "least_air_mm": 40
+  },
+  {
+   "station": "turning place, right",
+   "plate_centre": [
+    2760,
+    1345
+   ],
+   "seat_height": 860,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2212,
+    2252,
+    2292,
+    2332,
+    2372,
+    2412,
+    2452
+   ],
+   "least_air_mm": 21
+  },
+  {
+   "station": "turning place, right",
+   "plate_centre": [
+    2760,
+    1345
+   ],
+   "seat_height": 860,
+   "gripper_points": [
+    1,
+    0
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    2092,
+    2172,
+    2252,
+    2332,
+    2412
+   ],
+   "least_air_mm": 49
+  },
+  {
+   "station": "BenchCel nest",
+   "plate_centre": [
+    2920,
+    1100
+   ],
+   "seat_height": 900,
+   "gripper_points": [
+    1,
+    0
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2172,
+    2252,
+    2332,
+    2412
+   ],
+   "least_air_mm": 95
+  }
+ ]
+}

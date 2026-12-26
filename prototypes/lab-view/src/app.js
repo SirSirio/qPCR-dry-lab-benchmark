@@ -27,14 +27,17 @@ function fk(p) {                                   // room position of the plate
   return [p.s + arm.L1 * Math.cos(p.j2) + arm.L2 * Math.cos(a) + arm.tool * Math.cos(p.yaw),
     rail.y + arm.L1 * Math.sin(p.j2) + arm.L2 * Math.sin(a) + arm.tool * Math.sin(p.yaw), p.z];
 }
-/* one entry per station and direction: only directions with a checked path stay in the list */
-const OPTIONS = stations.filter(s => s.full_path_at_shoulder_x.length).map(s => {
-  const p = paths.find(q => q.station === s.station && q.dir[0] === s.gripper_points[0] && q.dir[1] === s.gripper_points[1]);
-  return p && s.full_path_at_shoulder_x.includes(p.s) ? { station: s, name: s.station, grip: s.grip, dir: s.gripper_points, path: p, z: s.seat_height + GRIP_ABOVE_SEAT } : null;
+/* one entry per station, direction and rail position: only positions with a checked path stay in the list */
+const OPTIONS = paths.map(p => {
+  const s = stations.find(q => q.station === p.station && p.dir[0] === q.gripper_points[0] && p.dir[1] === q.gripper_points[1]);
+  return s && s.full_path_at_shoulder_x.includes(p.s) ? { station: s, name: s.station, grip: s.grip, dir: s.gripper_points, path: p, z: s.seat_height + GRIP_ABOVE_SEAT } : null;
 }).filter(Boolean);
 const HOME = { j2: LAB.fold[0] * RAD, j3: LAB.fold[1] * RAD, yaw: LAB.fold[2] * RAD };
 const optionsFor = name => OPTIONS.filter(o => o.name === name);
-const optionAt = (name, grip) => optionsFor(name).sort((a, b) => b.station.least_air_mm - a.station.least_air_mm).find(o => !grip || o.grip === grip);
+const optionAt = (name, grip) => optionsFor(name).find(o => !grip || o.grip === grip);
+/* the tray of the plate reader is not a station of the arm: the gripper of the pipetting robot serves it */
+const READER_AT = { name: READER, station: { plate_centre: [BOX.cytation5.x + BOX.cytation5.w + 67, 2072], seat_height: 940 }, z: 940 + GRIP_ABOVE_SEAT, dir: [0, 1], grip: 'short sides' };
+const firstAt = (name, grip) => name === READER ? READER_AT : optionAt(name, grip);
 const plateYaw = o => Math.atan2(o.dir[1], o.dir[0]) + (o.grip === 'short sides' ? Math.PI / 2 : 0);   // direction of the long side in the room
 
 /* ---------- scene ---------- */
@@ -52,8 +55,8 @@ const lamp = new T.DirectionalLight(0xffffff, .7); lamp.position.set(0, 0, 1); c
 if (renderer) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); }
 
 const COLORS = {
-  light: { bg: 0xe9edef, floor: 0xd9dfe2, grid: 0xbcc6cb, wall: 0xf1f4f5, line: 0x5a6870, shell: 0xf1f3f4, shell2: 0xcfd6da, dark: 0x3b464d, metal: 0x9ba7ae, rack: 0x87949c, glass: 0xa9c6cf, cap: 0x2f6fb0, tube: 0xdfe9ee, accent: 0x0a6c74, plate: 0xe8762c, tip: 0x6f9aa8, warm: 0xc9583a, cold: 0x3f7fae, stop: 0xb8322a, arm: 0xfafbfb, column: 0x2b3238, edge: 0x37434a, edgeA: .34, hemi: 1.75, sun: 1.6 },
-  dark: { bg: 0x141b1f, floor: 0x222b30, grid: 0x36424a, wall: 0x27323850 >>> 8, line: 0x8b9aa3, shell: 0x9aa6ad, shell2: 0x75828a, dark: 0x20282d, metal: 0x6c7981, rack: 0x5c6971, glass: 0x4f7680, cap: 0x4c8fd0, tube: 0xa9b8bf, accent: 0x5cc4cc, plate: 0xf28a3d, tip: 0x5b8896, warm: 0xd06a4b, cold: 0x5795c4, stop: 0xc9473d, arm: 0xc6d0d5, column: 0x10161a, edge: 0x0b1013, edgeA: .55, hemi: 1.35, sun: 1.4 }
+  light: { bg: 0xe9edef, floor: 0xd9dfe2, grid: 0xbcc6cb, wall: 0xf1f4f5, line: 0x5a6870, shell: 0xf1f3f4, shell2: 0xcfd6da, dark: 0x3b464d, metal: 0x9ba7ae, rack: 0x87949c, glass: 0xa9c6cf, cap: 0x2f6fb0, tube: 0xdfe9ee, liquid: 0xd39a2f, accent: 0x0a6c74, plate: 0xe8762c, tip: 0x6f9aa8, warm: 0xc9583a, cold: 0x3f7fae, stop: 0xb8322a, arm: 0xfafbfb, column: 0x2b3238, edge: 0x37434a, edgeA: .34, hemi: 1.75, sun: 1.6 },
+  dark: { bg: 0x141b1f, floor: 0x222b30, grid: 0x36424a, wall: 0x27323850 >>> 8, line: 0x8b9aa3, shell: 0x9aa6ad, shell2: 0x75828a, dark: 0x20282d, metal: 0x6c7981, rack: 0x5c6971, glass: 0x4f7680, cap: 0x4c8fd0, tube: 0xa9b8bf, liquid: 0xd9a441, accent: 0x5cc4cc, plate: 0xf28a3d, tip: 0x5b8896, warm: 0xd06a4b, cold: 0x5795c4, stop: 0xc9473d, arm: 0xc6d0d5, column: 0x10161a, edge: 0x0b1013, edgeA: .55, hemi: 1.35, sun: 1.4 }
 };
 COLORS.dark.wall = 0x273238;
 let theme = 'light';
@@ -78,6 +81,7 @@ class Part {
   box(kind, x, y, z, w, d, h, edges = true) { return this.add(new T.BoxGeometry(w, d, h), kind, x + w / 2, y + d / 2, z + h / 2, edges); }
   data(kind, id, edges = true) { const b = BOX[id] ?? extras.find(e => e.id === id); return this.box(kind, b.x, b.y, b.z, b.w, b.d, b.h, edges); }
   cyl(kind, cx, cy, z, r, h, edges = true, axis = 'z') { const g = new T.CylinderGeometry(r, r, h, 40); if (axis === 'z') g.rotateX(Math.PI / 2); if (axis === 'x') g.rotateZ(Math.PI / 2); return this.add(g, kind, cx, cy, axis === 'z' ? z + h / 2 : z, edges); }
+  spot(cx, cy, z) { for (const [x, y, w, d] of [[-75, -54, 150, 6], [-75, 48, 150, 6], [-75, -48, 6, 96], [69, -48, 6, 96]]) this.box('accent', cx + x, cy + y, z, w, d, 4, false); this.box('metal', cx - 69, cy - 48, z, 138, 96, 3, false); }   // marks an empty plate spot
   setFade(f) {
     this.fade = f;
     for (const m of Object.values(this.m)) { m.opacity = m.userData.base * f; m.transparent = m.opacity < .995; m.depthWrite = m.opacity > .6; m.needsUpdate = true; }
@@ -114,10 +118,10 @@ const roomGroup = new T.Group(); world.add(roomGroup);
 const STOCK = {};
 function item(p, kind) {
   const g = new T.Group(), put = (k, w, d, h, z = 0, e = true) => { const m = p.add(new T.BoxGeometry(w, d, h), k, 0, 0, z + h / 2, e); g.add(m); return m; };
-  if (kind === 'empty tubes') {
-    put('shell2', 127.76, 85.48, 31); const tube = new T.CylinderGeometry(3.3, 3.3, 14, 10), cap = new T.CylinderGeometry(4.1, 4.1, 11, 10); tube.rotateX(Math.PI / 2); cap.rotateX(Math.PI / 2);
-    const caps = new T.InstancedMesh(cap, p.mat('cap'), 96), tubes = new T.InstancedMesh(tube, p.mat('tube'), 96), m = new T.Matrix4();
-    for (let i = 0; i < 96; i++) { const x = (i % 12 - 5.5) * 9, y = (Math.floor(i / 12) - 3.5) * 9; caps.setMatrixAt(i, m.makeTranslation(x, y, 43.5)); tubes.setMatrixAt(i, m.makeTranslation(x, y, 37)); }
+  if (kind.endsWith('tubes')) {
+    put('shell2', 127.76, 85.48, 24); const tube = new T.CylinderGeometry(3.3, 3.3, 16, 10), cap = new T.CylinderGeometry(4.1, 4.1, 11, 10); tube.rotateX(Math.PI / 2); cap.rotateX(Math.PI / 2);
+    const caps = new T.InstancedMesh(cap, p.mat('cap'), 96), tubes = new T.InstancedMesh(tube, p.mat(kind === 'filled tubes' ? 'liquid' : 'tube'), 96), m = new T.Matrix4();
+    for (let i = 0; i < 96; i++) { const x = (i % 12 - 5.5) * 9, y = (Math.floor(i / 12) - 3.5) * 9; caps.setMatrixAt(i, m.makeTranslation(x, y, 43.5)); tubes.setMatrixAt(i, m.makeTranslation(x, y, 31)); }
     caps.castShadow = true; g.add(tubes, caps); g.userData.caps = caps;
   } else if (kind === 'tips') { put('shell2', 127.76, 85.48, 42); put('tip', 122, 80, 18, 42); }
   else if (kind === 'plates') { put('shell', 127.76, 85.48, 41); put('shell2', 120, 78, 4, 41, false); }
@@ -125,17 +129,19 @@ function item(p, kind) {
   return g;
 }
 
+function stock(p, kind, box, station) { const b = BOX[box], it = item(p, kind); it.position.set(b.x + b.w / 2, b.y + b.d / 2, b.z); p.g.add(it); STOCK[station] = it; }
+
 /* ---------- machines, built from simple shapes inside their boxes ---------- */
 const FRONT = 'front', BACK = 'back', MID = 'mid';
 { // racks and stands
   let p = new Part('rackA', FRONT); boxes.filter(b => b.id.startsWith('rackA')).forEach(b => p.data('rack', b.id));
-  p = new Part('rackB', FRONT); boxes.filter(b => b.id.startsWith('rackB')).forEach(b => p.data('rack', b.id)); p.data('rack', 'microspin_frame'); extras.filter(b => b.id.startsWith('spin_bar')).forEach(b => p.data('rack', b.id));
+  p = new Part('rackB', FRONT); boxes.filter(b => b.id.startsWith('rackB')).forEach(b => p.data('rack', b.id)); p.data('rack', 'microspin_frame'); extras.filter(b => b.id.startsWith('spin_rail')).forEach(b => p.data('rack', b.id));
   p = new Part('cytoRack', FRONT); boxes.filter(b => b.id.startsWith('cyto_') || b.id === 'cytomat_skid' || b.id === 'cytomat_shelf').forEach(b => p.data('rack', b.id));
 }
-{ // plate reader
-  const p = new Part('reader', FRONT), b = BOX.cytation5, y1 = b.y + b.d;
-  p.box('shell', b.x, b.y, b.z, b.w, b.d, 300); p.box('shell2', b.x + 14, b.y + 14, b.z + 300, b.w - 28, b.d - 60, b.h - 300);
-  p.box('dark', b.x + 118, y1 - 3, b.z + 88, 180, 5, 74, false); p.box('dark', b.x + 40, y1 - 3, b.z + 215, b.w - 80, 5, 46, false); p.data('metal', 'reader_tray');
+{ // plate reader on its table, the tray comes out on the right side
+  const p = new Part('reader', BACK), b = BOX.cytation5, x1 = b.x + b.w; p.data('rack', 'reader_table'); boxes.filter(q => q.id.startsWith('reader_leg')).forEach(q => p.data('rack', q.id));
+  p.box('shell', b.x, b.y, b.z, b.w, b.d, 300); p.box('shell2', b.x + 14, b.y + 14, b.z + 300, b.w - 60, b.d - 28, b.h - 300);
+  p.box('dark', x1 - 3, b.y + 118, b.z + 98, 5, 180, 74, false); p.box('dark', x1 - 3, b.y + 40, b.z + 215, 5, b.d - 80, 46, false); p.data('metal', 'reader_tray');
 }
 let spinDoor;
 { // centrifuge: round body, the opening is cut out at the front, the door turns around the middle
@@ -164,26 +170,39 @@ for (const [id, tray, kind] of [['cytomat_cold', 'cold_tray', 'cold'], ['cytomat
 { // freezer
   const p = new Part('freezer', FRONT), a = BOX.freezer_base, b = BOX.freezer, y1 = b.y + b.d;
   p.data('shell2', 'freezer_base'); p.data('shell', 'freezer'); p.box('cold', b.x, y1 - 2, b.z + b.h - 60, b.w, 5, 22, false);
-  p.box('dark', 2642 - 72, y1 - 2, 990, 144, 5, 92, false); p.data('metal', 'freezer_tray');
+  p.box('dark', 2625 - 72, y1 - 2, 990, 144, 5, 92, false); p.data('metal', 'freezer_tray');
   for (let i = 0; i < 6; i++) p.box('dark', a.x + 60, a.y + a.d - 2, 90 + i * 34, a.w - 120, 4, 10, false);
 }
 { // pipetting robot: window, deck with carriers, pipetting head
   const p = new Part('starlet', BACK), b = BOX.starlet, x1 = b.x + b.w, y1 = b.y + b.d, deck = b.z + 178.5;
-  p.data('rack', 'starlet_table'); extras.filter(e => e.id.startsWith('starlet_leg')).forEach(e => p.data('rack', e.id));
+  p.data('rack', 'starlet_table'); boxes.filter(e => e.id.startsWith('starlet_leg')).forEach(e => p.data('rack', e.id));
   p.box('shell', b.x, b.y, b.z, b.w, b.d, 178.5); p.box('shell', b.x, b.y, 1560, b.w, b.d, b.z + b.h - 1560); p.box('shell2', b.x, y1 - 30, deck, b.w, 30, 1560 - deck);
-  for (const x of [b.x, x1 - 24]) { p.box('shell', x, b.y, deck, 24, 40, 1560 - deck); p.box('glass', x + 10, b.y + 40, deck, 4, b.d - 70, 1560 - deck, false); }
+  for (const x of [b.x, x1 - 24]) { p.box('shell', x, b.y, deck, 24, 40, 1560 - deck); if (x > b.x) p.box('glass', x + 10, b.y + 40, deck, 4, b.d - 70, 1560 - deck, false); }
   p.box('glass', b.x + 24, b.y + 4, deck, b.w - 48, 6, 1560 - deck); p.box('dark', b.x + 30, b.y + 40, deck, b.w - 60, b.d - 80, 6, false);
   ['tip', 'tip', 'shell', 'shell2', 'shell', 'metal'].forEach((k, i) => { const x = b.x + 70 + i * 168; p.box('metal', x, b.y + 70, deck + 6, 140, 560, 14, false); for (let n = 0; n < 5; n++) p.box(k, x + 6, b.y + 80 + n * 110, deck + 20, 128, 86, k === 'tip' ? 55 : 22, false); });
   p.box('shell2', b.x + 560, b.y + 60, 1420, 90, b.d - 110, 110); for (let n = 0; n < 8; n++) p.box('dark', b.x + 596, b.y + 200 + n * 26, 1235, 16, 14, 185, false);
   p.data('metal', 'starlet_nest'); p.data('rack', 'starlet_bracket');
 }
-{ // plate sealer
-  const p = new Part('sealer', BACK), b = BOX.sealer; p.data('rack', 'sealer_stand'); p.box('shell', b.x, b.y, b.z, b.w, b.d, 215); p.box('shell2', b.x + 12, b.y + 130, b.z + 215, b.w - 24, b.d - 150, 20);
-  p.cyl('tip', b.x + b.w / 2, b.y + 330, b.z + 202, 74, 78, true, 'x'); p.box('dark', b.x + 28, b.y - 2, b.z + 52, b.w - 56, 4, 62, false); p.box('dark', b.x + 60, b.y - 2, b.z + 140, 110, 4, 55, false); p.data('metal', 'sealer_tray');
+const SWAP = {};
+{ // the pipetting robot's own gripper: a hand that comes out of the open left side
+  const p = new Part('swap', BACK); SWAP.hand = new T.Group(); p.g.add(SWAP.hand); const put = m => { SWAP.hand.add(m); return m; };
+  put(p.box('arm', -20, -24, 70, 170, 48, 22)); put(p.box('shell2', -46, -60, 72, 92, 120, 18)); SWAP.post = put(p.box('metal', 118, -15, 0, 28, 30, 1));
+  SWAP.jaws = [1, -1].map(k => [k, put(p.box('dark', -40, k > 0 ? 0 : -8, 4, 80, 8, 70, false))]);
+}
+{ // plate sealer, faces right
+  const p = new Part('sealer', FRONT), b = BOX.sealer, x1 = b.x + b.w; p.box('shell', b.x, b.y, b.z, b.w, b.d, 215); p.box('shell2', b.x + 20, b.y + 12, b.z + 215, b.w - 150, b.d - 24, 20);
+  p.cyl('tip', b.x + 177, b.y + b.d / 2, b.z + 202, 74, 78, true, 'y'); p.box('dark', x1 - 2, b.y + 28, b.z + 52, 4, b.d - 56, 62, false); p.box('dark', x1 - 2, b.y + 60, b.z + 140, 4, 110, 55, false); p.data('metal', 'sealer_tray');
 }
 { // tip shelves
   const p = new Part('shelves', BACK); boxes.filter(b => b.id.startsWith('rackC')).forEach(b => p.data('rack', b.id));
-  for (const k of ['empty tubes', 'tips', 'plates']) for (const side of ['left', 'middle', 'right']) { const b = BOX[`${k}_${side}`], it = item(p, k); it.position.set(b.x + b.w / 2, b.y + b.d / 2, b.z); p.g.add(it); STOCK[`${k}, ${side}`] = it; }
+  for (const k of ['empty tubes', 'tips', 'plates', 'filled tubes']) for (const i of [1, 2, 3]) stock(p, k, `${k}_${i}`, `${k} ${i}`);
+}
+{ // supply rack: a person loads it, the boxes are examples
+  const p = new Part('supply', BACK); boxes.filter(b => b.id.startsWith('rackD')).forEach(b => p.data('rack', b.id)); extras.filter(b => b.id.startsWith('supply')).forEach(b => p.data('shell2', b.id));
+}
+{ // buffer shelf and the three turning places
+  let p = new Part('buffer', BACK); p.data('rack', 'under_shelf'); for (const i of [1, 2]) stock(p, 'plates', `buffer_${i}`, `buffer ${i}`);
+  for (const [id, side, at] of [['turnL', FRONT, 'left'], ['turnM', BACK, 'middle'], ['turnR', BACK, 'right']]) { p = new Part(id, side); if (id === 'turnR') { p.data('metal', 'turning_nest_right'); p.data('rack', 'turning_bar'); } const s = stations.find(q => q.station === `turning place, ${at}`); p.spot(...s.plate_centre, s.seat_height); }
 }
 { // waste bin, open at the top
   const p = new Part('bin', FRONT), b = BOX.waste_bin, t = 8; p.box('dark', b.x, b.y, b.z, b.w, b.d, t);
@@ -200,9 +219,8 @@ for (const [id, tray, kind] of [['cytomat_cold', 'cold_tray', 'cold'], ['cytomat
   }
   p.data('metal', 'benchcel_nest'); p.data('rack', 'benchcel_bracket');
 }
-{ let p = new Part('turning', MID); p.data('metal', 'turning_nest'); p.data('rack', 'turning_post');
-  p = new Part('rescue', FRONT); p.box('accent', 600 - 75, 600 - 54, 600, 150, 108, 2);
-  p = new Part('chiller', BACK); const c = BOX.chiller; p.data('shell2', 'chiller'); for (let i = 0; i < 7; i++) p.box('dark', c.x + 30, c.y - 2, c.z + 90 + i * 34, c.w - 60, 4, 12, false); p.box('cold', c.x, c.y - 2, c.z + c.h - 60, c.w, 4, 18, false);
+{ let p = new Part('rescue', FRONT); p.spot(700, 620, 300);
+  p = new Part('chiller', FRONT); const c = BOX.chiller, cy = c.y + c.d - 2; p.data('rack', 'chiller_base'); p.data('shell2', 'chiller'); for (let i = 0; i < 7; i++) p.box('dark', c.x + 30, cy, c.z + 90 + i * 34, c.w - 60, 4, 12, false); p.box('cold', c.x, cy, c.z + c.h - 60, c.w, 4, 18, false);
   p = new Part('cabinet', BACK); const k = BOX.power_cabinet; p.data('shell2', 'power_cabinet'); p.box('dark', k.x + 330, k.y - 4, 950, 16, 6, 160, false); p.box('dark', k.x + 60, k.y - 3, 1500, 180, 5, 120, false);
 }
 
@@ -225,22 +243,25 @@ const RIG = {};
   RIG.tcp = node(RIG.j4, arm.tool);
 }
 const CARRY = new Part('carry', MID), plateMesh = new T.Group(), LOAD = {}; plateMesh.visible = false;   // what the arm carries now, always in the strong plate colour
-for (const k of ['plate', 'tips', 'plates', 'empty tubes']) { LOAD[k] = item(CARRY, k); if (k !== 'plate') LOAD[k].children[0].material = CARRY.mat('plate'); plateMesh.add(LOAD[k]); }
+for (const k of ['plate', 'tips', 'plates', 'empty tubes', 'filled tubes']) { LOAD[k] = item(CARRY, k); if (k !== 'plate') LOAD[k].children[0].material = CARRY.mat('plate'); plateMesh.add(LOAD[k]); }
 world.add(plateMesh);
 
-const sim = { steps: [], i: 0, t: 0, playing: false, speed: 1, done: false, job: [], hold: 0 };
+const sim = { steps: [], i: 0, t: 0, playing: false, speed: 1, done: false, job: [], turns: [], hold: 0 };
 /* current state of the arm and the plate */
 const HOMEZ = 1000 + GRIP_ABOVE_SEAT;
-const pose = { s: 2400, z: HOMEZ, ...HOME, jaw: 95, door: 0, held: false, plate: null, drop: 0, load: 'plate', caps: true };
+const pose = { s: 2400, z: HOMEZ, ...HOME, jaw: 95, door: 0, held: false, plate: null, drop: 0, load: 'plate', caps: true, sw: null };
+const SWAP_REST = { x: 330, y: 1658, z: 1300, jaw: 1, hold: false }; pose.sw = { ...SWAP_REST };
 function applyPose() {
   RIG.car.position.set(pose.s, rail.y, 0); RIG.lift.position.z = pose.z; RIG.j2.rotation.z = pose.j2; RIG.j3.rotation.z = pose.j3; RIG.j4.rotation.z = pose.yaw - pose.j2 - pose.j3;
   for (const [s, j] of RIG.jaws) j.position.y = s * pose.jaw / 2;
   spinDoor.rotation.z = pose.door * 62 * RAD;
-  const up = -GRIP_ABOVE_SEAT; for (const k in LOAD) LOAD[k].visible = k === pose.load; LOAD['empty tubes'].userData.caps.visible = pose.caps;
+  const up = -GRIP_ABOVE_SEAT; for (const k in LOAD) LOAD[k].visible = k === pose.load; for (const k of ['empty tubes', 'filled tubes']) LOAD[k].userData.caps.visible = pose.caps;
+  { const w = pose.sw; SWAP.hand.position.set(READER_AT.station.plate_centre[0] + w.x, w.y, w.z); SWAP.post.scale.z = 1510 - w.z - 80; SWAP.post.position.z = 80 + SWAP.post.scale.z / 2; for (const [k, j] of SWAP.jaws) j.position.y = k * (PLATE.w / 2 + 4 + w.jaw * 9); }
   for (const k in STOCK) STOCK[k].visible = !sim.job.includes(k);
   if (pose.plate) {
     plateMesh.visible = true;
-    if (pose.held) { const c = fk(pose); plateMesh.position.set(c[0], c[1], c[2] + up); plateMesh.rotation.z = pose.yaw + (pose.plate.grip === 'short sides' ? Math.PI / 2 : 0); }
+    if (pose.sw.hold) { plateMesh.position.set(READER_AT.station.plate_centre[0] + pose.sw.x, pose.sw.y, pose.sw.z); plateMesh.rotation.z = Math.PI; }
+    else if (pose.held) { const c = fk(pose); plateMesh.position.set(c[0], c[1], c[2] + up); plateMesh.rotation.z = pose.yaw + (pose.plate.grip === 'short sides' ? Math.PI / 2 : 0); }
     else { const o = pose.plate.at; plateMesh.position.set(...o.station.plate_centre, o.z + up - pose.drop); plateMesh.rotation.z = plateYaw(o); }
   } else plateMesh.visible = false;
   invalidate();
@@ -252,13 +273,14 @@ const segLine = (pts, m) => { const g = new T.BufferGeometry(); g.setAttribute('
 const selM = lineMaterial('accent'), selFill = new T.MeshBasicMaterial({ transparent: true, opacity: .13, depthWrite: false }), reachLine = lineMaterial('accent', .75, { depthTest: false }), reachFill = new T.MeshBasicMaterial({ transparent: true, opacity: .14, depthWrite: false, side: T.DoubleSide });
 const partBox = id => { const b = new T.Box3(), inv = world.matrixWorld.clone().invert(), t = new T.Box3(); world.updateMatrixWorld(true); PARTS[id].g.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(inv); b.union(t); } }); return b; };
 /* the box that carries the published size, without table, tray or stand */
-const BODY = { reader: ['cytation5'], spin: ['microspin'], capper: ['intellixcap'], cold: ['cytomat_cold'], warm: ['cytomat_warm'], freezer: ['freezer_base', 'freezer'], starlet: ['starlet'], sealer: ['sealer'], benchcel: ['benchcel'], turning: ['turning_nest', 'turning_post'], chiller: ['chiller'], cabinet: ['power_cabinet'], arm: ['rail'],
-  bin: ['waste_bin'], shelves: boxes.filter(b => b.id.startsWith('rackC')).map(b => b.id), rackA: boxes.filter(b => b.id.startsWith('rackA')).map(b => b.id), rackB: boxes.filter(b => b.id.startsWith('rackB')).map(b => b.id), cytoRack: ['cyto_post0', 'cyto_post1', 'cyto_post2', 'cyto_post3', 'cytomat_shelf'] };
+const rackIds = k => boxes.filter(b => b.id.startsWith(k)).map(b => b.id), LOOSE = ['carry', 'swap'];      // loose parts: never see-through, never selected
+const BODY = { reader: ['cytation5'], spin: ['microspin'], capper: ['intellixcap'], cold: ['cytomat_cold'], warm: ['cytomat_warm'], freezer: ['freezer_base', 'freezer'], starlet: ['starlet'], sealer: ['sealer'], benchcel: ['benchcel'], turnR: ['turning_nest_right'], buffer: ['under_shelf'], chiller: ['chiller'], cabinet: ['power_cabinet'], arm: ['rail'],
+  bin: ['waste_bin'], shelves: rackIds('rackC'), supply: [...rackIds('rackD'), 'rackC_post1'], rackA: rackIds('rackA'), rackB: [...rackIds('rackB'), 'rackA_post1'], cytoRack: ['cyto_post0', 'cyto_post1', 'cyto_post2', 'cyto_post3', 'cytomat_shelf'] };
 function bodyBox(id) {
   if (!BODY[id]) return partBox(id);
   const b = new T.Box3(); for (const k of BODY[id]) { const q = BOX[k]; b.expandByPoint(new T.Vector3(q.x, q.y, q.z)); b.expandByPoint(new T.Vector3(q.x + q.w, q.y + q.d, q.z + q.h)); } return b;
 }
-const FULL = {}; for (const id of Object.keys(PARTS)) if (id !== 'carry') FULL[id] = id === 'arm' ? null : partBox(id);
+const FULL = {}; for (const id of Object.keys(PARTS)) if (!LOOSE.includes(id)) FULL[id] = id === 'arm' ? null : partBox(id);
 const SOLIDBOX = {}; for (const id in FULL) if (id !== 'arm') SOLIDBOX[id] = bodyBox(id);
 const boxNow = id => FULL[id] ?? partBox(id);
 function boxLines(b, m, grow = 6) {
@@ -293,10 +315,10 @@ function drawRuler() {                              // it stands next to the sel
   const d = selected && PARTS[selected].side === FRONT ? -1 : 1, o = [[RULER.x, RULER.y, 0], [RULER.x, RULER.y, RULER.top]]; for (let z = 0; z <= RULER.top; z += 50) o.push([RULER.x, RULER.y, z], [RULER.x + d * (z % 250 ? 22 : 50), RULER.y, z]); rulerGroup.add(segLine(o, rulerLine), levelGroup); drawLevels();
 }
 const levelGroup = new T.Group();
-const heightsOf = m => m ? [...new Set(m.stations.map(s => stations.find(q => q.station === s)).map(s => s.seat_height))].sort((a, b) => a - b) : [];
+const heightsOf = m => m?.seat ? [m.seat] : m ? [...new Set(m.stations.map(s => stations.find(q => q.station === s)).map(s => s.seat_height))].sort((a, b) => a - b) : [];
 function drawLevels() {
   clear(levelGroup); if (!on.ruler || !selected) return;
-  const m = machine(selected); for (const n of m.stations) { const s = stations.find(q => q.station === n), [x, y] = s.plate_centre, z = s.seat_height; levelGroup.add(segLine([[RULER.x, RULER.y, z], [x, RULER.y, z], [x, RULER.y, z], [x, y, z]], selM)); }
+  const m = machine(selected); for (const n of m.seat ? [READER] : m.stations) { const s = n === READER ? READER_AT.station : stations.find(q => q.station === n), [x, y] = s.plate_centre, z = s.seat_height; levelGroup.add(segLine([[RULER.x, RULER.y, z], [x, RULER.y, z], [x, RULER.y, z], [x, y, z]], selM)); }
 }
 
 /* ---------- camera ---------- */
@@ -321,7 +343,7 @@ function goTo(v, slow = true) {
   if (!slow || reduced.matches) { camera.position.copy(v.pos); controls.target.copy(v.target); controls.update(); fly = null; invalidate(); return; }
   fly = { t: 0, a: camera.position.clone(), b: v.pos, c: controls.target.clone(), d: v.target }; invalidate();
 }
-const VIEWS = { reset: () => fit(roomBox(), 20, 46), top: () => fit(roomBox(), 0, 89.9, 1.12), front: () => fit(new T.Box3(new T.Vector3(100, 0, 0), new T.Vector3(3000, 760, 2050)), 180, 10, 1.1), back: () => fit(new T.Box3(new T.Vector3(0, 1318, 0), new T.Vector3(3930, room.W, 2050)), 0, 10, 1.1) };
+const VIEWS = { reset: () => fit(roomBox(), 20, 46), top: () => fit(roomBox(), 0, 89.9, 1.12), front: () => fit(new T.Box3(new T.Vector3(100, 0, 0), new T.Vector3(3080, 870, 2050)), 180, 10, 1.1), back: () => fit(new T.Box3(new T.Vector3(0, 1318, 0), new T.Vector3(room.L - 60, room.W, 2050)), 0, 10, 1.1) };
 VIEWS.run = () => fit(new T.Box3(new T.Vector3(150, 60, 0), new T.Vector3(3560, 2200, 1500)), 14, 58, 1.02);      // closer, from higher up, while the arm works
 let view = 'reset';
 function pressView(v) { view = v; $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v)); }
@@ -338,32 +360,32 @@ const labelBox = $('#labels'), leader = $('#leaders'), LABELS = [];
 function makeLabel(id, text, at, cls = '') { const e = document.createElement('div'); e.className = 'label ' + cls; e.textContent = text; labelBox.append(e); const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); dot.setAttribute('r', 2.5); leader.append(ln, dot); const l = { id, e, ln, dot, at, w: 0, h: 0, off: null, machine: !!machine(id) }; if (l.machine) e.addEventListener('click', () => select(id, true)); LABELS.push(l); return l; }
 for (const m of MACHINES) {
   const side = PARTS[m.id].side;
-  makeLabel(m.id, m.name, () => { if (m.id === 'arm') return new T.Vector3(pose.s - 130, rail.y, 1565); const b = FULL[m.id], c = b.getCenter(new T.Vector3()); if (['cold', 'spin', 'capper', 'reader', 'rescue', 'bin', 'chiller', 'warm'].includes(m.id)) return new T.Vector3(c.x, side === FRONT ? b.max.y - 150 : b.min.y, bodyBox(m.id).max.z - 40); return new T.Vector3(c.x, c.y, b.max.z); });
+  makeLabel(m.id, m.name, () => { if (m.id === 'arm') return new T.Vector3(pose.s - 130, rail.y, 1565); const b = FULL[m.id], c = b.getCenter(new T.Vector3()); if (['cold', 'spin', 'capper', 'bin', 'chiller', 'warm', 'buffer'].includes(m.id)) return new T.Vector3(c.x, side === FRONT ? b.max.y - 150 : b.min.y, bodyBox(m.id).max.z - 40); return new T.Vector3(c.x, c.y, b.max.z); });
 }
 makeLabel('door', 'Door', () => new T.Vector3(room.L, room.W / 2, 1050), 'plain');
 const rulerLabels = []; for (let z = 0; z <= 2000; z += 500) rulerLabels.push([z, makeLabel('r' + z, z ? z + ' mm' : '0', () => new T.Vector3(RULER.x, RULER.y, z), 'tick')]);
-const levelLabel = [0, 1, 2].map(i => makeLabel('lv' + i, '', () => new T.Vector3(RULER.x, RULER.y, heightsOf(machine(selected))[i] ?? 0), 'tick level'));
+const levelLabel = [0, 1, 2, 3].map(i => makeLabel('lv' + i, '', () => new T.Vector3(RULER.x, RULER.y, heightsOf(machine(selected))[i] ?? 0), 'tick level'));
 function measureLabels() { for (const l of LABELS) { const d = l.e.style.display; l.e.style.display = ''; l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; l.e.style.display = d; } }
 const OFFSETS = []; for (const r of [24, 44, 66, 90, 116, 144, 176, 210]) for (const a of [90, 65, 115, 40, 140, 15, 165, -90, -60, -120, -20, 200]) OFFSETS.push([Math.cos(a * RAD) * r * 1.35, -Math.sin(a * RAD) * r, r]);
 const v3 = new T.Vector3(), SOLID = ['warm', 'cold', 'freezer', 'starlet', 'cabinet', 'reader', 'capper', 'spin', 'sealer'], cam3 = new T.Vector3(), seeRay = new T.Ray(), seeHit = new T.Vector3();
 /* true when a solid machine hides the whole thing: then its label would point at the wrong machine */
 function covered(id) {
   if (!FULL[id]) return false; const b = FULL[id], c = b.getCenter(new T.Vector3()), s = b.getSize(new T.Vector3()).multiplyScalar(.36);
-  for (let i = 0; i < 9; i++) {
+  for (let i = machine(id)?.group === 'Machines' ? 0 : 8; i < 9; i++) {      // a small place counts as hidden when its middle is hidden
     const g = i < 8 ? new T.Vector3(c.x + (i & 1 ? s.x : -s.x), c.y + (i & 2 ? s.y : -s.y), c.z + (i & 4 ? s.z : -s.z)) : c, d = g.distanceTo(cam3); seeRay.origin.copy(cam3); seeRay.direction.copy(g).sub(cam3).normalize();
-    if (!SOLID.some(k => k !== id && PARTS[k].fade > .5 && PARTS[k].g.visible && !FULL[k].containsPoint(cam3) && seeRay.intersectBox(FULL[k], seeHit) && seeHit.distanceTo(cam3) < d - 5)) return false;
+    if (!SOLID.some(k => k !== id && PARTS[k].fade > .5 && PARTS[k].g.visible && !SOLIDBOX[k].containsPoint(cam3) && seeRay.intersectBox(SOLIDBOX[k], seeHit) && seeHit.distanceTo(cam3) < d - 5)) return false;
   } return true;
 }
 function layoutLabels() {
   const W = stage.clientWidth, H = stage.clientHeight, placed = [], small = W < 700, sel = selected;
   const note = $('#hidden-note'); if (!note.hidden) placed.push([note.offsetLeft - 4, note.offsetTop - 4, note.offsetWidth + 8, note.offsetHeight + 8]);
-  const active = sim.steps.length ? [...sim.job.map(s => PLACES.find(p => p[0] === s)[2]), 'arm', ...(sim.turns ? ['turning'] : [])] : [];
+  const active = sim.steps.length ? [...sim.job.map(s => PLACES.find(p => p[0] === s)[2]), 'arm', ...sim.turns] : [];
   const show = l => {
     if (l.id[0] === 'r' && l.e.classList.contains('tick')) return on.ruler && !(sel && heightsOf(machine(sel)).some(h => Math.abs(h - l.id.slice(1)) < 90));
     if (l.id.startsWith('lv')) return on.ruler && selected && heightsOf(machine(selected))[+l.id[2]] !== undefined;
     if (l.id === sel || active.includes(l.id)) return PARTS[l.id].g.visible;
     if (!on.labels || (sim.steps.length && !sim.done && !sel)) return false; if (l.id === 'door') return !small && hiddenSide === null;
-    if (hiddenSide && !PARTS[l.id].g.visible) return false; if (small && !sel && ['rescue', 'bin', 'chiller', 'cabinet', 'turning', 'shelves'].includes(l.id)) return false; return !(sel && !on.xray && PARTS[l.id].aim < .5) && !covered(l.id);
+    if (hiddenSide && !PARTS[l.id].g.visible) return false; if (small && !sel && ['rescue', 'bin', 'chiller', 'cabinet', 'turnL', 'turnM', 'turnR', 'buffer', 'supply', 'shelves'].includes(l.id)) return false; return !(sel && !on.xray && PARTS[l.id].aim < .5) && !covered(l.id);
   };
   cam3.copy(camera.position).applyMatrix4(world.matrixWorld.clone().invert());
   const list = LABELS.map(l => { const o = { l, ok: show(l) }; if (o.ok) { const p = l.at(); toViewIn(p); v3.project(camera); o.x = (v3.x + 1) / 2 * W; o.y = (1 - v3.y) / 2 * H; o.d = v3.z; o.ok = v3.z < 1 && o.x > -20 && o.x < W + 20 && o.y > -20 && o.y < H + 20; } return o; });
@@ -386,14 +408,15 @@ function layoutLabels() {
 function toViewIn(p) { v3.copy(p).applyMatrix4(world.matrixWorld); }
 
 /* ---------- see-through machines when they stand in front of the interesting one ---------- */
+const armBoxes = () => { const v = (x, y, z) => new T.Vector3(x, y, z), s = pose.s; return [new T.Box3(v(s - 197, rail.y - 96, 126), v(s - 62, rail.y + 96, 1565)), new T.Box3(v(s - 80, rail.y - 240, pose.z - 20), v(s + 330, rail.y + 90, pose.z + 214))]; };   // column and folded arm
 function updateFade() {
   const cam = camera.position.clone().applyMatrix4(world.matrixWorld.clone().invert()), goals = [], keep = new Set();
   if (selected) { const c = boxNow(selected).getCenter(new T.Vector3()), s = boxNow(selected).getSize(new T.Vector3()).multiplyScalar(.46); goals.push(c); for (let i = 0; i < 8; i++) goals.push(new T.Vector3(c.x + (i & 1 ? s.x : -s.x), c.y + (i & 2 ? s.y : -s.y), c.z + (i & 4 ? s.z : -s.z))); keep.add(selected); }
-  if (sim.steps.length && !sim.done) { const c = fk(pose); goals.length = 0; keep.clear(); goals.push(new T.Vector3(...c), new T.Vector3(pose.s, rail.y, pose.z + 120)); }
-  const running = sim.steps.length && !sim.done, B = running ? SOLIDBOX : FULL, ray = new T.Ray(), hit = new T.Vector3(); let busy = false;
+  if (sim.steps.length && !sim.done) { const c = fk(pose); goals.length = 0; keep.clear(); if (sim.steps[sim.i].swap) goals.push(new T.Vector3(READER_AT.station.plate_centre[0] + Math.min(pose.sw.x, 0), pose.sw.y, pose.sw.z + 20)); else goals.push(new T.Vector3(...c), new T.Vector3(pose.s, rail.y, pose.z + 120)); }
+  const B = SOLIDBOX, ray = new T.Ray(), hit = new T.Vector3(); let busy = false;
   for (const p of Object.values(PARTS)) {
-    if (p.id === 'carry') continue; let aim = on.xray && p.id !== 'arm' ? .16 : 1;
-    if (p.id !== 'arm' && !keep.has(p.id) && FULL[p.id].distanceToPoint(cam) < 350) aim = Math.min(aim, .14); else if (p.id !== 'arm' && !keep.has(p.id)) for (const g of goals) { ray.origin.copy(cam); ray.direction.copy(g).sub(cam).normalize(); if (!B[p.id].containsPoint(g) && ray.intersectBox(B[p.id], hit) && hit.distanceTo(cam) < g.distanceTo(cam) - 5) { aim = Math.min(aim, .14); break; } }
+    if (LOOSE.includes(p.id)) continue; let aim = on.xray && p.id !== 'arm' ? .16 : 1;
+    if (p.id !== 'arm' && !keep.has(p.id) && B[p.id].distanceToPoint(cam) < 350) aim = Math.min(aim, .14); else if (p.id === 'arm' && selected && selected !== 'arm' && !(sim.steps.length && !sim.done)) { for (const g of goals) for (const b of armBoxes()) { ray.origin.copy(cam); ray.direction.copy(g).sub(cam).normalize(); if (ray.intersectBox(b, hit) && hit.distanceTo(cam) < g.distanceTo(cam) - 5) aim = .14; } } else if (p.id !== 'arm' && !keep.has(p.id)) for (const g of goals) { ray.origin.copy(cam); ray.direction.copy(g).sub(cam).normalize(); if (!B[p.id].containsPoint(g) && ray.intersectBox(B[p.id], hit) && hit.distanceTo(cam) < g.distanceTo(cam) - 5) { aim = Math.min(aim, .14); break; } }
     if (p.aim !== aim) p.aim = aim;
     if (Math.abs(p.fade - aim) > .001) { const n = reduced.matches ? aim : p.fade + Math.sign(aim - p.fade) * Math.min(.09, Math.abs(aim - p.fade)); p.setFade(n); busy = true; }
   }
@@ -402,58 +425,83 @@ function updateFade() {
 
 /* ---------- moving a plate ---------- */
 const JAW = { 'long sides': [96, 85.48], 'short sides': [134, 127.76] };
-function gripChoice(a, b) { for (const o of optionsFor(a).sort((p, q) => q.station.least_air_mm - p.station.least_air_mm)) if (optionAt(b, o.grip)) return o.grip; return null; }
-const NOUN = { plate: 'plate', plates: 'plate', tips: 'tip box', 'empty tubes': 'tube rack' };
-const loadOf = st => ['plates', 'tips', 'empty tubes'].find(k => st.startsWith(k + ',')) ?? 'plate';
-const atName = st => { const n = lower(placeName(st)), k = loadOf(st); return st.includes(', ') && STOCK[st] ? `${k === 'empty tubes' ? 'tube' : k === 'tips' ? 'tip' : 'plate'} shelf (${st.split(', ')[1]})` : n; };
-const BUSY = { MicroSpin: 'The centrifuge spins. We skip the waiting time here', 'IntelliXcap 96': 'The capper takes off the 96 caps. We skip the waiting time here' };
+const NOUN = { plate: 'plate', plates: 'plate', tips: 'tip box', 'empty tubes': 'tube rack', 'filled tubes': 'tube rack' };
+const loadOf = st => st.startsWith('buffer') ? 'plates' : ['plates', 'tips', 'empty tubes', 'filled tubes'].find(k => st.startsWith(k + ' ')) ?? 'plate';
+const atName = st => st.startsWith('buffer') ? st : STOCK[st] ? `storage rack (${st})` : st.startsWith('turning') ? st.split(', ')[1] + ' turning place' : lower(placeName(st));
+const the = st => (st.startsWith('buffer') ? '' : 'the ') + atName(st);
+const travelTime = (a, b) => Math.abs(a.path.s - b.path.s) / 520 + Math.abs(a.z - b.z) / 380;
+/* the arm does not reach the reader: every trip to or from it passes the plate spot of the pipetting robot */
+const withNest = stops => stops.flatMap((st, i) => st === READER ? [...(i && stops[i - 1] !== NEST ? [NEST] : []), st, ...(i < stops.length - 1 && stops[i + 1] !== NEST ? [NEST] : [])] : [st]);
+const TURNS = OPTIONS.filter(o => o.name.startsWith('turning'));
+function legs(stops) {
+  const all = withNest(stops), out = []; let at = null; for (let i = 0; i < all.length - 1; i++) {
+    const [a, b] = [all[i], all[i + 1]]; if (a === READER || b === READER) { out.push({ a, b, swap: true }); continue; }
+    let best = null; const keep = (time, leg) => { if (!best || time < best.time - 1e-9) best = { time, a, b, ...leg }; }, B = optionsFor(b);
+    for (const from of optionsFor(a)) {                 // the shortest trip over all checked rail positions, and over the three turning places
+      const t0 = at === null ? 0 : Math.abs(at - from.path.s) / 520;
+      for (const to of B) if (to.grip === from.grip) keep(t0 + travelTime(from, to), { from, to });
+      for (const o1 of TURNS) if (o1.grip === from.grip) { const t1 = t0 + travelTime(from, o1); for (const o2 of TURNS) if (o2.name === o1.name && o2.grip !== o1.grip) { const t2 = t1 + travelTime(o1, o2); for (const to of B) if (to.grip === o2.grip && !B.some(q => q.grip === from.grip)) keep(t2 + travelTime(o2, to), { from, to, turn: { o1, o2 } }); } }
+    } out.push(best); at = best.to.path.s;
+  } return out;
+}
 function plan(stops) {
-  const thing = NOUN[loadOf(stops[0])];
+  const thing = NOUN[loadOf(stops[0])]; let load = loadOf(stops[0]), caps = true;
   const steps = []; let at = { s: pose.s, z: pose.z, jaw: pose.jaw };
   const add = (text, dur, run, end) => steps.push({ text, dur, run, end });
   const lerp = (a, b, t) => a + (b - a) * t;
   function visit(o, take) {
     if (!OPTIONS.includes(o) || !o.station.full_path_at_shoulder_x.includes(o.path.s)) throw new Error('No checked path');
-    const n = atName(o.name), [px, py] = o.station.plate_centre, [dx, dy] = o.dir, way = o.path.way.map(w => w.map(v => v * RAD)), last = way[way.length - 1], s = o.path.s, z = o.z, [open, shut] = JAW[o.grip];
+    const n = the(o.name), [px, py] = o.station.plate_centre, [dx, dy] = o.dir, way = o.path.way.map(w => w.map(v => v * RAD)), last = way[way.length - 1], s = o.path.s, z = o.z, [open, shut] = JAW[o.grip];
     const len = [0]; for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.max(...way[i].map((v, k) => Math.abs(v - way[i - 1][k]))));
     const turn = t => { const d = t * len[len.length - 1]; let i = 1; while (i < way.length - 1 && d > len[i]) i++; const f = (d - len[i - 1]) / (len[i] - len[i - 1]); [pose.j2, pose.j3, pose.yaw] = way[i].map((v, k) => lerp(way[i - 1][k], v, f)); };
     const straight = off => { const q = ik(px - (arm.tool + off) * dx - s, py - (arm.tool + off) * dy - rail.y, o.path.side); if (!q) throw new Error('Out of reach'); [pose.j2, pose.j3] = q; pose.yaw = last[2]; };
     const s0 = at.s, z0 = at.z, j0 = at.jaw, turnTime = Math.max(.9, len[len.length - 1] / RAD / 75);
-    if (Math.abs(s - s0) > 1) add(`The folded arm rides along the rail to the ${n}`, Math.max(.7, Math.abs(s - s0) / 520), t => { pose.s = lerp(s0, s, t); });
-    if (Math.abs(z - z0) > 1) add(`${z > z0 ? 'Lifts' : 'Lowers'} the ${take ? 'gripper' : thing} to ${o.station.seat_height} mm, the height of the ${n}`, Math.max(.6, Math.abs(z - z0) / 380), t => { pose.z = lerp(z0, z, t); });
+    if (Math.abs(s - s0) > 1) add(`The folded arm rides along the rail to ${n}`, Math.max(.7, Math.abs(s - s0) / 520), t => { pose.s = lerp(s0, s, t); });
+    if (Math.abs(z - z0) > 1) add(`${z > z0 ? 'Lifts' : 'Lowers'} the ${take ? 'gripper' : thing} to ${o.station.seat_height} mm, the hand-over height of ${n}`, Math.max(.6, Math.abs(z - z0) / 380), t => { pose.z = lerp(z0, z, t); });
     if (o.name === 'MicroSpin') add('The centrifuge opens its door', .7, t => { pose.door = t; });
-    add(`Turns to the ${n}`, turnTime, t => { turn(t); if (take) pose.jaw = lerp(j0, open, Math.min(1, t * 2)); });
+    add(`Turns to ${n}`, turnTime, t => { turn(t); if (take) pose.jaw = lerp(j0, open, Math.min(1, t * 2)); });
     add(take ? `Goes straight in, ${OUT} mm` : o.name === 'waste bin' ? `Holds the ${thing} above the bin, ${OUT} mm straight in` : `Brings the ${thing} straight in, ${OUT} mm`, 1.5, t => straight(OUT * (1 - t)), { option: o, in: true });
     if (take) add(`Grips the ${thing} by its ${o.grip}`, .6, t => { pose.jaw = lerp(open, shut, t); if (t >= 1) { pose.held = true; pose.plate = { grip: o.grip, at: o }; } }, { option: o, grip: true });
-    else add(o.name === 'waste bin' ? `Opens the gripper. The ${thing} falls into the bin` : `Puts the ${thing} down and opens the gripper`, .6, t => { if (t > 0 && pose.held) { pose.held = false; pose.plate = { grip: o.grip, at: o }; } pose.jaw = lerp(shut, open, t); if (o.name === 'waste bin') pose.drop = 320 * t * t; }, { option: o, place: true });
+    else add(o.name === 'waste bin' ? `Opens the gripper. The ${thing} falls into the bin` : `Puts the ${thing} down and opens the gripper`, .6, t => { if (t > 0 && pose.held) { pose.held = false; pose.plate = { grip: o.grip, at: o }; } pose.jaw = lerp(shut, open, t); if (o.name === 'waste bin') pose.drop = (o.station.seat_height - 12) * t * t; }, { option: o, place: true });
     add(take ? `Moves straight out with the ${thing}` : 'Moves straight out, empty', 1.3, t => straight(OUT * t));
     add('Folds the arm', turnTime, t => turn(1 - t));
     if (o.name === 'MicroSpin') add('The centrifuge closes its door', .7, t => { pose.door = 1 - t; });
     at = { s, z, jaw: take ? shut : open };
   }
-  for (let i = 0; i < stops.length - 1; i++) {
-    const [a, b] = [stops[i], stops[i + 1]], g = gripChoice(a, b);
-    if (i > 0 && BUSY[a]) add(BUSY[a], 1.6, t => { if (a === 'IntelliXcap 96' && t > .5) pose.caps = false; });
-    if (g) { visit(optionAt(a, g), true); visit(optionAt(b, g), false); }
-    else {
-      const o1 = optionsFor(a).find(o => optionAt('turning place', o.grip)), o2 = optionsFor(b).find(o => optionAt('turning place', o.grip) && o.grip !== o1.grip);
-      visit(o1, true); visit(optionAt('turning place', o1.grip), false); visit(optionAt('turning place', o2.grip), true); visit(o2, false);
-    }
+  /* the pipetting robot's own gripper carries the plate between its plate spot and the reader */
+  function swap(toReader) {
+    const nest = optionAt(NEST), [A, B] = toReader ? [nest, READER_AT] : [READER_AT, nest], ya = A.station.plate_centre[1], yb = B.station.plate_centre[1], za = A.station.seat_height, zb = B.station.seat_height, up = SWAP_REST.z, out = SWAP_REST.x;
+    const keys = [[0, out, ya, up, 1], [.14, 0, ya, up, 1], [.26, 0, ya, za, 1], [.31, 0, ya, za, 0], [.44, 0, ya, up, 0], [.62, 0, yb, up, 0], [.75, 0, yb, zb, 0], [.8, 0, yb, zb, 1], [.9, 0, yb, up, 1], [1, out, yb, up, 1]];
+    steps.push({ text: toReader ? 'The pipetting robot puts the plate into the reader with its own gripper' : 'The pipetting robot takes the plate out of the reader with its own gripper', dur: 6, linear: true, swap: true, run: t => {
+      let i = 1; while (i < keys.length - 1 && t > keys[i][0]) i++; const p = keys[i - 1], q = keys[i], f = ease((t - p[0]) / (q[0] - p[0])), [, x, y, z, jaw] = p.map((v, k) => lerp(v, q[k], f));
+      const hold = t >= .31 && t < .8; pose.sw = { x, y, z, jaw, hold }; pose.held = false; pose.plate = { grip: 'short sides', at: t < .5 ? A : B };
+    } });
   }
+  const all = legs(stops); all.forEach((l, i) => {
+    if (i > 0 && l.a === 'MicroSpin') add('The centrifuge spins. We skip the waiting time here', 1.6, () => {});
+    if (i > 0 && l.a === CAPPER && load.endsWith('tubes')) { const to = !caps; caps = to; add(to ? 'The capper screws the 96 caps on again. We skip the waiting time here' : 'The capper takes off the 96 caps. We skip the waiting time here', 1.6, t => { pose.caps = t > .5 ? to : !to; }); }
+    if (i > 0 && l.a === NEST && load === 'empty tubes' && !caps) { load = 'filled tubes'; add('The pipetting robot fills the tubes. We skip the waiting time here', 1.6, t => { pose.load = t > .5 ? 'filled tubes' : 'empty tubes'; }); }
+    if (i > 0 && l.a === READER) add('The reader measures the plate. We skip the waiting time here', 1.6, () => {});
+    if (l.swap) swap(l.b === READER);
+    else { visit(l.from, true); if (l.turn) { visit(l.turn.o1, false); visit(l.turn.o2, true); } visit(l.to, false); }
+  });
   return steps;
 }
 function gripLine(stops) {
-  const a = stops[0], b = stops[1], th = NOUN[loadOf(a)]; if (a === b) return 'Choose two different places.';
-  if (gripChoice(a, b)) return `Both places take the ${th} by its ${gripChoice(a, b)}. No turning is needed.`;
-  const g = optionsFor(a)[0].grip; return `The ${th} goes through the turning place: ${g} at the ${atName(a)}, ${g === 'long sides' ? 'short sides' : 'long sides'} at the ${atName(b)}.`;
+  const a = stops[0], b = stops[1]; if (stops.length === 2 && a === b) return 'Choose two different places.';
+  const all = legs(stops), th = NOUN[loadOf(a)], turns = all.filter(l => l.turn), o = [];
+  if (turns.length) { const l = turns[0], names = [...new Set(turns.map(t => the(t.turn.o1.name)))]; o.push(`The ${th} goes through ${names.join(' and ')}: ${l.from.grip} at ${the(l.a)}, ${l.to.grip} at ${the(l.b)}.`); }
+  else if (all.some(l => !l.swap)) o.push(`All places take the ${th} by its ${all.find(l => !l.swap).from.grip}. No turning is needed.`);
+  if (all.some(l => l.swap)) o.push(`The robot arm does not reach the reader, so the pipetting robot moves the ${th} with its own gripper. For that gripper we checked only the published reach, not a path.${loadOf(a) === 'plate' ? '' : ' Real plates for the reader may be 25.4 mm high at most.'}`);
+  return o.join(' ');
 }
-const foldAll = () => Object.assign(pose, HOME, { door: 0, held: false, plate: null, jaw: 95, drop: 0, load: 'plate', caps: true });
+const foldAll = () => Object.assign(pose, HOME, { door: 0, held: false, plate: null, jaw: 95, drop: 0, load: 'plate', caps: true, sw: { ...SWAP_REST } });
 function start(stops) {
   foldAll();
-  sim.job = stops; pose.load = loadOf(stops[0]); { const g = gripChoice(stops[0], stops[1]) ?? optionsFor(stops[0])[0].grip; pose.plate = { grip: g, at: optionAt(stops[0], g) }; }
-  sim.steps = plan(stops); sim.turns = sim.steps.some(s => s.end?.option.name === 'turning place'); Object.assign(sim, { i: 0, t: 0, playing: true, done: false, hold: 0 }); applyPose(); showSim(); setView('run'); $('#side').scrollTop = 0;
+  { const l = legs(stops); sim.job = withNest(stops); sim.turns = [...new Set(l.filter(q => q.turn).map(q => PLACES.find(p => p[0] === q.turn.o1.name)[2]))]; pose.load = loadOf(stops[0]); const at = l[0].from ?? firstAt(l[0].a); pose.plate = { grip: at.grip, at }; }
+  sim.steps = plan(stops); Object.assign(sim, { i: 0, t: 0, playing: true, done: false, hold: 0 }); applyPose(); showSim(); setView('run'); $('#side').scrollTop = 0;
 }
-function stop() { sim.steps = []; sim.playing = false; sim.done = false; sim.job = []; foldAll(); applyPose(); showSim('Stopped. The arm is folded again. Nothing is in the gripper.'); }
+function stop() { sim.steps = []; sim.playing = false; sim.done = false; sim.job = []; sim.turns = []; foldAll(); applyPose(); showSim('Stopped. The arm is folded again. Nothing is in the gripper.'); }
 const ease = t => t * t * (3 - 2 * t);
 function tick(dt) {
   if (!sim.playing || !sim.steps.length || sim.done) return;
@@ -461,7 +509,7 @@ function tick(dt) {
   if (reduced.matches) { sim.hold += dt; if (sim.hold < 1.3) return; dt = 1e6; sim.hold = 0; }          // reduced motion: one picture per step
   while (dt > 0 && !sim.done) {
     const st = sim.steps[sim.i], left = st.dur * (1 - sim.t);
-    if (dt < left) { sim.t += dt / st.dur; dt = 0; st.run(ease(sim.t)); }
+    if (dt < left) { sim.t += dt / st.dur; dt = 0; st.run(st.linear ? sim.t : ease(sim.t)); }
     else { st.run(1); dt = reduced.matches ? 0 : dt - left; sim.onStep?.(st); if (sim.i === sim.steps.length - 1) { sim.done = true; sim.playing = false; } else { sim.i++; sim.t = 0; } showSim(); }
   }
   applyPose(); $('#bar').style.transform = `scaleX(${sim.done ? 1 : (sim.i + sim.t) / sim.steps.length})`;
@@ -471,7 +519,7 @@ function tick(dt) {
 const icon = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 function showSim(text) {
   const n = sim.steps.length, run = n && !sim.done;
-  $('#step').textContent = text ?? (!n ? 'Choose two places and press Go, or use a ready route.' : sim.done ? `Done. The ${NOUN[pose.load]} is ${sim.job.at(-1) === 'waste bin' ? 'in' : 'at'} the ${atName(sim.job.at(-1))}.` : sim.steps[sim.i].text + '.');
+  $('#step').textContent = text ?? (!n ? 'Choose two places and press Go, or use a ready route.' : sim.done ? `Done. The ${NOUN[pose.load]} is ${sim.job.at(-1) === 'waste bin' ? 'in' : 'at'} ${the(sim.job.at(-1))}.` : sim.steps[sim.i].text + '.');
   $('#count').textContent = n && !sim.done ? `Step ${sim.i + 1} of ${n}` : ''; $('#bar').style.transform = `scaleX(${sim.done ? 1 : n ? sim.i / n : 0})`;
   const b = $('#play'), label = sim.playing ? 'Pause' : 'Play'; if (b.dataset.l !== label) { b.innerHTML = icon(sim.playing ? 'pause' : 'play') + `<span>${label}</span>`; b.dataset.l = label; } b.disabled = !run; $('#stop').disabled = !n; invalidate();
 }
@@ -531,7 +579,7 @@ function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w 
 const ray = new T.Raycaster(), tip = $('#tip');
 function pick(e) {
   const r = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
-  const hits = ray.intersectObjects(Object.values(PARTS).filter(p => p.g.visible && p.id !== 'carry').map(p => p.g), true); let ghost = null;
+  const hits = ray.intersectObjects(Object.values(PARTS).filter(p => p.g.visible && !LOOSE.includes(p.id)).map(p => p.g), true); let ghost = null;
   for (const h of hits) { let o = h.object; while (o && !o.userData.part) o = o.parent; if (!o) continue; const p = o.userData.part; if (p.fade > .5 || on.xray) return p.id; ghost ??= p.id; } return ghost;
 }
 let down = null;
@@ -557,15 +605,15 @@ $$('[data-view]').forEach(b => b.addEventListener('click', () => { if (selected)
 $$('[data-on]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.on; on[k] = !on[k]; b.setAttribute('aria-pressed', on[k]); reachGroup.visible = on.reach; rulerGroup.visible = on.ruler; $('#reach-note').hidden = !on.reach; drawHover(); drawRuler(); if (!on.measure) tip.hidden = true; if (k === 'ruler' && on.ruler && view) goTo(fit(new T.Box3(new T.Vector3(-260, 0, 0), new T.Vector3(room.L, room.W, 2250)), 16, 34)); invalidate(); }));
 $('#theme').addEventListener('click', () => { choice = theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('lab-view-theme', choice); } catch (e) {} setTheme(); });
 { // lists and forms
-  for (const g of ['Machines', 'Places', 'Supply']) { const h = document.createElement('h3'); h.textContent = g; const u = document.createElement('ul'); for (const m of MACHINES.filter(m => m.group === g)) { const li = document.createElement('li'); li.innerHTML = `<button data-m="${m.id}" aria-pressed="false"><span>${m.name}</span><small>${m.model}</small></button>`; li.firstChild.addEventListener('click', () => select(selected === m.id ? null : m.id)); u.append(li); } $('#list').append(h, u); }
-  const f = $('#from'), t = $('#to'); for (const [s, bin] of [[f, false], [t, true]]) { const a = document.createElement('optgroup'), b = document.createElement('optgroup'); a.label = 'Machines and places'; b.label = 'Storage shelves'; for (const [k, n, g] of PLACES) if (k !== 'turning place' && (bin || k !== 'waste bin')) (g === 'shelves' ? b : a).append(new Option(n, k)); s.append(a, b); } f.value = ROUTES[0].stops[0]; t.value = ROUTES[0].stops[1];
+  for (const g of ['Machines', 'Places', 'Supply']) { const h = document.createElement('h3'); h.textContent = g; const u = document.createElement('ul'); for (const m of MACHINES.filter(m => m.group === g)) { const li = document.createElement('li'); li.innerHTML = `<button data-m="${m.id}" aria-pressed="false"><span>${m.name}</span>${g === 'Machines' ? `<small>${m.model}</small>` : ''}</button>`; li.firstChild.addEventListener('click', () => select(selected === m.id ? null : m.id)); u.append(li); } $('#list').append(h, u); }
+  const f = $('#from'), t = $('#to'); for (const [s, bin] of [[f, false], [t, true]]) { const a = document.createElement('optgroup'), b = document.createElement('optgroup'); a.label = 'Machines and places'; b.label = 'Storage rack'; for (const [k, n, g] of PLACES) if (!k.startsWith('turning') && (bin || k !== 'waste bin')) (g === 'shelves' ? b : a).append(new Option(n, k)); s.append(a, b); } f.value = ROUTES[0].stops[0]; t.value = ROUTES[0].stops[1];
   const check = () => { const ok = f.value !== t.value; $('#go').disabled = !ok; $('#grip').textContent = gripLine([f.value, t.value]); }; f.addEventListener('change', check); t.addEventListener('change', check); check();
   $('#go').addEventListener('click', () => { if (selected) select(null); start([f.value, t.value]); });
-  ROUTES.forEach((r, i) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = r.name; b.dataset.route = i; b.addEventListener('click', () => { f.value = r.stops[0]; t.value = r.stops[1]; check(); if (selected) select(null); start(r.stops); }); $('#ready').append(b); });
+  ROUTES.forEach((r, i) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = r.name; b.dataset.route = i; b.addEventListener('click', () => { f.value = r.stops[0]; t.value = r.stops.at(-1) === r.stops[0] ? r.stops[1] : r.stops.at(-1); check(); if (selected) select(null); start(r.stops); $('#grip').textContent = gripLine(r.stops); }); $('#ready').append(b); });
   $('#play').addEventListener('click', () => { sim.playing = !sim.playing; showSim(); }); $('#stop').addEventListener('click', stop);
   $$('input[name=speed]').forEach(r => r.addEventListener('change', () => { sim.speed = +r.value; }));
   $$('[data-tab-b]').forEach((b, i, all) => { b.addEventListener('click', () => tab(b.dataset.tabB)); b.addEventListener('keydown', e => { const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (n) { const c = all[(i + n + all.length) % all.length]; tab(c.dataset.tabB); c.focus(); } }); });
 }
 /* small door for tests: read the pose and the plan, run without waiting */
-window.labView = { sim, pose, fk, plan, start, stop, tick, select, setView, stations, OPTIONS, PLACES, ROUTES, MACHINES, LABELS, PARTS, RIG, world, camera, plateMesh, isMoving: () => !!fly || Object.values(PARTS).some(p => Math.abs(p.fade - p.aim) > .01) };
+window.labView = { sim, pose, legs, withNest, READER_AT, SWAP, HOME, fk, plan, start, stop, tick, select, setView, stations, OPTIONS, PLACES, ROUTES, MACHINES, LABELS, PARTS, RIG, world, camera, plateMesh, isMoving: () => !!fly || Object.values(PARTS).some(p => Math.abs(p.fade - p.aim) > .01) };
 setTheme(); tab('machines'); showPanel(); showSim(); applyPose(); measureLabels(); new ResizeObserver(resize).observe(stage); resize(); setView('reset', false);
