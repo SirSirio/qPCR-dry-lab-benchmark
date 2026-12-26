@@ -552,6 +552,19 @@ def text(words, height, at, normal="-y", up="z", thick=0.3, align="centre", mate
     return on_surface(letters, at, normal, up)
 
 
+def wrap(thing, radius, centre=(0, 0)):
+    """Bend something drawn flat on the front (its face at y = centre - radius) around a round machine with a vertical axis.
+
+    Widths stay true along the curve: 10 mm of print stay 10 mm. Good for text and labels on a cylinder.
+    """
+    for vertex in thing.data.vertices:
+        x, y, z = vertex.co
+        angle, r = (x - centre[0]) / radius, centre[1] - y
+        vertex.co = (centre[0] + r * math.sin(angle), centre[1] - r * math.cos(angle), z)
+    thing.data.update()
+    return thing
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Finish, export
 # ---------------------------------------------------------------------------------------------------------------
