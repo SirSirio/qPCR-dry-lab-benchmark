@@ -25,11 +25,22 @@ TOP, HEAD, LIP = v["height on risers without racks"], v["head bottom"], v["head 
 PIVOT = v["arm pivot height"]
 
 bt.start()
-GREY = bt.paint("anodised_grey", bt.from_hex("#8e929a"), metallic=0.2, roughness=0.45)
-PALE = bt.paint("anodised_pale", bt.from_hex("#9a9ea6"), metallic=0.2, roughness=0.45)
-WHITE = bt.paint("panel_white", (0.80, 0.80, 0.81), roughness=0.4)
-SHEET = bt.paint("rack_steel", bt.from_hex("#cbc8c2"), metallic=0.3, roughness=0.38)
+# Judged in PyLabRobot's viewer against the photos: a paint of 0.5 looks like 190 of 255 there, one of 0.8 is blown out.
+GREY = bt.paint("anodised_grey", (0.27, 0.285, 0.31), metallic=0.2, roughness=0.45)
+PALE = bt.paint("anodised_pale", (0.35, 0.36, 0.375), metallic=0.2, roughness=0.45)
+WHITE = bt.paint("box_white", (0.60, 0.625, 0.66), roughness=0.5)
+FRONT = bt.paint("robot_white", (0.68, 0.675, 0.65), roughness=0.45)
+SHEET = bt.paint("rack_steel", (0.37, 0.34, 0.315), metallic=0.3, roughness=0.4)
+STEEL = bt.paint("part_steel", (0.38, 0.375, 0.36), metallic=0.25, roughness=0.4)
+LID = bt.paint("clear_lid", (0.66, 0.685, 0.72), roughness=0.3)
+CLEAR = bt.paint("clear_shield", (0.50, 0.55, 0.58), roughness=0.1, opacity=0.10)
 ORANGE = bt.paint("finger_orange", bt.from_hex("#dd6a14"), metallic=0.2, roughness=0.4)
+
+
+def screw(*where, **more):
+    return bt.screw(*where, material=STEEL, **more)
+
+
 SIGN = bt.paint("sign_yellow", bt.from_hex("#f5b800"), roughness=0.5)
 
 
@@ -77,17 +88,17 @@ pillar = [(outer, front + 3), (outer + 3, front), *arc(radius, -opening, opening
           (outer + 3, back), (outer, back - 3)]
 left_foot = [sheet("foot", foot, 0, foot_top, "z", GREY, 0.8), sheet("pillar", pillar, foot_top - 1, PLATE + 1, "z", GREY)]
 bt.cut(left_foot[0], bt.box("groove", (8, 116, 11), (-3, foot_mid - 58, 2)), inside=GREY)
-left_foot.append(bt.box("bar", (3.6, 114, 8), (0.6, foot_mid - 57, 2.5), 0.8, 1, material="brushed_steel"))
+left_foot.append(bt.box("bar", (3.6, 114, 8), (0.6, foot_mid - 57, 2.5), 0.8, 1, material=STEEL))
 left_foot.append(bt.cylinder("clamp screw", 3.6, 1, (47, foot_front - 0.2, 6.5), "y", sides=12, material="dark_inside"))
 body += left_foot + [bt.mirror(piece, "x", MID) for piece in left_foot]
 
 body.append(bt.box("rail plate", (WIDTH, DEPTH, PLATE_TOP - PLATE), (0, 0, PLATE), 0.8, 1, material=GREY))
 for x in STACKS:
-    body.append(bt.cylinder("screw", 4.6, 0.3, (x, LINE + 2, PLATE_TOP), sides=16, material="brushed_steel"))
+    body.append(bt.cylinder("screw", 4.6, 0.3, (x, LINE + 2, PLATE_TOP), sides=16, material=STEEL))
 rail_top, rail_width, step = v["rail top"], v["rail width"], v["rail hole pitch"]
 for y in v["rails from front"]:
     body.append(bt.box("rail", (WIDTH - 6, rail_width, rail_top - PLATE_TOP), (3, y - rail_width / 2, PLATE_TOP), 1.2, 1, edges="x",
-                       material="brushed_steel"))
+                       material=STEEL))
     count = int((WIDTH - 20) // step)
     first = MID - step * (count - 1) / 2
     body.append(bt.join("rail holes", [bt.cylinder("hole", 2.8, 0.12, (first + i * step, y, rail_top), sides=8, material="dark_inside")
@@ -104,10 +115,10 @@ for x, normal in ((0, "-x"), (WIDTH, "x")):
         bt.seam(box, (x, y, PLATE_TOP + 1), (x, y, HEAD - 1), normal, 0.6, 1)
 body.append(box)
 for xs, zs, normal, y in ((*v["front screws"], "-y", BOX_FRONT), (*v["back screws"], "y", DEPTH - 0.4)):
-    body += [bt.screw((x, y, z), normal, 3.2, 0.4 if normal == "y" else 1.4) for x in xs for z in zs]
+    body += [screw((x, y, z), normal, 3.2, 0.4 if normal == "y" else 1.4) for x in xs for z in zs]
 for x, z in v["round covers"]:                               # clear plastic lids over the two air regulators
-    lid = [bt.cylinder("lid", v["round cover radius"], 0.9, (x, BOX_FRONT + 0.1, z), "-y", 0.3, 40, material="white_plastic"),
-           bt.plate("tab", (20, 0.8, 15), (x + 24, BOX_FRONT - 0.7, z - 12), 6, 0.2, "y", 4, "white_plastic")]
+    lid = [bt.cylinder("lid", v["round cover radius"], 0.9, (x, BOX_FRONT + 0.1, z), "-y", 0.3, 40, material=LID),
+           bt.plate("tab", (20, 0.8, 15), (x + 24, BOX_FRONT - 0.7, z - 12), 6, 0.2, "y", 4, LID)]
     body += lid
 
 # Connectors at the back. The back looks to +y, so its left side is at large x.
@@ -131,15 +142,15 @@ x, z = place["power"]
 body += [fitting("power", 26, 58, 2.6, "black_plastic", 2), fitting("fuse", 8, 4, 2.9, "red_plastic", at=(x, z + 18)),
          fitting("switch", 16, 10, 4.4, "dark_grey", at=(x, z + 0.6)), fitting("inlet", 20, 15, 2.8, "dark_inside", 3, at=(x, z - 15))]
 x, z = place["ethernet"]
-body += [fitting("ethernet", 16.5, 19, 2.2, "brushed_steel"), fitting("socket", 11.5, 9, 2.4, "dark_inside", at=(x, z - 1))]
+body += [fitting("ethernet", 16.5, 19, 2.2, STEEL), fitting("socket", 11.5, 9, 2.4, "dark_inside", at=(x, z - 1))]
 x, z = place["serial"]
-body += [fitting("serial", 19, 10, 3.5, "brushed_steel", 3), fitting("pins", 15.5, 6.5, 3.7, "light_grey", 2, at=(x, z))]
-body += [bt.cylinder("post", 2.4, 4.5, (x + side * 12.8, y, z), "y", sides=6, material="brushed_steel") for side in (-1, 1)]
+body += [fitting("serial", 19, 10, 3.5, STEEL, 3), fitting("pins", 15.5, 6.5, 3.7, "light_grey", 2, at=(x, z))]
+body += [bt.cylinder("post", 2.4, 4.5, (x + side * 12.8, y, z), "y", sides=6, material=STEEL) for side in (-1, 1)]
 x, z = place["pendant"]
 GREEN = bt.paint("terminal_green", bt.from_hex("#4fa35c"), roughness=0.6)
 body.append(fitting("pendant", 33, 16.5, 4, GREEN, 1.5))
 body += [fitting("contact", 3, 6, 4.2, "dark_inside", 0.3, at=(x + 4.1 * (i - 2), z - 1)) for i in range(5)]
-body += [bt.screw((x, y + 0.4, z), "y", 2, 0.8) for x, z in ((849.9, 327.8), (824.8, 327.5), (849.4, 189.1), (824.4, 188.5))]
+body += [screw((x, y + 0.4, z), "y", 2, 0.8) for x, z in ((849.9, 327.8), (824.8, 327.5), (849.4, 189.1), (824.4, 188.5))]
 body.append(fitting("type label", 49, 31, 0.4, "light_grey", 2, at=(788, 301)))
 body += [bt.text(words, 2.6, (788, y + 0.4, z), "y") for words, z in (("BenchCel 4R", 309), ("100-240 V  50/60 Hz  5 A", 301), ("Fuse 5 x 20 mm  250 V  5 A", 293))]
 body += [bt.text(words, 3.4, (790, y, z), "y") for words, z in (("AIR", 336), ("ETHERNET", 238), ("SERIAL", 219), ("PENDANT", 201))]
@@ -193,15 +204,17 @@ for m in range(2):
         r_out, r_in = v["button radii"]
         body.append(bt.cylinder("button", r_in, 0.3, (x0 + i * PITCH + bx, by, TOP), sides=24, material="light_grey"))
         body.append(bt.tube("button ring", r_out, r_in, 0.12, (x0 + i * PITCH + bx, by, TOP), sides=24, material="lamp_off"))
+inner = []
 for c in STACKS:                                             # what is seen inside an opening
     for side in (-1, 1):
         wall = c + side * half
-        body.append(bt.box("tray", (half - 65, 96, 17), (min(wall, c + side * 65), 29, LIP), 0.6, 1, material="black_plastic"))
-        body.append(bt.box("clamp drive", (2.5, 36, 18), (wall - (2.5 if side > 0 else 0), LINE - 18, 581), 0.6, 1, material="dark_metal"))
-        body.append(bt.cylinder("lock pin", 2.6, 5, (wall, LINE + 34, 593), "-x" if side > 0 else "x", 0.8, 12, material="brushed_steel"))
-        body.append(bt.cylinder("lock pin", 2.6, 5, (wall, LINE - 34, 593), "-x" if side > 0 else "x", 0.8, 12, material="brushed_steel"))
-    body.append(bt.box("plate sensor", (11, 5, 16), (c + 38, deep - 4, 578), 0.5, 1, material="black_plastic"))
-    body.append(bt.screw((c + 43.5, deep - 4, 583), "-y", 2, 0.5))
+        inner.append(bt.box("tray", (half - 65, 96, 17), (min(wall, c + side * 65), 29, LIP), 0.6, 1, material="black_plastic"))
+        inner.append(bt.box("clamp drive", (2.5, 36, 18), (wall - (2.5 if side > 0 else 0), LINE - 18, 581), 0.6, 1, material="dark_metal"))
+        inner.append(bt.cylinder("lock pin", 2.6, 5, (wall, LINE + 34, 593), "-x" if side > 0 else "x", 0.8, 12, material=STEEL))
+        inner.append(bt.cylinder("lock pin", 2.6, 5, (wall, LINE - 34, 593), "-x" if side > 0 else "x", 0.8, 12, material=STEEL))
+    inner.append(bt.box("plate sensor", (11, 5, 16), (c + 38, deep - 4, 578), 0.5, 1, material="black_plastic"))
+    inner.append(screw((c + 43.5, deep - 4, 583), "-y", 2, 0.5))
+body += bt.shade(inner, 0.6)
 
 # ---------------------------------------------------------------------------------------------------- carriage
 half, (front, back) = v["carriage half width"], v["carriage depth"]
@@ -222,15 +235,21 @@ bt.cut(carriage[0], *[bt.box("groove", (300, rail_width + 3, 20), (MID - 150, y 
        inside="dark_grey")
 bt.seam(carriage[0], (MID - half, front + 6, 184), (MID - half, back - 4, 184), "-x", 0.7, 1)
 bt.seam(carriage[0], (MID + half, front + 6, 184), (MID + half, back - 4, 184), "x", 0.7, 1)
-carriage.append(bt.extrude("front panel", shift(carriage_outline(2.9), MID), SKIN + 0.3, (0, front, 0), "y", 0.4, WHITE))
+carriage.append(bt.extrude("front panel", shift(carriage_outline(2.9), MID), SKIN + 0.3, (0, front, 0), "y", 0.4, FRONT))
 sx, sz = v["carriage screws"]
-carriage += [bt.screw((MID + side * sx, front, sz), "-y", 2.7, 0.3) for side in (-1, 1)]
+carriage += [screw((MID + side * sx, front, sz), "-y", 2.7, 0.3) for side in (-1, 1)]
 left, right, low, high = v["print on the carriage"]
-name = bt.text("BenchCel 4R", high - low, (MID + left, front, low + (high - low) / 2), align="left")
+letters, x = [], 0.0                                       # small capitals, as on the machine
+for piece, tall in (("B", 1), ("ENCH", 0.76), ("C", 1), ("EL", 0.76), (" 4", 1), ("R", 0.76)):
+    size = (high - low) * tall
+    letters.append(bt.text(piece.strip(), size, (x + (1.6 if piece[0] == " " else 0), front, low + size / 2), align="left", font="Inter.woff2"))
+    x = bt.bounds(letters[-1])[1][0] + 0.55
+name = bt.join("print", letters)
 (x0, _, _), (x1, _, _) = bt.bounds(name)
-carriage.append(bt.scale(name, ((right - left) / (x1 - x0), 1, 1), (x0, 0, 0)) or name)
+bt.scale(name, ((right - left) / (x1 - x0), 1, 1), (x0, 0, 0))
+carriage.append(bt.move(name, (MID + left - x0, 0, 0)) or name)
 carriage.append(bt.box("orange line", (62, 0.3, 0.5), (MID + left, front - 0.25, low - 2), material=ORANGE))
-carriage.append(bt.text("Agilent Technologies", 2.8, (MID + 60, front, 178.5), align="right"))
+carriage.append(bt.text("Agilent Technologies", 2.6, (MID + 60, front, 178.5), align="right", font="Inter.woff2"))
 low_y, high_y, low, high = v["warning sign"]
 for side in (-1, 1):                                        # the white side of the column comes down over the flank of the carriage
     x = MID + side * v["column half width"]
@@ -243,12 +262,21 @@ for side in (-1, 1):                                        # the white side of 
     carriage.append(bt.text("!", 13, (face + side * 0.3, middle, low + 15), looks, bold=0.4))
 
 front, back = v["column depth"]
-half, recess = v["column half width"], v["column recess half width"]
+half, recess, column_top = v["column half width"], v["column recess half width"], v["column top"]
 for side in (-1, 1):
-    x = MID + (recess if side > 0 else -half)
-    carriage.append(bt.box("column", (half - recess, back - front, v["column top"] - 236), (x, front, 236), 0.8, 1, edges="z", material=WHITE))
-carriage.append(bt.box("column back", (2 * recess + 2, back - front - 16, v["column top"] - 201), (MID - recess - 1, front + 15, 200), material="dark_grey"))
-bt.cut(carriage[-1], bt.box("slot", (12, 20, 400), (MID - 6, front + 5, 230)), inside="dark_inside")
+    x = MID + side * (half + recess) / 2
+    pillar = bt.box("column", (half - recess, back - front, column_top - 232), (x - (half - recess) / 2, front, 232), 1.2, 2, edges="z", material=FRONT)
+    bt.cut(pillar, bt.box("hollow", (half - recess - 2, 60, 400), (x - (half - recess) / 2 + (2 if side < 0 else 0), front + 16, 200)), inside=FRONT)
+    if side < 0:                                             # a slot for a cable at the foot of the left pillar
+        bt.cut(pillar, bt.plate("slot", (12, 40, 30), (MID - recess - 7, front - 20, 233), 3, 0, "y", 4), inside="dark_grey")
+    carriage.append(pillar)
+carriage.append(bt.box("column back", (2 * half - 4, 2, column_top - 205), (MID - half + 2, back - 6, 200), material=PALE))
+for side in (-1, 1):                                        # screws in the cradle, seen when the head is up
+    for y in (34, 92):
+        angle = math.radians(27)
+        place_z = PIVOT - r * math.cos(angle)
+        carriage.append(bt.cylinder("cradle screw", 3.2, 0.5, (MID + side * r * math.sin(angle), y, place_z), (-side * math.sin(angle), 0, math.cos(angle)),
+                                    sides=14, material=STEEL))
 
 # ---------------------------------------------------------------------------------------------------- head
 front, back = v["head depth"]
@@ -263,12 +291,12 @@ def head_outline(inset=0.0):
 
 
 head = [bt.extrude("head", shift(head_outline(), MID), back - front - 2 * SKIN, (0, front + SKIN, 0), "y", 2.2, GREY)]
-skin = bt.extrude("head panel", shift(head_outline(3), MID), SKIN + 0.3, (0, front, 0), "y", 0.3, WHITE)
+skin = bt.extrude("head panel", shift(head_outline(3), MID), SKIN + 0.3, (0, front, 0), "y", 0.3, FRONT)
 for side in (-1, 1):
     bt.seam(skin, (MID + side * 72, front, 276.4), (MID + side * 30, front, 286), "-y", 0.6, 0.8)
 panel = [skin, bt.cylinder("hub", v["hub radius"], front - 15.6, (MID, front + 0.5, PIVOT), "-y", 0.6, 48, material=PALE)]
-panel += [bt.screw((MID + side * x, front, z), "-y", 2.7, 0.7) for side in (-1, 1) for x, z in v["head panel screws"]]
-panel.append(bt.screw((MID, front, 226), "-y", 2.7, 0.7))
+panel += [screw((MID + side * x, front, z), "-y", 2.7, 0.7) for side in (-1, 1) for x, z in v["head panel screws"]]
+panel.append(screw((MID, front, 226), "-y", 2.7, 0.7))
 head += panel + [back_twin(piece) for piece in panel]
 head.append(bt.cylinder("small hole", 2.6, 0.15, (MID + 40, 80, 431.9), (0.32, 0, 0.95), sides=12, material="dark_inside"))
 
@@ -292,27 +320,29 @@ cover = [tuple(p) for p in v["arm cover outline"]]
 low_angle = math.degrees(math.asin(cover[-1][0] / (bottom - 3)))
 cover = arc(cover[0][0], 165, 15, 6, (0, 382.6)) + cover[1:] + arc(bottom - 3, -90 + low_angle, -90 - low_angle, 24, (0, PIVOT))[1:-1] \
     + [(-x, z) for x, z in reversed(cover[1:])]
-pieces.append(bt.extrude("arm cover", shift(cover, MID), 1.8, (0, outer - 1.4, 0), "y", 0.4, WHITE))
+pieces.append(bt.extrude("arm cover", shift(cover, MID), 1.8, (0, outer - 1.4, 0), "y", 0.4, FRONT))
 (w1, z1), (w2, z2) = v["arm window"]
 pieces.append(bt.extrude("window", shift([(-w1, z1), (w1, z1), (w2, z2), (3, z2 + 1.2), (-3, z2 + 1.2), (-w2, z2)], MID), 0.6, (0, outer - 1.6, 0), "y",
                          material="mid_grey"))
 screws = v["arm screws"]
-pieces.append(bt.screw((MID + screws[0][0], outer - 1.4, screws[0][1]), "-y", 2.7, 0.2))
-pieces += [bt.screw((MID + x, outer, z), "-y", 1.7, 0.4) for x, z in screws[1:]]
+pieces.append(screw((MID + screws[0][0], outer - 1.4, screws[0][1]), "-y", 2.7, 0.2))
+pieces += [screw((MID + x, outer, z), "-y", 1.7, 0.4) for x, z in screws[1:]]
 for side in (-1, 1):                                        # the two belts that keep the fingers level
-    pieces.append(bt.box("belt", (1.6, 0.5, step - 366), (MID + side * 9.5 - 0.8, inside - 0.4, 366), material="rubber"))
-    pieces.append(bt.box("belt", (1.6, 0.5, TIP - 12 - step), (MID + side * 9.5 - 0.8, inside_tip - 0.4, step), material="rubber"))
-pieces.append(bt.cylinder("joint", 5.4, inside_tip - outer - 3.4, (MID, outer + 2.7, TIP), "y", 0.4, 20, material="brushed_steel"))
-pieces.append(bt.plate("bracket", (9.5, 1.3, 21), (MID - 4.75, inside_tip - 1.1, TIP - 5.2), 4, 0.3, "y", 5, "brushed_steel"))
-pieces += [bt.cylinder("dot", 1.3, 0.1, (MID + x, inside_tip + 0.2, TIP + 11.5), "y", sides=10, material="mid_grey") for x in (-2.6, 2.6)]
+    pieces.append(bt.box("belt", (2.6, 0.5, step - 366), (MID + side * 9.5 - 1.3, inside - 0.4, 366), material="rubber"))
+    pieces.append(bt.box("belt", (2.6, 0.5, TIP - 13 - step), (MID + side * 9.5 - 1.3, inside_tip - 0.45, step), material="rubber"))
+pieces.append(bt.tube("belt wheel", tip_radius - 2.4, 12.8, inside_tip - outer - 5.4, (MID, outer + 3, TIP), "y", sides=40, material="rubber"))
+keyhole = arc(7, 125, 415, 20) + [(4.2, 8.5), (6.8, 12.6), (4.5, 14.6), (0, 15.6), (-4.5, 14.6), (-6.8, 12.6), (-4.2, 8.5)]
+pieces.append(bt.extrude("bracket", shift(keyhole, MID, TIP), inside_tip - outer - 3.4, (0, outer + 3.2, 0), "y", 0.4, STEEL))
+pieces.append(bt.cylinder("dot", 1.2, 0.1, (MID, inside_tip - 0.1, TIP + 12.2), "y", sides=10, material="dark_grey"))
 pieces.append(bt.tube("ring", 12.6, 6.6, inside_tip - outer - 5, (MID, outer + 3.2, TIP), "y", 0.4, 40, material=ORANGE))     # the belt pulley
 arms = pieces + [back_twin(piece) for piece in pieces]
 
 # ---------------------------------------------------------------------------------------------------- fingers
 GRIP = TIP - v["fingers below tip joint"]
 pin = v["finger pin half distance"]
-pin_end = LINE - v["pin gap when open"] / 2                 # where the points of the front pins stand when it is open
-bar_front, bar_back = inside_tip + 0.6, pin_end - 4.6
+widest = v["pin gap when open"] + v["gripper open, plate, stack"][0] - v["gripper limits"][0]
+pin_end = LINE - widest / 2                                 # where the points of the front pins stand at the end of their way
+bar_front, bar_back = inside_tip + 0.35, pin_end - 4.6
 neck = [(-6.5, TIP - 11.8), (6.5, TIP - 11.8), (8, TIP - 9), (-8, TIP - 9)]
 bar = [(-pin, GRIP - 3.7), (pin, GRIP - 3.7), (pin + 2.7, GRIP - 2.4), (pin + 3.6, GRIP), (pin + 2.7, GRIP + 2.8), (pin, GRIP + 3.9), (12.5, GRIP + 7.6),
        (8.5, GRIP + 9.5), (-8.5, GRIP + 9.5), (-12.5, GRIP + 7.6), (-pin, GRIP + 3.9), (-pin - 2.7, GRIP + 2.8), (-pin - 3.6, GRIP), (-pin - 2.7, GRIP - 2.4)]
@@ -320,7 +350,7 @@ finger = [bt.extrude("neck", shift(neck, MID), bar_back - inside_tip + 1.5, (0, 
           bt.extrude("finger", shift(bar[::-1], MID), bar_back - bar_front, (0, bar_front, 0), "y", 0.6, ORANGE)]
 for side in (-1, 1):
     finger.append(bt.cylinder("pin", 2.1, pin_end - bar_back + 0.2, (MID + side * pin, bar_back - 0.2, GRIP), "y", sides=14, top_radius=0.5,
-                              material="brushed_steel"))
+                              material=STEEL))
 finger_back = [back_twin(piece) for piece in finger]
 
 # ---------------------------------------------------------------------------------------------------- rack, drawn at stack 1
@@ -387,11 +417,11 @@ def clamp(side):
         a, b = sorted((C + side * near, C + side * far))
         return bt.box(name, (b - a, y_high - y_low, z_high - z_low), (a, y_low, z_low), 0.4, 1, material=material)
 
-    things.append(block("grip bar", 63.95, 66.4, LINE - 21.4, LINE + 21.4, 586.5, 595, "white_plastic"))
+    things.append(block("grip bar", 63.95, 66.4, LINE - 21.4, LINE + 21.4, 586.5, 595, LID))
     things.append(block("grip base", 64.15, 66.4, LINE - 20, LINE + 20, low, 586, "black_plastic"))
     things += [block("grip spring", 64.1, 66.5, LINE + s * 20.9 - 0.8, LINE + s * 20.9 + 0.8, low + 3, 597, ORANGE) for s in (-1, 1)]
     look = "-x" if side > 0 else "x"
-    things += [bt.cylinder("rivet", radius, 0.3, (C + side * 64.3, LINE + dy, 580), look, sides=12, material="brushed_steel")
+    things += [bt.cylinder("rivet", radius, 0.3, (C + side * 64.3, LINE + dy, 580), look, sides=12, material=STEEL)
                for dy, radius in ((-8, 2.4), (0, 3.4), (8, 2.4))]
     return things
 
@@ -402,9 +432,34 @@ def shelf(side):
     near = 127.76 / 2 - reach + pulled
     top = v["shelf height"]
     a, b = sorted((C + side * near, C + side * 78.2))
-    things = [bt.box("shelf finger", (b - a, 4.6, 3.6), (a, LINE + s * finger_y - 2.3, top - 3.6), 0.6, 1, material="white_plastic") for s in (-1, 1)]
+    things = [bt.box("shelf finger", (b - a, 4.6, 2.2), (a, LINE + s * finger_y - 2.3, top - 2.2), 0.5, 1, material="white_plastic") for s in (-1, 1)]
     a, b = sorted((C + side * 75.5, C + side * 78.2))
-    things.append(bt.box("shelf bar", (b - a, 2 * finger_y, 3.4), (a, LINE - finger_y, top - 7), 0.4, 1, material="white_plastic"))
+    things.append(bt.box("shelf bar", (b - a, 2 * finger_y + 4, 3), (a, LINE - finger_y - 2, top - 4.6), 0.4, 1, material="white_plastic"))
+    return things
+
+
+def shield(side):
+    """The clear safety shield of one pair of stacks: a sheet in front, a ledge on the stacker heads, a wing at the outer end."""
+    beside, ahead = v["shield overhang"]
+    low, high = v["shield heights"]
+    thick = v["shield thickness"]
+    outer, inner = (-beside, MID - 0.4) if side < 0 else (WIDTH + beside, MID + 0.4)
+    towards = 1 if side < 0 else -1
+    front_sheet = [(inner, low), (inner, high), (outer + towards * 9, high), (outer, high - 9), (outer, low)]
+    things = [bt.extrude("shield", front_sheet if side > 0 else front_sheet[::-1], thick, (0, -ahead, 0), "y", material=CLEAR)]
+    left, right = min(outer, inner), max(outer, inner)
+    ledge = [(left, -ahead + thick), (right, -ahead + thick), (right, 47)]
+    for c in (STACKS[1], STACKS[0]) if side < 0 else (STACKS[3], STACKS[2]):
+        lobe = c + 107.95
+        ledge += [(min(right, lobe - 8), 55), (lobe - 18, 57)] if c in (STACKS[1], STACKS[3]) else [(lobe + 18, 57), (lobe + 8, 53), (lobe - 8, 53), (lobe - 18, 57)]
+        ledge += [(c + x, y) for x, y in v["shield ledge at a stack"]]
+    ledge += [(left + 22, 57), (left + 12, 55), (left, 47)]
+    things.append(bt.extrude("ledge", ledge, high - TOP - 0.15, (0, 0, TOP + 0.15), "z", material=CLEAR))
+    things.append(bt.box("wing", (thick - 0.5, 47 + ahead - thick, high - LIP - 5), (left if side < 0 else right - thick + 0.5, -ahead + thick, LIP + 5), material=CLEAR))
+    x = outer + towards * 22                                # the warning stickers of the maker's video
+    for size, lift, colour in ((13, 0.2, "print_black"), (11.2, 0.35, SIGN)):
+        triangle = [(x - size, 402 - size * 0.58), (x + size, 402 - size * 0.58), (x, 402 + size * 1.15)]
+        things.append(bt.extrude("triangle", triangle[::-1], lift, (0, -ahead - lift + 0.2 if colour == "print_black" else -ahead - 0.35 + 0.2, 0), "y", material=colour))
     return things
 
 
@@ -417,7 +472,7 @@ lamps = {colour: [bt.tube(f"lamp_{colour}", r_out, r_in + 0.1, 0.5, lamp_corner,
 
 # ---------------------------------------------------------------------------------------------------- files
 pieces = {"body": body, "carriage": carriage, "head": head, "arms": arms, "finger_front": finger, "finger_back": finger_back, "rack": rack,
-          "clamp_left": clamp_left, "clamp_right": clamp_right, "shelf_left": shelf_left, "shelf_right": shelf_right,
+          "clamp_left": clamp_left, "clamp_right": clamp_right, "shelf_left": shelf_left, "shelf_right": shelf_right, "shield_left": shield(-1), "shield_right": shield(1),
           **{f"lamp_{colour}": things for colour, things in lamps.items()}}
 made, boxes = {}, {}
 flank = bt.join("carriage without its column", [bt.copy(thing) for thing in carriage if not thing.name.startswith("column")])
@@ -442,12 +497,12 @@ for part in text["parts"]:
 (HERE / "spec.json").write_text(json.dumps(text, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def posed(x=0.0, z=0.0, theta=0.0, grip=0.0, clamp=0.0, shelf=0.0, racks=(1, 2, 3, 4)):
+def posed(x=0.0, z=0.0, theta=0.0, grip=0.25, clamp=0.0, shelf=0.0, racks=(1, 2, 3, 4), shields=True):
     """The machine with its parts at these places, for a picture or a check. Returns part name -> thing."""
     things = {"body": made["body"]}
     for name, (file, by_x) in drawn.items():
         number = next((int(piece) for piece in name.split("_") if piece.isdigit()), None)
-        if number and not name.startswith("shelf") and number not in racks:
+        if number and not name.startswith("shelf") and number not in racks or name.startswith("shield") and not shields:
             continue
         thing = things[name] = bt.copy(made[file], by=(by_x, 0, 0))
         motion = motions.get(name)
@@ -455,7 +510,7 @@ def posed(x=0.0, z=0.0, theta=0.0, grip=0.0, clamp=0.0, shelf=0.0, racks=(1, 2, 
             bt.turn(thing, clamp, motion["axis"], motion["pivot"])
         elif name.startswith("shelf"):
             bt.move(thing, (shelf if motion["axis"] == "x" else -shelf, 0, 0))
-        elif not number:
+        elif not number and not name.startswith("shield"):
             if name.startswith("finger"):
                 bt.move(thing, (0, grip if motion["axis"] == "y" else -grip, 0))
                 bt.turn(thing, -theta, "-y", (MID, LINE, TIP))                # level again
@@ -489,7 +544,7 @@ if "--check" in bt.arguments():
     for theta in (-115, -100, -75, -50, -25, 25, 50, 75, 100, 115):
         report(f"theta {theta}", x=300 if theta < 0 else -300, theta=theta)
     for z in (-1.5, 30, 60, 95.4, 104):
-        report(f"stack 1, z {z}", x=-1.5 * PITCH, z=z, grip=1.25)
+        report(f"stack 1, z {z}", x=-1.5 * PITCH, z=z, grip=0.25)
     report("closed, stack 2", x=-0.5 * PITCH, z=95.4, grip=6.25)
     for value in (0.5, 1):
         report(f"clamps {value}", clamp=1.8 * value)
@@ -503,3 +558,4 @@ if "--render" in bt.arguments():
         things = posed(**pose)
         bt.render(HERE / "preview" / f"{file}.png", view, list(things.values()))
         bt.delete(*[thing for name, thing in things.items() if name != "body"])
+bt.measure(HERE)

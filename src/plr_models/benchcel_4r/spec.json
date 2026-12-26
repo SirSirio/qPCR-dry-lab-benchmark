@@ -1,6 +1,6 @@
 {
  "name": "Agilent BenchCel 4R",
- "variant": "four top-load racks of 660 mm, on 146 mm risers, without the safety shield",
+ "variant": "four top-load racks of 660 mm, on 146 mm risers, with its two safety shields",
  "size": [
   864,
   203,
@@ -10,15 +10,15 @@
  "drawn_box": {
   "min": [
    -11,
-   0,
+   -16,
    0
   ],
   "max": [
-   864,
+   868,
    214,
    1260
   ],
-  "why": "two black cable flaps stand out of the published size: 11 mm on the left side, 11 mm at the back"
+  "why": "out of the published size stand: two black cable flaps, 11 mm on the left side and at the back, and the safety shield, 16 mm in front and 4 mm at the sides"
  },
  "features": [
   {
@@ -119,11 +119,39 @@
   },
   {
    "what": "robot grip above plate underside",
-   "value": 5.0,
+   "value": 8.0,
    "unit": "mm",
-   "source": "pylabrobot/agilent/benchcel/labware.py, DEFAULT_MIN_ROBOT_GRIPPER_OFFSET; the guide says 5 to 10 mm",
+   "source": "pylabrobot/agilent/benchcel/labware.py, calculate_robot_gripper_offset: 8 for every plate of 13.4 mm or more; the maker's screen has 8.00 too: https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/LabwareTab.png",
    "label": "code",
-   "uncertainty": "5 to 8, set per plate type"
+   "uncertainty": "5 for plates of about 10 mm; the guide says 5 to 10"
+  },
+  {
+   "what": "gripper open, plate, stack",
+   "value": [
+    -1.0,
+    6.5,
+    7.0
+   ],
+   "unit": "units of the machine's screen",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/LabwareTab.png (6.50 and 7.00); open: 'Set this to -1 for R series', https://automation.help.agilent.com/AutomationSolutionsKB14/VWorks%20Setup%20Guide/02_DefineLabware.05.13.html",
+   "label": "published",
+   "uncertainty": "set for each plate type; PyLabRobot starts with 8.0 and 8.5"
+  },
+  {
+   "what": "low grip under the normal one",
+   "value": 5.5,
+   "unit": "mm",
+   "source": "video of a BenchCel 2R at work in a lab (same head, arms and stacker heads) https://www.youtube.com/watch?v=M5jW6RBgJzs, 39.4 to 40.4 s: the first grip, to lift the stack off the shelves, sits lower than the second one",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "waiting place under the grip",
+   "value": 15.0,
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images: Z = 80.40 on Downstack_2.png, Z = 95.40 on RetractShelf.png; in video of a BenchCel 2R at work in a lab (same head, arms and stacker heads) https://www.youtube.com/watch?v=M5jW6RBgJzs, 38.6 s, it is 15 to 17",
+   "label": "published",
+   "uncertainty": "2"
   },
   {
    "what": "foot plate thickness",
@@ -217,6 +245,85 @@
    "uncertainty": "1.5"
   },
   {
+   "what": "shield overhang",
+   "value": [
+    4,
+    16
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png (beyond the sides, in front)",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "shield heights",
+   "value": [
+    158.5,
+    611
+   ],
+   "unit": "mm",
+   "source": "https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/BenchCel_front_shield.png: from the rail plate to the top of the heads; it lies on the heads with a ledge",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "shield thickness",
+   "value": 3,
+   "unit": "mm",
+   "source": "clear plastic sheet; no size is published",
+   "label": "estimate",
+   "uncertainty": "1"
+  },
+  {
+   "what": "shield ledge at a stack",
+   "value": [
+    [
+     81.4,
+     47
+    ],
+    [
+     81.4,
+     17
+    ],
+    [
+     68,
+     7
+    ],
+    [
+     35,
+     7
+    ],
+    [
+     22.5,
+     0.7
+    ],
+    [
+     -20,
+     0.7
+    ],
+    [
+     -32.4,
+     6.6
+    ],
+    [
+     -67,
+     7
+    ],
+    [
+     -79,
+     20
+    ],
+    [
+     -79,
+     47
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's top view, to scale (rail holes come out at 25.0 mm, stacks at 215 mm) https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/images/Safety-Shield.png (from the middle of the stack; from the front)",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
    "what": "carriage half width",
    "value": 68.4,
    "unit": "mm",
@@ -290,7 +397,7 @@
    "what": "pin gap when open",
    "value": 88.0,
    "unit": "mm",
-   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm; the robot was switched off, we take it as fully open",
+   "source": "dealer's photo from the right end https://reuzeit.com/product/3375577, scale = published depth 203 mm: the bars of both fingers lie against the arms (1.4 mm of play in all), they cannot open further because they are wider than the arm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -518,7 +625,7 @@
     101
    ],
    "unit": "mm",
-   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (white side beside the warning sign)",
+   "source": "dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss) (white side beside the warning sign); two white pillars with an open gap and a grey sheet behind: video of a BenchCel 2R at work in a lab (same head, arms and stacker heads) https://www.youtube.com/watch?v=M5jW6RBgJzs, 40.4 s",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -628,11 +735,27 @@
   },
   {
    "what": "rack seat height",
-   "value": 587.7,
+   "value": 584.8,
    "unit": "mm",
-   "source": "maker's screen, robot at stacker 1 with Z = 95.40 (https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/MaintTrble.09.7.html, picture RetractShelf.png) + our grip height at z = 0; the white grip bars in the photos give 585.5",
+   "source": "underside of the lowest plate in the clamps: maker's screen, Z = 95.40 at a stacker (https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/MaintTrble.09.7.html, RetractShelf.png), minus 8 of grip offset; the grip bars in the dealer's photos give 585.5",
    "label": "measured",
    "uncertainty": "4"
+  },
+  {
+   "what": "shelves under the seat",
+   "value": 6.5,
+   "unit": "mm",
+   "source": "video of a BenchCel 2R at work in a lab (same head, arms and stacker heads) https://www.youtube.com/watch?v=M5jW6RBgJzs, 38.6 to 39.4 s: so far the stack falls when the clamps open; read again by a second person: 7",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "stack lifted over the seat",
+   "value": 4.5,
+   "unit": "mm",
+   "source": "video of a BenchCel 2R at work in a lab (same head, arms and stacker heads) https://www.youtube.com/watch?v=M5jW6RBgJzs, 40.0 s: the robot lifts the whole stack 11 from the shelves",
+   "label": "measured",
+   "uncertainty": "2"
   },
   {
    "what": "rack outer size",
@@ -1008,10 +1131,10 @@
   },
   {
    "what": "shelf height",
-   "value": 584,
+   "value": 578.3,
    "unit": "mm",
-   "source": "just under the plates held by the rack; no source gives it",
-   "label": "estimate",
+   "source": "rack seat height minus 6.5: video of a BenchCel 2R at work in a lab (same head, arms and stacker heads) https://www.youtube.com/watch?v=M5jW6RBgJzs",
+   "label": "measured",
    "uncertainty": "4"
   },
   {
@@ -1563,7 +1686,7 @@
    ],
    "size": [
     61.7,
-    9.6,
+    9.35,
     15.0
    ]
   },
@@ -1573,12 +1696,12 @@
    "on": "arms",
    "at": [
     401.15,
-    105.5,
+    105.75,
     493.6
    ],
    "size": [
     61.7,
-    9.6,
+    9.35,
     15.0
    ]
   },
@@ -1632,12 +1755,12 @@
    "at": [
     29.95,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1646,12 +1769,12 @@
    "at": [
     172.73,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1727,12 +1850,12 @@
    "at": [
     245.85,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1741,12 +1864,12 @@
    "at": [
     388.63,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1822,12 +1945,12 @@
    "at": [
     461.75,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1836,12 +1959,12 @@
    "at": [
     604.53,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1917,12 +2040,12 @@
    "at": [
     677.65,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1931,12 +2054,12 @@
    "at": [
     820.43,
     34.0,
-    577.0
+    573.7
    ],
    "size": [
     13.62,
     55.0,
-    7.0
+    4.6
    ]
   },
   {
@@ -1960,6 +2083,34 @@
     18.8,
     18.8,
     0.5
+   ]
+  },
+  {
+   "name": "shield_left",
+   "glb": "shield_left.glb",
+   "at": [
+    -4.0,
+    -16.15,
+    158.5
+   ],
+   "size": [
+    435.6,
+    73.15,
+    452.5
+   ]
+  },
+  {
+   "name": "shield_right",
+   "glb": "shield_right.glb",
+   "at": [
+    432.4,
+    -16.15,
+    158.5
+   ],
+   "size": [
+    435.6,
+    73.15,
+    452.5
    ]
   }
  ],
@@ -2275,12 +2426,537 @@
    "at": [
     432,
     61.5,
-    492.4
+    489.4
    ],
    "turn": 0,
-   "source": "pins at 497.4 with the arms straight up (dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)); the plate hangs 5 mm lower; long sides to front and back: https://www.chem-agilent.com/pdf/01_Agilent_BioTek_BenchCel_brochure-Final.pdf, page 6",
+   "source": "pins at 497.4 with the arms straight up (dealer's photos of a real 4R https://reuzeit.com/product/3375577; three cameras fitted together to the published 864 x 203 mm (40 points, 2 pixels typical miss)); the plate hangs 8 mm lower; long sides to front and back: https://www.chem-agilent.com/pdf/01_Agilent_BioTek_BenchCel_brochure-Final.pdf, page 6",
    "label": "measured",
    "uncertainty": "2 mm in height, 1.5 mm in depth"
+  }
+ ],
+ "solid": [
+  {
+   "what": "safety shields",
+   "box": [
+    -4,
+    -16,
+    158.5,
+    868,
+    -13,
+    611
+   ]
+  },
+  {
+   "what": "ledge of the shields on the heads",
+   "box": [
+    -4,
+    -16,
+    562,
+    868,
+    58,
+    611
+   ]
+  },
+  {
+   "what": "rail plate with rails",
+   "box": [
+    0,
+    0,
+    158.5,
+    864,
+    203,
+    177
+   ]
+  },
+  {
+   "what": "white box",
+   "box": [
+    0,
+    127.5,
+    170,
+    864,
+    203,
+    564
+   ]
+  },
+  {
+   "what": "stacker heads",
+   "box": [
+    0,
+    0,
+    556,
+    864,
+    203,
+    608
+   ]
+  },
+  {
+   "what": "racks",
+   "box": [
+    42,
+    16,
+    573,
+    822,
+    109,
+    1260
+   ]
+  },
+  {
+   "what": "left foot with its riser",
+   "box": [
+    0,
+    0,
+    0,
+    166,
+    193,
+    158.5
+   ]
+  },
+  {
+   "what": "right foot with its riser",
+   "box": [
+    698,
+    0,
+    0,
+    864,
+    193,
+    158.5
+   ]
+  },
+  {
+   "what": "cable flap on the left side",
+   "box": [
+    -11,
+    138,
+    192.5,
+    0,
+    201,
+    241
+   ]
+  },
+  {
+   "what": "cable flap at the back",
+   "box": [
+    720,
+    203,
+    204.8,
+    775,
+    214,
+    251.4
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "what": "foot plate thickness",
+   "glb": "body.glb",
+   "from": [
+    60,
+    60,
+    50
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "rail plate bottom",
+   "glb": "body.glb",
+   "from": [
+    432,
+    60,
+    20
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "rail plate top",
+   "glb": "body.glb",
+   "from": [
+    380,
+    62,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "rail top",
+   "glb": "body.glb",
+   "from": [
+    380,
+    17.5,
+    400
+   ],
+   "towards": "-z",
+   "within": 1.5
+  },
+  {
+   "what": "rail top",
+   "glb": "body.glb",
+   "from": [
+    380,
+    95,
+    400
+   ],
+   "towards": "-z",
+   "within": 1.5
+  },
+  {
+   "what": "box front from front",
+   "glb": "body.glb",
+   "from": [
+    600,
+    30,
+    400
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "depth",
+   "glb": "body.glb",
+   "from": [
+    600,
+    260,
+    400
+   ],
+   "towards": "-y"
+  },
+  {
+   "what": "width",
+   "glb": "body.glb",
+   "from": [
+    900,
+    160,
+    400
+   ],
+   "towards": "-x"
+  },
+  {
+   "what": "head lip bottom",
+   "glb": "body.glb",
+   "from": [
+    216,
+    60,
+    500
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "height on risers without racks",
+   "glb": "body.glb",
+   "from": [
+    150,
+    170,
+    700
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "opening half width",
+   "glb": "body.glb",
+   "from": [
+    755.85,
+    61.5,
+    604
+   ],
+   "towards": "x",
+   "zero": 755.85
+  },
+  {
+   "what": "opening half width",
+   "glb": "body.glb",
+   "from": [
+    755.85,
+    61.5,
+    604
+   ],
+   "towards": "-x",
+   "zero": 755.85,
+   "value": 78.6
+  },
+  {
+   "what": "opening depth",
+   "glb": "body.glb",
+   "from": [
+    695.85,
+    61.5,
+    604
+   ],
+   "towards": "-y",
+   "index": 0
+  },
+  {
+   "what": "opening mouth half width",
+   "glb": "body.glb",
+   "from": [
+    755.85,
+    3.5,
+    600
+   ],
+   "towards": "x",
+   "zero": 755.85
+  },
+  {
+   "what": "carriage half width",
+   "glb": "carriage.glb",
+   "from": [
+    600,
+    50,
+    200
+   ],
+   "towards": "-x",
+   "zero": 432
+  },
+  {
+   "what": "carriage depth",
+   "glb": "carriage.glb",
+   "from": [
+    440,
+    -40,
+    190
+   ],
+   "towards": "y",
+   "index": 0
+  },
+  {
+   "what": "cradle radius",
+   "glb": "carriage.glb",
+   "from": [
+    432,
+    20,
+    280
+   ],
+   "towards": "-z",
+   "value": 218.9,
+   "within": 1.5
+  },
+  {
+   "what": "column half width",
+   "glb": "carriage.glb",
+   "from": [
+    600,
+    80,
+    300
+   ],
+   "towards": "-x",
+   "zero": 432
+  },
+  {
+   "what": "head half width",
+   "glb": "head.glb",
+   "from": [
+    600,
+    60,
+    330
+   ],
+   "towards": "-x",
+   "zero": 432
+  },
+  {
+   "what": "head top",
+   "glb": "head.glb",
+   "from": [
+    432,
+    60,
+    600
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "head depth",
+   "glb": "head.glb",
+   "from": [
+    480,
+    -40,
+    400
+   ],
+   "towards": "y",
+   "index": 0
+  },
+  {
+   "what": "arm outer face from front",
+   "glb": "arms.glb",
+   "from": [
+    440,
+    -40,
+    480
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "arm bottom radius",
+   "glb": "arms.glb",
+   "from": [
+    432,
+    8,
+    150
+   ],
+   "towards": "z",
+   "value": 221.1
+  },
+  {
+   "what": "arm tip joint from pivot",
+   "glb": "arms.glb",
+   "from": [
+    432,
+    8,
+    600
+   ],
+   "towards": "-z",
+   "value": 533.9
+  },
+  {
+   "what": "pin gap when open, front pin",
+   "glb": "finger_front.glb",
+   "from": [
+    459.25,
+    61.5,
+    497.4
+   ],
+   "towards": "-y",
+   "value": 17.25
+  },
+  {
+   "what": "pin gap when open, back pin",
+   "glb": "finger_back.glb",
+   "from": [
+    459.25,
+    61.5,
+    497.4
+   ],
+   "towards": "y",
+   "value": 105.75
+  },
+  {
+   "what": "rack outer size",
+   "glb": "rack.glb",
+   "from": [
+    955.85,
+    30,
+    700
+   ],
+   "towards": "-x",
+   "zero": 755.85,
+   "value": 65.7
+  },
+  {
+   "what": "height on risers with 660 mm racks",
+   "glb": "rack.glb",
+   "from": [
+    700.85,
+    17,
+    1400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "rack bottom",
+   "glb": "rack.glb",
+   "from": [
+    695.85,
+    17,
+    500
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "clamp face, left",
+   "glb": "clamp_left.glb",
+   "from": [
+    755.85,
+    61.5,
+    592
+   ],
+   "towards": "-x",
+   "zero": 755.85,
+   "value": 63.95
+  },
+  {
+   "what": "clamp face, right",
+   "glb": "clamp_right.glb",
+   "from": [
+    755.85,
+    61.5,
+    592
+   ],
+   "towards": "x",
+   "zero": 755.85,
+   "value": 63.95
+  },
+  {
+   "what": "shelf height",
+   "glb": "shelf_left.glb",
+   "from": [
+    685.85,
+    36.3,
+    600
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "shelf height",
+   "glb": "shelf_right.glb",
+   "from": [
+    825.85,
+    86.7,
+    600
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "shelf tip pulled back, left",
+   "glb": "shelf_left.glb",
+   "from": [
+    755.85,
+    86.7,
+    577.5
+   ],
+   "towards": "-x",
+   "zero": 755.85,
+   "value": 64.58
+  },
+  {
+   "what": "shelf tip pulled back, right",
+   "glb": "shelf_right.glb",
+   "from": [
+    755.85,
+    86.7,
+    577.5
+   ],
+   "towards": "x",
+   "zero": 755.85,
+   "value": 64.58
+  },
+  {
+   "what": "shield overhang",
+   "glb": "shield_left.glb",
+   "from": [
+    200,
+    -60,
+    400
+   ],
+   "towards": "y",
+   "value": 16
+  },
+  {
+   "what": "shield overhang",
+   "glb": "shield_right.glb",
+   "from": [
+    900,
+    20,
+    590
+   ],
+   "towards": "-x",
+   "value": 868
+  },
+  {
+   "what": "shield heights",
+   "glb": "shield_left.glb",
+   "from": [
+    216,
+    -14.5,
+    700
+   ],
+   "towards": "-z",
+   "index": 1
   }
  ]
 }
