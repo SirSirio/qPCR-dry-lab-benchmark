@@ -9,7 +9,8 @@ import pytest
 
 from src.cell.control.journal import PlateList, read_journal
 from src.cell.control.lab import NoSuchMachine
-from src.cell.control.places import PlaceError, start_places
+from src.cell.control.places import INNER_PLACES, PlaceError, start_places
+from src.cell.world.model import inner_places
 from tests_cell.fake_cell import ROOMS, fake_lab, kinds, soon
 
 
@@ -135,10 +136,17 @@ def test_where_the_plates_start():
     assert start_places(ROOMS["f"], plates) == {
         "A": "incubator.slot2", "B": "cold.slot1", "C": "incubator.slot1", "D": "incubator.slot3", "E": "robot.in"}
     for wrong, words in [({"A": "tecan", "B": "tecan"}, "B cannot start at tecan: A is there"),
-                         ({"A": "tekan"}, "Known places"), ({"A": "incubator.slot33"}, "slots 1 to 32"),
-                         ({"A": "turn.lefft"}, "Known places")]:
+                         ({"A": "tekan"}, "Known places"), ({"A": "incubator.slot33"}, "incubator.slot1 to incubator.slot32"),
+                         ({"A": "turn.lefft"}, "Known places"), ({"A": "incubator.inside"}, "no place 'incubator.inside'"),
+                         ({"A": "robot.deck9"}, "no place 'robot.deck9'.*robot.deck1 to robot.deck5"),
+                         ({"A": "tecan.slot3"}, "no place 'tecan.slot3'.*tecan.inside")]:
         with pytest.raises(PlaceError, match=words):
             start_places(ROOMS["g"], wrong)
+
+
+def test_both_sides_know_the_same_places_inside_machines():
+    """The shovels are left out: a plate is there only for a moment."""
+    assert set(INNER_PLACES) == {place for place in inner_places() if not place.endswith(".shovel")}
 
 
 # ---- several plates

@@ -19,6 +19,7 @@ class TooSlow(Exception):
 
 async def within(clock, seconds: float, what: str, coroutine):
     """The result of a driver call, or TooSlow after this much lab time. Then the call is cancelled.
+    If the connection to the machine is lost, the ConnectionError says with `what` which machine it was.
 
         await within(clock, 300, "opening the centrifuge", driver.go_to_bucket1())
 
@@ -37,6 +38,10 @@ async def within(clock, seconds: float, what: str, coroutine):
         await clock.join()
         try:
             return await coroutine
+        except OSError as error:
+            if isinstance(error, TimeoutError) and error.errno is None:
+                raise                   # from the driver, not from the network
+            raise ConnectionError(f"{what.rstrip(',')}: the connection is lost. {error}") from error
         finally:                        # first end the alarm, then leave the clock: an alarm that is
             limit.cancel()              # asleep alone makes the clock jump to it
             ended = True

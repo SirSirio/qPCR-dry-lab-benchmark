@@ -1,7 +1,13 @@
 """Ctrl-C in the middle of a run, and the run after it."""
 
+import subprocess
+import sys
+
+import pytest
+
 from src.cell.control.journal import PlateList
 from tests_cell.run_bench import assert_nothing_left, command, wait_until, write  # noqa: F401
+from tests_cell.test_supervisor import PRESS_CTRL_C
 
 FOR_EVER = '''
 PLATES = {"P1": "incubator", "P2": "incubator"}
@@ -37,3 +43,37 @@ def test_ctrl_c_while_the_machines_start(command, write):
     run.press_ctrl_c()
     code, output = run.end()
     assert code == 130 and "Stopped" in output and "Traceback" not in output, output
+
+
+# Two ways in which the workflow cannot say anything itself: it hears nothing, or Windows ends it before it listens.
+DEAF = 'PLATES = {"P1": "incubator"}\n\nasync def main(lab):\n    print("now", flush=True)\n    while True:\n        pass\n'
+NOT_YET = """
+import asyncio, signal
+PLATES = {"P1": "incubator"}
+
+async def main(lab):
+    signal.signal(signal.SIGBREAK, signal.SIG_DFL)      # as in its first moments
+    print("now", flush=True)
+    await asyncio.sleep(60)
+"""
+
+
+@pytest.mark.parametrize("experiment", [DEAF, NOT_YET])
+def test_the_sentence_comes_once_even_if_the_workflow_cannot_say_it(command, write, experiment):
+    run = command(write(experiment), "--no-page", "--speed", "200")
+    assert "now" in run.process.stdout.readline()
+    run.press_ctrl_c()
+    code, output = run.end()
+    assert code == 130 and output.count("Stopped by Ctrl-C.") == 1 and "Traceback" not in output, output
+    assert run.truth()
+
+
+def test_many_keys_are_one(command, write):
+    """An impatient user: the later keys must not disturb the tidying up."""
+    run = command(write(NOT_YET), "--no-page", "--speed", "200")
+    assert "now" in run.process.stdout.readline()
+    many = PRESS_CTRL_C + "import time\nfor _ in range(60):\n    time.sleep(0.01)\n    k.GenerateConsoleCtrlEvent(0, 0)\n"
+    subprocess.run([sys.executable, "-c", many, str(run.process.pid)], check=True, timeout=10, creationflags=subprocess.CREATE_NO_WINDOW)
+    code, output = run.end()
+    assert code == 130 and output.count("Stopped by Ctrl-C.") == 1 and "Traceback" not in output, output
+    assert run.truth()

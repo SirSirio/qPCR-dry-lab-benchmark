@@ -23,6 +23,7 @@ import json
 import os
 import pathlib
 import secrets
+import signal
 import sys
 import time
 
@@ -35,6 +36,7 @@ from .world.client import WorldClient
 
 RUNS = ROOT / "runs" / "cell"           # not in git
 PRIVATE = pathlib.Path(os.environ.get("LOCALAPPDATA") or pathlib.Path.home()) / "cell-lab"
+STOPPED = "\nStopped by Ctrl-C."        # the workflow has the same sentence
 MACHINES = pathlib.Path(__file__).parent / "machines.json"
 MOCKS = {                               # name in machines.json -> what plays this machine
     "microspin": ("src.cell.mocks.microspin", ()),
@@ -47,6 +49,7 @@ MOCKS = {                               # name in machines.json -> what plays th
 def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private: pathlib.Path = PRIVATE) -> int:
     """`runs` and `private`: where the two folders of a run are made. Only tests change them."""
     wanted = read_arguments(arguments)
+    before = signal.signal(signal.SIGINT, only_once)
     try:
         if wanted.command == "list":
             return show_list()
@@ -55,8 +58,17 @@ def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private:
         print(error, file=sys.stderr)
         return 2
     except KeyboardInterrupt:           # while the machines start; later the workflow says it
-        print("\nStopped by Ctrl-C.")
+        print(STOPPED)
         return INTERRUPTED
+    finally:
+        if signal.getsignal(signal.SIGINT) is only_once:
+            signal.signal(signal.SIGINT, before)
+
+
+def only_once(*_) -> None:
+    """The first Ctrl-C ends the run. Later ones do nothing: they would only disturb the tidying up."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    raise KeyboardInterrupt
 
 
 def read_arguments(arguments: list[str] | None) -> argparse.Namespace:
@@ -67,7 +79,9 @@ def read_arguments(arguments: list[str] | None) -> argparse.Namespace:
     run_it.add_argument("experiment", help="a name from the list, or the path of a .py file")
     run_it.add_argument("--room", type=str.lower, choices=sorted(VERSIONS, reverse=True), default="g", help="version of the room")
     run_it.add_argument("--speed", type=speed, default=20.0,
-                        help=f"{SLOWEST} to {FASTEST} times real time, while a machine works (normally 20)")
+                        help=f"{SLOWEST} to {FASTEST} times real time, while a machine works (normally 20). "
+                             "Times outside can only be compared at the same speed and in the same version; "
+                             "the lower the speed, the closer to a real lab")
     run_it.add_argument("--no-page", action="store_true", help="start at once, without the 3D page")
     run_it.add_argument("--simulated", action="store_true",
                         help="without mock servers: PyLabRobot's own simulators play all machines")
@@ -100,7 +114,7 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
     except PlaceError as error:
         raise ExperimentError(f"PLATES has a mistake: {error}\n{place(experiment.path, experiment.plates_line)}") from None
     name = experiment.path.stem
-    folder, private_folder = new_folder(runs, name), new_folder(private, name)
+    folder, private_folder = (new_folder(where, name + "-simulated" * wanted.simulated) for where in (runs, private))
     print(f"{name} in room {room.upper()}, speed {wanted.speed:g}{', simulated' * wanted.simulated}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)
     with Supervisor(private_folder) as processes:
         try:
@@ -115,7 +129,10 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
             + ["--simulated"] * wanted.simulated + ["--viewer"] * wanted.viewer
         told = {"addresses": {} if wanted.simulated else addresses(ports), "clock_port": ports["clock"]}
         try:
-            return processes.run_child("workflow", "src.cell.workflow.run", experiment.path, *options, secret=told)
+            code = processes.run_child("workflow", "src.cell.workflow.run", experiment.path, *options, secret=told)
+            if processes.ended_silently:
+                print(STOPPED, flush=True)
+            return code
         finally:
             if not wanted.simulated:
                 asyncio.run(save_journal(ports["world"], token, private_folder / "world.jsonl"))

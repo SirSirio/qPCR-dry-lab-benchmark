@@ -44,7 +44,11 @@ class Experiment:
         return cls(path, (ast.get_docstring(tree) or "").partition("\n")[0], plates, line)
 
     def load(self):
-        """Run the file, and give its function `main`. Whatever goes wrong in the file is raised as it is."""
+        """Run the file, and give its function `main`. Whatever goes wrong in the file is raised as it is.
+
+        It may import other files from its own folder.
+        """
+        sys.path.append(str(self.path.parent))      # at the end: such a file must not hide a module of Python
         spec = importlib.util.spec_from_file_location(self.path.stem, self.path)
         module = importlib.util.module_from_spec(spec)
         sys.modules.setdefault(self.path.stem, module)      # some tools, like dataclasses, look for it there

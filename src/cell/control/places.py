@@ -14,6 +14,10 @@ from ..rooms.room import Room, UnknownPlace
 
 STORES = ("incubator", "cold")          # they keep plates in slots and hand them out themselves
 SLOTS = range(1, 33)
+NUMBERED = {"incubator.slot": len(SLOTS), "cold.slot": len(SLOTS),
+            "freezer.slot": 44, "robot.deck": 5, "stacker.stack": 20}      # estimates, see standins.py
+INNER_PLACES = [f"{name}{k}" for name, count in NUMBERED.items() for k in range(1, count + 1)] \
+    + [f"{machine}.inside" for machine in ("camera_reader", "tecan", "sealer", "capper")]
 _INSIDE = re.compile(r"(\w+)\.(inside|(slot|deck|stack)[1-9]\d*)")
 
 
@@ -74,8 +78,10 @@ def start_places(room: Room, plates: dict[str, str]) -> dict[str, str]:
             if not free:
                 raise PlaceError(f"{plate} cannot start in {place}: all {len(SLOTS)} slots are full")
             place = free[0]
-        elif place.split(".")[0] in STORES and int(place.split("slot")[-1]) not in SLOTS:
-            raise PlaceError(f"{plate} cannot start at {place}: there are only the slots 1 to {SLOTS[-1]}")
+        elif is_inside(place) and place not in INNER_PLACES:
+            numbered = [f"{name}1 to {name}{count}" for name, count in NUMBERED.items()]
+            raise PlaceError(f"{plate} cannot start at {place}: there is no place {place!r}. Places inside machines: "
+                             + ", ".join(numbered + INNER_PLACES[sum(NUMBERED.values()):]))
         if place != "gone" and (other := next((name for name, there in found.items() if there == place), None)):
             raise PlaceError(f"{plate} cannot start at {place}: {other} is there")
         found[plate] = place

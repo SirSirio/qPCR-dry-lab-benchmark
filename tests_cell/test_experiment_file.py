@@ -1,8 +1,11 @@
 """Finding an experiment and reading its plates, without running it and without any process."""
 
+import sys
+
 import pytest
 
 from src.cell import __main__ as command_line
+from src.cell.control.simulated import Simulation
 from src.cell.workflow.experiment import EXPERIMENTS, Experiment, ExperimentError
 from tests_cell.run_bench import write  # noqa: F401
 
@@ -50,6 +53,8 @@ def test_an_unknown_experiment(name, message, no_run, capsys):
 @pytest.mark.parametrize("plates, message", [
     ({"P1": "fridge"}, "there is no place 'fridge'"),
     ({"P1": "tecan", "P2": "tecan"}, "P2 cannot start at tecan: P1 is there"),
+    ({"P1": "incubator.inside"}, "P1 cannot start at incubator.inside: there is no place"),
+    ({"P1": "robot.deck9"}, "P1 cannot start at robot.deck9: there is no place"),
 ])
 def test_a_wrong_start_place_shows_before_anything_starts(write, plates, message, no_run, capsys):
     path = write(f"PLATES = {plates}" + MAIN)
@@ -80,3 +85,18 @@ def test_list_shows_every_experiment_with_its_first_line(capsys):
 def test_two_runs_in_the_same_minute_get_two_folders(tmp_path):
     folders = [command_line.new_folder(tmp_path / "runs" / "cell", "tour") for _ in range(3)]
     assert len(set(folders)) == 3 and all(folder.is_dir() for folder in folders)
+
+
+def test_a_file_beside_the_experiment_can_be_imported(write, monkeypatch):
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    write("PLACE = 'tecan'\n", "my_own_helper.py")
+    path = write("import my_own_helper\nPLATES = {}\n" + MAIN + "\nmain.place = my_own_helper.PLACE\n", "uses_a_helper.py")
+    assert Experiment.read(str(path)).load().place == "tecan"
+    assert sys.path[-1] == str(path.parent)             # at the end: a helper must not hide a module of Python
+
+
+def test_the_help_says_which_times_can_be_compared(capsys):
+    with pytest.raises(SystemExit):
+        command_line.main(["run", "--help"])
+    for text in (capsys.readouterr().out, Simulation.CANNOT_SHOW):
+        assert "Times outside can only be compared at the same speed and in the same version" in " ".join(text.split())

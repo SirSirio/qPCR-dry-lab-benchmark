@@ -21,6 +21,7 @@ def test_one_round_without_mock_servers(command, write):
     run = command(write(ONE_ROUND), "--room", "f", "--speed", "200", "--no-page", "--simulated")
     code, output = run.end()
     assert code == 0, output
+    assert run.folder.name.endswith("-mine-simulated") and run.private.name.endswith("-mine-simulated")
     assert Simulation.CANNOT_SHOW in output and "lost answer" in Simulation.CANNOT_SHOW
     table = [line.split() for line in output.splitlines()[-2:]]
     assert [(row[0], row[1], row[-1]) for row in table] == [("P1", "incubator.slot1", "2"), ("P2", "incubator.slot2", "2")]
@@ -30,9 +31,9 @@ def test_one_round_without_mock_servers(command, write):
 
 def test_the_page_says_that_it_is_simulated_and_the_viewer_opens(command, write):
     run = command(write(NOTHING), "--simulated", "--viewer")
-    said = [run.process.stdout.readline() for _ in range(5)]
-    assert said[2].startswith("PyLabRobot's own viewer is at http://127.0.0.1:"), said
-    viewer, lab = (line.split("http://")[1].split("/")[0] for line in said[2:4])
+    said = [run.process.stdout.readline() for _ in range(6)]
+    assert said[3].startswith("PyLabRobot's own viewer is at http://127.0.0.1:"), said
+    viewer, lab = (line.split("http://")[1].split("/")[0] for line in said[3:5])
     assert viewer != lab
     with connect(f"ws://{lab}/ws", proxy=None) as page:
         assert news_until(page, "waiting")["message"] == f"{Simulation.NOTE} The lab is ready."

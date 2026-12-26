@@ -31,6 +31,7 @@ START_LIMIT = 20    # real seconds a process may take until its ready line
 POLITE_LIMIT = 3    # real seconds the workflow gets to end by itself after Ctrl-C
 STOP_LIMIT = 5      # real seconds; a killed process is normally gone in a few milliseconds
 INTERRUPTED = 130   # the usual exit code for "ended by Ctrl-C"
+ENDED_BY_WINDOWS = 0xC000013A       # the exit code of a process that did not handle SIGBREAK
 GLANCE = 0.05       # we wait in short pieces: Python on Windows does not notice Ctrl-C during a long wait
 
 
@@ -42,6 +43,7 @@ class Supervisor:
         self._logs.mkdir(parents=True, exist_ok=True)
         self._processes: dict[str, subprocess.Popen] = {}
         self._readers: list[_Reader] = []
+        self.ended_silently = False     # after a Ctrl-C: `run_child` had to end the process, so it could not say anything
         _die_together()
         self._job = _new_job()
 
@@ -73,6 +75,7 @@ class Supervisor:
         Ctrl-C ends it and gives 130, so that the caller can go on and stop the rest. The process itself
         does not get the Ctrl-C (Python would print a traceback) but a SIGBREAK, which ends Python silently.
         One that wants to tidy up can handle SIGBREAK; after POLITE_LIMIT seconds it is killed.
+        `ended_silently` tells afterwards whether it did not.
         """
         try:
             for stream in (sys.stdout, sys.stderr):
@@ -84,8 +87,7 @@ class Supervisor:
                 time.sleep(GLANCE)
             return process.returncode
         except KeyboardInterrupt:
-            if name in self._processes:
-                _end_politely(self._processes[name])
+            self.ended_silently = name not in self._processes or not _end_politely(self._processes[name])
             return INTERRUPTED
 
     def alive(self) -> dict[str, bool]:
@@ -202,16 +204,20 @@ def _send_secret(process: subprocess.Popen, secret: dict | None) -> None:
         pass        # it ended before it read the line; whoever waits for it will see that
 
 
-def _end_politely(process: subprocess.Popen) -> None:
+def _end_politely(process: subprocess.Popen) -> bool:
+    """True if it ended by itself, after its own last words."""
+    by_itself = False
     try:
         process.send_signal(signal.CTRL_BREAK_EVENT)
         end = time.monotonic() + POLITE_LIMIT
         while process.poll() is None and time.monotonic() < end:
             time.sleep(GLANCE)
+        by_itself = process.poll() not in (None, ENDED_BY_WINDOWS)
     except (OSError, KeyboardInterrupt):
         pass        # there is no console to send it through, or the user pressed Ctrl-C again
     process.kill()
     process.wait(STOP_LIMIT)
+    return by_itself
 
 
 # --- Windows job objects ---

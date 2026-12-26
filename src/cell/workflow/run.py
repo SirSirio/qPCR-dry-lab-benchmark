@@ -18,22 +18,27 @@ The exit code: 0 all done, 1 a machine failed, 2 a mistake in the experiment, 13
 
 import argparse
 import asyncio
+import gc
+import linecache
 import logging
 import os
 import pathlib
+import re
 import signal
 import sys
 import traceback
+import warnings
 
 from ..clock.client import Clock
 from ..control.journal import PlateList, read_journal
 from ..control.lab import Lab, NoSuchMachine
 from ..control.places import Blocked
 from ..net import read_secret
-from .experiment import Experiment, place
+from .experiment import EXPERIMENTS, Experiment, place
 
 DONE, MACHINE_FAILED, MISTAKE, STOPPED = 0, 1, 2, 130
 CELL = pathlib.Path(__file__).resolve().parents[1]
+PYTHON = (sys.prefix, sys.base_prefix)      # Python itself and all installed packages
 START_SPEED = 200       # nobody has to watch the machines while they start
 
 
@@ -44,6 +49,7 @@ class Workflow:
         self.journal = pathlib.Path(wanted.folder) / "journal.jsonl"
         self.over = False                   # the experiment has ended, and the table is printed
         self.stop = asyncio.Event()         # the user pressed Ctrl-C
+        self.never_done: list[tuple[str, int]] = []     # steps without `await`: file and line
         self.simulation = None
         if wanted.simulated:
             from ..control.simulated import Simulation          # here: it loads many parts of PyLabRobot
@@ -104,19 +110,47 @@ class Workflow:
             await main(lab)
         except Exception as error:
             code, message = explain(error, self.experiment.path, read_journal(self.journal))
+        gc.collect()                        # Python notices a forgotten `await` when it throws the step away
+        if self.never_done and code == DONE:
+            code, message = MISTAKE, ("The experiment has a mistake: `await` is missing. Without `await`, Python only prepares "
+                                      f"a step and never does it.\n{_step(*self.never_done[0])}")
+        elif self.never_done and not re.search(re.escape(place(*self.never_done[0])) + r"\b", message):
+            # Perhaps the error follows from it. In the same line it is the other way round: the error came before the `await`.
+            message += f"\nThis step was never done. Is `await` missing?\n{_step(*self.never_done[0])}"
+        elif code == DONE and (step := await unfinished_step()):
+            code, message = MISTAKE, ("The experiment has a mistake: it ended before this step was finished. Wait for the step "
+                                      f"with `await`, or do several at once with `await lab.together(...)`.\n{step}")
+        if message:
             print(message)
         await self.print_table()
         self.over = True
         return code, message
 
-    async def print_table(self) -> None:
+    def notice_forgotten_await(self) -> None:
+        """Python only warns of it, in the middle of the output. Keep such a warning, with the line of the experiment."""
+        show = warnings.showwarning
+
+        def keep(message, category, *where):
+            origin = re.search(r"was never awaited\n.*\n  File \"(.+)\", line (\d+)", str(message))
+            if origin and _is_theirs(origin[1]):
+                self.never_done.append((origin[1], int(origin[2])))
+            else:
+                show(message, category, *where)
+        warnings.showwarning = keep
+        warnings.filterwarnings("always", "coroutine .* was never awaited")
+        sys.set_coroutine_origin_tracking_depth(1)      # Python then remembers the line where each step was prepared
+
+    async def print_table(self, before: str = "") -> None:
+        """`before` is printed together with it, so that a program that is killed has said both or nothing."""
         lines = read_journal(self.journal) if self.journal.exists() else []
-        if not lines:
-            return                          # stopped before the lab was there
         try:
             now = await self.clock.now()
         except ConnectionError:             # the clock is gone
-            now = lines[-1]["t"]
+            now = lines[-1]["t"] if lines else 0
+        if before:
+            print(before)
+        if not lines:
+            return                          # stopped before the lab was there
         print("\nWhere the plates are, as far as the program knows:")
         print(table(lines, now))
 
@@ -127,7 +161,7 @@ def explain(error: Exception, path: pathlib.Path, lines: list[dict]) -> tuple[in
     last = max((k for k, call in enumerate(calls) if _same_file(call.filename, path)), default=0)
     if not any(pathlib.Path(call.filename).is_relative_to(CELL) for call in calls[last + 1:]):
         return MISTAKE, own_lines(error, path)      # Python stopped in the experiment itself, not in our lab
-    where = f"{place(path, calls[last].lineno)}: {calls[last].line}"
+    where = _step(path, calls[last].lineno)
     plates = PlateList(lines)
     uncertain = [plate for plate in plates.names() if not plates.is_certain(plate)]
     if isinstance(error, (ValueError, TypeError, NoSuchMachine)) and not isinstance(error, Blocked) and not uncertain:
@@ -137,6 +171,7 @@ def explain(error: Exception, path: pathlib.Path, lines: list[dict]) -> tuple[in
     if _text(error) != first:
         text.append(f"Because of that: {_text(error)}")
     text += [f"Not certain: {plate} is at {' or '.join(plates.places(plate))}. Somebody has to look." for plate in uncertain]
+    text += [f"{plate} hangs in the jaws of the arm. Somebody has to take it out." for plate in plates.names() if plates.where(plate) == "arm"]
     return MACHINE_FAILED, "\n".join([*text, where])
 
 
@@ -158,6 +193,23 @@ def table(lines: list[dict], now: float) -> str:
     return "\n".join("   ".join(text.ljust(width) for text, width in zip(row, widths)).rstrip() for row in rows)
 
 
+async def unfinished_step() -> str:
+    """The line of the experiment that made a task, for example with `asyncio.create_task`, that nobody waited for."""
+    await asyncio.sleep(0)                  # a task that was cancelled may end first
+    origins = [task.get_coro().cr_origin for task in asyncio.all_tasks() if hasattr(task.get_coro(), "cr_origin")]
+    return next((_step(*origin[0][:2]) for origin in origins if origin and _is_theirs(origin[0][0])), "")
+
+
+def _is_theirs(name: str) -> bool:
+    """Is this file the experiment, or one of its helpers? Not a part of the lab or of Python."""
+    path = pathlib.Path(name)
+    return path.is_relative_to(EXPERIMENTS) or not any(path.is_relative_to(folder) for folder in (CELL, *PYTHON))
+
+
+def _step(path, line: int) -> str:
+    return f"{place(path, line)}: {linecache.getline(str(path), line).strip()}"
+
+
 def _same_file(name: str, path: pathlib.Path) -> bool:
     return os.path.normcase(name) == os.path.normcase(path)
 
@@ -173,6 +225,7 @@ async def main(wanted: argparse.Namespace, secret: dict) -> int:
     logging.getLogger("pylabrobot").propagate = True        # it keeps its remarks to itself otherwise, and prints them
     clock = await Clock.connect(secret["clock_port"], "workflow")
     workflow = Workflow(wanted, secret, clock)
+    workflow.notice_forgotten_await()
     loop = asyncio.get_running_loop()
     # The supervisor turns Ctrl-C into this signal, and gives us 3 seconds.
     signal.signal(signal.SIGBREAK, lambda *_: loop.call_soon_threadsafe(workflow.stop.set))
@@ -180,8 +233,7 @@ async def main(wanted: argparse.Namespace, secret: dict) -> int:
     await asyncio.wait({run, stopped}, return_when=asyncio.FIRST_COMPLETED)
     if run.done() or workflow.over:
         return await run
-    print("\nStopped by Ctrl-C.")
-    await workflow.print_table()
+    await workflow.print_table("\nStopped by Ctrl-C.")
     sys.stdout.flush()
     os._exit(STOPPED)       # at once: a normal end would first wait until the arm has finished its move
 
