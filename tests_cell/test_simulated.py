@@ -1,5 +1,6 @@
 """The lab simulated only inside PyLabRobot: plates hang in one tree, and no place holds two."""
 
+import asyncio
 import math
 
 import pytest
@@ -69,3 +70,47 @@ def test_at_every_place_the_arm_finds_the_right_sides_of_a_plate(version):
             tree.let_go()
             assert tree.where("P1") == place
             tree.tree.get_resource("P1").unassign()
+
+
+async def test_somebody_who_watches_sees_the_arm_on_its_way(simulated, monkeypatch):
+    """Without a viewer the tree jumps from the start of a move to its end. The time between two pictures is counted here, not waited for."""
+    async def experiment(lab, tree):
+        arm, moves = lab.arm, []
+        follow, move = arm._follow, tree.move_arm
+
+        async def in_small_steps(passing, closing):
+            motion, places = arm._motion, []
+
+            class Tenths:                       # every look at the clock is a tenth of a lab second later
+                t = motion.start
+
+                async def now(self):
+                    self.t += 0.1
+                    if self.t >= motion.end:
+                        over.set_result(None)
+                    return min(self.t, motion.end)
+
+            def seen(rail):
+                move(rail)
+                hand = tree.tree.get_resource("arm_gripper")
+                places.append((hand.get_absolute_location(), hand.jaw_width))
+            over = asyncio.get_running_loop().create_future()
+            clock, arm._clock, tree.move_arm = arm._clock, Tenths(), seen
+            try:
+                await follow(over, closing)
+            finally:
+                arm._clock, tree.move_arm = clock, move
+            moves.append((closing, motion, places))
+        arm._follow, arm.watched = in_small_steps, True
+        await arm.pick("P1", lab.room.spot("tecan"), "short")
+        rail = max((places for _, _, places in moves), key=len)
+        ways = [math.dist((a.x, a.y, a.z), (b.x, b.y, b.z)) for (a, _), (b, _) in zip(rail, rail[1:])]
+        assert len(rail) > 20 and 0 < max(ways) < 0.1 * 1200, "never more than the arm can do in a tenth of a second"
+        turning = max((places for _, motion, places in moves if motion.begin[5] == motion.target[5]), key=len)
+        assert len({(round(at.x), round(at.y)) for at, _ in turning}) > len(turning) / 2, "also when only the joints turn"
+        [(shut, closing)] = [(motion.target[4], places) for closing, motion, places in moves if closing]
+        assert shut < 100 and min(width for _, width in closing) == JAW_WIDTH["short"], "the jaws stop at the plate, not at the end of their way"
+        for _, motion, places in moves:
+            assert len(places) >= motion.seconds / 0.1 - 1
+    monkeypatch.setattr("src.cell.control.simulated.PICTURE", 0)
+    await simulated("g", {"P1": "tecan"}, experiment)

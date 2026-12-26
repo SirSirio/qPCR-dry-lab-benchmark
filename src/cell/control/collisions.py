@@ -3,10 +3,12 @@
     watch = ArmWatch(room, "runs/1/collisions.jsonl", lambda: "P1: incubator to tecan")
     hit = watch.look(known, goal, motion, "taking P1 from incubator")
 
-`hit` says that the arm must stop, how far it may go, and what it would hit. What only comes very close is noted, and the arm goes on.
+`hit` says that the arm must stop, how far it may go, and what it would hit. What only touches or comes very close is noted, and the arm
+goes on.
 
 Contacts that are meant are the few of `_meant`, and only at the place itself. Everything else is reported.
-The arm against its own column is not looked at here: PyLabRobot refuses such a move itself.
+The arm against its own column is not looked at here: PyLabRobot refuses such a move itself. But it forgets the plate in the jaws, so that is
+looked at: src/plr_collisions/hand.py.
 """
 
 import json
@@ -16,13 +18,14 @@ from pylabrobot.brooks.precise_flex import PreciseFlexAxis as Axis
 from pylabrobot.resources import Plate
 
 from src.plr_collisions import Allowed, Checker, Finding, Move
-from src.plr_collisions.check import MARGIN
+from src.plr_collisions.check import KINDS, MARGIN
 
-from ..rooms.room import GRIP_ABOVE_SEAT, IN_FRONT, LIFT, forward
+from ..rooms.room import GRIP_ABOVE_SEAT, IN_FRONT, LIFT, forward, over_the_edge
 from ..times.motion import Motion
+from .names import readable
 from .places import is_bucket
 
-# The arm's own names in PyLabRobot, without "arm_" -> what people call them. Things of the room keep their names from rooms/*.json.
+# The arm's own names in PyLabRobot, without "arm_" -> what people call them. For the things of the room: names.py
 PARTS = {"base_plate": "the arm's foot", "z_column": "the arm's column", "z_carriage": "the arm's carriage", "link_1": "the upper arm",
          "link_2": "the forearm", "gripper": "the gripper", "gripper_jaw_left": "the left jaw", "gripper_jaw_right": "the right jaw",
          "gripper_finger_left": "the left finger", "gripper_finger_right": "the right finger"}
@@ -74,28 +77,33 @@ class ArmWatch:
                 Move(left, shift=(0, way[Axis.GRIPPER] / 2, 0)), Move(right, shift=(0, -way[Axis.GRIPPER] / 2, 0))]
 
     def _meant(self, known: dict, goal: dict) -> list[Allowed]:
-        """The contacts that belong to taking a plate or putting it down. All are for the hand only: the gripper and its plate.
+        """The contacts that belong to taking a plate or putting it down. All are for the fingers, or for the plate in them.
 
-        Except at the centrifuge, the hand may only touch these things. If it would go into them, that is reported.
+        Except at the centrifuge, they may only come near or touch. If they would go into the thing, or nearer than here, that is reported.
         """
         hand = self._device.gripper.resource
+        fingers = frozenset(finger.name for finger in hand.fingers)
+        held = frozenset(child.name for child in hand.children if isinstance(child, Plate))
         parts = frozenset({hand.name, *(part.name for part in hand.get_all_children())})
         allowed = []
         for spot, there in self._spots_at_this_height(known, goal):
             for name, (x, y, z, w, d, h) in self._room.solids.items():
                 if x <= spot.x <= x + w and y <= spot.y <= y + d and 0 <= spot.seat - z - h < MARGIN:
-                    allowed.append(Allowed(name, parts, why="the plate stands on it. The fingers pass 3.5 mm above it, also when they "
-                                                            "swing in or out over a wide shelf"))
+                    allowed.append(Allowed(name, held, why="the plate is put on it"))
+                    allowed.append(Allowed(name, fingers, nearest=3, why="they pass 3.5 mm above it, also when they swing in or out over a shelf"))
             if not there:
                 continue
             if plate := self._room.plate_at(spot.name):
-                allowed.append(Allowed(plate.name, parts, why="the fingers stand 3 mm beside the plate, and then close on it"))
+                allowed.append(Allowed(plate.name, fingers, why="they stand 3 mm beside the plate, and then close on it"))
             if spot.name in OWN_MACHINE:
-                allowed.append(Allowed(OWN_MACHINE[spot.name], parts, why="the place is right in front of the machine"))
+                allowed.append(Allowed(OWN_MACHINE[spot.name], held, nearest=3, why="the place is right in front of the machine"))
             if is_bucket(spot.name) and self._room.at_door == spot.name:
-                # TO DO: the lip is 6 mm above the seat of the plate (measured, 2 mm uncertain), the fingers reach down to 3.5 mm above
-                # it. So they would scrape over it, 2.6 mm deep. The arm must grip all plates higher: GRIP_ABOVE_SEAT in rooms/room.py.
-                allowed += [Allowed(part.name, parts, enter=part.name == "centrifuge_lip", why="the hand goes in through the open door")
+                # A known fault of our design, not of the program: a flat plate is 14 mm high, the arm's straight fingers are 33 mm high,
+                # so beside the plate they reach down in front of the seat, where the machine has its lip. The maker's robot has fingers that
+                # hang below the hand. Until ours has such fingers, these two parts may be there, and nothing else.
+                allowed += [Allowed(lip, fingers, enter=True, why="see above: the arm needs other fingers")
+                            for lip in ("centrifuge_lip", "centrifuge_lip_left", "centrifuge_lip_right")]
+                allowed += [Allowed(part.name, parts, why="the hand goes in through the open door")
                             for part in self._room.solid_centrifuge.children]
         return allowed
 
@@ -105,14 +113,15 @@ class ArmWatch:
         room = self._room.room
         found = []
         for spot in map(room.spot, dict.fromkeys(map(room.canonical, room.places()))):
-            if all(-1 <= height - spot.seat - GRIP_ABOVE_SEAT <= LIFT + 1 for _, _, height, _ in ends):
+            if all(-1 <= height - spot.seat - GRIP_ABOVE_SEAT <= max(LIFT, over_the_edge(spot.name)) + 1 for _, _, height, _ in ends):
                 found.append((spot, all(math.hypot(x - spot.x, y - spot.y) <= IN_FRONT + 1 for x, y, _, _ in ends)))
         return found
 
     def _note(self, finding: Finding, t: float, during: str) -> None:
         pair = finding.part, finding.thing
         old = next((k for k, before in enumerate(self.findings) if (before.part, before.thing) == pair), None)
-        if old is not None and finding.kind != "collision" and finding.gap > self.findings[old].gap - 0.1:
+        if old is not None and finding.kind != "collision" and KINDS.index(finding.kind) >= KINDS.index(self.findings[old].kind) \
+                and finding.gap > self.findings[old].gap - 0.1:
             return                              # the same trip once more
         said = {"t": round(t, 1), "kind": finding.kind, "part": finding.part, "thing": finding.thing, "at": [round(v, 1) for v in finding.at],
                 "depth": round(finding.depth, 1), "gap": round(finding.gap, 1), "during": during, "trip": self._trip(), "step": self.step(), "text": str(finding)}
@@ -131,18 +140,34 @@ class ArmWatch:
             return PARTS[name[4:]]
         if name == "arm":
             return PARTS["base_plate"]          # PyLabRobot gives the whole device the size of its foot
-        if name.startswith("centrifuge_"):
-            return "centrifuge's door" if name == "centrifuge_door" else "centrifuge"
         if self._room.tree.has_resource(name) and isinstance(self._room.tree.get_resource(name), Plate):
             return f"plate {name}"
-        return name.removesuffix(" (box)")
+        return readable(name) or name
+
+    def what_to_do(self, hit: Finding) -> str:
+        """For the person who reads the report."""
+        thing = hit.thing
+        if thing in self._room.obstacles:
+            first = f"Take {thing} away. In the simulated lab it stands in your file, under OBSTACLES"
+        elif thing.startswith("plate "):
+            first = f"Move {thing} away before this step"
+        else:
+            first = f"This is a fault of our lab, not of your file: the arm needs another way there, or {thing} another place"
+        return f"What to do: {first}. Then start the run again.\n{WHERE}"
 
     def close_calls(self) -> str:
-        """What came very close, for the end of a run; empty if nothing did."""
-        lines = [_text(said) for said in self.reported if said["kind"] != "collision"]
-        return "\n".join(["Very close, but no contact:", *lines]) if lines else ""
+        """What was not a collision, for the end of a run; empty if there is nothing."""
+        lines = []
+        for kind, title in (("stands in", "In contact already when it began to move:"), ("touches", "Touched:"), ("very close", "Very close, but no contact:")):
+            if those := [_text(said) for said in self.reported if said["kind"] == kind]:
+                lines += [title, *those]
+        return "\n".join(lines)
+
+
+WHERE = "(x and y in mm from the corner at the front wall and the end wall, height from the floor: as in src/cell/rooms/*.json.)"
 
 
 def _text(said: dict) -> str:
     trip = f" ({said['trip']})" if said["trip"] else ""
-    return f"{said['text']}, at lab time {said['t']:.0f} s, while {said['during']}{trip}"
+    minutes, seconds = divmod(round(said["t"]), 60)
+    return f"{said['text']}, at lab time {minutes} min {seconds} s, while {said['during']}{trip}"

@@ -9,6 +9,7 @@ import pytest
 from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.visualizer3D import Viewer3D
 
+from src.cell.control.simulated import _free_port as free_port       # two tests at once must not have the same port
 from src.plr_collisions import Checker, Move
 from src.plr_collisions.viewer import LANDMARKS, STATIC, CollisionView
 
@@ -20,7 +21,7 @@ async def view(capsys):
     cart = Resource("cart", 100, 100, 100)
     tree.assign_child_resource(cart, Coordinate(0, 0, 0))
     tree.assign_child_resource(Resource("<b>post</b>", 50, 100, 100), Coordinate(500, 0, 0))
-    view = CollisionView(Viewer3D(tree, fs_port=18338, ws_port=18122, open_browser=False))
+    view = CollisionView(Viewer3D(tree, fs_port=free_port(), ws_port=free_port(), open_browser=False))
     await view.start()
     view.found = Checker(tree).check([Move(cart, shift=(1000, 0, 0))])
     yield view
@@ -58,6 +59,12 @@ async def test_the_findings_are_told_as_data(view):
     assert part["middle"][0] == pytest.approx(451, abs=1) and thing["middle"] == [525, 50, 50] and thing["size"] == [50, 100, 100]
     view.say = lambda finding: "in our words"
     assert json.loads((await get(view, "/collisions/findings.json"))[2])[0]["text"] == "in our words"
+
+
+async def test_a_finding_can_name_a_step(view):
+    assert view.as_data()[0]["step"] is None
+    view.step_of = lambda finding: 7
+    assert view.as_data()[0]["step"] == 7
 
 
 async def test_foreign_names_and_other_files_are_refused(view):

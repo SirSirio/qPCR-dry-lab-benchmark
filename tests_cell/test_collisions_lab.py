@@ -9,8 +9,8 @@ from src.cell.control.collisions import ArmWatch
 from src.cell.control.places import Blocked
 from src.cell.rooms.room import forward
 from src.cell.times.motion import plan
+from src.plr_collisions import Way
 from src.plr_collisions.boxes import gaps, solid_boxes, solids
-from src.plr_collisions.check import _Way as way_of
 from tests_cell.simulated_bench import simulated        # noqa: F401 (a fixture)
 
 BOX = {"forgotten box": (1560, 1500, 500, 60, 80, 120)}     # on the shelf of turn.middle, where the arm comes in from the left
@@ -98,7 +98,7 @@ async def test_the_check_and_the_simulated_arm_agree_about_every_place(simulated
         look = arm.watch.look
 
         def follow(known, goal, *more):
-            seen.append(way_of(arm.watch._moves(known, goal)).tracks([1]))
+            seen.append(Way(arm.watch._moves(known, goal)).tracks([1]))
             return look(known, goal, *more)
         arm.watch.look = follow
         drive = arm._drive
@@ -124,9 +124,9 @@ async def test_without_its_exceptions_the_check_would_report_the_meant_contacts(
 
     async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
-        assert {found["kind"] for found in lab.arm.watch.reported} == {"very close"}
-        assert {found["thing"] for found in lab.arm.watch.reported} >= {"plate P1", "tecan_tray"}
-        with pytest.raises(CollisionAhead, match="would hit centrifuge"):
+        assert {found["kind"] for found in lab.arm.watch.reported} == {"very close", "touches"}
+        assert {found["thing"] for found in lab.arm.watch.reported} >= {"plate P1", "the tray of the Tecan reader"}
+        with pytest.raises(CollisionAhead, match="would hit the centrifuge"):
             await lab.arm.place("P1", lab.room.spot("centrifuge.bucket1"), "short")
     await simulated("g", {"P1": "tecan"}, experiment)
 
@@ -134,7 +134,7 @@ async def test_without_its_exceptions_the_check_would_report_the_meant_contacts(
 async def test_a_shut_centrifuge_is_a_wall(simulated):
     async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
-        with pytest.raises(CollisionAhead, match="would hit centrifuge"):      # nobody has opened the door
+        with pytest.raises(CollisionAhead, match="would hit the centrifuge's door"):      # nobody has opened the door
             await lab.arm.place("P1", lab.room.spot("centrifuge.bucket1"), "short")
     await simulated("g", {"P1": "tecan"}, experiment)
 

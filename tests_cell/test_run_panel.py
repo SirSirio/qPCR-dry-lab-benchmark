@@ -1,0 +1,106 @@
+"""The run panel with a whole run: what the page of PyLabRobot's viewer asks and sends, without a browser."""
+
+import json
+import time
+import urllib.request
+
+import pytest
+
+from tests_cell.run_bench import command, write        # noqa: F401
+
+THREE = '''PLATES = {"P1": "tecan"}
+
+async def main(lab):
+    await lab.tecan.measure("P1")
+    await lab.sleep(600)
+    await lab.move("P1", "sealer")
+'''
+LIMIT = 40      # real seconds
+
+
+class Panel:
+    def __init__(self, run):
+        self.run, said = run, ""
+        while not said.startswith("Press Play"):
+            said = run.process.stdout.readline()
+            assert said, run.end()[1]
+            if "PyLabRobot's own viewer is at " in said:
+                self.address = said.split(" is at ")[1].split("/#")[0]
+
+    def state(self) -> dict:
+        with urllib.request.urlopen(f"{self.address}/run/state.json", timeout=10) as answer:
+            return json.loads(answer.read())
+
+    def send(self, **order) -> str:
+        """Why it was not done, or nothing."""
+        request = urllib.request.Request(f"{self.address}/run/order", json.dumps(order).encode(), {"Origin": self.address})
+        with urllib.request.urlopen(request, timeout=10) as answer:
+            return json.loads(answer.read())["problem"]
+
+    def until(self, run: str) -> dict:
+        end = time.monotonic() + LIMIT
+        while (state := self.state())["run"] != run:
+            assert time.monotonic() < end, state
+            time.sleep(0.02)
+        return state
+
+    @staticmethod
+    def status(state: dict) -> list[str]:
+        return [step["status"] for step in state["steps"]]
+
+
+def test_step_run_to_here_and_play(command, write):
+    run = command(write(THREE), "--simulated", "--viewer", "--speed", "200")
+    panel = Panel(run)
+    state = panel.until("waiting")
+    assert [step["text"] for step in state["steps"]] == ["Measure P1", "Wait 10 min", "Move P1 to the sealer"] and state["note"] == ""
+    assert panel.status(state) == ["waiting"] * 3 and state["speed"] == 200
+
+    assert panel.send(type="step") == ""
+    state = panel.until("paused")
+    assert panel.status(state) == ["done", "waiting", "waiting"] and state["steps"][1]["next"]
+    time.sleep(0.4)
+    assert panel.state()["time"] == state["time"], "the lab stands still"
+
+    third = state["steps"][2]["id"]
+    assert panel.send(type="run_to", step=third) == ""
+    while panel.status(state) != ["done", "done", "waiting"] or state["run"] != "paused":
+        state = panel.state()
+    assert "stands in front of this step" in panel.send(type="run_to", step=third)
+    assert "only a later step" in panel.send(type="run_to", step=state["steps"][0]["id"])
+    assert panel.send(type="speed", value=100) == "" and panel.send(type="speed", value=1000) != "" and panel.send(type="dance") != ""
+
+    assert panel.send(type="resume") == ""
+    state = panel.until("finished")
+    assert panel.status(state) == ["done"] * 3 and state["speed"] == 100
+    assert state["steps"][1]["end"] - state["steps"][1]["begin"] == pytest.approx(600, abs=1)
+    assert "does not fit now" in panel.send(type="step")
+    run.press_ctrl_c()
+    code, output = run.end()
+    assert code == 0 or "Traceback" not in output, output
+    assert run.nothing_left()
+
+
+def test_without_a_rehearsal_the_steps_appear_as_they_happen(command, write):
+    run = command(write(THREE + "    1 / 0\n"), "--simulated", "--viewer", "--speed", "200")
+    panel = Panel(run)
+    state = panel.until("waiting")
+    assert state["steps"] == [] and "There is no list before the run: division by zero" in state["note"]
+    panel.send(type="start")
+    state = panel.until("failed")
+    assert panel.status(state) == ["done"] * 3
+    run.press_ctrl_c()
+    assert "ZeroDivisionError" in run.end()[1]
+
+
+def test_a_forgotten_await_is_still_explained_once(command, write):
+    """The rehearsal meets it first. That must not reach the terminal."""
+    path = write(THREE.replace("    await lab.sleep(600)", "    lab.sleep(600)"))
+    run = command(path, "--simulated", "--viewer", "--speed", "200")
+    panel = Panel(run)
+    panel.send(type="start")
+    state = panel.until("failed")
+    assert [step["text"] for step in state["steps"]] == ["Measure P1", "Move P1 to the sealer"]
+    run.press_ctrl_c()
+    output = run.end()[1]
+    assert output.count("`await` is missing") == 1 and f'File "{path}", line 5' in output and "never awaited" not in output, output

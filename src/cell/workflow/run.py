@@ -117,7 +117,11 @@ class Workflow:
         from .rehearsal import RehearsalFailed, rehearse
         from .steps import STEP, Steps
         try:
-            steps = Steps(lab, rehearse(self.experiment, self.wanted.room))
+            with warnings.catch_warnings():         # a forgotten `await` is explained when it happens in the run itself
+                warnings.simplefilter("ignore")
+                planned = rehearse(self.experiment, self.wanted.room)
+                gc.collect()
+            steps = Steps(lab, planned)
         except RehearsalFailed as error:
             steps = Steps(lab, note=f"The steps appear as they happen. There is no list before the run: {error}")
         watch = self.simulation.watch
@@ -195,11 +199,13 @@ def explain(error: Exception, path: pathlib.Path, lines: list[dict]) -> tuple[in
         return MISTAKE, f"The experiment has a mistake: {_text(error)}\n{where}"
     first = next((line["error"] for line in lines if line["kind"] == "error"), _text(error))
     hit = isinstance(error, CollisionAhead)
-    text = [f"{first}\nThe arm has stopped before the contact, and nobody uses it any more in this run." if hit else f"A machine failed: {first}"]
+    text = [f"{first}\nThe arm has stopped before the contact. It stays there for the rest of this run." if hit else f"A machine failed: {first}"]
     if _text(error) != first:
         text.append(f"Because of that: {_text(error)}")
     text += [f"Not certain: {plate} is at {' or '.join(plates.places(plate))}. Somebody has to look." for plate in uncertain]
     text += [f"{plate} hangs in the jaws of the arm. Somebody has to take it out." for plate in plates.names() if plates.where(plate) == "arm"]
+    if hit and error.what_to_do:
+        text.append(error.what_to_do)
     return COLLISION if hit else MACHINE_FAILED, "\n".join([*text, where])
 
 

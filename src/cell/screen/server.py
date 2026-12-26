@@ -36,6 +36,7 @@ WORDS = ("waiting", "running", "finished", "failed")
 OVER = ("finished", "failed")
 SPEEDS = (1, 200)           # what the clock allows
 PATIENCE = 2                # real seconds that `status` and `close` wait at most
+NO_BROWSER = "CELL_LAB_NO_BROWSER"
 
 log = logging.getLogger(__name__)
 quiet = logging.getLogger(__name__ + ".network")        # a browser that hangs up early is no news for the player
@@ -212,8 +213,10 @@ class PageServer:
     # ---- for the run panel in PyLabRobot's viewer (run_panel.py). Both are called from another thread
 
     def short_state(self) -> dict:
-        self._loop.call_soon_threadsafe(self._look_now.set)         # a fresh look, for the next question
-        return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
+        async def look() -> dict:
+            await self._look()              # a fresh one: after "start", an old one would still say "paused"
+            return {"run": self._run, **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
+        return asyncio.run_coroutine_threadsafe(look(), self._loop).result(5)
 
     def order_from_a_thread(self, order: dict) -> str:
         """Why it was not done, or nothing."""
@@ -323,12 +326,15 @@ def _checked_speed(speed) -> float:
 
 
 def open_in_browser(url: str, text: str = "The lab is shown at") -> None:
-    """Print the address, and open it in the player's browser.
+    """Print the address, and open it in the player's browser. With the environment variable CELL_LAB_NO_BROWSER=1 only print it: for tests
+    and for programs that must leave the player's browser alone. (Python's own BROWSER variable does not count on Windows.)
 
     On Windows we ask Explorer to open it. All that a run starts ends together with the run (referee side), and a browser
     that we start ourselves would end with it. Tried out: Explorer starts the browser outside of our group of processes.
     """
     print(f"{text} {url}", flush=True)
+    if os.environ.get(NO_BROWSER, "0") not in ("", "0"):
+        return
     try:
         if sys.platform == "win32":
             explorer = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "explorer.exe")

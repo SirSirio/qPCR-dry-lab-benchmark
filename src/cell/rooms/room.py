@@ -30,6 +30,8 @@ HEIGHT_AT_Z0 = 152.52                       # grip height above the floor when t
 # How a plate is gripped.
 GRIP_ABOVE_SEAT = 20                        # the jaws close this high above the seat of the plate
 LIFT = 10                                   # straight up at the place, before going out with a plate
+OVER_THE_EDGE = {"centrifuge": 30}          # machine -> so far above that height the arm goes in and out there, and down and up inside:
+                                            # the lower edge of the opening is higher than the seat of the plate (src/plr_models/microspin)
 IN_FRONT = 220                              # the straight stretch before every place
 JAW_WIDTH = {"long": 85.5, "short": 127.8}  # by the sides the jaws touch
 JAW_OPEN_MORE = 6                           # open jaws are this much wider
@@ -95,6 +97,11 @@ class Room:
     def turning_places(self) -> list[Spot]:
         """Where the arm can put a plate down and take it by its other sides."""
         return [spot for name, spot in self._spots.items() if name.startswith("turn.")]
+
+
+def over_the_edge(place: str) -> int:
+    """mm that the arm goes in and out higher at this place than it grips; 0 at most places."""
+    return OVER_THE_EDGE.get(place.split(".")[0], 0)
 
 
 def _spot(name: str, entry: dict) -> Spot:

@@ -207,9 +207,9 @@ window.showStep = (id) => {
 };
 
 document.addEventListener("keydown", (event) => {
-  const tag = event.target.tagName.toLowerCase();
+  const tag = event.target.tagName?.toLowerCase();
   if (["input", "select", "textarea"].includes(tag) || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.target.closest("#sidepanel")) return; // PyLabRobot's tree has its own arrow keys
+  if (event.target.closest?.("#sidepanel")) return; // PyLabRobot's tree has its own arrow keys
   if (event.key === " " && tag !== "button" && !play.disabled) togglePlay(); // a button in focus is pressed by the browser
   else if (event.key === "ArrowRight" && !step.disabled) send({ type: "step" });
   else return;

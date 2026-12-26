@@ -68,6 +68,7 @@ class SimulatedRoom:
         self.incubators = {store: self._incubator(store, incubator_backends[store]) for store in STORES}
         self._stand("robot", STARlet(simulation=True, name="robot", extension_housing=False))     # our plate spots stand at its open left side
         real = {FURNITURE[machine] for machine in (*STORES, "centrifuge", "robot")}
+        self.obstacles = obstacles or {}
         self.solids = {f"{name} (box)": box for name, box in room.boxes.items() if name not in real} | (obstacles or {})
         self.microspin = self._centrifuge(centrifuge)
         for name, (x, y, z, *size) in self.solids.items():      # all other things are plain boxes
@@ -282,9 +283,11 @@ def _solid_parts(model: MicroSpinModel) -> dict[str, tuple]:
     back = r - v["opening back from axis"]                              # so far the opening goes in, seen from above
     lip = r - math.sqrt(v["chamber inner radius"] ** 2 - half ** 2)     # and so deep is its lower edge
     axle, under = r - 15, v["chamber top"]
-    parts = {"base": (0, 0, 0, wide, deep, floor), "lip": (r - half, 0, floor, 2 * half, lip, edge - floor),
+    inner, corner = edge + 3, 70        # the black lip behind the edge: 259.5 in the middle (measured, 1.5 uncertain), 12 more at its round corners
+    parts = {"base": (0, 0, 0, wide, deep, floor), "lip": (r - corner, 0, floor, 2 * corner, lip, inner - floor),
+             "lip_left": (r - half, 0, floor, half - corner, lip, inner + 12 - floor), "lip_right": (r + corner, 0, floor, half - corner, lip, inner + 12 - floor),
              "back": (0, axle, floor, wide, deep - axle, high - floor), "cover": (0, back, under, wide, axle - back, high - under),
-             "door": (r - half, 0, edge, 2 * half, back, high - edge)}
+             "door": (r - half, 0, inner, 2 * half, back, high - inner)}
     steps = (r - math.sqrt(r ** 2 - half ** 2), 35, 60, 90, axle)
     for k, (near, far) in enumerate(zip(steps, steps[1:]), 1):
         out = math.sqrt(r ** 2 - (r - far) ** 2)                        # half the width of the round body there

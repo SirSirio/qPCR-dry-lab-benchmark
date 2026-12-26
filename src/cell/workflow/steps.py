@@ -74,9 +74,6 @@ class Steps:
             raise ValueError("only a later step can be a target: the lab cannot go back")
         if any(step is waiting for waiting, _ in self._at_gate) and not self._something_moves():
             raise ValueError("the lab stands in front of this step already")
-        self.play_until(step)
-
-    def play_until(self, step: Step) -> None:
         self._stop_before, self._ticket, self._open = step.id, False, True
         self._at_gate.sort(key=lambda pair: pair[0] is step)            # the target is the last one, and stays
         self._let_go(sum(waiting is not step for waiting, _ in self._at_gate))

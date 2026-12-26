@@ -9,19 +9,16 @@ import threading
 import pytest
 
 from src.cell.control.journal import PlateList, read_journal
-from tests_cell.test_supervisor import PRESS_CTRL_C, ROOT, all_free, wait_until
+from tests_cell.test_supervisor import PRESS_CTRL_C, ROOT, SOON, all_free, wait_until
 
 # A program that was started in the background can have Ctrl-C switched off, and hands that on. So switch it on first.
 # The other differences to `python -m src.cell`: both folders of the run are in the test's own folder, and no browser opens.
 COMMAND = """
-import ctypes, pathlib, sys
+import ctypes, os, pathlib, sys
 from src.cell.__main__ import main
-from src.cell.referee.supervisor import Supervisor
 ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)
+os.environ["CELL_LAB_NO_BROWSER"] = "1"
 runs, private, *arguments = sys.argv[1:]
-if "--no-page" not in arguments:
-    run_child = Supervisor.run_child
-    Supervisor.run_child = lambda self, name, module, *more, **how: run_child(self, name, "tests_cell.workflow_child", *more, **how)
 sys.exit(main(arguments, pathlib.Path(runs), pathlib.Path(private)))
 """
 ONE_ROUND = '''
@@ -58,7 +55,7 @@ class Run:
         return self.process.wait(), output
 
     def press_ctrl_c(self) -> None:
-        subprocess.run([sys.executable, "-c", PRESS_CTRL_C, str(self.process.pid)], check=True, timeout=10,
+        subprocess.run([sys.executable, "-c", PRESS_CTRL_C, str(self.process.pid)], check=True, timeout=2 * SOON,
                        creationflags=subprocess.CREATE_NO_WINDOW)
 
     def ports(self) -> dict[str, int]:
@@ -72,7 +69,7 @@ class Run:
 
     def nothing_left(self) -> bool:
         """Has every process ended? The workflow has, when `end` comes back: it held the other side of our pipe."""
-        return wait_until(lambda: all_free(self.ports().values()), 2)
+        return wait_until(lambda: all_free(self.ports().values()), SOON)
 
     def lines(self) -> list[dict]:
         """What the program believed."""

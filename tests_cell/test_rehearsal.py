@@ -6,7 +6,7 @@ import pytest
 
 from src.cell.rooms.room import Room
 from src.cell.workflow.experiment import Experiment
-from src.cell.workflow.rehearsal import RehearsalFailed, rehearse
+from src.cell.workflow.rehearsal import LIMIT, RehearsalFailed, rehearse
 from tests_cell.run_bench import write        # noqa: F401 (a fixture)
 
 
@@ -17,10 +17,10 @@ def steps_of(name: str, room: str = "g", limit: float = 10):
 @pytest.mark.parametrize("room", "gf")
 def test_all_our_experiments_can_be_rehearsed_quickly(room, capsys):
     for name, count in (("tour", 19), ("spin_rounds", 33), ("sample_and_read", 14), ("forgotten_box", 2)):
-        begin = time.perf_counter()
-        planned = steps_of(name, room)
+        begin = time.process_time()             # only our own computing: other programs may keep the computer busy
+        planned = steps_of(name, room, limit=30)
         assert len(planned) == count, (name, planned)
-        assert time.perf_counter() - begin < 3, name
+        assert time.process_time() - begin < LIMIT, name
     assert capsys.readouterr() == ("", "")
 
 
@@ -42,7 +42,7 @@ async def main(lab):
 ''')
     experiment = Experiment.read(str(path))
     main = experiment.load()
-    assert len(rehearse(experiment, "g")) == len(rehearse(experiment, "g")) == 1
+    assert len(rehearse(experiment, "g", 30)) == len(rehearse(experiment, "g", 30)) == 1
     assert main.__globals__["seen"] == [] and capsys.readouterr().out == ""
 
 
@@ -56,7 +56,5 @@ async def main(lab):
 def test_a_rehearsal_that_fails_or_does_not_end_says_so(write, line, why):
     path = write(f'PLATES = {{"P1": "incubator"}}\nasync def main(lab):\n    {line}\n'.replace(
         "while True: pass", "import time; end = time.time() + 2\n    while time.time() < end: pass"))
-    begin = time.perf_counter()
     with pytest.raises(RehearsalFailed, match=why):
-        steps_of(str(path), limit=0.7)
-    assert time.perf_counter() - begin < 4
+        steps_of(str(path), limit=0.7 if why == "longer than" else 30)

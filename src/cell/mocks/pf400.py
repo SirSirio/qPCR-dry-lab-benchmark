@@ -22,7 +22,7 @@ import pathlib
 import socket
 
 from ..net import announce
-from ..rooms.room import JAW_WIDTH, LIFT, Room, forward
+from ..rooms.room import JAW_WIDTH, LIFT, VERSIONS, Room, forward, over_the_edge
 from ..times import timing
 from ..times.motion import Motion, plan
 from . import common
@@ -34,6 +34,8 @@ Z, SHOULDER, ELBOW, WRIST, JAWS, RAIL = range(6)
 FOLD = Room.load("g").fold      # shoulder, elbow, direction in the room; the same in every room
 NEAR_FOLD = 3                   # degrees
 STILL = 0.02                    # mm: less is only the rounding of the arm's own numbers
+HIGH_IN = [(spot.x, spot.y, over_the_edge(place)) for version in VERSIONS for room in [Room.load(version)]
+           for place in room.places() for spot in [room.spot(place)] if over_the_edge(place)]        # there the arm goes up and down farther
 
 # The jaws' numbers are mm between the fingers, so the driver's closed_gripper_position must be 60.
 TOUCH = 1                       # mm, invented: a plate is held if the jaws close to its width, or up to this much less
@@ -298,7 +300,7 @@ class Arm:
             common.log(self.moves[-1].start if self.moves else await self.clock.now(), "unsafe-move", reason=reason,
                        begin=_named(begin), target=_named(target),
                        fold=dict(zip(("shoulder", "elbow", "direction"), FOLD)),
-                       limits={"degrees_off": NEAR_FOLD, "free_z_mm": LIFT})
+                       limits={"degrees_off": NEAR_FOLD, "free_z_mm": _free_z(target)})
 
     async def work(self, started: asyncio.Future, begin: tuple, target: tuple, percent: dict) -> None:
         """A task of its own: the arm finishes its moves even if the program is gone."""
@@ -363,10 +365,16 @@ class Arm:
 def unsafe(begin: tuple, target: tuple) -> str | None:
     """Why this move could hit something: the arm must be folded when the rail drives or z moves far."""
     drives = [f"{AXES[axis]} moves {abs(target[axis] - begin[axis]):.1f} mm"
-              for axis, free in ((RAIL, 0), (Z, LIFT)) if abs(target[axis] - begin[axis]) > free + STILL]
+              for axis, free in ((RAIL, 0), (Z, _free_z(target))) if abs(target[axis] - begin[axis]) > free + STILL]
     off = [f"{name} is {degrees:.1f} degrees off" for name, degrees in _off_fold(begin, target).items()
            if degrees > NEAR_FOLD]
     return f"{' and '.join(drives)}, but the arm is not folded: {', '.join(off)}" if drives and off else None
+
+
+def _free_z(joints: tuple) -> float:
+    """mm that the arm may go up or down here without being folded."""
+    x, y, *_ = _gripper(joints)
+    return max([LIFT] + [over for at_x, at_y, over in HIGH_IN if math.hypot(x - at_x, y - at_y) < 5])
 
 
 def _off_fold(*poses) -> dict[str, float]:

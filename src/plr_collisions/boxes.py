@@ -11,12 +11,16 @@ from dataclasses import dataclass
 from typing import Container, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
-from pylabrobot.resources import Carrier, Coordinate, Deck, ItemizedResource, Lid, Resource, ResourceHolder
+from pylabrobot.resources import (Carrier, Container as Vessel, Coordinate, Deck, ItemizedResource, Lid, Resource, ResourceHolder, TipSpot,
+                                  Well)
 from pylabrobot.resources.rotation import Rotation
 
 FLAT = 0.2      # mm: a thing that is thinner than this is a mark, not a solid
-SLICES = 8     # of a link of an arm
-HOLDS = (Deck, Carrier, ResourceHolder)     # open from above: solid only below the lowest thing that they hold
+SLICES = 8      # of a link of an arm
+LOW_PLATE = 12  # mm: lower than any plate. Something that is put into a deeper hole than this disappears in it
+LABWARE = (ItemizedResource, Lid, Vessel)           # plates, racks, lids, tubes, troughs
+
+Point = Tuple[float, float, float]
 
 
 @dataclass(frozen=True)
@@ -28,6 +32,7 @@ class Box:
     z: float
     size: Tuple[float, float, float]
     turn: float = 0.0
+    whole: Optional[Box] = None         # if this is only a slice of a thing: the whole thing, for a picture
 
     @property
     def bottom(self) -> float:
@@ -62,49 +67,112 @@ def stands(resource: Resource, known: Dict[int, tuple]) -> Tuple[Coordinate, Rot
 def box_of(resource: Resource, height: Optional[float] = None, known: Optional[Dict[int, tuple]] = None) -> Box:
     """The box of one resource, where it is now. With `height`, only its lower part."""
     size = (resource.get_size_x(), resource.get_size_y(), resource.get_size_z() if height is None else height)
+    return _box(resource, (0.0, 0.0, 0.0), size, known)
+
+
+def _box(resource: Resource, low: Point, high: Point, known: Optional[Dict[int, tuple]]) -> Box:
+    """A box between two corners that are given in the frame of `resource`."""
     corner, rotation = stands(resource, {} if known is None else known)
+    size = tuple(float(b - a) for a, b in zip(low, high))
     if _upright(rotation.x) and _upright(rotation.y):
-        middle = corner + Coordinate(size[0] / 2, size[1] / 2, size[2] / 2).rotated(rotation)
-        return Box(resource.name, middle.x, middle.y, middle.z, size, rotation.z)
+        middle = corner + Coordinate(*((a + b) / 2 for a, b in zip(low, high))).rotated(rotation)
+        return Box(resource.name, float(middle.x), float(middle.y), float(middle.z), size, float(rotation.z))
     corners = np.array([(corner + Coordinate(x, y, z).rotated(rotation)).vector()
-                        for x in (0, size[0]) for y in (0, size[1]) for z in (0, size[2])])
-    low, high = corners.min(axis=0), corners.max(axis=0)
-    return Box(resource.name, *map(float, (low + high) / 2), size=tuple(map(float, high - low)))
+                        for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])])
+    lowest, highest = corners.min(axis=0), corners.max(axis=0)
+    return Box(resource.name, *map(float, (lowest + highest) / 2), size=tuple(map(float, highest - lowest)))
 
 
-def solid_boxes(root: Resource, leave_out: Container[int] = ()) -> List[Box]:
-    """Everything solid under `root`; `root` itself is the space around it. `leave_out`: ids of resources, with all that hangs on them.
+def solid_boxes(root: Resource, leave_out: Container[int] = (), pictures: Container[int] = ()) -> List[Box]:
+    """Everything solid under `root`; `root` itself is the space around it.
+
+    `leave_out`: ids of resources that are not looked at, with all that hangs on them. `pictures`: ids of resources that are only drawn. They
+    are not solid, but the plates and racks in them are.
 
     - A thing is one solid box: a machine, a shelf, a plate. PyLabRobot knows no opening in it.
     - What lies completely inside a solid box is left out: nothing can touch it without going through the box.
       What sticks out counts by itself, like a plate on the loading tray of an incubator.
-    - A deck, a carrier and a holder are open from above: solid only below the lowest thing that they hold.
+    - Something that holds a plate is open from above if the plate stands out of it, see `_open_height`.
+    - Tips and tubes stand out of their rack: together they are one more box with the name of the rack.
     - A link of an arm is several boxes with the same name, see `_slices`.
     """
     known: Dict[int, tuple] = {}
-    return [box for child in root.children for _, box in solids(child, known, leave_out)]
+    return [box for child in root.children for _, box in solids(child, known, leave_out, pictures=pictures, drawn=id(root) in pictures)]
 
 
 def solids(resource: Resource, known: Dict[int, tuple], leave_out: Container[int] = (), loose: Container[int] = (),
-           around: Optional[Box] = None) -> Iterator[Tuple[Resource, Box]]:
+           around: Optional[Box] = None, pictures: Container[int] = (), drawn: bool = False) -> Iterator[Tuple[Resource, Box]]:
     """The solid boxes of `resource` and of what hangs on it. `loose`: ids of things that will move, so they may leave the box
-    that is around them now. `known`: an empty dict, see `stands`."""
+    that is around them now. `known`: an empty dict, see `stands`. `drawn`: it hangs in a picture."""
     if id(resource) in leave_out:
         return
     if id(resource) in loose:
         around = None
+    drawn = (drawn or id(resource) in pictures) and not isinstance(resource, LABWARE)
     children = [child for child in resource.children if id(child) not in leave_out]
-    if isinstance(resource, ItemizedResource):          # its wells or tips are inside; only a lid can stick out
+    contents = None
+    if isinstance(resource, ItemizedResource):
+        contents = _contents(resource, children, known)
         children = [child for child in children if isinstance(child, Lid)]
-    box = box_of(resource, known=known)
-    if isinstance(resource, HOLDS) and children:
-        lowest = min(box_of(child, known=known).bottom for child in children)
-        box = box_of(resource, height=max(0.0, min(lowest, box.top) - box.bottom), known=known)
-    if min(box.size) > FLAT and not (around and _inside(box, around)):
-        yield from ((resource, piece) for piece in _slices(resource, box))
-        around = box
+    if not drawn:
+        box = box_of(resource, _open_height(resource, children, known), known)
+        for one in (box, contents):
+            if one and min(one.size) > FLAT and not (around and _inside(one, around)):
+                yield from ((resource, piece) for piece in _slices(resource, one))
+                around = one if one is box else around
     for child in children:
-        yield from solids(child, known, leave_out, loose, around)
+        yield from solids(child, known, leave_out, loose, around, pictures, drawn)
+
+
+def _open_height(resource: Resource, children: List[Resource], known: Dict[int, tuple]) -> Optional[float]:
+    """How high something is solid from its bottom, if it is open from above; None if all of it is solid.
+
+    A deck and a carrier are only solid below the lowest thing that they hold. An empty deck is nothing but space.
+    For other holders it depends. PyLabRobot also calls a plate reader or a thermocycler a holder, with the size of the whole machine. If the
+    plate is completely inside, the machine stays full. If the plate stands out, as on a shaker, the holder ends at the seat of the plate.
+    Without a plate we take one that is LOW_PLATE high.
+    """
+    if not isinstance(resource, (Deck, Carrier, ResourceHolder)):
+        return None
+    if children:
+        # A place in a carrier has no height of its own, and its plate can sink a little below it. So look at the plate, too.
+        held = [box_of(one, known=known) for child in children for one in (child, *child.children)]
+        whole = box_of(resource, known=known)
+        if isinstance(resource, (Deck, Carrier)) or max(box.top for box in held) > whole.top + FLAT:
+            return max(0.0, min(min(box.bottom for box in held), whole.top) - whole.bottom)
+        return None
+    if isinstance(resource, Deck):
+        return 0.0
+    if isinstance(resource, ResourceHolder) and resource.get_size_z() - resource.child_location.z < LOW_PLATE:
+        return max(0.0, resource.child_location.z)
+    return None
+
+
+def _contents(rack: ItemizedResource, items: List[Resource], known: Dict[int, tuple]) -> Optional[Box]:
+    """One box around all tips or tubes in a rack, or around the shafts of a pipette, if something of it stands out of the rack.
+
+    There is air between the tips, and this box fills it. A tip rack in which only one column is left has a small box.
+    """
+    corners = []
+    for item in items:
+        if isinstance(item, Lid) or item.location is None:
+            continue
+        at = np.array(item.location.vector())
+        if not isinstance(item, (Well, TipSpot)):
+            corners += [at, at + _size(item)]
+        for held in item.children:
+            if held.location is not None:
+                corners += [at + held.location.vector(), at + held.location.vector() + _size(held)]
+    if not corners:
+        return None
+    low, high = np.min(corners, axis=0), np.max(corners, axis=0)
+    if np.all(low >= -0.01) and np.all(high <= _size(rack) + 0.01):
+        return None
+    return _box(rack, tuple(low), tuple(high), known)
+
+
+def _size(resource: Resource) -> np.ndarray:
+    return np.array([resource.get_size_x(), resource.get_size_y(), resource.get_size_z()])
 
 
 def _slices(resource: Resource, box: Box) -> List[Box]:
@@ -135,7 +203,7 @@ def _slices(resource: Resource, box: Box) -> List[Box]:
         broad = 2 * max(half(a), half(b), half(min(max(widest, a), b)))
         along = (a + b) / 2 + r - length / 2                        # from the middle of the whole box
         pieces.append(Box(box.name, box.x + along * math.cos(turn), box.y + along * math.sin(turn), box.z,
-                          (float(b - a), broad, box.size[2]), box.turn))
+                          (float(b - a), float(broad), box.size[2]), box.turn, whole=box))
     return pieces
 
 
@@ -168,9 +236,9 @@ def into(px, py, x, y, turn) -> Tuple[np.ndarray, np.ndarray]:
     return dx * np.cos(turn) + dy * np.sin(turn), dy * np.cos(turn) - dx * np.sin(turn)
 
 
-def gaps(x, y, z, turn, size, other: Box) -> np.ndarray:
+def gaps(x, y, z, turn, size, other) -> np.ndarray:
     """The gap in mm between a moving box, at every step, and `other`. Below 0 they overlap, and it is minus the depth: the
-    shortest way to push them apart.
+    shortest way to push them apart. `other` is a Box, or a moving thing with arrays of the same length in x, y, z and turn.
 
     Two boxes are apart if, seen along one of their sides, there is a space between them (the "separating axis" test).
     """
