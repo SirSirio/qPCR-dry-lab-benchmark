@@ -133,6 +133,16 @@ and plate contents alone unless Sirio brings them back.
   Tecan while the Tecan's plate wants the freezer.
 - A plate in the freezer counts as "outside". Open: should it?
 
+## Which driver for which machine (owner, 2026-12-26)
+
+**Rule: where one of the pull requests in [claudio-pull-requests.md](../equipment/claudio-pull-requests.md) covers a machine, our lab uses that code.**
+
+- Already so: the MicroSpin (#1047, driver and mock server) and the two Cytomat models (#1739). Both are merged and in our installed version.
+- To do when a stand-in becomes a real mock server: the BenchCel (#1143, merged; its first version #1109, closed, has a mock server to start from) and the
+  Cytation 5 (#1745 to #1749, merged; #1750 to #1754 were open on 2026-12-25).
+- Look at again before the faults: #1734 (opens a lost serial port again; our incubators use a serial line), #1735 and #1736 (STAR gripper and replies). Open on
+  2026-12-25. Check their state first. An open one is not in our installed version: take it only at a fixed commit and with our tests.
+
 ## Next steps
 
 Order as in the design: faults and hidden mode (stages 4, 5), an AI that runs the lab (6), room comparison (7), then the other machines. The healthy lab (stages 0 to 3)
