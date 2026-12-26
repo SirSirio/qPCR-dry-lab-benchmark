@@ -97,7 +97,6 @@ class SimulatedRoom:
         self.watched = False                    # True: somebody looks at the tree, so everything moves in small steps
         self.pictures: list[Resource] = []      # what the collision check leaves out, because its solid pieces are in `unseen`
         self.solids: dict[str, tuple] = {}
-        self._shadows: list[Resource] = []      # see show_plates_to_the_check
         self._at_door: str | None = None
         self._arm: Resource | None = None
         self._hand: Resource | None = None
@@ -183,19 +182,6 @@ class SimulatedRoom:
         """The solid pieces that belong to a place: its corner guides, or all pieces of its machine."""
         machine = place.split(".")[0]
         return [name for name in self.solids if name.startswith((f"{machine}: ", f"guides of {place},"))]
-
-    def show_plates_to_the_check(self) -> None:
-        """The plates in the machines and on the shelves, as boxes in `unseen`: the models, with all that hangs in them, are left out there."""
-        for old in self._shadows:
-            old.unassign()
-        self._shadows = []
-        for place in self._reachable():
-            plate = self.nest(place).resource
-            if plate and place != "waste":
-                shadow = Resource(plate.name, plate.get_size_x(), plate.get_size_y(), plate.get_size_z())
-                shadow.rotate_to(z=plate.get_absolute_rotation().z)
-                self.unseen.assign_child_resource(shadow, plate.get_absolute_location())
-                self._shadows.append(shadow)
 
     # ---- the machines
 

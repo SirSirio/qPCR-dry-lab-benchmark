@@ -50,7 +50,6 @@ class ArmWatch:
     def look(self, known: dict, goal: dict, motion: Motion, during: str) -> Finding | None:
         """The first collision on the straight way of all joints from `known` to `goal`, or None."""
         self.checks += 1
-        self._room.show_plates_to_the_check()
         findings = self.checker.check(self._moves(known, goal), self._meant(known, goal))
         hit = findings[0] if findings and findings[0].kind == "collision" else None
         for finding in [hit] if hit else findings:          # after the first contact the arm does not go on

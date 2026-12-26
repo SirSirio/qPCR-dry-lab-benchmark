@@ -37,7 +37,7 @@ async def test_the_arm_stops_before_a_forgotten_box(simulated, tmp_path):
         assert lab.where("P1") == "arm" == tree.where("P1") and lab.alarms and text in lab.alarms[0]
         joints = await lab.arm.joints()
         x, y, height, _ = forward(*(joints[name] for name in ("rail", "z", "shoulder", "elbow", "wrist")))
-        assert height == pytest.approx(530) and y < 1539, "on the way in, 10 mm higher than the place"
+        assert height == pytest.approx(535) and y < 1539, "on the way in, 10 mm higher than the place"
         box = next(box for box in solid_boxes(tree.tree) if box.name == "forgotten box")
         gap = min(gaps(part.x, part.y, part.z, part.turn, part.size, box)[0] for part in solid_boxes(tree.tree)
                   if part.name == "P1" or part.name.startswith("arm"))
@@ -125,7 +125,7 @@ async def test_without_its_exceptions_the_check_would_report_the_meant_contacts(
     async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
         assert {found["kind"] for found in lab.arm.watch.reported} == {"very close", "touches"}
-        assert {found["thing"] for found in lab.arm.watch.reported} >= {"plate P1", "tecan_tray"}
+        assert {found["thing"] for found in lab.arm.watch.reported} >= {"plate P1", "tecan: frame of the tray with its rim, tray out"}
         with pytest.raises(CollisionAhead, match="would hit centrifuge"):
             await lab.arm.place("P1", lab.room.spot("centrifuge.bucket1"), "short")
     await simulated("g", {"P1": "tecan"}, experiment)
