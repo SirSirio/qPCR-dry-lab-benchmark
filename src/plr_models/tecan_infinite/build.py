@@ -28,14 +28,14 @@ LOW, HIGH = v["opening bottom top"]
 DOOR_RIGHT, DOOR_TOP = v["door opening right top"]
 
 bt.start()
-FRONT = bt.paint("front_black", (0.020, 0.021, 0.024), roughness=0.55)
-UPPER = bt.paint("front_black_upper", (0.040, 0.041, 0.045), roughness=0.50)      # the sides of the arrow catch the light differently;
-LOWER = bt.paint("front_black_lower", (0.014, 0.0145, 0.017), roughness=0.55)     # own colours also keep the edges between them sharp
-INNER = bt.paint("front_black_inner", (0.0185, 0.0195, 0.022), roughness=0.55)
-PULL = bt.paint("finger_pull", (0.055, 0.056, 0.060), roughness=0.45)
-COVER = bt.paint("cover_black", (0.030, 0.031, 0.034), roughness=0.62)
-TRAY = bt.paint("tray_black", (0.022, 0.022, 0.024), roughness=0.50)
-HOOD = bt.paint("tray_hood_black", (0.028, 0.028, 0.030), roughness=0.42)
+FRONT = bt.paint("front_black", (0.020, 0.021, 0.024), roughness=0.55, shine=0.35)
+UPPER = bt.paint("front_black_upper", (0.040, 0.041, 0.045), roughness=0.50, shine=0.35)      # the sides of the arrow catch the light differently;
+LOWER = bt.paint("front_black_lower", (0.014, 0.0145, 0.017), roughness=0.55, shine=0.35)     # own colours also keep the edges between them sharp
+INNER = bt.paint("front_black_inner", (0.0185, 0.0195, 0.022), roughness=0.55, shine=0.35)
+PULL = bt.paint("finger_pull", (0.055, 0.056, 0.060), roughness=0.45, shine=0.35)
+COVER = bt.paint("cover_black", (0.030, 0.031, 0.034), roughness=0.62, shine=0.35)
+TRAY = bt.paint("tray_black", (0.022, 0.022, 0.024), roughness=0.50, shine=0.35)
+HOOD = bt.paint("tray_hood_black", (0.028, 0.028, 0.030), roughness=0.42, shine=0.35)
 BLACK, DARK = "black_plastic", "dark_inside"
 WHITE = bt.paint("corner_white", (0.72, 0.73, 0.74), roughness=0.45)
 YELLOW = bt.paint("warning_yellow", (0.78, 0.62, 0.02), roughness=0.5)
@@ -264,8 +264,8 @@ body.append(panel)
 for low, high, back, outer in (((152, 30.5), (316, 92), 28, (145, 26, 324, 94)), ((bay[0], bay[1]), (bay[2], bay[3]), 28, (146, 93.6, 230, 186))):
     walls = bt.box("walls", (outer[2] - outer[0], back - 17, outer[3] - outer[1]), (outer[0], 17, outer[1]), material=BLACK)
     body.append(bt.cut(walls, bt.box("room", (high[0] - low[0], 60, high[1] - low[1]), (low[0], 0, low[1])), inside=DARK))
-step = bt.box("step", (173, 3, 66), (147, 18, 29), material=TRAY)
-notched = [(154.5, 20), (154.5, 84), (159, 86), (163, 90.4), (305, 90.4), (309, 86), (313.5, 84), (313.5, 20)]
+step = bt.box("step", (173, 3, 40), (147, 12.7, 53), material=TRAY)     # ends above the way of the open flap
+notched = [(156, 20), (156, 84), (160, 86), (164, 90.4), (304, 90.4), (308, 86), (311.6, 84), (311.6, 20)]
 body.append(bt.soften(bt.cut(step, bt.extrude("notched", notched, 40, (0, 0, 0), "y"), inside=TRAY), 0.7, 1, 60))
 body.append(bt.box("light barrier", (26, 6, 3), (250, 20, 88), material="dark_grey"))
 body.append(bt.box("end of the tunnel", (166, 2, 63), (151, tunnel_end - 3, 30), material=DARK))
@@ -297,6 +297,8 @@ flat = [(button[0][0] + 2.9, button[0][1] + 1.2), (button[1][0] - 1.2, button[1]
 body.append(bt.extrude("button frame", rounded(flat, 2), 2.0, (0, 0, TOP - 2.3), edge=0.4, material=WHITE))
 key = [(flat[0][0] + 11, flat[0][1] + 4.4), (flat[1][0] - 4.4, flat[1][1] + 4.4), (flat[2][0] - 4.4, flat[2][1] - 11)]
 body.append(bt.extrude("button", rounded(key, 1.4), 1.0, (0, 0, TOP - 0.6), edge=0.4, material=bt.paint("button_grey", (0.62, 0.63, 0.64), roughness=0.4)))
+gap = [(key[0][0] - 1.4, key[0][1] - 0.6), (key[1][0] + 0.6, key[1][1] - 0.6), (key[2][0] + 0.6, key[2][1] + 1.4)]
+body.append(bt.extrude("gap of the button", rounded(gap, 1.8), 0.6, (0, 0, TOP - 0.55), material="mid_grey"))
 kx, ky = key[1][0] - 6.5, key[1][1] + 6
 body.append(bt.extrude("sign", [(kx - 2.2, ky + 1.2), (kx + 2.2, ky + 1.2), (kx, ky + 4.6)], 0.15, (0, 0, TOP + 0.38), material="mid_grey"))
 body.append(bt.box("sign", (4.4, 0.9, 0.15), (kx - 2.2, ky - 0.6, TOP + 0.38), material="mid_grey"))
@@ -495,6 +497,8 @@ for part in text["parts"]:
     else:
         part["glb"] = f"{name}.glb"
 (HERE / "spec.json").write_text(json.dumps(text, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+bt.measure(HERE)                            # compares the numbers of spec.json with the finished files
 
 
 def flap_angle(out):

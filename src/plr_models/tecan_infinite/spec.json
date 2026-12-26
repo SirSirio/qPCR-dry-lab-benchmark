@@ -1082,9 +1082,375 @@
     60.5
    ],
    "turn": 0,
-   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; well A1 upper left as in the manual, ch. 4. Drawn with the tray in; with the tray out it is 74 mm in front of the machine",
+   "highest": 23,
+   "source": "cameras fitted to seven pictures at once, scale = published width: Tecan's installation tutorial (Infinite M Plex), https://www.youtube.com/watch?v=lNq8hMlQwIQ at 6.5, 7, 11 and 46 s; Tecan's product picture, https://www.tecan.com/hubfs/campaign/Infinite200PRO/Infinite%20200%20PRO%20Product%20Photo%203000x2000.jpeg; M Plex video https://www.youtube.com/watch?v=ddt4biKOgB0 at 11.1 and 13.1 s; M200 PRO video https://www.youtube.com/watch?v=IlsrpwfjIzQ at 24 s; height above the TABLE = 45.6 measured above the underside of the body + 15 for the feet; well A1 upper left as in the manual, ch. 4. Drawn with the tray in; with the tray out it is 74 mm in front of the machine",
    "label": "measured",
    "uncertainty": "1 mm sideways, 2 mm in depth, 1.5 mm in height"
+  }
+ ],
+ "probes": [
+  {
+   "what": "plate seat height",
+   "glb": "tray.glb",
+   "from": [
+    295.5,
+    158,
+    120
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "plate seat height",
+   "glb": "tray.glb",
+   "from": [
+    172.1,
+    158,
+    120
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "tray half width",
+   "glb": "tray.glb",
+   "from": [
+    400,
+    148,
+    57
+   ],
+   "towards": "-x",
+   "zero": 233.8
+  },
+  {
+   "what": "tray front from plate centre",
+   "glb": "tray.glb",
+   "from": [
+    233.8,
+    0,
+    57
+   ],
+   "towards": "y",
+   "value": 103.5
+  },
+  {
+   "what": "tray window",
+   "glb": "tray.glb",
+   "from": [
+    233.8,
+    158,
+    57
+   ],
+   "towards": "x",
+   "zero": 233.8,
+   "index": 0
+  },
+  {
+   "what": "tray window",
+   "glb": "tray.glb",
+   "from": [
+    233.8,
+    158,
+    57
+   ],
+   "towards": "-y",
+   "value": 120.2
+  },
+  {
+   "what": "tray window",
+   "glb": "tray.glb",
+   "from": [
+    233.8,
+    158,
+    57
+   ],
+   "towards": "y",
+   "zero": 158,
+   "index": 2
+  },
+  {
+   "what": "pin height",
+   "glb": "tray.glb",
+   "from": [
+    286.55,
+    112.4,
+    120
+   ],
+   "towards": "-z",
+   "zero": 60.5
+  },
+  {
+   "what": "rear pin height",
+   "glb": "tray.glb",
+   "from": [
+    182.9,
+    205.2,
+    120
+   ],
+   "towards": "-z",
+   "zero": 60.5
+  },
+  {
+   "what": "tray hood height",
+   "glb": "tray.glb",
+   "from": [
+    298.8,
+    218,
+    120
+   ],
+   "towards": "-z",
+   "zero": 60.5
+  },
+  {
+   "what": "opening left right",
+   "glb": "body.glb",
+   "from": [
+    233.8,
+    6,
+    60
+   ],
+   "towards": "-x",
+   "index": 0
+  },
+  {
+   "what": "opening left right",
+   "glb": "body.glb",
+   "from": [
+    233.8,
+    6,
+    60
+   ],
+   "towards": "x",
+   "index": 1
+  },
+  {
+   "what": "opening bottom top",
+   "glb": "body.glb",
+   "from": [
+    280,
+    6,
+    60
+   ],
+   "towards": "-z",
+   "index": 0
+  },
+  {
+   "what": "opening bottom top",
+   "glb": "body.glb",
+   "from": [
+    280,
+    6,
+    60
+   ],
+   "towards": "z",
+   "index": 1
+  },
+  {
+   "what": "body top",
+   "glb": "body.glb",
+   "from": [
+    60,
+    300,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "height",
+   "glb": "body.glb",
+   "from": [
+    217,
+    158,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "front curve sideways",
+   "glb": "body.glb",
+   "from": [
+    421.4,
+    -50,
+    129
+   ],
+   "towards": "y",
+   "within": 1.5
+  },
+  {
+   "what": "filter depth",
+   "glb": "body.glb",
+   "from": [
+    357,
+    600,
+    205
+   ],
+   "towards": "-y",
+   "zero": 457
+  }
+ ],
+ "solid": [
+  {
+   "what": "front of the housing above the opening",
+   "box": [
+    0,
+    0,
+    92.8,
+    425,
+    25,
+    243.5
+   ]
+  },
+  {
+   "what": "front of the housing left of the opening",
+   "box": [
+    0,
+    0,
+    15,
+    148.5,
+    25,
+    243.5
+   ]
+  },
+  {
+   "what": "front of the housing right of the opening",
+   "box": [
+    319.2,
+    0,
+    15,
+    425,
+    25,
+    243.5
+   ]
+  },
+  {
+   "what": "front of the housing under the opening",
+   "box": [
+    148.5,
+    2,
+    15,
+    319.2,
+    25,
+    32.4
+   ]
+  },
+  {
+   "what": "frame of the tray with its rim, tray out",
+   "box": [
+    159.8,
+    -128.5,
+    54.5,
+    307.8,
+    -26.3,
+    62.5
+   ]
+  },
+  {
+   "what": "hood of the tray behind the plate, tray out",
+   "box": [
+    160.8,
+    -26.3,
+    54.5,
+    306.8,
+    70,
+    66
+   ]
+  },
+  {
+   "what": "pin in front of the plate, tray out",
+   "box": [
+    178.5,
+    -122.2,
+    60.5,
+    183.7,
+    -117.0,
+    64.6
+   ]
+  },
+  {
+   "what": "pin in front of the plate, tray out",
+   "box": [
+    283.9,
+    -122.2,
+    60.5,
+    289.2,
+    -117.0,
+    64.6
+   ]
+  },
+  {
+   "what": "pin beside the plate, tray out",
+   "box": [
+    164.2,
+    -106.0,
+    60.5,
+    169.4,
+    -100.8,
+    64.6
+   ]
+  },
+  {
+   "what": "pin beside the plate, tray out",
+   "box": [
+    298.2,
+    -106.0,
+    60.5,
+    303.4,
+    -100.8,
+    64.6
+   ]
+  },
+  {
+   "what": "pin beside the plate, tray out",
+   "box": [
+    164.2,
+    -43.3,
+    60.5,
+    169.4,
+    -38.1,
+    64.6
+   ]
+  },
+  {
+   "what": "pin beside the plate, tray out",
+   "box": [
+    298.2,
+    -43.3,
+    60.5,
+    303.4,
+    -38.1,
+    64.6
+   ]
+  },
+  {
+   "what": "pin behind the plate, tray out",
+   "box": [
+    180.3,
+    -29.4,
+    60.5,
+    185.5,
+    -24.2,
+    68
+   ]
+  },
+  {
+   "what": "pin behind the plate, tray out",
+   "box": [
+    282.1,
+    -29.4,
+    60.5,
+    287.3,
+    -24.2,
+    68
+   ]
+  },
+  {
+   "what": "open flap, tray out",
+   "box": [
+    150.6,
+    -43,
+    34,
+    317.5,
+    16,
+    48
+   ]
   }
  ]
 }

@@ -1,6 +1,7 @@
 """The 3D model of the Tecan Infinite M Plex: files, sizes, motions and the place for the plate. No Blender, no browser, no internet."""
 
 import pytest
+from pylabrobot.resources import Plate
 from pylabrobot.resources.corning import cor_96_wellplate_360uL_Fb
 
 from src.plr_models.common.check import check_files, read_glb
@@ -122,3 +123,27 @@ def test_the_lamp_hides_inside_the_body_when_it_is_off(reader):
     assert lit[0][0] == pytest.approx(min(x for x, _ in spec), abs=1) and lit[1][0] == pytest.approx(max(x for x, _ in spec), abs=1)
     with pytest.raises(ValueError):
         reader.lamp.show("red")                                 # no other colour was seen in any picture
+
+
+def test_a_plate_above_the_makers_limit_is_refused(reader):
+    high = Plate("deep", 127.76, 85.48, 44, ordered_items={})
+    with pytest.raises(ValueError):
+        reader.plate_place.assign_child_resource(high)
+
+
+def test_the_boxes_for_the_collision_check_leave_the_plate_free(reader):
+    """The plate itself touches none of the solid boxes, and the pins stand close around it."""
+    x, y, z = OUTSIDE
+    plate = (x - 63.88, y - 42.74, z + 0.1, x + 63.88, y + 42.74, z + 23)
+    for solid in reader.spec["solid"]:
+        x0, y0, z0, x1, y1, z1 = solid["box"]
+        assert x0 < x1 and y0 < y1 and z0 < z1, solid["what"]
+        apart = x1 <= plate[0] or x0 >= plate[3] or y1 <= plate[1] or y0 >= plate[4] or z1 <= plate[2] or z0 >= plate[5]
+        assert apart or solid["what"].startswith("frame of the tray"), solid["what"]     # its rim runs around the plate
+
+
+def test_a_copy_keeps_the_tray_where_it_is(reader):
+    reader.move_tray(0.8)
+    twin = reader.copy()
+    assert middle(twin.plate_place) == pytest.approx(middle(reader.plate_place))
+    assert twin.flap.value == reader.flap.value
