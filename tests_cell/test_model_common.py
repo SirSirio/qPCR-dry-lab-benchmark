@@ -186,6 +186,7 @@ def test_a_good_folder_has_no_complaints(folder):
     (lambda s: s["parts"][0].update(size=[220, 5, 104]), "door.glb goes from"),
     (lambda s: s.update(size=[300, 260, 204]), "the whole machine goes from"),
     (lambda s: s["parts"][0].update(glb="other.glb"), "other.glb is missing"),
+    (lambda s: s["hand_over"][0].update(name="tray"), "have the name 'tray'"),
     (lambda s: s["hand_over"][0].pop("source"), "hand-over 'plate'"),
 ])
 def test_check_finds_a_mistake(folder, change, words):

@@ -34,7 +34,7 @@ moves a part to its own corner and writes metres; `Machine` places the parts and
 | `parts` | `name`, `glb`, `at` (corner as drawn), `size` (box as drawn), `on` (the part that carries it; leave out for the body). Parents first |
 | a lamp in `parts` | `colours`: colour -> GLB, and `hide_by`: the way from its place to where an unlit colour hides in the body |
 | `motions` | `part`, `kind` (slide, turn), `axis` ("x", "-y", ..., for a slide also a direction [x, y, z]), `pivot` (turns), `from`, `to`, `unit`, `seconds`, `source`, `label`. Optional: `rest` (value after the start, default `from`), `drawn_at` (value in the GLB, default `from`), `endless` (a rotor) |
-| `hand_over` | `name`, `on`, `at` = middle of the underside of the plate, `turn` = 0 (long side along X) or 90, `source`, `label` |
+| `hand_over` | `name` (not the name of a part), `on`, `at` = middle of the underside of the plate, `turn` = 0 (long side along X) or 90, `source`, `label` |
 | `drawn_box` | only if something real sticks out of `size`: `min`, `max`, `why` |
 
 A turn is counter-clockwise when the axis points at you. A lid with its hinge at the back opens upwards with axis "-x".

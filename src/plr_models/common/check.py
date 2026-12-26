@@ -108,6 +108,9 @@ def check_files(folder: Union[str, pathlib.Path]) -> List[str]:
         if not entry.get("source") or entry.get("label") not in LABELS:
             wrong.append(f"hand-over {entry['name']!r} has no source or no known label")
 
+    used = [entry["name"] for entry in spec.get("parts", []) + spec.get("hand_over", [])]
+    wrong += [f"two parts or hand-overs have the name {name!r}" for name in sorted({n for n in used if used.count(n) > 1})]
+
     files: List[Tuple[str, Optional[dict]]] = [(spec.get("body", "body.glb"), None)]
     for entry in parts.values():
         files += [(glb, entry) for glb in entry.get("colours", {None: entry.get("glb")}).values() if glb]

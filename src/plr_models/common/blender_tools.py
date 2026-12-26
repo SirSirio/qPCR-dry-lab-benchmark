@@ -639,6 +639,9 @@ VIEWS = {       # (azimuth, elevation) in degrees: where the camera stands. 0 = 
 }
 
 
+KEY, FILL, SKY, WALL = 9.0, 3.6, 0.36, 0.75     # strength of the two lights, of the sky, and of the wall behind the machine
+
+
 def render(path, view="corner", things=None, width=900, height=720, lens=70.0, engine="BLENDER_EEVEE", samples=32,
            around=None, margin=1.06, limit=290_000):
     """One picture with neutral light. `view` = a name of VIEWS or (azimuth, elevation) in degrees.
@@ -675,10 +678,13 @@ def render(path, view="corner", things=None, width=900, height=720, lens=70.0, e
     wide = [centre + (p - centre) * margin for p in points]
     camera.location = camera.camera_fit_coords(bpy.context.evaluated_depsgraph_get(), [c for p in wide for c in p])[0]
 
+    # One strong light from the upper side, a weak one from the other side, a dim sky. A bright sky would lie on every
+    # shiny surface like fog: dark blue would turn grey, and white would lose its shape.
     lights = []
     side = Vector((towards.y, -towards.x, 0)).normalized() if abs(towards.z) < 0.99 else Vector((-1, 0, 0))
-    for place, power, wideness in ((towards + side * 0.9 + Vector((0, 0, 1.4)), 4.2, 1.0),
-                                   (towards * 0.8 - side * 1.3 + Vector((0, 0, 0.5)), 1.6, 1.4)):
+    level = Vector((towards.x, towards.y, 0)).normalized() if abs(towards.z) < 0.99 else Vector((0, -1, 0))
+    for place, power, wideness in ((level * 0.75 + side * 1.0 + Vector((0, 0, 1.5)), KEY, 0.7),
+                                   (level * 0.9 - side * 1.2 + Vector((0, 0, 0.5)), FILL, 1.4)):
         data = bpy.data.lights.new("light", "AREA")
         data.size = reach * wideness
         data.energy = power * reach * reach * 4
@@ -687,29 +693,34 @@ def render(path, view="corner", things=None, width=900, height=720, lens=70.0, e
         light.rotation_euler = place.to_track_quat("Z", "Y").to_euler()
         scene.collection.objects.link(light)
         lights.append(light)
-    floor_mesh = bpy.data.meshes.new("floor")
-    r = reach * 30
-    floor_mesh.from_pydata([(middle.x + x, middle.y + y, low[2] - 0.5) for x, y in ((-r, -r), (r, -r), (r, r), (-r, r))],
-                           [], [(0, 1, 2, 3)])
-    floor = bpy.data.objects.new("floor", floor_mesh)
-    floor.is_shadow_catcher = True
-    scene.collection.objects.link(floor)
-    if engine != "CYCLES":
-        floor.hide_render = True
 
     world = bpy.data.worlds.new("world")
     if not world.node_tree:
         world.use_nodes = True
-    sky = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    sky = next(n for n in nodes if n.type == "BACKGROUND")
     sky.inputs["Color"].default_value = (0.86, 0.88, 0.90, 1)
-    sky.inputs["Strength"].default_value = 0.75
+    who = nodes.new("ShaderNodeLightPath")
+    strength = nodes.new("ShaderNodeMix")           # the camera sees a light grey wall, the machine only a dim sky
+    links.new(who.outputs["Is Camera Ray"], strength.inputs["Factor"])
+    strength.inputs["A"].default_value, strength.inputs["B"].default_value = SKY, WALL
+    links.new(strength.outputs["Result"], sky.inputs["Strength"])
     scene.world = world
     scene.render.engine = engine
     if engine != "CYCLES":
         scene.eevee.taa_render_samples = samples
+        scene.eevee.use_raytracing = True           # soft shade in corners and gaps
     else:
         scene.cycles.samples, scene.cycles.use_denoising, scene.cycles.device = samples, True, "CPU"
         scene.cycles.max_bounces = 6
+        r = reach * 30                              # only Cycles can catch a shadow on an unseen floor
+        floor_mesh = bpy.data.meshes.new("floor")
+        floor_mesh.from_pydata([(middle.x + x, middle.y + y, low[2] - 0.5) for x, y in ((-r, -r), (r, -r), (r, r), (-r, r))],
+                               [], [(0, 1, 2, 3)])
+        floor = bpy.data.objects.new("floor", floor_mesh)
+        floor.is_shadow_catcher = True
+        scene.collection.objects.link(floor)
+        lights.append(floor)                        # goes away with them
         scene.render.threads_mode, scene.render.threads = "FIXED", 4
     scene.view_settings.view_transform = "Standard"
     scene.render.image_settings.file_format = "PNG"
@@ -725,6 +736,6 @@ def render(path, view="corner", things=None, width=900, height=720, lens=70.0, e
         picture.save_render(str(path))
     bpy.data.images.remove(picture)
     print(f"RENDER {path.name}: {path.stat().st_size} bytes")
-    delete(camera, floor, *lights)
+    delete(camera, *lights)
     for o, hidden in before.items():
         o.hide_render = hidden
