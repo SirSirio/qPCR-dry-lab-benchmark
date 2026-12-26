@@ -75,7 +75,8 @@ AROUND_THE_PLACE = {    # until spec.json of the model has a list `solid`: then 
         "rail of the carrier, left": (181, -32, 189, 191.5, 0, 202.4), "rail of the carrier, right": (280.5, -32, 189, 291, 0, 202.4),
         "open flap": (164.5, -55, 143, 308, 0, 183)},
     "freezer": {            # table in its NOTES.md
-        "gate cover": (95, 440, 655, 419, 474, 1143), "transfer station": (208, 476, 895, 282, 608, 1000),
+        "gate cover": (95, 440, 655, 419, 474, 1143), "transfer plate": (208, 476, 988, 282, 608, 1000),
+        "arm of the transfer plate": (208, 476, 895, 282, 600, 905), "post of the transfer plate": (228, 476, 905, 262, 600, 988),
         "end pad 1": (208, 605, 1000, 215, 610, 1003), "end pad 2": (275, 605, 1000, 282, 610, 1003),
         "side guide 1": (198, 502, 1000, 208, 512, 1004), "side guide 2": (282, 502, 1000, 292, 512, 1004),
         "side guide 3": (198, 572, 1000, 208, 582, 1004), "side guide 4": (282, 572, 1000, 292, 582, 1004)}}
