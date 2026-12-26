@@ -1,6 +1,7 @@
 """The 3D model of the a4S sealer: files, sizes, motions and the place for the plate. No Blender, no browser, no internet."""
 
 import pytest
+from pylabrobot.resources import Plate
 from pylabrobot.resources.corning import cor_96_wellplate_360uL_Fb
 
 from src.plr_models.a4s_sealer.resource import FOLDER, A4SSealer
@@ -153,7 +154,26 @@ def test_the_solids_around_the_plate_leave_room_for_it(sealer, size):
     """The list for the collision check: nothing in it may stand where the plate stands."""
     x, y, z = OUT
     low, high = (x - 42.74, y - 63.88, z), (x + 42.74, y + 63.88, z + size["highest plate"])
-    boxes = sealer.spec["solids_at_hand_over"]["boxes"]
+    boxes = sealer.spec["solid"]
     assert len([b for b in boxes if b["what"].startswith("lug")]) == 8
-    for box in boxes:
-        assert any(box["max"][i] <= low[i] + 1e-6 or box["min"][i] >= high[i] - 1e-6 for i in range(3)), box["what"]
+    for one in boxes:
+        box = one["box"]
+        assert any(box[i + 3] <= low[i] + 1e-6 or box[i] >= high[i] - 1e-6 for i in range(3)), one["what"]
+
+
+def test_a_plate_above_the_limit_of_the_maker_is_refused(sealer):
+    with pytest.raises(ValueError):
+        sealer.plate_place.assign_child_resource(Plate("high", 127.76, 85.48, 60, ordered_items={}))
+
+
+def test_a_copy_has_the_same_roll_the_same_positions_and_the_plate():
+    one = A4SSealer("s", roll="small")
+    one.plate_place.assign_child_resource(cor_96_wellplate_360uL_Fb("p"))
+    one.tray.open_to(1)
+    one.status.show("cooling")
+    two = one.copy()
+    assert (two.roll, two.tray.value, two.status.showing) == ("small", 232, "cooling")
+    assert two.door.value == pytest.approx(one.door.value, abs=0.01)
+    assert middle(two.plate_place.resource) == OUT
+    two.tray.open_to(0)
+    assert two.door.value == 0 and one.door.value > 79

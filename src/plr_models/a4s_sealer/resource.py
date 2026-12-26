@@ -23,7 +23,7 @@ from ..common.parts import Lamp, Machine, Part, SlidingPart, TurningPart, mesh, 
 FOLDER = pathlib.Path(__file__).resolve().parent
 
 
-class Tray(SlidingPart):
+class SealerTray(SlidingPart):
     """The tray, called shuttle or carrier by the maker. 0 = in, 232 mm = out. It takes the door along."""
 
     sealer = None       # set by the sealer when all its parts are there
@@ -44,7 +44,7 @@ class A4SSealer(Machine):
     def __init__(self, name: str = "a4s", roll: str = "full"):
         super().__init__(name, FOLDER, category="plate_sealer")
         self.door: TurningPart = self.parts["door"]
-        self.tray: Tray = self.parts["tray"]
+        self.tray: SealerTray = self.parts["tray"]
         self.heater: SlidingPart = self.parts["heater"]
         self.film_roll: TurningPart = self.parts["film_roll"]
         self.film: Part = self.parts["film"]
@@ -60,7 +60,7 @@ class A4SSealer(Machine):
 
     def _make(self, folder, entry, motion, corner):
         if entry["name"] == "tray":
-            return Tray(f"{self.name}_tray", entry["size"], folder / entry["glb"], motion, f"{self.spec['name']} tray")
+            return SealerTray(f"{self.name}_tray", entry["size"], folder / entry["glb"], motion, f"{self.spec['name']} tray")
         return super()._make(folder, entry, motion, corner)
 
     def _put_on(self, roll: str) -> None:

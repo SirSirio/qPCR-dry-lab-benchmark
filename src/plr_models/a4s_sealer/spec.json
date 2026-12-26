@@ -1108,7 +1108,7 @@
     34.0
    ],
    "size": [
-    7.95,
+    8.25,
     120.1,
     116.3
    ]
@@ -1127,12 +1127,12 @@
    ],
    "at": [
     49.27,
-    9.24,
+    9.21,
     184.95
    ],
    "size": [
     43.03,
-    4.62,
+    4.65,
     12.27
    ]
   },
@@ -1149,12 +1149,12 @@
    ],
    "at": [
     145.29,
-    16.12,
+    16.09,
     204.07
    ],
    "size": [
     43.23,
-    16.75,
+    16.78,
     46.01
    ]
   }
@@ -1328,182 +1328,383 @@
     78.3
    ],
    "turn": 90,
+   "highest": 53,
    "source": "cameras fitted to ten photos at once (manual https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pages 14, 15, 31, 54; maker's product page; a reseller's side views), scale from the published height, see NOTES.md; the long side points away from the machine: manual page 30 and all photos",
    "label": "measured"
   }
  ],
- "solids_at_hand_over": {
-  "note": "mm in the frame of the machine, tray out; what an arm can hit when it brings or takes a plate; the front leans back above 162 mm",
-  "boxes": [
-   {
-    "what": "tray under the plate",
-    "min": [
-     68.5,
-     -165,
-     58
-    ],
-    "max": [
-     168.5,
-     -21,
-     78.3
-    ]
-   },
-   {
-    "what": "white bar at the front of the tray",
-    "min": [
-     65.5,
-     -169,
-     58
-    ],
-    "max": [
-     171.5,
-     -165,
-     74
-    ]
-   },
-   {
-    "what": "tray between plate and machine",
-    "min": [
-     71.5,
-     -23,
-     61
-    ],
-    "max": [
-     165.5,
-     25,
-     73
-    ]
-   },
-   {
-    "what": "lug on a long side of the plate",
-    "min": [
-     68.5,
-     -139.5,
-     78.3
-    ],
-    "max": [
-     75.4,
-     -119,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a long side of the plate",
-    "min": [
-     161.6,
-     -139.5,
-     78.3
-    ],
-    "max": [
-     168.5,
-     -119,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a long side of the plate",
-    "min": [
-     68.5,
-     -69,
-     78.3
-    ],
-    "max": [
-     75.4,
-     -48.5,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a long side of the plate",
-    "min": [
-     161.6,
-     -69,
-     78.3
-    ],
-    "max": [
-     168.5,
-     -48.5,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a short side of the plate",
-    "min": [
-     88.0,
-     -165,
-     78.3
-    ],
-    "max": [
-     103.0,
-     -158.3,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a short side of the plate",
-    "min": [
-     134.0,
-     -165,
-     78.3
-    ],
-    "max": [
-     149.0,
-     -158.3,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a short side of the plate",
-    "min": [
-     88.0,
-     -29.7,
-     78.3
-    ],
-    "max": [
-     103.0,
-     -23,
-     85.5
-    ]
-   },
-   {
-    "what": "lug on a short side of the plate",
-    "min": [
-     134.0,
-     -29.7,
-     78.3
-    ],
-    "max": [
-     149.0,
-     -23,
-     85.5
-    ]
-   },
-   {
-    "what": "open door below the tray",
-    "min": [
-     58.4,
-     -89,
-     36
-    ],
-    "max": [
-     178.6,
-     0,
-     61
-    ]
-   },
-   {
-    "what": "front of the machine",
-    "min": [
-     20.1,
-     0,
-     11.5
-    ],
-    "max": [
-     216.9,
-     55,
-     276
-    ]
-   }
-  ]
- }
+ "solid_note": "with the tray out; the front leans back above 162 mm",
+ "solid": [
+  {
+   "what": "tray under the plate",
+   "box": [
+    68.5,
+    -165,
+    58,
+    168.5,
+    -21,
+    78.3
+   ]
+  },
+  {
+   "what": "white bar at the front of the tray",
+   "box": [
+    65.5,
+    -169,
+    58,
+    171.5,
+    -165,
+    74
+   ]
+  },
+  {
+   "what": "tray between plate and machine",
+   "box": [
+    71.5,
+    -23,
+    61,
+    165.5,
+    25,
+    73
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    68.5,
+    -139.5,
+    78.3,
+    75.4,
+    -119,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    161.6,
+    -139.5,
+    78.3,
+    168.5,
+    -119,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    68.5,
+    -69,
+    78.3,
+    75.4,
+    -48.5,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    161.6,
+    -69,
+    78.3,
+    168.5,
+    -48.5,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    88.0,
+    -165,
+    78.3,
+    103.0,
+    -158.3,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    134.0,
+    -165,
+    78.3,
+    149.0,
+    -158.3,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    88.0,
+    -29.7,
+    78.3,
+    103.0,
+    -23,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    134.0,
+    -29.7,
+    78.3,
+    149.0,
+    -23,
+    85.5
+   ]
+  },
+  {
+   "what": "open door below the tray",
+   "box": [
+    58.4,
+    -89,
+    36,
+    178.6,
+    0,
+    61
+   ]
+  },
+  {
+   "what": "front of the machine",
+   "box": [
+    20.1,
+    0,
+    11.5,
+    216.9,
+    55,
+    276
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "what": "seat height",
+   "glb": "tray.glb",
+   "from": [
+    158.5,
+    138,
+    150
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "lug top",
+   "glb": "tray.glb",
+   "from": [
+    166.5,
+    173,
+    150
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "bar front",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    0,
+    66
+   ],
+   "towards": "y",
+   "zero": 232
+  },
+  {
+   "what": "bar half width",
+   "glb": "tray.glb",
+   "from": [
+    0,
+    65,
+    70
+   ],
+   "towards": "x",
+   "zero": 118.5
+  },
+  {
+   "what": "lugs beside",
+   "glb": "tray.glb",
+   "from": [
+    165.5,
+    138,
+    82
+   ],
+   "towards": "y",
+   "zero": 138,
+   "index": 0
+  },
+  {
+   "what": "lugs before",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    69,
+    84
+   ],
+   "towards": "x",
+   "zero": 118.5,
+   "index": 0
+  },
+  {
+   "what": "room for the plate, front",
+   "glb": "tray.glb",
+   "from": [
+    141.5,
+    138,
+    81
+   ],
+   "towards": "-y",
+   "value": 64.3,
+   "zero": 138
+  },
+  {
+   "what": "room for the plate, side",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    173,
+    81
+   ],
+   "towards": "x",
+   "value": 43.1,
+   "zero": 118.5
+  },
+  {
+   "what": "carrier bottom",
+   "glb": "tray.glb",
+   "from": [
+    164.8,
+    138,
+    20
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "gripper front",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    220,
+    110
+   ],
+   "towards": "y",
+   "zero": 232,
+   "add": -1
+  },
+  {
+   "what": "opening half width",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    10,
+    90
+   ],
+   "towards": "x",
+   "zero": 118.5
+  },
+  {
+   "what": "opening top",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    10,
+    90
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "opening bottom",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    10,
+    90
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "body half width",
+   "glb": "body.glb",
+   "from": [
+    400,
+    250,
+    150
+   ],
+   "towards": "-x",
+   "zero": 118.5
+  },
+  {
+   "what": "body bottom",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    20,
+    0
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "height with feet",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    200,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "roll slot sill",
+   "glb": "body.glb",
+   "from": [
+    158.5,
+    503,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "roll slot half width",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    503,
+    200
+   ],
+   "towards": "x",
+   "zero": 118.5
+  },
+  {
+   "what": "door top",
+   "glb": "door.glb",
+   "from": [
+    168.5,
+    1.2,
+    300
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "heater bottom",
+   "glb": "heater.glb",
+   "from": [
+    118.5,
+    140,
+    90
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "cup bottom",
+   "glb": "heater.glb",
+   "from": [
+    151.4,
+    68,
+    90
+   ],
+   "towards": "z",
+   "within": 1.5
+  }
+ ]
 }

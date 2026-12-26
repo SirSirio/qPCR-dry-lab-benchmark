@@ -31,14 +31,16 @@ INSIDE = bt.paint("inside_steel", bt.from_hex("#27333b"), metallic=0.4, roughnes
 DARK_ZINC = bt.paint("dark_zinc", bt.from_hex("#3c4f5b"), metallic=0.55, roughness=0.45)
 ALU = bt.paint("cast_aluminium", (0.46, 0.46, 0.45), metallic=0.55, roughness=0.50)
 NYLON = bt.paint("white_nylon", (0.78, 0.78, 0.77), roughness=0.38)
-FILM = bt.paint("film_silver", (0.56, 0.57, 0.58), metallic=0.35, roughness=0.30)
-FILM_EDGE = bt.paint("film_edge", (0.36, 0.365, 0.375), metallic=0.35, roughness=0.50)
-FILM_EDGE_2 = bt.paint("film_edge_dark", (0.335, 0.34, 0.35), metallic=0.35, roughness=0.50)
+FILM = bt.paint("film_silver", (0.70, 0.71, 0.72), metallic=0.12, roughness=0.28)
+FILM_EDGE = bt.paint("film_edge", (0.47, 0.475, 0.485), metallic=0.12, roughness=0.50)
+FILM_EDGE_2 = bt.paint("film_edge_dark", (0.44, 0.445, 0.455), metallic=0.12, roughness=0.50)
 CARD = bt.paint("cardboard", bt.from_hex("#a98a63"), roughness=0.85)
 RED = bt.paint("arrow_red", bt.from_hex("#8d2f2a"), roughness=0.7)
 UI_BACK, UI_BAR, UI_BLUE = (bt.paint("ui_back", bt.from_hex("#1d2330"), roughness=0.25, glow=0.5),
                             bt.paint("ui_bar", bt.from_hex("#1277b8"), roughness=0.25, glow=0.6),
                             bt.paint("ui_blue", bt.from_hex("#114a8c"), roughness=0.25, glow=0.6))
+UI_DEEP = {name: bt.paint(f"{name}_deep", bt.from_hex(code), roughness=0.25, glow=0.6)      # lower half of a button: darker, like glass
+           for name, code in (("ui_blue", "#0a2f60"), ("ui_green", "#0b5a26"), ("ui_red", "#7f201b"), ("ui_cool", "#154c96"), ("ui_pale", "#4a6683"))}
 UI_RIM = bt.paint("ui_rim", bt.from_hex("#2f7fc0"), roughness=0.25, glow=0.6)
 UI_GREEN, UI_RED, UI_COOL, UI_PALE = (bt.paint("ui_green", bt.from_hex("#127a35"), roughness=0.25, glow=0.7),
                                       bt.paint("ui_red", bt.from_hex("#b3342c"), roughness=0.25, glow=0.7),
@@ -156,6 +158,8 @@ def on_screen(thing, level):
 def field(where, material, rim=None, level=0.2, corner=2.0):
     x, y, w, h = dots(*where)
     made = [bt.plate("field", (w, h, 0.25), (x - w / 2, y - h / 2, 0.1), corner, 0, material=material)]
+    if material in UI_DEEP:
+        made.append(bt.plate("lower half", (w, h * 0.5, 0.06), (x - w / 2, y - h / 2, 0.32), corner, 0, material=UI_DEEP[material]))
     if rim:
         made.append(bt.plate("rim", (w + 1, h + 1, 0.25), (x - w / 2 - 0.5, y - h / 2 - 0.5, 0), corner + 0.5, 0, material=rim))
     return [on_screen(m, level) for m in made]
@@ -163,7 +167,7 @@ def field(where, material, rim=None, level=0.2, corner=2.0):
 
 def words(what, x, y, height, material=None, align="centre", bold=0.0, level=0.2):
     a, b, _, _ = dots(x, y, x, y)
-    line = bt.text(what, height * DOT, (a, b, 0.36), "z", "y", 0.12, align, material or UI_TEXT, bold)
+    line = bt.text(what, height * DOT, (a, b, 0.44), "z", "y", 0.12, align, material or UI_TEXT, bold)
     return on_screen(line, level)
 
 
@@ -175,8 +179,8 @@ body += [words("Seal count:37", 12, 27, 17, align="left"), words("AZENTA", 750, 
          words("Current Protocol:", 272, 88, 13, align="left"), words("None", 272, 113, 13, align="left"),
          words("170°C", 142, 240, 36, UI_YELLOW, bold=0.25), words("2.0 sec", 382, 240, 28), words("Set Temperature", 142, 351, 13),
          words("Set Time", 382, 351, 13), words("Power saving ON", 382, 402, 14)]
-arrow = bt.extrude("eject", [(-4, 0), (4, 0), (0, 4.6)], 0.15, (dots(624, 0, 624, 0)[0], dots(0, 398, 0, 398)[1], 0.36), material=UI_CYAN)
-body += [on_screen(arrow, 0.2), on_screen(bt.box("eject", (8, 1.2, 0.15), (dots(624, 0, 624, 0)[0] - 4, dots(0, 414, 0, 414)[1], 0.36), material=UI_CYAN), 0.2)]
+arrow = bt.extrude("eject", [(-4, 0), (4, 0), (0, 4.6)], 0.15, (dots(624, 0, 624, 0)[0], dots(0, 398, 0, 398)[1], 0.4), material=UI_CYAN)
+body += [on_screen(arrow, 0.2), on_screen(bt.box("eject", (8, 1.2, 0.15), (dots(624, 0, 624, 0)[0] - 4, dots(0, 414, 0, 414)[1], 0.4), material=UI_CYAN), 0.2)]
 lamps = {f"status_{name}": field((34, 370, 250, 435), colour, level=0.25) + [words(f"Status:{name.capitalize()}", 142, 402, 16, text, bold=0.1, level=0.4)]
          for name, colour, text in (("heating", UI_RED, UI_TEXT), ("ready", UI_GREEN, UI_YELLOW), ("cooling", UI_COOL, UI_TEXT))}
 lamps.update({f"seal_button_{name}": field((516, 88, 733, 333), colour, level=0.25) + [words("Seal", 624, 210, 34, text, bold=0.25, level=0.4)]
@@ -269,6 +273,9 @@ guides = [bt.cylinder("guide post", 4, 122, (s * 57, y, 140), "z", sides=20, mat
 for side in (-1, 1):                        # spring hinges of the door
     x = side * 50.5
     inner += [block("hinge", (x - 5, x + 5), (11.5, 23.9), (43.5, 50), "aluminium", 0.8), bt.cylinder("hinge screw", 4.4, 2.6, (x, 18, 50), edge=1, sides=20, material="brushed_steel")]
+    inner.append(bt.pipe("spring", [(side * 45, 15, 45.5), (side * 40, 14, 45), (side * 36, 16, 47)], 0.7, 8, material="brushed_steel"))
+bt.shade(inner, 0.45)                       # the viewer knows no shadow inside a housing
+bt.shade(guides, 0.45)
 body += inner + guides
 
 # ---------------------------------------------------------------------------------------------------- door
@@ -378,6 +385,8 @@ for y, material in zip(v["cup depths"], ("light_grey", "black_plastic")):      #
         heater.append(bt.cylinder("pin", 1.6, hot + 24 - low_end - 11.9, (x, y, low_end + 11.9), sides=12, material="brushed_steel"))
 heater.append(block("blade", (-44, 44), (h_back + 5.6, h_back + 6.6), (hot - 1, hot + 24), "brushed_steel"))
 
+bt.shade(heater, 0.6)
+
 # ---------------------------------------------------------------------------------------------------- film
 film_half = v["film width"] / 2
 
@@ -429,7 +438,9 @@ ROLLS = {"full": (v["roll diameter"], *v["upper roll support"]), "half": (v["hal
 # ---------------------------------------------------------------------------------------------------- inspection door
 hatch_plate = block("hatch sheet", (-W - 0.05, -W + 1.0), (front + 0.7, back - 0.7), (bottom + 0.7, top - 0.7), WHITE, 0.4, segments=1)
 knob_y, knob_z = v["hatch knob"]
-hatch = [hatch_plate, bt.cylinder("knob", 5.2, v["hatch knob reach"] - 0.7, (-W, knob_y, knob_z), "-x", 0.8, 24, material="brushed_steel"),
+hatch_back = block("hatch back", (-W + 1.02, -W + 1.3), (front + 8, back - 8), (bottom + 7, top - 8), WHITE)
+bt.shade(hatch_back, 0.35)                  # its inner side is seen through the open front door
+hatch = [hatch_plate, hatch_back, bt.cylinder("knob", 5.2, v["hatch knob reach"] - 0.7, (-W, knob_y, knob_z), "-x", 0.8, 24, material="brushed_steel"),
          bt.cylinder("knob screw", 2.6, 0.7, (-W - v["hatch knob reach"] + 0.75, knob_y, knob_z), "-x", 0.2, 16, material="dark_metal")]
 
 # ---------------------------------------------------------------------------------------------------- files
@@ -461,6 +472,7 @@ for choice, entry in text["roll_choices"].items():
     for what in ("roll", "film"):
         entry[f"{what}_at"], entry[f"{what}_size"] = boxes[pathlib.Path(entry[what]).stem]
 (HERE / "spec.json").write_text(json.dumps(text, indent=1) + "\n", encoding="utf-8", newline="\n")
+bt.measure(HERE)                            # compares the numbers of spec.json with the finished files
 
 motion = {m["part"]: m for m in spec["motions"]}
 
