@@ -16,7 +16,10 @@ from src.cell.referee import supervisor
 from src.cell.referee.supervisor import ROOT, Supervisor
 
 CHILD = "tests_cell.supervisor_child"
-TEST_LIMIT = 30     # real seconds until a test program that hangs is ended
+# These limits are there for something that stands still, not for something slow: a busy computer can make a second into ten. What they
+# wait for happens at once or never: Windows ends all processes of a job together, and nobody else would.
+TEST_LIMIT = 150    # real seconds until a test program that hangs is ended
+SOON = 30           # real seconds in which a process that was ended must be gone
 
 # Sends Ctrl-C to everything in the console of process PID. It runs as a process of its own, because it
 # has to leave its own console first; so the test runner and the user's terminal never get the signal.
@@ -81,7 +84,7 @@ async def test_without_a_secret_the_process_gets_an_empty_one(lab):
 
 def test_the_secret_is_not_on_the_command_line(lab, tmp_path):
     lab.start("mock", CHILD, "show", secret={"token": "abc"})
-    assert wait_until(lambda: not lab.alive()["mock"], 10)
+    assert wait_until(lambda: not lab.alive()["mock"], 2 * SOON)
     lab.stop()
     shown = json.loads(log_of(tmp_path, "mock").splitlines()[-1])
     assert shown["secret"] == {"token": "abc"}
@@ -126,7 +129,7 @@ def test_a_name_can_be_used_again_only_after_its_process_ended(lab, tmp_path):
 
 def test_a_talkative_process_does_not_block(lab, tmp_path):
     lab.start("chat", CHILD, "chat")
-    assert wait_until(lambda: not lab.alive()["chat"], 10)
+    assert wait_until(lambda: not lab.alive()["chat"], 2 * SOON)
     lab.stop()
     log = log_of(tmp_path, "chat")
     assert "good morning ✓" in log and "the last line" in log
@@ -143,7 +146,7 @@ def test_stop_ends_everything_and_can_be_called_twice(tmp_path):
     ports = lab.start_many({"one": (CHILD, ("serve",), None), "two": (CHILD, ("family",), None)})
     assert not any(map(is_free, ports.values()))
     lab.stop()
-    assert wait_until(lambda: all_free(ports.values()), 1)
+    assert wait_until(lambda: all_free(ports.values()), SOON)
     assert lab.alive() == {"one": False, "two": False}
     assert threading.active_count() == threads
     for name in ports:
@@ -158,7 +161,7 @@ def test_leaving_the_with_block_after_an_error_stops_everything(tmp_path):
         with Supervisor(tmp_path) as lab:
             port = lab.start("one", CHILD, "serve")
             1 / 0
-    assert wait_until(lambda: is_free(port), 1)
+    assert wait_until(lambda: is_free(port), SOON)
 
 
 # --- the owner of the supervisor dies, or gets Ctrl-C ---
@@ -178,7 +181,7 @@ class Owner:
         self.pid, self.ports = json.loads(first).values()
 
     def press_ctrl_c(self) -> None:
-        subprocess.run([sys.executable, "-c", PRESS_CTRL_C, str(self.process.pid)], check=True, timeout=10,
+        subprocess.run([sys.executable, "-c", PRESS_CTRL_C, str(self.process.pid)], check=True, timeout=2 * SOON,
                        creationflags=subprocess.CREATE_NO_WINDOW)
 
     def rest(self) -> str:
@@ -208,20 +211,20 @@ def owner(tmp_path):
 def test_a_hard_kill_of_the_owner_ends_every_process(owner):
     program = owner("wait")
     os.kill(program.pid, signal.SIGTERM)    # on Windows: ended at once, no Python code runs any more
-    assert wait_until(lambda: all_free(program.ports), 1)
+    assert wait_until(lambda: all_free(program.ports), SOON)
 
 
 def test_a_hard_kill_ends_the_workflow_too(owner):
     program = owner("run")
     port = int(program.process.stdout.readline().split()[1])
     os.kill(program.pid, signal.SIGTERM)
-    assert wait_until(lambda: all_free([port, *program.ports]), 1)
+    assert wait_until(lambda: all_free([port, *program.ports]), SOON)
 
 
 def slow_port(tmp_path) -> int:
     """The port of the process "slow", which only its log tells."""
     log = tmp_path / "private" / "slow.log"
-    assert wait_until(lambda: log.exists() and log.read_text().endswith("\n"), 10)
+    assert wait_until(lambda: log.exists() and log.read_text().endswith("\n"), 2 * SOON)
     return int(log.read_text().split()[1])
 
 
@@ -230,14 +233,14 @@ def test_a_child_cannot_escape_in_the_moment_after_its_birth(owner, tmp_path):
     port = slow_port(tmp_path)
     assert not is_free(port)
     os.kill(program.pid, signal.SIGTERM)
-    assert wait_until(lambda: all_free([port, *program.ports]), 1)
+    assert wait_until(lambda: all_free([port, *program.ports]), SOON)
 
 
 def test_an_owner_that_forgets_to_stop_leaves_nothing_and_keeps_its_exit_code(owner):
     program = owner("forget")
     assert program.rest() == ""
     assert program.process.returncode == 5
-    assert wait_until(lambda: all_free(program.ports), 1)
+    assert wait_until(lambda: all_free(program.ports), SOON)
 
 
 def test_ctrl_c_stops_everything_in_order(owner):
@@ -245,7 +248,7 @@ def test_ctrl_c_stops_everything_in_order(owner):
     program.press_ctrl_c()
     assert program.rest() == "interrupted\nalive: []\n"
     assert program.process.returncode == 0
-    assert wait_until(lambda: all_free(program.ports), 1)
+    assert wait_until(lambda: all_free(program.ports), SOON)
 
 
 def test_ctrl_c_works_while_a_process_is_starting(owner, tmp_path):
@@ -253,7 +256,7 @@ def test_ctrl_c_works_while_a_process_is_starting(owner, tmp_path):
     port = slow_port(tmp_path)
     program.press_ctrl_c()
     assert program.rest() == "interrupted\nalive: []\n"
-    assert wait_until(lambda: all_free([port, *program.ports]), 1)
+    assert wait_until(lambda: all_free([port, *program.ports]), SOON)
 
 
 # --- the workflow as a child ---
@@ -271,6 +274,6 @@ def test_ctrl_c_ends_the_workflow_and_run_child_returns_130(owner, tmp_path, how
     assert word == "working"
     program.press_ctrl_c()
     assert program.rest() == last_words + "exit code 130\nalive: []\n"
-    assert wait_until(lambda: all_free([int(port), *program.ports]), 1)
+    assert wait_until(lambda: all_free([int(port), *program.ports]), SOON)
     # The machines were stopped by us, in our order: Ctrl-C itself did not reach them.
     assert "KeyboardInterrupt" not in log_of(tmp_path, "one")

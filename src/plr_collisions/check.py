@@ -17,7 +17,7 @@ from typing import AbstractSet, Callable, Dict, Iterable, Iterator, List, Litera
 import numpy as np
 from pylabrobot.resources import Coordinate, ItemizedResource, Lid, Resource
 
-from .boxes import LABWARE, Box, box_of, corners, gaps, meeting_point, solid_boxes, solids
+from .boxes import LABWARE, Box, box_of, corners, gaps, meeting_point, solid_boxes, solids, stands
 from .hand import hand_and_load
 
 MARGIN = 5.0        # mm: nearer than this is "very close". PyLabRobot keeps its PF400 as far away from its own column
@@ -261,8 +261,8 @@ class Way:
 
     def __init__(self, moves: Sequence[Move], machine: Optional[Resource] = None, hand: Optional[Resource] = None):
         self._moves = {id(move.resource): move for move in moves}
-        self._joints = {id(move.resource): _joint(move) for move in moves}
         known: Dict[int, tuple] = {}
+        self._joints = {id(move.resource): _joint(move, known) for move in moves}
         tops = [move.resource for move in moves if self._nearest(move.resource.parent) is None]     # all others come with these
         self._parts = [part for top in tops for part in solids(top, known, loose=self._moves.keys())]
         self._machine = machine
@@ -334,12 +334,13 @@ def _is_in(resource: Optional[Resource], other: Resource) -> bool:
     return resource is not None
 
 
-def _joint(move: Move) -> Callable[[np.ndarray], Placing]:
+def _joint(move: Move, known: Dict[int, tuple]) -> Callable[[np.ndarray], Placing]:
     """This move alone: a function that gives its placing at each step."""
     resource, parent = move.resource, move.resource.parent
     about = move.about or getattr(resource, "proximal_joint", None) or Coordinate.zero()
-    pivot = resource.get_absolute_location() + about.rotated(resource.get_absolute_rotation())
-    shift = Coordinate(*move.shift).rotated(parent.get_absolute_rotation()) if parent else Coordinate(*move.shift)
+    corner, rotation = stands(resource, known)
+    pivot = corner + about.rotated(rotation)
+    shift = Coordinate(*move.shift).rotated(stands(parent, known)[1]) if parent else Coordinate(*move.shift)
 
     def placing(steps: np.ndarray) -> Placing:
         turn = move.turn * steps

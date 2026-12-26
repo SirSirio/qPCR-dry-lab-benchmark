@@ -106,6 +106,8 @@ async def test_somebody_who_watches_sees_the_arm_on_its_way(simulated, monkeypat
         rail = max((places for _, _, places in moves), key=len)
         ways = [math.dist((a.x, a.y, a.z), (b.x, b.y, b.z)) for (a, _), (b, _) in zip(rail, rail[1:])]
         assert len(rail) > 20 and 0 < max(ways) < 0.1 * 1200, "never more than the arm can do in a tenth of a second"
+        turning = max((places for _, motion, places in moves if motion.begin[5] == motion.target[5]), key=len)
+        assert len({(round(at.x), round(at.y)) for at, _ in turning}) > len(turning) / 2, "also when only the joints turn"
         [(shut, closing)] = [(motion.target[4], places) for closing, motion, places in moves if closing]
         assert shut < 100 and min(width for _, width in closing) == JAW_WIDTH["short"], "the jaws stop at the plate, not at the end of their way"
         for _, motion, places in moves:

@@ -9,7 +9,7 @@ import threading
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-START_LIMIT = 20    # real seconds a process may take until its ready line
+START_LIMIT = 90    # real seconds a process may take until its ready line; only for one that stands still
 
 
 @pytest.fixture

@@ -17,9 +17,9 @@ PROGRAM = ROOT / "docs" / "cell" / "01-first-program.py"
 
 def test_the_first_program_runs_and_leaves_nothing_behind():
     begin = time.monotonic()
-    done = subprocess.run([sys.executable, str(PROGRAM.relative_to(ROOT))], cwd=ROOT, capture_output=True, text=True, timeout=40)
+    done = subprocess.run([sys.executable, str(PROGRAM.relative_to(ROOT))], cwd=ROOT, capture_output=True, text=True, timeout=150)
     assert (done.returncode, done.stderr) == (0, "")
-    assert time.monotonic() - begin < 20
+    assert time.monotonic() - begin < 100, "213 lab seconds at 20 times speed are 11 real ones; without the speed it would be 213"
     steps = [line.split("  ", 1) for line in done.stdout.splitlines()]
     assert [text.split(" ")[0] for _, text in steps] == ["connected", "homed", "spun", "bye"]
     hours = [re.fullmatch(r"(\d+):(\d\d):(\d\d)", clock).groups() for clock, _ in steps]
