@@ -1,6 +1,7 @@
 """`python -m src.cell run ... --simulated` with something in the way: what the terminal, the run folder and the exit code say."""
 
 import json
+import re
 
 import pytest
 from websockets.sync.client import connect
@@ -36,7 +37,9 @@ def test_very_close_is_said_at_the_end_and_the_run_is_fine(command, write):
     run = command(write(CLOSE), "--simulated", *OPTIONS)
     code, output = run.end()
     assert code == 0, output
-    assert "Very close, but no contact:\nthe " in output and "comes very close to near thing: 2.8 mm" in output
+    [gap] = re.findall(r"^the right finger comes very close to near thing: (.*) mm, at x 2406", output.split("Very close, but no contact:\n")[1], re.M)
+    # its outer side is at 2325 + 133.5 / 2 + 11.5 = 2403.25, and the arm leaves the straight line by a few tenths of a mm
+    assert float(gap) == pytest.approx(2.75, abs=0.3)
 
 
 def test_the_page_gets_the_collision_as_an_alarm(command):
