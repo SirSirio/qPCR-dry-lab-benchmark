@@ -1,5 +1,5 @@
 """Builds the GLB files of the Cytomat 2 C450-LiN and of its cold sister C425-LiN from spec.json. Start it with Blender, see
-../common/README.md. `--render` makes the previews, `--check` looks for parts that cut each other.
+../common/README.md. `--render` makes the previews. motion_check.py looks for parts that cut each other.
 
 People's side (door, display) = front, y = 0. The plate station of the robot stands behind the rear wall, y = 511.
 Handler, lift, arm and shovel are drawn at the plate station: arm to the back, shovel in, its top at the seat of a plate.
@@ -23,7 +23,14 @@ PIVOT_Y = v["handler pivot y"]
 PLATE_LONG, PLATE_SHORT = 127.76, 85.48      # mm, the standard plate
 
 bt.start()
-WHITE = "white_steel"
+# The light of PyLabRobot's viewer stands still in the room and falls mostly on faces that look to +y, which is our rear side. The same
+# paint would be blown out there and grey at the front, so the rear side has a darker white.
+WHITE = bt.paint("cabinet_white", (0.76, 0.765, 0.77), roughness=0.55, shine=0.6)
+REAR = bt.paint("cabinet_white_rear", (0.55, 0.555, 0.56), roughness=0.6, shine=0.4)
+UPPER = bt.paint("cabinet_white_top", (0.65, 0.655, 0.66), roughness=0.6, shine=0.4)
+WORD = bt.paint("cover_word", bt.from_hex("#5b7fbd"), roughness=0.7)
+REAR_PLASTIC = bt.paint("white_plastic_rear", (0.56, 0.56, 0.555), roughness=0.6, shine=0.5)
+GAP = bt.paint("gap", (0.05, 0.052, 0.055), roughness=0.9, shine=0.0)
 RIBBON = bt.paint("ribbon_blue", bt.from_hex("#a3bbdd"), roughness=0.5)
 RIB = bt.paint("ribbon_rib", bt.from_hex("#8fa9cf"), roughness=0.5)
 PRINT_BLUE = bt.paint("print_blue", bt.from_hex("#7f9ccb"), roughness=0.7)
@@ -32,19 +39,22 @@ SCREEN_WHITE = bt.paint("screen_white", (0.74, 0.76, 0.80), roughness=0.3, glow=
 SCREEN_BLUE = bt.paint("screen_blue", bt.from_hex("#1c54d8"), roughness=0.3, glow=0.25)
 SIGN_BLUE = bt.paint("sign_blue", bt.from_hex("#12358c"), roughness=0.6)
 SIGN_YELLOW = bt.paint("sign_yellow", bt.from_hex("#f7b52c"), roughness=0.6)
+PRINT_GREY = bt.paint("print_grey", bt.from_hex("#55626d"), roughness=0.7)
+BAND = bt.paint("cover_band", bt.from_hex("#b4b8bd"), roughness=0.5)
 RED = bt.paint("print_red", bt.from_hex("#d92b2b"), roughness=0.7)
 HOSE = bt.paint("hose_grey", bt.from_hex("#45484b"), roughness=0.6)
 CHAMBER = bt.paint("chamber_steel", (0.20, 0.21, 0.22), metallic=0.8, roughness=0.32)
 SEAL = bt.paint("seal_grey", (0.42, 0.43, 0.45), roughness=0.7)
-LINER = bt.paint("door_liner", (0.70, 0.70, 0.72), roughness=0.45)
+LINER = bt.paint("door_liner", (0.80, 0.80, 0.81), roughness=0.45)
 STATION = bt.paint("station_grey", bt.from_hex("#56575b"), roughness=0.5)
 SILICONE = bt.paint("gate_silicone", bt.from_hex("#7a2422"), roughness=0.8)
 CABLE_BLUE = bt.paint("cable_blue", bt.from_hex("#243c78"), roughness=0.5)
+PANEL = bt.paint("connector_panel", (0.36, 0.37, 0.38), roughness=0.6)
 LABEL = bt.paint("type_plate", bt.from_hex("#93a2ae"), roughness=0.6)
-HEAD = bt.paint("tower_head", (0.78, 0.79, 0.80), metallic=0.25, roughness=0.4)
-BAR = bt.paint("dark_brushed", (0.20, 0.20, 0.21), metallic=0.5, roughness=0.55)
+HEAD = bt.paint("tower_head", (0.76, 0.77, 0.78), metallic=0.3, roughness=0.32)       # bright machined aluminium
+BAR = bt.paint("dark_brushed", (0.27, 0.275, 0.28), metallic=0.5, roughness=0.5)
 ALU = bt.paint("light_aluminium", (0.56, 0.58, 0.60), metallic=0.3, roughness=0.45)      # full metal looks nearly black in the viewer
-GATE = bt.paint("gate_steel", bt.from_hex("#c2c2bb"), metallic=0.25, roughness=0.4)
+GATE = bt.paint("gate_steel", bt.from_hex("#b9bab6"), metallic=0.65, roughness=0.16)
 STACKER = bt.paint("stacker_steel", (0.55, 0.56, 0.57), metallic=0.4, roughness=0.4)
 
 
@@ -59,15 +69,59 @@ def sheet(name, x, y, z, corner, material=WHITE, axis="y", edge=0.0, segments=6)
 
 
 def screw(at, normal, radius=4.0, head=1.0, material="brushed_steel", up="z"):
-    """The head of a screw with few triangles: there are a hundred of them."""
-    rim = bt.cylinder("screw", radius, head + 0.3, (0, 0, -0.3), sides=12, top_radius=radius * 0.9, material=material)
-    socket = bt.cylinder("socket", radius * 0.45, 0.1, (0, 0, head + 0.02), sides=6, material="dark_inside")
+    """The head of a screw with few triangles and no hidden faces: there are a hundred of them."""
+    ring = [(math.cos(k * math.pi / 5), math.sin(k * math.pi / 5)) for k in range(10)]
+    hexagon = [(math.cos(k * math.pi / 3), math.sin(k * math.pi / 3)) for k in range(6)]
+
+    def piece(name, points, faces, colour):
+        mesh = bt.bpy.data.meshes.new(name)
+        mesh.from_pydata(points, [], faces)
+        made = bt.bpy.data.objects.new(name, mesh)
+        bt.bpy.context.scene.collection.objects.link(made)
+        return bt.set_material(made, colour)
+    rim = piece("rim", [(radius * a, radius * b, -0.3) for a, b in ring] + [(radius * 0.88 * a, radius * 0.88 * b, head) for a, b in ring],
+                [(k, (k + 1) % 10, 10 + (k + 1) % 10, 10 + k) for k in range(10)] + [tuple(range(10, 20))], material)
+    socket = piece("socket", [(radius * 0.45 * a, radius * 0.45 * b, head + 0.12) for a, b in hexagon], [tuple(range(6))], "dark_inside")
     return bt.on_surface(bt.join("screw", [rim, socket]), at, normal, up)
 
 
+def rear_white(thing):
+    """The darker whites for all faces that look to the back or up."""
+    names = [m.name for m in thing.data.materials]
+    for colour in (REAR, UPPER):
+        thing.data.materials.append(bt.material(colour))
+    for face in thing.data.polygons:
+        if names[min(face.material_index, len(names) - 1)] == WHITE and max(face.normal.y, face.normal.z) > 0.7:
+            face.material_index = len(names) + (face.normal.z > 0.7)
+    return thing
+
+
+def seen_from(thing, normal):
+    """Keep only the faces that look along `normal`: enough for print and labels on a wall."""
+    way = bt.AXES[normal]
+    b = bt.bmesh.new()
+    b.from_mesh(thing.data)
+    bt.bmesh.ops.delete(b, geom=[f for f in b.faces if f.normal.dot(way) < 0.5], context="FACES")
+    b.to_mesh(thing.data)
+    b.free()
+    return thing
+
+
+def without_hidden(things, hidden):
+    """Take away faces that lie wholly inside a wall. `hidden` says for a point if it is in there."""
+    for thing in things:
+        b = bt.bmesh.new()
+        b.from_mesh(thing.data)
+        bt.bmesh.ops.delete(b, geom=[f for f in b.faces if all(hidden(v.co) for v in f.verts)], context="FACES")
+        b.to_mesh(thing.data)
+        b.free()
+    return things
+
+
 def text(words, height, at, normal="-y", **more):
-    """Print on a surface; small print with simpler curves."""
-    return bt.text(words, height, at, normal, **{"detail": 2 if height > 20 else 1, **more})
+    """Print on a surface. Small print is flat: only the side that is seen, with simpler curves."""
+    made = bt.text(words, height, at, normal, **{"detail": 2 if height > 7.5 else 1, "font": "Inter.woff2" if height > 3.5 else None, **more})
+    return made if height > 20 else seen_from(made, normal)
 
 
 def frame(name, x, z, wide, y, corner, material):
@@ -89,11 +143,11 @@ def cabinet(cold):
     left, right, front = v["top seam x, y"]
     for a, b in (((left, DEEP + 2), (left, front)), ((left, front), (right, front)), ((right, front), (right, DEEP + 2)),
                  ((0, FRONT), (left, front)), ((MAIN, FRONT), (right, front))):
-        bt.seam(main, (*a, TOP), (*b, TOP), "z", 0.8, 1.2)
+        bt.seam(main, (*a, TOP), (*b, TOP), "z", 1.5, 1.2, GAP)
     bt.cut(main, sheet("chamber", inside_x, inside_y, inside_z, 32), inside=CHAMBER)
     bt.cut(main, sheet("front opening", open_x, (FRONT - 10, inside_y[0] + 5), open_z, corner), inside=CHAMBER)
     bt.cut(main, sheet("gate opening", gate_x, (inside_y[1] - 5, DEEP + 10), (gate_low, gate_top), 24), inside=CHAMBER)
-    out.append(main)
+    out.append(rear_white(main))
     x0, x1, z0, z1 = v["front gasket x, z"]
     out.append(frame("front gasket", (x0, x1), (z0, z1), 9, (FRONT - 2.4, FRONT + 0.5), 40, SEAL))
     for x in (127, 328):
@@ -108,8 +162,8 @@ def cabinet(cold):
     side_front = v["side cabinet front y"]
     side = block("side cabinet", v["side cabinet x"], (side_front, DEEP), (FOOT, TOP), radius=1.5)
     x0, x1, z0, z1 = v["water tank door x, z"]
-    bt.seam_frame(side, x1 - x0, z1 - z0, ((x0 + x1) / 2, side_front, (z0 + z1) / 2), corner=3, gap=0.9, depth=2)
-    out.append(side)
+    bt.seam_frame(side, x1 - x0, z1 - z0, ((x0 + x1) / 2, side_front, (z0 + z1) / 2), corner=3, gap=1.5, depth=2, inside=GAP)
+    out.append(rear_white(side))
     x0, x1, z0, z1 = v["water tank handle x, z"]
     out.append(bt.extrude("tank handle", [(side_front + 1, z0), (side_front - 9, z0), (side_front - 12, z0 + 4), (side_front - 11, z0 + 13),
                                           (side_front - 4, z1), (side_front + 1, z1)], x1 - x0, (x0, 0, 0), "x", 0.8, ALU))
@@ -118,10 +172,10 @@ def cabinet(cold):
         out.append(block("vent field", (WIDE - 1, WIDE + 0.15), (y0, y1), (z0, z1), "dark_grey"))
         for i in range(47):
             y = y0 + (y1 - y0) * i / 46
-            out.append(block("bar", (WIDE - 1, WIDE + 0.45), (y - 0.95, y + 0.95), (z0, z1), WHITE))
+            out.append(seen_from(block("bar", (WIDE - 1, WIDE + 0.45), (y - 0.95, y + 0.95), (z0, z1), WHITE), "x"))
         for i in range(13):
             z = z0 + (z1 - z0) * i / 12
-            out.append(block("bar", (WIDE - 1, WIDE + 0.45), (y0, y1), (z - 0.95, z + 0.95), WHITE))
+            out.append(seen_from(block("bar", (WIDE - 1, WIDE + 0.45), (y0, y1), (z - 0.95, z + 0.95), WHITE), "x"))
 
     # upper end of the hose with the cables of the display, body halves of the hinges, feet
     y0, y1, z0, z1 = v["hose upper elbow y, z"]
@@ -135,7 +189,7 @@ def cabinet(cold):
             third = (z1 - z0) / 4
             out.append(bt.cylinder("knuckle", 5.4, third - 0.3, (pin_x, pin_y, z0 + i * third), sides=20, material="black_plastic"))
             out.append(block("knuckle web", (MAIN + 1, pin_x), (pin_y, pin_y + 5), (z0 + i * third, z0 + (i + 1) * third - 0.3), "black_plastic"))
-    out.append(bt.feet([(x, y) for x in v["foot places x"] for y in v["foot places y"]], v["foot diameter"] / 2, FOOT + 1))
+    out += [bt.cylinder("foot", v["foot diameter"] / 2, FOOT + 1, (x, y, 0), sides=20, material="rubber") for x in v["foot places x"] for y in v["foot places y"]]
     out.append(block("bottom strip", (60, 396), (241, 443), (4.5, FOOT + 1), "light_grey"))
 
     # screws of the sheets, places from the drawing
@@ -155,7 +209,7 @@ def cabinet(cold):
         for z in (17, 898):
             out.append(screw((x, DEEP, z), "y", 4, 1.0))
 
-    out += back(cold)
+    out += without_hidden(back(cold), lambda p: p.y <= DEEP + 0.01)
     out += chamber(cold)
     return out
 
@@ -175,34 +229,49 @@ def on_back(x, z, wide, high, material, thick=1.0, corner=2.0, edge=0.3):
     return bt.panel("panel", wide, high, (x, DEEP, z), "y", thick=thick, corner=corner, edge=edge, material=material)
 
 
+def on_cover(name, x, z, y, thick, material):
+    return block(name, x, (y - 0.2, y + thick), z, material)
+
+
 def back(cold):
     """Everything on the rear wall: covers, gate frame, plate station, connectors."""
     out = []
+
+    def gap(x, z, wide=1.6):                        # the dark line around a cover; without it white on white has no edge in the viewer
+        out.append(block("gap", (x[0] - wide, x[1] + wide), (DEEP - 0.2, DEEP + 0.2), (z[0] - wide, z[1] + wide), GAP))
+    gap((MAIN + 0.4, MAIN + 0.4), (FOOT + 2, TOP - 2), 1.0)
     x0, x1, z0, z1 = v["rear upper cover x, z"]
     n0, n1, low = v["rear upper cover narrow part x, z"]
+    gap((x0, x1), (z0, z1))
+    gap((n0, n1), (low, z0 + 5))
     outline = [(n0, low), (n1, low), (n1, z0), (x1, z0), (x1, z1), (x0, z1), (x0, z0), (n0, z0)]
-    out.append(bt.extrude("upper cover", outline, 2.0, (0, DEEP - 0.5, 0), "y", 0.4))
+    out.append(bt.extrude("upper cover", outline, 2.0, (0, DEEP - 0.5, 0), "y", 0.4, REAR))
     for x, z in ((x0 + 10, z1 - 34), (x1 - 10, z1 - 34), (x0 + 10, z0 + 48), (x1 - 10, z0 + 48), (n0 + 16, low + 10), (n1 - 16, low + 10)):
         out.append(screw((x, DEEP + 1.5, z), "y", 4, 1.0))
 
     # cover over the open gate: two boxes at the sides, a flat part between them, hollow below
     (x0, x1), (z0, z1) = v["gate cover x"], v["gate cover z"]
+    gap((x0, x1), (z0 + 2, z1))
     far, near = DEEP + v["gate cover sides stand out"], DEEP + v["gate cover middle stands out"]
     m0, m1 = v["gate cover middle x"]
     cover = bt.extrude("gate cover", [(x0, DEEP - 0.5), (x1, DEEP - 0.5), (x1, far), (m1, far), (m1, near), (m0, near), (m0, far), (x0, far)],
-                       z1 - z0, (0, 0, z0), "z", 0.8)
+                       z1 - z0, (0, 0, z0), "z", 0.8, WHITE)
     bt.cut(cover, block("room for the gate", (x0 + 28, x1 - 28), (DEEP - 5, near - 2.5), (z0 - 5, z1 - 1.8)),
            block("left hollow", (x0 + 2, m0 - 2), (DEEP - 5, far - 2), (z0 - 5, z1 - 4)),
            block("right hollow", (m1 + 2, x1 - 2), (DEEP - 5, far - 2), (z0 - 5, z1 - 4)), inside="light_grey")
-    out.append(cover)
-    middle = (m0 + m1) / 2
-    word = text("CYTOMAT", 25, (middle, near, 384), "y", bold=0.6, material="print_black")
+    out.append(rear_white(cover))
+    band0, band1 = v["gate cover band z"]
+    out.append(on_cover("band", (m0 + 0.6, m1 - 0.6), (band0, band1), near, 0.4, BAND))
+    a, b, c, d = v["gate cover word x, z"]
+    word = text("CYTOMAT", d - c, ((a + b) / 2, near + 0.6, (c + d) / 2), "y", bold=1.8, material=WORD, detail=4)
     (left, _, _), (right, _, _) = bt.bounds(word)
-    out.append(bt.scale(word, (118 / (right - left), 1, 1), (middle, 0, 0)))
-    for i in range(3):                              # the bars beside the word, as in its cut-out letters
-        for side in (-1, 1):
-            out.append(bt.panel("bar", 2.6, 25, (middle + side * (67 + i * 7), near, 384), "y", thick=0.3, corner=0.3, edge=0, material="print_black"))
-    out += warning_triangle((170, near, 323), 40, "y", "!")
+    slant = 0.2 * (d - c)
+    bt.scale(word, ((b - a - slant) / (right - left), 1, 1), ((left + right) / 2, 0, 0))
+    for vertex in word.data.vertices:               # slanted to the right for somebody behind the machine: towards -x
+        vertex.co.x -= 0.2 * (vertex.co.z - (c + d) / 2)
+    out.append(word)
+    a, b, c, d = v["gate cover sign x, z"]
+    out += warning_triangle(((a + b) / 2, near, c), b - a, "y", "hand")
     for z in (453, 341):
         for x, normal in ((x0, "-x"), (x1, "x")):
             out.append(screw((x, DEEP + 22, z), normal, 4, 0.8))
@@ -226,16 +295,16 @@ def back(cold):
 
     # connectors on the side of the electronics
     x0, x1, z0, z1 = v["connector panel x, z"]
-    out.append(on_back((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, "light_grey", 1.2, 2))
-    a, b, c, d = v["cable cover x, z"]
-    out.append(on_back((a + b) / 2, (c + d) / 2, b - a, d - c, WHITE, 3.0, 2, 0.6))
+    gap((x0, x1), (z0, z1), 1.0)
+    out.append(on_back((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, PANEL, 1.2, 2))
+    out += legend_plate()
     face = DEEP + 1.2
     for x, z in ((x0 - 5, z1 - 8), (x1 + 6, z1 - 8), (x0 - 5, 402), (x1 + 6, 402), (x0 - 5, z0 + 8), (x1 + 6, z0 + 8)):
         out.append(screw((x, DEEP, z), "y", 4, 1.0))
     for z in v["gas filter z"]:                     # CO2 below, N2/O2 above: round filters with a nipple
-        out.append(bt.cylinder("gas filter", v["gas filter radius"], 10, (512, face - 0.3, z), "y", 1.5, 28, material="white_plastic"))
-        out.append(bt.cylinder("nipple", 4, 16, (512, face + 9, z), "y", 0.5, 16, material="white_plastic"))
-        out.append(bt.cylinder("nipple end", 3, 14, (512, face + 24, z), "y", 0.5, 16, material="white_plastic"))
+        out.append(bt.cylinder("gas filter", v["gas filter radius"], 10, (512, face - 0.3, z), "y", 1.5, 28, material=REAR_PLASTIC))
+        out.append(bt.cylinder("nipple", 4, 16, (512, face + 9, z), "y", 0, 12, material=REAR_PLASTIC))
+        out.append(bt.cylinder("nipple end", 3, 14, (512, face + 24, z), "y", 0, 12, material=REAR_PLASTIC))
     out.append(bt.panel("ethernet cover", 34, 27, (512, face, 417.5), "y", thick=0.8, corner=1.5, material=ALU))
     for x in (526.7, 496.2):
         out.append(bt.panel("RS232 cover", 18.5, 33, (x, face, 380.5), "y", thick=0.8, corner=1.5, material=ALU))
@@ -264,20 +333,40 @@ def back(cold):
         out.append(bt.panel("line", x1 - x0 - 12, 0.7, ((x0 + x1) / 2, DEEP + 0.4, z), "y", thick=0.2, corner=0, edge=0, material="print_black"))
     x, z = v["overpressure opening x, z"]
     out.append(bt.cylinder("overpressure disc", 24, 3, (x, DEEP - 0.3, z), "y", 0.6, 28, material=ALU))
-    out.append(bt.cylinder("overpressure outlet", 12, 28, (x, DEEP + 2.5, z), "y", 1.5, 28, material="white_plastic"))
+    out.append(bt.cylinder("overpressure outlet", 12, 28, (x, DEEP + 2.5, z), "y", 1.5, 28, material=REAR_PLASTIC))
     out.append(bt.cylinder("overpressure filter", 6, 0.4, (x, DEEP + 30.4, z), "y", 0, 20, material=bt.paint("filter_sand", (0.5, 0.36, 0.2))))
     x, z = v["round plug x, z"]
     out.append(bt.cylinder("plug disc", 17, 3, (x, DEEP - 0.3, z), "y", 0.6, 24, material=ALU))
-    out.append(bt.cylinder("plug", 9, 14, (x, DEEP + 2.5, z), "y", 1.5, 24, material="white_plastic"))
+    out.append(bt.cylinder("plug", 9, 14, (x, DEEP + 2.5, z), "y", 1.5, 24, material=REAR_PLASTIC))
     *ports, z = v["heat liquid ports x, z"]
     for x in ports:
         out.append(on_back(x, z, 55, 55, ALU, 2.0, 8))
         out.append(bt.cylinder("port", 11, 14, (x, DEEP + 1.8, z), "y", 1, 24, material="brushed_steel"))
-        out.append(bt.cylinder("port end", 7, 5, (x, DEEP + 15, z), "y", 0.5, 20, material="brushed_steel"))
+        out.append(bt.cylinder("port end", 7, 5, (x, DEEP + 15, z), "y", 0, 12, material="brushed_steel"))
         if cold:                                    # the cooling hoses start here; where they run is up to the room
             out.append(bt.pipe("cooling hose", [(x, DEEP + 16, z), (x, DEEP + 52, z), (x, DEEP + 52, 9)], 12, 16, 26, "rubber"))
             out.append(bt.tube("hose clip", 13.4, 11, 9, (x, DEEP + 20, z), "y", 0.5, 24, material="brushed_steel"))
     return out
+
+
+def legend_plate():
+    """The blue-grey plate beside the connectors with their names: a ring or a frame for each, and lines of small print."""
+    a, b, c, d = v["legend plate x, z"]
+    out = [on_back((a + b) / 2, (c + d) / 2, b - a, d - c, LABEL, 0.5, 4, 0)]
+    y = DEEP + 0.5
+
+    def line(x, z, w):
+        out.append(block("print", (x - w / 2, x + w / 2), (y - 0.1, y + 0.4), (z - 0.5, z + 0.5), PRINT_GREY))
+    for x, z, r in ((441, 562, 14), (441, 487, 14), (452, 335, 6), (430, 335, 6), (452, 275, 5), (430, 255, 5)):
+        ring = bt.tube("print", r, r - 0.9, 0.5, (x, y - 0.1, z), "y", sides=20, material=PRINT_GREY)
+        out.append(ring)
+        line(x, z + r + 5, 2 * r + 8)
+        line(x, z + r + 8, 2 * r + 2)
+    for x, z, w, h in ((441, 417, 26, 18), (452, 380, 13, 26), (430, 380, 13, 26), (441, 302, 26, 12), (441, 221, 34, 26)):
+        out.append(bt.cut(block("print", (x - w / 2, x + w / 2), (y - 0.1, y + 0.4), (z - h / 2, z + h / 2), PRINT_GREY),
+                          block("hole", (x - w / 2 + 0.8, x + w / 2 - 0.8), (y - 5, y + 5), (z - h / 2 + 0.8, z + h / 2 - 0.8)), inside=PRINT_GREY))
+        line(x, z + h / 2 + 4, w)
+    return out[:1] + [seen_from(thing, "y") for thing in out[1:]]
 
 
 def plug(at, along, end):
@@ -285,7 +374,7 @@ def plug(at, along, end):
     x, y, z = at
     size = (17, 13, 32) if along == "z" else (32, 13, 17)
     pieces = [bt.box("plug", size, (x - size[0] / 2, y - 0.3, z - size[2] / 2), 2, material="light_grey")]
-    pieces.append(bt.pipe("plug cable", [(x, y + 8, z), (end[0], y + 8, end[1]), (end[0], y + 26, end[1] + 6)], 3.2, 12, 10, "light_grey"))
+    pieces.append(bt.pipe("plug cable", [(x, y + 8, z), (end[0], y + 8, end[1]), (end[0], y + 26, end[1] + 6)], 3.2, 12, 10, REAR_PLASTIC))
     return pieces
 
 
@@ -307,7 +396,7 @@ def station():
             out.append(bt.extrude("corner", shape, SEAT - 0.05 - low, (0, 0, low), "z", 0.5, STATION))
             ax, ay = wide / 2 - plate_x, long / 2 - plate_y       # outside of the plate: a raised rim
             for ring in ([spot(0.2, 11), spot(ax, 9.5), spot(ax, cy), spot(0.2, cy)], [spot(10, 0.2), spot(cx, 0.2), spot(cx, ay), spot(9.0, ay)],
-                         [spot(0.2, 11), spot(10, 0.2), spot(9.0, ay), spot(ax, 9.5)]):
+                         [spot(0.2, 11), spot(10, 0.2), spot(9.0, ay), spot(ax, ay), spot(ax, 9.5)]):
                 out.append(bt.extrude("rim", ring, rim - SEAT + 0.5, (0, 0, SEAT - 0.5), "z", 0, STATION))
     for dy in (-7.5, 7.5):
         out.append(screw((STATION_X, STATION_Y + dy + 0.5, high - 0.6), "z", 6.5, 0.8, up="y"))
@@ -339,18 +428,20 @@ def warning_triangle(at, size, normal, sign):
     h = size * math.sqrt(3) / 2
     side = -1 if normal == "-y" else 1
     out = []
-    for k, thick, colour in ((1.0, 0.25, "print_black"), (0.86, 0.4, SIGN_YELLOW)):
+    for k, thick, colour in ((1.0, 0.4, "print_black"), (0.86, 0.8, SIGN_YELLOW)):
         s, t = size * k, h * k
         base = z + (h - t) / 3
         low = y if side > 0 else y - thick
         out.append(bt.extrude("sign", [(x - s / 2, base), (x + s / 2, base), (x, base + t)], thick, (0, low, 0), "y", 0, colour))
-    if sign == "!":
-        out.append(text("!", size * 0.4, (x, y + side * 0.4, z + h * 0.36), normal, thick=0.2, bold=0.5))
+    if sign == "hand":                              # a hand under an arrow: the gate can crush a hand
+        for shape in ([(-0.02, 0.62), (0.02, 0.62), (0.02, 0.46), (0.055, 0.46), (0, 0.36), (-0.055, 0.46), (-0.02, 0.46)],
+                      [(-0.24, 0.12), (0.2, 0.12), (0.24, 0.17), (0.2, 0.21), (0.02, 0.21), (0.12, 0.26), (0.1, 0.3), (-0.02, 0.29), (-0.13, 0.27), (-0.24, 0.24)]):
+            out.append(bt.extrude("hand", [(x + side * -a * size, z + b * h) for a, b in shape], 0.5, (0, y + 0.7 if side > 0 else y - 1.2, 0), "y", 0, "print_black"))
     else:                                           # hot surface: three waves over a line
         for i in (-1, 0, 1):
-            wave = [(x + i * size * 0.13 + size * 0.03 * math.sin(a), y + side * 0.45, z + h * (0.24 + 0.055 * a)) for a in range(0, 7)]
+            wave = [(x + i * size * 0.13 + size * 0.03 * math.sin(a), y + side * 0.7, z + h * (0.24 + 0.055 * a)) for a in range(0, 7)]
             out.append(bt.pipe("wave", wave, 0.75, 8, material="print_black"))
-        out.append(block("line", (x - size * 0.22, x + size * 0.22), (y - 0.55, y - 0.4), (z + h * 0.15, z + h * 0.2), "print_black"))
+        out.append(block("line", (x - size * 0.22, x + size * 0.22), (y - 1.2, y - 0.7), (z + h * 0.15, z + h * 0.2), "print_black"))
     return out
 
 
@@ -375,12 +466,12 @@ def chamber(cold):
     for x in (f0 - 8, f1 + 2):
         out.append(block("frame end", (x, x + 6), (y1 - 1, 362), (72, 104), ALU, 0.8))
     for x, way in ((f0 - 8, -1), (f1 + 8, 1)):      # clamps that hold the frame between the walls
-        out.append(bt.cylinder("clamp rod", 4, 34, (x, y0 + 40, 142), "x" if way > 0 else "-x", 0.5, 16, material="brushed_steel"))
+        out.append(bt.cylinder("clamp rod", 4, 34, (x, y0 + 40, 142), "x" if way > 0 else "-x", 0, 12, material="brushed_steel"))
         out.append(block("clamp", (x + way * 22 - 7, x + way * 22 + 7), (y0 + 30, y0 + 50), (130, 154), "brass" if cold else "brushed_steel", 1.5))
     s0, s1 = v["spindle x"]
     out.append(bt.cylinder("spindle", 6, s1 - s0 + 40, (s0 - 20, 330, v["spindle z"]), "x", 0.5, 20, material="brushed_steel"))
     for i in range(18):
-        out.append(bt.cylinder("thread", 7, 3, (s0 - 1 + i * 8, 330, v["spindle z"]), "x", sides=12, material="dark_metal"))
+        out.append(bt.cylinder("thread", 7, 3, (s0 - 1 + i * 8, 330, v["spindle z"]), "x", sides=8, material="dark_metal"))
     out.append(bt.cylinder("spindle motor", 19, 74, (109, 288, 118), "x", 1.5, 24, material="brushed_steel"))
     out.append(bt.cylinder("motor cap", 19.2, 12, (150, 288, 118), "x", 0.5, 24, material="black_plastic"))
     out.append(block("floor heater", (110, 325), (150, 250), (inside_low() - 0.5, inside_low() + 16), ALU, 3))
@@ -394,10 +485,19 @@ def chamber(cold):
     for y in (165, 195):
         out.append(bt.cylinder("round connector", 8.5, 36, (343, y, ceiling - 70), "z", 1, 24, material="brushed_steel"))
         for i in range(3):
-            out.append(bt.cylinder("grip ring", 9.6, 4, (343, y, ceiling - 66 + i * 9), "z", sides=20, material="brushed_steel"))
-        out.append(bt.cylinder("cable neck", 4.2, 40, (343, y, ceiling - 110), "z", 0.5, 20, top_radius=8, material="black_plastic"))
+            out.append(bt.cylinder("grip ring", 9.6, 4, (343, y, ceiling - 66 + i * 9), "z", sides=14, material="brushed_steel"))
+        out.append(bt.cylinder("cable neck", 4.2, 40, (343, y, ceiling - 110), "z", 0, 12, top_radius=8, material="black_plastic"))
     if cold:
         out += plain_stackers()
+        a, b, c, d = v["C425 box in front of the spindle x, z"]
+        out.append(block("spindle cover", (a, b), (258, 266), (c, d), ALU, 1.5))
+        out.append(bt.panel("type label", 62, 17, (a + 36, 258, d - 11), "-y", thick=0.2, corner=0.5, edge=0, material="print_white"))
+        out.append(text("Thermo Scientific", 3.4, (a + 36, 257.8, d - 8), "-y", thick=0.2))
+        for i in range(4):
+            out.append(screw((a + 14 + i * 64, 258, c + 5), "-y", 2.5, 0.8))
+        out.append(bt.cylinder("sensor socket", 15, 24, (220, 200, ceiling - 24), "z", 1, 20, material="white_plastic"))
+        out.append(bt.cylinder("sensor nut", 13, 14, (220, 200, ceiling - 38), "z", 1, 8, material="white_plastic"))
+        out.append(bt.cylinder("sensor", 4.5, 40, (220, 200, ceiling - 77), "z", 1, 14, material="white_plastic"))
         out.append(bt.cylinder("fan pipe", 28, 40, (120, 230, ceiling - 40), "z", 1, 28, material="brushed_steel"))
         for i in range(4):
             out.append(bt.tube("fan guard", 34, 32.6, 1.4, (120, 230, ceiling - 38 + i * 9), "z", sides=28, material="brushed_steel"))
@@ -442,7 +542,8 @@ def tower_drives(ceiling):
         out.append(shape("tower base", b0 + 0.05, b1, tower_outline(half, y0, y1)))
         out.append(shape("tower base step", b1 - 1, b1 + 7, tower_outline(half - 12, y0 + 12, y1 - 6)))
         for low, high in zip(head, head[1:]):
-            out.append(shape("tower head", low, high - 0.5, tower_outline(half, y0, y1)))
+            out.append(shape("tower head", low, high - 1.4, tower_outline(half, y0, y1)))
+            out.append(block("tower joint", (x - half + 1.5, x + half - 1.5), (y0 + 9, y1 - 1), (high - 1.6, high + 0.2), "dark_metal"))
         out.append(block("head strip", (x - 13.5, x + 13.5), (y0 - 0.3, y0 + 1), (head[0], head[-1] - 0.8), BAR))
         low, high = v["front bar z"]
         w = v["front bar width"] / 2
@@ -450,9 +551,9 @@ def tower_drives(ceiling):
         for z in (low + 6, high - 6):
             for side in (-1, 1):
                 out.append(screw((x + side * 6, y0 - 2.5, z), "-y", 2.3, 0.8))
-        out.append(bt.panel("tower label", 16, 44, (x, y0 - 2.5, 236), "-y", thick=0.2, corner=0.5, edge=0, sink=0.1, material="print_white"))
-        out.append(text("Tower-Shaker", 3, (x - 4, y0 - 2.7, 236), "-y", up="-x", thick=0.2, material="print_black"))
-        out.append(text("16 Pitch 23", 2.4, (x + 1.5, y0 - 2.7, 236), "-y", up="-x", thick=0.2, material="print_black"))
+        out.append(bt.panel("tower label", 16, 44, (x, y0 - 2.5, 236), "-y", thick=0.4, corner=0.5, edge=0, sink=0.1, material="print_white"))
+        out.append(text("Tower-Shaker", 3, (x - 4, y0 - 3.2, 236), "-y", up="-x", thick=0.2, material="print_black"))
+        out.append(text("16 Pitch 23", 2.4, (x + 1.5, y0 - 3.2, 236), "-y", up="-x", thick=0.2, material="print_black"))
         # screwed against the ceiling with a rubber foot, so that nothing rings
         middle = (y0 + y1) / 2 - 20
         out.append(bt.cylinder("ceiling screw", 3.6, ceiling - head[-1] - 20, (x, middle, head[-1] - 1), "z", sides=16, material="brushed_steel"))
@@ -463,7 +564,7 @@ def tower_drives(ceiling):
         y = 165 if number == 1 else 195
         neck = ceiling - 109
         out.append(bt.pipe("tower cable", [(start, 200, head[-1] - 1), (start + 4, 200, ceiling - 38), (318, y, ceiling - 42), (326, y, neck - 60),
-                                          (343, y, neck - 60), (343, y, neck)], 4, 12, 34, CABLE_BLUE))
+                                          (343, y, neck - 60), (343, y, neck)], 4, 8, 34, CABLE_BLUE))
     return out
 
 
@@ -502,7 +603,7 @@ def front_door(cold):
     h0, h1, z0, z1 = v["door handle recess y, z"]
     for x in (-10, MAIN - 9):                       # a black grip on both sides; the right one is for a door hinged on the left
         bt.cut(slab, sheet("grip", (x, x + 19), (h0, h1), (z0, z1), 3, axis="x"), inside="black_plastic")
-    out = [slab]
+    out = [rear_white(slab)]
     for x, normal in ((0, "-x"), (MAIN - 0.4, "x")):
         rim = sheet("grip rim", (-0.6, 0.4) if normal == "-x" else (MAIN - 0.8, MAIN), (h0 - 2, h1 + 2), (z0 - 2, z1 + 2), 4, "black_plastic", "x")
         out.append(bt.cut(rim, sheet("hole", (x - 9, x + 9), (h0, h1), (z0, z1), 3, axis="x"), inside="black_plastic"))
@@ -519,7 +620,7 @@ def front_door(cold):
         out.append(bt.cylinder("dimple floor", 21.5, 0.3, (x, y1 + 3.8, knob_z), "y", sides=24, material=SEAL))
     out.append(frame("door seal", (7, MAIN - 7), (FOOT + 7, TOP - 7), 9, (v["door liner back y"] - 0.5, FRONT - 0.4), 12, SEAL))
 
-    out += display(cold)
+    out += without_hidden(display(cold), lambda p: p.y >= -0.01)
 
     # the blue ribbon
     low_y, right = v["ribbon front y"], v["ribbon right edge x"]
@@ -539,11 +640,11 @@ def front_door(cold):
 
     # signs at the bottom
     x, z = v["read-the-manual sign x, z"]
-    out.append(bt.cylinder("sign", 26, 0.35, (x, 0.05, z), "-y", sides=48, material=SIGN_BLUE))
-    out.append(bt.cylinder("head", 5.2, 0.55, (x - 8, 0.05, z + 11.5), "-y", sides=24, material="print_white"))
+    out.append(bt.cylinder("sign", 26, 0.45, (x, 0.05, z), "-y", sides=48, material=SIGN_BLUE))
+    out.append(bt.cylinder("head", 5.2, 0.95, (x - 8, 0.05, z + 11.5), "-y", sides=24, material="print_white"))
     for shape in ([(-17, -14), (-17, 2), (-13, 5), (-5, 5), (5, -5), (9, -5), (9, -9), (2, -9), (-5, -4), (-5, -19)],
                   [(0, 7), (5, 10), (10, 7), (17, 11), (17, 2), (10, -2), (5, 1), (0, -2)]):
-        out.append(bt.extrude("reader", [(x + a, z + b) for a, b in shape], 0.5, (0, -0.5, 0), "y", 0, "print_white"))
+        out.append(bt.extrude("reader", [(x + a, z + b) for a, b in shape], 0.5, (0, -0.9, 0), "y", 0, "print_white"))
     x0, x1, z0, z1 = v["hot-surface sign x, z"]
     out += warning_triangle(((x0 + x1) / 2, 0, z0), x1 - x0, "-y", "hot")
 
@@ -565,20 +666,20 @@ def front_door(cold):
 def display(cold):
     """The control panel: white wings, a dark strip, the maker's name as plain text, and the touch screen."""
     out = []
-    (x0, x1), (z0, z1), y = v["display housing x"], v["display housing z"], v["display housing front y"] + 0.4
+    (x0, x1), (z0, z1), y = v["display housing x"], v["display housing z"], v["display housing front y"] + 1.7
     s0, s1 = v["display strip x"]
     wing = bt.extrude("display housing", [(x0, 0.5), (x0, -4), (x0 + 14, -9.5), (s0, y + 1), (s1, y + 1), (x1 - 14, -9.5), (x1, -4), (x1, 0.5)],
-                      z1 - z0, (0, 0, z0), "z", 0)
+                      z1 - z0, (0, 0, z0), "z", 0, WHITE)
     for vertex in wing.data.vertices:               # the outer edges are 8.5 mm shorter at both ends
         inwards = max(s0 - vertex.co.x, vertex.co.x - s1, 0) / (s0 - x0)
         vertex.co.z += (8.5 if vertex.co.z < (z0 + z1) / 2 else -8.5) * inwards ** 1.4
     out.append(bt.soften(wing, 0.8, 2, 50))
     out.append(sheet("strip", (s0, s1), (y + 0.2, 0), (z0 + 1.2, z1 - 1.2), 1.0, STRIP, "y", 0.3))
-    front = y + 0.2
+    front = y + 0.2                                 # screen, fields and letters lie half a millimetre apart: closer layers flicker in the viewer
     a, b, c, d = v["maker label x, z"]
-    out.append(sheet("maker label", (a, b), (front - 0.2, front + 0.5), (c, d), 5, "print_white"))
-    out.append(text("thermo", 11.5, ((a + b) / 2, front - 0.0, c + 28), "-y", thick=0.36, bold=0.25, material=RED))
-    out.append(text("scientific", 11.5, ((a + b) / 2, front - 0.0, c + 12.5), "-y", thick=0.36, material="mid_grey"))
+    out.append(sheet("maker label", (a, b), (front - 0.6, front + 0.5), (c, d), 5, "print_white"))
+    out.append(text("thermo", 11.5, ((a + b) / 2, front - 0.75, c + 28), "-y", thick=0.4, bold=0.25, material=RED))
+    out.append(text("scientific", 11.5, ((a + b) / 2, front - 0.75, c + 12.5), "-y", thick=0.4, material="mid_grey"))
     n0, n1, n2, n3 = v["model name x, z"]
     name = text("CYTOMAT 2", n3 - n2, (n0, 0, (n2 + n3) / 2), "-y", align="left", bold=0.5, material=PRINT_BLUE)
     (left, _, _), (right, _, _) = bt.bounds(name)
@@ -588,25 +689,25 @@ def display(cold):
     out.append(name)
 
     z0, z1 = v["screen z"]
-    on = front - 0.1
+    on = front - 0.4
     out.append(sheet("screen", (s0 + 1, s1 - 1), (on, front + 0.5), (z0, z1), 0.8, SCREEN_WHITE))
 
     def field(x, z, w, h, colour):
-        return bt.panel("field", w, h, (x, on, z), "-y", thick=0.12, corner=1.2, edge=0, sink=0.05, material=colour)
+        return seen_from(bt.panel("field", w, h, (x, on, z), "-y", thick=0.45, corner=1.2, edge=0, sink=0.05, material=colour), "-y")
 
     def words(what, height, x, z, colour="print_black", align="centre", **more):
-        return text(what, height, (x, on - 0.1, z), "-y", thick=0.24, align=align, material=colour, **more)
+        return text(what, height, (x, on - 0.6, z), "-y", thick=0.24, align=align, material=colour, **more)
     middle, left, right = (s0 + s1) / 2, s0 + 4, s1 - 4
     out.append(field(middle, z1 - 3, s1 - s0 - 3, 6, SCREEN_BLUE))
     out.append(words("Cytomat 2 C425-LiN" if cold else "Cytomat 2 C450-LiN", 2.6, left, z1 - 3, "print_white", "left"))
 
     def value(x, z, w, big, small, unit, wanted):
         out.append(field(x, z, w, 15, SCREEN_BLUE))
-        out.append(bt.panel("field", w - 4, 12, (x, on - 0.12, z), "-y", thick=0.1, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE))
-        out.append(text(big, 8, (x, on - 0.2, z), "-y", thick=0.24))
-        out.append(text(small, 2.6, (x - w / 2 + 4, on - 0.2, z - 3), "-y", thick=0.24, align="left"))
-        out.append(text(unit, 3.6, (x + w / 2 - 4, on - 0.2, z - 2), "-y", thick=0.24, align="right"))
-        out.append(text(wanted, 2, (x + w / 2 - 4, on - 0.2, z + 4), "-y", thick=0.24, align="right"))
+        out.append(seen_from(bt.panel("field", w - 4, 12, (x, on - 0.45, z), "-y", thick=0.4, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE), "-y"))
+        out.append(text(big, 8, (x, on - 0.9, z), "-y", thick=0.24))
+        out.append(text(small, 2.6, (x - w / 2 + 4, on - 0.9, z - 3), "-y", thick=0.24, align="left"))
+        out.append(text(unit, 3.6, (x + w / 2 - 4, on - 0.9, z - 2), "-y", thick=0.24, align="right"))
+        out.append(text(wanted, 2, (x + w / 2 - 4, on - 0.9, z + 4), "-y", thick=0.24, align="right"))
     top, below = z1 - 18, z1 - 38
     value(middle, top, right - left, "4.0" if cold else "37.0", "Temp.", "°C", "4.0" if cold else "37.0")
     if not cold:
@@ -616,11 +717,11 @@ def display(cold):
     low = z0 + 13
     for x, what in ((left + 18, "Incubator"), (right - 18, "PSS")):
         out.append(field(x, low, 36, 10, SCREEN_BLUE))
-        out.append(bt.panel("field", 34, 8, (x, on - 0.12, low), "-y", thick=0.1, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE))
-        out.append(text(what, 4, (x, on - 0.2, low), "-y", thick=0.24))
-    out.append(bt.cylinder("menu ring", 9.5, 0.17, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_BLUE))
-    out.append(bt.cylinder("menu", 8.3, 0.27, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_WHITE))
-    out.append(text("menu", 3.4, (middle, on - 0.2, low), "-y", thick=0.24))
+        out.append(seen_from(bt.panel("field", 34, 8, (x, on - 0.45, low), "-y", thick=0.4, corner=1, edge=0, sink=0.05, material=SCREEN_WHITE), "-y"))
+        out.append(text(what, 4, (x, on - 0.9, low), "-y", thick=0.24))
+    out.append(bt.cylinder("menu ring", 9.5, 0.5, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_BLUE))
+    out.append(bt.cylinder("menu", 8.3, 0.9, (middle, on + 0.05, low), "-y", sides=24, material=SCREEN_WHITE))
+    out.append(text("menu", 3.4, (middle, on - 0.9, low), "-y", thick=0.24))
     return out
 
 
@@ -635,7 +736,7 @@ def hose():
         step = long / ribs
         profile += [(8.6, z + 0.1 * step), (10.4, z + 0.3 * step), (10.4, z + 0.65 * step), (8.6, z + 0.85 * step)]
     profile.append((5, 0))
-    return [bt.revolve("hose", profile, (x, y, top), sides=12, material=HOSE)]
+    return [bt.revolve("hose", profile, (x, y, top), sides=10, material=HOSE)]
 
 
 HOSE_TOP = v["hose upper elbow y, z"][2] + 16       # the point about which the hose leans, inside the elbow
@@ -650,8 +751,11 @@ def glass_door():
     for z in (147, 752):
         out.append(block("hinge plate", (pin_x - 27, pin_x + 2), (FRONT - 9, FRONT - 7.3), (z - 19, z + 19), "brushed_steel", 0.5))
         out.append(block("hinge back", (pin_x - 27, pin_x - 9), (FRONT - 2.7, FRONT - 2.5), (z - 19, z + 19), "brushed_steel"))
-        out.append(bt.cylinder("hinge pin", 4, 38, (pin_x, pin_y, z - 19), "z", 0.5, 16, material="brushed_steel"))
-        out.append(bt.cylinder("hinge screw", 5, 3, (pin_x - 16, FRONT - 9, z), "-y", 0.8, 20, material="brushed_steel"))
+        out.append(bt.cylinder("hinge pin", 4, 38, (pin_x, pin_y, z - 19), "z", 0, 12, material="brushed_steel"))
+        out.append(bt.cylinder("hinge screw", 5, 3, (pin_x - 16, FRONT - 9, z), "-y", 0, 12, material="brushed_steel"))
+    x, z = v["glass plug x, z"]
+    out.append(bt.cylinder("glass plug", 9, 4, (x, FRONT - 7.1, z), "-y", 1, 20, material="white_plastic"))
+    out.append(bt.box("plug tongue", (5, 2, 22), (x - 2.5, FRONT - 10.5, z), 1, 1, material="white_plastic"))
     x, z = v["glass knob x, z"]
     out.append(bt.cylinder("knob disc", 15, 2.6, (x, FRONT - 7.1, z), "-y", 0.8, 24, material="white_plastic"))
     out.append(bt.box("knob wing", (7, 9, 26), (x - 3.5, FRONT - 18.5, z - 13), 2.5, material="white_plastic"))
@@ -664,7 +768,7 @@ def gate():
     out = [block("gate sheet", (x0, x1), (DEEP + 7, DEEP + 9), (z0, z1), GATE, 0.4)]
     out.append(sheet("pad", (x0 + 6, x1 - 6), (DEEP + 3.2, DEEP + 7), (z0 + 13, z1 - 3), 20, SILICONE, "y", 0.5))
     for a, b in ((x0 - 4, x0 + 10), (x1 - 10, x1 + 4)):
-        strip = block("side strip", (a, b), (DEEP + 3.2, DEEP + 14), (z0 + 1, z1 - 1), "white_plastic", 1)
+        strip = block("side strip", (a, b), (DEEP + 3.2, DEEP + 14), (z0 + 1, z1 - 1), REAR_PLASTIC, 1)
         out.append(strip)
         for z in (z0 + 14, z0 + 95):
             out.append(screw(((a + b) / 2, DEEP + 14, z), "y", 3, 0.8))
@@ -708,7 +812,7 @@ def lift():
     """The piece that goes up and down on the column and carries the turning arm."""
     x, y, h = STATION_X, PIVOT_Y, SEAT
     c0 = x + v["lift column x from pivot"][0]
-    out = [block("lift slide", (c0 - 5.5, c0 - 0.5), (y - 26, y + 26), (h - 60, h + 34), "black_plastic", 1)]
+    out = [block("lift slide", (c0 - 5.5, c0 - 0.5), (y - 26, y + 26), (h - 60, h + 8), "black_plastic", 1)]
     out.append(block("lift arm", (x, c0 - 1), (y - 22, y + 22), (h - 60, h - 51), ALU, 1))
     out.append(bt.cylinder("bearing", 28, 9, (x, y, h - 60), "z", 1, 28, material=ALU))
     out.append(bt.cylinder("belt wheel", 24, 8.5, (x, y, h - 50.8), "z", 0.8, 28, material="dark_metal"))
@@ -744,19 +848,21 @@ def shovel():
     x, y, h = STATION_X, PIVOT_Y, SEAT
     half = v["shovel blade width"] / 2
     rear = v["plate centre from pivot"] - PLATE_LONG / 2     # rear edge of the plate, from the pivot
-    tip = rear + PLATE_LONG - 3
-    blade = [(x - half, y + rear - 6), (x + half, y + rear - 6), (x + half, y + tip - 6), (x + half - 8, y + tip), (x + 14, y + tip), (x + 8, y + tip - 7),
-             (x - 8, y + tip - 7), (x - 14, y + tip), (x - half + 8, y + tip), (x - half, y + tip - 6)]
-    out = [bt.extrude("blade", blade, 2.2, (0, 0, h - 2.25), "z", 0.4, "brushed_steel")]
+    tip, thick = rear + PLATE_LONG, v["shovel blade thickness"]
+    # two narrow tips look out in front of the plate
+    blade = [(x - half, y + rear - 6), (x + half, y + rear - 6), (x + half, y + tip - 12), (x + half - 4, y + tip - 7), (x + 23, y + tip - 7), (x + 21.5, y + tip + 2),
+             (x + 18, y + tip + 2), (x + 16.5, y + tip - 7), (x - 16.5, y + tip - 7), (x - 18, y + tip + 2), (x - 21.5, y + tip + 2), (x - 23, y + tip - 7),
+             (x - half + 4, y + tip - 7), (x - half, y + tip - 12)]
+    out = [bt.extrude("blade", blade, thick, (0, 0, h - 0.05 - thick), "z", 0.3, "brushed_steel")]
     for side in (-1, 1):
-        for yy in (y + rear + 12, y + tip - 14):
+        for yy in (y + rear + 12, y + tip - 18):
             out.append(bt.cylinder("pad", 3, 0.3, (x + side * (half - 6), yy, h - 0.25), sides=14, material="rubber"))
-    back_y = y + rear - 1.2
+    back_y = y + rear - 4
     out.append(block("shovel block", (x - 36, x + 36), (back_y - 15, back_y), (h + 9, h + 26), ALU, 1.5))
     # below, it has to fit between the two corners of the station
     out.append(block("block foot", (x - 28, x + 28), (back_y - 15, back_y), (h - 6.9, h + 9.5), ALU, 0.8))
     for side in (-1, 1):
-        out.append(bt.cylinder("cable clip", 4.5, 3, (x + side * 9, back_y, h + 19), "y", 0.8, 18, material="black_plastic"))
+        out.append(bt.cylinder("cable clip", 4.5, 2, (x + side * 9, back_y - 0.1, h + 19), "y", 0.5, 14, material="black_plastic"))
     out.append(bt.pipe("shovel cable", [(x - 30, back_y - 5, h + 27), (x, back_y - 4, h + 29), (x + 30, back_y - 8, h + 26), (x + 33, back_y - 20, h + 10)], 2.6, 10, 12, CABLE_BLUE))
     out.append(bt.box("shovel motor", (38, 17, 36), (x - 19, back_y - 33, h - 5), 2, material="dark_metal"))
     out.append(bt.panel("motor label", 26, 22, (x, back_y - 33, h + 13), "-y", thick=0.2, corner=1, edge=0, material="print_white"))
@@ -795,8 +901,8 @@ def cage(number):
             out.append(block("shelf", tuple(sorted((x + side * 33, wall - side * 1.4))), (y0 + 9, y1 - 6), (z - 1.6, z - 0.05), "brushed_steel"))
             out.append(block("clamp", tuple(sorted((x + side * 44, wall - side * 1.4))), (y1 - 40, y1 - 28), (z + 1, z + 9), "black_plastic"))
         for yy in (y0 + 20, y1 - 12):               # four pins to the drives; the shaking comes from below and above
-            out.append(bt.cylinder("pin", 4, 8, (x + side * 40, yy, z0 - 7.5), "z", sides=16, material="brushed_steel"))
-            out.append(bt.cylinder("pin", 4, v["tower head z"][0] - z1 - 0.3, (x + side * 40, yy, z1 - 0.1), "z", sides=16, material="brushed_steel"))
+            out.append(bt.cylinder("pin", 4, 8, (x + side * 40, yy, z0 - 7.5), "z", sides=8, material="brushed_steel"))
+            out.append(bt.cylinder("pin", 4, v["tower head z"][0] - z1 - 0.3, (x + side * 40, yy, z1 - 0.1), "z", sides=8, material="brushed_steel"))
     out.append(front)
     return out
 
@@ -811,7 +917,7 @@ def thermostat():
     x0, x1 = t["body x"]
     top0, top1 = t["top sheet z"]
     a, b, c, d = t["vents x, z"]
-    case = block("case", (x0, x1), (4, deep - 14), (12, top0), "white_steel", 2)
+    case = block("case", (x0, x1), (4, deep - 14), (12, top0), WHITE, 2)
     rows = int(t["vent rows"])
     pitch = (d - c) / rows
     for i in range(rows):
@@ -864,6 +970,7 @@ bodies = {}
 if "--thermostat" in bt.arguments():
     made = bt.export("body", thermostat(), HERE / "thermostat" / "body.glb")
     bt.render(HERE / "thermostat" / "preview" / "closed.png", (30, 14), [made])
+    bt.measure(HERE / "thermostat")
     sys.exit()
 
 made, boxes = {}, {}
@@ -890,7 +997,7 @@ def slot_places(cold):
         why, label = "Thermo flyer FL90654 (2021), photo of the Tower Shaker of pitch 23; numbers from below, tower 1 = left first (software manual 50069763 p. 19)", "measured"
     for tower, x in enumerate(v["tower centres x"], 1):
         for i in range(count):
-            place = {"name": f"slot_{(tower - 1) * count + i + 1}", "at": [x, y, round(first + i * v["tower pitch"], 2)], "turn": 270, "source": why, "label": label}
+            place = {"name": f"slot_{(tower - 1) * count + i + 1}", "at": [x, y, round(first + i * v["tower pitch"], 2)], "turn": 270, "highest": v["tallest plate in a slot"], "source": why, "label": label}
             if on:
                 place["on"] = on.format(tower)
             yield place
@@ -913,7 +1020,7 @@ motion = {m["part"]: m for m in spec["motions"]}
 T = (v["hose outer x"] - 15, sum(v["hose upper elbow y, z"][:2]) / 2, HOSE_TOP)
 
 
-def posed(cold=False, door=0, glass=0, gate=0, x=252.5, h=214, turn=90, out=0, plate=False):
+def posed(cold=False, door=0, glass=0, gate=0, x=252.5, h=222, turn=180, out=0, plate=False):
     """The machine with its parts at these places, for a picture or a check. Name -> thing."""
     things = {name: bt.copy(made[name]) for name in made if not name.startswith(("body", "door", "tower")) or name == "door_hose"}
     things["body"] = bt.copy(made["body_cold" if cold else "body"])
@@ -949,46 +1056,6 @@ def hose_end(door):
     return p.x + motion["door"]["pivot"][0], p.y + motion["door"]["pivot"][1], z1 - 12
 
 
-if "--check" in bt.arguments():
-    pairs = [("door", "body"), ("door", "glass_door"), ("glass_door", "body"), ("gate", "body")]      # the hose sits inside its two elbows
-    inner = ["shovel", "arm", "lift", "handler", "plate"]
-
-    def report(title, **pose):
-        things = posed(**pose)
-        found = []
-        for a, b in pairs + [(a, b) for a in inner if a in things for b in ("body", "gate", "tower_1", "tower_2", "glass_door") if b in things] \
-                + [("shovel", "arm"), ("arm", "lift"), ("shovel", "lift"), ("shovel", "handler"), ("arm", "handler"), ("lift", "handler"), ("plate", "arm"), ("plate", "handler")]:
-            if a in things and b in things:
-                n = bt.overlaps(things[a], things[b])
-                if n:
-                    found.append(f"{a}/{b} {n}")
-        print("CHECK", title, "|", ", ".join(found) or "free")
-        bt.delete(*things.values())
-    first, last = v["first slot z"], v["first slot z"] + 15 * v["tower pitch"]
-    for angle in range(0, 106, 15):
-        report(f"door {angle}", door=angle)
-    for angle in range(0, 101, 20):
-        report(f"glass {angle}", door=105, glass=angle)
-    for way in (0, 33, 66, 100, 133):
-        report(f"gate {way}", gate=way)
-    for angle in range(0, 181, 15):
-        report(f"turn at the station {angle}", gate=133, turn=angle, h=222, plate=True)
-    for out in (0, 40, 80, 120, 158):
-        report(f"shovel to the station {out}", gate=133, turn=0, h=222, out=out, plate=True)
-    report("shovel under the plate at the station", gate=133, turn=0, h=210, out=158)
-    for x in (119, 180, 243.5, 252.5):
-        report(f"slide {x}", x=x, turn=180, h=300, plate=True)      # the arm turns only in front of the gate, there is no room elsewhere
-    for x in (119, 243.5):
-        for h in (first, last):
-            for out in (0, 80, 158):
-                report(f"tower x {x} h {h} out {out}", x=x, turn=180, h=h + 1.5, out=out, plate=True)
-                report(f"tower x {x} h {h} out {out} below", x=x, turn=180, h=h - 5, out=out)
-    for h in (194, 640):
-        report(f"lift {h}", h=h, turn=180)
-        report(f"lift {h} cold", h=h, turn=180, cold=True)
-    report("cold, lowest slot", cold=True, x=119, turn=180, h=200.6 - 5, out=158)
-    report("cold, highest slot", cold=True, x=243.5, turn=180, h=200.6 + 460 - 21, out=158)
-
 if "--render" in bt.arguments():
     PREVIEW = HERE / "preview"
     for file, view, pose, leave in (
@@ -999,3 +1066,6 @@ if "--render" in bt.arguments():
         things = posed(**pose)
         bt.render(PREVIEW / f"{file}.png", view, [t for n, t in things.items() if n not in leave])
         bt.delete(*things.values())
+
+for folder in (HERE, HERE / "c425"):
+    bt.measure(folder)

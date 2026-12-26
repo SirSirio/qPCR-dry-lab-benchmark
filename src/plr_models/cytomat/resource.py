@@ -7,12 +7,13 @@
     machine.gate.open_to(1)                 # the small gate over the station
     machine.towers[1].turn_to(90)           # one moment of the shaking; machine.towers[1].stop() = standing still
 
-One whole transport, in small steps of your own clock:
+One whole transport as a film. You own the clock:
 
-    for step in machine.fetch(1, 16):       # or machine.store(1, 16)
-        move machine.parts[step.part] from its .value to step.value within step.seconds, or call machine.pass_plate(step)
+    way = machine.fetch(1, 16)              # or machine.store(1, 16)
+    way.show(3.2)                           # everything stands where it is 3.2 s after the start; call it with growing times
+    way.show(way.seconds)                   # the end
 
-Nothing here takes time or checks rules.
+`way` is also a list of all its steps, for whoever wants to move the parts one by one. Nothing here takes time or checks rules.
 """
 
 import math
@@ -27,12 +28,38 @@ FOLDER = pathlib.Path(__file__).resolve().parent
 
 
 class Step(NamedTuple):
-    """Either a part that moves to a value (mm or degrees), or a plate that changes its carrier (`part` is then "plate")."""
+    """A part moves from `origin` to `value` (mm or degrees); or, if `part` is "plate", a plate changes its carrier."""
     part: str
     value: float = 0
     seconds: float = 0
+    start: float = 0                        # seconds after the start of the transport; two steps may overlap
+    origin: float = 0
     source: Optional[PlateNest] = None
     target: Optional[PlateNest] = None
+
+
+class Transport(List[Step]):
+    """All steps of one transport, in the order in which they begin. One after the other they work too, it only takes longer."""
+
+    def __init__(self, machine: "Cytomat"):
+        super().__init__()
+        self.machine, self._passed = machine, set()
+
+    @property
+    def seconds(self) -> float:
+        return max((step.start + step.seconds for step in self), default=0.0)
+
+    def show(self, time: float) -> None:
+        """Put everything where it is at this time. The times must grow: a plate that was put down is not picked up again."""
+        for number, step in enumerate(self):
+            if time < step.start - 1e-9:
+                continue
+            if step.part != "plate":
+                done = 1.0 if step.seconds <= 0 else min(1.0, (time - step.start) / step.seconds)
+                self.machine.parts[step.part].set_value(step.origin + (step.value - step.origin) * done)
+            elif number not in self._passed:
+                self._passed.add(number)
+                self.machine.pass_plate(step)
 
 
 class Door(TurningPart):
@@ -70,11 +97,20 @@ class ShakingTower(MovingPart):
         angle, r = math.radians(self.value), self.radius if self.shaking else 0
         self.location = self._home + Coordinate(r * math.cos(angle), r * math.sin(angle), 0)
 
+    def _read_place(self) -> None:
+        away = self.location - self._home
+        self.shaking = math.hypot(away.x, away.y) > self.radius / 2
+        self._value = round(math.degrees(math.atan2(away.y, away.x)) % 360, 6) if self.shaking else 0.0
+
 
 class Cytomat(Machine):
     """What both incubators have in common. People open the door at y = 0; the robot comes to the station behind y = 511."""
 
-    ABOVE, BELOW = 3.0, 4.0         # mm: how far the shovel lifts a plate off its place, and how deep it goes in under it (estimate)
+    # mm, all estimates. Between two plates of 18 mm in a tower are 5 mm: the shovel, 2 mm thick, must find room there.
+    BELOW = 2.4                     # the shovel comes in this far under the seat of the plate
+    LIFT_IN_TOWER = 2.5             # and lifts it this far; the next shelf is close above
+    LIFT_AT_STATION = 5.0           # here it must clear the corners of the station, which stand 3 mm higher than the seat
+    TURN_HEIGHT = 222.0             # below 220 the arm would touch the sill of the gate when it turns to the station
 
     def __init__(self, name: str, folder: pathlib.Path):
         super().__init__(name, folder, category="incubator")
@@ -126,74 +162,116 @@ class Cytomat(Machine):
     # ------------------------------------------------------------------------------------------------ places
     def slot(self, tower: int, level: int) -> PlateNest:
         """The place for a plate. Tower 1 is the left one seen from the people's door; level 1 is the lowest."""
+        return self.nests[f"slot_{self.slot_number(tower, level)}"]
+
+    def slot_number(self, tower: int, level: int) -> int:
+        """The number the real machine and PyLabRobot's driver use: tower 1 from below, then tower 2 from below.
+
+        Tower 2 begins at 17 in the C450 (16 levels) and at 22 in the C425 (21 levels). So the same number is another place there.
+        """
         if tower not in (1, 2) or not 1 <= level <= self.levels:
             raise ValueError(f"{self.name} has tower 1 and 2 with levels 1 to {self.levels}, not tower {tower!r}, level {level!r}")
-        return self.nests[f"slot_{(tower - 1) * self.levels + level}"]
+        return (tower - 1) * self.levels + level
+
+    def tower_and_level(self, number: int) -> Tuple[int, int]:
+        """The way back: slot number -> (tower, level)."""
+        if not 1 <= number <= 2 * self.levels:
+            raise ValueError(f"{self.name} has the slots 1 to {2 * self.levels}, not {number!r}")
+        tower, level = divmod(number - 1, self.levels)
+        return tower + 1, level + 1
 
     # ------------------------------------------------------------------------------------------------ transport
-    def _to(self, part: str, value: float, state: Dict[str, float]) -> List[Step]:
-        """A move, with its share of the time the whole way takes. Nothing if the part already stands there."""
-        moving: MovingPart = self.parts[part]
-        way = abs(value - state[part])
-        state[part] = value
-        return [Step(part, value, way / abs(moving.end - moving.start) * moving.motion["seconds"])] if way > 1e-6 else []
+    def _transport(self, first: PlateNest, last: PlateNest, tower: int, level: int) -> Transport:
+        """The way of a plate, in the order seen in the maker's video. `clock` is when the next step begins."""
+        way, clock = Transport(self), 0.0
+        state = {name: self.parts[name].value for name in ("gate", "handler", "lift", "arm", "shovel")}
+        numbers = values(self.spec)
+        grip_time, short_lift = numbers["time to take or put down a plate"], numbers["time of a short lift"]
+        at_gate, out = self.handler.end, self.shovel.end
+        number, seat = self.slot_number(tower, level), self._heights["station"]
 
-    def _transport(self, first: PlateNest, last: PlateNest, tower: int, level: int) -> List[Step]:
-        state = {n: self.parts[n].value for n in ("gate", "handler", "lift", "arm", "shovel")}
-        at_gate = self.handler.end
-        slot_height, seat = self._heights[f"slot_{(tower - 1) * self.levels + level}"], self._heights["station"]
-        steps = self._to("shovel", 0, state)
+        def go(part: str, value: float, seconds: Optional[float] = None, start: Optional[float] = None) -> float:
+            """One move; its time is its share of the whole way. Returns when it is finished."""
+            nonlocal clock
+            moving: MovingPart = self.parts[part]
+            far = abs(value - state[part])
+            if far < 1e-6:
+                return clock
+            if seconds is None:
+                seconds = far / abs(moving.end - moving.start) * moving.motion["seconds"]
+                if part == "lift":
+                    seconds = max(seconds, short_lift)
+            begin = clock if start is None else start
+            way.append(Step(part, value, seconds, begin, state[part]))
+            state[part] = value
+            clock = max(clock, begin + seconds)
+            return begin + seconds
 
-        def go(part, value):
-            steps.extend(self._to(part, value, state))
-
-        def visit(nest, height, take):
-            """In under the plate and up, or in above the place and down."""
-            go("lift", height - self.BELOW if take else height + self.ABOVE)
-            go("shovel", self.shovel.end)
-            if take:
-                go("lift", height)
-                steps.append(Step("plate", source=nest, target=self.shovel_plate))
-                go("lift", height + self.ABOVE)
-            else:
-                go("lift", height)
-                steps.append(Step("plate", source=self.shovel_plate, target=nest))
-                go("lift", height - self.BELOW)
+        def take(nest: PlateNest, height: float, up: float) -> None:
+            """In under the plate, slowly up, and back with it."""
+            go("lift", height - self.BELOW)
+            go("shovel", out)
+            whole = self.BELOW + up
+            go("lift", height, grip_time * self.BELOW / whole)
+            way.append(Step("plate", start=clock, source=nest, target=self.shovel_plate))
+            go("lift", height + up, grip_time * up / whole)
             go("shovel", 0)
 
-        def at_station(take):
-            go("handler", at_gate)                  # only in front of the gate is there room to turn, and only with the gate open
-            go("lift", seat - self.BELOW if take else seat + 8)
-            go("gate", self.gate.end)
-            go("arm", 0)
-            visit(self.station, seat, take)
-            go("lift", seat + 8)
-            go("arm", 180)
-            go("gate", 0)
+        def put(nest: PlateNest, height: float, up: float) -> None:
+            """In above the place, slowly down, and back without the plate."""
+            go("lift", height + up)
+            go("shovel", out)
+            whole = self.BELOW + up
+            go("lift", height, grip_time * up / whole)
+            way.append(Step("plate", start=clock, source=self.shovel_plate, target=nest))
+            go("lift", height - self.BELOW, grip_time * self.BELOW / whole)
+            go("shovel", 0)
 
-        def at_tower(take):
+        def rest() -> None:
+            """From wherever the parts were left: shovel in, arm to the towers, column in front of the gate."""
+            go("shovel", 0)
             if state["arm"] != 180:
                 go("handler", at_gate)
+                go("lift", self.TURN_HEIGHT)
+                if state["arm"] < 90:
+                    go("gate", self.gate.end)
                 go("arm", 180)
-            go("handler", self._tower_x[tower - 1])
-            visit(first if take else last, slot_height, take)
-        if first is self.station:
-            at_station(True)
-            at_tower(False)
-        else:
-            at_tower(True)
-            at_station(False)
-        go("handler", at_gate)
-        go("lift", 300)
-        go("arm", 90)
-        return steps
 
-    def fetch(self, tower: int, level: int) -> List[Step]:
-        """All moves that bring a plate from its slot to the station, in the order seen in the maker's video."""
+        rest()
+        if first is self.station:
+            go("handler", at_gate)
+            go("lift", self.TURN_HEIGHT)
+            go("gate", self.gate.end)
+            go("arm", 0)
+            take(first, seat, self.LIFT_AT_STATION)
+            go("lift", self.TURN_HEIGHT)
+            go("arm", 180)
+            begin = clock
+            go("gate", 0)                                       # closes while the column drives away
+            clock = go("handler", self._tower_x[tower - 1], start=begin)
+            put(last, self._heights[f"slot_{number}"], self.LIFT_IN_TOWER)
+            go("lift", self.TURN_HEIGHT)
+            go("handler", at_gate)
+        else:
+            go("handler", self._tower_x[tower - 1])
+            take(first, self._heights[f"slot_{number}"], self.LIFT_IN_TOWER)
+            go("lift", self.TURN_HEIGHT)                        # first down, then to the side
+            begin = clock
+            go("handler", at_gate)
+            go("gate", self.gate.end, start=begin + 0.2)        # opens while the column still drives
+            go("arm", 0)
+            put(last, seat, self.LIFT_AT_STATION)
+            go("lift", self.TURN_HEIGHT)
+            go("arm", 180)
+            go("gate", 0)
+        return way
+
+    def fetch(self, tower: int, level: int) -> Transport:
+        """All moves that bring a plate from its slot to the station."""
         return self._transport(self.slot(tower, level), self.station, tower, level)
 
-    def store(self, tower: int, level: int) -> List[Step]:
-        """All moves that bring a plate from the station to a slot."""
+    def store(self, tower: int, level: int) -> Transport:
+        """All moves that bring a plate from the station to a slot. The video shows only its first half; the rest is `fetch` backwards."""
         return self._transport(self.station, self.slot(tower, level), tower, level)
 
     @staticmethod
@@ -214,7 +292,10 @@ class CytomatC450(Cytomat):
 
 
 class CytomatC425(Cytomat):
-    """Cytomat 2 C425-LiN, 4 to 25 °C, with two plain stackers: 2 x 21 slots of 23 mm. The maker sells no Tower Shaker for it."""
+    """Cytomat 2 C425-LiN, 4 to 25 °C, here with two plain stackers: 2 x 21 slots of 23 mm.
+
+    Thermo's order lists offer the Tower Shaker for the C450 and C470 only; its brochure of 2025 marks the C425 as able too.
+    """
 
     def __init__(self, name: str = "cytomat_c425"):
         super().__init__(name, FOLDER / "c425")
