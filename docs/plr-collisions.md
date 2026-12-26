@@ -47,20 +47,23 @@ Contacts that are meant. This is the whole list (`_meant` in `src/cell/control/c
 |---|---|---|---|
 | fingers | the plate at the place | touch | they stand 3 mm beside it, and then close on it |
 | plate | what it stands on | touch | it is put down there |
-| fingers | the same | 3 mm | they pass 3.5 mm above it |
-| plate | the picture reader, at its own place | 3 mm | it stands 3.1 mm in front of it |
-| hand | the centrifuge's opening, while its door is open for this bucket | touch | it goes in there |
-| fingers | the lip in this opening | **may go in** | a known fault: a flat plate needs other fingers than ours |
+| plate | corners and pins around the place | touch | they hold it, with 0.4 mm of play |
+| fingers | the same | 1 mm | they pass above them, 2 mm at the capper |
+| plate | higher parts of the machine at this place | 1.5 mm | it stands right in front of the machine, 1.9 mm at the freezer |
+| hand | the opening of the centrifuge, while its door is open for this bucket | 0.4 mm | it goes in 5 mm beside its sides, just above the lip |
+| fingers | the two round ends of the centrifuge's lip | **may go in** | a known fault: a flat plate needs other fingers than ours |
+| fingers | the four corners of the sealer's adapter for flat plates | **may go in** | the same fault |
 
 Everything nearer than this is reported. Each line has a test that fails if the exception becomes wider.
 
 ## What it does not check
 
-- **Boxes, not real shapes.** Also the STARlet and the arm, which look real in the viewer, are boxes for the check. The two links are cut into 8 short boxes
-  each, because of their round ends. The centrifuge has 13 boxes around its real opening. All other machines and shelves are one plain box. The
-  STARlet has three handles that stand out 7 mm in front of its box; the arm does not get there.
-- **Inside the centrifuge:** its walls, its floor and the plates are known. The buckets and the arms of the rotor are not.
-- **Doors and trays.** Only the centrifuge's door is known. No other door swings, no tray comes out.
+- **Boxes, not real shapes.** What you see and what is checked are two things. The machines and racks look real in the viewer; for the check each one is a
+  small number of boxes: its housing, and what stands around the plate. They come from `solid` in the `spec.json` of the 3D models
+  (`src/cell/control/machine_models.py`). The two links of the arm are cut into 8 short boxes each, because of their round ends.
+- **Inside the centrifuge:** its walls, its floor, the rotor's beam and the plates are known. The buckets are not.
+- **Doors and trays.** The check knows only the centrifuge's door as open or shut. All trays count as out all the time, also while the picture shows them inside.
+  The doors for people count as shut.
 - **Only the arm moves.** The pipetting robot's own arm, the incubator's shovel and the stacker are not checked. A movement is looked at before it
   begins: a plate that another machine puts into the way after that is not seen.
 - **The arm without a plate against itself.** PyLabRobot refuses moves into its own column. Between other parts of the arm nobody looks.
@@ -75,7 +78,13 @@ Everything nearer than this is reported. Each line has a test that fails if the 
    that plate. These two ways are taken out of the room files (`export.py`); the other four are free.
 2. **PyLabRobot's STARlet stood on our two plate spots.** It comes with a housing on its left side (265 mm), unless one says no. Our design has this
    side open. The simulated room now says so.
-3. **Close, but free:** the forearm passes 4.5 mm beside the STARlet's corner on the way to `robot.in`. So `tour` and `sample_and_read` end with this
+3. **The machines as they really are** (their 3D models came later than the layout) brought four more findings:
+   - Straight fingers 3.5 mm above the seat of the plate hit the pins and corners that hold it in the Tecan reader, the capper and the sealer. The arm now grips
+     25 mm above the seat, not 20, and the fingers pass 8.5 mm above it.
+   - On the way to the picture reader from rail 320, the gripper would go 28 mm into the station of the warm incubator. This way is taken out.
+   - The stacker's robot lays a plate along the room, not across. The arm now takes it by its long sides there.
+   - The corners of the sealer's adapter are 13 mm high. The arm goes in above them and down, but beside a 14 mm plate its fingers are still in them.
+4. **Close, but free:** the forearm passes 4.5 mm beside the STARlet's corner on the way to `robot.in`. So `tour` and `sample_and_read` end with this
    note. In room F a finger passes 3 mm beside a plate at `turn.right`, for one position of the rail.
 
 Checked: every way to every place in both rooms, except the waste bin (`tests_cell/test_collisions_ways.py`, slow, about 2 minutes). `tour`,

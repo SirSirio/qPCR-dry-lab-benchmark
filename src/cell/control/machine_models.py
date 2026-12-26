@@ -52,22 +52,16 @@ def stand_up(machine: str, room: Room, parent: Resource, name: str | None = None
 
 # ---- solid shapes, only for the collision check. All numbers: mm in the frame of the machine, x0, y0, z0, x1, y1, z1
 
-BODIES = {              # the housing. The arm reaches into none of them, so they need no opening; except the centrifuge
+BODIES = {              # the housing, where `solid` in spec.json lists only what is near the plate. There is no opening in them that the arm uses
     "incubator": {"cabinet": (0, 0, 0, 572, 511, 905)},
     "cold": {"cabinet": (0, 0, 0, 572, 511, 905)},
     "centrifuge": {"base": (0, 0, 0, 400, 400, 220), "back": (0, 218, 0, 400, 400, 381)},
-    "camera_reader": {"housing": (0, 0, 0, 416, 514, 445)},
+    "camera_reader": {"housing": (0, 60, 0, 416, 514, 445), "front, upper part": (25, 17, 330, 388, 60, 445)},     # the plate stands 5 mm under its front
     "tecan": {"housing": (0, 0, 0, 425, 457, 253)},
     "sealer": {"housing": (0, 0, 0, 230, 507, 276)},
     "capper": {"housing": (0, 0, 0, 256, 464, 340)},
     "freezer": {},            # its own list has the whole housing
     "stacker": {"housing": (0, 0, 0, 864, 214, 1260), "cable flap": (-11, 138, 192, 0, 201, 241)}}
-AROUND_THE_PLACE = {    # until spec.json of the model has a list `solid`: then that one counts
-    "camera_reader": {      # cytation-report: carrier out
-        "carrier": (181, -135, 170, 291, 0, 189), "edge of the carrier, left": (181, -135, 189, 193, -32, 192),
-        "edge of the carrier, right": (279, -135, 189, 291, -32, 192), "edge of the carrier, front": (181, -135, 189, 291, -131.5, 192),
-        "rail of the carrier, left": (181, -32, 189, 191.5, 0, 202.4), "rail of the carrier, right": (280.5, -32, 189, 291, 0, 202.4),
-        "open flap": (164.5, -55, 143, 308, 0, 183)}}
 SHUT_DOOR = "shut door"
 LEG = 19                # mm, one leg of a corner guide: `guides` in container_room/build.py
 PLAY = 0.4              # mm between a plate and the corners around it
@@ -106,7 +100,7 @@ def solid_shape(machine: str, model: Machine) -> dict[str, tuple]:
         place, nest = machines.plate_place(machine), machines.STANDS[machine].nest
         lies = next(entry for entry in model.spec["hand_over"] if entry["name"] == nest).get("turn", 0) % 180 == 90
     listed = [(entry["what"], tuple(entry["box"])) for entry in model.spec.get("solid", []) + (model.spec["solid_with_adapter"] if machine == "sealer" else [])]
-    for what, box in listed or AROUND_THE_PLACE.get(machine, {}).items():
+    for what, box in listed:
         pieces += [(what, box)] if machine == "stacker" else [(what, part) for part in without_the_plate(box, *place, lies)]
     for what, box in pieces:
         name = next(name for name in (what, *(f"{what} {k}" for k in range(2, 99))) if name not in shape)

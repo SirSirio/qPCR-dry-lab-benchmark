@@ -104,7 +104,7 @@ class ArmWatch:
             # centrifuge at its round ends (17 mm), and the corners of the sealer's adapter for flat plates (13 mm). Fingers that hang below
             # the hand would fit. Until ours has such fingers, these two parts may be there, and nothing else.
             allowed += [Allowed(name, fingers, enter=True, why="see above: the arm needs other fingers") for name in corners + walls
-                        if "black lip" in name and "corner" in name or "corner of adapter B, short side" in name]
+                        if "black lip" in name and "corner" in name or "corner of adapter B" in name]
             if is_bucket(spot.name) and self._room.at_door == spot.name:
                 allowed += [Allowed(name, parts, nearest=0.4, why="the hand goes in through the open door, 5 mm beside its sides, just above the lip") for name in corners + walls]
         return allowed

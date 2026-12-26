@@ -11,7 +11,7 @@ from pylabrobot.resources import Coordinate, Resource
 
 from src.cell.control.arm import CollisionAhead
 from src.cell.control.names import readable
-from src.cell.rooms.room import Room, driver_joints
+from src.cell.rooms.room import GRIP_ABOVE_SEAT, Room, driver_joints
 from tests_cell.simulated_bench import simulated        # noqa: F401 (a fixture)
 
 
@@ -19,22 +19,24 @@ def push(thing: Resource, x=0.0, y=0.0, z=0.0) -> None:
     thing.location += Coordinate(x, y, z)
 
 
-async def test_a_tray_that_is_2_mm_too_high_for_the_fingers(simulated):
+PIN = "tecan: pin beside the plate, tray out"         # 4.1 mm above the seat of the plate; the fingers pass 8.45 mm above the seat
+
+
+async def test_a_pin_that_is_2_mm_too_high_for_the_fingers(simulated):
     async def experiment(lab, tree):
-        push(tree.tree.get_resource("tecan_tray (box)"), z=3.45 + 2)
-        with pytest.raises(CollisionAhead, match="finger would hit the tray of the Tecan reader"):
+        push(tree.unseen.get_resource(PIN), z=4.35 + 2)
+        with pytest.raises(CollisionAhead, match=r"finger would hit the Tecan reader \(pin beside the plate"):
             await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
     await simulated("g", {"P1": "tecan"}, experiment)
 
 
-async def test_a_tray_that_is_a_little_too_high_is_told(simulated):
-    """The fingers pass 3.45 mm above it. With 2 mm less they still pass, but it is no longer what was meant."""
+async def test_a_pin_that_is_a_little_too_high_is_told(simulated):
+    """The fingers would still pass, but only 0.5 mm above it. That is no longer what was meant."""
     async def experiment(lab, tree):
-        push(tree.tree.get_resource("tecan_tray (box)"), z=2)
+        push(tree.unseen.get_resource(PIN), z=4.35 - 0.5)
         await lab.arm.pick("P1", lab.room.spot("tecan"), "short")
         assert {(found["kind"], found["thing"]) for found in lab.arm.watch.reported} == {
-            ("very close", "the tray of the Tecan reader"),         # the fingers: 1.45 mm
-            ("stands in", "the tray of the Tecan reader")}          # the plate, which is 2 mm deep in it now, and may leave
+            ("very close", "the Tecan reader (pin beside the plate, tray out)")}
     await simulated("g", {"P1": "tecan"}, experiment)
 
 
@@ -59,19 +61,20 @@ async def test_a_plate_that_stands_crooked_in_the_bucket_of_the_centrifuge(simul
 
 async def test_a_reader_that_stands_2_mm_in_the_place(simulated):
     async def experiment(lab, tree):
-        push(tree.tree.get_resource("cytation5 (box)"), y=-3.1 - 2)
+        push(tree.unseen.get_resource("camera_reader: carrier, wall behind the plate"), y=-1.6 - 2)
         await lab.arm.pick("P1", lab.room.spot("turn.middle"), "long")
         with pytest.raises(CollisionAhead, match="plate P1 would hit the picture reader"):
             await lab.arm.place("P1", lab.room.spot("camera_reader"), "long")
     await simulated("g", {"P1": "turn.middle"}, experiment)
 
 
-@pytest.mark.parametrize("part, by, hit", [("cover", (0, 0, -75), "plate P1 would hit the centrifuge"), ("left2", (75, 0, 0), "finger would hit the centrifuge")])
+@pytest.mark.parametrize("part, by, hit", [
+    ("roof of the chamber", (0, 0, -45), "finger would hit the centrifuge"), ("housing right of the opening 2", (30, 0, 0), "would hit the centrifuge")])
 async def test_the_centrifuge_is_open_only_where_it_is_open(simulated, part, by, hit):
     """Its cover and its sides are no part of the exception for the lip."""
     async def experiment(lab, tree):
         await lab.machines["centrifuge"].present(1)
-        push(tree.unseen.get_resource(f"centrifuge_{part}"), *by)
+        push(tree.unseen.get_resource(f"centrifuge: {part}"), *by)
         with pytest.raises(CollisionAhead, match=hit):
             await lab.arm.pick("P1", lab.room.spot("centrifuge.bucket1"), "short")
     await simulated("g", {"P1": "centrifuge.bucket1"}, experiment)
@@ -84,7 +87,7 @@ async def test_all_exceptions_are_for_the_hand_and_for_the_place(simulated):
         await lab.machines["centrifuge"].present(1)
 
         def joints(way_joints, spot, rail):
-            rail, z, shoulder, elbow, wrist = driver_joints(rail, spot.seat + 20, *way_joints)
+            rail, z, shoulder, elbow, wrist = driver_joints(rail, spot.seat + GRIP_ABOVE_SEAT, *way_joints)
             return {Axis.RAIL: rail, Axis.BASE: z, Axis.SHOULDER: shoulder, Axis.ELBOW: elbow, Axis.WRIST: wrist, Axis.GRIPPER: 91}
         for place in ("tecan", "camera_reader", "turn.middle", "centrifuge.bucket1"):
             spot = lab.room.spot(place)
@@ -94,14 +97,27 @@ async def test_all_exceptions_are_for_the_hand_and_for_the_place(simulated):
             assert near, place
             for rule in near + swing:
                 assert rule.why and rule.parts is not None and not rule.parts & rest_of_the_arm, (place, rule)
-                assert not rule.enter or rule.name.startswith("centrifuge_lip"), (place, rule)
+                assert not rule.enter or "black lip" in rule.name and "corner" in rule.name, (place, rule)
             assert {rule.name for rule in near} & {"P1", "P2"} or place != "tecan"
             for rule in swing:              # on the way there only the shelf below may be near, not the plate and not the machine
-                assert rule.name.endswith("(box)") and not rule.enter and "cytation5 (box)" != rule.name, (place, rule)
+                x, y, _, wide, deep, _ = tree.solids[rule.name]
+                assert not rule.enter and x <= spot.x <= x + wide and y <= spot.y <= y + deep, (place, rule)
     await simulated("g", {"P1": "tecan", "P2": "turn.middle"}, experiment)
 
 
 # ---- the plate in the jaws
+
+async def test_the_fingers_may_be_in_the_corners_of_the_sealers_adapter_and_nothing_else_may(simulated):
+    """The other thing that needs better fingers. Not the plate, not the gripper, and not a corner that stands wrong for the plate."""
+    async def experiment(lab, tree):
+        await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
+        await lab.arm.place("P1", lab.room.spot("sealer"), "short")
+        assert lab.arm.watch.reported == []
+        push(tree.unseen.get_resource("sealer: corner of adapter B, short side"), x=-3)
+        with pytest.raises(CollisionAhead, match="plate P1 would hit the sealer"):
+            await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
+    await simulated("g", {"P1": "sealer"}, experiment)
+
 
 async def test_a_thing_that_only_the_plate_reaches(simulated):
     """The plate stands out 47 mm beyond the fingers. A cable hangs there."""
@@ -177,5 +193,6 @@ async def test_the_time_and_the_advice(simulated):
 def test_every_thing_of_the_room_has_a_name_for_people(version):
     room = Room.load(version)
     for name in room.boxes:
-        assert readable(f"{name} (box)"), name
-    assert readable("rackB_shelf1000 (box)") == "the shelf at 1000 mm in rack B" and readable("forgotten box") is None
+        assert readable(name), name
+    assert readable("tecan: open flap, tray out 2") == "the Tecan reader (open flap, tray out)"
+    assert readable("rackB_shelf1000") == "the shelf at 1000 mm in rack B" and readable("forgotten box") is None
