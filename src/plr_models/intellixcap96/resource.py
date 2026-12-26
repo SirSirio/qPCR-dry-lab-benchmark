@@ -19,6 +19,7 @@ import pathlib
 from typing import Dict, Iterable, List, Optional
 
 from pylabrobot.resources import Coordinate, Resource, ResourceHolder
+from pylabrobot.resources.itemized_resource import ItemizedResource
 from pylabrobot.resources.tube import Tube, TubeBottomType
 from pylabrobot.resources.tube_rack import TubeRack
 from pylabrobot.resources.utils import create_ordered_items_2d
@@ -44,19 +45,44 @@ class SwingDoor(SlidingPart):
 class ScrewCap(Resource):
     """One screw cap. It sits on a tube or hangs under the head; its parent says where."""
 
-    def __init__(self, name: str, position: str):
-        size = _labware("cap")
-        super().__init__(name, *size, category="tube_cap", model="LVL SAFE screw cap XT")
-        self.position = position            # the tube it came from, for example "A1"
+    def __init__(self, name: str, size_x: float, size_y: float, size_z: float, category: str = "tube_cap",
+                 model: str = "LVL SAFE screw cap XT", **more):
+        super().__init__(name, size_x, size_y, size_z, category=category, model=model, **more)
         self.mesh = mesh(FOLDER / "cap.glb")
+
+    @property
+    def position(self) -> str:
+        """The tube it came from, for example "A1"."""
+        return self.metadata["position"]
 
     def turn_to(self, degrees: float) -> None:
         """Turn about its own middle. Positive = counter-clockwise from above = unscrewing."""
         self.rotate_to(z=degrees % 360, pivot_coordinate=self.get_anchor("c", "c", "b"))
 
 
+class LvlTube(Tube):
+    """One LVL SAFE MX500 tube."""
+
+    def __init__(self, *args, **more):
+        super().__init__(*args, **more)
+        self.mesh = mesh(FOLDER / "tube.glb")
+
+
 class LvlTubeRack(TubeRack):
     """An LVL SAFE MX500 rack: 96 tubes of 0.5 mL with external thread. A1 is at the back on the left."""
+
+    def __init__(self, name: str, size_x: float, size_y: float, size_z: float, ordered_items=None, ordering=None,
+                 category: str = "tube_rack", model: str = "LVL SAFE MX500 rack", **more):
+        if ordered_items is None and ordering is not None:
+            # A rack from a file brings its places later, as children. PyLabRobot's TubeRack does not know `ordering` yet.
+            ItemizedResource.__init__(self, name, size_x, size_y, size_z, ordering=ordering, category=category, model=model, **more)
+        else:
+            super().__init__(name, size_x, size_y, size_z, ordered_items=ordered_items, category=category, model=model)
+        self.mesh = mesh(FOLDER / "rack.glb")
+
+    def assign_child_resource(self, resource: Resource, location: Optional[Coordinate] = None, reassign: bool = True):
+        resource.mesh = mesh(NOTHING)           # a place for a tube: without this the viewer draws a box there
+        return super().assign_child_resource(resource, location=location, reassign=reassign)
 
     def cap_on(self, position: str) -> Optional[ScrewCap]:
         """The cap on this tube, or None when the tube is open."""
@@ -178,16 +204,13 @@ def lvl_mx500_rack(name: str, capped: bool = True) -> LvlTubeRack:
     holders = create_ordered_items_2d(
         ResourceHolder, 12, 8, dx=size_x / 2 - 5.5 * pitch - tube_x / 2, dy=size_y / 2 - 3.5 * pitch - tube_y / 2, dz=floor,
         item_dx=pitch, item_dy=pitch, name_prefix=name, size_x=tube_x, size_y=tube_y, size_z=0)
-    rack = LvlTubeRack(name, size_x, size_y, size_z, ordered_items=holders, model="LVL SAFE MX500 rack")
-    rack.mesh = mesh(FOLDER / "rack.glb")
+    rack = LvlTubeRack(name, size_x, size_y, size_z, ordered_items=holders)
     cap_x, cap_y, cap_z = _labware("cap")
     for position, holder in holders.items():
-        holder.mesh = mesh(NOTHING)
-        tube = Tube(f"{name}_tube_{position}", tube_x, tube_y, tube_z, max_volume=v["tube working volume"],
-                    material_z_thickness=v["tube bottom thickness"], model="LVL SAFE MX500 tube", bottom_type=TubeBottomType.U)
-        tube.mesh = mesh(FOLDER / "tube.glb")
+        tube = LvlTube(f"{name}_tube_{position}", tube_x, tube_y, tube_z, max_volume=v["tube working volume"],
+                       material_z_thickness=v["tube bottom thickness"], model="LVL SAFE MX500 tube", bottom_type=TubeBottomType.U)
         holder.assign_child_resource(tube)
         if capped:
-            tube.assign_child_resource(ScrewCap(f"{name}_cap_{position}", position),
+            tube.assign_child_resource(ScrewCap(f"{name}_cap_{position}", cap_x, cap_y, cap_z, metadata={"position": position}),
                                        location=Coordinate((tube_x - cap_x) / 2, (tube_y - cap_y) / 2, v["tube height with cap"] - cap_z))
     return rack

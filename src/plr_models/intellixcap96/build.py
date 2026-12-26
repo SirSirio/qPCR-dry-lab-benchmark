@@ -25,22 +25,26 @@ ROWS = [CENTRE + (i - 3.5) * PITCH for i in range(8)]
 
 bt.start()
 SHELL = bt.paint("shell_white", (0.80, 0.80, 0.79), roughness=0.38)
-BLACK = bt.paint("glossy_black", (0.010, 0.011, 0.014), roughness=0.16)
+BLACK = bt.paint("glossy_black", (0.006, 0.0065, 0.009), roughness=0.16, shine=0.5)
 SMOKED = bt.paint("tinted_glass", (0.040, 0.034, 0.027), roughness=0.10, opacity=0.34)
-DECK = bt.paint("deck_black", (0.022, 0.022, 0.024), roughness=0.50)
+DECK = bt.paint("deck_black", (0.016, 0.016, 0.017), roughness=0.50, shine=0.4)
 SILL = bt.paint("sill_grey", (0.13, 0.125, 0.12), metallic=0.4, roughness=0.5)
 WALL = bt.paint("inner_wall", (0.50, 0.47, 0.42), roughness=0.60)
-CAVE = bt.paint("inner_dark", (0.030, 0.030, 0.032), roughness=0.80)
-REAR = bt.paint("rear_grey", (0.085, 0.085, 0.092), roughness=0.55)
+CAVE = bt.paint("inner_dark", (0.030, 0.030, 0.032), roughness=0.80, shine=0)
+REAR = bt.paint("rear_grey", (0.070, 0.070, 0.077), roughness=0.55, shine=0.5)
 SHEET = bt.paint("sheet_metal", (0.50, 0.485, 0.45), metallic=0.35, roughness=0.42)
+SHEET_LIGHT = bt.paint("sheet_light", (0.62, 0.595, 0.55), metallic=0.35, roughness=0.42)
+SHEET_DARK = bt.paint("sheet_dark", (0.42, 0.41, 0.385), metallic=0.35, roughness=0.42)
 TRAY = bt.paint("machined_tray", (0.58, 0.585, 0.58), metallic=0.4, roughness=0.40)
+SEAM = bt.paint("seam_grey", (0.22, 0.22, 0.22), roughness=0.8, shine=0)
 SCREEN = bt.paint("screen_glass", (0.004, 0.005, 0.009), roughness=0.12)
 LILAC = bt.paint("screen_lilac", bt.from_hex("#9d94cf"), glow=0.6)
 WHITE = bt.paint("screen_white", (0.75, 0.75, 0.78), glow=0.6)
 PLAY = bt.paint("screen_green", bt.from_hex("#2fae2f"), glow=0.6)
+WOOD = bt.paint("screen_tan", bt.from_hex("#d8b470"), glow=0.6)
 CAP = bt.paint("lvl_blue", bt.from_hex("#1f7fe0"), roughness=0.45)
 CLEAR = bt.paint("clear_plastic", (0.72, 0.75, 0.78), roughness=0.15, opacity=0.40)
-RACK = bt.paint("rack_black", (0.014, 0.014, 0.016), roughness=0.38)
+RACK = bt.paint("rack_black", (0.010, 0.010, 0.012), roughness=0.38, shine=0.5)
 FILM = bt.paint("orange_film", (0.32, 0.085, 0.01), roughness=0.3)
 LOUDNESS = 1.0
 for lamp, colour in (("green", (0.02, 0.72, 0.34)), ("orange", (0.80, 0.27, 0.01)), ("red", (0.78, 0.015, 0.01))):
@@ -83,31 +87,35 @@ glass_y, glass_top = v["front glass y"], v["front glass top"]
 top, bottom, edge = v["housing top"], v["housing bottom"], v["housing edge radius"]
 rear_y = v["rear panel y"]
 
-shell = bt.box("shell", (W, D, top - bottom), (0, 0, bottom), edge, 3, SHELL)
-bt.cut(shell, span("inside", (left, right), (glass_y - 3, rear_y + 3), (-5, glass_top)), inside=CAVE)
+shell = bt.box("shell", (W, D, top + 40), (0, 0, -40), edge, 3, SHELL)
+bt.cut(shell, span("floor", (-5, W + 5), (-5, D + 5), (-50, bottom)), inside=SHELL)
+bt.cut(shell, span("inside", (left, right), (glass_y - 3, rear_y + 3), (0, glass_top)), inside=CAVE)
 bt.cut(shell, funnel(edge - 1, left, -1, glass_y, top - edge + 1, glass_top), inside=SHELL)
 bt.cut(shell, funnel(edge - 1, left, D + 1, rear_y, top - edge + 1, glass_top), inside=SHELL)
 seam_z, seam_y = v["side seam z"], v["side seam y"]
 slot_y, slot_z, slot = v["light slot y"], v["light slot z"], v["light slot height"] / 2
 inner_y = v["inner light line y"]
 for a, b in ((-1, 1.2), (W - 1.2, W + 1)):
-    bt.cut(shell, span("seam", (a, b), (2, seam_y), (seam_z - 0.4, seam_z + 0.4)), inside="dark_inside")
-    bt.cut(shell, span("seam", (a, b), (seam_y - 0.4, seam_y + 0.4), (5, seam_z + 0.4)), inside="dark_inside")
+    bt.cut(shell, span("seam", (a, b), (2, seam_y), (seam_z - 0.35, seam_z + 0.35)), inside=SEAM)
+    bt.cut(shell, span("seam", (a, b), (seam_y - 0.35, seam_y + 0.35), (5, seam_z + 0.35)), inside=SEAM)
     bt.cut(shell, span("notch", (a, b), (seam_y - 3, seam_y + 0.5), tuple(v["side notch z"])), inside="dark_inside")
 for a, b in ((-1, left + 1), (right - 1, W + 1)):
-    bt.cut(shell, span("seam", (a, b), (-1, glass_y + 1), (seam_z - 0.4, seam_z + 0.4)), inside="dark_inside")
+    bt.cut(shell, span("seam", (a, b), (-1, glass_y + 1), (seam_z - 0.35, seam_z + 0.35)), inside=SEAM)
     bt.cut(shell, span("slot", (a, b), tuple(slot_y), (slot_z - slot, slot_z + slot)), inside="dark_inside")
-for a, b in ((left - 6, left + 1), (right - 1, right + 6)):
-    bt.cut(shell, span("line", (a, b), tuple(inner_y), (slot_z - slot, slot_z + slot)), inside="dark_inside")
 body.append(shell)
-body += both(span("slot unlit", (1, left - 1), (slot_y[0] + 0.6, slot_y[1] - 0.6), (slot_z - 1.1, slot_z + 1.1), material="lamp_off"))
-body += both(span("line unlit", (left - 4.6, left - 0.7), (inner_y[0] + 0.6, slot_y[0]), (slot_z - 1.1, slot_z + 1.1), material="lamp_off"))
+body += both(span("slot unlit", (1.6, left - 1), (slot_y[0] + 0.6, slot_y[1] - 0.6), (slot_z - 1.1, slot_z + 1.1), material="lamp_off"))
+line_x, line_z = v["inner light line x"], v["inner light line z"]
+ledge = span("light ledge", (left + 0.2, line_x), (inner_y[0] - 2, inner_y[1] + 1), (line_z - 7, line_z + 27), material=CAVE)
+bt.cut(ledge, span("groove", (line_x - 4, line_x + 1), tuple(inner_y), (line_z - slot, line_z + slot)), inside="dark_inside")
+body += both(ledge)
+body += both(span("line unlit", (line_x - 3.5, line_x - 1.4), (inner_y[0] + 0.6, inner_y[1] - 0.6), (line_z - 1.1, line_z + 1.1), material="lamp_off"))
 
 # Base, feet, deck and the front sill
 x0, x1 = v["base plate x"]
 base_top = bottom + 0.2
 body.append(bt.extrude("base", [(x0 + 8, 4), (x1 - 8, 4), (x1, 12), (x1, v["base plate y"][1]), (x0, v["base plate y"][1]), (x0, 12)],
-                       base_top - v["base plate bottom"], (0, 0, v["base plate bottom"]), edge=0.6, material=DECK))
+                       9.0 - v["base plate bottom"], (0, 0, v["base plate bottom"]), edge=0.6, material=DECK))
+body.append(span("base step", (x0 + 2, x1 - 2), (v["sill front y"], v["base plate y"][1] - 2), (8.5, base_top), material=DECK))
 body.append(bt.feet([(x, y) for x in v["feet x"] for y in v["feet y"]], v["foot radius"], v["base plate bottom"] + 0.5))
 deck, channel = v["deck top"], v["channel x"]
 sill_y = v["sill front y"]
@@ -134,20 +142,22 @@ for height in (40, 112, 138):
 (near, far), (y_near, y_far) = v["inner wall angle x"], v["inner wall y"]
 walls = both(bt.extrude("side wall", [(left + 0.2, y_near), (near, y_near), (far, y_far), (far, y_far + 1.5), (left + 0.2, y_far + 1.5)],
                         300 - deck, (0, 0, deck - 0.2), material=WALL))
-body += walls
+body += bt.shade(walls, 0.75)
+inside = []
 for y, z in ((96, 50), (96, 66), (96, 104)):
     x = near + (far - near) * (y - y_near) / (y_far - y_near)
     body += both(bt.screw((x - 0.2, y, z), (1, -0.13, 0), 2.0, 0.6, "dark_metal"))
 back = v["back wall y"]
-body.append(span("back wall", (left + 0.2, right - 0.2), (back, back + 3), (30, 300), material=CAVE))
+inside.append(span("back wall", (left + 0.2, right - 0.2), (back, back + 3), (30, 300), material=CAVE))
 rail_y, rail_low = v["rail y"], v["rail bottom"]
 for x in v["rail x"]:
-    body.append(span("rail", (x - 4.3, x + 4.3), (rail_y, rail_y + 14), (rail_low, 299), radius=0.5, segments=1, material="aluminium"))
-body.append(span("cross plate", (63, 197), (rail_y + 16, rail_y + 20), (79.5, 108), material="aluminium"))
-body.append(bt.cylinder("spindle", 4, 230, (122, rail_y + 9, 60), sides=20, material="brushed_steel"))
-body.append(bt.cylinder("motor", 21, 34, (98, rail_y + 42, 42), edge=1.5, sides=36, material="light_grey"))
-body.append(bt.cylinder("pulley", 19, 8, (98, rail_y + 42, 77), edge=1, sides=36, material="dark_metal"))
-body.append(span("motor bracket", (124, 148), (rail_y + 30, rail_y + 56), (40, 78), radius=1, segments=1, material="dark_metal"))
+    inside.append(span("rail", (x - 4.3, x + 4.3), (rail_y, rail_y + 14), (rail_low, 299), radius=0.5, segments=1, material=SHEET))
+inside.append(span("cross plate", (63, 197), (rail_y + 16, rail_y + 20), (79.5, 108), material=SHEET))
+inside.append(bt.cylinder("spindle", 4, 230, (122, rail_y + 9, 60), sides=20, material="brushed_steel"))
+inside.append(bt.cylinder("motor", 26, 34, (98, rail_y + 42, 42), edge=1.5, sides=36, material="light_grey"))
+inside.append(bt.cylinder("pulley", 24, 8, (98, rail_y + 42, 77), edge=1, sides=36, material="dark_metal"))
+inside.append(span("motor bracket", (124, 148), (rail_y + 30, rail_y + 56), (40, 78), radius=1, segments=1, material="dark_metal"))
+body += bt.shade(inside, 0.4)
 
 # The black front: opaque print above, tinted glass below it, screen, print
 print_low = v["black print bottom"]
@@ -159,7 +169,7 @@ for z in v["print stripes"]:
 body.append(bt.panel("screen glass", sx1 - sx0, sz1 - sz0, ((sx0 + sx1) / 2, glass_y, (sz0 + sz1) / 2), thick=0.15, corner=2, edge=0, material=SCREEN))
 for words, what in (("INTELLIXCAP 96", "name print"), ("AZENTA", "maker print")):
     (a, b), (low, high) = v[f"{what} x"], v[f"{what} z"]
-    body.append(fit(bt.text(words, high - low, (a, glass_y, (low + high) / 2), align="left", material="print_white", bold=0.2), a, b))
+    body.append(fit(bt.text(words, high - low, (a, glass_y, (low + high) / 2), align="left", material="print_white"), a, b))
 a, b = v["maker print x"]
 body.append(fit(bt.text("LIFE SCIENCES", 1.7, (a, glass_y, 243.8), align="left", material="print_white", detail=1), a, a + 21))
 
@@ -220,7 +230,7 @@ for a, b, axis in ((bx0, kx0, "-x"), (bx1, kx1, "x")):
     door.append(bt.cylinder("knob", 3.6, abs(b - a), (a, pin_y, pin_z), axis, 1.2, 20, material="brushed_steel"))
 ay0, ay1 = v["door arm y closed"]
 arm_top = v["door arm top above door bottom"]
-hook = [(pin_y - 5, bz0), (24, bz0), (38, bz0 + 5), (ay1, bz0 + 17), (ay1, arm_top - 28), (ay1 + 2.5, arm_top - 18), (ay1 + 1, arm_top - 6),
+hook = [(pin_y - 5, bz0), (15, bz0), (18, bz0 + 4.5), (38, bz0 + 8), (ay1, bz0 + 19), (ay1, arm_top - 28), (ay1 + 2.5, arm_top - 18), (ay1 + 1, arm_top - 6),
         (ay1 - 6, arm_top), (ay0 + 3, arm_top - 2), (ay0 + 0.7, arm_top - 13), (ay0 + 0.7, bz0 + 24), (ay0 - 3, bz0 + 15), (20, bz0 + 11), (pin_y - 5, bz0 + 11)]
 ax0, ax1 = v["door arm x"]
 arm = bt.soften(bt.extrude("arm", hook, ax1 - ax0, (ax0, 0, low), "x", material="black_plastic"), 0.6, 1, 50)
@@ -282,11 +292,13 @@ fx0, fx1 = v["frame x"]
 f_top, f_y = v["frame top"], v["frame front y"]
 bends, bend_y = v["frame bend heights"], v["frame bend y"]
 front = [(f_y, f_top), *zip(bend_y, bends)]
-frame = bt.extrude("frame", front + [(y + 2.6, z) for y, z in reversed(front)], fx1 - fx0, (fx0, 0, 0), "x", material=SHEET)
 (oz0, oz1), chamfer = v["frame opening z"], v["frame opening chamfer z"]
 sx0, sx1 = v["frame opening bottom x"]
-bt.cut(frame, bt.extrude("opening", [(ox0, oz1), (ox0, chamfer), (sx0, oz0), (sx1, oz0), (ox1, chamfer), (ox1, oz1)], 40, (0, 40, 0), "y"), inside=SHEET)
-head.append(bt.soften(frame, 0.4, 1, 60))
+opening = bt.extrude("opening", [(ox0, oz1), (ox0, chamfer), (sx0, oz0), (sx1, oz0), (ox1, chamfer), (ox1, oz1)], 40, (0, 40, 0), "y")
+for (y_a, z_a), (y_b, z_b), tone in zip(front, front[1:], (SHEET, SHEET_LIGHT, SHEET_DARK)):
+    face = bt.extrude("frame", [(y_a, z_a - 0.02), (y_b, z_b + 0.02), (y_b + 2.6, z_b + 0.02), (y_a + 2.6, z_a - 0.02)], fx1 - fx0, (fx0, 0, 0), "x", material=tone)
+    head.append(bt.cut(face, opening, inside=tone, keep=True))
+bt.delete(opening)
 head += both(span("cheek", (fx0, fx0 + 2.2), (f_y + 2, back_y - 10), (bends[1], f_top), material=SHEET))
 for x in v["frame screw x"]:
     head.append(bt.screw((x, f_y, v["frame screw z"]), "-y", 2.8, 1.6, "dark_metal"))
@@ -306,20 +318,22 @@ def ribbon(foot, y):
     for i in range(steps + 1):
         t = i / steps
         path.append((middle + (foot - middle) * t ** 1.9, gz0 + 0.5 - (gz0 - f_top + 1.5) * t))
-    return bt.extrude("ribbon", path + [(x + 1.2, z) for x, z in reversed(path)], 9, (0, y, 0), "y", material="light_grey")
+    return bt.extrude("ribbon", path + [(x + 4.6, z) for x, z in reversed(path)], 0.6, (0, y, 0), "y", material="light_grey")
 
 
-head += both(ribbon(61.5, f_y + 5)) + both(ribbon(50.5, f_y + 34))
+head += both(ribbon(60.5, f_y + 5)) + both(ribbon(46.5, f_y + 34))
 curtain_y = CENTRE + 49
 head.append(span("light curtain", (55, 201), (curtain_y, curtain_y + 6), (92, 105), radius=0.8, segments=1, material="black_plastic"))
 head.append(span("film", (74, 182), (curtain_y - 0.3, curtain_y + 0.5), (94.5, 101), material=FILM))
 head += both(span("curtain leg", (inner, inner + 5), (curtain_y, curtain_y + 6), (92, bends[1] + 8), material="dark_metal"))
 
+bt.shade(head, 0.6)
+
 # ---------------------------------------------------------------------------------------------------- lamp and screen
 lamps = {}
 for colour in ("green", "orange", "red"):
-    bars = both(span("slot", (0.3, left - 0.3), (slot_y[0] + 0.3, slot_y[1] - 0.3), (slot_z - 1.35, slot_z + 1.35), material=f"slot_{colour}"))
-    bars += both(span("line", (left - 5, left - 0.3), (inner_y[0] + 0.3, slot_y[0] + 0.3), (slot_z - 1.35, slot_z + 1.35), material=f"slot_{colour}"))
+    bars = both(span("slot", (0.8, left - 0.3), (slot_y[0] + 0.3, slot_y[1] - 0.3), (slot_z - 1.35, slot_z + 1.35), material=f"slot_{colour}"))
+    bars += both(span("line", (line_x - 3.8, line_x - 0.6), (inner_y[0] + 0.3, inner_y[1] - 0.3), (line_z - 1.35, line_z + 1.35), material=f"slot_{colour}"))
     lamps[colour] = bars
 
 (qx0, qx1), (qz0, qz1) = v["screen picture x"], v["screen picture z"]
@@ -352,7 +366,8 @@ def busy(word):
     """Hourglass and tube, as the manual shows them during decapping and recapping."""
     glass = [(-6, -10), (6, -10), (6, -8), (1, 0), (6, 8), (6, 10), (-6, 10), (-6, 8), (-1, 0), (-6, -8)]
     tube = [(-2, 6), (-2, -7), (-1.4, -9), (0, -10), (1.4, -9), (2, -7), (2, 6)]
-    return picture(word, write(word, 3, mid_x, qz1 - 11), flat(glass, mid_x - 9, mid_z - 7, WHITE), flat(tube, mid_x + 12, mid_z - 7, "lamp_blue"),
+    plates = [flat([(-7, z), (7, z), (7, z + 1.8), (-7, z + 1.8)], mid_x - 9, mid_z - 7, WOOD, 0.2) for z in (-10.6, 8.8)]
+    return picture(word, *plates, write(word, 3, mid_x, qz1 - 11), flat(glass, mid_x - 9, mid_z - 7, WHITE), flat(tube, mid_x + 12, mid_z - 7, "lamp_blue"),
                    flat([(-2.8, 6.4), (2.8, 6.4), (2.8, 10), (-2.8, 10)], mid_x + 12, mid_z - 7, LILAC))
 
 
@@ -414,7 +429,7 @@ hollow += [(round_r * math.cos(math.radians(a)), under + round_r - round_r * mat
 tube = [bt.revolve("tube", outside + hollow, sides=14, material=CLEAR)]
 tube.append(bt.cylinder("code foot", r_foot + 0.1, 0.9, (0, 0, 0), sides=16, top_radius=r_foot + 0.2, material="print_black"))
 tube.append(bt.revolve("label", [(r_foot + 0.95, 5.2), (r_out + 0.0, shoulder - 3), (r_out - 0.2, shoulder - 3), (r_foot + 0.75, 5.2)], sides=16, material="print_black"))
-tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.12, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=14, material=CLEAR))
+tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.05, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=14, material=CLEAR))
 
 r_cap, ribs, cap_tall = v["cap width"] / 2, v["cap ribs"], v["cap height"]
 outline = [((r_cap - (0.28 if i % 2 else 0)) * math.cos(math.pi * i / ribs), (r_cap - (0.28 if i % 2 else 0)) * math.sin(math.pi * i / ribs)) for i in range(2 * ribs)]
@@ -424,7 +439,7 @@ for i in range(16):
     r = narrow + 0.4 if i % 2 else narrow - 0.35
     star.append((r * math.cos(math.pi * i / 8), r * math.sin(math.pi * i / 8)))
 bt.cut(cap, bt.extrude("socket", star, 10, (0, 0, cap_tall - v["cap socket depth"])), inside=CAP)
-bt.cut(cap, bt.tube("ring for the tube", r_neck + 0.15, r_in - 0.05, 10, (0, 0, cap_tall - 1.0 - 10), sides=16), inside=CAP)
+bt.cut(cap, bt.tube("ring for the tube", r_neck + 0.15, r_in - 0.15, 10, (0, 0, cap_tall - 1.0 - 10), sides=16), inside=CAP)
 cap = [cap]
 
 # ---------------------------------------------------------------------------------------------------- files
@@ -447,6 +462,8 @@ for part in text["parts"]:
     part["at"], part["size"] = list(boxes[part["name"]][0]), boxes[part["name"]][1]
 (HERE / "spec.json").write_text(json.dumps(text, indent=1) + "\n", encoding="utf-8", newline="\n")
 
+bt.measure(HERE)
+
 # ---------------------------------------------------------------------------------------------------- pictures and checks
 motion = {m["part"]: m for m in spec["motions"]}
 floor, reach = v["tube floor above rack base"], motion["tray"]["to"]
@@ -460,16 +477,26 @@ def forward(lift):
     return math.sqrt(r * r - (lift - m) ** 2) - math.sqrt(r * r - m * m)
 
 
+FULL = {}
+
+
+def many(name, y_by, z):
+    """All 96 tubes or caps as one thing, for pictures and checks."""
+    if name not in FULL:
+        FULL[name] = bt.join(f"{name}s", [bt.copy(made[name], by=(x, y, 0)) for x in COLUMNS for y in ROWS])
+    return bt.copy(FULL[name], by=(0, y_by, z))
+
+
 def posed(lift=0.0, out=0.0, down=0.0, colour="green", screen="home", rack_there=True, caps="tubes"):
     """The machine with its parts in these places. `caps` = on the "tubes", in the "head" or None."""
     things = [made["body"], bt.copy(made["door"], by=(0, -forward(lift), lift)), bt.copy(made["tray"], by=(0, -out, 0)),
               bt.copy(made["head"], by=(0, 0, -down)), made[f"lamp_{colour}"], made[f"screen_{screen}"]]
     if rack_there:
-        things.append(bt.copy(made["rack"], by=(MIDDLE, CENTRE - out, seat)))
-        things.append(bt.join("tubes", [bt.copy(made["tube"], by=(x, y - out, seat + floor)) for x in COLUMNS for y in ROWS]))
+        things.append(bt.copy(made["rack"], by=(MIDDLE, CENTRE - out, seat + 0.02)))
+        things.append(many("tube", -out, seat + floor))
     if caps:
-        place = (-out, seat + cap_on) if caps == "tubes" else (0, v["cap driver end z"] - cap_tall - down)
-        things.append(bt.join("caps", [bt.copy(made["cap"], by=(x, y + place[0], place[1])) for x in COLUMNS for y in ROWS]))
+        place = (-out, seat + cap_on + 0.02) if caps == "tubes" else (0, v["cap driver end z"] - cap_tall - down)
+        things.append(many("cap", *place))
     return things
 
 
@@ -486,7 +513,7 @@ if "--check" in bt.arguments():
             ("rack-tray", 6, 2), ("caps-tubes", 8, 7))))
     for i in range(13):
         down = stroke * i / 12
-        things = posed(down=down)
+        things = posed(down=down - 0.05)
         print("CHECK head", round(down, 1), *(f"{n} {bt.overlaps(things[3], things[b])}" for n, b in (("body", 0), ("door", 1), ("tray", 2), ("rack", 6), ("tubes", 7), ("caps", 8))))
     things = posed(down=motion["head"]["to"], rack_there=False, caps=None)
     print("CHECK head lowest", *(f"{n} {bt.overlaps(things[3], things[b])}" for n, b in (("body", 0), ("door", 1), ("tray", 2))))

@@ -354,15 +354,31 @@
    "uncertainty": "1.5"
   },
   {
+   "what": "inner light line z",
+   "value": 45,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published, 38.6 s (43); maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 24.0 s (45)",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "inner light line x",
+   "value": 26,
+   "unit": "mm",
+   "source": "seen past the light side walls in both videos",
+   "label": "estimate",
+   "uncertainty": "5"
+  },
+  {
    "what": "inner light line y",
    "value": [
-    125,
-    232
+    118,
+    238
    ],
    "unit": "mm",
-   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 24.0 s, seen on both inner walls",
-   "label": "measured",
-   "uncertainty": "20"
+   "source": "as inner light line x; the far end is hidden",
+   "label": "estimate",
+   "uncertainty": "30"
   },
   {
    "what": "emergency stop x",
@@ -940,7 +956,7 @@
   },
   {
    "what": "driver rod radius",
-   "value": 2.0,
+   "value": 2.4,
    "unit": "mm",
    "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 24.0 s",
    "label": "measured",
@@ -1367,25 +1383,25 @@
    "at": [
     43.1,
     54.0,
-    90.6
+    90.62
    ],
    "size": [
     170.1,
     116.0,
-    172.6
+    172.58
    ]
   },
   {
    "name": "lamp",
    "at": [
-    0.3,
-    125.3,
-    127.15
+    0.8,
+    118.3,
+    43.65
    ],
    "size": [
-    255.4,
-    306.4,
-    2.7
+    254.4,
+    313.4,
+    86.2
    ],
    "colours": {
     "green": "lamp_green.glb",
@@ -1402,12 +1418,12 @@
    "name": "screen",
    "at": [
     80.9,
-    7.58,
+    7.53,
     225.5
    ],
    "size": [
     94.6,
-    0.27,
+    0.32,
     53.5
    ],
    "colours": {
@@ -1491,6 +1507,288 @@
     8.88,
     8.88,
     5.37
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "what": "stage height",
+   "glb": "tray.glb",
+   "from": [
+    128,
+    114,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "tray corner top",
+   "glb": "tray.glb",
+   "from": [
+    62.5,
+    75,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "stage width",
+   "glb": "tray.glb",
+   "from": [
+    0,
+    114,
+    28
+   ],
+   "towards": "x",
+   "value": 59
+  },
+  {
+   "what": "stage width",
+   "glb": "tray.glb",
+   "from": [
+    256,
+    114,
+    28
+   ],
+   "towards": "-x",
+   "value": 197
+  },
+  {
+   "what": "tray centre at home y",
+   "glb": "tray.glb",
+   "from": [
+    128,
+    0,
+    28
+   ],
+   "towards": "y",
+   "add": -52.5
+  },
+  {
+   "what": "deck top",
+   "glb": "body.glb",
+   "from": [
+    28,
+    21.8,
+    60
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "channel floor",
+   "glb": "body.glb",
+   "from": [
+    128,
+    40,
+    60
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "front glass y",
+   "glb": "body.glb",
+   "from": [
+    128,
+    -20,
+    290
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "housing top",
+   "glb": "body.glb",
+   "from": [
+    128,
+    300,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "door closed bottom",
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    0
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "door closed front y",
+   "glb": "door.glb",
+   "from": [
+    128,
+    -20,
+    60
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "frame bend heights",
+   "index": 2,
+   "glb": "head.glb",
+   "from": [
+    128,
+    58.2,
+    0
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "cartridge z",
+   "index": 0,
+   "glb": "head.glb",
+   "from": [
+    60,
+    130,
+    60
+   ],
+   "towards": "z"
+  }
+ ],
+ "solid": [
+  {
+   "what": "tray outside, below the rack",
+   "box": [
+    59,
+    -121,
+    20.4,
+    197,
+    -16,
+    31.5
+   ]
+  },
+  {
+   "what": "sheet behind the tray",
+   "box": [
+    59,
+    -16,
+    24.2,
+    197,
+    2,
+    26.6
+   ]
+  },
+  {
+   "what": "corner of the tray, front left",
+   "box": [
+    59,
+    -121,
+    31.5,
+    75,
+    -104,
+    38
+   ]
+  },
+  {
+   "what": "corner of the tray, front right",
+   "box": [
+    181,
+    -121,
+    31.5,
+    197,
+    -104,
+    38
+   ]
+  },
+  {
+   "what": "corner of the tray, back left",
+   "box": [
+    59,
+    -33,
+    31.5,
+    75,
+    -16,
+    38
+   ]
+  },
+  {
+   "what": "corner of the tray, back right",
+   "box": [
+    181,
+    -33,
+    31.5,
+    197,
+    -16,
+    38
+   ]
+  },
+  {
+   "what": "side guide of the tray, left",
+   "box": [
+    59,
+    -104,
+    31.5,
+    63,
+    -33,
+    34
+   ]
+  },
+  {
+   "what": "side guide of the tray, right",
+   "box": [
+    193,
+    -104,
+    31.5,
+    197,
+    -33,
+    34
+   ]
+  },
+  {
+   "what": "open door",
+   "box": [
+    14.7,
+    -3.1,
+    93.6,
+    241.3,
+    12,
+    212.6
+   ]
+  },
+  {
+   "what": "housing left of the opening",
+   "box": [
+    0,
+    0,
+    3.5,
+    19,
+    30,
+    316
+   ]
+  },
+  {
+   "what": "housing right of the opening",
+   "box": [
+    237,
+    0,
+    3.5,
+    256,
+    30,
+    316
+   ]
+  },
+  {
+   "what": "front above the opening",
+   "box": [
+    15,
+    8,
+    129.6,
+    241,
+    12,
+    301.5
+   ]
+  },
+  {
+   "what": "base and sill below the opening",
+   "box": [
+    3.5,
+    4,
+    3.5,
+    252.5,
+    20,
+    23.7
    ]
   }
  ],

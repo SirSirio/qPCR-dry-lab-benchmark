@@ -1,0 +1,193 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "tray.glb": "dd054842725b31496fd7337b61073b1cda2481a1f5f24f43b9a93a15f366b1dd",
+  "body.glb": "29d6f6fddf87465d2ffeb2a11dd8a5bb6e3fbcaa702c4247bd372e435ac07c96",
+  "door.glb": "a432872db91b48c5c8a9bf3a9e08e6daabff0788cfcc37f3dfb70c1012396649",
+  "head.glb": "a5f4e4a29e1f4dafbefa07a5f804412c73f2a6a4642beadf7a6cfed7a2a49306"
+ },
+ "probes": [
+  {
+   "glb": "tray.glb",
+   "from": [
+    128,
+    114,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    128.0,
+    114.0,
+    31.5
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    62.5,
+    75,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    62.5,
+    75.0,
+    38.0
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    0,
+    114,
+    28
+   ],
+   "towards": "x",
+   "hit": [
+    59.0,
+    114.0,
+    28.0
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    256,
+    114,
+    28
+   ],
+   "towards": "-x",
+   "hit": [
+    197.0,
+    114.0,
+    28.0
+   ]
+  },
+  {
+   "glb": "tray.glb",
+   "from": [
+    128,
+    0,
+    28
+   ],
+   "towards": "y",
+   "hit": [
+    128.0,
+    61.5,
+    28.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    28,
+    21.8,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    28.0,
+    21.8,
+    23.71
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    128,
+    40,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    128.0,
+    40.0,
+    20.21
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    128,
+    -20,
+    290
+   ],
+   "towards": "y",
+   "hit": [
+    128.0,
+    8.01,
+    290.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    128,
+    300,
+    400
+   ],
+   "towards": "-z",
+   "hit": [
+    128.0,
+    300.0,
+    315.99
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    0
+   ],
+   "towards": "z",
+   "hit": [
+    128.0,
+    4.0,
+    9.3
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    128,
+    -20,
+    60
+   ],
+   "towards": "y",
+   "hit": [
+    128.0,
+    2.0,
+    60.0
+   ]
+  },
+  {
+   "glb": "head.glb",
+   "from": [
+    128,
+    58.2,
+    0
+   ],
+   "towards": "z",
+   "hit": [
+    128.0,
+    58.2,
+    90.62
+   ]
+  },
+  {
+   "glb": "head.glb",
+   "from": [
+    60,
+    130,
+    60
+   ],
+   "towards": "z",
+   "hit": [
+    60.0,
+    130.0,
+    114.0
+   ]
+  }
+ ]
+}
