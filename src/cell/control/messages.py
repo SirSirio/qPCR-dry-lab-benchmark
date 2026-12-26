@@ -6,6 +6,8 @@
 """
 
 import collections
+import contextlib
+import io
 import re
 
 READS = ("read", "readline", "readuntil", "read_exact", "read_until_eof")
@@ -14,18 +16,33 @@ READS = ("read", "readline", "readuntil", "read_exact", "read_until_eof")
 class MessageLog:
     """Keeps the newest lines: "> " was sent by us, "< " came from the machine."""
 
+    mark = ""           # stands before every line; simulated.py says with it that nothing was really sent
+
     def __init__(self, limit: int = 10):
         self._lines = collections.deque(maxlen=limit)
 
     def sent(self, text: str) -> None:
-        self._lines.append(f"> {text}")
+        self._lines.append(f"{self.mark}> {text}")
 
     def received(self, text: str) -> None:
-        self._lines.append(f"< {text}")
+        self._lines.append(f"{self.mark}< {text}")
 
     def lines(self) -> list[str]:
         """The newest at the end."""
         return list(self._lines)
+
+
+async def quietly(printing, tell=lambda line: None):
+    """The result of `printing`, one of PyLabRobot's print-only methods. What it prints goes to `tell`, line by line.
+
+    Only for a coroutine that does not really wait: meanwhile the prints of other tasks would land here, too.
+    """
+    text = io.StringIO()
+    with contextlib.redirect_stdout(text):
+        result = await printing
+    for line in text.getvalue().splitlines():
+        tell(line.rstrip())
+    return result
 
 
 def attach(messages: MessageLog, driver_io) -> None:

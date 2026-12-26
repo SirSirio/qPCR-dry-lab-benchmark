@@ -128,6 +128,9 @@ instead of riding on the rail, and the browser log repeats "resource not found: 
 
 ## 5. Recommendation
 
+**Built** (Task 14 of plan 14): `src/cell/control/simulated.py` and `simulated_room.py`. The times moved to `src/cell/times/`, which the mocks and this
+version share. The rest of this section is the recommendation as it was written before.
+
 **Build a second set of adapters, not a second lab.** In plan 14, `Lab` speaks to `ArmControl`, `IncubatorControl` and `CentrifugeControl`. Write a
 PyLabRobot-only version of these three with the same methods, and choose with one option, for example `run spin_rounds --machines plr`.
 

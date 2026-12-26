@@ -5,8 +5,8 @@ import runpy
 from src.cell.screen import server
 
 
-def only_print(url: str) -> None:
-    print(f"The lab is shown at {url}", flush=True)
+def only_print(url: str, text: str = "The lab is shown at") -> None:
+    print(f"{text} {url}", flush=True)
 
 
 if __name__ == "__main__":

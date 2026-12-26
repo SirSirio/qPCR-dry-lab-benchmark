@@ -7,8 +7,8 @@ import pathlib
 import pytest
 
 from src.cell.mocks import pf400
-from src.cell.mocks.pf400_motion import plan
 from src.cell.rooms.room import VERSIONS, Room
+from src.cell.times.motion import plan
 
 SPEEDS = (500, 360, 720, 720, 400, 750)
 ACCELERATIONS = (1000,) * 6

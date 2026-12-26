@@ -3,6 +3,7 @@
     python -m src.cell list
     python -m src.cell run spin_rounds --room g --speed 20
     python -m src.cell run my_folder/my_experiment.py --no-page
+    python -m src.cell run spin_rounds --simulated --viewer
 
 This side knows the truth: it starts the clock, the hidden world and all machines, and puts the plates in
 their places. The experiment runs in a process of its own (workflow/run.py), which gets only the addresses of
@@ -11,6 +12,9 @@ the machines and the port of the clock.
 So a run has two folders. The run folder, in runs/cell, belongs to the experiment's side and holds its journal.
 The private folder holds the logs of the machines and the world's own journal, which tell where the plates really
 are. It lies outside the project, and the workflow is never told where.
+
+With --simulated there is no hidden world and no machine to start, only the clock: the workflow then plays all machines itself
+with PyLabRobot's own simulators (control/simulated.py). --viewer opens PyLabRobot's own 3D picture of them, too.
 """
 
 import argparse
@@ -65,7 +69,13 @@ def read_arguments(arguments: list[str] | None) -> argparse.Namespace:
     run_it.add_argument("--speed", type=speed, default=20.0,
                         help=f"{SLOWEST} to {FASTEST} times real time, while a machine works (normally 20)")
     run_it.add_argument("--no-page", action="store_true", help="start at once, without the 3D page")
-    return parser.parse_args(arguments)
+    run_it.add_argument("--simulated", action="store_true",
+                        help="without mock servers: PyLabRobot's own simulators play all machines")
+    run_it.add_argument("--viewer", action="store_true", help="with --simulated: open PyLabRobot's 3D viewer next to the page")
+    wanted = parser.parse_args(arguments)
+    if wanted.command == "run" and wanted.viewer and (wanted.no_page or not wanted.simulated):
+        run_it.error("--viewer needs --simulated, and does not go together with --no-page")
+    return wanted
 
 
 def speed(text: str) -> float:
@@ -91,21 +101,24 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
         raise ExperimentError(f"PLATES has a mistake: {error}\n{place(experiment.path, experiment.plates_line)}") from None
     name = experiment.path.stem
     folder, private_folder = new_folder(runs, name), new_folder(private, name)
-    print(f"{name} in room {room.upper()}, speed {wanted.speed:g}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)
+    print(f"{name} in room {room.upper()}, speed {wanted.speed:g}{', simulated' * wanted.simulated}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)
     with Supervisor(private_folder) as processes:
         try:
-            ports, token = start_lab(processes, room)
+            ports, token = start_clock(processes) if wanted.simulated else start_lab(processes, room)
         except RuntimeError as error:
             print(f"The lab did not start: {error}")
             return 1
-        asyncio.run(put_plates(ports["world"], token, plates))
+        if not wanted.simulated:
+            asyncio.run(put_plates(ports["world"], token, plates))
         # What the workflow gets. Nothing here may lead to the truth: no world, no token, no private folder.
-        options = ["--room", room, "--speed", wanted.speed, "--folder", folder] + ["--no-page"] * wanted.no_page
-        told = {"addresses": addresses(ports), "clock_port": ports["clock"]}
+        options = ["--room", room, "--speed", wanted.speed, "--folder", folder] + ["--no-page"] * wanted.no_page \
+            + ["--simulated"] * wanted.simulated + ["--viewer"] * wanted.viewer
+        told = {"addresses": {} if wanted.simulated else addresses(ports), "clock_port": ports["clock"]}
         try:
             return processes.run_child("workflow", "src.cell.workflow.run", experiment.path, *options, secret=told)
         finally:
-            asyncio.run(save_journal(ports["world"], token, private_folder / "world.jsonl"))
+            if not wanted.simulated:
+                asyncio.run(save_journal(ports["world"], token, private_folder / "world.jsonl"))
 
 
 def new_folder(where: pathlib.Path, name: str) -> pathlib.Path:
@@ -119,6 +132,11 @@ def new_folder(where: pathlib.Path, name: str) -> pathlib.Path:
         except FileExistsError:
             count += 1
             folder = first.with_name(f"{first.name}-{count}")
+
+
+def start_clock(processes: Supervisor) -> tuple[dict[str, int], str]:
+    """All that the simulated version needs. There is no world, so there is no token either."""
+    return processes.start_many({"clock": ("src.cell.clock.server", (), None)}), ""
 
 
 def start_lab(processes: Supervisor, room: str) -> tuple[dict[str, int], str]:

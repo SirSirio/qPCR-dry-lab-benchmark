@@ -97,14 +97,15 @@ def test_public_packages_do_not_reach_the_private_ones(package):
 
 def test_the_parts_both_sides_share_do_not_open_a_way_either():
     """A public module may import these, so they must not lead to the private side."""
-    shared = [ROOT / CELL / "__init__.py", ROOT / CELL / "net.py", *(ROOT / CELL / "clock").rglob("*.py")]
+    shared = [ROOT / CELL / "__init__.py", ROOT / CELL / "net.py", *(ROOT / CELL / "clock").rglob("*.py"),
+              *(ROOT / CELL / "times").rglob("*.py")]
     assert find_private_reach(ROOT, shared) == {}
 
 
 def test_every_package_is_on_one_side():
-    """A new package has to be sorted into public, private or shared (clock)."""
+    """A new package has to be sorted into public, private or shared (clock, times)."""
     packages = {path.parent.name for path in (ROOT / CELL).glob("*/__init__.py")}
-    assert packages == {*PUBLIC, *PRIVATE, "clock"}
+    assert packages == {*PUBLIC, *PRIVATE, "clock", "times"}
 
 
 CAUGHT = {

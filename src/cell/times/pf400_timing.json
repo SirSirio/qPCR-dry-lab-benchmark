@@ -1,0 +1,8 @@
+{
+  "note": "Lab seconds, if the name does not say something else. The rows are z, shoulder, elbow, wrist, jaws, rail: mm or degrees, per s and s2, at 100 %. The arm tells them itself.",
+  "power_on": {"value": 1.5, "label": "estimate: pf400.md section 9, 1 to 2 s"},
+  "home": {"value": 2, "label": "estimate: pf400.md section 9"},
+  "jaws_after_home_mm": {"value": 133, "label": "estimate: open to the stop, then a little back"},
+  "speeds": {"value": [500, 360, 720, 720, 400, 750], "label": "recorded; the rail's from its manual, pf400.md section 4"},
+  "accelerations": {"value": [3500, 600, 920, 4000, 10000, 1000], "label": "recorded; the rail's is an estimate"}
+}

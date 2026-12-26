@@ -11,8 +11,6 @@ PyLabRobot counts neither tips nor liquids unless the experiment switches that o
 """
 
 import asyncio
-import contextlib
-import io
 
 from pylabrobot.legacy.liquid_handling import LiquidHandler
 from pylabrobot.legacy.liquid_handling.backends import LiquidHandlerChatterboxBackend
@@ -20,6 +18,8 @@ from pylabrobot.resources.corning import cor_96_wellplate_360uL_Fb
 from pylabrobot.resources.hamilton import (STARLetDeck, Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb,
                                            hamilton_96_tiprack_300uL_filter, hamilton_plate_carrier_L5_ac,
                                            hamilton_tip_carrier_L5)
+
+from .messages import quietly
 
 COMMANDS_PER_PLATE = 48     # 96 wells with 8 channels are 12 rounds of: tips on, aspirate, dispense, tips off
 
@@ -33,10 +33,10 @@ class QuietRobot(LiquidHandlerChatterboxBackend):
         self._tell, self.commands = tell, 0
 
     async def setup(self):
-        await self._quietly(super().setup())
+        await quietly(super().setup(), self._tell)
 
     async def stop(self):
-        await self._quietly(super().stop())
+        await quietly(super().stop(), self._tell)
 
     async def pick_up_tips(self, ops, use_channels, **more):
         await self._command(super().pick_up_tips(ops, use_channels, **more))
@@ -55,16 +55,8 @@ class QuietRobot(LiquidHandlerChatterboxBackend):
 
     async def _command(self, printing) -> None:
         self.commands += 1
-        await self._quietly(printing)
+        await quietly(printing, self._tell)
         await asyncio.sleep(0)      # a whole plate is a third of a second of computing: let the other tasks run, too
-
-    async def _quietly(self, printing) -> None:
-        """The original prints without any pause in between, so no print of another task gets lost here."""
-        text = io.StringIO()
-        with contextlib.redirect_stdout(text):
-            await printing
-        for line in text.getvalue().splitlines():
-            self._tell(line.rstrip())
 
 
 class Pipetting:

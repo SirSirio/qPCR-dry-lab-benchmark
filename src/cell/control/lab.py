@@ -64,10 +64,11 @@ class Lab:
 
     @classmethod
     async def connect(cls, room: str, addresses: dict[str, str], clock_port: int, plates: dict[str, str],
-                      journal_path, minutes_allowed: float = MINUTES_ALLOWED) -> "Lab":
+                      journal_path, minutes_allowed: float = MINUTES_ALLOWED, more_machines=None) -> "Lab":
         """`addresses`: name in machines.json -> address. A machine that is not there is left out.
 
         `plates`: name -> where it stands at the start, see `start_places`.
+        `more_machines(lab, plates)` gives machines without an address, as {name: control}: see simulated.py.
 
         Run the experiment in the same task: this one takes part in the clock from now on. If it only waited for
         another task, the clock would think that it is busy, and would never jump over a long sleep.
@@ -95,6 +96,8 @@ class Lab:
         if "standins" in addresses:
             machines.update(stand_ins(addresses["standins"], lab))
         try:
+            if more_machines:
+                machines.update(more_machines(lab, plates))
             await lab.start(plates)
         except BaseException:
             await lab.close()

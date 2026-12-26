@@ -24,13 +24,13 @@ Inherited from PyLabRobot's mock and not like the real machine (microspin.md, se
 
 import asyncio
 import dataclasses
-import math
 import time
 import traceback
 
 from pylabrobot.legacy.centrifuge.highres import mock_server as plr
 
 from ..net import announce
+from ..times import rpm_for, timing
 from . import common
 
 STATION = "centrifuge"
@@ -41,11 +41,6 @@ DOOR_SHUT, DOOR_OPEN = -258, 19242              # recorded; invented: PyLabRobot
 # inferred: 1958 is in an example of PyLabRobot's documentation, and 8192 counts are taken as one turn.
 # Which bucket stands there is not known.
 BUCKETS = {1: 1958, 2: 1958 + 4096}
-
-
-def rpm_for(g: float) -> float:
-    """The maker's formula: g = 1.12 x R x (rpm / 1000)^2, with R = 119.78 mm."""
-    return 1000 * math.sqrt(g / (1.12 * 119.78))
 
 
 class Rotor:
@@ -82,7 +77,7 @@ class MicroSpinMock(plr.MicroSpinMockServer):
     def __init__(self, clock, world):
         super().__init__(state=State())
         self._clock, self._world = clock, world
-        self._times = common.timing("microspin")
+        self._times = timing("microspin")
         self._rotor = Rotor()
         self._running_down: asyncio.Task | None = None      # kept here, asyncio itself does not hold on to tasks
 

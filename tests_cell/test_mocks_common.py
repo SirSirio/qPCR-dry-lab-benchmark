@@ -1,8 +1,10 @@
 """The shared start of all mocks, with the real clock and the real world."""
 
 import json
+import pathlib
 import re
 
+from src.cell import times
 from src.cell.mocks import common
 
 
@@ -26,7 +28,8 @@ def test_the_log_is_one_json_line_per_event(capsys):
 def test_every_time_without_a_source_is_marked():
     """Plan 14: every duration without a maker's source has the label "estimate"."""
     labels = re.compile("published|manual|code|recorded|inferred|estimate")
-    folder = common.pathlib.Path(common.__file__).parent
-    for path in folder.glob("*_timing.json"):
+    files = list(pathlib.Path(times.__file__).parent.glob("*.json"))
+    assert files
+    for path in files:
         for name, entry in json.loads(path.read_text(encoding="utf-8")).items():
-            assert name == "note" or (isinstance(entry["value"], (int, float)) and labels.match(entry["label"])), (path.name, name)
+            assert name == "note" or labels.match(entry["label"]), (path.name, name)

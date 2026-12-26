@@ -35,9 +35,14 @@ class CentrifugeControl:
         self._clock, self._limits = clock, {**LIMITS, **(limits or {})}
         self._state, self._door = "not connected", "not known"
         self._messages = MessageLog()
+        self.driver = self._build(address)
+
+    def _build(self, address: str):
+        """PyLabRobot's object for the machine."""
         host, port = address.rsplit(":", 1)
-        self.driver = MicroSpin("centrifuge", host=host, port=int(port), timeout=A_WEEK)
-        attach(self._messages, self.driver.backend.io)
+        driver = MicroSpin("centrifuge", host=host, port=int(port), timeout=A_WEEK)
+        attach(self._messages, driver.backend.io)
+        return driver
 
     async def start(self) -> None:
         """Connect, wait until the rotor stands still, and home if needed. Homing shuts the door."""

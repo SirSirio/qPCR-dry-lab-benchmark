@@ -54,7 +54,9 @@ def build(version: str) -> dict:
     if version == "f":
         spots["camera_reader"] = _reader_beside_the_robot(layout)
     return {"note": "Made by src/cell/rooms/export.py, do not edit. mm and degrees. Positions are our proposal (estimate).",
-            "version": version, "fold": ways["home"], "same_spot": SAME_SPOT[version], "spots": spots}
+            "version": version, "fold": ways["home"], "same_spot": SAME_SPOT[version], "spots": spots,
+            "size": [layout["room"][side] for side in "LWH"],
+            "boxes": {box["id"]: [box[side] for side in "xyzwdh"] for box in layout["boxes"] if box["kind"] == "solid"}}
 
 
 def _spot(station: str, layout: dict, ways: dict) -> dict:

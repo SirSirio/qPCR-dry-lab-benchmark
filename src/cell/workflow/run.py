@@ -4,11 +4,14 @@
 and the clock, like the control program of a real lab:
 
     python -m src.cell.workflow.run spin_rounds --room g --speed 20 --folder runs/cell/1 [--no-page]
+                                                                                        [--simulated [--viewer]]
     and on standard input: {"addresses": {"arm": "127.0.0.1:5701", ...}, "clock_port": 5700}
 
 Lab time counts from the moment the lab is switched on. The machines need the first seconds of it to start,
 then the experiment begins. So `lab.sleep_until(8 * HOUR)` means: 8 hours after the lab was switched on. The
 journal, the page and the experiment all use this one time.
+
+With --simulated the addresses are empty: PyLabRobot's own simulators play all machines in this program.
 
 The exit code: 0 all done, 1 a machine failed, 2 a mistake in the experiment, 130 stopped by Ctrl-C.
 """
@@ -41,6 +44,10 @@ class Workflow:
         self.journal = pathlib.Path(wanted.folder) / "journal.jsonl"
         self.over = False                   # the experiment has ended, and the table is printed
         self.stop = asyncio.Event()         # the user pressed Ctrl-C
+        self.simulation = None
+        if wanted.simulated:
+            from ..control.simulated import Simulation          # here: it loads many parts of PyLabRobot
+            self.simulation = Simulation()
 
     async def run(self) -> int:
         """Everything in one task: the task that connects the lab must also run the experiment, see `Lab.connect`."""
@@ -49,11 +56,14 @@ class Workflow:
         except Exception as error:
             print(own_lines(error, self.experiment.path))
             return MISTAKE
+        if self.simulation:
+            print(self.simulation.CANNOT_SHOW)
         await self.clock.set_speed(START_SPEED)
         await self.clock.resume()
         try:
             lab = await Lab.connect(self.wanted.room, self.secret["addresses"], self.secret["clock_port"],
-                                    self.experiment.plates, self.journal)
+                                    self.experiment.plates, self.journal,
+                                    more_machines=self.simulation and self.simulation.machines)
         except Exception as error:
             print(f"The lab did not start: {_text(error)}")
             return MACHINE_FAILED
@@ -69,8 +79,11 @@ class Workflow:
 
     async def _with_page(self, main, lab: Lab) -> int:
         from ..screen.server import PageServer, open_in_browser     # here: a run without the page does not need it
-        page = await PageServer.start(lab)
+        page = await PageServer.start(lab, self.simulation.NOTE if self.simulation else "")
+        viewer = await self.simulation.open_viewer() if self.wanted.viewer else None
         try:
+            if viewer:
+                open_in_browser(viewer.url, "PyLabRobot's own viewer is at")
             open_in_browser(page.url)               # prints the address, too
             print("Press Start on the page.")
             await page.wait_for_start()             # after it the clock runs, at the speed chosen on the page
@@ -80,6 +93,8 @@ class Workflow:
             await self.stop.wait()
             return code
         finally:
+            if viewer:
+                await viewer.stop()
             await page.close()
 
     async def _experiment(self, main, lab: Lab) -> tuple[int, str]:
@@ -178,4 +193,6 @@ if __name__ == "__main__":
     parser.add_argument("--speed", type=float, required=True)
     parser.add_argument("--folder", required=True)
     parser.add_argument("--no-page", action="store_true")
+    parser.add_argument("--simulated", action="store_true")
+    parser.add_argument("--viewer", action="store_true")
     sys.exit(asyncio.run(main(parser.parse_args(), read_secret())))

@@ -23,8 +23,9 @@ import socket
 
 from ..net import announce
 from ..rooms.room import JAW_WIDTH, LIFT, Room, forward
+from ..times import timing
+from ..times.motion import Motion, plan
 from . import common
-from .pf400_motion import Motion, plan
 
 AXES = ("z", "shoulder", "elbow", "wrist", "jaws", "rail")      # the order on the line, mm and degrees
 Z, SHOULDER, ELBOW, WRIST, JAWS, RAIL = range(6)
@@ -54,6 +55,9 @@ PROFILE = ("Speed", "Speed2", "Accel", "Decel", "AccRamp", "DecRamp", "InRange",
 
 _table = json.loads((pathlib.Path(__file__).parent / "pf400_replies.json").read_text(encoding="utf-8"))
 REPLIES = {command: entry["reply"] for command, entry in _table["replies"].items()}
+TIMES = timing("pf400")
+SPEEDS, ACCELERATIONS = TIMES["speeds"], TIMES["accelerations"]
+REPLIES["pd 2700"], REPLIES["pd 2702"] = ("0 " + ", ".join(map(str, row)) for row in (SPEEDS, ACCELERATIONS))    # inferred
 START = {name: entry["value"] for name, entry in _table["start"].items()}
 
 
@@ -63,7 +67,6 @@ def _numbers(command: str) -> list[float]:
 
 
 LOWEST, HIGHEST = _numbers("pd 16078"), _numbers("pd 16077")
-SPEEDS, ACCELERATIONS = _numbers("pd 2700"), _numbers("pd 2702")
 
 
 class Refused(Exception):
@@ -73,7 +76,7 @@ class Refused(Exception):
 class Arm:
     def __init__(self, clock, world):
         self.clock, self.world = clock, world
-        self.times = common.timing("pf400")
+        self.times = TIMES
         self.power = self.attached = self.homed = False
         self.joints = tuple(map(float, START["joints"]))    # where the arm stood after the last move
         self.moves: list[Motion] = []                       # the one that runs, then those that wait

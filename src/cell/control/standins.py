@@ -46,8 +46,12 @@ class StandIn:
         self._times = {job: entry["value"] for job, entry in TIMES[self.name].items()}
 
     async def start(self) -> None:
-        self._connection = await JsonClient.connect(self._port)
+        self._connection = await self.connect()
         self._state = "ready"
+
+    async def connect(self) -> JsonClient:
+        """simulated.py puts its own in this place: there the stand-ins have no process."""
+        return await JsonClient.connect(self._port)
 
     async def stop(self) -> None:
         """End the connection. A machine that still works finishes its command."""

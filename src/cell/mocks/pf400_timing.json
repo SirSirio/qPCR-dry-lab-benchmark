@@ -1,6 +1,0 @@
-{
-  "note": "Lab seconds, if the name does not say something else. The speeds of the axes are not here: the arm tells them itself, so they stand in pf400_replies.json.",
-  "power_on": {"value": 1.5, "label": "estimate: pf400.md section 9, 1 to 2 s"},
-  "home": {"value": 2, "label": "estimate: pf400.md section 9"},
-  "jaws_after_home_mm": {"value": 133, "label": "estimate: open to the stop, then a little back"}
-}

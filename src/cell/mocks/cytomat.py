@@ -23,7 +23,8 @@ import re
 import traceback
 
 from ..net import announce
-from .common import connect, log, timing
+from ..times import timing
+from .common import connect, log
 
 TIME = timing("cytomat")
 SLOTS, TOWERS = 32, 2

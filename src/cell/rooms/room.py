@@ -66,6 +66,9 @@ class Room:
     def __init__(self, data: dict):
         self.version: str = data["version"]
         self.fold: tuple[float, float, float] = tuple(data["fold"])
+        self.size: tuple[float, float, float] = tuple(data["size"])             # along x, y and up
+        self.boxes: dict[str, tuple[float, ...]] = {                            # only for pictures: every solid thing in the
+            name: tuple(box) for name, box in data["boxes"].items()}            # room, corner x, y, z and size x, y, z
         self._same_spot: dict[str, str] = data["same_spot"]
         self._spots = {name: _spot(name, entry) for name, entry in data["spots"].items()}
 

@@ -6,7 +6,7 @@ import math
 import pytest
 from pylabrobot.legacy.centrifuge.highres.microspin_backend import MicroSpinError
 
-from src.cell.mocks.microspin import rpm_for
+from src.cell.times import rpm_for
 from tests_cell.microspin_bench import DAY, LIMIT, bench, homed, until      # noqa: F401 (bench and homed are fixtures)
 
 # From the settings file: 300 g are 1495 rpm; 65 rpm/s up and 32.5 rpm/s down, both at 50 %.

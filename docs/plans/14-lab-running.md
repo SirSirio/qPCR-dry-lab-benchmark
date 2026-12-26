@@ -469,6 +469,6 @@ resource tree of the room. Chosen by `python -m src.cell run EXPERIMENT --simula
 are shared and do not know which version runs. `--viewer` also opens PyLabRobot's own 3D viewer. The start text says what this version cannot
 show: machine messages, silence, lost answers.
 
-- [ ] Failing tests: `spin_rounds` and `tour` run unchanged with `--simulated` and end with the same plate table as with the mock servers; after
+- [x] Failing tests: `spin_rounds` and `tour` run unchanged with `--simulated` and end with the same plate table as with the mock servers; after
       every step the plate's parent in PyLabRobot's tree is the place in the journal; an occupied place is refused.
-- [ ] Implement, pass, commit.
+- [x] Implement, pass, commit.

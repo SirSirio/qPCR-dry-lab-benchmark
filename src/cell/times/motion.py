@@ -1,4 +1,4 @@
-"""How the arm moves: all axes start and stop together, and the slowest one decides how long it takes.
+"""How the arm PF400 moves: all axes start and stop together, and the slowest one decides how long it takes.
 
 A move speeds up evenly, drives, and brakes evenly. The real controller also rounds the corners of
 this curve (its "ramp", recorded 0.1 s); we leave that out, so our moves are about 0.1 s too short.

@@ -45,8 +45,8 @@ quiet.setLevel(logging.CRITICAL)
 class PageServer:
     """Use `await PageServer.start(lab)`. It lives in the program that runs the experiment."""
 
-    def __init__(self, lab):
-        self.url = ""
+    def __init__(self, lab, note: str = ""):
+        self.url, self._note = "", note
         self._lab = lab
         self._run, self._message = "waiting", "The lab is ready."
         self._state: dict = {}              # the last answer of the lab; it stays when the lab is gone
@@ -58,9 +58,9 @@ class PageServer:
         self._started = asyncio.Event()
 
     @classmethod
-    async def start(cls, lab) -> "PageServer":
-        """Serve the page on a free port of this computer. The run is "waiting" then."""
-        self = cls(lab)
+    async def start(cls, lab, note: str = "") -> "PageServer":
+        """Serve the page on a free port of this computer. The run is "waiting" then. `note` stands before every message."""
+        self = cls(lab, note)
         self._state = await lab.state()
         self._page = await asyncio.to_thread(build.html, {"room": lab.room.version, "ws": "/ws"})
         self._server = await serve(self._serve_viewer, "127.0.0.1", 0, process_request=self._answer, logger=quiet, compression=None,
@@ -137,7 +137,7 @@ class PageServer:
         self._closed_book = over
 
     def _publish(self) -> None:
-        everything = {**self._state, "run": self._run, "message": self._message}
+        everything = {**self._state, "run": self._run, "message": f"{self._note} {self._message}".strip()}
         news = self._news.pick(everything, time.perf_counter())
         for viewer in self._viewers:
             if viewer.is_new:
@@ -295,16 +295,17 @@ def _checked_speed(speed) -> float:
     return speed
 
 
-def open_in_browser(url: str) -> None:
+def open_in_browser(url: str, text: str = "The lab is shown at") -> None:
     """Print the address, and open it in the player's browser.
 
     On Windows we ask Explorer to open it. All that a run starts ends together with the run (referee side), and a browser
     that we start ourselves would end with it. Tried out: Explorer starts the browser outside of our group of processes.
     """
-    print(f"The lab is shown at {url}", flush=True)
+    print(f"{text} {url}", flush=True)
     try:
         if sys.platform == "win32":
-            subprocess.Popen([os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "explorer.exe"), url])
+            explorer = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "explorer.exe")
+            subprocess.Popen(f'"{explorer}" "{url}"')       # without the quotes it stumbles over a "=" in the address
         else:
             webbrowser.open(url)
     except OSError as error:

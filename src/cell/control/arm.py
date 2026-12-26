@@ -80,15 +80,19 @@ class ArmControl:
         self._broken = False                        # an answer may be on its way that nobody waits for
         self._question: asyncio.Task | None = None  # of `joints`
         self._at_work: asyncio.Task | None = None   # the task that runs a command now
+        self._messages = ArmMessages()
+        self.device = self._build(address)
+
+    def _build(self, address: str):
+        """PyLabRobot's object for the arm, with our own line to it."""
         host, port = address.rsplit(":", 1)
         # closed_gripper_position 60: then the arm's own numbers for the jaws are mm. recover_out_of_range off: the
         # driver would move the arm by itself, and send a refused move a second time.
         driver = PreciseFlexDriver(host, port=int(port), gripper_length=162, gripper_z_offset=-51.25,
                                    closed_gripper_position=60, has_rail=True, recover_out_of_range=False)
         driver.io = PatientSocket(human_readable_device_name="arm", host=host, port=int(port))
-        self.device = PreciseFlex400(driver=driver)
-        self._messages = ArmMessages()
         attach(self._messages, driver.io)
+        return PreciseFlex400(driver=driver)
 
     # ---- for the caller
 

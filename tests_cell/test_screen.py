@@ -313,8 +313,8 @@ def test_the_address_is_printed_and_handed_to_explorer(monkeypatch, capsys):
     started = []
     monkeypatch.setattr(subprocess, "Popen", lambda command, **more: started.append(command))
     monkeypatch.setattr(server.sys, "platform", "win32")
-    open_in_browser("http://127.0.0.1:5/")
-    assert started[0][0].lower().endswith("explorer.exe") and started[0][1:] == ["http://127.0.0.1:5/"]
+    open_in_browser("http://127.0.0.1:5/#token=a")
+    assert started[0].lower().endswith('explorer.exe" "http://127.0.0.1:5/#token=a"'), "with quotes: else a \"=\" confuses Explorer"
     assert "http://127.0.0.1:5/" in capsys.readouterr().out
 
 
