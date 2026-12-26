@@ -248,13 +248,13 @@ class World:                                        # model.py, no sockets
 `rooms/room.py` also has the arm's `forward(rail, z, shoulder, elbow, wrist)` and `inverse(...)` calculations (from `layout_e.ik`): the world
 tests, the arm mock and the arm control all use them. `world/client.py`: `WorldClient.connect(port, token)` with the same methods, awaited.
 
-- [ ] Add to `layout_f.build()`: `T["rescue place, front, plate turned"] = st((700, 620), 300, "y", (F,), ["rackA_shelf300"])`. Run
+- [x] Add to `layout_f.build()`: `T["rescue place, front, plate turned"] = st((700, 620), 300, "y", (F,), ["rackA_shelf300"])`. Run
       `layout_f.py`, `layout_g.py` and `src/cell/screen/page/plan/plan.py` for f and g. `export.py` joins layout and paths into
       `rooms/g.json` and `f.json` and merges every "..., plate turned" station into its main one.
-- [ ] Failing tests: every place of the table exists in both rooms; `rescue` and `waste` have both grips; every way starts at the
+- [x] Failing tests: every place of the table exists in both rooms; `rescue` and `waste` have both grips; every way starts at the
       fold pose, and its end lies 220 mm in front of the spot (check with the arm's forward calculation, 1 mm); 1000 random world moves
       never put a plate in two places or lose one; a grip 3 mm beside a plate takes nothing; the server refuses a wrong token.
-- [ ] Implement, pass, commit.
+- [x] Implement, pass, commit.
 
 ### Task 5: MicroSpin, and the first PyLabRobot program
 

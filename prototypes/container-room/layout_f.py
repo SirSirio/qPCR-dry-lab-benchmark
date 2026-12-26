@@ -20,6 +20,7 @@ def build():
     B += [b("turning_nest_left", 775, 545, 600, 150, 150, 0.1)]
     T["turning place, left"] = st((850, 620), 600, "x", (F, E.E), ["rackA_shelf600", "turning_nest_left"])
     T["rescue place, front"] = st((700, 620), 300, "x", (F,), ["rackA_shelf300"])
+    T["rescue place, front, plate turned"] = st((700, 620), 300, "y", (F,), ["rackA_shelf300"])      # a plate held on its long sides fits too
     B += rack("rackB", 1000, 610, 0, ((1000, None, None), (1500, None, None)), joined=True)
     B += [b("microspin_frame", 1085, 244, 360, 450, 450, 40), b("microspin", 1107, 288, 400, 406, 406, 381)]
     T["MicroSpin"] = st((1310, 599), 645, "x", (F,), ["microspin"])

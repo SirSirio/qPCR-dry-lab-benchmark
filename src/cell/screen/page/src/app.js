@@ -466,11 +466,12 @@ const TURNS = OPTIONS.filter(o => o.name.startsWith('turning'));
 function legs(stops) {
   const all = withSpots(stops), out = []; let at = null; for (let i = 0; i < all.length - 1; i++) {
     const [a, b] = [all[i], all[i + 1]]; if (OWN[a] && OWN[b]) { out.push({ a, b, swap: true }); continue; }
-    let best = null; const keep = (time, leg) => { if (!best || time < best.time - 1e-9) best = { time, a, b, ...leg }; }, B = optionsFor(b);
-    for (const from of optionsFor(a)) {                 // the shortest trip over all checked rail positions, and over the three turning places
+    let best = null; const keep = (time, leg) => { if (!best || time < best.time - 1e-9) best = { time, a, b, ...leg }; }, B = optionsFor(b), put = out.at(-1)?.to;
+    for (const from of optionsFor(a).filter(o => !put || Math.abs(Math.sin(plateYaw(o) - plateYaw(put))) < .01)) {   // a plate lies as it was put down
+      // the shortest trip over all checked rail positions, and over the three turning places
       const t0 = at === null ? 0 : Math.abs(at - from.path.s) / 520;
       for (const to of B) if (to.grip === from.grip) keep(t0 + travelTime(from, to), { from, to });
-      for (const o1 of TURNS) if (o1.grip === from.grip) { const t1 = t0 + travelTime(from, o1); for (const o2 of TURNS) if (o2.name === o1.name && o2.grip !== o1.grip) { const t2 = t1 + travelTime(o1, o2); for (const to of B) if (to.grip === o2.grip && !B.some(q => q.grip === from.grip)) keep(t2 + travelTime(o2, to), { from, to, turn: { o1, o2 } }); } }
+      for (const o1 of TURNS) if (o1.grip === from.grip) { const t1 = t0 + .01 + travelTime(from, o1); for (const o2 of TURNS) if (o2.name === o1.name && o2.grip !== o1.grip) { const t2 = t1 + travelTime(o1, o2); for (const to of B) if (to.grip === o2.grip && !B.some(q => q.grip === from.grip)) keep(t2 + travelTime(o2, to), { from, to, turn: { o1, o2 } }); } }
     } out.push(best); at = best.to.path.s;
   } return out;
 }

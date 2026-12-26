@@ -963,6 +963,29 @@
    "least_air_mm": 209
   },
   {
+   "station": "rescue place, front, plate turned",
+   "plate_centre": [
+    700,
+    620
+   ],
+   "seat_height": 300,
+   "gripper_points": [
+    0,
+    -1
+   ],
+   "grip": "long sides",
+   "full_path_at_shoulder_x": [
+    452,
+    492,
+    532,
+    572,
+    612,
+    652,
+    692
+   ],
+   "least_air_mm": 209
+  },
+  {
    "station": "MicroSpin",
    "plate_centre": [
     1310,
