@@ -323,10 +323,10 @@ place in the room and ask the world; a held plate follows; homing opens the jaws
 A move of rail or Z with the arm outside the fold pose (more than 3 degrees off) is written to the private log as `unsafe-move`,
 except Z moves of 10 mm or less.
 
-- [ ] Failing tests with the unmodified driver: `setup(skip_vision_setup=True, with_light_greeting=False)` finds the rail;
+- [x] Failing tests with the unmodified driver: `setup(skip_vision_setup=True, with_light_greeting=False)` finds the rail;
       `move_to_joint_state` with rail arrives where asked; grasp at a plate gives jaw width and `sense_fully_closed()` False; grasp
       at nothing gives True and no exception; `home` with a plate in the hand makes the world say it fell; a second client is refused.
-- [ ] Implement, pass, commit.
+- [x] Implement, pass, commit.
 
 ### Task 8: moving the arm
 

@@ -1,0 +1,42 @@
+{
+  "note": "What the arm's mock answers with fixed words. The answers that change (positions, states) are made in pf400.py.",
+  "source": "\"recorded\" = given by a real PF400, copied from PyLabRobot, pylabrobot/brooks/precise_flex/tests/wire_tests.py at commit d17623222b13e44484bda24b2a2cac8581fb6c35 (MIT License, see NOTICE). A sixth value is the rail. PyLabRobot's authors have no recording of an arm with a rail.",
+  "replies": {
+    "mode": {"reply": "0 0", "label": "recorded"},
+    "mode 0": {"reply": "0", "label": "recorded"},
+    "freemode -1": {"reply": "0", "label": "recorded"},
+    "nop": {"reply": "0", "label": "recorded"},
+    "version": {"reply": "0 TCP Command Server 3.0D4 10-25-2024, Load-Save Module 3.0B2 12-04-2020, PARobot Module 3.0D4 10-25-2024, SSGrip Module 3.0D4 10-25-2024, PARobot Auto Center Module 3.0D3 10-23-2024, IntelliGuide 1.0 05-22-2024", "label": "recorded"},
+    "VToolProperty System CameraCount": {"reply": "2", "label": "recorded: without a code in front, because the camera computer answers"},
+    "pd 100": {"reply": "0 Brooks Automation", "label": "recorded"},
+    "pd 101": {"reply": "0 G5400B.2", "label": "recorded"},
+    "pd 102": {"reply": "0 CPU 10-105.2-25, FPGA 6.1 01-23-2024, JMP 0, PWR -1, RMII", "label": "recorded"},
+    "pd 103": {"reply": "0 GPL 5.1D4, Apr 25 2025, Release, ECM", "label": "recorded"},
+    "pd 110": {"reply": "0 000000-00000000", "label": "recorded: PyLabRobot's authors took the serial number out"},
+    "pd 116": {"reply": "0 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0", "label": "recorded"},
+    "pd 2000": {"reply": "0 5", "label": "recorded: from an arm without a rail; not known if a rail counts here"},
+    "pd 2002": {"reply": "0 PreciseFlex 400SX", "label": "recorded"},
+    "pd 2003": {"reply": "0 111", "label": "inferred: recorded 47, and one more bit for the rail"},
+    "pd 2004": {"reply": "0 0", "label": "recorded: from an arm without a rail; not known if a rail counts here"},
+    "pd 2700": {"reply": "0 500, 360, 720, 720, 400, 750", "label": "inferred: speeds at 100 %, recorded; the rail's from its manual, pf400.md section 4"},
+    "pd 2701": {"reply": "0 500, 500, 400", "label": "recorded"},
+    "pd 2702": {"reply": "0 3500, 600, 920, 4000, 10000, 1000", "label": "inferred: accelerations at 100 %, recorded; the rail's is an estimate"},
+    "pd 2703": {"reply": "0 1000, 2500, 10000", "label": "recorded"},
+    "pd 2704": {"reply": "0 150", "label": "recorded"},
+    "pd 2705": {"reply": "0 300", "label": "recorded"},
+    "pd 2706": {"reply": "0 300", "label": "recorded"},
+    "pd 16050": {"reply": "0 0, 302, 289, 0, -90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0", "label": "inferred: recorded, but the fifth value is -90 for a rail along the arm's x, pf400.md section 4"},
+    "pd 16051": {"reply": "0 0, 0, 162, 0, 0, 0", "label": "recorded"},
+    "pd 16075": {"reply": "0 1162, 95, 350, 962, 135, 1002", "label": "inferred: hard upper limits, recorded; z for the 1160 mm column, rail for 2000 mm"},
+    "pd 16076": {"reply": "0 0, -95, 10, -962, 69, -1002", "label": "inferred: hard lower limits, recorded; rail for 2000 mm"},
+    "pd 16077": {"reply": "0 1161.5, 93, 348, 960, 134, 1000", "label": "inferred: upper limits, recorded; z for the 1160 mm column, rail for 2000 mm"},
+    "pd 16078": {"reply": "0 1.5, -93, 12, -960, 69, -1000", "label": "inferred: lower limits, recorded; rail for 2000 mm"}
+  },
+  "start": {
+    "joints": {"value": [301.11, 0, 180, 180, 70.685, 0], "label": "invented: z and jaws recorded; folded as in the driver's own parking pose, in the middle of the rail"},
+    "profile": {"value": [50, 0, 100, 100, 0.1, 0.1, 10, 0], "label": "recorded: speed, speed2, acceleration, deceleration in %, two ramps in s, in-range, straight"},
+    "mspeed": {"value": 100, "label": "invented: the recorded arm stood at 50"},
+    "payload": {"value": 25, "label": "recorded"},
+    "GraspData": {"value": [80, 50, 10], "label": "recorded"}
+  }
+}
