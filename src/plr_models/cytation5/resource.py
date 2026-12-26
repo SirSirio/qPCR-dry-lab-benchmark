@@ -9,6 +9,12 @@
     reader.cube_slide.open_to(1)            # only with the side door open
 
 Nothing here takes time. Whoever calls it decides how fast the carrier runs.
+
+**How an arm takes a plate** (carrier out, all in mm in the frame of the machine; more in NOTES.md):
+hold the LONG sides, come from the front or from above. Behind y = -23 the carrier has raised rails, 14 mm above the seat,
+where the fingers would be. So the fingers end in front of y = -25 and their underside stays above z = 194. With the straight
+fingers of a PF400 (107.8 long) that means: grip 20 mm in front of the middle of the plate. Then lift 5 mm, go 15 mm to the
+front, and only then up: the housing hangs over the back edge of the plate.
 """
 
 import pathlib
@@ -39,7 +45,11 @@ class PlateSlide(SlidingPart):
 
 
 class Cytation5(Machine):
-    """The front with the carrier is the side y = 0. An arm puts the plate there, long side front to back."""
+    """The front with the carrier is the side y = 0. An arm puts the plate there, long side front to back.
+
+    `plate_place` is the seat on the carrier. It refuses plates higher than 25.4 mm (the maker's limit, with lid).
+    The raised rails beside the back end of the plate stand in the way of straight fingers: see the top of this file.
+    """
 
     def __init__(self, name: str = "cytation5"):
         super().__init__(name, FOLDER, category="plate_reader")
