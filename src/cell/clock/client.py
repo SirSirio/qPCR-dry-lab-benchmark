@@ -1,10 +1,12 @@
 """The lab clock as a program sees it.
 
-One `Clock` serves all asyncio tasks of a program. The clock counts tasks: it jumps ahead only when
-every task that takes part sleeps. So it matters which task calls:
+One `Clock` serves all asyncio tasks of a program. The clock counts tasks. It jumps ahead when every
+task that takes part sleeps, runs at the chosen speed while a task works, and at real speed otherwise.
+So it matters which task calls:
 
 - `join` and `leave`: this task takes part from now on, or no longer. A task that joined and then
-  waits for something else (a driver, a lock, another task) keeps the clock from jumping.
+  waits for something else (a driver, a lock, another task) keeps the clock from jumping. If no
+  machine works in the meantime, one real second of waiting is one lab second.
 - `sleep_until` and `work` in a task that did not join: it takes part until it waits for something
   else than the clock.
 - `asyncio.wait_for(x, ...)` and `asyncio.gather(x, ...)` run x in a new task, which counts by itself.
@@ -64,7 +66,11 @@ class Clock:
         return (await self._ask("now"))["time"]
 
     async def state(self) -> dict:
-        """{"time", "speed", "paused"}, for the page."""
+        """{"time", "speed", "paused", "rate"}, for the page.
+
+        "speed" is the chosen one. "rate" is how many lab seconds pass per real second right now: the
+        speed while a machine works, 1 while none does, 0 in a pause.
+        """
         return await self._ask("state")
 
     async def sleep_until(self, t: float) -> float:
@@ -72,7 +78,9 @@ class Clock:
         return await self._wait("sleep", until=t)
 
     async def work(self, seconds: float, since: float | None = None) -> float:
-        """A machine works for this much lab time; the clock never jumps over it. Returns the end time.
+        """A machine works for this much lab time. Returns the end time.
+
+        The clock never jumps over it, and runs at the chosen speed meanwhile.
 
         Steps that follow each other stay exact if each one begins at the end of the one before:
 
@@ -88,7 +96,7 @@ class Clock:
         return await self._wait("work", seconds=seconds, since=since)
 
     async def set_speed(self, speed: float) -> None:
-        """1 to 200 times real time. A paused clock stays paused."""
+        """1 to 200 times real time, while a machine works. A paused clock stays paused."""
         await self._ask("set_speed", speed=speed)
 
     async def pause(self) -> None:

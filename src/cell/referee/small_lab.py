@@ -33,7 +33,7 @@ class SmallLab:
 
 @contextlib.contextmanager
 def small_lab(machine: str, speed: float = 30, room: str = "g"):
-    """`machine` is one of MACHINES. Lab time runs `speed` times faster than real time."""
+    """`machine` is one of MACHINES. Lab time runs `speed` times faster than real time while it works."""
     if machine not in MACHINES:
         raise ValueError(f"there is no machine {machine!r}. There are: {', '.join(MACHINES)}")
     token = secrets.token_hex()

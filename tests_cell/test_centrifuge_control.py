@@ -95,6 +95,7 @@ async def test_start_homes_only_if_needed(bench):
 
 
 async def test_without_an_answer_it_gives_up_and_sends_nothing_again(bench, silent):
+    another = asyncio.create_task(bench.clock.work(24 * 3600))      # a machine that works, so lab time runs fast
     cf = CentrifugeControl(silent.address, bench.clock, limits={"open": 50, "spin": 20})
     await cf.start()
     begin = await bench.clock.now()
@@ -110,6 +111,7 @@ async def test_without_an_answer_it_gives_up_and_sends_nothing_again(bench, sile
     with pytest.raises(TooSlow, match="120 lab seconds"):       # the hold time comes on top
         await cf.spin(g=300, duration=100)
     await asyncio.wait_for(cf.stop(), LIMIT)
+    another.cancel()
 
 
 async def test_the_real_seconds_of_the_driver_never_decide(bench, monkeypatch):

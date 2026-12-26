@@ -1,7 +1,7 @@
 """Our own time limit for a command to a machine, in lab time.
 
-PyLabRobot's drivers have limits too, but in real seconds. At 200 times speed they come far too late,
-and at speed 1, or with a pause in the middle, they can end a healthy command.
+PyLabRobot's drivers have limits too, but in real seconds. While a machine works at 200 times speed they
+come far too late, and at speed 1, or with a pause in the middle, they can end a healthy command.
 """
 
 import asyncio
@@ -24,8 +24,9 @@ async def within(clock, seconds: float, what: str, coroutine):
     takes part and stays awake, so the clock cannot jump to the alarm while an answer is on its way.
     Nothing is lost by that: the machine works during its command, and work is never jumped over.
 
-    Be generous with `seconds`. At 200 times speed, a computer that is busy for a tenth of a second
-    makes every answer 20 lab seconds late.
+    Lab time is fast only while some machine works. Then a computer that is busy for a tenth of a second
+    makes an answer 20 lab seconds late, at 200 times speed. So be generous with `seconds`. But if a
+    machine is silent and no other one works, the limit passes in real seconds: 300 are five minutes.
     """
     async def command():
         await clock.join()

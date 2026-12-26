@@ -1,13 +1,19 @@
 """The lab clock, a process of its own:  python -m src.cell.clock.server --speed 20
 
-Lab time runs `speed` times faster than real time. When everybody who takes part sleeps, the clock
-jumps to the next wake-up time. It starts paused, so that every program can join before time moves.
+How fast lab time runs depends on who takes part:
+
+- somebody works:       `speed` times faster than real time
+- everybody sleeps:     it jumps to the next wake-up time
+- anything else:        real speed. Somebody is awake and waits for something in real seconds, for
+                        example a driver. At `speed` this would cost minutes of lab time.
+
+It starts paused, so that every program can join before time moves.
 
 Who takes part is a "member": one asyncio task of one program. A member is awake, sleeps, or works.
 Only sleep can be jumped over. A member that was just woken is awake until it says something else,
 so it always gets its turn before the next jump.
 
-The answers hold the time and nothing else. Who sleeps or works is a secret of the lab.
+The answers hold the time, and `state` also how fast it runs. Who sleeps or works is a secret of the lab.
 """
 
 import argparse
@@ -21,6 +27,7 @@ from src.cell.clock.alarm import Alarm
 from src.cell.net import read_secret, serve_json
 
 SLOWEST, FASTEST = 1, 200
+REAL_SPEED = 1              # lab seconds per real second while nobody works
 
 
 @dataclasses.dataclass
@@ -48,11 +55,12 @@ class ClockServer:
             session["number"] = next(self._connections)
             session["cleaning"] = asyncio.create_task(self._forget_connection(session))
         member = (session["number"], message.get("task"))
+        self._catch_up()            # what happened until now happened at the old rate
         match message.get("op"):
             case "now":
                 pass
             case "state":
-                return {"time": self.now(), "speed": self._speed, "paused": self._paused}
+                return {"time": self._lab, "speed": self._speed, "paused": self._paused, "rate": self._rate()}
             case "join":
                 self._members.setdefault(member, None)
             case "leave":
@@ -63,35 +71,53 @@ class ClockServer:
             case "work":
                 seconds = checked_time(message["seconds"], "seconds")
                 since = message.get("since")
-                begin = self.now() if since is None else checked_time(since, "since")
+                begin = self._lab if since is None else checked_time(since, "since")
                 return {"time": await self._wait(member, begin + seconds, True, message["wait"])}
             case "give_up":
                 wait = self._members.get(member)
                 if wait and wait.number == message["wait"]:
                     self._wake(member)
             case "set_speed":
-                self._run(checked_speed(message["speed"]), self._paused)
+                self._speed = checked_speed(message["speed"])
             case "pause":
-                self._run(self._speed, True)
+                self._paused = True
             case "resume":
-                self._run(self._speed, False)
+                self._paused = False
             case unknown:
                 raise ValueError(f"unknown question: {unknown}")
         self._settle()
-        return {"time": self.now()}
+        return {"time": self._lab}
 
-    def now(self) -> float:
+    def _rate(self) -> float:
+        """Lab seconds per real second, right now."""
         if self._paused:
-            return self._lab
-        return self._lab + (time.perf_counter() - self._real) * self._speed
+            return 0
+        return self._speed if any(wait and wait.works for wait in self._members.values()) else REAL_SPEED
 
-    def _run(self, speed: float, paused: bool) -> None:
-        """Go on from the present lab time, in a new way."""
-        self._set_time(self.now())
-        self._speed, self._paused = speed, paused
+    def _first_wait(self) -> tuple | None:
+        """(member, wait) of the one who is to be woken next."""
+        waits = ((member, wait) for member, wait in self._members.items() if wait)
+        return min(waits, key=lambda pair: (pair[1].until, pair[1].order), default=None)
 
-    def _set_time(self, lab: float) -> None:
-        self._lab, self._real = lab, time.perf_counter()
+    def _catch_up(self) -> None:
+        """Bring lab time to the present, and wake who is due.
+
+        Goes from wake-up to wake-up, because each may change the rate. So work ends exactly on time, and
+        lab time turns slow there, even if Windows wakes this process late.
+        """
+        real = time.perf_counter()
+        while True:
+            rate = self._rate()
+            lab = self._lab + max(0, real - self._real) * rate
+            first = self._first_wait()
+            if not first or first[1].until > lab:
+                self._lab, self._real = lab, real
+                return
+            member, wait = first
+            if wait.until > self._lab:
+                self._real += (wait.until - self._lab) / rate
+                self._lab = wait.until
+            self._wake(member)
 
     async def _wait(self, member: tuple, until: float, works: bool, number) -> float:
         self._wake(member)          # a task waits for one thing at a time: an earlier wait was given up
@@ -101,30 +127,23 @@ class ClockServer:
         return await wait.done
 
     def _settle(self) -> None:
-        """After every change: wake who is due, jump if everybody sleeps, set the alarm for the next one."""
-        waits = sorted(((member, wait) for member, wait in self._members.items() if wait),
-                       key=lambda pair: (pair[1].until, pair[1].order))
-        if not waits:
-            return
-        next_time = waits[0][1].until
-        everybody_sleeps = all(wait and not wait.works for wait in self._members.values())
-        if everybody_sleeps and not self._paused and next_time > self.now():
-            self._set_time(next_time)
-        now = self.now()
-        for member, wait in waits:
-            if wait.until > now:
-                if not self._paused:
-                    self._alarm.set((wait.until - now) / self._speed)
-                return
-            self._wake(member)
+        """After every change: jump if everybody sleeps, wake who is due, set the alarm for the next one."""
+        self._catch_up()
+        first = self._first_wait()
+        if first and not self._paused and all(wait and not wait.works for wait in self._members.values()):
+            self._lab = first[1].until
+            self._catch_up()
+            first = self._first_wait()
+        if first and not self._paused:
+            self._alarm.set((first[1].until - self._lab) / self._rate())
 
     def _wake(self, member: tuple) -> None:
-        """The member is awake now, and hears the time: work ended exactly on time, sleep a little late."""
+        """The member is awake now, and hears the time: the planned end of its work, or the time now."""
         wait = self._members.get(member)
         if wait:
             self._members[member] = None
             if not wait.done.done():
-                wait.done.set_result(wait.until if wait.works else self.now())
+                wait.done.set_result(wait.until if wait.works else self._lab)
 
     def _forget(self, member: tuple) -> None:
         self._wake(member)
@@ -133,6 +152,7 @@ class ClockServer:
     async def _forget_connection(self, session: dict) -> None:
         """A program that is gone must not hold the clock for ever."""
         await session["closed"].wait()
+        self._catch_up()
         for member in [member for member in self._members if member[0] == session["number"]]:
             self._forget(member)
         self._settle()
@@ -156,7 +176,7 @@ async def main(speed: float) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="The lab clock.")
-    parser.add_argument("--speed", type=float, default=20, help=f"{SLOWEST} to {FASTEST} times real time")
+    parser.add_argument("--speed", type=float, default=20, help=f"{SLOWEST} to {FASTEST} times real time, while a machine works")
     arguments = parser.parse_args()
     read_secret()       # nothing secret here, but every process of ours is started in the same way
     asyncio.run(main(arguments.speed))

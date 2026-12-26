@@ -10,32 +10,8 @@ import pytest
 
 from src.cell.clock.client import Clock, ClockSync
 from src.cell.net import JsonClient, RemoteError
+from tests_cell.clock_bench import DAY, LIMIT, limited, start_clock, start_tasks
 from tests_cell.conftest import ROOT
-
-LIMIT = 15      # real seconds; only a broken clock ever needs this long
-DAY = 24 * 3600
-
-
-@pytest.fixture
-def start_clock(start_module):
-    """start_clock(speed) -> port"""
-    return lambda speed: start_module("src.cell.clock.server", "--speed", str(speed))[1]
-
-
-def limited(test):
-    """Fail instead of hanging. Around the whole test, because wait_for runs what it gets in a new task,
-    and the clock counts per task."""
-    async def run(start_clock):
-        await asyncio.wait_for(test(start_clock), LIMIT)
-    run.__name__, run.__doc__ = test.__name__, test.__doc__
-    return run
-
-
-async def start_tasks(*coroutines) -> list[asyncio.Task]:
-    """Start them and let each run until it waits for an answer."""
-    tasks = [asyncio.create_task(coroutine) for coroutine in coroutines]
-    await asyncio.sleep(0)
-    return tasks
 
 
 # --- the start, the jump, the order ---------------------------------------------------------------
@@ -62,7 +38,7 @@ async def test_a_day_passes_quickly_when_everybody_sleeps(start_clock):
 async def test_nothing_moves_before_resume(start_clock):
     clock = await Clock.connect(start_clock(200), "test")
     sleeper, worker = await start_tasks(clock.sleep_until(5), clock.work(2))
-    assert await clock.state() == {"time": 0, "speed": 200, "paused": True}
+    assert await clock.state() == {"time": 0, "speed": 200, "paused": True, "rate": 0}
     await asyncio.wait([sleeper, worker], timeout=0.2)      # 40 lab seconds, if it ran
     assert await clock.now() == 0
     assert not sleeper.done() and not worker.done()
@@ -193,7 +169,8 @@ async def test_steps_that_follow_each_other_do_not_add_up_their_lateness(start_c
     for _ in range(100):                # each step is 10 ms of real time, less than one Windows tick
         end = await machine.work(2, since=end)
     assert end == 200
-    assert time.perf_counter() - begin == pytest.approx(1, abs=0.1)
+    assert 200 <= await machine.now() < 200.5       # the way of 100 questions counts in real seconds
+    assert 1 <= time.perf_counter() - begin < 1.5
     assert not sleeper.done()           # no jump between two steps
     await machine.leave()
     await sleeper
@@ -221,15 +198,17 @@ async def test_steps_without_join_are_not_torn_apart_by_a_jump(start_clock):
 
 @limited
 async def test_a_short_step_ends_almost_on_time(start_clock):
-    """Windows wakes a program every 15.6 ms, which is 3 lab seconds here. The clock must do better."""
+    """Windows wakes a program every 15.6 ms, three times as long as this step. The clock must do better."""
     clock = await Clock.connect(start_clock(200), "test")
     await clock.resume()
-    late = []
+    late, took = [], []
     for _ in range(50):
+        begin = time.perf_counter()
         end = await clock.work(1)
+        took.append(time.perf_counter() - begin)
         late.append(await clock.now() - end)
-    assert min(late) >= 0
-    assert sorted(late)[25] < 1.5
+    assert min(took) >= 0.005 and sorted(took)[25] < 0.01
+    assert min(late) >= 0 and sorted(late)[25] < 0.02       # after the step, lab time runs at real speed
     await clock.close()
 
 
@@ -293,7 +272,7 @@ async def test_wrong_numbers_are_refused(start_clock):
         await clock.work(-1)
     with pytest.raises(RemoteError, match="until"):
         await clock.sleep_until(float("inf"))
-    assert await clock.state() == {"time": 0, "speed": 20, "paused": True}
+    assert await clock.state() == {"time": 0, "speed": 20, "paused": True, "rate": 0}
     await clock.resume()
     assert await clock.sleep_until(DAY) >= DAY      # the refused calls left nothing behind
     await clock.close()
@@ -406,10 +385,9 @@ async def test_a_machine_that_is_killed_in_the_middle_of_its_work(start_clock):
 @limited
 async def test_the_client_for_a_thread(start_clock):
     port = start_clock(200)
-    clock = await Clock.connect(port, "test")
+    clock, mine = await Clock.connect(port, "test"), ClockSync.connect(port, "machine")
 
     def machine():
-        mine = ClockSync.connect(port, "machine")
         mine.join()
         end = mine.now()
         for _ in range(10):
@@ -419,13 +397,16 @@ async def test_the_client_for_a_thread(start_clock):
         with pytest.raises(RemoteError, match="seconds"):
             mine.work(-1)
         mine.work(1)
-        mine.close()
+        mine.leave()
         return end, late
 
     working = asyncio.create_task(asyncio.to_thread(machine))
     sleeper, = await start_tasks(clock.sleep_until(DAY))
     await clock.resume()
-    end, late = await working
+    try:
+        end, late = await working
+    finally:
+        mine.close()                # also ends a thread that waits for ever
     assert end >= 20 and late >= 0
     await sleeper
     await clock.close()
@@ -448,7 +429,7 @@ async def test_the_answers_hold_the_time_and_nothing_else(start_clock):
     for op, fields in [("join", {"task": 1}), ("now", {}), ("resume", {}), ("sleep", {"task": 1, "wait": 2, "until": 1}),
                        ("leave", {"task": 1}), ("set_speed", {"speed": 20}), ("pause", {})]:
         assert set(await client.call(op, **fields)) == {"time"}, op
-    assert set(await client.call("state")) == {"time", "speed", "paused"}
+    assert set(await client.call("state")) == {"time", "speed", "paused", "rate"}
     assert set(await busy) == {"time"}
     with pytest.raises(RemoteError, match="unknown question: who is busy"):
         await client.call("who is busy")

@@ -1,6 +1,7 @@
 """Our own time limit for a command, in lab time, with a real clock process."""
 
 import asyncio
+import contextlib
 import time
 
 import pytest
@@ -21,6 +22,17 @@ def start_clock(start_module):
             await clock.resume()
         return clock
     return start
+
+
+@contextlib.asynccontextmanager
+async def another_machine_works(clock):
+    """So that lab time runs at the chosen speed, although our own machine is silent."""
+    working = asyncio.create_task(clock.work(DAY))
+    try:
+        yield
+    finally:
+        working.cancel()
+        await asyncio.gather(working, return_exceptions=True)
 
 
 async def answer_after(real_seconds, answer="OK!"):
@@ -56,12 +68,24 @@ async def test_a_command_without_an_answer_ends_after_its_lab_time(start_clock):
             ended.append("spin")
 
     clock = await start_clock(200)
-    begin = await clock.now()
-    with pytest.raises(TooSlow, match="the spin .* 100 lab seconds") as error:
-        await within(clock, 100, "the spin", hangs())
-    assert 100 <= await clock.now() - begin < 150
+    async with another_machine_works(clock):
+        begin = await clock.now()
+        with pytest.raises(TooSlow, match="the spin .* 100 lab seconds") as error:
+            await within(clock, 100, "the spin", hangs())
+        assert 100 <= await clock.now() - begin < 150
     assert (error.value.what, error.value.seconds) == ("the spin", 100)
     assert sent == ended == ["spin"], "sent once, and given up"
+    await clock.close()
+
+
+async def test_the_limit_passes_in_real_seconds_if_no_machine_works(start_clock):
+    """The driver's own waits then cost little lab time. The price: a silent machine is noticed late."""
+    clock = await start_clock(200)
+    assert await within(clock, 5, "a test", answer_after(0.3)) == "OK!", "at speed 200 this would be 60 lab seconds"
+    begin = time.perf_counter()
+    with pytest.raises(TooSlow):
+        await within(clock, 0.5, "a test", asyncio.Event().wait())
+    assert 0.5 <= time.perf_counter() - begin < 1
     await clock.close()
 
 
@@ -117,10 +141,11 @@ async def test_questions_are_answered_while_the_clock_is_paused(start_clock):
 
 async def test_a_pause_does_not_count(start_clock):
     clock = await start_clock(200)
-    command = asyncio.create_task(within(clock, 100, "a test", answer_after(0.6)))
-    await asyncio.sleep(0.05)
-    await clock.pause()
-    await asyncio.wait({command}, timeout=REAL_LIMIT)
+    async with another_machine_works(clock):
+        command = asyncio.create_task(within(clock, 100, "a test", answer_after(0.6)))
+        await asyncio.sleep(0.05)
+        await clock.pause()
+        await asyncio.wait({command}, timeout=REAL_LIMIT)
     assert command.result() == "OK!", "0.6 real seconds would be 120 lab seconds"
     await clock.close()
 
