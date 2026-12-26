@@ -100,6 +100,8 @@ async with Stage(machine) as stage:             # from src.plr_models.common.che
 - White is 0.8, not 1.0, as in PyLabRobot's STARlet. Add a maker's colour with `bt.paint("name", bt.from_hex("#1b3a6b"))`.
 - **The inside of a housing**: the viewer knows no shadow, so steel in a black chamber looks white there. Call `bt.shade(pieces, 0.3)` before
   `export`: 0.3 for a deep chamber, 0.6 just behind an open door. Look at the result in the viewer, not in the preview.
+- Print in another font that comes with Blender: `bt.text(..., font="Inter.woff2")`; serif letters: `bt.text(bt.serif("Name"), ..., font="NotoSansMath-Regular.woff2")`.
+- Many collision checks: keep one `BVHTree` per part and do not call `bt.overlaps` in a loop; it builds the trees again every time.
 - Dark paint turns milky in the viewer. Give it less mirror effect: `bt.paint("navy", ..., shine=0.3)`.
 - Machines can be saved, loaded and copied like every PyLabRobot resource, with the positions of the parts and with their plates. Two
   things to know: a class of your own that the machine creates in its `__init__` needs `BuiltByMachine` as first base class, and a class of
