@@ -1654,7 +1654,7 @@
     28
    ],
    "towards": "x",
-   "value": 59
+   "zero": 197
   },
   {
    "what": "stage width",
@@ -1665,7 +1665,7 @@
     28
    ],
    "towards": "-x",
-   "value": 197
+   "zero": 59
   },
   {
    "what": "tray centre at home y",
@@ -1814,7 +1814,7 @@
     28
    ],
    "towards": "-y",
-   "value": 166.5
+   "zero": 61.5
   },
   {
    "what": "door width",
@@ -1825,7 +1825,7 @@
     60
    ],
    "towards": "x",
-   "value": 241.25
+   "zero": 14.75
   },
   {
    "what": "door width",
@@ -1836,7 +1836,7 @@
     60
    ],
    "towards": "-x",
-   "value": 14.75
+   "zero": 241.25
   },
   {
    "what": "door height",
@@ -1847,7 +1847,7 @@
     250
    ],
    "towards": "-z",
-   "value": 128.3
+   "zero": 9.3
   },
   {
    "what": "housing left of the opening",

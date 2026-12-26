@@ -13,6 +13,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "common"))
 import blender_tools as bt
+import bmesh
 
 spec = bt.load_spec(HERE)
 v = spec["values"]
@@ -23,8 +24,10 @@ CENTRE = v["tray centre at home y"]         # middle of the rack when the tray i
 COLUMNS = [MIDDLE + (i - 5.5) * PITCH for i in range(12)]
 ROWS = [CENTRE + (i - 3.5) * PITCH for i in range(8)]
 
+FONT = "Inter.woff2"                        # a free font that comes with Blender, close to the maker's plain letters
+
 bt.start()
-SHELL = bt.paint("shell_white", (0.62, 0.62, 0.61), roughness=0.45, shine=0.6)
+SHELL = bt.paint("shell_white", (0.68, 0.68, 0.67), roughness=0.45, shine=0.6)
 BLACK = bt.paint("glossy_black", (0.006, 0.0065, 0.009), roughness=0.16, shine=0.5)
 SMOKED = bt.paint("tinted_glass", (0.018, 0.017, 0.016), roughness=0.08, opacity=0.36)
 DECK = bt.paint("deck_black", (0.016, 0.016, 0.017), roughness=0.50, shine=0.4)
@@ -37,7 +40,7 @@ SHEET = bt.paint("sheet_metal", (0.50, 0.485, 0.45), metallic=0.35, roughness=0.
 SHEET_LIGHT = bt.paint("sheet_light", (0.62, 0.595, 0.55), metallic=0.35, roughness=0.42)
 SHEET_DARK = bt.paint("sheet_dark", (0.42, 0.41, 0.385), metallic=0.35, roughness=0.42)
 TRAY = bt.paint("machined_tray", (0.30, 0.302, 0.30), metallic=0.3, roughness=0.55)
-MILLED = bt.paint("milling_marks", (0.36, 0.362, 0.36), metallic=0.3, roughness=0.42)
+MILLED = bt.paint("milling_marks", (0.33, 0.332, 0.33), metallic=0.3, roughness=0.48)
 BRASS = bt.paint("sleeve_brass", (0.62, 0.42, 0.13), metallic=0.35, roughness=0.28)
 SEAM = bt.paint("seam_grey", (0.22, 0.22, 0.22), roughness=0.8, shine=0)
 SCREEN = bt.paint("screen_glass", (0.004, 0.005, 0.009), roughness=0.12)
@@ -182,9 +185,9 @@ for z in v["print stripes"]:
 body.append(bt.panel("screen glass", sx1 - sx0, sz1 - sz0, ((sx0 + sx1) / 2, glass_y, (sz0 + sz1) / 2), thick=0.15, corner=2, edge=0, material=SCREEN))
 for words, what in (("INTELLIXCAP 96", "name print"), ("AZENTA", "maker print")):
     (a, b), (low, high) = v[f"{what} x"], v[f"{what} z"]
-    body.append(fit(bt.text(words, high - low, (a, glass_y, (low + high) / 2), align="left", material="print_white"), a, b))
+    body.append(fit(bt.text(words, high - low, (a, glass_y, (low + high) / 2), align="left", material="print_white", font=FONT, detail=3), a, b))
 a, b = v["maker print x"]
-body.append(fit(bt.text("LIFE SCIENCES", 1.7, (a, glass_y, 243.8), align="left", material="print_white", detail=1), a, a + 21))
+body.append(fit(bt.text("LIFE SCIENCES", 1.7, (a, glass_y, 243.8), align="left", material="print_white", detail=2, font=FONT), a, a + 21))
 
 # Emergency stop: brass collar, green ring, red knob
 ex, ey, knob, low = v["emergency stop x"], v["emergency stop y"], v["emergency stop knob radius"], v["emergency stop knob bottom"]
@@ -306,8 +309,8 @@ drivers, rods = [], []
 for x in COLUMNS:
     for y in ROWS:
         rods.append(bt.cylinder("rod", v["driver rod radius"], gz0 - lz1 + 9, (x, y, lz1 - 8.5), sides=6, material="brushed_steel"))
-        drivers.append(bt.cylinder("sleeve", v["driver sleeve radius"], lz1 - lz0 + 0.5, (x, y, lz0 - 0.5), sides=10, material=BRASS))
-        drivers.append(bt.cylinder("driver", v["cap driver radius"], cz0 - end + 0.5, (x, y, end), sides=10, material=BLACK))
+        drivers.append(bt.cylinder("sleeve", v["driver sleeve radius"], lz1 - lz0 + 0.5, (x, y, lz0 - 0.5), sides=8, material=BRASS))
+        drivers.append(bt.cylinder("driver", v["cap driver radius"], cz0 - end + 0.5, (x, y, end), sides=8, material=BLACK))
         drivers.append(bt.cylinder("bit", 1.7, bit, (x, y, end - bit), sides=6, top_radius=1.9, material="dark_grey"))
 head += rods
 holder = [(CENTRE - 48, mz1), (CENTRE - 48, mz0 + 8), (CENTRE - 45, mz0), (CENTRE + 48, mz0), (CENTRE + 48, mz1)]
@@ -381,7 +384,13 @@ def picture(title, *things):
 
 
 def write(words, height, x, z, align="centre", proud=0.1):
-    return bt.text(words, height, (x, SCREEN_Y - proud, z), align=align, thick=0.12, material=WHITE, detail=1)
+    line = bt.text(words, height, (x, SCREEN_Y - proud, z), align=align, thick=0.12, material=WHITE, detail=2, font=FONT)
+    shape = bmesh.new()                                 # only the front of the letters is ever seen: a quarter of the triangles
+    shape.from_mesh(line.data)
+    bmesh.ops.delete(shape, geom=[face for face in shape.faces if face.normal.y > -0.9], context="FACES")
+    shape.to_mesh(line.data)
+    shape.free()
+    return line
 
 
 def flat(outline, x, z, colour, proud=0.1):

@@ -1,11 +1,11 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "tray.glb": "990e4f180881efabddad18072373b9aa80c650db7b219b119d0257e9b8a1f2f7",
-  "body.glb": "183b6022d7233a78404f2bd53e1019cf0e1d89b5476568ba1aa84926a2977fc3",
+  "tray.glb": "3d52f50f78a1f3e5535bd865baf69a6aada759a970c7884bce47755f54e871bb",
+  "body.glb": "5eb00c9b34958985adcbab2712fc560c36a6c4b94156a8a20ad1a1d69ce20b36",
   "door.glb": "3253ee1ed94f255f3f9d7293833dcbf028d91f26ef58a7c7256c7c157561c92c",
   "head.glb": "3b92dad7d8151eebb002b9cf96c043dd2f19d1b19e15d122dbdc56927ed6e00d",
-  "drivers.glb": "0fbc7903e47735a4d9cca44e1655ffa152532b2faf15c40e8358a40cb3f771ab"
+  "drivers.glb": "133d39518d84b9566db7637fe000e3aa51aa26802889ea0644d5a353576f4dee"
  },
  "probes": [
   {
