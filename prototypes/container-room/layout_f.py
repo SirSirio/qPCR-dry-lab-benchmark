@@ -45,7 +45,9 @@ def build():
         B += [b(n.replace(" ", "_"), x-64, 1496, 500, 128, 86, 45)]; T[n] = st((x, 1539), 500, "x", (K,), ["under_shelf", n.replace(" ", "_")])
     T["turning place, middle"] = st((1760, 1539), 500, "x", (K, E.E), ["under_shelf"])
     B += rack("rackC", 1985, 680, BACK, ((340, None, None), (580, None, None), (820, None, None), (1060, None, None), (1500, None, None)))
-    B += rack("rackD", 2620, 680, BACK, ((580, None, None), (1060, None, None), (1500, None, None)), joined=True)      # supplies loaded by a person from the door side
+    B += rack("rackD", 2620, 680, BACK, ((400, None, None), (900, None, None), (1500, None, None)), joined=True)
+    B += [b("tecan", 2678, 1470, 900, 425, 457, 253), b("tecan_tray", 2825, 1335, 985, 130, 135, 15)]      # size: maker's manual. Tray height and reach: assumption
+    T["Tecan reader"] = st((2890, 1400), 1000, "x", (K,), ["tecan", "tecan_tray"])
     for z, what, h in ((340, "empty tubes", 49), (580, "tips", 60), (820, "plates", 45), (1060, "filled tubes", 49)):
         for c, x in (("1", 2145), ("2", 2325), ("3", 2505)):
             B += [b(f"{what}_{c}", x-64, 1496, z, 128, 86, h)]; T[f"{what} {c}"] = st((x, 1539), z, "x", (K,), [f"rackC_shelf{z}", f"{what}_{c}"])

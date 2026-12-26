@@ -632,20 +632,20 @@
    "kind": "solid"
   },
   {
-   "id": "rackD_shelf580",
+   "id": "rackD_shelf400",
    "x": 2665,
    "y": 1459,
-   "z": 540,
+   "z": 360,
    "w": 590,
    "d": 700,
    "h": 40,
    "kind": "solid"
   },
   {
-   "id": "rackD_shelf1060",
+   "id": "rackD_shelf900",
    "x": 2665,
    "y": 1459,
-   "z": 1020,
+   "z": 860,
    "w": 590,
    "d": 700,
    "h": 40,
@@ -659,6 +659,26 @@
    "w": 590,
    "d": 700,
    "h": 40,
+   "kind": "solid"
+  },
+  {
+   "id": "tecan",
+   "x": 2678,
+   "y": 1470,
+   "z": 900,
+   "w": 425,
+   "d": 457,
+   "h": 253,
+   "kind": "solid"
+  },
+  {
+   "id": "tecan_tray",
+   "x": 2825,
+   "y": 1335,
+   "z": 985,
+   "w": 130,
+   "d": 135,
+   "h": 15,
    "kind": "solid"
   },
   {
@@ -1169,6 +1189,26 @@
     1612
    ],
    "least_air_mm": 94
+  },
+  {
+   "station": "Tecan reader",
+   "plate_centre": [
+    2890,
+    1400
+   ],
+   "seat_height": 1000,
+   "gripper_points": [
+    0,
+    1
+   ],
+   "grip": "short sides",
+   "full_path_at_shoulder_x": [
+    2332,
+    2372,
+    2412,
+    2452
+   ],
+   "least_air_mm": 95
   },
   {
    "station": "empty tubes 1",

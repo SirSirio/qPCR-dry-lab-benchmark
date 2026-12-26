@@ -45,6 +45,7 @@ and plate contents alone unless Sirio brings them back.
 | Capper: the **Azenta IntelliXcap 96**, body and messages, with LVL tubes and racks. Replaces the LVL machine and the short-lived idea of an LVL body with IntelliXcap messages | 2026-12-26 |
 | A place for racks of **empty tubes** that the arm can take | 2026-12-26 |
 | Sealer on a shelf, not on the ground; one long rack per wall with one depth; several turning places at different heights; use the space under the pipetting robot | 2026-12-26 |
+| Two readers: a **Tecan Infinite M Plex** on a shelf, served by the arm; the **Cytation 5** beside the STARlet, loaded by its gripper. Reason: every plate to be photographed is handled by the STARlet anyway | 2026-12-26 |
 | Sirio has little time: the focus is the design, not the coding | 2026-12-26 |
 | Room: a 20 ft standard-height **refrigerated container**, 5451 x 2290 x 2264 mm inside, as in the reference photo | 2026-12-26 |
 | Machines: STARlet, PF400 on a rail, Cytomat warm, Cytomat cold (C425-LiN), freezer Liconic STX44-DF, Cytation 5, MicroSpin, a4S sealer, IntelliXcap 96, BenchCel 4R | 2026-12-26 |
@@ -74,6 +75,11 @@ and plate contents alone unless Sirio brings them back.
    stand heights. Tightest: STARlet nest 20 mm air, MicroSpin 31 mm. Doors for people (Cytomats, freezer) face the wall:
    pull the machine out to open them.
 3. The Cytomats and the freezer want the long sides gripped, all other arm spots the short sides (`layout-rules.md`, rule 3).
+   The arm cannot take a plate from the Cytation in that place: the plate lies 3 mm in front of the reader, no room for the
+   fingers (tested). It reaches the Cytation through the STARlet nest, one hand-over more.
+   Tecan: PyLabRobot has a v0 driver for the Infinite "M" models over USB (`legacy/plate_reading/tecan/infinite_backend.py`),
+   status "mostly", no simulator; M Plex not named there. It can ask if a plate is on the tray. Maker's manual: 425 x 457 x
+   253 mm, plate up to 23 mm with lid, load limit 100 g, 100 mm free behind. Tray height and reach: our assumption.
 4. Compressed air for the BenchCel (0.65-0.69 MPa, maker's guide): place of the compressor not decided. Seal type on
    plates: **culture plates must breathe**, so a gas-tight seal is only for plates that do not go back to the incubator.
 5. Membrane or lid on the culture plates (brief, open decision 1). Set aside with the biology.

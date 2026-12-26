@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson: where to put the machines</title>
+<meta name="description" content="A short interactive lesson: how to place machines in a robot lab, with drawings of a proposed lab in a 20 ft container.">
+<link rel="icon" href="data:,">
+<!-- Icons: Phosphor Icons, MIT License, Copyright (c) 2023 Phosphor Icons -->
+<style>
+:root{--bg:#e9edef;--panel:#fbfcfc;--ink:#172127;--ink2:#46545c;--line:#cbd4d8;--ctl:#6d7c84;--accent:#0a6c74;--on-accent:#fbfdfd;--soft:#dcecee;--warn:#8a3410;--warn-bg:#fae6db;--box:#d9e1e5;--floor:#f3f6f7;--rail:#b9c5ca;--r:6px;color-scheme:light}
+[data-theme=dark]{--bg:#141b1f;--panel:#1b2429;--ink:#e6ecef;--ink2:#abb8bf;--line:#35424a;--ctl:#7d8d96;--accent:#5cc4cc;--on-accent:#0c1b1e;--soft:#21393e;--warn:#f5b592;--warn-bg:#42291d;--box:#33424a;--floor:#161f23;--rail:#475760;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,ol,figure,fieldset,dl,dd{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+button,textarea{font:inherit;color:inherit}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.i{width:18px;height:18px;fill:currentColor;flex:none}
+.skip{position:absolute;left:8px;top:-60px;z-index:3;padding:10px 14px;background:var(--panel);border-radius:var(--r)}
+.skip:focus{top:8px}
+header{display:flex;align-items:center;gap:8px 16px;padding:9px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:18px;line-height:1.3;font-weight:650}
+#prog{color:var(--ink2);font-size:15px;margin-right:auto}
+#wrap{display:grid;grid-template-columns:216px minmax(0,1fr);max-width:1480px;margin:0 auto}
+nav{padding:16px 8px 24px 12px}
+nav button{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:40px;padding:8px;text-align:left;line-height:1.35;font-size:15px;border:0;border-left:3px solid transparent;border-radius:0 var(--r) var(--r) 0;background:none;cursor:pointer}
+nav button:hover{background:var(--soft)}
+nav button[aria-current]{background:var(--soft);border-left-color:var(--accent);font-weight:650}
+nav .n{min-width:20px;height:20px;display:grid;place-items:center;color:var(--ink2);font-weight:400}
+nav .n .i{color:var(--accent)}
+nav hr{border:0;border-top:1px solid var(--line);margin:10px 8px}
+main{min-width:0;padding:20px 24px 32px;background:var(--panel);border-inline:1px solid var(--line);min-height:calc(100dvh - 55px)}
+h2{font-size:24px;line-height:1.25;font-weight:650;text-wrap:balance;margin-bottom:10px}
+h3{font-size:16px;line-height:1.4;font-weight:650;margin-bottom:6px}
+p+p{margin-top:8px}
+.step{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);grid-template-areas:"idea fig" "ask fig" "fb fig" "from fig";grid-template-rows:auto auto auto 1fr;gap:18px 30px}
+.idea{grid-area:idea}.ask{grid-area:ask}.fig{grid-area:fig}.fb{grid-area:fb}.from{grid-area:from}
+.idea p,.fb p,.page p{max-width:66ch}
+.todo{padding:0 0 10px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 14px;border:1px solid var(--ctl);border-radius:var(--r);background:var(--panel);cursor:pointer;touch-action:manipulation;transition:background-color .15s}
+.btn:hover:not(:disabled){background:var(--soft)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{color:var(--ink2);border-color:var(--line);cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.btn.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:650}
+.btn.main:hover:not(:disabled){background:var(--accent);filter:brightness(1.1)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .cap{font-size:15px;color:var(--ink2)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px;padding:9px 12px;text-align:left;line-height:1.4;border:1px solid var(--ctl);border-radius:var(--r);background:var(--panel);cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt .ii{flex:0 0 18px}
+.opt .i{margin-top:2px;visibility:hidden}
+.opt.right{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+.opt.wrong{border-color:var(--warn);background:var(--warn-bg)}
+.opt.right .i,.opt.wrong .i{visibility:visible}
+.opt.right .i{color:var(--accent)}.opt.wrong .i{color:var(--warn)}
+.opt small{display:block;font-size:14px;color:var(--ink2)}
+p+h3,.say+h3{margin-top:16px}
+.fb>div{padding-left:12px;border-left:3px solid var(--accent)}
+.fb>div.no{border-left-color:var(--warn)}
+.from{font-size:14px;line-height:1.5;color:var(--ink2);border-top:1px solid var(--line);padding-top:12px;align-self:start}
+.from h3{font-size:14px;color:var(--ink)}
+.from li+li{margin-top:7px}
+.kind{color:var(--ink);font-weight:600}
+.scene{background:var(--floor);border:1px solid var(--line);border-radius:var(--r);padding:8px;overflow:hidden}
+.scene svg{display:block;margin:0 auto;overflow:visible;max-width:100%;user-select:none;-webkit-user-select:none}
+.ctl{margin-top:10px}
+.say{margin-top:10px;min-height:50px}
+.say b,.nums b{font-weight:650}
+.bad{color:var(--warn)}.good{color:var(--accent)}
+figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--ink2);max-width:80ch}
+figcaption b{color:var(--ink);font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 20px;margin-top:10px}
+.nums dt{font-size:14px;color:var(--ink2)}
+.nums dd{font-size:21px;line-height:1.3;font-weight:650}
+.nums dd small{font-size:14px;font-weight:400;color:var(--ink2)}
+.foot .main{margin-left:auto}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+/* drawing */
+svg text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--floor);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+svg text.in{stroke:none}
+[data-tap] text{pointer-events:auto}
+[data-tap] rect{pointer-events:all}
+.route{pointer-events:none}
+svg text.s{font-size:12px;fill:var(--ink2)}
+svg text.b{font-weight:650}
+.room{fill:none;stroke:var(--ctl);stroke-width:2}
+.m{fill:var(--box);stroke:var(--ctl);stroke-width:1}
+.low{fill:none;stroke:var(--ctl);stroke-width:1.5;stroke-dasharray:4 3}
+.dim{opacity:.62}
+.rail{fill:var(--rail)}
+.spot{fill:var(--accent);stroke:var(--panel);stroke-width:1.5}
+.spot.no{fill:var(--warn)}
+.hi>.m,.m.hi{stroke:var(--accent);stroke-width:2.5;fill:var(--soft)}
+.off>.m,.m.off{stroke:var(--warn);stroke-width:2.5;fill:var(--warn-bg)}
+.off>.low{stroke:var(--warn);stroke-width:2.5}
+.ln{stroke:var(--accent);stroke-width:2;fill:none}
+.ln.no{stroke:var(--warn)}
+.ln.thin{stroke:var(--ink2);stroke-width:1.5}
+.dash{stroke-dasharray:6 5}
+.reach{fill:none;stroke:var(--ctl);stroke-width:1.5;stroke-dasharray:2 5}
+.arm{fill:var(--ink)}
+.hit{fill:transparent}
+[data-drag]{cursor:grab;touch-action:none}
+[data-drag]:active{cursor:grabbing}
+[data-tap]{cursor:pointer}
+[data-tap]:hover>.m,[data-tap]:hover>.low{stroke:var(--accent);stroke-width:2.5}
+svg [tabindex]:focus{outline:none}
+svg [tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:900px}
+.page>*+*{margin-top:16px}
+.q{border-top:1px solid var(--line);padding-top:16px}
+.q .opts{margin-top:10px}
+.q .why{margin-top:10px}
+textarea{width:100%;min-height:120px;padding:10px 12px;border:1px solid var(--ctl);border-radius:var(--r);background:var(--panel);line-height:1.5}
+label{display:block;font-weight:600;margin-bottom:6px}
+.dots li{position:relative;padding-left:18px}
+.dots li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dots li+li{margin-top:6px}
+.sum{max-width:none}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}
+th{text-align:left;font-weight:600;color:var(--ink2);font-size:14px}
+th,td{padding:6px 12px 6px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:600}
+.jobs th[scope=row]{color:var(--ink);font-size:15px;font-weight:400}
+.src li+li{margin-top:10px}
+#menu{display:none}
+@media (max-width:1099px){.step{grid-template-columns:minmax(0,1fr);grid-template-areas:"idea" "fig" "ask" "fb" "from";grid-template-rows:none}}
+@media screen and (max-width:859px){
+ header{flex-wrap:wrap;gap:8px;padding:8px 14px}header .btn{padding:8px 10px}h1{flex-basis:100%;font-size:17px}
+ #prog{font-size:14px}
+ #wrap{grid-template-columns:minmax(0,1fr)}
+ #menu{display:inline-flex}
+ nav{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:8px}
+ nav.open{display:block}nav button{min-height:44px}
+ main{padding:18px 14px 28px;border:0}
+ h2{font-size:22px}.step{gap:16px}
+ .scene{padding:4px}
+ .sum thead{display:none}.sum tr{display:block;padding:9px 0;border-bottom:1px solid var(--line)}.sum td{display:block;border:0;padding:0}.sum td+td{font-size:14px;color:var(--ink2);margin-top:2px}.sum td[data-h]::before{content:attr(data-h) ": "}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{:root,[data-theme=dark]{--bg:#fff;--panel:#fff;--ink:#111;--ink2:#333;--line:#bbb;--accent:#0a6c74;--warn:#8a3410;color-scheme:light}header,nav,.foot,.noprint{display:none!important}#wrap{display:block}main{border:0;padding:0;min-height:0}table{font-size:10pt}th{font-size:9.5pt}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-ok" viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+<symbol id="i-no" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></symbol>
+<symbol id="i-l" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="i-r" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
+<symbol id="i-redo" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol>
+<symbol id="i-print" viewBox="0 0 256 256"><path d="M214.67,72H200V40a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8V72H41.33C27.36,72,16,82.77,16,96v80a8,8,0,0,0,8,8H56v32a8,8,0,0,0,8,8H192a8,8,0,0,0,8-8V184h32a8,8,0,0,0,8-8V96C240,82.77,228.64,72,214.67,72ZM72,48H184V72H72ZM184,208H72V160H184Zm40-40H200V152a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v16H32V96c0-4.41,4.19-8,9.33-8H214.67c5.14,0,9.33,3.59,9.33,8Zm-24-52a12,12,0,1,1-12-12A12,12,0,0,1,200,116Z"/></symbol>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="var(--ctl)" stroke-width="1.5"/></pattern>
+</defs></svg>
+<a class="skip" href="#main">Go to the lesson</a>
+<header><h1>Where to put the machines</h1><p id="prog"></p>
+<button class="btn" id="menu" aria-expanded="false" aria-controls="nav">All steps</button>
+<button class="btn" id="theme"></button></header>
+<div id="wrap"><nav id="nav" aria-label="Steps"></nav><main id="main" tabindex="-1"></main></div>
+<noscript><p style="padding:20px">This lesson needs JavaScript, because every step has something to try.</p></noscript>
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const mm = n => Math.round(n) + ' mm', clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- saved progress ---------- */
+const KEY = 'layout-lesson-1', fresh = () => ({ at: 'spots', done: {}, ans: {}, quiz: {}, idea: '', shown: false, theme: null });
+let S = fresh();
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') S = { ...S, ...o }; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- the lab, in mm. x along the room to the door, y from the front wall to the back wall.
+   Positions and sizes are copied from our two room plans ---------- */
+const ROOM = { L: 5451, W: 2290 }, RAIL = [150, 997, 2381, 206], REACH = 734, SHO = [452, 2452], ARMY = 1100;
+/* id: x, y, w, d, text, {n: spoken name, low: dashed, lh / lv: place of the text in the wide / tall drawing, tv: text in the tall drawing} */
+const NEW = {
+  sealer: [300, 475, 507, 230, 'Plate\nsealer', { lh: [455, 590, 'middle'], lv: [430, 590, 'middle'] }], spin: [1107, 288, 406, 406, 'Centrifuge'], inc: [1700, 60, 572, 511, 'Incubator'],
+  freezer: [2380, 130, 485, 541, 'Freezer'], bin: [2870, 620, 180, 240, 'Waste bin', { lh: [3080, 740, 'start'], lv: [2960, 885, 'start'] }],
+  stacker: [3060, 998, 864, 203, 'Plate stacker', { tv: 'Plate\nstacker', lv: [3490, 1230, 'start'] }], robot: [840, 1459, 1124, 781, 'Pipetting\nrobot'],
+  reader: [162, 1864, 514, 416, 'Plate\nreader'], store: [1985, 1459, 680, 700, 'Storage\nrack'], supply: [2665, 1459, 635, 700, 'Supplies', { n: 'Supply rack', lh: [2982, 2045, 'middle'], lv: [3200, 1810, 'middle'] }],
+  second: [2678, 1470, 425, 457, 'Second\nreader'],
+  cabinet: [4951, 1890, 400, 400, 'Power\ncabinet'],
+  turnL: [775, 545, 150, 150, 'Turning place', { low: 1, lh: [850, 800, 'middle'], lv: [850, 780, 'start'] }],
+  turnM: [1685, 1464, 150, 150, 'Turning place', { low: 1, lh: [1760, 1330, 'middle'], lv: [1760, 1435, 'end'] }],
+  turnR: [2685, 1270, 150, 189, 'Turning place', { low: 1, lh: [2870, 1335, 'start'], tv: 'Turning\nplace', lv: [2760, 1240, 'end'] }]
+};
+const OLD = {
+  reader: [440, 152, 416, 514, 'Plate\nreader'], bin: [450, 450, 300, 240, 'Waste bin, below', { low: 1, n: 'Waste bin', lh: [600, 800, 'middle'], tv: 'Waste bin,\nbelow', lv: [600, 725, 'start'] }],
+  spin: [1097, 194, 406, 406, 'Centrifuge'], inc: NEW.inc, freezer: [2400, 30, 485, 541, 'Freezer'], cabinet: [0, 1890, 400, 400, 'Power\ncabinet'],
+  robot: [750, 1459, 1124, 781, 'Pipetting\nrobot'], store: [1900, 1480, 600, 400, 'Storage\nrack'], sealer: [2800, 1483, 230, 507, 'Plate\nsealer', { lh: [3060, 1736, 'start'] }],
+  stacker: NEW.stacker, turn: [2840, 732, 150, 150, 'Turning place', { low: 1, lh: [3015, 807, 'start'], tv: 'Turning\nplace', lv: [2915, 905, 'start'] }]
+};
+const name = m => (m[5] && m[5].n) || m[4].replace('\n', ' ');
+const mid = m => [m[0] + m[2] / 2, m[1] + m[3] / 2];
+
+/* ---------- drawing: wide on a laptop, turned on a phone (door at the bottom) ---------- */
+let scenes = [];
+function scene(host, o) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); host.append(svg);
+  if (o.label) { svg.setAttribute('role', o.role || 'group'); svg.setAttribute('aria-label', o.label); }
+  const c = { svg, v: false, s: 1 }; if (o.own) o.own(c);
+  c.P = (x, y) => c.v ? [(y - o.y0) * c.s, (x - o.x0) * c.s] : [(x - o.x0) * c.s, (o.y1 - y) * c.s];
+  c.shift = (dx, dy) => c.v ? `translate(${dy * c.s} ${dx * c.s})` : `translate(${dx * c.s} ${-dy * c.s})`;
+  c.rect = (x, y, w, d, cls, more = '') => { const [a, b] = c.v ? c.P(x, y) : c.P(x, y + d), [p, q] = c.v ? [d, w] : [w, d]; return `<rect x="${a}" y="${b}" width="${p * c.s}" height="${q * c.s}" rx="2" class="${cls}" ${more}/>`; };
+  c.text = (t, x, y, a = 'middle', cls = '', dx = 0, dy = 0) => { const [p, q] = c.P(x, y), L = String(t).split('\n'); return `<text x="${p + dx}" y="${q + dy + 4.5 - (L.length - 1) * 7.5}" text-anchor="${a}" class="${cls}">${L.map((l, i) => `<tspan x="${p + dx}" ${i ? 'dy="15"' : ''}>${l}</tspan>`).join('')}</text>`; };
+  c.line = (x1, y1, x2, y2, cls, more = '') => { const [a, b] = c.P(x1, y1), [p, q] = c.P(x2, y2); return `<line x1="${a}" y1="${b}" x2="${p}" y2="${q}" class="${cls}" ${more}/>`; };
+  c.dot = (x, y, r, cls) => { const [a, b] = c.P(x, y); return `<circle cx="${a}" cy="${b}" r="${r}" class="${cls}"/>`; };
+  c.plate = (x, y, along, cls = 'spot') => c.rect(x - (along ? 64 : 43), y - (along ? 43 : 64), along ? 128 : 86, along ? 86 : 128, cls);
+  c.build = () => {
+    const w = host.clientWidth - (parseFloat(getComputedStyle(host).paddingLeft) || 0) * 2; if (w <= 0) return;
+    c.v = o.turn !== false && w < 600; const W = o.x1 - o.x0, H = o.y1 - o.y0, vw = c.v ? H : W, vh = c.v ? W : H;
+    c.s = Math.min((w - 4) / vw, (c.v ? 640 : o.max || 460) / vh); c.w = vw * c.s; c.h = vh * c.s;
+    const f = svg.contains(document.activeElement) && document.activeElement.dataset.k;
+    svg.setAttribute('width', c.w + 4); svg.setAttribute('height', c.h + 44); svg.setAttribute('viewBox', `-2 -22 ${c.w + 4} ${c.h + 44}`);
+    svg.innerHTML = o.draw(c); if (o.after) o.after(c); if (f) { const e = $(`[data-k="${f}"]`, svg); if (e) e.focus(); }
+  };
+  const ro = new ResizeObserver(() => { const w = host.clientWidth; if (w !== c.last) { c.last = w; c.build(); } }); ro.observe(host);
+  scenes.push(ro); c.last = host.clientWidth; c.build(); return c;
+}
+function walls(c, x1 = ROOM.L, x0 = 0) {
+  const W = c.v ? [`<text x="0" y="-8" class="s">Front wall</text>`, `<text x="${c.w}" y="-8" text-anchor="end" class="s">Back wall</text>`] : [`<text x="0" y="-8" class="s">Back wall</text>`, `<text x="0" y="${c.h + 16}" class="s">Front wall</text>`];
+  return c.rect(x0, 0, x1 - x0, ROOM.W, 'room') + W.join('') + (x1 < ROOM.L ? (c.v ? `<text x="${c.w / 2}" y="${c.h + 16}" text-anchor="middle" class="s">Door on this side</text>` : `<text x="${c.w}" y="-8" text-anchor="end" class="s">Door on this side</text>`) : '');
+}
+const rail = (c, x = 1250, t = 'Rail') => c.rect(...RAIL, 'rail') + (t ? c.text(t, x, 1100, 'middle', 's') : '');
+function machines(c, M, o = {}) {
+  return Object.keys(M).filter(k => !(o.hide || []).includes(k)).map(k => {
+    const m = M[k], x = m[5] || {}, [cx, cy] = mid(m), at = c.v ? x.lv : x.lh, t = c.v && x.tv || m[4], tap = o.tap && o.tap.includes(k);
+    const g = c.rect(m[0], m[1], m[2], m[3], x.low ? 'low' : 'm') + (at ? c.text(t, at[0], at[1], at[2]) : x.low && !x.lh ? '' : c.text(t, cx, cy, 'middle', 'in'));
+    return `<g data-m="${k}" class="${(o.hi || []).includes(k) ? 'hi' : ''} ${(o.dim || []).includes(k) ? 'dim' : ''}" ${tap ? `data-tap="${k}" data-k="${k}" role="button" tabindex="0" aria-label="${name(m)}"` : ''}>${tap && Math.min(m[2], m[3]) * c.s < 24 ? c.dot(cx, cy, 22, 'hit') : ''}${g}</g>`;
+  }).join('');
+}
+/* a tap, a click, Enter or Space on a part of the drawing */
+function taps(c, fn) {
+  const hit = e => { const g = e.target.closest('[data-tap]'); if (g) fn(g.dataset.tap); };
+  c.svg.addEventListener('click', hit);
+  c.svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('[data-tap]'); if (g) { e.preventDefault(); fn(g.dataset.tap); } } });
+}
+/* drag along one direction of the room, by mouse, finger or arrow keys. o: get, set(mm), end, step(sign), axis */
+function drags(c, find) {
+  let d = null;
+  c.svg.addEventListener('touchstart', e => { if (e.target.closest('[data-drag]')) e.preventDefault(); }, { passive: false });
+  c.svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-drag]'); if (!g || e.button) return;
+    const o = find(g.dataset.drag); d = { o, x: e.clientX, y: e.clientY, v: o.get(), id: e.pointerId }; g.focus({ preventScroll: true });
+    try { c.svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+  });
+  c.svg.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return; const px = e.clientX - d.x, py = e.clientY - d.y;
+    d.o.set(d.v + (d.o.axis === 'y' ? (c.v ? px : -py) : (c.v ? py : px)) / c.s);
+  });
+  const up = e => { if (d && e.pointerId === d.id) { const o = d.o; d = null; if (o.end) o.end(); } };
+  c.svg.addEventListener('pointerup', up); c.svg.addEventListener('pointercancel', up);
+  c.svg.addEventListener('keydown', e => {
+    const g = e.target.closest('[data-drag]'); if (!g) return; const o = find(g.dataset.drag);
+    const k = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: c.v ? 1 : -1, ArrowUp: c.v ? -1 : 1 }[e.key]; if (!k) return; e.preventDefault(); o.step(k);
+  });
+}
+
+/* ---------- the eight steps ---------- */
+const STD = 'From a standard or manual', EXP = 'From experts', OUR = 'Our own reasoning';
+const U = {
+  guide: 'https://www.oxfordindustrialautomation.co.uk/guides/robot-cell-layout-design/', pat1: 'https://patents.google.com/patent/US6470301', pat2: 'https://patents.google.com/patent/US11420327B2',
+  abb: 'https://library.e.abb.com/public/ac13ebebc87bc207c12574ef005641e1/90-92%20SCR25_72dpi.pdf', ddr: 'https://automation.help.agilent.com/AutomationSolutionsKB13/ddr_ug/SetTP.07.3.html',
+  cyt: 'https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf', wiki: 'http://labautowiki.org/wiki/Centrifuges',
+  osha: 'https://www.osha.gov/otm/section-4-safety-hazards/chapter-4', niosh: 'https://archive.cdc.gov/www_cdc_gov/niosh/docs/85-103/default.html', hse: 'https://hse.gov.uk/Rubber/risk-reduction.htm',
+  omron: 'https://assets.omron.com/m/6c6675df2777aa85/original/How-to-Use-a-Safety-Standard-for-Start-and-Restart.pdf', west: 'https://spaces.westlab.com/designing-labs-for-automation-readiness-2',
+  asr: 'https://vorschriften.bgn-branchenwissen.de/daten/tr/asr_a1_8/4.htm', slide: 'https://www.automata.tech/linq/bench', bench: 'https://automation.help.agilent.com/AutomationSolutionsKB14/BenchCel%20User%20Guide/MaintTrble.09.6.html',
+  unite: 'https://docs.unitelabs.io/automate/guides/basic-error-handling/', forum: 'https://labautomation.io/t/star-integration-without-external-arm-question/4594',
+  iso: 'https://cdn.standards.iteh.ai/samples/73934/3578b7f9a402489fb9af1cf1ca03ea68/ISO-10218-2-2025.pdf', arm: 'https://manuals.brooks.com/getmedia/7a141649-e513-4002-a643-f247d58d1c81/PreciseFlex_400D_UserManual_RevB.pdf',
+  spin: 'https://www.highres.com/lab-instruments/microspin-centrifuge', star: 'https://www.gmc.vu.lt/images/GMKC/Bioinzinerijos_lab/Microlab_STAR_Line_Operators_Manual_.pdf', seal: 'https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf'
+};
+const link = (k, t) => `<a href="${U[k]}" target="_blank" rel="noopener">${t}</a>`;
+
+const STEPS = [
+{ id: 'spots', nav: 'Plate spots first', title: 'Start from the plate spots, not from the boxes',
+  idea: `<p>A <b>workcell</b> is a group of machines and one robot arm. The arm carries <b>plates</b> between them. A plate is a flat dish with many small wells, 128 × 86 mm.</p>
+    <p>The arm does not care about the box of a machine. It cares about the <b>plate spot</b>: the exact place where the machine gives or takes a plate.</p>`,
+  todo: 'Turn the centrifuge until the arm can load it.',
+  fig: `<div class="scene"></div><div class="row ctl"><button class="btn main" data-a="turn">${ic('redo')}Turn it a quarter</button></div><p class="say" role="status"></p>
+    <figcaption><b>Real:</b> room, machine sizes, reach of the arm, width of the gripper (the hand of the arm). <b>Estimate:</b> how deep the plate spot sits in the centrifuge. <b>Simplified:</b> the dashed line is not the real path of the arm.</figcaption>`,
+  q: 'The box of the centrifuge is square, 406 × 406 mm. Does it matter which way it looks?',
+  opts: ['No. The box takes the same place.', 'Yes. The plate spot moves, and the way in moves too.', 'Only if the arm cannot reach that far.'], ok: 1,
+  why: `<p>The box stays the same, but the plate spot moves. In all four positions it is inside the reach of the arm. Only <b>one</b> position has a free way in.</p><p>So reach is not enough. Check the way in and out, with the gripper and the plate.</p>`,
+  from: [[EXP, `Check each position "using the complete tool and product, not arm reach alone": ${link('guide', 'guide for robot cells')}`], [OUR, 'Draw the plate spots first and the boxes after.']],
+  init(r) {
+    let t = 0; const cx = 1310, cy = 491, sh = [1332, ARMY];
+    const D = [[0, -1, 'the front wall', 'Blocked. The body of the machine is in the way.'], [-1, 0, 'the left side', 'Blocked. The gap to the next post is 62 mm. The gripper is 134 mm wide.'], [0, 1, 'the arm', 'Free. The arm goes straight in from the front.'], [1, 0, 'the right side', 'Blocked. The gap to the next post is 52 mm. The gripper is 134 mm wide.']];
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 500, x1: 2300, y0: 0, y1: 1250, max: 430, role: 'img', label: 'View from above: the centrifuge at the front wall, the arm on its rail', draw: c => {
+      const [dx, dy] = D[t], ok = t === 2, sx = cx + dx * 108, sy = cy + dy * 108, w = NEW.spin; let R = '';
+      const [px, py] = c.P(...sh); R = `<clipPath id="cl"><rect width="${c.w}" height="${c.h}"/></clipPath><circle cx="${px}" cy="${py}" r="${REACH * c.s}" class="reach" clip-path="url(#cl)"/>`;
+      const post = [[1000, 0], [1000, 655], [1565, 0], [1565, 655]].map(p => c.rect(p[0], p[1], 45, 45, 'arm')).join('');
+      return c.rect(500, 997, 1800, 206, 'rail') + c.line(500, 0, 2300, 0, 'room') + R + c.rect(500, 475, 307, 230, 'm') + c.text('Plate\nsealer', 653, 590, 'middle', 'in') + c.rect(...NEW.inc.slice(0, 4), 'm') + c.text('Incubator', ...mid(NEW.inc), 'middle', 'in') + post
+        + c.rect(w[0], w[1], w[2], w[3], 'm hi') + c.text('Centrifuge', cx + (c.v ? (t === 3 ? -130 : 130) : 0), cy - (!c.v && t % 2 ? 130 : 0), 'middle', 'in b') + c.line(...sh, sx, sy, 'ln dash ' + (ok ? '' : 'no')) + c.plate(sx, sy, dy !== 0, 'spot ' + (ok ? '' : 'no'))
+        + c.dot(...sh, 9, 'arm') + c.text('Arm', ...sh, 'start', 'b', 14, 0) + c.text('Reach, 734 mm', c.v ? 2110 : 1860, c.v ? 820 : 760, 'start', 's') + `<text x="0" y="${c.v ? -8 : c.h + 16}" class="s">Front wall</text>`;
+    } });
+    const say = () => { const [dx, dy, who, way] = D[t], d = Math.hypot(sh[0] - cx - dx * 108, sh[1] - cy - dy * 108); $('.say', r).innerHTML = `The opening looks at ${c.v && t % 2 ? (t === 1 ? 'the machine before it' : 'the machine after it') : who}.<br><b>In reach?</b> Yes, ${mm(d)} of 734 mm. <b>Way in?</b> <span class="${t === 2 ? 'good' : 'bad'}">${way}</span>`; };
+    $('[data-a=turn]', r).onclick = () => { t = (t + 1) % 4; c.build(); say(); }; say();
+  } },
+
+{ id: 'near', nav: 'Neighbours', title: 'Machines that swap plates often stand together',
+  idea: `<p>The arm rides on a <b>rail</b>, a track on the floor. It carries one plate at a time. Every long trip makes all other plates wait.</p><p>So count the trips first. Then put the busiest pair side by side.</p>`,
+  todo: 'Drag the three machines along the wall. Make the total rail travel as short as you can.',
+  fig: `<div class="scene"></div><dl class="nums"><div><dt>Total rail travel per day</dt><dd id="sumT"></dd></div><div><dt>Your shortest so far</dt><dd id="minT"></dd></div></dl>
+    <div class="row ctl" id="mv"></div><div class="row ctl"><button class="btn" data-a="best">Show the best order</button></div><p class="say" role="status"></p>
+    <figcaption><b>Real:</b> widths of the machines and the place of the incubator. <b>Simplified:</b> the numbers of trips are invented, and the arm stops exactly in front of each machine.</figcaption>`,
+  why: `<p>The machine with the most trips belongs next to the incubator. The machine with one trip can stand far away.</p>
+    <p><b>In our lab (real):</b> the trip incubator, centrifuge, incubator needed 2320 mm of rail in the old plan. Now it needs 400 mm. The centrifuge hardly moved. A small helper place moved closer. You meet it in the next step.</p>`,
+  from: [[EXP, `Place first the machine that the robot visits most, close to the robot: ${link('pat1', 'patent on cell layout')}`], [EXP, `The position of the tasks has a big effect on the time for one cycle: ${link('abb', 'robot maker ABB')}`]],
+  init(r) {
+    const M = { spin: ['Centrifuge', 406, 8], cap: ['Tube\ncapper', 256, 2], seal: ['Plate\nsealer', 507, 1] }, X0 = 60, GAP = 140, INC = 2019;
+    let ord = ['spin', 'cap', 'seal'], drag = null, pos = {}, min = Infinity;
+    const slots = o => { let x = X0; const p = {}; for (const k of o) { p[k] = x; x += M[k][1] + GAP; } return p; };
+    const total = p => Object.keys(M).reduce((a, k) => a + 2 * M[k][2] * Math.abs(INC - p[k] - M[k][1] / 2), 0);
+    const all = (a => a.flatMap(x => a.filter(y => y !== x).map(y => [x, y, a.find(z => z !== x && z !== y)])))(Object.keys(M)), best = Math.min(...all.map(o => total(slots(o))));
+    const mt = v => (v / 1000).toFixed(1) + ' m';
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 0, x1: 2400, y0: 0, y1: 1250, max: 430, label: 'View from above: three machines to drag, and the incubator', draw: c => {
+      const m = k => `<g data-drag="${k}" data-k="${k}" role="slider" tabindex="0" aria-label="${M[k][0].replace('\n', ' ')}, ${M[k][2]} trips a day. Arrow keys change its place." aria-valuemin="1" aria-valuemax="3">${c.rect(0, 200, M[k][1], 420, 'm hi')}${c.text(M[k][0] + '\n' + M[k][2] + (M[k][2] > 1 ? ' trips' : ' trip'), M[k][1] / 2, 410, 'middle', 'in b')}</g>`;
+      return c.rect(150, 997, 2250, 206, 'rail') + c.text('Rail', 1250, 1100, 'middle', 's') + c.line(0, 0, 2400, 0, 'room') + `<text x="0" y="${c.v ? -8 : c.h + 16}" class="s">Front wall</text>` + c.rect(...NEW.inc.slice(0, 4), 'm') + c.text('Incubator', ...mid(NEW.inc), 'middle', 'in b') + `<g id="arcs"></g>` + Object.keys(M).map(m).join('');
+    }, after: () => { pos = slots(ord); show(); } });
+    function show() {
+      for (const k in M) { const g = $(`[data-drag=${k}]`, c.svg); g.setAttribute('transform', c.shift(pos[k], 0)); g.setAttribute('aria-valuenow', ord.indexOf(k) + 1); g.setAttribute('aria-valuetext', `place ${ord.indexOf(k) + 1} of 3, ${ord.indexOf(k) === 2 ? 'next to the incubator' : ord.indexOf(k) ? 'in the middle' : 'far from the incubator'}`); }
+      $('#arcs', c.svg).innerHTML = Object.keys(M).map((k, i) => { const x = pos[k] + M[k][1] / 2, y = 760 + i * 75, w = 1 + M[k][2] * .9, a = `class="ln" style="stroke-width:${w}"`; return c.line(x, 620, x, y, 'ln', `style="stroke-width:${w}"`) + c.line(x, y, INC, y, 'ln', `style="stroke-width:${w}"`) + c.line(INC, y, INC, 571, 'ln', `style="stroke-width:${w}"`); }).join('');
+      $('#sumT', r).textContent = mt(total(pos)); $('#minT', r).textContent = min < Infinity ? mt(min) : mt(total(slots(ord)));
+    }
+    function settle(say = true) {
+      drag = null; pos = slots(ord); const t = total(pos); min = Math.min(min, t); show(); if (!say) return;
+      const ok = t < best + 1; $('.say', r).innerHTML = ok ? '<b class="good">This is the shortest of the six orders.</b>' : `${mt(t)}. A shorter order exists. Which machine has the most trips?`;
+      if (ok) finish('near', true);
+    }
+    const to = (k, i) => { i = clamp(i, 0, 2); ord = ord.filter(x => x !== k); ord.splice(i, 0, k); };
+    drags(c, k => ({ get: () => pos[k], step: s => { to(k, ord.indexOf(k) + s); settle(); }, end: settle, set: v => {
+      v = clamp(v, X0, 1569 - M[k][1]); const rest = ord.filter(x => x !== k), sl = slots(ord), m = v + M[k][1] / 2;
+      const i = rest.filter(x => sl[x] + M[x][1] / 2 < m).length; if (i !== ord.indexOf(k)) to(k, i); pos = { ...slots(ord), [k]: v }; show();
+    } }));
+    $('#mv', r).innerHTML = Object.keys(M).map(k => { const n = M[k][0].replace('\n', ' '); return `<button class="btn" data-n="${k}">${n}: move closer</button>`; }).join('');
+    $$('[data-n]', r).forEach(b => b.onclick = () => { to(b.dataset.n, ord.indexOf(b.dataset.n) + 1); settle(); });
+    $('[data-a=best]', r).onclick = () => { ord = all.find(o => total(slots(o)) < best + 1); settle(); };
+    min = total(slots(ord)); show(); $('.say', r).textContent = 'Thick line: many trips. Thin line: few trips.';
+  } },
+
+{ id: 'turn', nav: 'Which way round', title: 'Which way round does the plate go in?',
+  idea: `<p>A plate has two <b>long sides</b> and two <b>short sides</b>. Some machines want it with the long side in front, others with the short side.</p><p>The arm goes straight in from the front. So the machine decides which sides the gripper can hold.</p>`,
+  todo: 'Change the grip. Can one grip serve both machines?',
+  fig: `<div class="scene"></div><div class="row ctl"><span class="cap">The gripper holds the</span><button class="btn" data-g="long">long sides</button><button class="btn" data-g="short">short sides</button></div>
+    <div class="row ctl"><button class="btn" data-a="nest" aria-pressed="false">Add a turning place</button></div><p class="say" role="status"></p>
+    <figcaption><b>Real:</b> size of the plate, and the direction each machine wants. <b>Simplified:</b> shape of the machines and of the gripper.</figcaption>`,
+  q: 'Can the arm carry a plate straight from the incubator to the centrifuge, without putting it down?',
+  opts: ['Yes. It turns its hand on the way.', 'No. It must put the plate down once and take it by the other sides.', 'Yes, if it moves slowly.'], ok: 1,
+  why: `<p>If the hand turns, the plate turns with it. The grip stays the same. So the arm needs a <b>turning place</b>: it puts the plate down and takes it again by the other two sides.</p>
+    <p>Each turn costs one more put-down and pick-up. Add a turning place only between machines that differ, and put it close to them.</p>
+    <p><b>In our lab (real):</b> incubator, cold store and freezer use the long sides. All others use the short sides. We have three turning places. The old plan had one, at the far end of the rail.</p>`,
+  from: [[STD, `Keep the number of turns ("regrips") low: ${link('ddr', 'manual of a plate robot')}`], [EXP, `If two spots differ and there is no turning place, the software treats the trip as impossible: ${link('pat2', 'patent on plate trips')}`]],
+  init(r) {
+    let grip = 'long', nest = false;
+    const hand = (c, x, y, g) => { const L = g === 'long', w = L ? 86 : 128, d = L ? 128 : 86, top = y; return c.rect(x - w / 2, top - d, w, d, 'spot') + c.rect(x - w / 2 - 15, top - d * .7, 13, d * .7 + 14, 'arm') + c.rect(x + w / 2 + 2, top - d * .7, 13, d * .7 + 14, 'arm') + c.rect(x - w / 2 - 15, top - d - 14 - 2, w + 30, 16, 'arm') + c.rect(x - 14, top - d - 60, 28, 46, 'arm'); };
+    const seat = (c, x, g, n) => { const L = g === 'long', w = L ? 86 : 128, d = L ? 128 : 86; return c.rect(x - 95, 250, 190, 190, 'm') + c.text(n, x, 415, 'middle', 'in b') + c.rect(x - w / 2 - 4, 258, w + 8, d + 6, 'low') + c.text(L ? 'short side\nin front' : 'long side\nin front', x, 258 + d / 2, 'middle', 'in s'); };
+    const mark = (c, x, ok) => c.text(ok ? 'Goes in' : 'Does not fit', x, 20, 'middle', 'b');
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 0, x1: 660, y0: 0, y1: 450, turn: false, max: 430, role: 'img', label: 'Two machines, and the gripper with a plate in front of each', draw: c => {
+      const xs = nest ? [110, 330, 550] : [150, 510], a = nest ? 'long' : grip, b = nest ? 'short' : grip;
+      let o = seat(c, xs[0], 'long', 'Incubator') + seat(c, xs[xs.length - 1], 'short', 'Centrifuge') + hand(c, xs[0], 225, a) + hand(c, xs[xs.length - 1], 225, b) + mark(c, xs[0], a === 'long') + mark(c, xs[xs.length - 1], b === 'short');
+      if (nest) o += c.rect(255, 250, 150, 190, 'low') + c.text('Turning\nplace', 330, 405, 'middle', 'b') + c.rect(330 - 43, 262, 86, 100, 'spot') + c.text('put down,\ntake by the\nshort sides', 330, 170, 'middle', '') + c.line(330, 215, 330, 245, 'ln');
+      return o;
+    } });
+    const show = () => {
+      c.build(); $$('[data-g]', r).forEach(b => { b.setAttribute('aria-pressed', !nest && b.dataset.g === grip); b.disabled = nest; }); $('[data-a=nest]', r).setAttribute('aria-pressed', nest);
+      $('.say', r).innerHTML = nest ? '<b class="good">Both fit.</b> The arm holds the long sides at the incubator. It changes the grip at the turning place. Then it holds the short sides at the centrifuge.' : grip === 'long' ? 'The incubator works. <span class="bad">At the centrifuge the plate comes the wrong way round.</span>' : 'The centrifuge works. <span class="bad">At the incubator the plate comes the wrong way round.</span>';
+    };
+    $$('[data-g]', r).forEach(b => b.onclick = () => { grip = b.dataset.g; show(); }); $('[data-a=nest]', r).onclick = () => { nest = !nest; show(); }; show();
+  } },
+
+{ id: 'shake', nav: 'Shaking and weight', title: 'Keep shaking machines away from careful ones',
+  idea: `<p>A <b>centrifuge</b> spins plates very fast, and it shakes. Our <b>plate reader</b> takes pictures through a microscope. Shaking makes these pictures blurred.</p>`,
+  todo: 'Drag the centrifuge along the front wall. Watch both distances.',
+  fig: `<div class="scene"></div><dl class="nums"><div><dt>Centrifuge to plate reader</dt><dd id="dR"></dd></div><div><dt>Centrifuge to incubator, along the rail</dt><dd id="dI"></dd></div></dl>
+    <div class="row ctl"><button class="btn" data-s="-1">Away from the door</button><button class="btn" data-s="1">Towards the door</button></div>
+    <div class="row ctl"><span class="cap">Plate reader</span><button class="btn" data-p="old">old place</button><button class="btn" data-p="new">new place</button></div><p class="say" role="status"></p>
+    <figcaption><b>Real:</b> sizes, both places of the reader, the place of the incubator. Distances are from middle to middle. <b>Simplified:</b> the other machines are not drawn.</figcaption>`,
+  q: 'How far from the reader is far enough?',
+  opts: ['1 metre', '2 metres', 'Nobody gives a number. We must test it.'], ok: 2,
+  why: `<p>The manual of the reader asks for a place without vibration, away from machines that shake. It gives no distance, and we found none. So we do three things: far apart, each on its own frame, and a <b>rule in the software</b>: no pictures while the centrifuge spins.</p>
+    <p><b>In our lab (real):</b> 652 mm before, 1815 mm now. Both still stand on the same container floor, so the software rule stays.</p>
+    <p>Heavy machines go low. The centrifuge (43 kg) stands at 400 mm. One exception: the warm incubator (90 kg) stands at 1000 mm.</p>`,
+  from: [[STD, `Place without vibration, away from devices that shake: ${link('cyt', 'manual of the plate reader')}`], [EXP, `A centrifuge beside the other machines is easier to isolate: ${link('wiki', 'Lab Automation Wiki')}`], [OUR, 'The software rule, and heavy machines low.']],
+  init(r) {
+    const RD = { old: OLD.reader, neu: NEW.reader }; let at = 'neu', x = 1107, y = 288; const w = 406;
+    const blocks = () => [[1700, 2272]].concat(at === 'old' ? [[440, 856]] : []);
+    const free = (v, dir) => { v = clamp(v, 0, 3900 - w); for (const [a, b] of blocks()) if (v + w > a && v < b) { const L = a - w, R = b; v = dir > 0 ? R : dir < 0 ? L : (v + w / 2 < (a + b) / 2 ? L : R); if (v < 0) v = R; } return v; };
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 0, x1: 3900, y0: 0, y1: ROOM.W, label: 'View from above: centrifuge to drag, plate reader and incubator', draw: c => {
+      const R = RD[at]; return walls(c, 3900) + rail(c) + '<g id="ln"></g>' + c.rect(...NEW.inc.slice(0, 4), 'm') + c.text('Incubator', ...mid(NEW.inc), 'middle', 'in') + c.rect(...R.slice(0, 4), 'm') + c.text('Plate\nreader', ...mid(R), 'middle', 'in')
+        + `<g data-drag="spin" data-k="spin" role="slider" tabindex="0" aria-label="Centrifuge, place along the front wall. Use the arrow keys." aria-valuemin="0" aria-valuemax="${3900 - w}">${c.rect(0, y, w, w, 'm hi')}${c.text('Centrifuge', w / 2, y + w / 2, 'middle', 'in b')}</g>`;
+    }, after: () => show() });
+    function show() {
+      const g = $('[data-drag]', c.svg); g.setAttribute('transform', c.shift(x, 0)); const [rx, ry] = mid(RD[at]), cx = x + w / 2, cy = y + w / 2, d = Math.hypot(rx - cx, ry - cy);
+      $('#ln', c.svg).innerHTML = c.line(rx, ry, cx, cy, 'ln dash'); g.setAttribute('aria-valuenow', Math.round(x)); g.setAttribute('aria-valuetext', `${mm(d)} to the plate reader`);
+      $('#dR', r).textContent = mm(d); $('#dI', r).textContent = mm(Math.abs(2019 - cx)); $$('[data-p]', r).forEach(b => b.setAttribute('aria-pressed', (b.dataset.p === 'old') === (at === 'old')));
+    }
+    const say = () => { const cx = x + w / 2, a = Math.abs(2019 - cx); $('.say', r).textContent = at === 'old' ? 'In the old plan the reader stood on the same wall, one rack away from the centrifuge.' : a > 1200 ? 'Far from the incubator: every trip gets longer. Rule 2 and this rule pull in different directions.' : 'Opposite walls: far from the reader and still close to the incubator.'; };
+    const step = s => { x = free(x + s * 100, s); show(); say(); };
+    drags(c, () => ({ get: () => x, set: v => { x = free(v); show(); }, end: say, step }));
+    $$('[data-s]', r).forEach(b => b.onclick = () => step(+b.dataset.s));
+    $$('[data-p]', r).forEach(b => b.onclick = () => { at = b.dataset.p === 'old' ? 'old' : 'neu'; y = at === 'old' ? 194 : 288; if (at === 'old') x = 1097; x = free(x); c.build(); say(); }); say();
+  } },
+
+{ id: 'people', nav: 'People and the door', title: 'People and the moving arm never share the space',
+  idea: `<p>In our narrow room nobody can stand beside the moving arm. So the door has a switch. If the door opens, the arm stops. This is called an <b>interlock</b>.</p><p>And work for people, like filling and emptying, belongs near the door.</p>`,
+  todo: 'Start the arm, open the door, then try to get the arm going again.',
+  fig: `<div class="scene"></div><div class="row ctl"><button class="btn main" data-a="start">Start the arm</button><button class="btn" data-a="door">Open the door</button><button class="btn" data-a="reset">Press reset, outside</button></div><p class="say" role="status"></p>
+    <figcaption>Strong frame: places a person needs often. <b>Real:</b> room, machines, and that a third of the room at the door is empty. <b>Simplified:</b> speed of the arm. <b>Not decided yet:</b> door switch, reset button and emergency stops.</figcaption>`,
+  q: 'The door was open. Now somebody closes it. Should the arm start again by itself?',
+  opts: ['Yes. A closed door means it is safe.', 'No. A person must look inside and press reset.', 'Yes, after 10 seconds.'], ok: 1,
+  why: `<p>A closed door does not prove that the room is empty. Somebody can still be inside. So one person looks into the room, sees that it is empty, and presses reset <b>outside</b>. Only then the arm may start.</p>
+    <p>The arm also needs space to stop: from 500 mm/s it takes 0.4 s and 100 mm (its manual).</p>
+    <p>This lesson is not a safety assessment. A real lab needs one, made by a specialist.</p>`,
+  from: [[STD, `A gate with a switch that stops the robot: ${link('niosh', 'NIOSH, USA')}. A safe state when a person enters: ${link('osha', 'OSHA, USA')}`], [STD, `A gate can close while a person is inside: ${link('hse', 'HSE, UK')}`], [EXP, `Clear view from the reset button: ${link('omron', 'Omron, about a safety standard')}`], [EXP, `Loading and controls outside the dangerous area: ${link('guide', 'guide for robot cells')}`]],
+  init(r) {
+    let st = 'idle', open = false, x = 900, dir = 1, raf = 0, last = 0;
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 0, x1: ROOM.L, y0: 0, y1: ROOM.W, role: 'img', label: 'View from above: the whole room with the door at one end', draw: c => walls(c) + rail(c, 0, '') + (c.v ? c.text('Arm on its rail', 2650, 1100, 'middle', 's') : c.text('Arm on its rail', 1250, 1330, 'middle', 's')) + machines(c, NEW, { hide: ['turnL', 'turnM', 'turnR'], hi: ['bin', 'stacker', 'supply', 'cabinet'] })
+      + c.text('Empty', 4450, 900, 'middle', 's') + `<g id="car">${c.rect(-117, 983, 234, 234, 'arm')}</g><g id="dr"></g>`, after: () => show() });
+    function show() {
+      $('#car', c.svg).setAttribute('transform', c.shift(x, 0)); const L = ROOM.L;
+      $('#dr', c.svg).innerHTML = (open ? c.line(L, 0, L, 2290, '', 'style="stroke:var(--floor);stroke-width:7"') + c.line(L, 0, L, 2290, 'ln no dash') : c.line(L, 0, L, 2290, 'ln', 'style="stroke-width:5"')) + c.text(open ? 'Door open' : 'Door', L - (c.v ? 130 : 60), 1145, c.v ? 'middle' : 'end', 'b');
+    }
+    const loop = t => { if (st !== 'run' || !c.svg.isConnected) return; if (last) { x += dir * Math.min(50, t - last) * .5; if (x > SHO[1] || x < SHO[0]) { dir = -dir; x = clamp(x, ...SHO); } $('#car', c.svg).setAttribute('transform', c.shift(x, 0)); } last = t; raf = requestAnimationFrame(loop); };
+    const say = t => { $('.say', r).innerHTML = t; $('[data-a=door]', r).textContent = open ? 'Close the door' : 'Open the door'; $('[data-a=start]', r).textContent = st === 'run' ? 'Pause the arm' : 'Start the arm'; show(); };
+    const run = () => { st = 'run'; last = 0; if (!still.matches) raf = requestAnimationFrame(loop); say('<b>The arm is moving.</b> Nobody may be inside.' + (still.matches ? ' (Your system asks for less motion, so the drawing stands still.)' : '')); };
+    $('[data-a=start]', r).onclick = () => { if (open) return say('<b class="bad">Refused.</b> The door is open.'); if (st === 'lock') return say('<b class="bad">Refused.</b> The door was open. Somebody must press reset first.'); if (st === 'run') { st = 'idle'; return say('The arm is paused. This is a normal pause, not a safety stop.'); } run(); };
+    $('[data-a=door]', r).onclick = () => { open = !open; if (open) { const was = st === 'run'; st = 'lock'; say(`<b class="bad">Door open. ${was ? 'The arm stops at once.' : 'The arm is locked.'}</b> Now a person can go in.`); } else say('The door is closed. <b>The arm still does not move.</b> Is the room empty?'); };
+    $('[data-a=reset]', r).onclick = () => { if (open) return say('<b class="bad">Refused.</b> Close the door first.'); if (st === 'lock') { st = 'idle'; return say('<b class="good">Reset done.</b> A person looked: the room is empty. Now you can start the arm.'); } say('Nothing to reset. The door was not opened.'); };
+    say('The arm waits.');
+  } },
+
+{ id: 'repair', nav: 'Repair, air, power', title: 'Leave space to repair, and ask what each machine needs',
+  idea: `<p>A machine that runs must also be cleaned and repaired. Somebody has to get to its back, or take it out.</p><p>Our container is only 2290 mm wide. So every millimetre behind a machine is taken from the arm.</p>`,
+  todo: 'Pull the pipetting robot away from the wall. Try to make space for a person behind it.',
+  fig: `<div class="scene"></div><dl class="nums"><div><dt>Space behind, a person needs 600 mm</dt><dd id="gB"></dd></div><div><dt>Lane for the arm, 604 mm is enough to turn</dt><dd id="gL"></dd></div></dl>
+    <div class="row ctl"><button class="btn" data-s="1">More space behind</button><button class="btn" data-s="-1">Less space behind</button></div><p class="say" role="status"></p>
+    <figcaption><b>Real:</b> width of the room, depth of the machines, 50 mm behind the robot in our plan. 604 mm is a value we calculated. The arm may need less, but we did not test less. <b>Simplified:</b> the rail stays in its place.</figcaption>`,
+  q: 'So how can a person repair a machine in this room?',
+  opts: ['Make 1 metre free behind every machine.', 'Pull the machine out to the front.', 'Never repair it.'], ok: 1,
+  why: `<p>There is no place where both work. In a container the machine must come out to the front, for example on rails or wheels. A lab planner warns about lines with less than 1 m behind them. <b>Our room does not meet that.</b></p>
+    <h3>Ask before you fix a place</h3><ul class="dots"><li><b>Free space:</b> the reader needs 152 mm behind it, the sealer 300 mm on all sides.</li><li><b>Compressed air:</b> centrifuge (4.8 to 9.3 bar) and plate stacker.</li><li><b>Water:</b> the cold store has a cooler with hoses of 2 m.</li><li><b>Heat:</b> electric power becomes heat in the room. An earlier plan with fewer machines needed about 3.4 kW of cooling (our estimate).</li></ul>`,
+  from: [[STD, `152 mm (6 inches) behind the reader: ${link('cyt', 'its manual')}. 300 mm around the sealer: ${link('seal', 'its manual')}. 600 mm for a repair gap: ${link('asr', 'German workplace rule')}`], [EXP, `Less than 1 m behind a line causes trouble: ${link('west', 'lab planner')}. Plan how each part comes out: ${link('guide', 'guide for robot cells')}. One maker sells a ${link('slide', 'slider for this')}`]],
+  init(r) {
+    let g = 50; let c; scene($('.scene', r), { own: k => { c = k; }, x0: 300, x1: 2800, y0: 0, y1: ROOM.W, label: 'View from above: pipetting robot at the back wall, other machines at the front wall', draw: c => c.line(300, 0, 2800, 0, 'room') + c.line(300, ROOM.W, 2800, ROOM.W, 'room') + (c.v ? `<text x="0" y="-8" class="s">Front wall</text><text x="${c.w}" y="-8" text-anchor="end" class="s">Back wall</text>` : `<text x="0" y="-8" class="s">Back wall</text><text x="0" y="${c.h + 16}" class="s">Front wall</text>`)
+      + c.rect(300, 997, 2231, 206, 'rail') + c.text('Rail', 2300, 1100, 'middle', 's') + c.rect(300, 0, 1310, 700, 'low') + c.rect(...NEW.spin.slice(0, 4), 'm') + c.text('Centrifuge', ...mid(NEW.spin), 'middle', 'in') + c.rect(300, 475, 507, 230, 'm') + c.text('Plate\nsealer', 553, 590, 'middle', 'in') + c.rect(...NEW.inc.slice(0, 4), 'm') + c.text('Incubator', ...mid(NEW.inc), 'middle', 'in')
+      + `<g data-drag="robot" data-k="robot" role="slider" tabindex="0" aria-label="Pipetting robot, space behind it. Use the arrow keys." aria-valuemin="50" aria-valuemax="700">${c.rect(840, 1459, 1124, 781, 'm hi')}${c.text('Pipetting\nrobot', 1402, 1850, 'middle', 'in b')}</g><g id="dm"></g>`, after: () => show() });
+    function show() {
+      const lane = 809 - g, el = $('[data-drag]', c.svg), front = 1509 - g; el.setAttribute('transform', c.shift(0, 50 - g)); el.setAttribute('aria-valuenow', Math.round(g)); el.setAttribute('aria-valuetext', `${mm(g)} behind, ${mm(lane)} for the arm`);
+      $('#dm', c.svg).innerHTML = c.line(1100, 700, 1100, front, 'ln ' + (lane >= 604 ? '' : 'no')) + (c.v ? c.text(mm(lane), 1100, 700 + lane / 2, 'middle', 'b', 0, -12) : c.text(mm(lane), 1100, 700 + lane / 2, 'start', 'b', 8, 0)) + (g > 120 ? c.line(1400, ROOM.W, 1400, ROOM.W - g, 'ln ' + (g >= 600 ? '' : 'no')) + (c.v ? c.text(mm(g), 1400, ROOM.W - g / 2, 'middle', 'b', 0, 16) : c.text(mm(g), 1400, ROOM.W - g / 2, 'start', 'b', 8, 0)) : '');
+      $('#gB', r).innerHTML = `${mm(g)} <small class="${g >= 600 ? 'good' : 'bad'}">${g >= 600 ? 'enough' : 'too little'}</small>`; $('#gL', r).innerHTML = `${mm(lane)} <small class="${lane >= 604 ? 'good' : 'bad'}">${lane >= 604 ? 'enough' : lane >= 284 ? 'not tested' : 'too narrow'}</small>`;
+    }
+    const say = () => { $('.say', r).textContent = g >= 600 ? 'Now a person fits behind. But only ' + mm(809 - g) + ' stay for the arm. Its column alone needs 284 mm to pass.' : g > 205 ? 'Too little for the person, and the arm has less than 604 mm. Both lose.' : g > 60 ? 'The arm is still fine, but nobody fits behind.' : 'This is our plan: 50 mm behind the robot, 759 mm for the arm.'; };
+    const set = v => { g = clamp(v, 50, 700); show(); }, step = s => { set(Math.round((g + s * 50) / 50) * 50); say(); };
+    drags(c, () => ({ axis: 'y', get: () => -g, set: v => set(-v), end: say, step: s => step(c.v ? s : -s) })); $$('[data-s]', r).forEach(b => b.onclick = () => step(+b.dataset.s)); say();
+  } },
+
+{ id: 'fault', nav: 'When things go wrong', title: 'Plan for the day when something fails',
+  idea: `<p>Something will fail: a door stays locked, a sealer has no film. At that moment the arm may be holding a plate with living cells.</p><p>So keep one <b>rescue place</b>: a plate spot that is always empty.</p>`,
+  todo: 'The arm brings a plate to the centrifuge, but its door stays locked. Tap the place where the plate should go.',
+  fig: `<div class="scene"></div><p class="say" role="status"></p><div class="row ctl"><span class="cap">Then break something:</span><button class="btn" data-b="arm">Robot arm</button><button class="btn" data-b="robot">Pipetting robot</button><button class="btn" data-b="air">Compressed air</button></div><p class="say" id="dep" role="status"></p>
+    <figcaption><b>Real:</b> all places, and what depends on what in our plan. The rescue place, the buffer and the turning place are on low shelves, under other machines.</figcaption>`,
+  why: `<p>First clean up, then decide: try again or stop. Put the plate on the rescue place. Do not send the arm "home" while it holds a plate: in our arm this opens the gripper, and the plate falls.</p>
+    <p>Also know <b>what depends on what</b>. In our plan the pipetting robot has its own gripper and loads the reader. That saves the longest trip: 6960 mm of rail before, none now. The price: if the pipetting robot is down, nobody loads that reader.</p><p>The second reader depends only on the arm. So the two readers are a partial backup for each other.</p>`,
+  from: [[STD, `A plate is left in the gripper: move it to a free plate spot, then try again: ${link('bench', 'manual of the plate stacker')}`], [EXP, `"Clean up first, then decide whether to retry or abort": ${link('unite', 'lab software guide')}`], [EXP, `A robot gripper can load its neighbour, but a crash with a plate inside is hard to repair: ${link('forum', 'users on the lab automation forum')}`], [OUR, 'The rescue place stays empty at all times.']],
+  init(r) {
+    const P = { rescue: [700, 620, 'Rescue place', 1], buf: [970, 1539, 'Buffer', 1], turnM: [1760, 1539, 'Turning place', 1] }; let sel = null, br = null;
+    const T = { rescue: ['good', 'Right. It is always empty, so it always works.'], buf: ['good', 'Possible, if it is empty just now. A buffer is for plates that wait, so it can be full. The rescue place is safer.'], turnM: ['bad', 'Not good. The plate would block the busiest turning place. Then other trips stop too.'], bin: ['bad', 'The plate and the cells are lost. Only for a plate you do not need.'], inc: ['bad', 'Not directly. The incubator wants the other grip, and the program must still know this plate.'] };
+    const DEP = { arm: [['stacker', 'inc', 'freezer', 'spin', 'sealer', 'store', 'bin', 'second'], 'All trips stop, also to the second reader. Only the pipetting robot can still work, and it can still load the plate reader beside it.'], robot: [['robot', 'reader'], 'No liquid is moved. The plate reader beside it stops too: it is healthy, but nobody can load it. The second reader still works, because the arm loads it. But it takes no pictures.'], air: [['spin', 'stacker'], 'Two machines on different walls stop together: centrifuge and plate stacker. The drawing does not show this link. Write it down.'] };
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 0, x1: 3950, y0: 0, y1: ROOM.W, label: 'View from above: tap a place for the plate', draw: c => {
+      const spot = k => { const [x, y, n] = P[k], left = y > 1000, lab = c.v ? c.text(n, x, left ? 1440 : 720, left ? 'end' : 'start', 'b') : c.text(n, x, left ? 1330 : 800, 'middle', 'b'); return `<g data-tap="${k}" data-k="${k}" role="button" tabindex="0" aria-label="${n}">${c.dot(x, y, 22, 'hit')}${c.plate(x, y, true, 'spot ' + (sel === k && T[k][0] === 'bad' ? 'no' : ''))}${lab}</g>`; };
+      return walls(c, 3950) + rail(c, c.v ? 2050 : 1250) + machines(c, NEW, { hide: ['turnL', 'turnM', 'turnR', 'cabinet'], tap: ['bin', 'inc'] }) + Object.keys(P).map(spot).join('') + c.line(1310, 980, 1310, 760, 'ln') + c.plate(1310, 860, true, 'arm') + (c.v ? c.text('Plate in\nthe gripper', 1310, 950, 'start', 'b') : c.text('Plate in the gripper', 1400, 860, 'start', 'b'));
+    }, after: () => mark() });
+    function mark() { $$('[data-m]', c.svg).forEach(g => g.classList.toggle('off', !!br && DEP[br][0].includes(g.dataset.m))); $$('[data-m]', c.svg).forEach(g => g.classList.toggle('hi', !br && sel === g.dataset.m)); $$('[data-b]', r).forEach(b => b.setAttribute('aria-pressed', b.dataset.b === br)); }
+    taps(c, k => { sel = k; br = null; c.build(); $('#dep', r).textContent = ''; $('.say', r).innerHTML = `<b class="${T[k][0]}">${T[k][1]}</b>`; if (T[k][0] === 'good') finish('fault', true); });
+    $$('[data-b]', r).forEach(b => b.onclick = () => { br = br === b.dataset.b ? null : b.dataset.b; mark(); $('#dep', r).innerHTML = br ? `<b class="bad">Marked machines stop.</b> ${DEP[br][1]}` : ''; });
+    $('.say', r).textContent = 'Blue-green spots, the waste bin and the incubator can be tapped.';
+  } },
+
+{ id: 'all', nav: 'Put it together', title: 'Put it together: the old plan and the new plan',
+  idea: `<p>This is our lab in an earlier plan. Everything fits, and the arm reaches everything. Still, it breaks several rules from this lesson.</p>`,
+  todo: 'Tap three things that you would change in the old plan.',
+  fig: `<div class="row" style="margin-bottom:10px"><button class="btn" data-l="old">Old plan</button><button class="btn" data-l="neu">New plan</button><span class="cap" id="found"></span></div><div class="scene"></div><p class="say" role="status"></p>
+    <h3>Rail travel for five jobs, there and back where the job returns</h3><div class="row" id="jobs"></div><dl class="nums"><div><dt>Rail, old plan</dt><dd id="jo"></dd></div><div><dt>Rail, new plan</dt><dd id="jn"></dd></div><div><dt>Up and down, old and new</dt><dd id="jz"></dd></div></dl><p class="say" id="jt"></p>
+    <figcaption><b>Real:</b> both plans, and all distances (calculated in our digital model). <b>Simplified:</b> the lines show the order of the stops, not the path of the arm. Not drawn: the tube capper on the shelf above the centrifuge, and the cold store under the incubator.</figcaption>`,
+  why: `<p>The new plan is shorter for four of the five jobs. It is not better everywhere: the tube job did not change on the rail, and the freezer job needs one turn more.</p><p>A layout is always a deal. Write down what you win and what you pay.</p>`,
+  from: [[OUR, 'Distances from our digital model, best rail position at each stop. No speeds, only distance.'], [EXP, `Better places for the tasks make the cycle shorter: ${link('abb', 'robot maker ABB')}`]],
+  init(r) {
+    let lay = 'old', job = 0; const found = new Set();
+    const G = { reader: 'A', turn: 'B', bin: 'C', cabinet: 'C' };
+    const T = { reader: 'Yes. The plate reader is only 652 mm from the centrifuge (middle to middle), on the same wall. And its plate must travel to the far turning place and back.', turn: 'Yes. There is only one turning place, at the far end of the rail. Many trips must go there first.', bin: 'Yes. The waste bin is in the corner farthest from the door. A person must walk past everything to empty it.', cabinet: 'Yes. The power cabinet is in the corner farthest from the door. A person must walk past everything to reach it.',
+      spin: 'Fine by itself: low and on its own frame. Look at its neighbour.', inc: 'This one stayed in the same place in the new plan.', freezer: 'This one hardly moved in the new plan.', robot: 'It moved only 90 mm. Its place is good.', store: 'Close to the capper. This is fine. In the new plan it is deeper and has a second part for supplies.', stacker: 'Good place: a person can fill it from the door side.', sealer: 'Its plate spot is only 350 mm above the floor, so a person must kneel to change the film. A good find, but look for bigger problems too.' };
+    const I = [2019, 676], J = [
+      ['Incubator and centrifuge', 2320, 400, 2118, 1718, [I, [2915, 807], [1300, 505]], [I, [1760, 1539], [1310, 599]], 'The turning place is now between the two machines.'],
+      ['Incubator and pipetting robot', 4160, 1680, 3004, 2204, [I, [2915, 807], [653, 1658]], [I, [850, 620], [743, 1658]], 'A second turning place now stands close to the pipetting robot.'],
+      ['Pipetting robot and reader', 6960, 0, 2608, 0, [[653, 1658], [2915, 807], [648, 733]], [[743, 1658], [743, 2072]], 'The arm is not needed. The gripper of the pipetting robot reaches 97 mm outside its left wall and loads the reader. We checked the reach, not its whole path.'],
+      ['Pipetting robot, sealer, freezer', 1600, 1360, 1388, 368, [[653, 1658], [2915, 1393], [2642, 571]], [[743, 1658], [897, 590], [2760, 1345], [2625, 671]], 'A little shorter, but one turn more than before.'],
+      ['Tubes, capper, pipetting robot', 760, 760, 745, 805, [[2200, 1560], [1300, 613], [653, 1658]], [[2325, 1539], [1310, 649], [743, 1658]], 'No gain. Up and down is even a little longer.']];
+    let c; scene($('.scene', r), { own: k => { c = k; }, x0: 0, x1: ROOM.L, y0: 0, y1: ROOM.W, label: 'View from above: tap what you would change', draw: c => {
+      const L = lay === 'old' ? OLD : NEW, R = J[job][lay === 'old' ? 5 : 6];
+      const tag = lay === 'old' ? [...found].map(k => { const m = OLD[k]; return c.text('Change', m[0] + m[2] / 2, m[1] + m[3] / 2, 'middle', 'b', 0, c.v ? -22 : k === 'cabinet' ? -24 : -26); }).join('') : '';
+      return walls(c) + rail(c) + c.line(ROOM.L, 0, ROOM.L, 2290, 'ln', 'style="stroke-width:5"') + c.text('Door', ROOM.L - (c.v ? 110 : 60), 1145, c.v ? 'middle' : 'end', 'b') + machines(c, L, { tap: lay === 'old' ? ['spin', 'inc', 'freezer', 'robot', 'store', 'stacker', 'sealer', 'reader', 'bin', 'cabinet', 'turn'] : [] })
+        + '<g class="route">' + R.slice(1).map((p, i) => c.line(...R[i], ...p, 'ln')).join('') + R.map(p => c.dot(...p, 5, 'spot')).join('') + '</g>';
+    }, after: () => mark() });
+    function mark() { $$('[data-m]', c.svg).forEach(g => g.classList.toggle('off', lay === 'old' && found.has(g.dataset.m))); }
+    const n = () => new Set([...found].map(k => G[k])).size;
+    const show = () => { c.build(); $$('[data-l]', r).forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lay)); $$('[data-j]', r).forEach(b => b.setAttribute('aria-pressed', +b.dataset.j === job)); const j = J[job]; $('#jo', r).textContent = mm(j[1]); $('#jn', r).textContent = j[2] ? mm(j[2]) : 'none'; $('#jz', r).innerHTML = `${mm(j[3])} <small>and</small> ${j[4] ? mm(j[4]) : 'none'}`; $('#jt', r).textContent = j[7]; $('#found', r).textContent = `Found: ${n()} of 3`; };
+    taps(c, k => { const y = k in G; if (y) found.add(k); show(); $('.say', r).innerHTML = `<b class="${y ? 'bad' : ''}">${name(OLD[k])}.</b> ${T[k]}`; if (n() === 3) finish('all', true); });
+    $('#jobs', r).innerHTML = J.map((j, i) => `<button class="btn" data-j="${i}">${j[0]}</button>`).join('');
+    $$('[data-l]', r).forEach(b => b.onclick = () => { lay = b.dataset.l; show(); if (lay === 'neu') { $('.say', r).textContent = 'The new plan: plate reader in the back corner, a second reader near the door, three turning places, waste bin and power cabinet on the door side.'; finish('all', true); } else $('.say', r).textContent = 'The old plan again.'; });
+    $$('[data-j]', r).forEach(b => b.onclick = () => { job = +b.dataset.j; show(); }); show(); $('.say', r).textContent = 'You can also switch to the new plan at any time.';
+  } }
+];
+
+/* ---------- check, open question, rules, sources ---------- */
+const QUIZ = [
+  { s: ['spots', 'repair'], q: 'A new machine arrives. Its box fits on the floor. What do you check next?', o: ['The plate spot, the way in, and how a person can repair it.', 'Nothing. It fits.', 'Only if the arm can reach the box.'], ok: 0, w: 'The arm needs the plate spot and a free way in. A person needs a way to repair it. Reach to the box says very little.' },
+  { s: ['near', 'turn'], q: 'The freezer takes a plate by the long sides, the sealer by the short sides. Many plates go from sealer to freezer. What do you do?', o: ['Tell the arm to turn its hand.', 'Put them on opposite ends, to share the rail.', 'Put them close, with a turning place between them.'], ok: 2, w: 'Many trips: stand close. Different sides: a turning place, near both. If only the hand turns, the grip does not change.' },
+  { s: ['shake'], q: 'The centrifuge must spin. The reader wants to take pictures. They stand 1815 mm apart. What does the program do?', o: ['Both at once. 1815 mm is a safe distance.', 'It waits. No pictures while the centrifuge spins.', 'It spins more slowly.'], ok: 1, w: 'No document gives a safe distance. Both machines stand on the same floor. So the program keeps them apart in time.' },
+  { s: ['people'], q: 'A person went in to fill the plate stacker, came out and closed the door. When may the arm move?', o: ['After someone looks inside and presses reset outside.', 'At once. The door is closed.', 'When the program needs the next plate.'], ok: 0, w: 'A closed door does not prove that the room is empty. A person must look, and then reset from outside.' },
+  { s: ['fault', 'all'], q: 'In our new plan the pipetting robot is broken. The plate reader beside it is healthy. Can the lab take pictures of a plate now?', o: ['Yes. The reader works.', 'Yes. The arm loads the reader instead.', 'No. Only the pipetting robot can load this reader.'], ok: 2, w: 'This is the price of a trip without the arm. The new plan saves 6960 mm of rail, but this reader now depends on the pipetting robot. The second reader still measures, but it takes no pictures.' }
+];
+const RULES = [
+  ['Start from the plate spots. Check the way in, not only the reach.', EXP, 'Met. We checked a path to every spot of the arm.'],
+  ['Machines that swap plates often stand together. The best trip is no trip.', EXP + '. ' + OUR + ' (no trip)', 'Met for incubator and centrifuge.'],
+  ['Few turns. A turning place only where two machines differ, and near them.', STD + ' and ' + EXP.toLowerCase(), 'Met. Three turning places.'],
+  ['Centrifuge and reader: far apart, own frames, no pictures while it spins.', STD + ' (away from shaking). ' + OUR + ' (the software rule)', '1815 mm apart. The software rule is still to be written.'],
+  ['Heavy and shaking machines go low.', OUR, 'One exception: the warm incubator (90 kg) stands at 1000 mm.'],
+  ['The door stops the arm. Look inside, reset outside, then start.', STD + ' (door). ' + EXP + ' (clear view). ' + OUR + ' (reset outside)', 'Not designed yet.'],
+  ['People fill and empty from the door side.', EXP, 'Met for plate stacker, supplies, waste bin and power cabinet.'],
+  ['Keep the free space from the manual, and a way to take each machine out.', STD + ' and ' + EXP.toLowerCase(), 'Not met behind the machines. They must come out to the front.'],
+  ['Ask early: air, water, power, heat, network.', EXP, 'Open: air for two machines, and cooling of the room.'],
+  ['One rescue place, always empty. Know what depends on what.', STD + ' (a free spot). ' + OUR + ' (always empty)', 'Met. One rescue place. Two readers with different helpers: a partial backup.'],
+  ['Keep cold machines away from warm, wet air. It makes frost.', OUR, 'Watch this: the freezer stands beside the warm incubator.'],
+  ['Leave space to grow.', EXP, 'Met. The third of the room at the door is empty.']
+];
+const SOURCES = [
+  [STD, [['osha', 'OSHA (USA), Technical Manual, chapter on robots', 'The robot goes to a safe state when a person enters its space. The layout needs enough free space.'], ['niosh', 'NIOSH (USA), alert about injuries by robots', 'Old (1984), but clear: gates with a switch, free space around moving parts, no place to be crushed.'], ['hse', 'HSE (UK), how to reduce risk', 'A gate can close by mistake while a person is inside.'], ['iso', 'ISO 10218-2:2025, free preview', 'The safety standard for robot cells. We read only the free contents pages. It has chapters on layout, on people trapped inside, and on reset. The full text costs money.'], ['asr', 'Germany, workplace rule ASR A1.8', '600 mm for a gap that is only for maintenance.'], ['cyt', 'Plate reader, user manual', 'No vibration, 152 mm behind. It also says: do not use the shock-absorbing table together with a plate stacker.'], ['ddr', 'Plate robot, user guide', 'Keep the number of turns low.'], ['bench', 'Plate stacker, user guide', 'Move a plate that is left in the gripper to a free spot.'], ['arm', 'Robot arm, user manual', 'Distance and time to stop. Read for our project reports, not again for this lesson.'], ['star', 'Pipetting robot, manual', 'Its gripper reaches 97 mm outside the left wall. Read for our project reports.'], ['spin', 'Centrifuge, maker page', 'Size and weight. Read for our project reports.'], ['seal', 'Plate sealer, manual', '300 mm free on all sides. Read for our project reports.']]],
+  [EXP, [['guide', 'Oxford Industrial Automation, layout of robot cells', 'Check with the complete tool. Loading outside the dangerous area. Air and power early.'], ['pat1', 'Patent US 6470301', 'The most visited machine is placed first.'], ['pat2', 'Patent US 11420327', 'Direction of the plate, and a place to change the grip.'], ['abb', 'ABB, article on cell layout', 'The place of the tasks changes the cycle time.'], ['wiki', 'Lab Automation Wiki, centrifuges', 'A centrifuge that stands apart is easier to isolate.'], ['omron', 'Omron, article on start and restart', 'Quotes a standard: a clear view from the reset button.'], ['west', 'Westlab, labs ready for automation', 'Trouble with less than 1 m behind the line. Plan for growth.'], ['slide', 'Automata, lab bench', 'A slider to reach machines for service. A maker page.'], ['unite', 'UniteLabs, handling of errors', 'Clean up first, then decide.'], ['forum', 'Lab automation forum', 'Users about a robot gripper that loads its neighbour. Opinions differ.']]]
+];
+const PAGES = [
+  { id: 'check', nav: 'Check: 5 questions', title: 'Check what you know', draw() {
+    return `<div class="page"><h2 tabindex="-1">Check what you know</h2><p>Five questions from all steps. You see the reason after each answer.</p>${QUIZ.map((q, i) => `<div class="q" data-q="${i}"><h3 id="q${i}">${i + 1}. ${q.q}</h3><div class="opts" role="group" aria-labelledby="q${i}">${opts(q.o)}</div><div class="why" role="status"></div></div>`).join('')}<div class="q" id="score" role="status"></div><button class="btn" id="again" hidden>Try the questions again</button></div>`; },
+    init(r) {
+      const upd = () => {
+        QUIZ.forEach((q, i) => { const a = S.quiz[i], e = $(`[data-q="${i}"]`, r); paint(e, a, q.ok); const h = a == null ? '' : `<p><b class="${a === q.ok ? 'good' : 'bad'}">${a === q.ok ? 'Right.' : 'Not quite.'}</b> ${q.w}</p>`; if ($('.why', e).innerHTML !== h) $('.why', e).innerHTML = h; });
+        const n = Object.keys(S.quiz).length, ok = QUIZ.filter((q, i) => S.quiz[i] === q.ok).length, look = [...new Set(QUIZ.flatMap((q, i) => S.quiz[i] != null && S.quiz[i] !== q.ok ? q.s : []))];
+        $('#score', r).innerHTML = n < 5 ? `<p>Answered: ${n} of 5.</p>` : `<h3>Your score: ${ok} of 5</h3>${look.length ? `<p>Look at these steps again:</p><div class="row" style="margin-top:8px">${look.map(k => `<button class="btn" data-go="${k}">${STEPS.find(s => s.id === k).nav}</button>`).join('')}</div>` : '<p>All right. Go on to the last question about your own lab.</p>'}`;
+        $('#again', r).hidden = !n; if (n === 5) mark('check');
+      };
+      $$('[data-q]', r).forEach(e => $$('.opt', e).forEach((b, j) => b.onclick = () => { S.quiz[e.dataset.q] = j; save(); upd(); }));
+      $('#again', r).onclick = () => { S.quiz = {}; save(); upd(); $('h2', r).focus(); scrollTo(0, 0); }; upd();
+    } },
+  { id: 'idea', nav: 'Your own idea', title: 'Your own idea', draw() {
+    return `<div class="page"><h2 tabindex="-1">What would you put in the empty third of the room, and why?</h2><p>There is no single right answer. The empty part starts after the plate stacker, about 3.9 m from the far wall, and goes to the door at 5.45 m.</p>
+    <div class="scene" style="max-width:760px"></div><div><label for="mine">Your idea, two or three sentences</label><textarea id="mine"></textarea></div><div class="row"><button class="btn main" id="pts">Show points to think about</button><span class="cap" id="hint">Write something first.</span></div>
+    <div id="points" role="status"></div></div>`; },
+    init(r) {
+      scene($('.scene', r), { x0: 0, x1: ROOM.L, y0: 0, y1: ROOM.W, max: 300, role: 'img', label: 'View from above: the new plan with the empty part near the door', draw: c => walls(c) + rail(c) + machines(c, NEW, { hide: ['turnL', 'turnM', 'turnR'] }) + c.rect(3950, 20, 1480, 1840, 'low') + c.text('Empty\n?', 4690, 900, 'middle', 'b') + c.line(ROOM.L, 0, ROOM.L, 2290, 'ln', 'style="stroke-width:5"') });
+      const t = $('#mine', r), b = $('#pts', r); t.value = S.idea;
+      const upd = () => { const ok = t.value.trim().length >= 10; b.disabled = !ok; $('#hint', r).textContent = ok ? 'Saved in this browser only.' : 'Write something first.'; };
+      const pts = () => { $('#points', r).innerHTML = `<h3>Compare with your idea</h3><ul class="dots"><li><b>Reach.</b> The rail stops at about 2.5 m. From its end the arm reaches to about 3.2 m. A machine in the empty part needs a longer rail, a second arm or a person.</li><li><b>Trips.</b> Which machine would it swap plates with? How many times a day?</li><li><b>People.</b> This is the way in and out. A person also needs space for loading, a place for the reset button outside, and a free way to escape.</li><li><b>Needs.</b> Does your idea need air, water or more cooling?</li><li><b>Shaking.</b> Does it shake, or does it hate shaking?</li><li><b>Doing nothing.</b> Empty space is also a choice. It is the only space left to grow, and to pull a machine out for repair.</li></ul>`; };
+      t.oninput = () => { S.idea = t.value; save(); upd(); }; b.onclick = () => { S.shown = true; mark('idea'); pts(); }; upd(); if (S.shown && S.idea.trim().length >= 10) pts();
+    } },
+  { id: 'rules', nav: 'All rules on one page', title: 'All rules on one page', draw() {
+    return `<div class="page sum"><h2 tabindex="-1">All rules on one page</h2><div class="row noprint"><button class="btn" id="print">${ic('print')}Print this page</button></div><table><thead><tr><th scope="col">Rule</th><th scope="col">Where it comes from</th><th scope="col">In our new plan</th></tr></thead><tbody>${RULES.map((x, i) => `<tr><td>${i + 1}. ${x[0]}</td><td>${x[1]}</td><td data-h="Our plan">${x[2]}</td></tr>`).join('')}</tbody></table></div>`; },
+    init(r) { $('#print', r).onclick = () => print(); mark('rules'); } },
+  { id: 'sources', nav: 'Sources', title: 'Sources', draw() {
+    return `<div class="page"><h2 tabindex="-1">Sources</h2><p>Links need the internet. The lesson itself does not.</p>${SOURCES.map(([k, L]) => `<h3>${k}</h3><ul class="src">${L.map(([u, t, w]) => `<li>${link(u, t)}<br>${w}</li>`).join('')}</ul>`).join('')}
+    <h3>${OUR}</h3><p>Sizes come from the makers. The places of the machines are our own proposal. Rail distances, reach and gaps are calculated in our digital model, not measured in a built lab.</p></div>`; }, init() { mark('sources'); } }
+];
+const ALL = [...STEPS, ...PAGES];
+
+/* ---------- page parts ---------- */
+const opts = L => L.map(o => `<button class="opt" aria-pressed="false"><span class="ii"></span><span>${o}</span></button>`).join('');
+function paint(root, a, ok) { $$('.opt', root).forEach((b, i) => { const R = a != null && i === ok, W = a === i && i !== ok; b.className = 'opt' + (R ? ' right' : W ? ' wrong' : ''); b.setAttribute('aria-pressed', a === i); $('.ii', b).innerHTML = (R ? ic('ok') : W ? ic('no') : '') + (R ? '<span class="sr">Right answer: </span>' : W ? '<span class="sr">Your answer, not right: </span>' : ''); }); }
+function mark(id) { if (!S.done[id]) { S.done[id] = 1; save(); menu(); } }
+/* the explanation appears after the answer or after the task */
+function finish(id, ok) { const s = STEPS.find(x => x.id === id), f = $('.fb'); if (S.at !== id || !f) return; mark(id); if ($('#wait')) $('#wait').hidden = true; const h = `<div class="${ok ? '' : 'no'}"><h3>${s.q ? (ok ? 'Right.' : 'Not quite.') : 'Why'}</h3>${s.why}</div>`; if (f.innerHTML !== h) f.innerHTML = h; }
+function drawStep(s) {
+  const m = $('#main');
+  m.innerHTML = `<div class="step"><div class="idea"><h2 tabindex="-1">${s.title}</h2>${s.idea}</div><figure class="fig"><p class="todo">Try it: ${s.todo}</p>${s.fig}</figure>
+    <div class="ask">${s.q ? `<h3 id="ask">Your guess: ${s.q}</h3><div class="opts" role="group" aria-labelledby="ask">${opts(s.opts)}</div>` : '<p id="wait">The explanation appears here when you finish the task.</p>'}</div>
+    <div class="fb" role="status"></div><div class="from"><h3>Where this comes from</h3><ul>${s.from.map(([k, t]) => `<li><span class="kind">${k}.</span> ${t}</li>`).join('')}</ul></div></div>`;
+  s.init($('.step', m));
+  if (s.q) { const go = a => { paint($('.ask', m), a, s.ok); finish(s.id, a === s.ok); }; $$('.ask .opt', m).forEach((b, i) => b.onclick = () => { S.ans[s.id] = i; save(); go(i); }); if (S.ans[s.id] != null) go(S.ans[s.id]); }
+  else if (S.done[s.id]) finish(s.id, true);
+}
+function menu() {
+  const n = STEPS.filter(s => S.done[s.id]).length, i = STEPS.findIndex(s => s.id === S.at); $('#prog').textContent = (i >= 0 ? `Step ${i + 1} of 8. ` : '') + `Done: ${n} of 8.`;
+  const f = document.activeElement && document.activeElement.dataset.nav;
+  $('#nav').innerHTML = ALL.map((s, i) => (i === 8 ? '<hr>' : '') + `<button data-nav="${s.id}" data-go="${s.id}" ${s.id === S.at ? 'aria-current="page"' : ''}><span class="n">${S.done[s.id] && i < 10 ? ic('ok') + '<span class="sr">Done: </span>' : i < 8 ? i + 1 : ''}</span><span>${s.nav}</span></button>`).join('') + `<hr><button id="reset"><span class="n">${ic('redo')}</span><span>Start again</span></button>`;
+  if (f) { const b = $(`[data-nav="${f}"]`); if (b) b.focus(); }
+}
+function go(id, focus = true) {
+  const i = Math.max(0, ALL.findIndex(s => s.id === id)), s = ALL[i]; S.at = s.id; save(); scenes.forEach(o => o.disconnect()); scenes = [];
+  if (location.hash !== '#' + s.id) history.replaceState(null, '', '#' + s.id);
+  $('#nav').classList.remove('open'); $('#menu').setAttribute('aria-expanded', false); menu();
+  if (i < 8) drawStep(s); else { $('#main').innerHTML = s.draw(); s.init($('#main')); }
+  const p = ALL[i - 1], n = ALL[i + 1]; $('#main').insertAdjacentHTML('beforeend', `<div class="foot">${p ? `<button class="btn" data-go="${p.id}">${ic('l')}Back</button>` : '<span></span>'}${n ? `<button class="btn main" data-go="${n.id}">Next: ${n.nav}${ic('r')}</button>` : ''}</div>`);
+  document.title = `${s.title} | Where to put the machines`; if (focus) { scrollTo(0, 0); $('#main h2').focus({ preventScroll: true }); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (ALL.some(s => s.id === h) && h !== S.at) go(h); });
+$('#menu').onclick = e => { const o = $('#nav').classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', o); };
+$('.skip').onclick = e => { e.preventDefault(); $('#main').focus(); };
+let sure = 0;
+$('#nav').addEventListener('click', e => { const b = e.target.closest('#reset'); if (!b) return; const t = $('span:last-child', b); if (!sure) { t.textContent = 'Delete all answers?'; sure = setTimeout(() => { sure = 0; t.textContent = 'Start again'; }, 4000); return; } clearTimeout(sure); sure = 0; t.textContent = 'Start again'; const th = S.theme; S = fresh(); S.theme = th; save(); go('spots'); });
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function theme() { const t = S.theme || (dark.matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; $('#theme').innerHTML = t === 'dark' ? ic('sun') + 'Light' : ic('moon') + 'Dark'; $('#theme').setAttribute('aria-label', t === 'dark' ? 'Light colours' : 'Dark colours'); }
+$('#theme').onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); theme(); }; dark.addEventListener('change', theme); theme();
+{ const h = location.hash.slice(1); go(ALL.some(s => s.id === h) ? h : S.at, false); }
+</script>
+</body>
+</html>
