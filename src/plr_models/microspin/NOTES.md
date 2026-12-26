@@ -1,69 +1,90 @@
 # HighRes Biosolutions MicroSpin: notes on the 3D model
 
-**Variant:** the current machine (3000 g, 43 kg). The print follows the maker's present front picture; older pictures show
-"MicroSpin" larger and lower. **Front = y 0.** The arm hands over there.
+**Variant:** the current machine (3000 g, 43 kg). The print follows the maker's present front picture [F]; older pictures show a large
+"MicroSpin" lower down. **Front = y 0**, the arm hands over there. mm, origin left, front, bottom; the axis stands at x = y = 200.
 
-The machine is a **cylinder**. Its L-shaped door slides around the vertical axis and opens front and top together. The square box
-with a hinged lid in PyLabRobot's pull request 1484 is wrong: two maker's pictures, two videos, a seller's picture and the patent agree.
+The machine is a **cylinder**. Its L-shaped door turns about the vertical axis and opens front and top together. The square box with a
+hinged lid in PyLabRobot's pull request 1484 is wrong: three pictures, two videos and the patent agree.
 
-## Where the sizes come from
+## Sizes
 
-A camera was fitted to two of the maker's pictures at the same time (33 measured values, most within 1 pixel, the worst 8). The scale is the published
-width. Points seen in both pictures were then located in space. All numbers with source, label and uncertainty: `spec.json`.
+One camera was fitted to each of [F] and [O] together, with 16 screws and 19 edge points (error 1.1 pixels). Points seen in both
+were located in space. Every number with source, label and uncertainty: `spec.json`.
 
 | What | Value | Label |
 |---|---|---|
-| Outer size | 406 x 406 x 381 mm | published [1] |
-| Round body | diameter 400; the side vents add 6 | measured [2][3] |
-| Opening | 173 wide, lower edge at 257, open to the top as far as 44 in front of the axis | measured [2][3] |
-| **Plate seat** | **250.5 mm high (±2), middle of the plate 130 mm behind the front (±3), long side to the front** | measured [2][3], checked with a plate in [5] |
-| Highest plate | 65 mm | published [1] |
-| Bucket pins | 70 mm from the axis, 296.5 high | measured [2][3] |
-| Door | 35 deg to each side, opens by 135 deg (±5) in about 0.65 s | measured [5] |
+| Outer size | 406 x 406 x 381 | published [1] |
+| Round body | diameter 400; the side vents add 6 | measured |
+| **Plate seat** | **129 below the top of the cover (±1.5) = 252; middle of the plate at y = 130 (±4), long side to the front** | measured |
+| Highest plate | 65; the plate places refuse more | published [1] |
+| Door | 40.5 deg to each side, opens by 147 deg (±3) in about 0.7 s | measured [V2] |
+| Bucket pins | 70 from the axis, 298 high | measured |
 
-The body is 400 mm deep, the published depth is 406. We do not know what fills the last 6 mm, so they stay empty at the back.
-The published height only fits if it includes the feet.
+**Height above the table is not sure.** The maker does not say whether 381 includes the feet. In [F] the feet are longer than in the
+model: then the seat stands up to 263 above the table instead of 252. Differences inside the machine stay right. **Teach the height.**
+
+## What stands around the hand-over place
+
+Boxes for the collision check: `solid` in `spec.json`. Heights are in the machine; add the doubt about the feet.
+
+| Edge | Where | Uncertainty |
+|---|---|---|
+| Lower edge of the opening, outside | z = 256, x 113 to 287, y 0 to 24 | 2 |
+| **Black lip behind it: this one counts** | **z = 260**, y 17 to 34 in the middle, further back at the sides | 1.5 |
+| The lip near its corners | rises in a curve: 260 at x = ±75.5 from the middle, 262 at ±80, 269 at ±83.5 | 1.5 |
+| Side walls | x = 113 and 287 outside; **116.5 and 283.5** inside | 1.5 |
+| Heads of the bucket pins | x up to 116 and from 284, y 119 to 141, z 287 to 309 | 2 |
+| **End of the open door** | y from **162.5**, z 362 to 373.5, x 113 to 237 | 2 |
+| Roof, bearing plate, cover | y from 175; from 350.5, 314.5 and 376 up | 2 |
+| Rotor | y from 182, z 288 to 309 | 2 |
+
+**The way of a plate** (measured by pushing boxes through the finished shapes):
+
+1. In, level, with the underside of plate and fingers at **264 or more** (free from 261), the top at 361 or less.
+2. At y = 130 straight down to the seat, behind the lip. Open the fingers.
+3. Straight up until the fingers are at 264 or more, then out.
+
+- From above: come down with the middle of the plate at y = 119 or less (the end of the open door is in the way), stop at 264, then 11 to the back.
+- **Straight fingers along the short sides lie over the lip while the plate is down.** They must end at 264 or higher, 12 above the underside of
+  the plate. The PF400's s23 finger reaches 11 below the grip line, the v23 finger 17: grip at least **23** or **29** above the underside. That works for a
+  44 mm deep-well plate. It does not work for a plate of 14 mm. In [V1] the maker's fingers hang down behind the lip and leave upwards.
+- Only plate and fingers were checked, not the whole gripper.
 
 ## How the parts move
 
 | Part | Motion | Source |
 |---|---|---|
-| `door` | about the vertical axis, to the left as seen from the front, 0 to 135 deg | way: patent [6]; direction, angle, time: videos [4][5] |
-| `rotor` | about the same axis, endless. 0 = bucket 1 in front, 180 = bucket 2 | published way of working |
-| `bucket_1`, `bucket_2` | each about its own pins, 0 = hanging, 90 = straight out. The angle follows the force: `swing_at(g)` | estimate (physics) |
+| `door` | about the vertical axis, to the left as seen from the front, 0 to 147 deg | way: patent [P]; angle and time: [V2] |
+| `rotor` | about the same axis, endless. 0 = bucket 1 in front, 180 = bucket 2. Direction of rotation unknown | [1] |
+| `bucket_1`, `bucket_2` | each about its own pins, 0 = hanging, 90 = straight out: `swing_at(g)` | estimate, never seen |
 
-`show_bucket(1)` or `(2)` brings a bucket to the opening. Both use the same hand-over place. An arm must be outside before
-the door or the rotor moves; nothing here checks that. The lower edge of the opening is 6 mm **above** the seat: a plate comes in high and goes down.
-
-Swung out, the plate seat is 116 mm from the axis. The maker's formula has R = 119.78 mm and does not say where R ends.
+Swung out, the seat is 116 from the axis. The maker's formula has R = 119.78 and does not say where R ends.
 
 ## Guesses
 
-- **The whole back.** No picture shows it. The third blue strip is a guess (three equal panels); connectors are left out, not forgotten.
-- Number and place of the feet (one is seen in front; three are drawn), the floor of the chamber, the lower bearing, everything under the floor.
-- The door behind the slanted edge, hidden under the cover. The silver disc on it.
-- The right end of the side vents, and that there are two groups with the same height.
-- No status lamp: none is seen in any picture or video, so there is none here.
+- **The whole back.** The third blue strip is a guess; connectors are left out, not forgotten. A lead: [V2] at 0.9 s shows a dark plate with a
+  round connector behind the right vent. It may belong to the cart.
+- Number and place of the feet (one is seen), the floor of the chamber, everything under it, the fifth door screw (four are seen).
+- The far ends of the side vents. No status lamp is seen anywhere, so there is none.
+- The playing speed of the videos is unknown, so the time of the door is too.
 
-## Differences that remain between the pictures and the model
+## Differences that remain
 
-- The print is Blender's own font, stretched to the true width. The maker's lettering is different.
-- Two small red pieces beside the door hub [3] are left out; the newer picture and the videos do not show them.
-- The holder of the upper bearing is round here; the real one has a flat face.
-- The seller's picture shows three screws on the door, the videos show four. The model has four.
-- The small blue lips at the front ends of the cover are missing.
+- "HighRes" is drawn by ourselves in the same style, "MicroSpin" uses the only serif font that comes with Blender; the real one is thinner.
+- Missing: clamps and small screws on the chamber, two small red pieces beside the door hub (only in the older [O]).
+- The inside is painted darker than its material (`bt.shade`), because PyLabRobot's viewer knows no shadow.
 
 ## Checked
 
-Every 15 deg of the door, and the buckets every 15 deg of swing at three rotor angles: no part cuts another (`build.py -- --check`). The door
-and rotor stand 0.5 to 2 mm clear of the body at their bearings. PyLabRobot's viewer draws all parts where the resource tree has them.
+601 pairs of parts: door every 7 deg, buckets every 5 deg at three rotor angles, plates of 14, 44 and 65 mm on their
+whole swing. Nothing cuts anything (`build.py -- --check`). 24 rays compare spec.json with the finished files (`measured.json`).
 
 ## Sources (opened 2026-12-26; pictures and videos belong to their owners and are only linked)
 
-1. https://www.highres.com/lab-instruments/microspin-centrifuge
-2. https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg
-3. https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp
-4. Front loading: https://highresbio.com/hubfs/VD-DIG-230815-01_RevA%20(MicroSpin%20Front%20Load-Unload)%20.mp4
-5. Top loading: https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4
-6. Patent US9492828B2: https://patents.google.com/patent/US9492828B2/en
-7. Seller's picture, door closed: https://tekmatic.com/product/highres-bio-microspin/
+- [1] https://www.highres.com/lab-instruments/microspin-centrifuge
+- [F] front, open: https://www.highres.com/hs-fs/hubfs/HighRes-MicroSpin.jpg
+- [O] open, older: https://highresbio.com/hubfs/2024%20Site%20Images/Alt%20Content/AP-MicroSpin%20(Door%20Open)%20-%20alt.webp
+- [V1] front loading: https://highresbio.com/hubfs/VD-DIG-230815-01_RevA%20(MicroSpin%20Front%20Load-Unload)%20.mp4
+- [V2] top loading: https://highresbio.com/hubfs/VD-DIG-230815-02_RevA%20(MicroSpin%20Top%20Load-Unload).mp4
+- [T] seller's picture, closed: https://tekmatic.com/product/highres-bio-microspin/
+- [P] patent US9492828B2: https://patents.google.com/patent/US9492828B2/en
