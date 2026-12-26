@@ -68,6 +68,8 @@ This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The add
 - The list is made before the run: your file is run once in no time, without machines. If your file writes something to the disk, that happens
   twice. If this rehearsal fails or takes longer than 3 seconds, the steps appear as they happen.
 
+To keep the browser closed and only get the addresses, for example for tests: `$env:CELL_LAB_NO_BROWSER = "1"` before the command.
+
 ## Stop
 
 Press **Ctrl-C** in the terminal. This stops all programs of the run. With the page you also need it at the end, because the page stays open.
