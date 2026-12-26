@@ -15,8 +15,11 @@ PyLabRobot's 3D viewer opens. Press **Play** there. A red box (the gripper) and 
 box) appear, with the report beside them. **Look at it** brings the camera there, **Show its step** opens the step in the list. Ctrl-C in the terminal ends everything. The report:
 
 ```text
-Collision: the gripper would hit forgotten box at x 1560, y 1500, height 553 mm (up to 2 mm deep in this movement), at lab time 65 s,
-while putting P1 to turn.middle (P1: incubator to centrifuge.bucket1)
+Collision: the gripper would hit forgotten box at x 1560, y 1500, height 553 mm, at lab time 1 min 6 s, while putting P1 to turn.middle
+(P1: incubator to centrifuge.bucket1)
+The arm has stopped before the contact. It stays there for the rest of this run.
+P1 hangs in the jaws of the arm. Somebody has to take it out.
+What to do: Take forgotten box away. In the simulated lab it stands in your file, under OBSTACLES. Then start the run again.
 ```
 
 - It stands in the terminal, as an alarm on the page, in the 3D viewer, and in the run folder (`collisions.jsonl` and `journal.jsonl`). Exit code: 3.
@@ -27,30 +30,42 @@ while putting P1 to turn.middle (P1: incubator to centrifuge.bucket1)
 ## What it checks
 
 - **What moves:** the arm's foot and column on the rail, the carriage, both links, the gripper with jaws and fingers, and the plate in it.
-- **Against what:** everything in PyLabRobot's resource tree, plus walls, floor and ceiling of the room.
+- **Against what:** everything in PyLabRobot's resource tree, plus walls, floor and ceiling of the room. A rack counts with its tips or tubes.
+- **The plate in the jaws also against the arm itself:** its column, foot, carriage and links. PyLabRobot forgets that, see below.
 - **How:** turned boxes, not only upright ones. The parts follow their real arcs. Steps are 1 mm wherever something is near.
-- **Two answers:** "collision" ends the trip. "Very close" (less than 5 mm) is only noted, and the run goes on.
 
-Contacts that are meant. This is the whole list (`_meant` in `src/cell/control/collisions.py`), and it counts only for the gripper and its plate:
+| The report says | Meaning | The arm |
+|---|---|---|
+| would hit | collision | stops before it |
+| stands in ... already | it was in contact before this movement began, and does not go deeper | goes on, so it can get out |
+| would touch | no air between them | goes on |
+| comes very close | less than 5 mm | goes on |
 
-| Exception | Why |
-|---|---|
-| may touch the plate at the place | the open fingers stand 3 mm beside it |
-| may touch what this plate stands on | the fingers pass 3.5 mm above it |
-| may touch the picture reader at its own place | the plate stands 3 mm in front of it |
-| may go into the centrifuge, only while its door is open for this bucket | PyLabRobot knows the machine only as a full box |
+Contacts that are meant. This is the whole list (`_meant` in `src/cell/control/collisions.py`). It counts only at the place itself:
 
-"May touch" switches off only the note "very close". Going into the thing is still reported.
+| Who | May come near to | How near | Why |
+|---|---|---|---|
+| fingers | the plate at the place | touch | they stand 3 mm beside it, and then close on it |
+| plate | what it stands on | touch | it is put down there |
+| fingers | the same | 3 mm | they pass 3.5 mm above it |
+| plate | the picture reader, at its own place | 3 mm | it stands 3.1 mm in front of it |
+| hand | the centrifuge's opening, while its door is open for this bucket | touch | it goes in there |
+| fingers | the lip in this opening | **may go in** | a known fault: a flat plate needs other fingers than ours |
+
+Everything nearer than this is reported. Each line has a test that fails if the exception becomes wider.
 
 ## What it does not check
 
-- **Boxes, not real shapes.** Only the STARlet and the arm have a real shape in PyLabRobot's viewer, and also for them the check uses boxes. The two links
-  are cut into 8 short boxes each, because of their round ends. All other machines and shelves are one plain box.
-- **Doors and trays.** Only the centrifuge's door is known. No door swings, no tray comes out. Inside the open centrifuge nothing is checked.
-- **Only the arm moves.** The pipetting robot's own arm, the incubator's shovel and the stacker are not checked.
-- **The arm against itself.** PyLabRobot refuses moves into its own column. Between other parts of the arm nobody looks.
-- **Very thin things.** Two things that are together thinner than about 1 mm can pass through each other.
-- **MicroSpin:** 381 mm wide in PyLabRobot, 406 mm on the maker's page. The check uses PyLabRobot's size.
+- **Boxes, not real shapes.** Also the STARlet and the arm, which look real in the viewer, are boxes for the check. The two links are cut into 8 short boxes
+  each, because of their round ends. The centrifuge has 13 boxes around its real opening. All other machines and shelves are one plain box. The
+  STARlet has three handles that stand out 7 mm in front of its box; the arm does not get there.
+- **Inside the centrifuge:** its walls, its floor and the plates are known. The buckets and the arms of the rotor are not.
+- **Doors and trays.** Only the centrifuge's door is known. No other door swings, no tray comes out.
+- **Only the arm moves.** The pipetting robot's own arm, the incubator's shovel and the stacker are not checked. A movement is looked at before it
+  begins: a plate that another machine puts into the way after that is not seen.
+- **The arm without a plate against itself.** PyLabRobot refuses moves into its own column. Between other parts of the arm nobody looks.
+- **Very thin things.** Two things that are together thinner than about 2 mm can pass through each other.
+- **Only turns about the vertical.** A door on a horizontal hinge or a swinging bucket cannot be described as a movement.
 - It compares drawings with drawings. It says nothing about a real arm.
 
 ## What it found in our own layout
@@ -66,8 +81,8 @@ Contacts that are meant. This is the whole list (`_meant` in `src/cell/control/c
 Checked: every way to every place in both rooms, except the waste bin (`tests_cell/test_collisions_ways.py`, slow, about 2 minutes). `tour`,
 `spin_rounds` and `sample_and_read` run without a collision in both rooms.
 
-**Cost:** about 5 ms for each movement. At speed 200, `tour` takes 12 s instead of 9 s, and `spin_rounds` about 43 s instead of 31 s. The lab
-times do not change.
+**Cost:** about 15 ms of computing for each movement, measured on a very busy laptop. For the first version, on a quieter one, it was 5 ms: at speed 200 `tour`
+took 12 s instead of 9 s, and `spin_rounds` about 43 s instead of 31 s. The lab times do not change.
 
 ## Could this be a contribution to PyLabRobot?
 
@@ -76,21 +91,29 @@ times do not change.
 | | What | State |
 |---|---|---|
 | PR 1551 | PF400: refuses moves into its own column and foot. It knows nothing about the room | merged, we use it |
-| [PR 1470](https://github.com/PyLabRobot/pylabrobot/pull/1470) | a general collision engine (`resources/collision.py`) with exact shapes, used for the Hamilton STAR, with red boxes in the 3D viewer | open draft, last change 17 October |
+| [PR 1470](https://github.com/PyLabRobot/pylabrobot/pull/1470) | a general collision engine (`resources/collision.py`), used for the Hamilton STAR, with red boxes in the 3D viewer. Boxes, and exact hulls for six parts | open draft on top of PR 1468, last change 17 October |
 | PR 1652 | Biomek i7: its own box check against its deck | open |
 | PR 1484 | 3D models of 71 devices, for the picture only | open |
 
-So there is no collision check in the released code, but **PR 1470 already has the general part, and more of it than we do.** A second engine beside it
-would not help anybody. New from us would be: an arm that turns and rides on a rail, in a room with several machines; "very close"; lab time and step in the report.
+So there is no collision check in the released code, but **PR 1470 already has the general part, and more of it than we do**: turning about a joint, a carriage
+that carries others, two things that move at the same time, "nearer than" a distance, and when and where they meet. A second engine beside it would not
+help anybody. New from us: a chain of several turning joints, the plate in the hand of an arm in a room with several machines, a point where the arm can
+still stop, and speed (some milliseconds for a movement; PR 1470 writes 1.7 to 2.2 s for the check of one plan).
+
+**A hole in PyLabRobot's own rule, still open in its main version.** The PF400 driver refuses a move that brings its fingers or its forearm to its own
+column. It does not look at the plate in the jaws, which stands out 47 mm beyond the fingers. Example, from the incubator with a plate held by its long
+sides, to shoulder -22.6, elbow 233.2, wrist -90.6: the driver finds 42 mm of air and allows the way, and the plate goes into the column. Our check stops it
+(`src/plr_collisions/hand.py`, test `test_the_plate_and_the_arms_own_column`). The ways of our lab do not come near it.
 
 **The smallest useful pull requests**, in this order:
 
 1. **A bug in the 3D viewer that we met.** If a plate has moved to a part that comes later in the tree (from a shelf into the gripper), and the page is
    opened or reloaded after that, it stays empty: `Cannot read properties of undefined (reading 'clone')` in `world.js`. `_moves` in `server.py` breaks
-   the rule "parents before children". A few lines and one test. It needs nothing of our collision code. Until then we work around it
-   (`fresh_scene` in `src/plr_collisions/front.py`). A smaller fault: in a window below about 1200 px the box with the numbers lies on the scale.
-2. **The PF400 against its surroundings, on top of PR 1470**, after asking its author. Our arm geometry and our tests would go in, not our engine.
-3. Our own small engine only if PR 1470 is given up.
+   the rule "parents before children". A few lines and one test. Until then we work around it (`fresh_scene` in `src/plr_collisions/front.py`).
+   A smaller fault: in a window below about 1200 px the box with the numbers lies on the scale.
+2. **The plate in the jaws of the PF400 against its own column and foot.** It needs no collision engine: `_get_column_clearance` in the driver compares outlines, and
+   the held plate is one more outline. One function and its tests.
+3. **The PF400 against its surroundings, on top of PR 1470**, after asking its author. Our arm geometry and our tests would go in, not our engine.
 
 **What must change for it:** two spaces and lines of 100 characters (`ruff`), types for `mypy`, tests as `*_tests.py` beside the code, no `getattr`, things
 defined before they are used. `numpy` is only an optional package there, so the core would need plain Python. No file from us with somebody else's 3D model.
@@ -98,10 +121,11 @@ defined before they are used. `numpy` is only an optional package there, so the 
 ## Questions for the owner
 
 1. Shall we offer anything, and under which name? PyLabRobot asks people to say on its forum first what they plan.
-2. First the small viewer bug, or first a question to the author of PR 1470?
+2. First the small viewer bug, or first the plate in the jaws? Both stand alone.
 3. A contribution is under the MIT licence. This repository has no licence file yet. Which one shall it get?
 4. Is 5 mm the right "very close"? Shall the STARlet or the rail move a little, so that the forearm gets more air at `robot.in`?
 
 ## Files
 
 `src/plr_collisions/`: the general part, only PyLabRobot and numpy. `src/cell/control/collisions.py`: the connection to our lab.
+`src/cell/control/names.py`: what the things of the room are called.

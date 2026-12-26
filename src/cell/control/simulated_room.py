@@ -41,6 +41,7 @@ LONG, SHORT = PLATE_LONG, PLATE_SHORT       # mm, the sides of a plate
 NEAR = 2                        # mm: so far the gripper may be from the plate, or the plate from the place
 GRIPPER_BELOW_WRIST = 51.25     # mm, the driver's gripper_z_offset
 TUBE_RACK = next(thing for thing in load_spec(INTELLIXCAP)["labware"] if thing["name"] == "rack")
+CORNERS = 7.5                   # mm above the seat: so high are the corners and pins that hold a plate, 7.2 at the sealer
 STACKED = 12                    # new plates in the first rack of the stacker at the start, an estimate: they are only there to be seen
 
 
@@ -111,9 +112,10 @@ class SimulatedRoom:
             self._nests[machine] = self._nests[f"{machine}.inside"] = next(iter(self.models[machine].nests.values()))
         self._freezer_and_stacker()
         self.incubators = {store: self._incubator(store, incubator_backends[store]) for store in STORES}
+        self.obstacles = obstacles or {}
         self.microspin = self._centrifuge(centrifuge)
         self._robot()
-        for name, (x, y, z, *size) in (obstacles or {}).items():        # what should not be there
+        for name, (x, y, z, *size) in self.obstacles.items():        # what should not be there
             self.solids[name] = (x, y, z, *size)
             self.tree.assign_child_resource(Resource(name, *size), Coordinate(x, y, z))
         for place in dict.fromkeys(map(room.canonical, room.places())):
@@ -121,7 +123,8 @@ class SimulatedRoom:
                 spot = room.spot(place)
                 nest = self._nests[place] = Nest(place)
                 nest.mesh = mesh(NOTHING)
-                self.tree.assign_child_resource(nest, Coordinate(spot.x - LONG / 2, spot.y - SHORT / 2, spot.seat))
+                bin = self.tree.get_resource("waste_bin")
+                bin.assign_child_resource(nest, Coordinate(spot.x - LONG / 2, spot.y - SHORT / 2, spot.seat) - bin.location)
 
     @property
     def at_door(self) -> str | None:
@@ -178,10 +181,12 @@ class SimulatedRoom:
         self.unseen.assign_child_resource(piece, Coordinate(x, y, z))
         return piece
 
-    def solid_near(self, place: str) -> list[str]:
-        """The solid pieces that belong to a place: its corner guides, or all pieces of its machine."""
-        machine = place.split(".")[0]
-        return [name for name in self.solids if name.startswith((f"{machine}: ", f"guides of {place},"))]
+    def solid_near(self, spot) -> tuple[list[str], list[str]]:
+        """The solid pieces that belong to a place: low ones, such as corners and pins around the plate, and all higher ones of its machine."""
+        machine = spot.name.split(".")[0]
+        own = [name for name in self.solids if name.startswith((f"{machine}: ", f"guides of {spot.name},"))]
+        low = [name for name in own if self.solids[name][2] + self.solids[name][5] <= spot.seat + CORNERS]
+        return low, [name for name in own if name not in low]
 
     # ---- the machines
 

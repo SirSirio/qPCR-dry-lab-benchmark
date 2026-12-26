@@ -59,7 +59,11 @@ class NotArrived(Exception):
 
 class CollisionAhead(Exception):
     """The arm would hit something. It has stopped before the contact, so a plate is still where it was. Only the simulated arm
-    sees this in advance (collisions.py)."""
+    sees this in advance (collisions.py). `what_to_do` is for the person who reads it."""
+
+    def __init__(self, text: str, what_to_do: str = ""):
+        super().__init__(text)
+        self.what_to_do = what_to_do
 
 
 class NotReady(Exception):
