@@ -30,8 +30,9 @@ from pylabrobot.visualizer3D import Viewer3D
 from ..rooms.room import forward
 from ..times import rpm_for, timing
 from ..times.motion import plan
-from .arm import NAMES, ArmControl
+from .arm import NAMES, ArmControl, CollisionAhead
 from .centrifuge import DOOR_CLOSED, DOOR_OPEN, CentrifugeControl
+from .collisions import ArmWatch
 from .incubator import IncubatorControl
 from .messages import MessageLog, quietly
 from .places import STORES
@@ -55,14 +56,18 @@ class Simulation:
                    "Times outside can only be compared at the same speed and in the same version; the lower the speed, the closer to a real lab.")
     NOTE = "Simulated inside PyLabRobot, without mock servers."         # for the page
 
-    def __init__(self):
+    def __init__(self, report=None, obstacles: dict | None = None, check_collisions: bool = True):
+        """`report`: the file for collisions. `obstacles`: name -> (x, y, z, width, depth, height), things in the way."""
+        self._report, self._obstacles, self._check = report, obstacles, check_collisions
         self.room: SimulatedRoom | None = None
+        self.watch: ArmWatch | None = None
 
     def machines(self, lab, plates: dict[str, str]) -> dict:
         """All machines, for `Lab.connect`. `plates`: the exact place of each plate at the start."""
         clock = lab.clock
         centrifuge = MicroSpin("centrifuge", host="", backend=TimedCentrifuge(clock))
-        self.room = SimulatedRoom(lab.room, {name: TimedIncubator(clock) for name in STORES}, centrifuge)
+        self.room = SimulatedRoom(lab.room, {name: TimedIncubator(clock) for name in STORES}, centrifuge, self._obstacles)
+        self.watch = ArmWatch(self.room, self._report, lab.trip_of_the_arm) if self._check else None
         for plate, place in plates.items():
             if place != "gone":
                 self.room.add(plate, place)
@@ -72,7 +77,7 @@ class Simulation:
             machine._messages.mark = MARK
         return {"centrifuge": SimulatedCentrifuge(self.room, clock),
                 **{name: SimulatedIncubator(name, self.room, clock) for name in STORES},
-                "arm": SimulatedArm(self.room, clock), **others}
+                "arm": SimulatedArm(self.room, clock, self.watch), **others}
 
     async def open_viewer(self) -> Viewer3D:
         """PyLabRobot's own 3D picture of the tree, as a web page at `viewer.url`. End it with `await viewer.stop()`."""
@@ -242,8 +247,8 @@ class SimulatedArm(ArmControl):
     It cannot pick or place, it does not know what its jaws hold, and a move takes no time. That is added here.
     """
 
-    def __init__(self, room: SimulatedRoom, clock):
-        self._tree, self._times = room, timing("pf400")
+    def __init__(self, room: SimulatedRoom, clock, watch: ArmWatch | None = None):
+        self._tree, self._times, self.watch = room, timing("pf400"), watch
         self._motion = None                     # the move that runs now
         super().__init__("", clock, room.room)
 
@@ -265,6 +270,8 @@ class SimulatedArm(ArmControl):
             await self._clock.work(self._times["power_on"] + self._times["home"])
             await self.device.setup(skip_vision_setup=True, with_light_greeting=False)
             self._tree.add_arm(self.device, self.device.gripper.resource)
+            if self.watch:
+                self.watch.add_arm(self.device)
             await self._where()
         await self.fold()
 
@@ -299,6 +306,8 @@ class SimulatedArm(ArmControl):
     async def _drive(self, limit: str, call, target: dict[Axis, float]) -> None:
         """All moves end here. An empty `target`: the jaws close.
 
+        CollisionAhead if something is in the way: then the arm goes only so far that it does not touch it.
+
         Not with `call`, the normal command: for the jaws, PyLabRobot's simulator would warn each time that they hold nothing.
         """
         jaws, closing = limit == "jaws", not target
@@ -309,11 +318,21 @@ class SimulatedArm(ArmControl):
         self._messages.sent(("jaws: " if jaws else "joints: ") + ", ".join(
             f"{NAMES[axis]} {value:.1f}" for axis, value in goal.items() if value != self._known[axis]))
         start = await self._clock.now()
-        self._motion = plan(self._known.values(), goal.values(), start, self._times["speeds"], self._times["accelerations"],
-                            self.device.gripper.default_finger_speed_percent if jaws else self.speed_percent)
+
+        def motion():
+            return plan(self._known.values(), goal.values(), start, self._times["speeds"], self._times["accelerations"],
+                        self.device.gripper.default_finger_speed_percent if jaws else self.speed_percent)
+        self._motion, hit = motion(), None
         passing = asyncio.create_task(self._clock.work(self._motion.seconds, since=start))
         try:
             await asyncio.sleep(0)              # the clock hears of it first: PyLabRobot computes 10 real ms for every move,
+            if self.watch and not closing:      # what the jaws close on is meant
+                hit = self.watch.look(self._known, goal, self._motion, self._state)
+            if hit:
+                passing.cancel()
+                goal = {axis: value + (goal[axis] - value) * hit.stop for axis, value in self._known.items()}
+                self._motion = motion()
+                passing = asyncio.create_task(self._clock.work(self._motion.seconds, since=start))
             if jaws:                            # and at 200 times speed that is as long as the move itself
                 await passing
             if closing:                         # a plate stops the jaws; PyLabRobot's simulator does not know that
@@ -326,6 +345,8 @@ class SimulatedArm(ArmControl):
         finally:
             self._motion = None
             passing.cancel()                    # does nothing, unless the move was refused
+        if hit:
+            raise CollisionAhead(self.watch.text(hit))
 
     def _gripper(self) -> tuple[float, float, float, float]:
         """The middle of the jaws in the room, and where they point."""

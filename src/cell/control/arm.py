@@ -57,6 +57,11 @@ class NotArrived(Exception):
     """The arm stands still, but not where it was sent. Nothing was sent again."""
 
 
+class CollisionAhead(Exception):
+    """The arm would hit something. It has stopped before the contact, so a plate is still where it was. Only the simulated arm
+    sees this in advance (collisions.py)."""
+
+
 class NotReady(Exception):
     """The arm cannot begin this, and has not moved: it is not folded, or its jaws are not as they should be."""
 

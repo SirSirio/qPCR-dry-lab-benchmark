@@ -1,6 +1,7 @@
 """The lab that is simulated inside PyLabRobot: a real clock process, and nothing else beside the test itself."""
 
 import asyncio
+import itertools
 
 import pytest
 
@@ -14,16 +15,19 @@ LIMIT = 100     # real seconds; only a mistake ever needs this long
 @pytest.fixture
 async def simulated(start_module, tmp_path):
     """`await simulated(room, plates, experiment)` runs `experiment(lab, tree)` and gives the lines of the journal.
+    `obstacles`: name -> (x, y, z, width, depth, height), things that stand in the room, too.
 
     After every line that moves a plate, the plate must hang in PyLabRobot's tree where the program believes it.
     """
-    async def run(room: str, plates: dict[str, str], experiment) -> list[dict]:
+    count = itertools.count()
+
+    async def run(room: str, plates: dict[str, str], experiment, obstacles=None) -> list[dict]:
         _, port = start_module("src.cell.clock.server", "--speed", "200")
         clock = await Clock.connect(port, "test")
         await clock.resume()
         await clock.close()
-        simulation, lines, wrong = Simulation(), [], []
-        lab = await Lab.connect(room, {}, port, plates, tmp_path / f"journal-{room}.jsonl", more_machines=simulation.machines)
+        simulation, lines, wrong = Simulation(tmp_path / "collisions.jsonl", obstacles), [], []
+        lab = await Lab.connect(room, {}, port, plates, tmp_path / f"journal-{next(count)}.jsonl", more_machines=simulation.machines)
         tree = simulation.room
 
         def look(line):         # `Lab` only logs an error in here, so it is kept for the end
@@ -38,6 +42,6 @@ async def simulated(start_module, tmp_path):
         assert wrong == []
         return lines
 
-    async def limited(*arguments):
-        return await asyncio.wait_for(run(*arguments), LIMIT)
+    async def limited(*arguments, **more):
+        return await asyncio.wait_for(run(*arguments, **more), LIMIT)
     yield limited

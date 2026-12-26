@@ -108,6 +108,10 @@ class Locks:
     def has_places(self, who: str) -> bool:
         return any(request.who == who for request in self._holders.values())
 
+    def owner(self, place: str) -> str | None:
+        """Who has this place now."""
+        return self._holders[place].who if place in self._holders else None
+
     def look_again(self) -> None:
         """After every change: let everybody go who can go now, and tell those who wait in vain."""
         for request in sorted(self._waiting, key=lambda request: (request.deadline, request.number)):
