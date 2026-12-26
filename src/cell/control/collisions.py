@@ -26,7 +26,6 @@ from .places import is_bucket
 PARTS = {"base_plate": "the arm's foot", "z_column": "the arm's column", "z_carriage": "the arm's carriage", "link_1": "the upper arm",
          "link_2": "the forearm", "gripper": "the gripper", "gripper_jaw_left": "the left jaw", "gripper_jaw_right": "the right jaw",
          "gripper_finger_left": "the left finger", "gripper_finger_right": "the right finger"}
-OWN_MACHINE = {"camera_reader": "cytation5 (box)"}          # the plate stands 3 mm in front of it, on its tray
 
 
 class ArmWatch:
@@ -46,11 +45,12 @@ class ArmWatch:
         """As soon as the arm hangs in the tree."""
         self._device = device
         self.checker = Checker(self._room.tree, device, walls=True, names=self._readable,
-                               leave_out=[self._room.centrifuge], unseen=self._room.unseen)       # in there it has its real opening
+                               leave_out=self._room.pictures, unseen=self._room.unseen)       # in there are the solid pieces of all models
 
     def look(self, known: dict, goal: dict, motion: Motion, during: str) -> Finding | None:
         """The first collision on the straight way of all joints from `known` to `goal`, or None."""
         self.checks += 1
+        self._room.show_plates_to_the_check()
         findings = self.checker.check(self._moves(known, goal), self._meant(known, goal))
         hit = findings[0] if findings and findings[0].kind == "collision" else None
         for finding in [hit] if hit else findings:          # after the first contact the arm does not go on
@@ -84,23 +84,21 @@ class ArmWatch:
         for spot, there in self._spots_at_this_height(known, goal):
             for name, (x, y, z, w, d, h) in self._room.solids.items():
                 if x <= spot.x <= x + w and y <= spot.y <= y + d and 0 <= spot.seat - z - h < MARGIN:
-                    allowed.append(Allowed(name, parts, why="the plate stands on it. The fingers pass 3.5 mm above it, also when they "
+                    allowed.append(Allowed(name, parts, why="the plate stands on it. The fingers pass 8.5 mm above it, also when they "
                                                             "swing in or out over a wide shelf"))
             if not there:
                 continue
             if plate := self._room.plate_at(spot.name):
                 allowed.append(Allowed(plate.name, parts, why="the fingers stand 3 mm beside the plate, and then close on it"))
-            if spot.name in OWN_MACHINE:
-                allowed.append(Allowed(OWN_MACHINE[spot.name], parts, why="the place is right in front of the machine"))
+            allowed += [Allowed(name, parts, why="it belongs to the place: corners and pins around the plate, the opening of the machine")
+                        for name in self._room.solid_near(spot.name)]
             if is_bucket(spot.name) and self._room.at_door == spot.name:
                 # A known fault of our design, not of the program: a flat plate is 14 mm high, the arm's straight fingers are 33 mm high,
-                # so beside the plate they reach down in front of the seat, where the machine has its lip. The maker's robot has fingers that
-                # hang below the hand. Until ours has such fingers, these two parts may be there, and nothing else.
+                # so beside the plate they reach down in front of the seat, where the lip of the machine rises to its round corners. The
+                # maker's robot has fingers that hang below the hand. Until ours has such fingers, these two parts may be there, and nothing else.
                 fingers = frozenset(name for name in parts if "finger" in name)
-                allowed += [Allowed(lip, fingers, enter=True, why="see above: the arm needs other fingers")
-                            for lip in ("centrifuge_lip", "centrifuge_lip_left", "centrifuge_lip_right")]
-                allowed += [Allowed(part.name, parts, why="the hand goes in through the open door")
-                            for part in self._room.solid_centrifuge.children]
+                allowed += [Allowed(name, fingers, enter=True, why="see above: the arm needs other fingers")
+                            for name in self._room.solid_near(spot.name) if "black lip" in name and "corner" in name]
         return allowed
 
     def _spots_at_this_height(self, known: dict, goal: dict) -> list[tuple]:
@@ -135,11 +133,9 @@ class ArmWatch:
             return PARTS[name[4:]]
         if name == "arm":
             return PARTS["base_plate"]          # PyLabRobot gives the whole device the size of its foot
-        if name.startswith("centrifuge_"):
-            return "centrifuge's door" if name == "centrifuge_door" else "centrifuge"
         if self._room.tree.has_resource(name) and isinstance(self._room.tree.get_resource(name), Plate):
             return f"plate {name}"
-        return name.removesuffix(" (box)")
+        return name
 
     def close_calls(self) -> str:
         """What came very close, for the end of a run; empty if nothing did."""

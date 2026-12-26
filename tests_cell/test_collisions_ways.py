@@ -44,7 +44,7 @@ async def go_everywhere(version: str, place: str, grips: dict) -> ArmWatch:
         if place not in STORES:             # lay it so that these sides fit
             nest, across = plate.parent, ways[0].inward[1] != 0
             plate.unassign()
-            plate.rotate_to(z=90 if across == (grip == "long") else 0)
+            plate.rotate_to(z=((90 if across == (grip == "long") else 0) - nest.get_absolute_rotation().z) % 360)
             nest.assign_child_resource(plate)
         for way in ways:
             only = dataclasses.replace(spot, grips={grip: [way]})

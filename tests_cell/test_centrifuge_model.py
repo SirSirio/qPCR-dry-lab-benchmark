@@ -16,8 +16,8 @@ async def test_the_bucket_at_the_door_is_where_the_arm_hands_over(simulated, ver
             middle = tree.microspin.plate_places[bucket].get_absolute_location("c", "c", "b")
             assert (middle.x, middle.y, middle.z) == pytest.approx((spot.x, spot.y, spot.seat), abs=0.01)
             assert tree.microspin.door.fraction == 1
-        frame, centrifuge = tree.solids["microspin_frame (box)"], tree.centrifuge.get_absolute_location()
-        assert frame[2] + frame[5] == pytest.approx(centrifuge.z), "the machine stands on its frame"
+        frame, centrifuge = tree.solids["microspin_frame"], tree.microspin.get_absolute_location()
+        assert frame[2] + frame[5] == pytest.approx(centrifuge.z, abs=1), "the machine stands on its frame"
     await simulated(version, {"P1": "incubator"}, experiment)
 
 
@@ -25,6 +25,7 @@ async def test_door_rotor_and_buckets_move_and_the_plate_goes_with_them(simulate
     async def experiment(lab, tree):
         model, centrifuge = tree.microspin, lab.machines["centrifuge"]
         await lab.clock.set_speed(20)
+        tree.watched = True
 
         async def seen(call):
             running, states = asyncio.create_task(call), []

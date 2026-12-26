@@ -29,6 +29,7 @@ from pylabrobot.visualizer3D import Viewer3D
 
 from src.plr_collisions.viewer import CollisionView
 
+from ..rooms.machines import STACKER_REACH, STACKER_SEAT
 from ..rooms.room import forward
 from ..times import g_at, rpm_for, timing
 from ..times.motion import plan
@@ -37,13 +38,13 @@ from .centrifuge import DOOR_CLOSED, DOOR_OPEN, CentrifugeControl
 from .collisions import ArmWatch
 from .incubator import IncubatorControl
 from .messages import MessageLog, quietly
+from .motions import PICTURE, Film, cytomat, freezer, glide, hand_on, play, stacker, treat
 from .places import STORES
 from .simulated_room import GRIPPER_BELOW_WRIST, NothingThere, PlaceTaken, SimulatedRoom
 from .standins import stand_ins
 
 MARK = "(simulated) "
 RAIL_LIMITS, Z_LIMITS = [-1000, 1000], [1.5, 1161.5]    # mm, of our arm; the one recorded in PyLabRobot has no rail and a short column
-PICTURE = 0.033                                         # real seconds from one position of a moving part to the next
 MOST_TURN = 31                                          # degrees between two of them: a faster rotor would seem to stand or to turn back
 FULLY_SHUT = 2                                          # mm from the end of the jaws' way, as in PyLabRobot's `sense_fully_closed`
 
@@ -93,7 +94,7 @@ class Simulation:
             viewer.found, viewer.say, viewer.step_of = self.watch.findings, self.watch.text, self.watch.step_of
         for addon in addons:                # screen/run_panel.py
             viewer.add(addon)
-        self._arm.watched = True
+        self._arm.watched = self.room.watched = True
         with contextlib.redirect_stdout(io.StringIO()):         # it prints its address; who opens the browser does that
             await viewer.start()
         return viewer
@@ -132,7 +133,7 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
         self.messages = SimulatedMessages()
         self._clock, self._times = clock, timing("microspin")
         self._homed = self._open = False
-        self.model = None               # the 3D model, from simulated_room.py; without it only the time passes
+        self.model = self.room = None   # the 3D model and the room around it, from simulated_room.py; without them only the time passes
 
     async def setup(self):
         await quietly(super().setup(), self.messages.received)
@@ -173,19 +174,7 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
 
     async def _work(self, seconds: float, draw) -> None:
         """Lab time passes, and meanwhile the model moves: `draw(t)` is called again and again with the seconds since the start."""
-        if not self.model:
-            await self._clock.work(seconds)
-            return
-        start = await self._clock.now()
-        work = asyncio.create_task(self._clock.work(seconds, since=start))
-        try:
-            while not work.done():
-                draw(min(max(await self._clock.now() - start, 0), seconds))
-                await asyncio.wait({work}, timeout=PICTURE)
-            await work
-            draw(seconds)
-        finally:
-            work.cancel()               # does nothing, unless we were cancelled ourselves
+        await play(self._clock, seconds, draw if self.model else lambda t: None, bool(self.room and self.room.watched))
 
     async def spin(self, g: float, duration: float, acceleration: float = 0.5, deceleration: float = 0.5):
         """PyLabRobot's simulator takes any number, and does not know `deceleration`. The real driver refuses what we refuse."""
@@ -257,6 +246,8 @@ class TimedIncubator(IncubatorChatterboxBackend):
     def __init__(self, clock):
         super().__init__()
         self.messages = SimulatedMessages()
+        self.model = self.room = None   # the 3D model and the room around it, from simulated_room.py; without them only the time passes
+        self._frequency, self._shaking, self._at_work = 0.0, None, False        # Hz of the towers; the task that draws it; a transport runs
         times = timing("cytomat")
         self._clock, self._initialised = clock, False
         self._start = times["initialise"] + times["shaker_initialise"]
@@ -269,6 +260,9 @@ class TimedIncubator(IncubatorChatterboxBackend):
             self._initialised = True
 
     async def stop(self):
+        if self._shaking:
+            self._shaking.cancel()
+            self._shaking = None
         await quietly(super().stop(), self.messages.received)
 
     async def reset_error_register(self) -> None:
@@ -277,11 +271,57 @@ class TimedIncubator(IncubatorChatterboxBackend):
     async def fetch_plate_to_loading_tray(self, plate, **more):
         """Only the names go into the text: PyLabRobot would print the whole description of the plate."""
         await quietly(super().fetch_plate_to_loading_tray(plate.name), self.messages.received)
-        await self._clock.work(self._carry)
+        await self._transport(plate, plate.parent, "fetch")
 
     async def take_in_plate(self, plate, site, **more):
         await quietly(super().take_in_plate(plate.name, site.name), self.messages.received)
-        await self._clock.work(self._carry)
+        await self._transport(plate, site, "store")
+
+    async def _transport(self, plate, site, way: str) -> None:
+        """The handler of the model carries the plate. PyLabRobot itself puts it to its new place afterwards."""
+        if not self.model:
+            await self._clock.work(self._carry)
+            return
+        place = self.room.name_of(site)
+        tower, level = divmod(int(place.split("slot")[1]) - 1, 16)
+        before, self._at_work = plate.parent, True
+        film = cytomat(self.model, getattr(self.model, way)(tower + 1, level + 1)).fit(self._carry)
+        self.room.leaving(plate.name, self.room.name_of(before))
+        try:
+            await play(self._clock, self._carry, film.show, self.room.watched)
+        except BaseException:
+            film.show(self._carry)              # no part of the model stays half-way
+            hand_on(plate, before)
+            raise
+        finally:
+            self.room.leaving(plate.name, None)
+            self._at_work = False
+
+    async def start_shaking(self, frequency: float = 1.0) -> None:
+        """Both towers go round on a small circle. They stand still for every fetch and store, as in the real machine."""
+        await quietly(super().start_shaking(frequency), self.messages.received)
+        self._frequency = frequency
+        if self.model and self.room.watched and not self._shaking:
+            self._shaking = asyncio.create_task(self._shake())
+
+    async def stop_shaking(self) -> None:
+        await quietly(super().stop_shaking(), self.messages.received)
+        self._frequency = 0.0
+
+    async def _shake(self) -> None:
+        """Only the picture. The towers stand while the clock stands, and a fast one is drawn slower than it is."""
+        before, angle = await self._clock.now(), 0.0
+        while self._frequency:
+            await asyncio.sleep(PICTURE)
+            now = await self._clock.now()
+            angle, before = (angle + min((now - before) * self._frequency * 360, MOST_TURN)) % 360, now
+            if not self._at_work and self.room.watched:
+                for tower in self.model.towers.values():
+                    tower.turn_to(angle)
+        self._shaking = None
+        if not self._at_work:
+            for tower in self.model.towers.values():
+                tower.stop()
 
 
 # ---- the arm
@@ -445,17 +485,45 @@ class StandInsInTheRoom:
         pass
 
     async def call(self, op: str, machine: str, seconds: float = 0, src: str = "", dst: str = "", plate: str = "", place: str = "") -> dict:
-        if seconds:
-            await self._clock.work(seconds)
-        result = "done"
         try:
             if op == "carry":
-                self._room.carry(src, dst)
-            elif op == "new":
-                self._room.add(plate, place)
+                await self._carry(machine, src, dst, seconds)
+            else:
+                await self._clock.work(seconds)
+                if op == "new":
+                    self._room.add(plate, place)
         except (NothingThere, PlaceTaken) as error:
-            result = str(error)
-        return {"result": result, "stand_in": True}
+            return {"result": str(error), "stand_in": True}
+        return {"result": "done", "stand_in": True}
+
+    async def _carry(self, machine: str, src: str, dst: str, seconds: float) -> None:
+        """The model of the machine plays it, and then the plate is there."""
+        try:
+            plate = self._room.check_carry(src, dst)
+        except (NothingThere, PlaceTaken):
+            await self._clock.work(seconds)     # it takes a machine its time to find out
+            raise
+        film = self._film(machine, src, dst, plate).fit(seconds)
+        self._room.leaving(plate.name, src)
+        try:
+            await play(self._clock, seconds, film.show, self._room.watched)
+        finally:
+            film.show(seconds)                  # also after an error: no part of a model stays half-way
+            self._room.leaving(plate.name, None)
+        self._room.arrive(plate, dst)
+
+    def _film(self, machine: str, src: str, dst: str, plate) -> Film:
+        room, model = self._room, self._room.models.get(machine)
+        if machine == "freezer":
+            slot, storing = next((int(place.split("slot")[1]), place == dst) for place in (src, dst) if "slot" in place)
+            return freezer(model, slot, storing)
+        if machine == "stacker":
+            return stacker(model, plate, room.nest(dst), -STACKER_REACH, STACKER_SEAT)
+        if src == f"{dst}.inside":              # it worked on the plate, and hands it out again
+            return treat(machine, model)
+        if machine == "robot":                  # with its own gripper, which PyLabRobot does not draw
+            return glide(plate, room.nest(dst))
+        return Film()
 
 
 # ---- small helpers
