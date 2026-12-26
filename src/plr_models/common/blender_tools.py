@@ -15,6 +15,7 @@ Start of a build.py (Blender does not look in the script's own folder by itself)
     bt.export("door", [door], HERE / "door.glb", origin=(50, -12, 100))
 """
 
+import hashlib
 import json
 import math
 import pathlib
@@ -65,8 +66,32 @@ PALETTE = {
 }
 
 
-def paint(name, colour, metallic=0.0, roughness=0.5, opacity=1.0, glow=0.0):
-    """Add a colour of your own to the palette, for example a maker's blue read from a photo. Linear RGB, 0 to 0.8."""
+SHINE = {}      # material -> 0 to 1: the small mirror effect that even plastic and paint have. Not listed = 1, the normal one
+
+
+def shade(things, keep=0.3):
+    """Colours for what lies INSIDE a housing: darker, matt, hardly metallic. Call it on the finished pieces, before `export`.
+
+    PyLabRobot's viewer knows no shadow: its light shines through every wall, so steel in a black chamber looks white there.
+    `keep` = how much of the colour stays, 0.3 for a deep chamber, 0.6 just behind an open door. Judge it in the viewer.
+    """
+    for thing in things if isinstance(things, (list, tuple)) else [things]:
+        for slot, old in enumerate(thing.data.materials):
+            name = f"{old.name}_inside{round(keep * 100)}"
+            if name not in PALETTE:
+                colour, metallic, roughness, opacity, glow = PALETTE[old.name]
+                paint(name, [c * keep for c in colour], metallic * 0.25, max(roughness, 0.7), opacity, glow)
+                SHINE[name] = 0.0
+            thing.data.materials[slot] = material(name)
+    return things
+
+
+def paint(name, colour, metallic=0.0, roughness=0.5, opacity=1.0, glow=0.0, shine=1.0):
+    """Add a colour of your own to the palette, for example a maker's blue read from a photo. Linear RGB, 0 to 0.8.
+
+    `shine` below 1 for dark paint: in PyLabRobot's viewer the full mirror effect lies on dark blue and black like milk.
+    """
+    SHINE[name] = shine
     PALETTE[name] = (tuple(colour), metallic, roughness, opacity, glow)
     return name
 
@@ -93,6 +118,7 @@ def material(name):
     shader.inputs["Metallic"].default_value = metallic
     shader.inputs["Roughness"].default_value = roughness
     shader.inputs["Alpha"].default_value = opacity
+    shader.inputs["Specular IOR Level"].default_value = 0.5 * SHINE.get(name, 1.0)
     if glow:
         shader.inputs["Emission Color"].default_value = (*(c * glow for c in colour), 1)
         shader.inputs["Emission Strength"].default_value = 1.0
@@ -628,6 +654,42 @@ def overlaps(one, other):
     def tree(thing):
         return BVHTree.FromPolygons([v.co for v in thing.data.vertices], [tuple(p.vertices) for p in thing.data.polygons])
     return len(tree(one).overlap(tree(other)))
+
+
+def load_glb(path, at=(0, 0, 0)):
+    """A finished GLB of ours back in the scene, in mm, its corner at `at`. For checks on what was really written."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(path))
+    thing = next(o for o in bpy.data.objects if o not in before and o.type == "MESH")
+    place = thing.matrix_world.copy()
+    thing.matrix_world = Matrix()
+    upright = Matrix.Rotation(-math.pi / 2, 4, "X")         # the importer believes that every file has Y up
+    return _transform(thing, Matrix.Translation(Vector(at)) @ Matrix.Scale(1 / MM, 4) @ upright @ place)
+
+
+def measure(folder):
+    """Shoot the rays under "probes" in spec.json at the finished GLB files and write what they hit into measured.json.
+
+    Last line of a build.py. `check.py` then compares the numbers of spec.json with the shapes, without Blender.
+    """
+    folder = pathlib.Path(folder)
+    spec = json.loads((folder / "spec.json").read_text(encoding="utf-8"))
+    corners = {part["glb"]: part["at"] for part in spec.get("parts", []) if part.get("glb")}
+    files, trees, found = {}, {}, []
+    for probe in spec.get("probes", []):
+        name = probe["glb"]
+        if name not in trees:
+            files[name] = hashlib.sha256((folder / name).read_bytes()).hexdigest()
+            thing = load_glb(folder / name, corners.get(name, (0, 0, 0)))
+            trees[name] = BVHTree.FromPolygons([v.co for v in thing.data.vertices], [tuple(p.vertices) for p in thing.data.polygons])
+            delete(thing)
+        way = _direction(probe["towards"])
+        hit = trees[name].ray_cast(Vector(probe["from"]), way)[0]
+        found.append({"glb": name, "from": probe["from"], "towards": probe["towards"],
+                      "hit": [round(v, 2) for v in hit] if hit else None})
+        print(f"PROBE {probe.get('what', '')}: {found[-1]['hit']}")
+    (folder / "measured.json").write_text(json.dumps({"note": "Written by blender_tools.measure, do not edit", "files": files,
+                                                      "probes": found}, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------------------------------------------

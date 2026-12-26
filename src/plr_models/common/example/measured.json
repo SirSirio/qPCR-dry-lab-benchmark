@@ -1,0 +1,65 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "door.glb": "718efc00607b4c6b109e7230166a0399525665897d29e0fa5cb81233fe0df632",
+  "body.glb": "b9427d5426a61c72bc28d72511ab41c5f6db7cee798a50b48064170f94eb0339"
+ },
+ "probes": [
+  {
+   "glb": "door.glb",
+   "from": [
+    150,
+    2.5,
+    0
+   ],
+   "towards": "z",
+   "hit": [
+    150.0,
+    2.5,
+    60.0
+   ]
+  },
+  {
+   "glb": "door.glb",
+   "from": [
+    150,
+    2.5,
+    300
+   ],
+   "towards": "-z",
+   "hit": [
+    150.0,
+    2.5,
+    160.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    -10,
+    100,
+    120
+   ],
+   "towards": "x",
+   "hit": [
+    0.0,
+    100.0,
+    120.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    150,
+    100,
+    120
+   ],
+   "towards": "-x",
+   "hit": [
+    8.0,
+    100.0,
+    120.0
+   ]
+  }
+ ]
+}
