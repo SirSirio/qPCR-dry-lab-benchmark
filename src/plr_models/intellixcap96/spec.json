@@ -1,0 +1,1810 @@
+{
+ "name": "Azenta FluidX IntelliXcap 96",
+ "variant": "46-8012, screw caps, as in the user manual 319430 Rev. E (2023): emergency stop on top of the housing, black deck. With an LVL SAFE MX500 rack",
+ "size": [
+  256,
+  464,
+  340
+ ],
+ "features": [
+  {
+   "what": "width",
+   "value": 256,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "depth",
+   "value": 464,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "height with emergency stop",
+   "value": 340,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "stage height",
+   "value": 31.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "stage width",
+   "value": 138,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "stage reach in front of the body",
+   "value": 121,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "extended stage reach",
+   "value": 207,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "weight",
+   "value": 22,
+   "unit": "kg",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "housing top",
+   "value": 316,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "housing bottom",
+   "value": 10,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "housing edge radius",
+   "value": 5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "base plate x",
+   "value": [
+    3.5,
+    252.5
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "base plate y",
+   "value": [
+    14,
+    452
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2; in front the plate of the sill reaches to y = 3 (maker's video https://www.youtube.com/watch?v=txJRI2iIp10)"
+  },
+  {
+   "what": "base plate bottom",
+   "value": 3.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "foot radius",
+   "value": 9,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "feet x",
+   "value": [
+    39,
+    218
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "feet y",
+   "value": [
+    52,
+    232,
+    411
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "front glass x",
+   "value": [
+    15,
+    241
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "front glass top",
+   "value": 301.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "front glass y",
+   "value": 8,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "upper window bottom",
+   "value": 129.6,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "black print bottom",
+   "value": 211,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "print stripes",
+   "value": [
+    208,
+    204.5,
+    201
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; page 46",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "screen glass x",
+   "value": [
+    78.3,
+    178.4
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "screen glass z",
+   "value": [
+    223,
+    280.6
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "screen picture x",
+   "value": [
+    80.9,
+    175.5
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "screen picture z",
+   "value": [
+    225.5,
+    279
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "name print x",
+   "value": [
+    185.7,
+    235
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "name print z",
+   "value": [
+    249,
+    253
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "maker print x",
+   "value": [
+    44,
+    76
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "maker print z",
+   "value": [
+    247,
+    252
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side seam z",
+   "value": 129,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side seam y",
+   "value": 188,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "side notch z",
+   "value": [
+    9,
+    24
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "light slot y",
+   "value": [
+    217,
+    432
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "light slot z",
+   "value": 128.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "light slot height",
+   "value": 3,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "inner light line z",
+   "value": 45,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published, 38.6 s (43); maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 24.0 s (45)",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "inner light line x",
+   "value": 26,
+   "unit": "mm",
+   "source": "seen past the light side walls in both videos",
+   "label": "estimate",
+   "uncertainty": "5"
+  },
+  {
+   "what": "inner light line y",
+   "value": [
+    118,
+    238
+   ],
+   "unit": "mm",
+   "source": "as inner light line x; the far end is hidden",
+   "label": "estimate",
+   "uncertainty": "30"
+  },
+  {
+   "what": "emergency stop x",
+   "value": 128,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "emergency stop y",
+   "value": 122.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "emergency stop knob radius",
+   "value": 12.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "emergency stop collar radius",
+   "value": 14.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "emergency stop knob bottom",
+   "value": 326,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "sill front y",
+   "value": 18.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 38: step in the sill",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "deck top",
+   "value": 23.7,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "channel floor",
+   "value": 20.2,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "channel x",
+   "value": [
+    67.5,
+    188.5
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; drawn symmetrical",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "front post x",
+   "value": [
+    14.8,
+    18.8
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "front post y",
+   "value": [
+    9,
+    30
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "inner wall angle x",
+   "value": [
+    20,
+    31
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 24.0 s: the light walls come closer together towards the back",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "inner wall y",
+   "value": [
+    31,
+    112
+   ],
+   "unit": "mm",
+   "source": "as inner wall angle x; page 37",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "rail x",
+   "value": [
+    58.2,
+    203
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "rail y",
+   "value": 173,
+   "unit": "mm",
+   "source": "behind the tray at home; size from maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "rail bottom",
+   "value": 42.5,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "back wall y",
+   "value": 240,
+   "unit": "mm",
+   "source": "nothing is seen behind the motor in maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw",
+   "label": "estimate",
+   "uncertainty": "40"
+  },
+  {
+   "what": "door width",
+   "value": 226.5,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door height",
+   "value": 119,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door thickness",
+   "value": 4,
+   "unit": "mm",
+   "source": "edge seen on page 14",
+   "label": "estimate",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door closed bottom",
+   "value": 9.3,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "door closed front y",
+   "value": 2,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "door bar x",
+   "value": [
+    28.2,
+    224.4
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door bar above door bottom",
+   "value": [
+    12,
+    23
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door knob x",
+   "value": [
+    20.9,
+    232.3
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door bar y",
+   "value": [
+    7,
+    17
+   ],
+   "unit": "mm",
+   "source": "directly behind the glass, page 40",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "door arm x",
+   "value": [
+    25,
+    29
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; drawn also mirrored",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door arm y closed",
+   "value": [
+    31,
+    46
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "door arm top above door bottom",
+   "value": 178,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "door rod height closed",
+   "value": 160,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 22.0 s; page 46",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door rod x",
+   "value": [
+    28,
+    228
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door rod y closed",
+   "value": 40,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46: depth at which the two pictures agree",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "door tab x",
+   "value": [
+    44,
+    212
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door tab z closed",
+   "value": [
+    162,
+    198
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "door swing radius",
+   "value": 64,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published, 36.3 to 38.6 s: width of the door in twelve pictures",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "door swing middle",
+   "value": 45,
+   "unit": "mm",
+   "source": "as door swing radius",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "tray depth",
+   "value": 105,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "tray bottom step",
+   "value": 24,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "tray slab x",
+   "value": [
+    69,
+    187
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "tray slab bottom",
+   "value": 20.4,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "tray corner top",
+   "value": 38,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "tray corner length",
+   "value": [
+    16,
+    17
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "tray sheet z",
+   "value": [
+    24.2,
+    26.6
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "tray sheet length",
+   "value": 165,
+   "unit": "mm",
+   "source": "it still lies under the head when the tray is out, maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 22.0 s",
+   "label": "estimate",
+   "uncertainty": "30"
+  },
+  {
+   "what": "tray centre at home y",
+   "value": 114,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published, 38.6 s (115); page 38 (114); the first row of tubes (113.5)",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "frame x",
+   "value": [
+    48,
+    208
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "frame top",
+   "value": 157.6,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "frame front y",
+   "value": 60,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1: depth at which photo and video agree",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "frame bend heights",
+   "value": [
+    135.4,
+    111,
+    90.6
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "frame bend y",
+   "value": [
+    60,
+    54,
+    57
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; the photos differ by up to 20 mm, chosen so that the rack stays free",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "frame opening x",
+   "value": [
+    75.6,
+    180.7
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "frame opening bottom x",
+   "value": [
+    91.3,
+    164.4
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "frame opening z",
+   "value": [
+    98.4,
+    150.4
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "frame opening chamfer z",
+   "value": 114.7,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "frame screw x",
+   "value": [
+    54,
+    202
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "frame screw z",
+   "value": 154,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "head beam x",
+   "value": [
+    43.1,
+    213.2
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "head beam z",
+   "value": [
+    183.7,
+    201.2
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "head beam y",
+   "value": 58,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "driver sleeve z",
+   "value": [
+    144.5,
+    167.4
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "driver sleeve radius",
+   "value": 2.9,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 48.0 s, against the distance of 9 mm",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "driver rod radius",
+   "value": 2.4,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 24.0 s",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "cartridge plate z",
+   "value": [
+    126.4,
+    144.5
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "cartridge x",
+   "value": [
+    47,
+    209
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 40, on the tray",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "cartridge depth",
+   "value": 107,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 40",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "cartridge z",
+   "value": [
+    114,
+    126.4
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 48.0 s",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "cap driver radius",
+   "value": 3.1,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 48.0 s, against the distance of 9 mm",
+   "label": "measured",
+   "uncertainty": "0.3"
+  },
+  {
+   "what": "cap driver end z",
+   "value": 105.4,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=Kk9rUwEzcrw, 48.0 s: lower edge of the held caps 100.0, plus the height of an LVL cap",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "driver bit length",
+   "value": 3,
+   "unit": "mm",
+   "source": "must fit into the socket of the cap, 3.5 mm deep",
+   "label": "estimate",
+   "uncertainty": "1"
+  },
+  {
+   "what": "ribbon x",
+   "value": [
+    51.5,
+    58
+   ],
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "rear pocket x",
+   "value": [
+    27,
+    142
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 37 and 38, scaled with a usual 28 mm wide power inlet",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "rear pocket z",
+   "value": [
+    28,
+    135
+   ],
+   "unit": "mm",
+   "source": "as rear pocket x",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "rear hand slot x",
+   "value": [
+    38,
+    218
+   ],
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photo on page 42",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "rear hand slot z",
+   "value": [
+    246,
+    284
+   ],
+   "unit": "mm",
+   "source": "as rear hand slot x",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "rear label x",
+   "value": [
+    45,
+    211
+   ],
+   "unit": "mm",
+   "source": "as rear hand slot x; the right half is hidden by a hand",
+   "label": "estimate",
+   "uncertainty": "20"
+  },
+  {
+   "what": "rear label z",
+   "value": [
+    178,
+    226
+   ],
+   "unit": "mm",
+   "source": "as rear hand slot x",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "rear panel y",
+   "value": 455,
+   "unit": "mm",
+   "source": "the housing reaches past the panel on page 42",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "cap pitch",
+   "value": 9,
+   "unit": "mm",
+   "source": "SBS format; https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_dimensions_top_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "rack long",
+   "value": 127.76,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_dimensions_top_view.png",
+   "label": "published",
+   "uncertainty": "0.25"
+  },
+  {
+   "what": "rack short",
+   "value": 85.48,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_dimensions_top_view.png",
+   "label": "published",
+   "uncertainty": "0.25"
+  },
+  {
+   "what": "rack lower part",
+   "value": 11.3,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_without_lid.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "rack end wall top",
+   "value": 17.9,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_without_lid.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "rack corner top",
+   "value": 26.1,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_without_lid.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "rack height with caps",
+   "value": 28.6,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_without_lid.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "rack deck top",
+   "value": 21.9,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png, scaled with 28.6 mm",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "rack upper inset",
+   "value": 2.0,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png, scaled with 28.6 mm",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "rack corner length",
+   "value": 5,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_rack_with_tubes_without_lid.png",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "rack pin radius",
+   "value": 1.6,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "rack pin top",
+   "value": 26.0,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "tube floor above rack base",
+   "value": 0.3,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube height",
+   "value": 26.5,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube height with cap",
+   "value": 28.3,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube inner width top",
+   "value": 6.55,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube inner width bottom",
+   "value": 5.29,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube bottom thickness",
+   "value": 1.2,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube inner bottom radius",
+   "value": 2.65,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube working volume",
+   "value": 500,
+   "unit": "uL",
+   "source": "https://lvl-technologies.com/en/safetubes/mx500/",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "tube outer width",
+   "value": 8.5,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "tube neck width",
+   "value": 7.6,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "tube foot width",
+   "value": 5.8,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "tube shoulder height",
+   "value": 22.9,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "cap width",
+   "value": 8.88,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "cap height",
+   "value": 5.37,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "cap socket depth",
+   "value": 3.5,
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "cap socket width",
+   "value": [
+    4.8,
+    5.6
+   ],
+   "unit": "mm",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "cap ribs",
+   "value": 20,
+   "unit": "pieces",
+   "source": "https://lvl-technologies.com/wp-content/uploads/2023/11/2d-tubes-safe-mx500-with-cap-side-code.png",
+   "label": "measured",
+   "uncertainty": "2"
+  }
+ ],
+ "parts": [
+  {
+   "name": "door",
+   "glb": "door.glb",
+   "at": [
+    14.75,
+    2.0,
+    9.3
+   ],
+   "size": [
+    226.5,
+    46.5,
+    188.7
+   ]
+  },
+  {
+   "name": "tray",
+   "glb": "tray.glb",
+   "at": [
+    59.0,
+    61.5,
+    20.4
+   ],
+   "size": [
+    138.0,
+    270.0,
+    18.25
+   ]
+  },
+  {
+   "name": "head",
+   "glb": "head.glb",
+   "at": [
+    43.1,
+    54.0,
+    90.62
+   ],
+   "size": [
+    170.1,
+    116.0,
+    172.58
+   ]
+  },
+  {
+   "name": "lamp",
+   "at": [
+    0.8,
+    118.3,
+    43.65
+   ],
+   "size": [
+    254.4,
+    313.4,
+    86.2
+   ],
+   "colours": {
+    "green": "lamp_green.glb",
+    "orange": "lamp_orange.glb",
+    "red": "lamp_red.glb"
+   },
+   "hide_by": [
+    0,
+    0,
+    20
+   ]
+  },
+  {
+   "name": "screen",
+   "at": [
+    80.9,
+    7.53,
+    225.5
+   ],
+   "size": [
+    94.6,
+    0.32,
+    53.5
+   ],
+   "colours": {
+    "home": "screen_home.glb",
+    "scanning": "screen_scanning.glb",
+    "decapping": "screen_decapping.glb",
+    "recapping": "screen_recapping.glb"
+   },
+   "hide_by": [
+    0,
+    2.2,
+    0
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "door",
+   "kind": "slide",
+   "axis": "z",
+   "from": 0,
+   "to": 84.3,
+   "unit": "mm",
+   "seconds": 2.0,
+   "arc": {
+    "radius": 64,
+    "middle": 45
+   },
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published, 15.7 to 17.6 s (closing) and 36.3 to 38.35 s (opening). The door stays upright and swings forward on the way: `arc` = radius of the circle and the lift at which it stands furthest out",
+   "label": "measured",
+   "uncertainty": "lift 1.5 mm, forward 3 mm, time 0.1 s"
+  },
+  {
+   "part": "tray",
+   "kind": "slide",
+   "axis": "-y",
+   "from": 0,
+   "to": 182.5,
+   "unit": "mm",
+   "seconds": 0.75,
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published, 38.7 to 39.4 s. End: published reach of 121 mm. Start: see 'tray centre at home y'",
+   "label": "measured",
+   "uncertainty": "5 mm at home, 0 outside; time 0.1 s"
+  },
+  {
+   "part": "head",
+   "kind": "slide",
+   "axis": "-z",
+   "from": 0,
+   "to": 53,
+   "unit": "mm",
+   "seconds": 6.7,
+   "source": "page 46 of the user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, where the head stands 53 mm lower, as low as any picture shows it; with the higher tubes of maker's video https://www.youtube.com/watch?v=txJRI2iIp10 it goes down 27.7 mm from 18.5 to 22.0 s, that is 7.9 mm in a second, from which `seconds` is worked out. The real lower limit is not published",
+   "label": "measured",
+   "uncertainty": "2 mm; time 0.3 s"
+  }
+ ],
+ "labware": [
+  {
+   "name": "rack",
+   "glb": "rack.glb",
+   "size": [
+    127.76,
+    85.48,
+    26.1
+   ]
+  },
+  {
+   "name": "tube",
+   "glb": "tube.glb",
+   "size": [
+    8.5,
+    8.5,
+    26.5
+   ]
+  },
+  {
+   "name": "cap",
+   "glb": "cap.glb",
+   "size": [
+    8.88,
+    8.88,
+    5.37
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "what": "stage height",
+   "glb": "tray.glb",
+   "from": [
+    128,
+    114,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "tray corner top",
+   "glb": "tray.glb",
+   "from": [
+    62.5,
+    75,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "stage width",
+   "glb": "tray.glb",
+   "from": [
+    0,
+    114,
+    28
+   ],
+   "towards": "x",
+   "value": 59
+  },
+  {
+   "what": "stage width",
+   "glb": "tray.glb",
+   "from": [
+    256,
+    114,
+    28
+   ],
+   "towards": "-x",
+   "value": 197
+  },
+  {
+   "what": "tray centre at home y",
+   "glb": "tray.glb",
+   "from": [
+    128,
+    0,
+    28
+   ],
+   "towards": "y",
+   "add": -52.5
+  },
+  {
+   "what": "deck top",
+   "glb": "body.glb",
+   "from": [
+    28,
+    21.8,
+    60
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "channel floor",
+   "glb": "body.glb",
+   "from": [
+    128,
+    40,
+    60
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "front glass y",
+   "glb": "body.glb",
+   "from": [
+    128,
+    -20,
+    290
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "housing top",
+   "glb": "body.glb",
+   "from": [
+    128,
+    300,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "door closed bottom",
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    0
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "door closed front y",
+   "glb": "door.glb",
+   "from": [
+    128,
+    -20,
+    60
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "frame bend heights",
+   "index": 2,
+   "glb": "head.glb",
+   "from": [
+    128,
+    58.2,
+    0
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "cartridge z",
+   "index": 0,
+   "glb": "head.glb",
+   "from": [
+    60,
+    130,
+    60
+   ],
+   "towards": "z"
+  }
+ ],
+ "solid": [
+  {
+   "what": "tray outside, below the rack",
+   "box": [
+    59,
+    -121,
+    20.4,
+    197,
+    -16,
+    31.5
+   ]
+  },
+  {
+   "what": "sheet behind the tray",
+   "box": [
+    59,
+    -16,
+    24.2,
+    197,
+    2,
+    26.6
+   ]
+  },
+  {
+   "what": "corner of the tray, front left",
+   "box": [
+    59,
+    -121,
+    31.5,
+    75,
+    -104,
+    38
+   ]
+  },
+  {
+   "what": "corner of the tray, front right",
+   "box": [
+    181,
+    -121,
+    31.5,
+    197,
+    -104,
+    38
+   ]
+  },
+  {
+   "what": "corner of the tray, back left",
+   "box": [
+    59,
+    -33,
+    31.5,
+    75,
+    -16,
+    38
+   ]
+  },
+  {
+   "what": "corner of the tray, back right",
+   "box": [
+    181,
+    -33,
+    31.5,
+    197,
+    -16,
+    38
+   ]
+  },
+  {
+   "what": "side guide of the tray, left",
+   "box": [
+    59,
+    -104,
+    31.5,
+    63,
+    -33,
+    34
+   ]
+  },
+  {
+   "what": "side guide of the tray, right",
+   "box": [
+    193,
+    -104,
+    31.5,
+    197,
+    -33,
+    34
+   ]
+  },
+  {
+   "what": "open door",
+   "box": [
+    14.7,
+    -3.1,
+    93.6,
+    241.3,
+    12,
+    212.6
+   ]
+  },
+  {
+   "what": "housing left of the opening",
+   "box": [
+    0,
+    0,
+    3.5,
+    19,
+    30,
+    316
+   ]
+  },
+  {
+   "what": "housing right of the opening",
+   "box": [
+    237,
+    0,
+    3.5,
+    256,
+    30,
+    316
+   ]
+  },
+  {
+   "what": "front above the opening",
+   "box": [
+    15,
+    8,
+    129.6,
+    241,
+    12,
+    301.5
+   ]
+  },
+  {
+   "what": "base and sill below the opening",
+   "box": [
+    3.5,
+    4,
+    3.5,
+    252.5,
+    20,
+    23.7
+   ]
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "rack",
+   "on": "tray",
+   "at": [
+    128,
+    114,
+    31.5
+   ],
+   "turn": 0,
+   "source": "height 31.5 mm above the table: published, user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (stage height). Place in x and y: middle of the tray in figure 3-1, whose reach of 121 mm is published. Long side of the rack to the front: photo on page 59",
+   "label": "measured",
+   "uncertainty": "height 0; 1 mm in x and y when the tray is out"
+  }
+ ]
+}
