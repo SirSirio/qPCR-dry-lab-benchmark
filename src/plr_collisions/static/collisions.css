@@ -1,0 +1,20 @@
+/* Only our own panel. The colours are those of collisions.js. */
+#collisions {
+  position: absolute; top: 12px; left: 12px; z-index: 20;     /* on the left: in the middle PyLabRobot opens its pictures of tools */
+  width: min(430px, calc(100% - 24px)); max-height: 60%; overflow: auto; box-sizing: border-box; padding: 12px 16px;
+  background: #fff; color: #333; border: 1px solid #ced4da; border-left: 6px solid #c1121f; border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); font-size: 14px; line-height: 1.45;
+}
+#collisions.close-only { border-left-color: #b45309; }
+#collisions h2 { margin: 0 0 4px; font-size: 16px; color: #c1121f; }
+#collisions.close-only h2 { color: #b45309; }
+#collisions p { margin: 0 0 6px; overflow-wrap: anywhere; }
+#collisions .legend { color: #555; font-size: 13px; }
+#collisions .dot { display: inline-block; width: 11px; height: 11px; margin: 0 5px 0 0; border-radius: 2px; vertical-align: -1px; }
+#collisions .dot + span { margin-right: 14px; }
+#collisions button {
+  margin: 2px 8px 0 0; padding: 5px 12px; border: 1px solid #ced4da; border-radius: 4px; background: #f8f9fa; color: #333;
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+#collisions button:hover { background: #e9ecef; }
+#collisions button:focus-visible { outline: 2px solid #1a4b8c; outline-offset: 2px; }

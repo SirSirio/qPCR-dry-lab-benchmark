@@ -13,7 +13,8 @@ journal, the page and the experiment all use this one time.
 
 With --simulated the addresses are empty: PyLabRobot's own simulators play all machines in this program.
 
-The exit code: 0 all done, 1 a machine failed, 2 a mistake in the experiment, 130 stopped by Ctrl-C.
+The exit code: 0 all done, 1 a machine failed, 2 a mistake in the experiment, 3 the simulated arm stopped before a
+collision, 130 stopped by Ctrl-C.
 """
 
 import argparse
@@ -30,13 +31,14 @@ import traceback
 import warnings
 
 from ..clock.client import Clock
+from ..control.arm import CollisionAhead
 from ..control.journal import PlateList, read_journal
 from ..control.lab import MINUTES_ALLOWED, Lab, NoSuchMachine
 from ..control.places import Blocked
 from ..net import read_secret
 from .experiment import EXPERIMENTS, Experiment, place
 
-DONE, MACHINE_FAILED, MISTAKE, STOPPED = 0, 1, 2, 130
+DONE, MACHINE_FAILED, MISTAKE, COLLISION, STOPPED = 0, 1, 2, 3, 130
 CELL = pathlib.Path(__file__).resolve().parents[1]
 PYTHON = (sys.prefix, sys.base_prefix)      # Python itself and all installed packages
 START_SPEED = 200       # nobody has to watch the machines while they start
@@ -53,7 +55,7 @@ class Workflow:
         self.simulation = None
         if wanted.simulated:
             from ..control.simulated import Simulation          # here: it loads many parts of PyLabRobot
-            self.simulation = Simulation()
+            self.simulation = Simulation(self.journal.with_name("collisions.jsonl"), self.experiment.obstacles)
 
     async def run(self) -> int:
         """Everything in one task: the task that connects the lab must also run the experiment, see `Lab.connect`."""
@@ -72,7 +74,7 @@ class Workflow:
                                     more_machines=self.simulation and self.simulation.machines)
         except Exception as error:
             print(f"The lab did not start: {_text(error)}")
-            return MACHINE_FAILED
+            return COLLISION if isinstance(error, CollisionAhead) else MACHINE_FAILED
         try:
             await self.clock.pause()
             await self.clock.set_speed(self.wanted.speed)
@@ -122,6 +124,8 @@ class Workflow:
                                       f"with `await`, or do several at once with `await lab.together(...)`.\n{step}")
         if message:
             print(message)
+        if self.simulation and (close := self.simulation.watch.close_calls()):
+            print(close)
         await self.print_table()
         self.over = True
         return code, message
@@ -167,12 +171,13 @@ def explain(error: Exception, path: pathlib.Path, lines: list[dict]) -> tuple[in
     if isinstance(error, (ValueError, TypeError, NoSuchMachine)) and not isinstance(error, Blocked) and not uncertain:
         return MISTAKE, f"The experiment has a mistake: {_text(error)}\n{where}"
     first = next((line["error"] for line in lines if line["kind"] == "error"), _text(error))
-    text = [f"A machine failed: {first}"]
+    hit = isinstance(error, CollisionAhead)
+    text = [f"{first}\nThe arm has stopped before the contact, and nobody uses it any more in this run." if hit else f"A machine failed: {first}"]
     if _text(error) != first:
         text.append(f"Because of that: {_text(error)}")
     text += [f"Not certain: {plate} is at {' or '.join(plates.places(plate))}. Somebody has to look." for plate in uncertain]
     text += [f"{plate} hangs in the jaws of the arm. Somebody has to take it out." for plate in plates.names() if plates.where(plate) == "arm"]
-    return MACHINE_FAILED, "\n".join([*text, where])
+    return COLLISION if hit else MACHINE_FAILED, "\n".join([*text, where])
 
 
 def own_lines(error: Exception, path: pathlib.Path) -> str:

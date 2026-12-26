@@ -36,6 +36,9 @@ STATIONS = {        # name in code -> station in the layout
     "turn.middle": "turning place, middle",
     "turn.right": "turning place, right",
 }
+# Ways that the layout script allowed, but it did not look at the plate that stands at the place itself. The collision check
+# (docs/plr-collisions.md) found that a finger hits this plate when the arm swings in or out: 1 mm deep at rail 80, 11 mm at 160.
+HIT_THE_PLATE = {("turn.middle", "long"): (80, 160)}        # place and grip -> positions of the rail
 SAME_SPOT = {"g": {}, "f": {"robot.out": "robot.in"}}       # room F has one nest at the pipetting robot
 
 
@@ -51,6 +54,8 @@ def build(version: str) -> dict:
         stations["robot.in"] = "STARlet nest"
         del stations["camera_reader"]
     spots = {name: _spot(station, layout, ways) for name, station in stations.items()}
+    for (name, grip), rails in HIT_THE_PLATE.items():
+        spots[name]["grips"][grip] = [way for way in spots[name]["grips"][grip] if way["rail"] not in rails]
     if version == "f":
         spots["camera_reader"] = _reader_beside_the_robot(layout)
     return {"note": "Made by src/cell/rooms/export.py, do not edit. mm and degrees. Positions are our proposal (estimate).",

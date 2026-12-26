@@ -54,7 +54,8 @@ class Nest(ResourceHolder):
 class SimulatedRoom:
     """`tree` is the root. `incubators` and `centrifuge` are PyLabRobot's machines, with the backends that they get here."""
 
-    def __init__(self, room: Room, incubator_backends: dict, centrifuge: Centrifuge):
+    def __init__(self, room: Room, incubator_backends: dict, centrifuge: Centrifuge, obstacles: dict | None = None):
+        """`obstacles`: name -> (x, y, z, width, depth, height), things that should not be there."""
         self.room, self.centrifuge = room, centrifuge
         self.tree = Facility("room", *room.size)
         self.at_door: str | None = None             # the bucket that the arm can reach; None while the door is shut
@@ -63,11 +64,11 @@ class SimulatedRoom:
         self._nests: dict[str, ResourceHolder] = {}
         self.incubators = {store: self._incubator(store, incubator_backends[store]) for store in STORES}
         self._stand("centrifuge", centrifuge)
-        self._stand("robot", STARlet(simulation=True, name="robot"))
+        self._stand("robot", STARlet(simulation=True, name="robot", extension_housing=False))     # our plate spots stand at its open left side
         real = {FURNITURE[machine] for machine in (*STORES, "centrifuge", "robot")}
-        for name, (x, y, z, *size) in room.boxes.items():       # all other things are plain boxes
-            if name not in real:
-                self.tree.assign_child_resource(Resource(f"{name} (box)", *size), Coordinate(x, y, z))
+        self.solids = {f"{name} (box)": box for name, box in room.boxes.items() if name not in real} | (obstacles or {})
+        for name, (x, y, z, *size) in self.solids.items():      # all other things are plain boxes
+            self.tree.assign_child_resource(Resource(name, *size), Coordinate(x, y, z))
         self._nests |= {"centrifuge.bucket1": centrifuge.bucket1, "centrifuge.bucket2": centrifuge.bucket2}
         for place in dict.fromkeys(map(room.canonical, room.places())):
             spot = room.spot(place)

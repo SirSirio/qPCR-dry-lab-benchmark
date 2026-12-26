@@ -3,6 +3,8 @@
     PLATES = {"P1": "incubator"}        the plates, and where each one stands at the start
     async def main(lab): ...            what happens
 
+It may also have OBSTACLES: things that stand in the way of the arm, to see what the collision check says (only simulated).
+
 `Experiment.read` looks at the text of the file and does not run it. So the plates can be put in place and
 a mistake can be shown before anything starts, and a file that somebody else wrote does nothing yet.
 """
@@ -11,10 +13,11 @@ import ast
 import importlib.util
 import pathlib
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 EXPERIMENTS = pathlib.Path(__file__).resolve().parents[1] / "experiments"
 EXAMPLE = 'PLATES = {"P1": "incubator"}'
+OBSTACLE = 'OBSTACLES = {"box": (1560, 1500, 500, 60, 80, 120)}'
 
 
 class ExperimentError(ValueError):
@@ -27,6 +30,7 @@ class Experiment:
     about: str                  # the first line of the text at the top of the file
     plates: dict[str, str]      # name -> where it stands at the start
     plates_line: int            # where PLATES stands in the file
+    obstacles: dict[str, tuple] = field(default_factory=dict)       # name -> x, y, z, width, depth, height in mm
 
     @classmethod
     def read(cls, name: str) -> "Experiment":
@@ -41,7 +45,7 @@ class Experiment:
         if not any(isinstance(part, ast.AsyncFunctionDef) and part.name == "main" for part in tree.body):
             raise ExperimentError(f"an experiment needs a function `async def main(lab)`\n{place(path, 1)}")
         plates, line = _plates(tree, path)
-        return cls(path, (ast.get_docstring(tree) or "").partition("\n")[0], plates, line)
+        return cls(path, (ast.get_docstring(tree) or "").partition("\n")[0], plates, line, _obstacles(tree, path))
 
     def load(self):
         """Run the file, and give its function `main`. Whatever goes wrong in the file is raised as it is.
@@ -77,18 +81,35 @@ def _find(name: str) -> pathlib.Path:
     return path
 
 
-def _plates(tree: ast.Module, path: pathlib.Path) -> tuple[dict[str, str], int]:
+def _written_out(tree: ast.Module, name: str) -> tuple[object, int]:
+    """The value of `name` in the file and its line; line 0 if it is not there, None if Python would have to work it out first."""
     for part in tree.body:
         targets = part.targets if isinstance(part, ast.Assign) else [part.target] if isinstance(part, ast.AnnAssign) else []
-        if any(isinstance(target, ast.Name) and target.id == "PLATES" for target in targets):
-            break
-    else:
+        if any(isinstance(target, ast.Name) and target.id == name for target in targets):
+            try:
+                return ast.literal_eval(part.value), part.lineno
+            except (ValueError, TypeError):
+                return None, part.lineno
+    return None, 0
+
+
+def _obstacles(tree: ast.Module, path: pathlib.Path) -> dict[str, tuple]:
+    things, line = _written_out(tree, "OBSTACLES")
+    if not line:
+        return {}
+    if not isinstance(things, dict) or not all(
+            isinstance(name, str) and isinstance(box, (tuple, list)) and len(box) == 6
+            and all(isinstance(number, (int, float)) for number in box) and min(box[3:]) > 0 for name, box in things.items()):
+        raise ExperimentError("OBSTACLES must be a plain dictionary of names and six numbers in mm: x, y, height of the underside, width, "
+                              f"depth, height. Example: {OBSTACLE}\n{place(path, line)}")
+    return {name: tuple(box) for name, box in things.items()}
+
+
+def _plates(tree: ast.Module, path: pathlib.Path) -> tuple[dict[str, str], int]:
+    plates, line = _written_out(tree, "PLATES")
+    if not line:
         raise ExperimentError(f"PLATES is missing. Example: {EXAMPLE}\n{place(path, 1)}")
-    try:
-        plates = ast.literal_eval(part.value)
-    except (ValueError, TypeError):         # something that Python would have to work out first
-        plates = None
     if not isinstance(plates, dict) or not all(isinstance(text, str) for pair in plates.items() for text in pair):
         raise ExperimentError("PLATES must be written out as a plain dictionary of names and places, because it is read "
-                              f"before the file runs. Example: {EXAMPLE}\n{place(path, part.lineno)}")
-    return plates, part.lineno
+                              f"before the file runs. Example: {EXAMPLE}\n{place(path, line)}")
+    return plates, line

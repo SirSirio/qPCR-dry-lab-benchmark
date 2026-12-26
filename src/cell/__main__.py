@@ -84,7 +84,7 @@ def read_arguments(arguments: list[str] | None) -> argparse.Namespace:
                              "the lower the speed, the closer to a real lab")
     run_it.add_argument("--no-page", action="store_true", help="start at once, without the 3D page")
     run_it.add_argument("--simulated", action="store_true",
-                        help="without mock servers: PyLabRobot's own simulators play all machines")
+                        help="without mock servers: PyLabRobot's own simulators play all machines, and collisions of the arm are reported")
     run_it.add_argument("--viewer", action="store_true", help="with --simulated: open PyLabRobot's 3D viewer next to the page")
     wanted = parser.parse_args(arguments)
     if wanted.command == "run" and wanted.viewer and (wanted.no_page or not wanted.simulated):
@@ -113,6 +113,9 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
         plates = start_places(Room.load(room), experiment.plates)
     except PlaceError as error:
         raise ExperimentError(f"PLATES has a mistake: {error}\n{place(experiment.path, experiment.plates_line)}") from None
+    if experiment.obstacles and not wanted.simulated:
+        raise ExperimentError(f"{experiment.path.name} has OBSTACLES, and only the simulated version can put them into the room. "
+                              "Add --simulated")
     name = experiment.path.stem
     folder, private_folder = (new_folder(where, name + "-simulated" * wanted.simulated) for where in (runs, private))
     print(f"{name} in room {room.upper()}, speed {wanted.speed:g}{', simulated' * wanted.simulated}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)

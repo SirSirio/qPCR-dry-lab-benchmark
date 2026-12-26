@@ -13,8 +13,10 @@ from tests_cell.simulated_bench import simulated        # noqa: F401 (a fixture)
 async def test_behind_the_shut_door_the_arm_finds_nothing(simulated):
     async def experiment(lab, tree):
         bucket = lab.room.spot("centrifuge.bucket1")
+        watch, lab.arm.watch = lab.arm.watch, None      # it would stop the arm in front of the door: see test_collisions_lab.py
         with pytest.raises(EmptyGrip):
             await lab.arm.pick("P1", bucket, "short")
+        lab.arm.watch = watch
         assert tree.where("P1") == "centrifuge.bucket1"
         await lab.move("P1", "sealer")
     await simulated("g", {"P1": "centrifuge.bucket1"}, experiment)
