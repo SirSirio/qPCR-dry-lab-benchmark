@@ -28,7 +28,8 @@ RAIL_Y = 1100                               # the shoulder's y in the room, alwa
 HEIGHT_AT_Z0 = 152.52                       # grip height above the floor when the driver says z 0
 
 # How a plate is gripped.
-GRIP_ABOVE_SEAT = 20                        # the jaws close this high above the seat of the plate
+GRIP_ABOVE_SEAT = 25                        # the jaws close this high above the seat of the plate. The straight fingers reach 16.5 mm further
+                                            # down: 8.5 above the seat, just over the pins and corners of the trays (the sealer's: 7.2)
 LIFT = 10                                   # straight up at the place, before going out with a plate
 OVER_THE_EDGE = {"centrifuge": 30}          # machine -> so far above that height the arm goes in and out there, and down and up inside:
                                             # the lower edge of the opening is higher than the seat of the plate (src/plr_models/microspin)

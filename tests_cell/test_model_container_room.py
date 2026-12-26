@@ -129,7 +129,7 @@ def test_plate_places_are_those_of_the_room_file(data):
         if name in data["spots"]:
             spot = lab.spot(name)
             assert (middle.x, middle.y, middle.z) == pytest.approx((spot.x, spot.y, spot.seat)), name
-        assert round(plate.get_absolute_rotation().z) % 180 == (90 if name == "stacker" else 0)
+        assert round(plate.get_absolute_rotation().z) % 180 == 0
     assert {"rescue", "turn.left", "turn.middle", "turn.right", "robot.in", "buffer_1", "stacker"} <= set(room.places)
 
 
