@@ -169,5 +169,5 @@ WHERE = "(x and y in mm from the corner at the front wall and the end wall, heig
 
 def _text(said: dict) -> str:
     trip = f" ({said['trip']})" if said["trip"] else ""
-    minutes, seconds = divmod(round(said["t"]), 60)
-    return f"{said['text']}, at lab time {minutes} min {seconds} s, while {said['during']}{trip}"
+    minutes, seconds = divmod(int(said["t"]), 60)
+    return f"{said['text']}, at lab time {minutes // 60}:{minutes % 60:02}:{seconds:02}, while {said['during']}{trip}"

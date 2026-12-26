@@ -15,7 +15,7 @@ PyLabRobot's 3D viewer opens. Press **Play** there. A red box (the gripper) and 
 box) appear, with the report beside them. **Look at it** brings the camera there, **Show its step** opens the step in the list. Ctrl-C in the terminal ends everything. The report:
 
 ```text
-Collision: the gripper would hit forgotten box at x 1560, y 1500, height 553 mm, at lab time 1 min 6 s, while putting P1 to turn.middle
+Collision: the gripper would hit forgotten box at x 1560, y 1500, height 553 mm, at lab time 0:01:06, while putting P1 to turn.middle
 (P1: incubator to centrifuge.bucket1)
 The arm has stopped before the contact. It stays there for the rest of this run.
 P1 hangs in the jaws of the arm. Somebody has to take it out.

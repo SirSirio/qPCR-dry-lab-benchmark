@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import shutil
 import subprocess
 import urllib.error
@@ -12,7 +13,7 @@ from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.visualizer3D import Viewer3D
 
 from src.cell.control.simulated import _free_port as free_port       # two tests at once must not have the same port
-from src.cell.screen.run_panel import LANDMARKS, LOOK, PICK_WHOLE, STATIC
+from src.cell.screen.run_panel import LOOK, PICK, PICK_WHOLE, STATIC
 from src.plr_collisions.front import Addon, Front
 
 
@@ -89,16 +90,47 @@ async def test_a_page_can_be_opened_again_after_a_plate_has_moved(front):
     assert in_order()
 
 
-async def test_the_landmarks_are_still_in_pylabrobots_page(front):
+def names_we_use() -> tuple[set[str], dict[str, set[str]]]:
+    """Read from our own files: the ids and classes of PyLabRobot's page, and what we import from its scripts."""
+    css = re.sub(r"/\*.*?\*/", "", (STATIC / "run.css").read_text(encoding="utf-8"), flags=re.DOTALL)
+    names = {name for selector in re.findall(r"([^{}]+)\{", css) for name in re.findall(r"[#.]([a-zA-Z][\w-]*)", selector)}
+    imports: dict[str, set[str]] = {}
+    for file in ("run.js", "look.js"):
+        script = (STATIC / file).read_text(encoding="utf-8")
+        names |= set(re.findall(r'getElementById\("([\w-]+)"\)', script))
+        for selector in re.findall(r'(?:querySelector(?:All)?|closest)(?:\?\.)?\("([^"]+)"\)', script):
+            names |= set(re.findall(r"[#.]([a-zA-Z][\w-]*)", selector))
+        names |= {name for classes in re.findall(r'class="([\w -]+)"', script) for name in classes.split()}
+        for wanted, source in re.findall(r'const \{ ([\w, ]+) \} = await import\("(/\w+\.js)"\)', script):
+            imports.setdefault(source, set()).update(wanted.split(", "))
+    return {name for name in names if not name.startswith("lab-") and name not in ("collisions", "active")}, imports
+
+
+async def test_all_names_that_we_use_are_still_in_pylabrobots_page(front):
     """If an update of PyLabRobot changes one of these names, this fails and not the page."""
-    ours = "".join((STATIC / name).read_text(encoding="utf-8") for name in ("run.js", "look.js"))
+    names, imports = names_we_use()
+    assert {"navbar-device-tools", "toolbar-left", "toolbar-btn", "sidepanel", "dt-panel", "navbar-brand", "stats-panel", "source-filename"} <= names
+    assert imports == {"/live.js": {"setGlideSeconds"}}
     front.addons.clear()                        # its own files, as they are
-    for path, names in LANDMARKS.items():
-        text = (await ask(front, path))[1]
-        for name in names:
-            assert name in text, (path, name)
-    for name in ("navbar-device-tools", "toolbar-left", "plrViewer", "setGlideSeconds"):
-        assert name in ours, name
+    page = "".join([(await ask(front, path))[1] for path in ("/", "/main.css", "/app.js", "/device_tools.js", "/tree.js", "/tools.js")])
+    for name in names:
+        assert re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", page), name
+    for path, wanted in imports.items():
+        script = (await ask(front, path))[1]
+        for name in wanted:
+            assert re.search(rf"export (function|const|let) {name}\b", script), (path, name)
+    assert "plrViewer" in page and "resources: () =>" in page and '"three"' in page
+    for text in (PICK, "selected, showHoverBox", "modelOf, treeDepth, world }"):        # what the changed `pick` needs
+        assert text in (await ask(front, "/tools.js"))[1], text
+
+
+async def test_no_other_page_may_show_ours_inside_itself(front):
+    def headers(path):
+        with urllib.request.urlopen(front.url.split("/#")[0] + path, timeout=5) as answer:
+            return answer.headers
+    for path in ("/", "/app.js", "/mine/now.json"):
+        found = await asyncio.to_thread(headers, path)
+        assert found["X-Frame-Options"] == "DENY" and found["Content-Security-Policy"] == "frame-ancestors 'none'", path
 
 
 async def test_a_click_takes_a_whole_machine_then_its_part_and_always_a_plate(front):

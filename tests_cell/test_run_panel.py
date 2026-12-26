@@ -66,6 +66,7 @@ def test_step_run_to_here_and_play(command, write):
     assert panel.send(type="run_to", step=third) == ""
     while panel.status(state) != ["done", "done", "waiting"] or state["run"] != "paused":
         state = panel.state()
+    assert state["message"] == "" and not any(step["target"] for step in state["steps"])
     assert "stands in front of this step" in panel.send(type="run_to", step=third)
     assert "only a later step" in panel.send(type="run_to", step=state["steps"][0]["id"])
     assert panel.send(type="speed", value=100) == "" and panel.send(type="speed", value=1000) != "" and panel.send(type="dance") != ""
@@ -81,16 +82,50 @@ def test_step_run_to_here_and_play(command, write):
     assert run.nothing_left()
 
 
-def test_without_a_rehearsal_the_steps_appear_as_they_happen(command, write):
-    run = command(write(THREE + "    1 / 0\n"), "--simulated", "--viewer", "--speed", "200")
+def test_a_mistake_in_the_middle_is_shown_before_and_after(command, write):
+    path = write(THREE.replace("    await lab.sleep(600)", "    1 / 0"))
+    run = command(path, "--simulated", "--viewer", "--speed", "200")
     panel = Panel(run)
     state = panel.until("waiting")
-    assert state["steps"] == [] and "There is no list before the run: division by zero" in state["note"]
+    assert [step["text"] for step in state["steps"]] == ["Measure P1"]
+    assert state["ending"] == "Your file was tried out before the run, and it stopped here: division by zero (mine.py, line 5: 1 / 0)"
     panel.send(type="start")
     state = panel.until("failed")
-    assert panel.status(state) == ["done"] * 3
+    assert panel.status(state) == ["done"] and "ZeroDivisionError" in state["message"] and "line 5" in state["message"]
     run.press_ctrl_c()
     assert "ZeroDivisionError" in run.end()[1]
+
+
+def test_without_a_rehearsal_the_steps_appear_as_they_happen(command, write):
+    """A file that needs more than 3 s to compute. While it does that, the program cannot answer, and the page says so."""
+    path = write(THREE.replace('    await lab.tecan', '    import time; time.sleep(5)\n    await lab.tecan'))
+    run = command(path, "--simulated", "--viewer", "--speed", "200")
+    panel = Panel(run)
+    state = panel.until("waiting")
+    assert state["steps"] == [] and "took longer than 3 seconds" in state["note"]
+    panel.send(type="start")
+    panel.until("silent")
+    state = panel.until("finished")
+    assert panel.status(state) == ["done"] * 3 and state["message"] == ""
+    run.press_ctrl_c()
+    assert run.end()[0] in (0, 130)
+
+
+def test_run_again_takes_the_file_as_it_is_now(command, write):
+    path = write(THREE)
+    run = command(path, "--simulated", "--viewer", "--speed", "200")
+    panel = Panel(run)
+    assert "not over yet" in panel.send(type="again")
+    panel.send(type="start")
+    panel.until("finished")
+    path.write_text("async def main(lab) oh no", encoding="utf-8")
+    assert "not correct Python" in panel.send(type="again") and panel.state()["run"] == "finished"
+    path.write_text(THREE.replace("600", "1200"), encoding="utf-8")
+    assert panel.send(type="again") == ""
+    second = Panel(run)
+    assert second.address != panel.address and second.until("waiting")["steps"][1]["text"] == "Wait 20 min"
+    run.press_ctrl_c()
+    assert "Traceback" not in run.end()[1] and run.nothing_left()
 
 
 def test_a_forgotten_await_is_still_explained_once(command, write):
