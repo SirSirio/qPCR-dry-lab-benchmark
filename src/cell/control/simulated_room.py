@@ -32,7 +32,7 @@ from src.plr_models.intellixcap96.resource import FOLDER as INTELLIXCAP
 from ..rooms.machines import box_in_the_room, turn_of
 from ..rooms.room import CARRIAGE_START, GRIP_ABOVE_SEAT, HEIGHT_AT_Z0, JAW_WIDTH, RAIL_Y, Room
 from .incubator import SIZE, new_plate
-from .machine_models import SHUT_DOOR, TRAYS, corner_guides, solid_shape, stand_up
+from .machine_models import SHUT_DOOR, TRAYS, solid_shape, stand_up
 from .motions import hand_on
 from .pipetting import carriers
 from .places import SLOTS, STORES, is_bucket
@@ -152,23 +152,25 @@ class SimulatedRoom:
                 self._show(model, box + Coordinate(stand.get_size_x(), stand.get_size_y(), 0))
             else:
                 self._show(stand, stand.corner)
-                for name, nest in stand.places.items():
-                    if name in self.room.places():
-                        self._nests[name] = nest
-                    else:
-                        nest.assign_child_resource(supply(name))
+                self._nests |= stand.places
         self.rail = Rail(version)
         self._show(self.rail, self.rail.corner)
-        for name, box in solid_parts(version).items():
-            if not name.startswith("guides of "):
+        for name, box in solid_parts(version, rail_at=0).items():
+            if name != "rail_carriage":                 # it goes with the arm, right under its foot
                 self._solid(name, box)
-            elif (place := name.removeprefix("guides of ")) in self.room.places():      # the others are inside the boxes of the supplies
-                for piece, corner in corner_guides(place, self.room.spot(place)).items():
-                    self._solid(piece, corner)
         for name, kind in boxes_of_others(version).items():
             if kind == "labware":
-                self._solid(name, self.room.boxes[name])
-        self._solid("rail", self.room.boxes["rail"])
+                self._supply(name)
+
+    def _supply(self, name: str) -> None:
+        """What waits on a shelf for a person or the pipetting robot: "tips_2", "empty_tubes_1", "buffer_1", ... Nobody moves it here."""
+        x, y, z, wide, deep, _ = box = self.room.boxes[name]
+        self._solid(name, box)
+        thing = supply(name)
+        rack = next(rack for rack in self.pictures if x >= rack.location.x and x + wide <= rack.location.x + rack.get_size_x()
+                    and y >= rack.location.y and y + deep <= rack.location.y + rack.get_size_y())
+        middle = Coordinate(x + (wide - thing.get_size_x()) / 2, y + (deep - thing.get_size_y()) / 2, z)
+        rack.assign_child_resource(thing, middle - rack.location)
 
     def _show(self, resource: Resource, location: Coordinate) -> None:
         self.tree.assign_child_resource(resource, location)
@@ -396,7 +398,6 @@ class SimulatedRoom:
 
 
 def supply(name: str) -> Resource:
-    """What waits on the shelves for a person or the pipetting robot: "tips_2", "empty_tubes_1", "buffer_1", ... Nobody moves it here."""
     if name.startswith("tips"):
         return hamilton_96_tiprack_300uL_filter(name.replace("_", " "))
     if name.startswith("buffer"):

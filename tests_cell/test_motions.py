@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.cell.control.motions import Film, hand_on, stacker, transport, treat
+from src.cell.control.motions import Film, hand_on, transport, treat
 from src.cell.rooms.machines import STACKER_REACH, STACKER_SEAT
 from tests_cell.test_machines_stand import make
 
@@ -112,12 +112,12 @@ def test_the_stacker_brings_the_lowest_plate_to_its_nest(tree):
     stock = len(model.stacks[1].children)
     tree.add("N1", "stacker.stack1")
     assert len(model.stacks[1].children) == stock, "it is one of the new plates that were there"
-    plate, rest = tree.tree.get_resource("N1"), moving(model)
-    ways = watch(stacker(model, plate, tree.nest("stacker"), -STACKER_REACH, STACKER_SEAT), 10, lambda: middle(plate), 400)
+    plate = tree.tree.get_resource("N1")
+    ways = watch(transport(model, model.fetch(1, -STACKER_REACH, STACKER_SEAT, tree.nest("stacker"))), 10, lambda: middle(plate), 400)
     spot = tree.room.spot("stacker")
     assert tree.where("N1") == "stacker" and middle(plate) == pytest.approx((spot.x, spot.y, spot.seat))
     assert longest_leap(ways) < 40, "the robot sets it down exactly where the nest is"
-    assert moving(model) == pytest.approx(rest, abs=1e-6)
+    assert model.arms.value == 0 and model.gripper_place.resource is None, "its arms stand up again, out of the way of our arm"
     plate.unassign()
 
 

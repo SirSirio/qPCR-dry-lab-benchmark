@@ -68,7 +68,7 @@ def test_only_moving_parts_and_plate_places_are_in_the_tree(freezer):
 def test_the_hand_over_place_is_the_published_one_and_fits_the_room(freezer):
     assert middle(freezer.transfer) == pytest.approx((485 - 240, 541, 1000), abs=0.01)
     room = json.loads(ROOM.read_text(encoding="utf-8"))
-    spot, base = room["spots"]["freezer"], room["boxes"]["freezer_base"]
+    spot, base = room["spots"]["freezer"], room["boxes"]["freezer"]
     x, y, z = middle(freezer.transfer)
     assert (base[0] + x, base[1] + y, base[2] + z) == pytest.approx((spot["x"], spot["y"], spot["seat"]), abs=1)
 

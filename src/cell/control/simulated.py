@@ -38,7 +38,7 @@ from .centrifuge import DOOR_CLOSED, DOOR_OPEN, CentrifugeControl
 from .collisions import ArmWatch
 from .incubator import IncubatorControl
 from .messages import MessageLog, quietly
-from .motions import PICTURE, Film, glide, hand_on, play, stacker, transport, treat
+from .motions import PICTURE, Film, glide, hand_on, play, transport, treat
 from .places import STORES
 from .simulated_room import GRIPPER_BELOW_WRIST, NothingThere, PlaceTaken, SimulatedRoom
 from .standins import stand_ins
@@ -522,7 +522,8 @@ class StandInsInTheRoom:
             slot, storing = next((int(place.split("slot")[1]), place == dst) for place in (src, dst) if "slot" in place)
             return transport(model, model.store(slot) if storing else model.fetch(slot))
         if machine == "stacker":
-            return stacker(model, plate, room.nest(dst), -STACKER_REACH, STACKER_SEAT)
+            stack = (int(src.split("stack")[1]) - 1) % 4 + 1
+            return transport(model, model.fetch(stack, -STACKER_REACH, STACKER_SEAT, room.nest(dst)))
         if src == f"{dst}.inside":              # it worked on the plate, and hands it out again
             return treat(machine, model)
         if machine == "robot":                  # with its own gripper, which PyLabRobot does not draw

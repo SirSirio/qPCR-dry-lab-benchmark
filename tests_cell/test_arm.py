@@ -6,6 +6,7 @@ import pytest
 from pylabrobot.brooks.precise_flex import PreciseFlexAxis as Axis
 
 from src.cell.control.arm import ArmControl, NotReady
+from src.cell.rooms.room import GRIP_ABOVE_SEAT
 from tests_cell.arm_bench import bench, on_the_way  # noqa: F401  `bench` is a fixture
 
 

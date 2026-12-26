@@ -23,21 +23,20 @@ PICTURE = 0.033     # real seconds from one position of a moving part to the nex
 class Film:
     def __init__(self):
         self._clips: list[tuple] = []       # start, end, what to do with a number from 0 to 1
-        self._next, self._running = 0, []   # the first clip that has not begun, and those that have begun and not ended
+        self._next = 0                      # the number of the first clip that is not over
         self.seconds = 0.0
         self._rest: int | None = None       # the number of the clip before which the rest goes in
 
-    def move(self, seconds: float, act, start: float | None = None) -> None:
-        """`act(f)` during the next `seconds`; or from `start` on, beside others. The clips must come in the order of their starts."""
-        start = self.seconds if start is None else start
-        self._clips.append((start, start + seconds, act))
-        self.seconds = max(self.seconds, start + seconds)
+    def move(self, seconds: float, act, gently: bool = True) -> None:
+        """`act(f)` during the next `seconds`. `gently`: it starts and stops slowly."""
+        self._clips.append((self.seconds, self.seconds + seconds, act if not gently else lambda f: act(f * f * (3 - 2 * f))))
+        self.seconds += seconds
 
     def do(self, act) -> None:
         """Something that needs no time, such as a plate that changes its carrier."""
         self.move(0, lambda _: act())
 
-    def slide(self, part, value: float, seconds: float, start: float | None = None) -> None:
+    def slide(self, part, value: float, seconds: float) -> None:
         """A part of a model goes from where it is then to `value`, in mm or degrees."""
         begin = []
 
@@ -45,7 +44,7 @@ class Film:
             if not begin:
                 begin.append(part.value)
             part.set_value(value if f == 1 else begin[0] + (value - begin[0]) * f)
-        self.move(seconds, act, start)
+        self.move(seconds, act)
 
     def wait(self) -> None:
         self._rest = len(self._clips)
@@ -64,22 +63,13 @@ class Film:
 
     def show(self, t: float) -> None:
         """Every clip gets its last picture, however fast time goes, and in the right order."""
-        for clip in self._running[:]:
-            self._picture(clip, t)
         while self._next < len(self._clips) and self._clips[self._next][0] <= t:
-            clip = self._clips[self._next]
-            self._next += 1
-            self._running.append(clip)
-            self._picture(clip, t)
-
-    def _picture(self, clip: tuple, t: float) -> None:
-        start, end, act = clip
-        if t >= end:
-            self._running.remove(clip)
+            start, end, act = self._clips[self._next]
+            if t < end:
+                act((t - start) / (end - start))
+                return
             act(1)
-        else:
-            f = (t - start) / (end - start)
-            act(f * f * (3 - 2 * f))        # it starts and stops gently
+            self._next += 1
 
 
 async def play(clock, seconds: float, show, watched: bool) -> None:
@@ -115,17 +105,22 @@ def hand_on(plate: Plate, holder) -> None:
 
 # ---- incubators and freezer
 
-def transport(model, steps) -> Film:
-    """`steps`: what `fetch` or `store` of the model gives, the whole way of a plate in the order of the maker's video."""
+def transport(model, way) -> Film:
+    """`way`: what `fetch` or `store` of the model gives, the whole way of a plate in the order of the maker's video.
+
+    The Cytomat and the BenchCel show it themselves: all their positions were tried for contacts. The freezer has a list of steps.
+    """
     film = Film()
     for tower in getattr(model, "towers", {}).values():
         film.do(tower.stop)                 # only a tower that stands still can be reached
-    for step in steps:
-        start = getattr(step, "start", None)            # the Cytomat's steps overlap, the freezer's come one after the other
+    if hasattr(way, "show"):
+        film.move(way.seconds, lambda f: way.show(f * way.seconds), gently=False)
+        return film
+    for step in way:
         if step.part == "plate":
-            film.move(0, lambda _, step=step: model.pass_plate(step), start)
+            film.do(lambda step=step: model.pass_plate(step))
         else:
-            film.slide(model.parts[step.part], step.value, step.seconds, start)
+            film.slide(model.parts[step.part], step.value, step.seconds)
     return film
 
 
@@ -174,37 +169,6 @@ def treat(machine: str, model, job: str = "") -> Film:
         film.slide(model.head, model.head.start, seconds("head"))
         go(True, seconds("tray") + seconds("door"))
         film.do(lambda: (model.lamp.show("green"), model.screen.show("home")))
-    return film
-
-
-# ---- the stacker
-
-def stacker(model, plate: Plate, nest: ResourceHolder, x: float, seat: float, number: int = 1) -> Film:
-    """The robot takes the lowest plate of a stack and puts it on the nest beside the machine."""
-    film, rest = Film(), model.axes
-    at_stack, at_nest = model.axes_for_stack(number), model.axes_for_place(x, seat)
-    low = model.numbers["gripper limits"][0]
-    shut = low + model.numbers["pin gap when open"] - 85.48
-
-    def grip(value: float):
-        return lambda f, start=rest["gripper"]: model.set_axes(gripper=(start + (value - start) * f) if value != low else shut + (low - shut) * f)
-    film.do(lambda: model.show(number, "green"))
-    film.slide(model.carriage, at_stack["x"], 1.0)
-    film.slide(model.head, at_stack["z"], 0.6)
-    film.move(0.3, grip(shut))
-    film.move(0.3, lambda f: model.open_clamps(number, f))
-    film.do(lambda: hand_on(plate, model.gripper_place))
-    film.slide(model.head, at_nest["z"], 0.6)
-    film.move(0.3, lambda f: model.open_clamps(number, 1 - f))
-    film.slide(model.carriage, at_nest["x"], 0.3)
-    film.slide(model.arms, at_nest["theta"], 0.8)
-    film.do(lambda: hand_on(plate, nest))
-    film.move(0.3, grip(low))
-    film.slide(model.arms, 0, 0.8)
-    begin = film.seconds
-    film.slide(model.carriage, rest["x"], 1.0, begin)
-    film.slide(model.head, rest["z"], 0.6, begin)
-    film.do(lambda: model.show(number, None))
     return film
 
 

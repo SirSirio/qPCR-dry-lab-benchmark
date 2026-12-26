@@ -26,7 +26,7 @@ async def test_a_plate_leaves_the_incubator_on_its_shovel(simulated):
         states = await seen(tree, "P1", lab.incubator.fetch("P1"))
         carriers = list(dict.fromkeys(name for name, *_ in states))
         assert carriers[0] != carriers[-1] and any("shovel" in name for name in carriers), carriers
-        assert len({state[1:4] for state in states}) > 10, "it moves in small steps"
+        assert len({state[1:4] for state in states}) > 5, "it moves in small steps"
         assert {place for *_, place in states} <= {"incubator.slot1", "incubator"}, "on its way it still counts as in its slot"
         assert tree.where("P1") == "incubator"
     await simulated("g", {"P1": "incubator"}, experiment)

@@ -40,9 +40,6 @@ STATIONS = {        # name in code -> station in the layout
 # Ways that the layout script allowed, but it did not look at the plate that stands at the place itself. The collision check
 # (docs/plr-collisions.md) found that a finger hits this plate when the arm swings in or out: 1 mm deep at rail 80, 11 mm at 160.
 HIT_THE_PLATE = {("turn.middle", "long"): (80, 160)}        # place and grip -> positions of the rail
-# The gripper swings in front of the warm incubator there. The layout script kept a space of 250 mm free for its hand-over place, but the
-# real station reaches 40 mm further down (src/plr_models/cytomat), and the gripper would go 28 mm deep into it.
-HIT_THE_STATION = {("camera_reader", "long"): (320,)}
 # The drawing lays the plate at the stacker across the room. The robot of the BenchCel holds a plate only along its own long side, so it lies along
 # the room, and the same ways of the arm end with its jaws on the other two sides.
 PLATE_LIES = {("stacker", "short"): "long"}                 # place and grip in the drawing -> grip
@@ -61,9 +58,7 @@ def build(version: str) -> dict:
         stations["robot.in"] = "STARlet nest"
         del stations["camera_reader"]
     spots = {name: _spot(station, layout, ways) for name, station in stations.items()}
-    for (name, grip), rails in (HIT_THE_PLATE | HIT_THE_STATION).items():
-        if name not in spots:           # room F: the arm does not go to the camera reader
-            continue
+    for (name, grip), rails in HIT_THE_PLATE.items():
         spots[name]["grips"][grip] = [way for way in spots[name]["grips"][grip] if way["rail"] not in rails]
     for (name, grip), true_grip in PLATE_LIES.items():
         spots[name]["grips"][true_grip] = spots[name]["grips"].pop(grip)

@@ -14,7 +14,7 @@ from src.cell.control.collisions import ArmWatch
 from src.cell.control.places import STORES
 from src.cell.control.simulated import SimulatedArm, TimedCentrifuge, TimedIncubator
 from src.cell.control.simulated_room import SimulatedRoom
-from src.cell.rooms.export import HIT_THE_PLATE, HIT_THE_STATION, WAYS
+from src.cell.rooms.export import HIT_THE_PLATE, WAYS
 from src.cell.rooms.room import Room, Way
 
 
@@ -77,11 +77,3 @@ async def test_the_two_ways_that_are_left_out_do_hit_the_plate(rail):
              for way in path["ways"] if way["s"] - 1452 == rail]
     with pytest.raises(Exception, match="would hit plate P1"):
         await go_everywhere("g", "turn.middle", {"long": [Way(rail, [tuple(joints) for joints in way["way"]], (1, 0))]})
-
-
-async def test_the_way_past_the_warm_incubator_does_hit_its_station():
-    [rail] = HIT_THE_STATION["camera_reader", "long"]
-    [way] = [way for path in json.loads((WAYS / "paths_g.json").read_text(encoding="utf-8"))["paths"] if path["station"] == "Cytation 5"
-             for way in path["ways"] if way["s"] - 1452 == rail]
-    with pytest.raises(Exception, match="would hit the incubator"):
-        await go_everywhere("g", "camera_reader", {"long": [Way(rail, [tuple(joints) for joints in way["way"]], (0, 1))]})

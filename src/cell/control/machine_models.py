@@ -11,9 +11,8 @@ import math
 from pylabrobot.resources import Coordinate, Resource
 
 from src.plr_models.a4s_sealer.resource import A4SSealer
-from src.plr_models.benchcel_4r.resource import BenchCel4R
+from src.plr_models.benchcel_4r.resource import BenchCel4RModel
 from src.plr_models.common.parts import PLATE_LONG, PLATE_SHORT, Machine
-from src.plr_models.container_room.pieces import GUIDES
 from src.plr_models.cytation5.resource import Cytation5
 from src.plr_models.cytomat.resource import CytomatC425, CytomatC450
 from src.plr_models.intellixcap96.resource import IntelliXcap96
@@ -26,7 +25,7 @@ from ..rooms.room import Room
 
 MODELS = {"incubator": CytomatC450, "cold": CytomatC425, "centrifuge": MicroSpinModel, "camera_reader": Cytation5, "tecan": InfiniteMPlex,
           "sealer": lambda name: A4SSealer(name, adapter="B"),       # our plates are flat: 14 mm
-           "capper": IntelliXcap96, "freezer": LiconicSTX44, "stacker": BenchCel4R}
+           "capper": IntelliXcap96, "freezer": LiconicSTX44, "stacker": lambda name: BenchCel4RModel(name, shield=False)}
 TRAYS = {               # machine -> how far its tray is out, 0 to 1. The door or flap in front of it goes along
     "camera_reader": lambda model, out: model.carrier.open_to(out),
     "tecan": lambda model, out: model.move_tray(out),
@@ -63,7 +62,6 @@ BODIES = {              # the housing, where `solid` in spec.json lists only wha
     "freezer": {},            # its own list has the whole housing
     "stacker": {"housing": (0, 0, 0, 864, 214, 1260), "cable flap": (-11, 138, 192, 0, 201, 241)}}
 SHUT_DOOR = "shut door"
-LEG = 19                # mm, one leg of a corner guide: `guides` in container_room/build.py
 PLAY = 0.4              # mm between a plate and the corners around it
 
 
@@ -78,19 +76,6 @@ def without_the_plate(box: tuple, x: float, y: float, seat: float, along_y: bool
     parts = [(left, front, z0, right, back, seat), (x0, y0, z0, left, y1, z1), (right, y0, z0, x1, y1, z1),
              (left, y0, z0, right, front, z1), (left, back, z0, right, y1, z1)]
     return [part for part in parts if all(b - a > 0.01 for a, b in zip(part[:3], part[3:]))]
-
-
-def corner_guides(place: str, spot, along_y: bool = False) -> dict[str, tuple]:
-    """The four corner pieces around a plate on a shelf or a nest of the room, as x, y, z, width, depth, height."""
-    wide, deep, high = GUIDES
-    if along_y:
-        wide, deep = deep, wide
-    pieces = {}
-    for k, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1)), 1):
-        (x0, x1), (y0, y1) = (sorted((c + s * size / 2, c + s * (size / 2 - LEG))) for c, s, size in ((spot.x, sx, wide), (spot.y, sy, deep)))
-        for n, (*low, xx, yy, zz) in enumerate(without_the_plate((x0, y0, spot.seat, x1, y1, spot.seat + high), spot.x, spot.y, spot.seat, along_y)):
-            pieces[f"guides of {place}, corner {k}{'ab'[n] if n else ''}"] = (*low, xx - low[0], yy - low[1], zz - low[2])
-    return pieces
 
 
 def solid_shape(machine: str, model: Machine) -> dict[str, tuple]:

@@ -78,10 +78,9 @@ Everything nearer than this is reported. Each line has a test that fails if the 
    that plate. These two ways are taken out of the room files (`export.py`); the other four are free.
 2. **PyLabRobot's STARlet stood on our two plate spots.** It comes with a housing on its left side (265 mm), unless one says no. Our design has this
    side open. The simulated room now says so.
-3. **The machines as they really are** (their 3D models came later than the layout) brought four more findings:
+3. **The machines as they really are** (their 3D models came later than the layout) brought three more findings:
    - Straight fingers 3.5 mm above the seat of the plate hit the pins and corners that hold it in the Tecan reader, the capper and the sealer. The arm now grips
      25 mm above the seat, not 20, and the fingers pass 8.5 mm above it.
-   - On the way to the picture reader from rail 320, the gripper would go 28 mm into the station of the warm incubator. This way is taken out.
    - The stacker's robot lays a plate along the room, not across. The arm now takes it by its long sides there.
    - The corners of the sealer's adapter are 13 mm high. The arm goes in above them and down, but beside a 14 mm plate its fingers are still in them.
 4. **Close, but free:** the forearm passes 4.5 mm beside the STARlet's corner on the way to `robot.in`. So `tour` and `sample_and_read` end with this

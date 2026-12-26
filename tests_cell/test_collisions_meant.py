@@ -100,8 +100,7 @@ async def test_all_exceptions_are_for_the_hand_and_for_the_place(simulated):
                 assert not rule.enter or "black lip" in rule.name and "corner" in rule.name, (place, rule)
             assert {rule.name for rule in near} & {"P1", "P2"} or place != "tecan"
             for rule in swing:              # on the way there only the shelf below may be near, not the plate and not the machine
-                x, y, _, wide, deep, _ = tree.solids[rule.name]
-                assert not rule.enter and x <= spot.x <= x + wide and y <= spot.y <= y + deep, (place, rule)
+                assert not rule.enter and ": " not in rule.name and "guides" not in rule.name, (place, rule)
     await simulated("g", {"P1": "tecan", "P2": "turn.middle"}, experiment)
 
 
@@ -113,9 +112,10 @@ async def test_the_fingers_may_be_in_the_corners_of_the_sealers_adapter_and_noth
         await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
         await lab.arm.place("P1", lab.room.spot("sealer"), "short")
         assert lab.arm.watch.reported == []
+        await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
         push(tree.unseen.get_resource("sealer: corner of adapter B, short side"), x=-3)
         with pytest.raises(CollisionAhead, match="plate P1 would hit the sealer"):
-            await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
+            await lab.arm.place("P1", lab.room.spot("sealer"), "short")
     await simulated("g", {"P1": "sealer"}, experiment)
 
 

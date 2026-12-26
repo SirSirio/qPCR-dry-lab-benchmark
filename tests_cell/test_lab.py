@@ -282,7 +282,7 @@ async def test_the_plate_with_the_least_time_left_gets_the_arm(tmp_path):
     await soon(lab.move("P2", "rescue"))
     lab.truth.calls.clear()
     # P3 asks for the arm first and gets it. P2 asks before P1, but P1 is out for a longer time.
-    await soon(lab.together(lab.move("P3", "capper"), lab.move("P2", "turn.right"), lab.move("P1", "stacker")))
+    await soon(lab.together(lab.move("P3", "capper"), lab.move("P2", "turn.right"), lab.move("P1", "robot.in")))
     order = [line["plate"] for line in lab.lines if line["kind"] == "in_hand"]
     assert list(dict.fromkeys(order[-3:])) == ["P3", "P1", "P2"]
 
