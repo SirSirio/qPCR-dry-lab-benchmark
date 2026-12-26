@@ -5,9 +5,10 @@ import math
 import pathlib
 
 import pytest
-from pylabrobot.resources.corning import cor_96_wellplate_360uL_Fb
+from pylabrobot.resources import Resource
+from pylabrobot.resources.corning import cor_96_wellplate_2mL_Vb, cor_96_wellplate_360uL_Fb
 
-from src.plr_models.common.check import check_files, read_glb
+from src.plr_models.common.check import advice, check_files, read_glb
 from src.plr_models.common.parts import values
 from src.plr_models.liconic_stx44.resource import FOLDER, LiconicSTX44
 
@@ -25,8 +26,24 @@ def middle(resource):
     return p.x, p.y, p.z
 
 
+def play(freezer, steps, watch=None):
+    """Carry out a transport as a clock would: every move in ten small steps."""
+    for step in steps:
+        if step.part == "plate":
+            freezer.pass_plate(step)
+            continue
+        part = freezer.parts[step.part]
+        start = part.value
+        for i in range(1, 11):
+            part.set_value(start + (step.value - start) * i / 10)
+            if watch:
+                watch(step)
+
+
 def test_files_and_spec_agree():
+    """Also shoots the probes: window, cover, base, seat, rails, pads, guides, lowest and highest clip."""
     assert check_files(FOLDER) == []
+    assert advice(FOLDER) == []
 
 
 def test_the_outer_size_is_the_published_one(freezer):
@@ -150,3 +167,136 @@ def test_a_turning_plate_passes_the_stackers_and_the_window(freezer):
 def test_wrong_names_are_refused(freezer):
     with pytest.raises(ValueError):
         freezer.face("front")
+
+
+def test_widths_and_places_at_the_station_are_drawn_as_the_spec_says(freezer):
+    """The probes hit one side only; here the hits are compared with the whole widths."""
+    spec = values(freezer.spec)
+    hits = {(probe["from"][0], str(probe["towards"])): probe["hit"] for probe in json.loads((FOLDER / "measured.json").read_text(encoding="utf-8"))["probes"]
+            if probe["glb"] == "body.glb" and probe["from"][2] in (990, 992, 996)}
+    assert 2 * (hits[330, "-x"][0] - 245) == pytest.approx(spec["outer width of the guides"], abs=1)
+    assert 2 * (hits[245, "x"][0] - 245) == pytest.approx(spec["inner width between the pads"], abs=1)
+    first, second = spec["side guides from the middle of the plate"]
+    assert hits[290, "y"][1] - 541 == pytest.approx(second - 5.5, abs=1)                # the guides are 11 wide
+    assert hits[290, "-y"][1] - 541 == pytest.approx(first + 5.5, abs=1)
+
+
+def test_the_glass_door_opens_to_the_front_too(freezer):
+    before = middle(freezer.glass_door)
+    freezer.glass_door.open_to(0.5)
+    assert middle(freezer.glass_door)[1] < before[1] - 80
+    freezer.glass_door.open_to(1)
+    assert middle(freezer.glass_door)[1] < -50
+
+
+def test_the_doors_open_as_far_as_published(freezer):
+    assert freezer.door.end >= 170                                                      # manual 7.2: almost 180 degrees
+    freezer.glass_door.open_to(1)
+    assert freezer.glass_door.get_absolute_location("l", "f", "b").x > 400              # the stackers can come out
+
+
+@pytest.mark.parametrize("cassette, position, slot", [(1, 1, 1), (1, 22, 22), (2, 1, 23), (2, 22, 44)])
+def test_slots_as_the_liconic_driver_counts_them(freezer, cassette, position, slot):
+    assert freezer.slot(cassette, position) is freezer.slots[slot]
+    assert freezer.cassette_and_position(slot) == (cassette, position)
+
+
+@pytest.mark.parametrize("wrong", [(0, 1), (3, 1), (1, 0), (2, 23)])
+def test_places_that_do_not_exist(freezer, wrong):
+    with pytest.raises(ValueError):
+        freezer.slot(*wrong)
+
+
+@pytest.mark.parametrize("slot", [1, 22, 23, 44])
+def test_a_plate_is_stored_and_fetched(freezer, slot):
+    plate = cor_96_wellplate_360uL_Fb("p")
+    freezer.transfer.assign_child_resource(plate)
+    seen = [middle(plate)]
+
+    def no_jump(step):
+        x, y, z = middle(plate)
+        assert math.dist((x, y, z), seen[-1]) < 90              # ten steps of the longest way, 490 mm, are 49 each; a turn is wider
+        seen.append((x, y, z))
+
+    play(freezer, freezer.store(slot), no_jump)
+    assert freezer.slots[slot].resource is plate and freezer.transfer.resource is None
+    assert middle(plate) == pytest.approx(middle(freezer.slots[slot]), abs=0.01)
+    assert freezer.gate.value == 0 and freezer.shovel.value == 0
+    play(freezer, freezer.fetch(slot), no_jump)
+    assert freezer.transfer.resource is plate
+    assert middle(plate) == pytest.approx((245, 541, 1000), abs=0.01)
+
+
+@pytest.mark.parametrize("slot", [1, 30])
+def test_a_plate_does_not_jump_when_it_changes_its_carrier(freezer, slot):
+    plate = cor_96_wellplate_360uL_Fb("p")
+    freezer.transfer.assign_child_resource(plate)
+    for steps in (freezer.store(slot), freezer.fetch(slot)):
+        for step in steps:
+            if step.part == "plate":
+                before, turned = middle(plate), plate.get_absolute_rotation().z
+                freezer.pass_plate(step)
+                assert middle(plate) == pytest.approx(before, abs=0.35)                 # the crank goes 0.3 mm further than the stroke
+                assert (plate.get_absolute_rotation().z - turned) % 360 == pytest.approx(0, abs=0.01)
+            else:
+                freezer.parts[step.part].set_value(step.value)
+
+
+@pytest.mark.parametrize("slot", [5, 40])
+def test_the_handler_goes_to_the_gate_only_at_its_height_and_with_the_gate_open(freezer, slot):
+    low, high = freezer.height_at_transfer(False), freezer.height_at_transfer(True)
+
+    def rules(step):
+        if freezer.turntable.value > freezer.headings["right"] + 0.01:
+            assert freezer.gate.value == freezer.gate.end and low <= freezer.lift.value <= high
+        if step.part in ("turntable", "gate"):
+            assert freezer.shovel.value == 0
+
+    freezer.transfer.assign_child_resource(cor_96_wellplate_360uL_Fb("p"))
+    play(freezer, freezer.store(slot), rules)
+    play(freezer, freezer.fetch(slot), rules)
+
+
+def test_one_access_takes_as_long_as_with_the_fast_handler(freezer):
+    """Manual 3.6, page 27: "maximum ~12 seconds" for the ultra high speed handler. The film our times come from agrees with that."""
+    times = [sum(step.seconds for step in freezer.store(slot)) for slot in freezer.slots]
+    assert 9 < min(times) and max(times) < 14
+
+
+def test_a_transport_starts_from_wherever_the_handler_was_left(freezer):
+    freezer.transfer.assign_child_resource(cor_96_wellplate_360uL_Fb("p"))
+    freezer.gate.open_to(1)
+    freezer.lift_to_transfer(above=False)
+    freezer.face("gate")
+    play(freezer, freezer.store(3))
+    assert freezer.slots[3].resource is not None
+
+
+def test_a_plate_that_is_too_high_is_refused(freezer):
+    """17 mm is the usable height of a level (manual 12.1); the crank arm passes just above."""
+    with pytest.raises(ValueError):
+        freezer.slots[1].assign_child_resource(cor_96_wellplate_2mL_Vb("deep"))
+
+
+def test_nothing_solid_stands_where_the_plate_and_the_fingers_are(freezer):
+    """A plate on the station is free, and so are fingers beside its long sides from 5 mm above its underside."""
+    x, y, z = middle(freezer.transfer)
+    spaces = {"plate": (x - 42.7, y - 63.8, z + 0.1, x + 42.7, y + 63.8, z + 17),
+              "left fingers": (x - 75, y - 60, z + 5, x - 43, y + 60, z + 17), "right fingers": (x + 43, y - 60, z + 5, x + 75, y + 60, z + 17)}
+    for name, space in spaces.items():
+        for solid in freezer.spec["solid"]:
+            box = solid["box"]
+            inside = all(space[i] < box[i + 3] and box[i] < space[i + 3] for i in range(3))
+            assert not inside, f"{solid['what']} stands in the space of the {name}"
+
+
+def test_saved_and_loaded_with_a_plate_on_the_way(freezer):
+    plate = cor_96_wellplate_360uL_Fb("p")
+    freezer.on_shovel.assign_child_resource(plate)
+    freezer.push_shovel(0.4)
+    freezer.face("right")
+    again = Resource.deserialize(freezer.serialize())
+    assert again.crank.value == pytest.approx(freezer.crank.value) and again.shovel.value == pytest.approx(freezer.shovel.value)
+    assert middle(again.on_shovel.resource) == pytest.approx(middle(plate), abs=0.01)
+    again.push_shovel(1)
+    assert again.shovel.value == again.shovel.end and freezer.shovel.value < 100
