@@ -41,7 +41,10 @@ function element(name, text, parent, className = "") {
 function lookAt(finding) {
   const box = new THREE.Box3().setFromPoints(finding.boxes.map(({ middle }) => new THREE.Vector3(...middle)));
   setProjection("perspective");
-  frameBox(box.expandByScalar(AROUND), new THREE.Vector3(0.5, -1, 0.7));
+  const from = new THREE.Vector3(0.5, -1, 0.7);
+  const shown = box.clone().expandByScalar(AROUND);
+  const free = window.plrLook?.seen(box, from, shown) ?? from; // src/plr_look, if it is there: machines are solid, and would hide the place
+  frameBox(shown, free);
   invalidate();
 }
 

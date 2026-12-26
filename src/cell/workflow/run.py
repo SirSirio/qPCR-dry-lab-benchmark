@@ -90,9 +90,10 @@ class Workflow:
         page = await PageServer.start(lab, self.simulation.NOTE if self.simulation else "")
         viewer = None
         if self.wanted.viewer:
+            from ..screen.lab_look import LAB_LOOK
             from ..screen.run_panel import LOOK, run_panel
             page.steps = self.steps = self.list_of_steps(lab)
-            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps))
+            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps), LAB_LOOK)
         try:
             if viewer:
                 open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # with a play button of its own
