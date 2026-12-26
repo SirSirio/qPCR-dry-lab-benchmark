@@ -1,0 +1,195 @@
+{
+ "name": "outside thermostat of the Cytomat 2",
+ "variant": "the compact cooling thermostat shown with the Cytomat 2 in Thermo's drawing and brochure (print on it: Lauda ECO SILVER RE 630)",
+ "size": [
+  200,
+  430.4,
+  581.3
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   226,
+   430.4,
+   581.3
+  ],
+  "why": "the hose connectors stand out on the right"
+ },
+ "features": [
+  {
+   "what": "width",
+   "value": 200,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "depth",
+   "value": 430.4,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "height with feet",
+   "value": 581.3,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "top sheet z",
+   "value": [
+    378,
+    400
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "body x",
+   "value": [
+    3,
+    197
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "head x",
+   "value": [
+    37,
+    163
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "head z",
+   "value": [
+    403,
+    581.3
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "head y",
+   "value": [
+    218,
+    352
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "screen x, z",
+   "value": [
+    65,
+    135,
+    508,
+    544
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "wheel x, z",
+   "value": [
+    100,
+    472
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "vents x, z",
+   "value": [
+    25,
+    175,
+    24,
+    220
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "vent rows",
+   "value": 22,
+   "unit": "1",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "0"
+  },
+  {
+   "what": "lid x, z",
+   "value": [
+    50,
+    150,
+    403,
+    438
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side vents y",
+   "value": [
+    249,
+    389
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hose connector z",
+   "value": [
+    425,
+    447
+   ],
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf, measured in the 1:10 vector drawing, scale checked with its own dimensions",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hose length",
+   "value": 2000,
+   "unit": "mm",
+   "source": "Thermo drawing 50160113-A (2019), Cytomat 2 C-LiN/C4XX-LiN B1, https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+   "label": "published",
+   "uncertainty": "0"
+  }
+ ],
+ "parts": [],
+ "motions": [],
+ "hand_over": []
+}
