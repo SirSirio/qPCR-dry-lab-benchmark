@@ -64,6 +64,14 @@
    "uncertainty": "0"
   },
   {
+   "what": "tray way to the extended stage",
+   "value": 268.5,
+   "unit": "mm",
+   "source": "extended stage reach (published, 207) minus the stage reach (published, 121), added to the way of the tray",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
    "what": "weight",
    "value": 22,
    "unit": "kg",
@@ -757,6 +765,14 @@
    "uncertainty": "1"
   },
   {
+   "what": "tray side guide top",
+   "value": 34,
+   "unit": "mm",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
    "what": "tray corner length",
    "value": [
     16,
@@ -1020,6 +1036,14 @@
    "uncertainty": "2"
   },
   {
+   "what": "driver way against the frame",
+   "value": 5.5,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 22.0 to 34.0 s: the plate of the cartridge against the bend of the frame, 5.2 to 5.9 mm",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
    "what": "driver bit length",
    "value": 3,
    "unit": "mm",
@@ -1111,6 +1135,65 @@
    "source": "the housing reaches past the panel on page 42",
    "label": "estimate",
    "uncertainty": "4"
+  },
+  {
+   "what": "time for decapping or recapping",
+   "value": [
+    20,
+    40
+   ],
+   "unit": "s",
+   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, page 55",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "head rise while unscrewing",
+   "value": 14,
+   "unit": "mm",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 24 to 31 s",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "time of unscrewing",
+   "value": 7,
+   "unit": "s",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 24 to 31 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "time of the drivers up",
+   "value": 3,
+   "unit": "s",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 31 to 34 s",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "turns of a cap",
+   "value": 2,
+   "unit": "turns",
+   "source": "not seen in any video; a short thread of 2.6 mm on the tube (https://lvl-technologies.com/wp-content/uploads/2023/11/2024-03-12_MX500_details_view.png)",
+   "label": "estimate",
+   "uncertainty": "1"
+  },
+  {
+   "what": "time of scanning before the head goes down",
+   "value": 0.5,
+   "unit": "s",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 17.65 s door closed, 18.2 s head begins",
+   "label": "estimate",
+   "uncertainty": "0.3"
+  },
+  {
+   "what": "time of one flash",
+   "value": 1,
+   "unit": "s",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 22 to 34 s: one second on, one second off",
+   "label": "measured",
+   "uncertainty": "0.3"
   },
   {
    "what": "cap pitch",
@@ -1374,7 +1457,7 @@
    "size": [
     138.0,
     270.0,
-    18.25
+    17.7
    ]
   },
   {
@@ -1387,21 +1470,36 @@
    ],
    "size": [
     170.1,
-    116.0,
+    118.3,
     172.58
+   ]
+  },
+  {
+   "name": "drivers",
+   "glb": "drivers.glb",
+   "on": "head",
+   "at": [
+    51.0,
+    62.7,
+    101.0
+   ],
+   "size": [
+    154.0,
+    104.8,
+    66.4
    ]
   },
   {
    "name": "lamp",
    "at": [
     0.8,
-    118.3,
-    43.65
+    116.5,
+    24.1
    ],
    "size": [
     254.4,
-    313.4,
-    86.2
+    315.2,
+    105.75
    ],
    "colours": {
     "green": "lamp_green.glb",
@@ -1411,26 +1509,30 @@
    "hide_by": [
     0,
     0,
-    20
+    160
    ]
   },
   {
    "name": "screen",
    "at": [
     80.9,
-    7.53,
+    7.46,
     225.5
    ],
    "size": [
     94.6,
-    0.32,
+    0.39,
     53.5
    ],
    "colours": {
     "home": "screen_home.glb",
+    "home_caps": "screen_home_caps.glb",
     "scanning": "screen_scanning.glb",
     "decapping": "screen_decapping.glb",
-    "recapping": "screen_recapping.glb"
+    "recapping": "screen_recapping.glb",
+    "standby": "screen_standby.glb",
+    "error": "screen_error.glb",
+    "recovery": "screen_recovery.glb"
    },
    "hide_by": [
     0,
@@ -1478,7 +1580,19 @@
    "seconds": 6.7,
    "source": "page 46 of the user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, where the head stands 53 mm lower, as low as any picture shows it; with the higher tubes of maker's video https://www.youtube.com/watch?v=txJRI2iIp10 it goes down 27.7 mm from 18.5 to 22.0 s, that is 7.9 mm in a second, from which `seconds` is worked out. The real lower limit is not published",
    "label": "measured",
-   "uncertainty": "2 mm; time 0.3 s"
+   "uncertainty": "2 mm; time 0.6 s"
+  },
+  {
+   "part": "drivers",
+   "kind": "slide",
+   "axis": "-z",
+   "from": 0,
+   "to": 5.5,
+   "unit": "mm",
+   "seconds": 2.0,
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, 22.0 to 24.0 s down, 31 to 34 s up again; the manual calls it the extended stage of the cap drivers, motor M3 (glossary, pages 17 and 18)",
+   "label": "measured",
+   "uncertainty": "0.7 mm, 0.5 s"
   }
  ],
  "labware": [
@@ -1638,13 +1752,124 @@
   {
    "what": "cartridge z",
    "index": 0,
-   "glb": "head.glb",
+   "glb": "drivers.glb",
    "from": [
     60,
     130,
     60
    ],
    "towards": "z"
+  },
+  {
+   "what": "cartridge plate z",
+   "index": 1,
+   "glb": "drivers.glb",
+   "from": [
+    132.5,
+    110,
+    160
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "tray corner length",
+   "index": 0,
+   "glb": "tray.glb",
+   "from": [
+    100,
+    64,
+    36
+   ],
+   "towards": "-x",
+   "zero": 59
+  },
+  {
+   "what": "tray corner length",
+   "index": 1,
+   "glb": "tray.glb",
+   "from": [
+    60.5,
+    114,
+    36
+   ],
+   "towards": "-y",
+   "zero": 61.5
+  },
+  {
+   "what": "tray side guide top",
+   "glb": "tray.glb",
+   "from": [
+    61,
+    114,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "tray depth",
+   "glb": "tray.glb",
+   "from": [
+    128,
+    300,
+    28
+   ],
+   "towards": "-y",
+   "value": 166.5
+  },
+  {
+   "what": "door width",
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    60
+   ],
+   "towards": "x",
+   "value": 241.25
+  },
+  {
+   "what": "door width",
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    60
+   ],
+   "towards": "-x",
+   "value": 14.75
+  },
+  {
+   "what": "door height",
+   "glb": "door.glb",
+   "from": [
+    128,
+    4,
+    250
+   ],
+   "towards": "-z",
+   "value": 128.3
+  },
+  {
+   "what": "housing left of the opening",
+   "glb": "body.glb",
+   "from": [
+    128,
+    20,
+    60
+   ],
+   "towards": "-x",
+   "value": 18.8
+  },
+  {
+   "what": "housing right of the opening",
+   "glb": "body.glb",
+   "from": [
+    128,
+    20,
+    60
+   ],
+   "towards": "x",
+   "value": 237.2
   }
  ],
  "solid": [

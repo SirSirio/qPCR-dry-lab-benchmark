@@ -24,9 +24,9 @@ COLUMNS = [MIDDLE + (i - 5.5) * PITCH for i in range(12)]
 ROWS = [CENTRE + (i - 3.5) * PITCH for i in range(8)]
 
 bt.start()
-SHELL = bt.paint("shell_white", (0.80, 0.80, 0.79), roughness=0.38)
+SHELL = bt.paint("shell_white", (0.62, 0.62, 0.61), roughness=0.45, shine=0.6)
 BLACK = bt.paint("glossy_black", (0.006, 0.0065, 0.009), roughness=0.16, shine=0.5)
-SMOKED = bt.paint("tinted_glass", (0.040, 0.034, 0.027), roughness=0.10, opacity=0.34)
+SMOKED = bt.paint("tinted_glass", (0.018, 0.017, 0.016), roughness=0.08, opacity=0.36)
 DECK = bt.paint("deck_black", (0.016, 0.016, 0.017), roughness=0.50, shine=0.4)
 SILL = bt.paint("sill_grey", (0.13, 0.125, 0.12), metallic=0.4, roughness=0.5)
 WALL = bt.paint("inner_wall", (0.50, 0.47, 0.42), roughness=0.60)
@@ -36,20 +36,28 @@ REAR = bt.paint("rear_grey", (0.070, 0.070, 0.077), roughness=0.55, shine=0.5)
 SHEET = bt.paint("sheet_metal", (0.50, 0.485, 0.45), metallic=0.35, roughness=0.42)
 SHEET_LIGHT = bt.paint("sheet_light", (0.62, 0.595, 0.55), metallic=0.35, roughness=0.42)
 SHEET_DARK = bt.paint("sheet_dark", (0.42, 0.41, 0.385), metallic=0.35, roughness=0.42)
-TRAY = bt.paint("machined_tray", (0.58, 0.585, 0.58), metallic=0.4, roughness=0.40)
+TRAY = bt.paint("machined_tray", (0.30, 0.302, 0.30), metallic=0.3, roughness=0.55)
+MILLED = bt.paint("milling_marks", (0.36, 0.362, 0.36), metallic=0.3, roughness=0.42)
+BRASS = bt.paint("sleeve_brass", (0.62, 0.42, 0.13), metallic=0.35, roughness=0.28)
 SEAM = bt.paint("seam_grey", (0.22, 0.22, 0.22), roughness=0.8, shine=0)
 SCREEN = bt.paint("screen_glass", (0.004, 0.005, 0.009), roughness=0.12)
 LILAC = bt.paint("screen_lilac", bt.from_hex("#9d94cf"), glow=0.6)
 WHITE = bt.paint("screen_white", (0.75, 0.75, 0.78), glow=0.6)
 PLAY = bt.paint("screen_green", bt.from_hex("#2fae2f"), glow=0.6)
-WOOD = bt.paint("screen_tan", bt.from_hex("#d8b470"), glow=0.6)
+TEAL = bt.paint("screen_teal", bt.from_hex("#2f9fa3"), glow=0.6)
+PALE = bt.paint("screen_pale", bt.from_hex("#d5dcea"), glow=0.6)
+SAND = bt.paint("screen_sand", bt.from_hex("#f6c453"), glow=0.6)
+BUTTON = bt.paint("screen_button", (0.055, 0.055, 0.06), roughness=0.4, glow=0.3, shine=0.3)
+STANDBY = bt.paint("screen_standby", (0.022, 0.022, 0.022), roughness=0.4, shine=0.3)
+ALARM = bt.paint("screen_alarm", (0.70, 0.02, 0.02), glow=0.6)
 CAP = bt.paint("lvl_blue", bt.from_hex("#1f7fe0"), roughness=0.45)
 CLEAR = bt.paint("clear_plastic", (0.72, 0.75, 0.78), roughness=0.15, opacity=0.40)
 RACK = bt.paint("rack_black", (0.010, 0.010, 0.012), roughness=0.38, shine=0.5)
 FILM = bt.paint("orange_film", (0.32, 0.085, 0.01), roughness=0.3)
-LOUDNESS = 1.0
 for lamp, colour in (("green", (0.02, 0.72, 0.34)), ("orange", (0.80, 0.27, 0.01)), ("red", (0.78, 0.015, 0.01))):
-    bt.paint(f"slot_{lamp}", colour, glow=LOUDNESS)
+    bt.paint(f"slot_{lamp}", colour, glow=1.0)
+    for name, part in (("near", 0.42), ("middle", 0.24), ("far", 0.12)):       # its light on the inner walls
+        bt.paint(f"glow_{lamp}_{name}", [c * part for c in colour], roughness=0.8, glow=0.8, shine=0)
 
 
 def span(name, x, y, z, **more):
@@ -109,6 +117,10 @@ line_x, line_z = v["inner light line x"], v["inner light line z"]
 ledge = span("light ledge", (left + 0.2, line_x), (inner_y[0] - 2, inner_y[1] + 1), (line_z - 7, line_z + 27), material=CAVE)
 bt.cut(ledge, span("groove", (line_x - 4, line_x + 1), tuple(inner_y), (line_z - slot, line_z + slot)), inside="dark_inside")
 body += both(ledge)
+hide = json.loads((HERE / "spec.json").read_text(encoding="utf-8"))["parts"]
+hide = next(part["hide_by"][2] for part in hide if part["name"] == "lamp")
+# A dark block behind the light side walls. The lamps that are not lit wait inside it, out of sight.
+body += both(span("dark block", (left + 0.2, line_x + 6), (inner_y[0] - 4, inner_y[1] + 1.5), (v["deck top"] + hide - 3, 300), material=CAVE))
 body += both(span("line unlit", (line_x - 3.5, line_x - 1.4), (inner_y[0] + 0.6, inner_y[1] - 0.6), (line_z - 1.1, line_z + 1.1), material="lamp_off"))
 
 # Base, feet, deck and the front sill
@@ -194,7 +206,11 @@ pocket = [(px0, pz1), (px0, step_z), (step_x, step_z), (step_x, floor_z), (px1, 
 (hx0, hx1), (hz0, hz1) = v["rear hand slot x"], v["rear hand slot z"]
 bt.cut(rear, bt.extrude("pocket", pocket, 10, (0, rear_y - 6, 0), "y"), inside=POCKET)
 bt.cut(rear, bt.plate("hand slot", (hx1 - hx0, 10, hz1 - hz0), (hx0, rear_y - 6, hz0), 8, 0, "y"), inside=REAR)
+bt.seam_frame(rear, px1 - px0 + 14, pz1 - pz0 + 22, ((px0 + px1) / 2, rear_y, (pz0 + pz1) / 2 + 3), "y", corner=6, gap=0.5, depth=1.0)
 body.append(rear)
+for x0_, x1_, z0_, z1_ in ((108, 120, 138.2, 138.7), (108, 120, 141.8, 142.3), (108, 108.5, 138.2, 142.3), (119.5, 120, 138.2, 142.3), (104, 108, 140, 140.5), (120, 124, 140, 140.5),
+                           (57, 70, 140, 140.5), (60, 60.5, 140.5, 142.5), (63, 63.5, 138, 140)):      # simple signs: serial plug, USB
+    body.append(span("sign", (x0_, x1_), (rear_y - 0.05, rear_y + 0.25), (z0_, z1_), material="light_grey"))
 box = span("pocket box", (px0 - 3, px1 + 3), (rear_y - 30, rear_y - 2.5), (floor_z - 3, pz1 + 3), material=REAR)
 bt.cut(box, bt.extrude("hollow", pocket, 30, (0, rear_y - 27, 0), "y"), inside=POCKET)
 body.append(box)
@@ -261,10 +277,17 @@ for side in (-1, 1):
         c, d = sorted((CENTRE + end * deep / 2, CENTRE + end * (deep / 2 - cy)))
         corner = span("corner", (a, b), (c, d), (seat - 0.5, v["tray corner top"]), material=TRAY)
         bt.cut(corner, span("rack", (MIDDLE - long, MIDDLE + long), (CENTRE - short, CENTRE + short), (seat - 2, seat + 20)), inside=TRAY)
-        tray.append(bt.soften(corner, 0.8, 1))
-        tray.append(bt.screw((MIDDLE + side * (wide / 2 - 5.5), CENTRE + end * (deep / 2 - 4.7), v["tray corner top"]), "z", 2.6, 0.5, up="y"))
+        bt.cut(corner, bt.cylinder("hole", 3.0, 5, (MIDDLE + side * (wide / 2 - 5.5), CENTRE + end * (deep / 2 - 4.7), v["tray corner top"] - 0.6), sides=20), inside=TRAY)
+        tray.append(bt.soften(corner, 0.6, 1))
+        tray.append(bt.screw((MIDDLE + side * (wide / 2 - 5.5), CENTRE + end * (deep / 2 - 4.7), v["tray corner top"] - 0.55), "z", 2.6, 0.5, up="y"))
     a, b = sorted((MIDDLE + side * wide / 2, MIDDLE + side * (wide / 2 - 4)))
-    tray.append(span("side guide", (a, b), (ty0 + cy, ty1 - cy), (seat - 0.5, seat + 2.5), radius=0.4, segments=1, material=TRAY))
+    tray.append(span("side guide", (a, b), (ty0 + cy, ty1 - cy), (seat - 0.5, v["tray side guide top"]), radius=0.4, segments=1, material=TRAY))
+marks = []                                              # the milling tool left bows in the plate
+for i in range(14):
+    marks.append(bt.tube("mark", 9 + 9 * i, 6 + 9 * i, 0.12, (MIDDLE - 30, CENTRE - 60, seat - 0.05), sides=72, start=0, end=180, material=MILLED))
+marks = bt.join("marks", marks)
+bt.common(marks, span("inner field", (tx0 + 17, tx1 - 17), (ty0 + 1.5, ty1 - 1.5), (seat - 2, seat + 2)))
+tray.append(marks)
 sheet = v["tray sheet z"]
 tray.append(span("sheet", (tx0, tx1), (ty1 - 0.5, ty1 + v["tray sheet length"]), tuple(sheet), material=DECK))
 
@@ -279,17 +302,17 @@ for x in COLUMNS:
 (lz0, lz1) = v["driver sleeve z"]
 end, bit = v["cap driver end z"], v["driver bit length"]
 (cz0, cz1), (mz0, mz1) = v["cartridge z"], v["cartridge plate z"]
-drivers = []
+drivers, rods = [], []
 for x in COLUMNS:
     for y in ROWS:
-        drivers.append(bt.cylinder("rod", v["driver rod radius"], gz0 - lz1 + 1, (x, y, lz1 - 0.5), sides=6, material="brushed_steel"))
-        drivers.append(bt.cylinder("sleeve", v["driver sleeve radius"], lz1 - lz0 + 0.5, (x, y, lz0 - 0.5), sides=10, material="brass"))
+        rods.append(bt.cylinder("rod", v["driver rod radius"], gz0 - lz1 + 9, (x, y, lz1 - 8.5), sides=6, material="brushed_steel"))
+        drivers.append(bt.cylinder("sleeve", v["driver sleeve radius"], lz1 - lz0 + 0.5, (x, y, lz0 - 0.5), sides=10, material=BRASS))
         drivers.append(bt.cylinder("driver", v["cap driver radius"], cz0 - end + 0.5, (x, y, end), sides=10, material=BLACK))
         drivers.append(bt.cylinder("bit", 1.7, bit, (x, y, end - bit), sides=6, top_radius=1.9, material="dark_grey"))
-head += drivers
+head += rods
 holder = [(CENTRE - 48, mz1), (CENTRE - 48, mz0 + 8), (CENTRE - 45, mz0), (CENTRE + 48, mz0), (CENTRE + 48, mz1)]
 ox0, ox1 = v["frame opening x"]
-head.append(bt.extrude("cartridge holder", holder, ox1 - ox0 - 5, (ox0 + 2.5, 0, 0), "x", 0.3, SHEET))
+drivers.append(bt.extrude("cartridge holder", holder, ox1 - ox0 - 5, (ox0 + 2.5, 0, 0), "x", 0.3, SHEET))
 
 fx0, fx1 = v["frame x"]
 f_top, f_y = v["frame top"], v["frame front y"]
@@ -307,36 +330,42 @@ for x in v["frame screw x"]:
     head.append(bt.screw((x, f_y, v["frame screw z"]), "-y", 2.8, 1.6, "dark_metal"))
 deep = v["cartridge depth"] / 2
 inner = fx0 + 3
-head.append(span("cartridge", (inner, W - inner), (CENTRE - deep + 3, CENTRE + deep), (cz0, cz1), radius=0.8, segments=1, material="black_plastic"))
+drivers.append(span("cartridge", (inner, W - inner), (CENTRE - deep + 3, CENTRE + deep), (cz0, cz1), radius=0.8, segments=1, material="black_plastic"))
 wing = bt.extrude("wing", [(inner, cz1), (inner, 101), (inner + 26, 101), (inner + 36, cz1)], 4, (0, CENTRE - deep + 2.2, 0), "y", 0.4, "black_plastic")
-head += both(wing)
+drivers += both(wing)
 
 ribbon_x = v["ribbon x"]
 
 
 def ribbon(foot, y):
     """A flat cable that hangs in a bow from the beam to the frame. `foot` = x of its lower end."""
-    middle, steps = sum(ribbon_x) / 2, 7
+    top, steps = sum(ribbon_x) / 2 - 2.3, 9
     path = []
-    for i in range(steps + 1):
-        t = i / steps
-        path.append((middle + (foot - middle) * t ** 1.9, gz0 + 0.5 - (gz0 - f_top + 1.5) * t))
+    for i in range(steps + 1):                          # it leaves the beam straight down and bows outwards
+        a = math.radians(90 * i / steps)
+        path.append((top + (foot - top) * (1 - math.cos(a)), gz0 + 0.5 - (gz0 - f_top + 1.5) * math.sin(a)))
     return bt.extrude("ribbon", path + [(x + 4.6, z) for x, z in reversed(path)], 0.6, (0, y, 0), "y", material="light_grey")
 
 
 head += both(ribbon(60.5, f_y + 5)) + both(ribbon(46.5, f_y + 34))
-curtain_y = CENTRE + 49
-head.append(span("light curtain", (55, 201), (curtain_y, curtain_y + 6), (92, 105), radius=0.8, segments=1, material="black_plastic"))
+curtain_y = CENTRE + v["cartridge depth"] / 2 + 0.8
+head.append(span("light curtain", (55, 201), (curtain_y, curtain_y + 4), (92, 105), radius=0.8, segments=1, material="black_plastic"))
 head.append(span("film", (74, 182), (curtain_y - 0.3, curtain_y + 0.5), (94.5, 101), material=FILM))
-head += both(span("curtain leg", (inner, inner + 5), (curtain_y, curtain_y + 6), (92, bends[1] + 8), material="dark_metal"))
+head += both(span("curtain leg", (inner, inner + 5), (curtain_y, curtain_y + 4), (92, bends[1] + 8), material="dark_metal"))
 
 bt.shade(head, 0.6)
+bt.shade([d for d in drivers if d.name.split(".")[0] != "sleeve"], 0.6)
 
 # ---------------------------------------------------------------------------------------------------- lamp and screen
 lamps = {}
 for colour in ("green", "orange", "red"):
     bars = both(span("slot", (0.8, left - 0.3), (slot_y[0] + 0.3, slot_y[1] - 0.3), (slot_z - 1.35, slot_z + 1.35), material=f"slot_{colour}"))
     bars += both(span("line", (line_x - 3.8, line_x - 0.6), (inner_y[0] + 0.3, inner_y[1] - 0.3), (line_z - 1.35, line_z + 1.35), material=f"slot_{colour}"))
+    floor_z, x = v["deck top"] + 0.4, line_x + 0.3
+    for name, low, high in (("near", floor_z, 62), ("middle", 62, 84), ("far", 84, 108)):
+        gap = 2 if name == "near" else 0                # the bright line itself stays free
+        for a, b in ((low, line_z - gap), (line_z + gap, high)) if gap else ((low, high),):
+            bars += both(span("glow", (x, x + 0.4), (inner_y[0] - 1.5, inner_y[1] + 0.5), (a, b), material=f"glow_{colour}_{name}"))
     lamps[colour] = bars
 
 (qx0, qx1), (qz0, qz1) = v["screen picture x"], v["screen picture z"]
@@ -366,30 +395,59 @@ def disc(radius, x, z, colour, proud=0.1, sides=28, hole=0):
 
 
 def busy(word):
-    """Hourglass and tube, as the manual shows them during decapping and recapping."""
-    glass = [(-6, -10), (6, -10), (6, -8), (1, 0), (6, 8), (6, 10), (-6, 10), (-6, 8), (-1, 0), (-6, -8)]
-    tube = [(-2, 6), (-2, -7), (-1.4, -9), (0, -10), (1.4, -9), (2, -7), (2, 6)]
-    plates = [flat([(-7, z), (7, z), (7, z + 1.8), (-7, z + 1.8)], mid_x - 9, mid_z - 7, WOOD, 0.2) for z in (-10.6, 8.8)]
-    return picture(word, *plates, write(word, 3, mid_x, qz1 - 11), flat(glass, mid_x - 9, mid_z - 7, WHITE), flat(tube, mid_x + 12, mid_z - 7, "lamp_blue"),
-                   flat([(-2.8, 6.4), (2.8, 6.4), (2.8, 10), (-2.8, 10)], mid_x + 12, mid_z - 7, LILAC))
+    """Hourglass and tube, as the manual shows them during decapping and recapping (pages 60 and 63)."""
+    x, z = mid_x - 9, mid_z - 7
+    glass = [(-5.4, -9), (5.4, -9), (5.4, -6), (1.1, 0), (5.4, 6), (5.4, 9), (-5.4, 9), (-5.4, 6), (-1.1, 0), (-5.4, -6)]
+    ends = [flat([(-7, a), (7, a), (7, a + 1.8), (-7, a + 1.8)], x, z, TEAL, 0.2) for a in (-10.6, 8.8)]
+    sand = [flat([(-4.4, -8.6), (4.4, -8.6), (3.6, -5.6), (0, -3.6), (-3.6, -5.6)], x, z, SAND, 0.2), flat([(-2.2, 3.4), (2.2, 3.4), (0.5, 0.4), (-0.5, 0.4)], x, z, SAND, 0.2)]
+    tube = [(-2, 7), (-2, -7), (-1.4, -9), (0, -10), (1.4, -9), (2, -7), (2, 7)]
+    inside = [(-1.4, 2), (-1.4, -7), (0, -9.2), (1.4, -7), (1.4, 2)]
+    return picture(word, write(word, 3, mid_x, qz1 - 11), flat(glass, x, z, PALE), *ends, *sand, flat(tube, mid_x + 12, z, PALE), flat(inside, mid_x + 12, z, TEAL, 0.2),
+                   flat([(-2.4, 7), (2.4, 7), (2.4, 10.6), (-2.4, 10.6)], mid_x + 12, z, "light_grey"))
+
+
+def button(words, x, z, wide, high=5.6):
+    """A grey button with its lilac rim, as in the manual."""
+    rim = bt.panel("rim", wide, high, (x, SCREEN_Y - 0.1, z), thick=0.12, corner=1.2, edge=0, sink=0, material=LILAC)
+    face = bt.panel("face", wide - 0.8, high - 0.8, (x, SCREEN_Y - 0.2, z), thick=0.12, corner=0.9, edge=0, sink=0, material=BUTTON)
+    return [rim, face, write(words, 2.3, x, z, proud=0.32)]
+
+
+def home(title, *more):
+    """The start screen: start button, information, standby, settings."""
+    return picture(title, disc(9.5, mid_x, mid_z - 1, PLAY), flat([(-3.6, -5.2), (5.6, 0), (-3.6, 5.2)], mid_x, mid_z - 1, WHITE, 0.25),
+                   disc(4.2, qx1 - 11, qz1 - 13, LILAC, hole=3.5), write("i", 4, qx1 - 11, qz1 - 13), flat(moon, qx0 + 11, qz0 + 8, LILAC),
+                   flat(gear, qx1 - 11, qz0 + 8, LILAC), disc(1.5, qx1 - 11, qz0 + 8, SCREEN, 0.25, 12), *more)
 
 
 moon = [(4 * math.cos(math.radians(a)), 4 * math.sin(math.radians(a))) for a in range(95, 356, 20)]
 moon += [(1.6 + 3.4 * math.cos(math.radians(a)), 1.6 + 3.4 * math.sin(math.radians(a))) for a in range(300, 149, -25)]
 gear = [((4.2 if i % 4 < 2 else 3.1) * math.cos(math.pi * i / 16), (4.2 if i % 4 < 2 else 3.1) * math.sin(math.pi * i / 16)) for i in range(32)]
 screens = {
-    "home": picture("No Caps on pins", disc(9.5, mid_x, mid_z - 1, PLAY), flat([(-3.6, -5.2), (5.6, 0), (-3.6, 5.2)], mid_x, mid_z - 1, WHITE, 0.25),
-                    disc(4.2, qx1 - 11, qz1 - 13, LILAC, hole=3.5), write("i", 4, qx1 - 11, qz1 - 13), flat(moon, qx0 + 11, qz0 + 8, LILAC),
-                    flat(gear, qx1 - 11, qz0 + 8, LILAC), disc(1.5, qx1 - 11, qz0 + 8, SCREEN, 0.25, 12)),
+    "home": home("Cartridge 10    No Caps on pins"),
+    "home_caps": home("Cartridge 10    Caps on pins"),
     "scanning": picture("Scanning height", write("Scanning height", 3, mid_x, mid_z + 11), write("Please wait...", 3, mid_x, mid_z + 5)),
     "decapping": busy("Decapping"),
     "recapping": busy("Recapping"),
+    "standby": [bt.panel("ground", qx1 - qx0, qz1 - qz0, (mid_x, SCREEN_Y, mid_z), thick=0.1, corner=0, edge=0, sink=0, material=SCREEN),
+                bt.panel("grey", qx1 - qx0 - 2, qz1 - qz0 - 2, (mid_x, SCREEN_Y, mid_z), thick=0.2, corner=0, edge=0, sink=0, material=STANDBY),
+                write("Press to leave Standby", 2.3, mid_x, mid_z, proud=0.2)],
+    # Red = "error code is displayed on screen". The box is drawn like the error box on page 72; its words are ours.
+    "error": picture("Cartridge 10", bt.panel("rim", 66, 30, (mid_x, SCREEN_Y - 0.1, mid_z - 1), thick=0.12, corner=1.5, edge=0, sink=0, material=LILAC),
+                     bt.panel("box", 65, 29, (mid_x, SCREEN_Y - 0.2, mid_z - 1), thick=0.12, corner=1.2, edge=0, sink=0, material=SCREEN),
+                     bt.panel("title", 65, 6, (mid_x, SCREEN_Y - 0.3, mid_z + 10.5), thick=0.12, corner=0.5, edge=0, sink=0, material=ALARM),
+                     write("Error", 2.6, mid_x - 30, mid_z + 10.5, "left", 0.42), write("The machine has stopped", 2.6, mid_x, mid_z + 1, proud=0.32),
+                     *button("OK", mid_x + 22, mid_z - 10, 14)),
+    "recovery": picture("Cartridge 10", *[thing for i, words in enumerate(("Eject Caps", "Screw head Up", "Initialization (Restart)", "Safety Door Up", "Open Tray"))
+                                          for thing in button(words, mid_x - 6, qz1 - 10 - 9.2 * i, 62, 7.6)],
+                        flat([(-0.9, -4), (0.9, -4), (0.9, 0), (3, 0), (0, 4), (-3, 0), (-0.9, 0)], qx1 - 12, mid_z + 11, LILAC),
+                        flat([(-0.9, 4), (0.9, 4), (0.9, 0), (3, 0), (0, -4), (-3, 0), (-0.9, 0)], qx1 - 12, mid_z - 5, LILAC)),
 }
 
 # ---------------------------------------------------------------------------------------------------- rack, tube and cap (each around x = y = 0)
 long, short = v["rack long"], v["rack short"]
 low_part, deck_top, inset = v["rack lower part"], v["rack deck top"], v["rack upper inset"]
-rack_body = bt.plate("rack", (long, short, low_part), (-long / 2, -short / 2, 0), 3, 0.5, "z", 4, RACK)
+rack_body = bt.plate("rack", (long - 0.2, short, low_part), (-long / 2 + 0.2, -short / 2, 0), 3, 0.5, "z", 4, RACK)
 hx, hy, cut_corner = long / 2 - inset, short / 2 - inset, 7
 upper = bt.extrude("upper", [(-hx, -hy), (hx, -hy), (hx, hy), (-hx + cut_corner, hy), (-hx, hy - cut_corner)], deck_top - low_part + 1, (0, 0, low_part - 1),
                    material=RACK)
@@ -397,12 +455,15 @@ bt.cut(upper, span("well", (-6.1 * PITCH, 6.1 * PITCH), (-4.1 * PITCH, 4.1 * PIT
 for side in (-1, 1):                                    # the four openings in the deck beside the tubes
     for y in (-17, 17):
         bt.cut(upper, span("pocket", (side * 58.6 - 2, side * 58.6 + 2), (y - 7, y + 7), (low_part + 3, 40)), inside="dark_inside")
-rack = [rack_body, bt.soften(upper, 0.5, 1, 50)]
+upper = bt.soften(upper, 0.5, 1, 50)
+holes = [bt.extrude("well", [(4.2 * math.cos(math.pi * k / 4), 4.2 * math.sin(math.pi * k / 4)) for k in range(8)], 0.15,
+                    ((i - 5.5) * PITCH, (j - 3.5) * PITCH, low_part + 4.45), material="dark_inside") for i in range(12) for j in range(8)]
+rack = [rack_body, upper, *holes]         # the wells are only drawn as dark spots; the foot of the rack is solid
 rise = v["rack end wall top"]
 for side in (-1, 1):                                    # the end walls stand higher in the middle: room for the barcode
     a = side * long / 2
     wall = bt.extrude("end wall", [(-short / 2 + 9, low_part - 1), (short / 2 - 9, low_part - 1), (short / 2 - 13, rise), (-short / 2 + 13, rise)], inset + 0.4,
-                      (a if side < 0 else a - inset - 0.4, 0, 0), "x", material=RACK)
+                      (a + 0.2 if side < 0 else a - inset - 0.4, 0, 0), "x", material=RACK)
     rack.append(wall)
     for end in (-1, 1):
         if (side, end) == (-1, 1):
@@ -413,10 +474,10 @@ for side in (-1, 1):                                    # the end walls stand hi
         a, b = sorted((side * hx, side * (hx - 1.6)))
         c, d = sorted((end * hy, end * (hy - v["rack corner length"])))
         rack.append(span("corner", (a, b), (c, d), (deck_top - 1, v["rack corner top"]), material=RACK))
-rack.append(bt.panel("code field", 46, 6.5, (-long / 2, 0, 7), "-x", thick=0.15, corner=0.3, edge=0, material="print_white"))
+rack.append(bt.panel("code field", 46, 6.5, (-long / 2 + 0.2, 0, 7), "-x", thick=0.1, corner=0.3, edge=0, material="print_white"))
 x = -21
 for i, width in enumerate((1, 2, 1, 1, 3, 1, 2, 2, 1, 1, 2, 1, 3, 1, 1, 2, 1)):     # an invented bar pattern, not a code of anybody
-    rack.append(bt.panel("bar", width * 0.6, 5, (-long / 2 - 0.15, x, 7), "-x", thick=0.1, corner=0, edge=0, material="print_black"))
+    rack.append(bt.panel("bar", width * 0.6, 5, (-long / 2 + 0.1, x, 7), "-x", thick=0.1, sink=0, corner=0, edge=0, material="print_black"))
     x += width * 0.6 + 1.6
 for i in range(13):                                     # small posts stand between the tubes
     for j in range(9):
@@ -429,9 +490,10 @@ r_low, round_r, under = v["tube inner width bottom"] / 2, v["tube inner bottom r
 outside = [(0, 0), (r_foot - 0.3, 0), (r_foot, 0.6), (r_foot + 0.75, 4.8), (r_out, shoulder - 1), (r_out, shoulder), (r_neck, shoulder), (r_neck, tall)]
 hollow = [(r_in, tall), (r_low, under + round_r), (0.75 * round_r, under + 0.35 * round_r), (0, under)]
 tube = [bt.revolve("tube", outside + hollow, sides=12, material=CLEAR)]
-tube.append(bt.revolve("label", [(r_foot + 0.95, 5.2), (r_out + 0.0, shoulder - 3), (r_out - 0.2, shoulder - 3), (r_foot + 0.75, 5.2)], sides=12, material="print_black"))
+tube.append(bt.revolve("label", [(r_foot + 0.84, 5.2), (r_out - 0.02, shoulder - 3), (r_out - 0.4, shoulder - 3), (r_foot + 0.5, 5.2)], sides=12, material="print_black"))
 tube.append(bt.revolve("thread", [(r_neck - 0.1, tall - 2.6), (r_neck + 0.05, tall - 2.2), (r_neck - 0.1, tall - 1.8)], sides=12, material=CLEAR))
 
+tube.append(bt.cylinder("code foot", r_foot, 1.0, (0, 0, -0.02), sides=12, material="print_black"))
 r_cap, ribs, cap_tall = v["cap width"] / 2, v["cap ribs"], v["cap height"]
 outline = [((r_cap - (0.28 if i % 2 else 0)) * math.cos(math.pi * i / ribs), (r_cap - (0.28 if i % 2 else 0)) * math.sin(math.pi * i / ribs)) for i in range(2 * ribs)]
 cap = bt.extrude("cap", outline, cap_tall, material=CAP)
@@ -445,7 +507,7 @@ cap = [cap]
 
 # ---------------------------------------------------------------------------------------------------- files
 made, boxes = {}, {}
-groups = {"body": body, "door": door, "tray": tray, "head": head}
+groups = {"body": body, "door": door, "tray": tray, "head": head, "drivers": drivers}
 groups.update({f"lamp_{c}": things for c, things in lamps.items()})
 groups.update({f"screen_{s}": things for s, things in screens.items()})
 for name, things in groups.items():
@@ -488,36 +550,65 @@ def many(name, y_by, z):
     return bt.copy(FULL[name], by=(0, y_by, z))
 
 
-def posed(lift=0.0, out=0.0, down=0.0, colour="green", screen="home", rack_there=True, caps="tubes"):
+def posed(lift=0.0, out=0.0, down=0.0, below=0.0, colour="green", screen="home", rack_there=True, caps="tubes"):
     """The machine with its parts in these places. `caps` = on the "tubes", in the "head" or None."""
     things = [made["body"], bt.copy(made["door"], by=(0, -forward(lift), lift)), bt.copy(made["tray"], by=(0, -out, 0)),
-              bt.copy(made["head"], by=(0, 0, -down)), made[f"lamp_{colour}"], made[f"screen_{screen}"]]
+              bt.copy(made["head"], by=(0, 0, -down)), made[f"lamp_{colour}"], made[f"screen_{screen}"],
+              bt.copy(made["drivers"], by=(0, 0, -down - below))]
     if rack_there:
         things.append(bt.copy(made["rack"], by=(MIDDLE, CENTRE - out, seat + 0.02)))
         things.append(many("tube", -out, seat + floor))
     if caps:
-        place = (-out, seat + cap_on + 0.02) if caps == "tubes" else (0, v["cap driver end z"] - cap_tall - down)
+        place = (-out, seat + cap_on + 0.02) if caps == "tubes" else (0, v["cap driver end z"] - cap_tall - down - below)
         things.append(many("cap", *place))
     return things
 
 
 if "--check" in bt.arguments():
-    end = motion["door"]["to"]
+    from mathutils.bvhtree import BVHTree
+    trees = {}
+
+    def tree(name, thing):
+        if name not in trees:
+            trees[name] = BVHTree.FromPolygons([v_.co for v_ in thing.data.vertices], [tuple(p.vertices) for p in thing.data.polygons])
+        return trees[name]
+
+    def moved(name, by):
+        """The collision tree of a thing somewhere else."""
+        thing = FULL.get(name) or made[name]
+        shift = [(v_.co.x + by[0], v_.co.y + by[1], v_.co.z + by[2]) for v_ in thing.data.vertices]
+        return BVHTree.FromPolygons(shift, [tuple(p.vertices) for p in thing.data.polygons])
+
+    many("tube", 0, 0), many("cap", 0, 0)
+    end, way, bad, tried = motion["door"]["to"], v["driver way against the frame"], 0, 0
+
+    def look(what, **places):
+        """Do any two of these cut each other? places: name = shift."""
+        global bad, tried
+        found = {name: moved(name, by) for name, by in places.items()}
+        names = [*found, "body"]
+        for i, one in enumerate(names):
+            for other in names[i + 1:]:
+                if {one, other} in ({"tube", "cap"}, {"head", "drivers"}, {"rack", "tube"}):
+                    continue                            # screwed together; one slides in the other; the rack has no real wells
+                hits = len(found[one].overlap(found[other] if other in found else tree("body", made["body"])))
+                tried, bad = tried + 1, bad + bool(hits)
+                if hits:
+                    print("CHECK", what, one, other, hits)
+
+    def rack_at(out):
+        return {"rack": (MIDDLE, CENTRE - out, seat + 0.08), "tube": (0, -out, seat + floor + 0.02)}
+
     for i in range(13):
-        things = posed(lift=end * i / 12)
-        print("CHECK door", round(end * i / 12, 1), "body", bt.overlaps(things[1], things[0]), "tray", bt.overlaps(things[1], things[2]), "head",
-              bt.overlaps(things[1], things[3]))
-    for i in range(13):
-        things = posed(lift=end, out=reach * i / 12)
-        print("CHECK tray", round(reach * i / 12, 1), *(f"{n} {bt.overlaps(things[a], things[b])}" for n, a, b in (
-            ("tray-body", 2, 0), ("tray-door", 2, 1), ("tray-head", 2, 3), ("rack-body", 6, 0), ("rack-head", 6, 3), ("caps-door", 8, 1), ("caps-head", 8, 3),
-            ("rack-tray", 6, 2), ("caps-tubes", 8, 7))))
-    for i in range(13):
-        down = stroke * i / 12
-        things = posed(down=down - 0.05)
-        print("CHECK head", round(down, 1), *(f"{n} {bt.overlaps(things[3], things[b])}" for n, b in (("body", 0), ("door", 1), ("tray", 2), ("rack", 6), ("tubes", 7), ("caps", 8))))
-    things = posed(down=motion["head"]["to"], rack_there=False, caps=None)
-    print("CHECK head lowest", *(f"{n} {bt.overlaps(things[3], things[b])}" for n, b in (("body", 0), ("door", 1), ("tray", 2))))
+        lift, out, down = end * i / 12, v["tray way to the extended stage"] * i / 12, (stroke - way) * i / 12
+        up = {"head": (0, 0, 0), "drivers": (0, 0, 0)}
+        look(f"door {lift:.1f}", door=(0, -forward(lift), lift), tray=(0, 0, 0), **up, **rack_at(0), cap=(0, 0, seat + cap_on + 0.02))
+        look(f"tray {out:.1f}", door=(0, -forward(end), end), tray=(0, -out, 0), **up, **rack_at(out), cap=(0, -out, seat + cap_on + 0.02))
+        look(f"head {down:.1f}", door=(0, 0, 0), tray=(0, 0, 0), head=(0, 0, -down), drivers=(0, 0, -down), **rack_at(0), cap=(0, 0, seat + cap_on - 0.05))
+        low = way * i / 12 - 0.05
+        look(f"drivers {low:.1f}", door=(0, 0, 0), tray=(0, 0, 0), head=(0, 0, way - stroke), drivers=(0, 0, way - stroke - low), **rack_at(0), cap=(0, 0, seat + cap_on - 0.05))
+    look("head lowest", door=(0, 0, 0), tray=(0, 0, 0), head=(0, 0, -motion["head"]["to"]), drivers=(0, 0, -motion["head"]["to"] - way))
+    print("CHECK pairs", tried, "with contact", bad)
 
 if "--render" in bt.arguments():
     chosen = bt.arguments()[bt.arguments().index("--render") + 1:]
@@ -525,8 +616,8 @@ if "--render" in bt.arguments():
     pictures = {
         "closed": ((38, 18), dict(caps=None, rack_there=False)),
         "open": ((38, 24), dict(lift=end, out=reach)),
-        "caps_in_head": ((-32, 12), dict(lift=end, out=reach, caps="head", screen="recapping")),
-        "decapping": ((0, 7), dict(down=stroke, screen="decapping")),
+        "caps_in_head": ((-32, 12), dict(lift=end, out=reach, caps="head", screen="home_caps")),
+        "decapping": ((0, 7), dict(down=stroke - v["driver way against the frame"], below=v["driver way against the frame"], screen="decapping")),
         "back": ((150, 18), dict(caps=None, rack_there=False)),
     }
     for file, (view, pose) in pictures.items():

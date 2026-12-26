@@ -42,6 +42,7 @@ def test_the_outer_size_is_the_published_one(machine):
 def test_only_moving_parts_and_the_rack_place_hang_in_the_machine(machine):
     assert {c.name for c in machine.children} == {f"m_{n}" for n in ("door", "tray", "head", "lamp", "screen")}
     assert [c.name for c in machine.tray.children] == ["m_rack"]
+    assert [c.name for c in machine.head.children] == ["m_drivers"]
 
 
 def test_labware_files_have_the_sizes_of_the_drawings(machine):
@@ -89,7 +90,7 @@ def test_the_open_door_leaves_room_for_the_rack(machine):
 
 
 def test_parts_stop_at_their_ends(machine):
-    for part, too_far in ((machine.door, 86), (machine.tray, 190), (machine.head, 54)):
+    for part, too_far in ((machine.door, 86), (machine.tray, 269), (machine.head, 54), (machine.drivers, 6)):
         with pytest.raises(ValueError):
             part.slide_to(too_far)
         with pytest.raises(ValueError):
@@ -150,12 +151,146 @@ def test_caps_change_hands_only_with_the_head_down_on_a_rack(machine):
         machine.take_caps()
 
 
+def test_the_head_does_not_come_down_on_a_plate(machine):
+    machine.rack_place.assign_child_resource(cor_96_wellplate_360uL_Fb("p"))
+    with pytest.raises(ValueError, match="screw caps"):
+        machine.lower_head()
+    assert machine.head.value == 0
+
+
+def test_unscrewing_turns_the_caps_counter_clockwise_from_above(loaded):
+    """A right-hand thread opens to the left. After a quarter turn the side that looked right looks to the back."""
+    cap = loaded.rack.cap_on("A1")
+    loaded.turn_caps(90)
+    middle_of_cap, right_side = cap.get_absolute_location("c", "c"), cap.get_absolute_location("r", "c")
+    assert (right_side - middle_of_cap).vector() == pytest.approx([0, cap.get_size_x() / 2, 0], abs=0.01)
+
+
+def test_the_tray_has_the_two_published_positions(machine):
+    machine.tray.open_to(1)
+    assert machine.tray.get_absolute_location().y == pytest.approx(-121)
+    machine.tray.extend()
+    assert machine.tray.get_absolute_location().y == pytest.approx(-207)
+    sheet_end = machine.tray.get_absolute_location("l", "b", "b").y
+    assert sheet_end > 20                                               # the black sheet still lies in the machine
+    machine.tray.open_to(1)
+    assert machine.tray.get_absolute_location().y == pytest.approx(-121)
+
+
+def test_ways_and_times_are_the_measured_ones(machine):
+    """Written down a second time on purpose: a slip in spec.json is noticed here."""
+    found = {m["part"]: (m["from"], m["to"], m["seconds"]) for m in machine.spec["motions"]}
+    assert found == {"door": (0, 84.3, 2.0), "tray": (0, 182.5, 0.75), "head": (0, 53, 6.7), "drivers": (0, 5.5, 2.0)}
+
+
+def test_solid_boxes_are_the_shapes_of_the_model(machine):
+    """The boxes for the collision check, against the numbers that probes compare with the GLB files."""
+    v, out = values(machine.spec), machine.tray.end
+    solid = {s["what"]: s["box"] for s in machine.spec["solid"]}
+    x0, front = 128 - v["stage width"] / 2, v["tray centre at home y"] - v["tray depth"] / 2 - out
+    long, deep = v["tray corner length"]
+    top = v["tray corner top"]
+    corners = [box for what, box in solid.items() if what.startswith("corner of the tray")]
+    assert len(corners) == 4 and all(box[2] == v["stage height"] and box[5] == top for box in corners)
+    assert solid["corner of the tray, front left"][:2] + solid["corner of the tray, front left"][3:5] == [x0, front, x0 + long, front + deep]
+    assert solid["corner of the tray, back right"][:2] == [x0 + v["stage width"] - long, front + v["tray depth"] - deep]
+    assert all(box[5] == v["tray side guide top"] for what, box in solid.items() if what.startswith("side guide"))
+    assert solid["tray outside, below the rack"][5] == v["stage height"]
+    machine.door.open_to(1)
+    door = machine.door.get_absolute_location()
+    assert solid["open door"][:3] == pytest.approx([door.x, door.y, door.z], abs=0.2)
+    assert solid["housing left of the opening"][3] >= 18.8 and solid["housing right of the opening"][0] <= 237.2
+
+
+def test_every_file_is_the_one_its_name_says(machine):
+    for part in machine.spec["parts"]:
+        for state, glb in part.get("colours", {None: part.get("glb")}).items():
+            assert glb.removesuffix(".glb") in read_glb(FOLDER / glb)["nodes"]
+            if part["name"] == "lamp":
+                assert glb == f"lamp_{state}.glb" and all(m.startswith((f"slot_{state}", f"glow_{state}")) for m in read_glb(FOLDER / glb)["materials"])
+            if part["name"] == "screen":
+                assert glb == f"screen_{state}.glb"
+
+
 def test_lamp_and_screen_show_one_picture_at_a_time(machine):
-    for part, names in ((machine.lamp, ("green", "orange", "red")), (machine.screen, ("home", "scanning", "decapping", "recapping"))):
-        assert set(part.colours) == set(names)
-        for name in names:
+    for part in (machine.lamp, machine.screen):
+        for name in part.colours:
             part.show(name)
             assert [n for n, p in part.colours.items() if tuple(p.location.vector()) == (0, 0, 0)] == [name]
+
+
+def test_lamp_and_screen_never_contradict_each_other(loaded):
+    colours = {"ready": "green", "scanning": "green", "decapping": "green", "recapping": "green", "standby": "orange", "error": "red", "recovery": "red"}
+    for state, colour in colours.items():
+        loaded.show_state(state)
+        assert loaded.lamp.showing == colour and loaded.screen.showing == ("home" if state == "ready" else state)
+    loaded.take_caps()
+    loaded.show_state("ready")
+    assert loaded.screen.showing == "home_caps"
+    with pytest.raises(ValueError):
+        loaded.show_state("asleep")
+
+
+def play(run, steps=60):
+    for i in range(steps + 1):
+        run.show(run.seconds * i / steps)
+
+
+def test_a_whole_run_takes_the_caps_off_and_puts_them_on_again(machine):
+    machine.door.open_to(1), machine.tray.open_to(1)
+    machine.rack_place.assign_child_resource(lvl_mx500_rack("r"))
+    before = {p: middle(machine.rack.cap_on(p)) for p in ("A1", "H12")}
+    run = machine.decap()
+    low, high = values(machine.spec)["time for decapping or recapping"]
+    assert low <= run.seconds <= high                                   # the manual: 20 to 40 s
+    play(run)
+    assert len(machine.caps) == 96 and machine.rack.capped() == []
+    assert (machine.tray.fraction, machine.door.fraction, machine.head.value, machine.drivers.value) == pytest.approx((1, 1, 0, 0))
+    assert (machine.lamp.showing, machine.screen.showing) == ("green", "home_caps")
+    assert middle(machine.caps["A1"])[2] == pytest.approx(values(machine.spec)["cap driver end z"] - machine.caps["A1"].get_size_z(), abs=0.01)
+    run = machine.recap()
+    assert low <= run.seconds <= high
+    play(run)
+    assert machine.caps == {} and all(middle(machine.rack.cap_on(p)) == pytest.approx(before[p], abs=0.01) for p in before)
+    assert machine.screen.showing == "home"
+
+
+def test_a_run_is_right_with_one_large_jump_too(machine):
+    machine.door.open_to(1), machine.tray.open_to(1)
+    machine.rack_place.assign_child_resource(lvl_mx500_rack("r"))
+    run = machine.decap(leave=["C5"])
+    run.show(run.seconds)
+    assert machine.rack.capped() == ["C5"] and len(machine.caps) == 95
+    assert middle(machine.caps["A1"])[2] == pytest.approx(100.03, abs=0.02)
+
+
+def test_nothing_drives_against_the_door_during_a_run(machine):
+    """The tray moves only under the open door, the head only behind the shut one, and the caps never jump."""
+    machine.door.open_to(1), machine.tray.open_to(1)
+    machine.rack_place.assign_child_resource(lvl_mx500_rack("r"))
+    for run in (machine.decap, machine.recap):
+        way = run()
+        cap = machine.caps.get("D6") or machine.rack.cap_on("D6")
+        steps, tray, door, at = 300, machine.tray.value, machine.door.fraction, None
+        for i in range(steps + 1):
+            way.show(way.seconds * i / steps)
+            if machine.tray.value != tray:
+                assert max(door, machine.door.fraction) == pytest.approx(1) and machine.head.value == 0
+            if machine.head.value > 0:
+                assert machine.door.value == 0 and machine.tray.value == 0
+            now = cap.get_absolute_location("c", "c", "b")
+            assert at is None or max(abs(a - b) for a, b in zip(now.vector(), at.vector())) < 30
+            tray, door, at = machine.tray.value, machine.door.fraction, now
+
+
+def test_a_run_needs_a_rack_and_the_right_caps(machine):
+    with pytest.raises(ValueError):
+        machine.decap()
+    machine.rack_place.assign_child_resource(lvl_mx500_rack("r"))
+    with pytest.raises(ValueError):
+        machine.recap()
+    with pytest.raises(ValueError):
+        machine.decap(leave=["Z9"])
 
 
 def test_a_saved_machine_comes_back_with_its_caps(loaded):
