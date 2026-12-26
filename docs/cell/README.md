@@ -40,7 +40,8 @@ is not ten times faster, because the driver of the arm waits a little at every m
 
 **The simulated version.** `--simulated` starts no mock servers: PyLabRobot's own simulators play the machines.
 It is faster (`spin_rounds` at speed 200: about 35 seconds), so it is good for trying out a new experiment.
-But nothing can go wrong in it, and it cannot show the messages of the machines. With `--viewer` it also opens PyLabRobot's own 3D picture.
+But the machines never fail in it, and it cannot show their messages. The arm stops if it would hit something: see
+[collision reports](../plr-collisions.md). With `--viewer` it also opens PyLabRobot's own 3D picture.
 
 ```powershell
 .venv-cell\Scripts\python -m src.cell run spin_rounds --simulated --no-page --speed 200
@@ -57,6 +58,7 @@ Press **Ctrl-C** in the terminal. This stops all programs of the run. With the p
 | 0 | the experiment ran to its end |
 | 1 | a machine failed, or the lab did not start |
 | 2 | a mistake in the experiment or in the command |
+| 3 | only with `--simulated`: the arm has stopped before a collision |
 | 130 | stopped with Ctrl-C. A run with the page always ends like this |
 
 ## Where the files are
@@ -65,7 +67,7 @@ Every run makes two new folders and prints their names.
 
 | Folder | What is in it |
 |---|---|
-| `runs\cell\DATE-TIME-NAME` (with `-simulated` at the end for that version) | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python |
+| `runs\cell\DATE-TIME-NAME` (with `-simulated` at the end for that version) | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python. `collisions.jsonl`: only if the simulated arm hit something or came very close |
 | `$env:LOCALAPPDATA\cell-lab\DATE-TIME-NAME` | the private logs: one file for each machine (in the folder `private`), and `world.jsonl`: where the plates really were |
 
 ## What is real here, and what is not

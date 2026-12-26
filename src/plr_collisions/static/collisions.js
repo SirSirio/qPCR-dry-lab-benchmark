@@ -71,7 +71,7 @@ function show(findings) {
       const color = k ? THING : PART;
       mark(box, color);
       element("i", "", legend, "dot").style.background = `#${color.toString(16)}`;
-      element("span", k ? finding.thing : `${finding.part}, where it would meet it`, legend);
+      element("span", k ? finding.thing : `${finding.part}, ${finding.kind === "collision" ? "where it would meet it" : "where it is nearest"}`, legend);
     });
     element("button", "Look at it", panel).addEventListener("click", () => lookAt(finding));
   }

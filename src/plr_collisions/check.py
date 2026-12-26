@@ -70,7 +70,7 @@ class Finding:
         where = "x {:.0f}, y {:.0f}, height {:.0f} mm".format(*self.at)
         if self.kind == "collision":
             return f"{self.part} would hit {self.thing} at {where} (up to {self.depth:.0f} mm deep in this movement)"
-        return f"{self.part} comes very close to {self.thing}: {self.gap:.0f} mm, at {where}"
+        return f"{self.part} comes very close to {self.thing}: {round(self.gap, 1):g} mm, at {where}"
 
 
 @dataclass(frozen=True)

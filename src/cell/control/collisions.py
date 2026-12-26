@@ -5,7 +5,7 @@
 
 `hit` says that the arm must stop, how far it may go, and what it would hit. What only comes very close is noted, and the arm goes on.
 
-Contacts that are meant are the few of `_meant`, and only on the last 220 mm in front of a place. Everything else is reported.
+Contacts that are meant are the few of `_meant`, and only at the place itself. Everything else is reported.
 The arm against its own column is not looked at here: PyLabRobot refuses such a move itself.
 """
 
@@ -75,12 +75,12 @@ class ArmWatch:
         hand = self._device.gripper.resource
         parts = frozenset({hand.name, *(part.name for part in hand.get_all_children())})
         allowed = []
-        for spot, both_ends in self._spots_near(known, goal):
+        for spot, there in self._spots_at_this_height(known, goal):
             for name, (x, y, z, w, d, h) in self._room.solids.items():
                 if x <= spot.x <= x + w and y <= spot.y <= y + d and 0 <= spot.seat - z - h < MARGIN:
                     allowed.append(Allowed(name, parts, why="the plate stands on it. The fingers pass 3.5 mm above it, also when they "
                                                             "swing in or out over a wide shelf"))
-            if not both_ends:
+            if not there:
                 continue
             if plate := self._room.plate_at(spot.name):
                 allowed.append(Allowed(plate.name, parts, why="the fingers stand 3 mm beside the plate, and then close on it"))
@@ -91,16 +91,14 @@ class ArmWatch:
                                        why="the hand goes in through the open door, and PyLabRobot knows only a full box"))
         return allowed
 
-    def _spots_near(self, known: dict, goal: dict) -> list[tuple]:
-        """The places with one end of the movement on their last straight stretch; and whether the other end is there, too."""
+    def _spots_at_this_height(self, known: dict, goal: dict) -> list[tuple]:
+        """The places at whose height the hand moves; and for each, whether the movement is on the last 220 mm in front of it."""
         ends = [forward(*(joints[axis] for axis in (Axis.RAIL, Axis.BASE, Axis.SHOULDER, Axis.ELBOW, Axis.WRIST))) for joints in (known, goal)]
         room = self._room.room
         found = []
         for spot in map(room.spot, dict.fromkeys(map(room.canonical, room.places()))):
-            there = [math.hypot(x - spot.x, y - spot.y) <= IN_FRONT + 1 and -1 <= height - spot.seat - GRIP_ABOVE_SEAT <= LIFT + 1
-                     for x, y, height, _ in ends]
-            if any(there):
-                found.append((spot, all(there)))
+            if all(-1 <= height - spot.seat - GRIP_ABOVE_SEAT <= LIFT + 1 for _, _, height, _ in ends):
+                found.append((spot, all(math.hypot(x - spot.x, y - spot.y) <= IN_FRONT + 1 for x, y, _, _ in ends)))
         return found
 
     def _note(self, finding: Finding, t: float, during: str) -> None:
