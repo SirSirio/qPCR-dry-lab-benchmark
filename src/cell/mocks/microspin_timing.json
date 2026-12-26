@@ -1,0 +1,8 @@
+{
+  "note": "Lab seconds, and how fast the speed of the rotor changes. Report: docs/equipment/deep-dive/microspin.md, section 8.",
+  "home": {"value": 15, "label": "estimate: no time was found; it is under the driver's limit of 120 s"},
+  "open": {"value": 4, "label": "estimate: no time was found; the whole command, with the door, and under the driver's limit of 60 s"},
+  "door": {"value": 0.5, "label": "estimate: measured in the maker's videos at 10 frames/s, if they play at real speed"},
+  "speed_up_rpm_per_s": {"value": 65, "label": "estimate: a free choice, at 100 % acceleration"},
+  "brake_rpm_per_s": {"value": 32.5, "label": "estimate: from one real test, 1000 g at 20 % took about 420 s; scaled to 100 % deceleration"}
+}

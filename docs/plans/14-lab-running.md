@@ -278,11 +278,11 @@ Mock: subclass `MicroSpinMockServer` as in `prototypes/microspin/proto.py`, with
 alone has no effect). Ramps 65 rpm/s and brake 32.5 rpm/s at 100 % (`estimate`), `home` 15 s, `open` 4 s (`estimate`), two bucket
 positions 4096 counts apart, door refuses to open while the rotor turns, `status` waits for the stop. Plates in buckets belong to the world.
 
-- [ ] Failing tests with the unmodified driver in another process: not homed gives `MicroSpinError`; hold time of a 300 s spin at
+- [x] Failing tests with the unmodified driver in another process: not homed gives `MicroSpinError`; hold time of a 300 s spin at
       speed 200 is 300 s within 2 % (read from the mock's log); door stays shut during a spin for a second client; `present(1)` and
       `present(2)` give different spindle positions; the world has the plate in the bucket that was open.
-- [ ] Implement, pass.
-- [ ] `docs/cell/01-first-program.py`: at most 25 lines, connect, home, spin 300 g for 60 s, print each step. Plain PyLabRobot, nothing
+- [x] Implement, pass.
+- [x] `docs/cell/01-first-program.py`: at most 25 lines, connect, home, spin 300 g for 60 s, print each step. Plain PyLabRobot, nothing
       of ours except the start of the mock. A test runs it. Log entry, commit.
 
 ### Task 6: the incubator
