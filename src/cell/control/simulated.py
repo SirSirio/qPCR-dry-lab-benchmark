@@ -27,6 +27,8 @@ from pylabrobot.legacy.centrifuge.highres.microspin_backend import MicroSpinBack
 from pylabrobot.legacy.storage import IncubatorChatterboxBackend
 from pylabrobot.visualizer3D import Viewer3D
 
+from src.plr_collisions.viewer import CollisionView
+
 from ..rooms.room import forward
 from ..times import rpm_for, timing
 from ..times.motion import plan
@@ -79,9 +81,12 @@ class Simulation:
                 **{name: SimulatedIncubator(name, self.room, clock) for name in STORES},
                 "arm": SimulatedArm(self.room, clock, self.watch), **others}
 
-    async def open_viewer(self) -> Viewer3D:
-        """PyLabRobot's own 3D picture of the tree, as a web page at `viewer.url`. End it with `await viewer.stop()`."""
-        viewer = Viewer3D(self.room.tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False)
+    async def open_viewer(self) -> CollisionView:
+        """PyLabRobot's own 3D picture of the tree, as a web page at `viewer.url`. Collisions are marked in it. End it with
+        `await viewer.stop()`."""
+        viewer = CollisionView(Viewer3D(self.room.tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
+        if self.watch:
+            viewer.found, viewer.say = self.watch.findings, self.watch.text
         with contextlib.redirect_stdout(io.StringIO()):         # it prints its address; who opens the browser does that
             await viewer.start()
         return viewer
@@ -346,7 +351,7 @@ class SimulatedArm(ArmControl):
             self._motion = None
             passing.cancel()                    # does nothing, unless the move was refused
         if hit:
-            raise CollisionAhead(self.watch.text(hit))
+            raise CollisionAhead(f"Collision: {self.watch.text(hit)}")
 
     def _gripper(self) -> tuple[float, float, float, float]:
         """The middle of the jaws in the room, and where they point."""
