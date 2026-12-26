@@ -1,0 +1,2010 @@
+{
+ "name": "Liconic STX44-DF",
+ "variant": "stand-alone model (SA), design of the 2026 flyer: order number 9118 12 38, 2 stackers with 22 levels, standard transfer station at the back",
+ "size": [
+  485,
+  541,
+  1223
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   -0.9,
+   0,
+   0
+  ],
+  "max": [
+   485.9,
+   610.3,
+   1223.9
+  ],
+  "why": "flat screw heads at the sides and on top; the transfer station stands out behind the base; the published depth of 541 ends in the middle of its plate"
+ },
+ "features": [
+  {
+   "what": "width",
+   "value": 485,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "depth with door handle",
+   "value": 541,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "height without feet",
+   "value": 1203,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "foot height",
+   "value": 20,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": "adjustable, 10"
+  },
+  {
+   "what": "handle in front of the door",
+   "value": 25,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "plate centre from the right side",
+   "value": 240,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": "adjustable; the drawing marks it with x"
+  },
+  {
+   "what": "plate centre behind the upper body",
+   "value": 101,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": "adjustable; the drawing marks it with x"
+  },
+  {
+   "what": "transfer height",
+   "value": 1000,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": "10"
+  },
+  {
+   "what": "top of the base",
+   "value": 390,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm; the seller's film gives the same edge",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "top of the plinth",
+   "value": 101,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "front of the housing",
+   "value": 85,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "front of the base",
+   "value": 81,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "front frame depth",
+   "value": 20,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "plinth set back at the sides",
+   "value": 8,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "foot radius",
+   "value": 26,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "foot places x",
+   "value": [
+    40,
+    445
+   ],
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "foot places y",
+   "value": [
+    115,
+    505
+   ],
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "top screws",
+   "value": [
+    [
+     22,
+     97
+    ],
+    [
+     242,
+     97
+    ],
+    [
+     463,
+     97
+    ],
+    [
+     22,
+     261
+    ],
+    [
+     463,
+     261
+    ],
+    [
+     22,
+     430
+    ],
+    [
+     242,
+     430
+    ],
+    [
+     463,
+     430
+    ]
+   ],
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "side screws of the base",
+   "value": [
+    [
+     87,
+     261
+    ],
+    [
+     87,
+     360
+    ],
+    [
+     379,
+     261
+    ],
+    [
+     379,
+     360
+    ]
+   ],
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "vent field",
+   "value": [
+    36.7,
+    259.9,
+    143,
+    353.6
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2 (x left, x right, z low, z high)"
+  },
+  {
+   "what": "vent slots in a row",
+   "value": 25,
+   "unit": "1",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "counted"
+  },
+  {
+   "what": "vent slots in the two low rows",
+   "value": 21,
+   "unit": "1",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "counted"
+  },
+  {
+   "what": "vent rows",
+   "value": 6,
+   "unit": "1",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "counted"
+  },
+  {
+   "what": "vent slot width",
+   "value": 4.5,
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "vent slot height",
+   "value": 28.4,
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "service port",
+   "value": [
+    236.9,
+    258.5,
+    155,
+    198.9
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel; connector as in maker's picture of the current design https://liconic.com/pictures/storex/STX_44_BT_Flush_Front_new-tm.jpg (bench-top model, same door and panel)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "grey stripe",
+   "value": [
+    294,
+    451
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "display",
+   "value": [
+    327,
+    395.7,
+    139.1,
+    310.8
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "digit rows z",
+   "value": [
+    284,
+    243.5,
+    202.5,
+    161.5
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "digit height",
+   "value": 22.8,
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "digits span x",
+   "value": [
+    334.5,
+    389
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "buttons",
+   "value": [
+    [
+     326,
+     349.7
+    ],
+    [
+     358.7,
+     372.5
+    ],
+    [
+     381,
+     396
+    ]
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2 (x of green, red, black)"
+  },
+  {
+   "what": "buttons z",
+   "value": [
+    327,
+    349
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "front screws",
+   "value": [
+    [
+     10.9,
+     338
+    ],
+    [
+     10.9,
+     138
+    ],
+    [
+     470,
+     338
+    ],
+    [
+     470,
+     138
+    ]
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "yellow label in front",
+   "value": [
+    206,
+    260,
+    369.7,
+    384.8
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "handle width",
+   "value": 28.5,
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "light blue strip",
+   "value": [
+    28.5,
+    41.6
+   ],
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "name plate on the door",
+   "value": [
+    190,
+    290,
+    1171,
+    1199
+   ],
+   "unit": "mm",
+   "source": "maker's picture of the current design https://liconic.com/pictures/storex/STX_44_BT_Flush_Front_new-tm.jpg (bench-top model, same door and panel), by proportion",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "temperature on the display",
+   "value": -20,
+   "unit": "C",
+   "source": "lowest set point of the DF climate, flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": "which rows a freezer uses was not found: only the first row is lit"
+  },
+  {
+   "what": "door gap",
+   "value": 4,
+   "unit": "mm",
+   "source": "seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel and maker's picture of the current design https://liconic.com/pictures/storex/STX_44_BT_Flush_Front_new-tm.jpg (bench-top model, same door and panel)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "opening",
+   "value": [
+    36,
+    436,
+    435,
+    1185
+   ],
+   "unit": "mm",
+   "source": "maker's picture with both doors open, flyer https://www.liconic.com/files_flyer/STX44_56_Shaker_2024.pdf, by proportion to the housing",
+   "label": "measured",
+   "uncertainty": "8 (x left, x right, z low, z high)"
+  },
+  {
+   "what": "opening corner radius",
+   "value": 35,
+   "unit": "mm",
+   "source": "maker's picture with both doors open, flyer https://www.liconic.com/files_flyer/STX44_56_Shaker_2024.pdf",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "glass",
+   "value": [
+    27,
+    444,
+    424,
+    1196
+   ],
+   "unit": "mm",
+   "source": "covers the opening and its seal, maker's picture with both doors open, flyer https://www.liconic.com/files_flyer/STX44_56_Shaker_2024.pdf",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "recess of the front frame",
+   "value": 9,
+   "unit": "mm",
+   "source": "the inner frame stands deeper than the rim of the housing, maker's picture with both doors open, flyer https://www.liconic.com/files_flyer/STX44_56_Shaker_2024.pdf",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "glass knob",
+   "value": [
+    62,
+    760
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s; seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "gate cover",
+   "value": [
+    95,
+    419,
+    655,
+    1143
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel; drawing in the flyer gives 95, 418, 657, 1146",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gate cover depth",
+   "value": 34,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "window",
+   "value": [
+    157,
+    356,
+    967,
+    1087
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4 (x left, x right, z low, z high)"
+  },
+  {
+   "what": "window corner radius",
+   "value": 15,
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "warning signs",
+   "value": [
+    [
+     326,
+     1106
+    ],
+    [
+     257,
+     1106
+    ],
+    [
+     191,
+     1106
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gate cover screws",
+   "value": [
+    [
+     353,
+     1132
+    ],
+    [
+     162,
+     1132
+    ],
+    [
+     409,
+     990
+    ],
+    [
+     107,
+     990
+    ],
+    [
+     410,
+     800
+    ],
+    [
+     107,
+     800
+    ],
+    [
+     355,
+     662
+    ],
+    [
+     164,
+     662
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "back screws",
+   "value": [
+    [
+     473,
+     1173
+    ],
+    [
+     13,
+     1173
+    ],
+    [
+     475,
+     983
+    ],
+    [
+     13,
+     983
+    ],
+    [
+     475,
+     793
+    ],
+    [
+     15,
+     793
+    ],
+    [
+     475,
+     603
+    ],
+    [
+     16,
+     603
+    ],
+    [
+     475,
+     413
+    ],
+    [
+     16,
+     413
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "back plate of the base",
+   "value": [
+    90,
+    399,
+    165,
+    363
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "mains inlet",
+   "value": [
+    357,
+    391,
+    265,
+    350
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "data connectors",
+   "value": [
+    [
+     312,
+     320
+    ],
+    [
+     312,
+     296
+    ],
+    [
+     312,
+     271
+    ],
+    [
+     272,
+     315
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "round connectors",
+   "value": [
+    [
+     360,
+     250
+    ],
+    [
+     330,
+     250
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gas nipple",
+   "value": [
+    308,
+    205
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4; an option for incubators, seen on this one"
+  },
+  {
+   "what": "cable hole",
+   "value": [
+    27,
+    281
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "back vent",
+   "value": [
+    97,
+    278,
+    113,
+    174
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "back vent slots",
+   "value": 20,
+   "unit": "1",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "counted"
+  },
+  {
+   "what": "yellow label behind",
+   "value": [
+    292,
+    345,
+    349,
+    362
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "type plates",
+   "value": [
+    [
+     430,
+     481,
+     112,
+     173
+    ],
+    [
+     361,
+     426,
+     112,
+     150
+    ]
+   ],
+   "unit": "mm",
+   "source": "maker's film 'STX44 DockingShuttle' https://www.youtube.com/watch?v=MP46dXW9ClM, 29 s, back of two current stand-alone machines; camera fitted to 8 published corners, miss 1.0 pixel",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "transfer plate below the plate",
+   "value": 7.3,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s; the plate is 85.48 wide there: 10.35 pixels per mm",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "transfer plate thickness",
+   "value": 4.6,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "inner width between the pads",
+   "value": 60,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "pad width",
+   "value": 7.3,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "pads above the plate's underside",
+   "value": 3,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "outer width of the guides",
+   "value": 91,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "station post",
+   "value": [
+    29,
+    32
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s (width) and flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm (depth)",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "station arm z",
+   "value": [
+    895,
+    905
+   ],
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "station arm end y",
+   "value": 600,
+   "unit": "mm",
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf, read at 0.148 pixel per mm",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "levels",
+   "value": 22,
+   "unit": "1",
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 12.1 Mechanics",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "stackers",
+   "value": 2,
+   "unit": "1",
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 4.1",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "level pitch",
+   "value": 23,
+   "unit": "mm",
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, table of stackers",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "usable plate height",
+   "value": 17,
+   "unit": "mm",
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 12.1 Mechanics",
+   "label": "published",
+   "uncertainty": ""
+  },
+  {
+   "what": "stacker angle",
+   "value": 27.5,
+   "unit": "deg",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s, front view: back strips at +-118, front corners of the walls at 63.5 and 147, rear edges at 13.7 from the middle; shape of the stacker from maker's sheet 'Packing STX40' https://www.liconic.com/files_knowledge/files/32.packing_stx40.pdf",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "plate path radius",
+   "value": 190,
+   "unit": "mm",
+   "source": "from the turning axis to the middle of the plate; same picture as the angle. The shovel has two hard stops (operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 2.5), so it is the same at the gate and at the stackers",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "shovel stroke",
+   "value": 135,
+   "unit": "mm",
+   "source": "way of the crank: arm 80, axis 60 beside the middle; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 7.6 to 9.0 s and 24.4 s",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "stacker open end from axis",
+   "value": 120,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "stacker wall end from axis",
+   "value": 228,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "stacker back from axis",
+   "value": 256,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "stacker inner width",
+   "value": 91,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s and maker's sheet 'Packing STX40' https://www.liconic.com/files_knowledge/files/32.packing_stx40.pdf",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "back strip width",
+   "value": 35,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s and maker's sheet 'Packing STX40' https://www.liconic.com/files_knowledge/files/32.packing_stx40.pdf",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "lowest level",
+   "value": 578,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s: rows of clips against the inner gate",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "first level above the stacker's underside",
+   "value": 17,
+   "unit": "mm",
+   "source": "PyLabRobot legacy/storage/liconic/racks.py has 17.2",
+   "label": "code",
+   "uncertainty": "called rough there"
+  },
+  {
+   "what": "stacker top",
+   "value": 1104,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "chamber",
+   "value": [
+    35,
+    450,
+    98,
+    404,
+    430,
+    1188
+   ],
+   "unit": "mm",
+   "source": "housing minus a wall of 35 to 45; behind it the handler needs all this depth",
+   "label": "estimate",
+   "uncertainty": "10 (x, x, y, y, z, z)"
+  },
+  {
+   "what": "turning axis x",
+   "value": 245,
+   "unit": "mm",
+   "source": "in line with the middle of the transfer plate, flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf",
+   "label": "published",
+   "uncertainty": "6"
+  },
+  {
+   "what": "get and put movement",
+   "value": 12,
+   "unit": "mm",
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 6.1: dzXfer 1000 steps where 1925 steps are one level of 23 mm; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 9.0 to 9.6 s shows 9 mm rise of the plate",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "pick and place movement",
+   "value": 4.8,
+   "unit": "mm",
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 6.1: dzPlc 400 steps",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "shovel under the plate",
+   "value": 3,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s: a waiting shovel stands 2 to 3 mm under the plate",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "shovel width",
+   "value": 52,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s; operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 6.1 pictures",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "shovel thickness",
+   "value": 2,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.4 s",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "turntable h",
+   "value": [
+    -13,
+    -7
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s, 9.6 pixels per mm",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "belt wheel h",
+   "value": [
+    -18.5,
+    -13
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "belt wheel radius",
+   "value": 40,
+   "unit": "mm",
+   "source": "only its front arc is seen, maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "lift arm h",
+   "value": [
+    -28,
+    -19
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "slider h",
+   "value": [
+    5,
+    13
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "slider side reach",
+   "value": [
+    -30,
+    41
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 9.0 s",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "crank arm",
+   "value": 80,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.2, 8.8, 24.4 s: the pin is 17 to one side, 36 and 6 to the other side of the middle",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "crank axis beside the middle",
+   "value": 60,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "crank axis before the turning axis",
+   "value": 35.7,
+   "unit": "mm",
+   "source": "follows from stroke, path radius and slider",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "crank start angle",
+   "value": -47.5,
+   "unit": "deg",
+   "source": "from the pin 6 beside the middle, maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "crank arm h",
+   "value": [
+    17,
+    21.5
+   ],
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 24.4 s; it passes just over a plate, which explains the 17 mm of usable height",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "tower top h",
+   "value": 66,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 7.6 and 11.4 s give 60 to 81",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "tower width",
+   "value": 28,
+   "unit": "mm",
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 7.6 s",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "lift column",
+   "value": [
+    52,
+    97,
+    386,
+    402
+   ],
+   "unit": "mm",
+   "source": "maker's sheet 'Removal STX40 lift column' https://www.liconic.com/files_knowledge/files/13.removal_stx40_lift_column.pdf: in the left rear corner; sizes by proportion",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "gear radius",
+   "value": 35,
+   "unit": "mm",
+   "source": "maker's sheet 'Removal STX40 lift column' https://www.liconic.com/files_knowledge/files/13.removal_stx40_lift_column.pdf, by proportion",
+   "label": "estimate",
+   "uncertainty": "8"
+  },
+  {
+   "what": "stacker plate",
+   "value": [
+    80,
+    410,
+    106,
+    549,
+    561
+   ],
+   "unit": "mm",
+   "source": "maker's sheet 'Removal STX40 lift column' https://www.liconic.com/files_knowledge/files/13.removal_stx40_lift_column.pdf and seller's film of a stand-alone STX44 of the current design https://www.youtube.com/watch?v=Sx0uqm8ePd4, 5 s, front; 4 published corners of the front panel, 21 s, by proportion",
+   "label": "estimate",
+   "uncertainty": "10 (x, x, y front, z, z)"
+  }
+ ],
+ "parts": [
+  {
+   "name": "door",
+   "glb": "door.glb",
+   "at": [
+    0.0,
+    0.0,
+    394.0
+   ],
+   "size": [
+    485.0,
+    83.8,
+    829.0
+   ]
+  },
+  {
+   "name": "glass_door",
+   "glb": "glass_door.glb",
+   "at": [
+    27.0,
+    62.0,
+    424.0
+   ],
+   "size": [
+    421.2,
+    39.1,
+    772.0
+   ]
+  },
+  {
+   "name": "gate",
+   "glb": "gate.glb",
+   "at": [
+    144.0,
+    443.0,
+    957.0
+   ],
+   "size": [
+    225.0,
+    18.25,
+    140.0
+   ]
+  },
+  {
+   "name": "lift",
+   "glb": "lift.glb",
+   "at": [
+    55.5,
+    307.0,
+    935.2
+   ],
+   "size": [
+    233.5,
+    88.0,
+    102.8
+   ]
+  },
+  {
+   "name": "turntable",
+   "glb": "turntable.glb",
+   "on": "lift",
+   "at": [
+    168.0,
+    307.0,
+    978.7
+   ],
+   "size": [
+    127.6,
+    156.0,
+    84.3
+   ]
+  },
+  {
+   "name": "shovel",
+   "glb": "shovel.glb",
+   "on": "turntable",
+   "at": [
+    204.0,
+    308.0,
+    990.8
+   ],
+   "size": [
+    71.0,
+    158.88,
+    19.2
+   ]
+  },
+  {
+   "name": "crank",
+   "glb": "crank.glb",
+   "on": "turntable",
+   "at": [
+    174.85,
+    320.36,
+    1006.4
+   ],
+   "size": [
+    71.56,
+    76.55,
+    45.6
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "door",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    470,
+    44,
+    0
+   ],
+   "from": 0,
+   "to": 175,
+   "unit": "deg",
+   "seconds": 2,
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 7.2: opens on the left side, to almost 180 degrees, beside another machine about 100; hinge from the drawing in the flyer; time by hand",
+   "label": "published",
+   "uncertainty": "5 deg; the time is an estimate"
+  },
+  {
+   "part": "glass_door",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    446,
+    84,
+    0
+   ],
+   "from": 0,
+   "to": 90,
+   "unit": "deg",
+   "seconds": 2,
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 7.3: opens on its left side; angle: maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s, seen edge-on; time by hand",
+   "label": "measured",
+   "uncertainty": "10 deg; the time is an estimate"
+  },
+  {
+   "part": "gate",
+   "kind": "slide",
+   "axis": "-z",
+   "from": 0,
+   "to": 135,
+   "unit": "mm",
+   "seconds": 0.55,
+   "source": "maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 5.4 to 6.0 s: goes down, upper edge moves 137; linear movement also in operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 12.1. The film shows the earlier gate outside the cover",
+   "label": "measured",
+   "uncertainty": "8 mm, 0.1 s"
+  },
+  {
+   "part": "lift",
+   "kind": "slide",
+   "axis": "z",
+   "from": 575,
+   "to": 1064,
+   "rest": 997,
+   "drawn_at": 997,
+   "unit": "mm",
+   "seconds": 3,
+   "source": "value = height of the shovel's upper side above the floor; ends follow from the lowest and highest level; speed 160 to 180 mm/s in maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 12.0 to 12.2 and 21.2 to 21.6 s",
+   "label": "measured",
+   "uncertainty": "8 mm; 20 % of the time"
+  },
+  {
+   "part": "turntable",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    245,
+    351,
+    984
+   ],
+   "from": 0,
+   "to": 207.5,
+   "rest": 55,
+   "drawn_at": 207.5,
+   "unit": "deg",
+   "seconds": 1.4,
+   "source": "operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 2.5: three positions, left stacker, right stacker, transfer station. 0 = left, 55 = right, 207.5 = transfer station; way past the right side: maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 9.8 to 11.2 s and 23.0 to 24.4 s",
+   "label": "measured",
+   "uncertainty": "4 deg, 0.2 s"
+  },
+  {
+   "part": "shovel",
+   "kind": "slide",
+   "axis": "y",
+   "from": 0,
+   "to": 135,
+   "unit": "mm",
+   "seconds": 1.1,
+   "source": "between two hard stops, operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 2.5; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 7.7 to 8.8 s and 25.8 to 27.0 s",
+   "label": "measured",
+   "uncertainty": "10 mm, 0.2 s"
+  },
+  {
+   "part": "crank",
+   "kind": "turn",
+   "axis": "z",
+   "pivot": [
+    185,
+    386.7,
+    997
+   ],
+   "from": 0,
+   "to": 120,
+   "unit": "deg",
+   "seconds": 1.1,
+   "source": "pushes the shovel by a pin in a slot; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 8.2 to 9.0 s; angles from its arm and the places of the pin",
+   "label": "measured",
+   "uncertainty": "8 deg, 0.2 s"
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "transfer",
+   "at": [
+    245,
+    541,
+    1000
+   ],
+   "turn": 90,
+   "source": "flyer STX44 of 12.2026, drawing of the stand-alone model https://www.liconic.com/files_flyer/STX44_Flyer_2026.pdf; the handler carries plates along their long side: operating manual StoreX V7.13 https://www.liconic.com/download/files/STX_V0713.pdf, 4.2.2",
+   "label": "published",
+   "uncertainty": "10 in height, adjustable in the other directions; which end of the plate is A1 is free"
+  },
+  {
+   "name": "on_shovel",
+   "on": "shovel",
+   "at": [
+    245,
+    406,
+    997
+   ],
+   "turn": 90,
+   "source": "path radius minus stroke before the turning axis",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "name": "slot_1",
+   "at": [
+    157.27,
+    182.47,
+    578
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 1 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_2",
+   "at": [
+    157.27,
+    182.47,
+    601
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 2 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_3",
+   "at": [
+    157.27,
+    182.47,
+    624
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 3 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_4",
+   "at": [
+    157.27,
+    182.47,
+    647
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 4 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_5",
+   "at": [
+    157.27,
+    182.47,
+    670
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 5 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_6",
+   "at": [
+    157.27,
+    182.47,
+    693
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 6 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_7",
+   "at": [
+    157.27,
+    182.47,
+    716
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 7 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_8",
+   "at": [
+    157.27,
+    182.47,
+    739
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 8 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_9",
+   "at": [
+    157.27,
+    182.47,
+    762
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 9 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_10",
+   "at": [
+    157.27,
+    182.47,
+    785
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 10 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_11",
+   "at": [
+    157.27,
+    182.47,
+    808
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 11 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_12",
+   "at": [
+    157.27,
+    182.47,
+    831
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 12 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_13",
+   "at": [
+    157.27,
+    182.47,
+    854
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 13 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_14",
+   "at": [
+    157.27,
+    182.47,
+    877
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 14 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_15",
+   "at": [
+    157.27,
+    182.47,
+    900
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 15 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_16",
+   "at": [
+    157.27,
+    182.47,
+    923
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 16 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_17",
+   "at": [
+    157.27,
+    182.47,
+    946
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 17 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_18",
+   "at": [
+    157.27,
+    182.47,
+    969
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 18 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_19",
+   "at": [
+    157.27,
+    182.47,
+    992
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 19 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_20",
+   "at": [
+    157.27,
+    182.47,
+    1015
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 20 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_21",
+   "at": [
+    157.27,
+    182.47,
+    1038
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 21 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_22",
+   "at": [
+    157.27,
+    182.47,
+    1061
+   ],
+   "turn": -117.5,
+   "source": "left stacker seen from the front, level 22 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_23",
+   "at": [
+    332.73,
+    182.47,
+    578
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 1 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_24",
+   "at": [
+    332.73,
+    182.47,
+    601
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 2 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_25",
+   "at": [
+    332.73,
+    182.47,
+    624
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 3 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_26",
+   "at": [
+    332.73,
+    182.47,
+    647
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 4 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_27",
+   "at": [
+    332.73,
+    182.47,
+    670
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 5 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_28",
+   "at": [
+    332.73,
+    182.47,
+    693
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 6 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_29",
+   "at": [
+    332.73,
+    182.47,
+    716
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 7 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_30",
+   "at": [
+    332.73,
+    182.47,
+    739
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 8 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_31",
+   "at": [
+    332.73,
+    182.47,
+    762
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 9 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_32",
+   "at": [
+    332.73,
+    182.47,
+    785
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 10 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_33",
+   "at": [
+    332.73,
+    182.47,
+    808
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 11 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_34",
+   "at": [
+    332.73,
+    182.47,
+    831
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 12 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_35",
+   "at": [
+    332.73,
+    182.47,
+    854
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 13 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_36",
+   "at": [
+    332.73,
+    182.47,
+    877
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 14 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_37",
+   "at": [
+    332.73,
+    182.47,
+    900
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 15 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_38",
+   "at": [
+    332.73,
+    182.47,
+    923
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 16 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_39",
+   "at": [
+    332.73,
+    182.47,
+    946
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 17 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_40",
+   "at": [
+    332.73,
+    182.47,
+    969
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 18 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_41",
+   "at": [
+    332.73,
+    182.47,
+    992
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 19 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_42",
+   "at": [
+    332.73,
+    182.47,
+    1015
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 20 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_43",
+   "at": [
+    332.73,
+    182.47,
+    1038
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 21 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  },
+  {
+   "name": "slot_44",
+   "at": [
+    332.73,
+    182.47,
+    1061
+   ],
+   "turn": -62.5,
+   "source": "right stacker seen from the front, level 22 from below: lowest level plus the published pitch of 23; maker's film 'Liconic STX44 SA' https://www.youtube.com/watch?v=gsLATewx3rg, 16.4 s",
+   "label": "measured",
+   "uncertainty": "8 in height, 10 sideways"
+  }
+ ]
+}
