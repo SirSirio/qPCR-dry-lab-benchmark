@@ -11,6 +11,7 @@ import pytest
 from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.visualizer3D import Viewer3D
 
+from src.cell.control.simulated import _free_port as free_port       # two tests at once must not have the same port
 from src.cell.screen.run_panel import LANDMARKS, LOOK, PICK_WHOLE, STATIC
 from src.plr_collisions.front import Addon, Front
 
@@ -24,7 +25,7 @@ async def front(tmp_path):
     room.children[0].assign_child_resource(Resource("plate", 50, 50, 10), Coordinate(0, 0, 10))
     (tmp_path / "mine.js").write_text("// mine", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("not for the page", encoding="utf-8")
-    front = Front(Viewer3D(room, fs_port=18438, ws_port=18222, open_browser=False), [LOOK])
+    front = Front(Viewer3D(room, fs_port=free_port(), ws_port=free_port(), open_browser=False), [LOOK])
     front.orders = []
     front.addons.append(Addon("mine", tmp_path, {"now.json": lambda: {"n": 1}}, lambda order: front.orders.append(order) or {"problem": ""}))
     await front.start()
