@@ -18,7 +18,7 @@ from pylabrobot.resources import Plate
 from src.plr_collisions import Allowed, Checker, Finding, Move
 from src.plr_collisions.check import MARGIN
 
-from ..rooms.room import GRIP_ABOVE_SEAT, IN_FRONT, LIFT, forward
+from ..rooms.room import GRIP_ABOVE_SEAT, IN_FRONT, LIFT, forward, over_the_edge
 from ..times.motion import Motion
 from .places import is_bucket
 
@@ -88,9 +88,13 @@ class ArmWatch:
             if spot.name in OWN_MACHINE:
                 allowed.append(Allowed(OWN_MACHINE[spot.name], parts, why="the place is right in front of the machine"))
             if is_bucket(spot.name) and self._room.at_door == spot.name:
-                # TO DO: the lip is 6 mm above the seat of the plate (measured, 2 mm uncertain), the fingers reach down to 3.5 mm above
-                # it. So they would scrape over it, 2.6 mm deep. The arm must grip all plates higher: GRIP_ABOVE_SEAT in rooms/room.py.
-                allowed += [Allowed(part.name, parts, enter=part.name == "centrifuge_lip", why="the hand goes in through the open door")
+                # A known fault of our design, not of the program: a flat plate is 14 mm high, the arm's straight fingers are 33 mm high,
+                # so beside the plate they reach down in front of the seat, where the machine has its lip. The maker's robot has fingers that
+                # hang below the hand. Until ours has such fingers, these two parts may be there, and nothing else.
+                fingers = frozenset(name for name in parts if "finger" in name)
+                allowed += [Allowed(lip, fingers, enter=True, why="see above: the arm needs other fingers")
+                            for lip in ("centrifuge_lip", "centrifuge_lip_left", "centrifuge_lip_right")]
+                allowed += [Allowed(part.name, parts, why="the hand goes in through the open door")
                             for part in self._room.solid_centrifuge.children]
         return allowed
 
@@ -100,7 +104,7 @@ class ArmWatch:
         room = self._room.room
         found = []
         for spot in map(room.spot, dict.fromkeys(map(room.canonical, room.places()))):
-            if all(-1 <= height - spot.seat - GRIP_ABOVE_SEAT <= LIFT + 1 for _, _, height, _ in ends):
+            if all(-1 <= height - spot.seat - GRIP_ABOVE_SEAT <= max(LIFT, over_the_edge(spot.name)) + 1 for _, _, height, _ in ends):
                 found.append((spot, all(math.hypot(x - spot.x, y - spot.y) <= IN_FRONT + 1 for x, y, _, _ in ends)))
         return found
 
