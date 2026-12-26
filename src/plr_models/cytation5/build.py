@@ -168,12 +168,12 @@ bt.common(frame, bt.extrude("slanted", [(-70, fz0 - 5), (floor_low, fz0 - 5), (f
 bt.cut(shell, frame, inside=WHITE)
 rim = bt.plate("rim", (o1 - o0 + 16, 8, oz1 - oz0 + 15), (o0 - 8, frame_y(200) - 0.8, oz0 - 7.5), corner=8, axis="y", edge=1.5, material=WHITE)
 bt.cut(rim, bt.box("way", (o1 - o0, 40, oz1 - oz0), (o0, 0, oz0)))
-bt.cut(rim, bt.box("slot for the rollers", (32, 40, 30), (o0 + 3, 0, oz0 - 20)), inside=WHITE)
+bt.cut(rim, bt.box("slot for the rollers", (21, 40, 30), (o0 + 6.5, 0, oz0 - 20)), inside=WHITE)
 bt.cut(shell, bt.box("chamber", (130, 215, oz1 - oz0 + 6), (o0 - 5, 44, oz0 - 3)), inside=ROOM)
 bt.cut(shell, bt.box("way", (o1 - o0, 60, oz1 - oz0), (o0, 0, oz0)), inside=ROOM)
 block_x, block_z = v["opening block"]
 body += [rim, bt.box("block", (o1 - block_x + 4, 22, oz1 - block_z + 2), (block_x, frame_y(210) - 1, block_z), 1.5, material=WHITE)]
-bt.cut(shell, bt.box("roller room", (32, 60, 62), (o0 + 3, 14, fz0 + 14)), inside=ROOM)          # for the rollers of the closed flap
+bt.cut(shell, bt.box("roller room", (21, 60, 62), (o0 + 6.5, 14, fz0 + 14)), inside=ROOM)          # for the rollers of the closed flap
 
 # ---------------------------------------------------------------------------------------------------- button, switch, print, roof
 bx, bz = v["eject button"]
@@ -435,20 +435,17 @@ if "--check" in bt.arguments():
         hits = {f"{a}-{b}": bt.overlaps(things[a], things[b]) for a, b in pairs}
         print("CHECK", what, value, "clear" if not any(hits.values()) else hits)
         bt.delete(*(t for n, t in things.items() if n != "body"))
-    for mm in range(0, 181, 4):
+    for mm in range(0, 181, 2):
         look("carrier", mm, (("carrier", "body"), ("flap", "body"), ("carrier", "flap")), carrier=mm)
-    for angle in range(0, 91, 10):
+    for angle in range(0, 91, 5):
         look("top door", angle, (("top_door", "body"),), top=angle)
-    for angle in (0, 5, 10, 20, 40, 60, 82):
+    for angle in (0, 3, 6, 10, 20, 30, 40, 50, 60, 70, 86):
         look("side door", angle, (("side_door", "body"), ("side_door", "cube_slide")), side=angle)
     for mm in range(0, 127, 14):
-        look("cube slide", mm, (("cube_slide", "body"), ("cube_slide", "side_door")), side=82, cubes=mm)
+        look("cube slide", mm, (("cube_slide", "body"), ("cube_slide", "side_door")), side=86, cubes=mm)
 if "--render" in bt.arguments():
-    for file, view, pose in (("closed", (-28, 20), {}), ("plate_out", (-32, 24), {"carrier": way}), ("doors_open", (-48, 24), {"carrier": way, "top": 90, "side": 82, "cubes": 126}),
+    for file, view, pose in (("closed", (-28, 20), {}), ("plate_out", (-32, 24), {"carrier": way}), ("doors_open", (-48, 24), {"carrier": way, "top": 90, "side": 86, "cubes": 126}),
                              ("back", (155, 18), {}), ("flap_half_way", (-40, 12), {"carrier": 66})):
         things = posed(**pose)
         bt.render(HERE / "preview" / f"{file}.png", view, list(things.values()))
         bt.delete(*(t for n, t in things.items() if n != "body"))
-if "--blend" in bt.arguments():             # for pictures beside photos: python functions stay in the photo scripts, outside the repository
-    import bpy
-    bpy.ops.wm.save_as_mainfile(filepath=bt.arguments()[bt.arguments().index("--blend") + 1])
