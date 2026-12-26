@@ -78,7 +78,7 @@
  ],
  "motions": [
   {"part": "carriage", "kind": "slide", "axis": "x", "from": -1000, "to": 1000, "drawn_at": -1000, "rest": 0, "unit": "mm", "seconds": 3.0, "source": "Brooks PreciseFlex Linear Rail manual 663245 Rev A, p. 17, 24 and 63, https://manuals.brooks.com/getmedia/6cb6ffa0-e5d5-47db-b603-c1c499015203/PreciseFlex_LinearRail.pdf; time = 2000 mm at 750 mm/s, without ramps", "label": "published"},
-  {"part": "door_front", "kind": "turn", "axis": "-z", "pivot": [5560, -45, 0], "from": 0, "to": 260, "unit": "deg", "seconds": 8, "source": "our reasoning: containers fold their doors along the side wall; at 260 degrees the bars come near the wall. A person opens them", "label": "estimate"},
-  {"part": "door_back", "kind": "turn", "axis": "z", "pivot": [5560, 2335, 0], "from": 0, "to": 260, "unit": "deg", "seconds": 8, "source": "as door_front", "label": "estimate"}
+  {"part": "door_front", "kind": "turn", "axis": "-z", "pivot": [5560, -45, 0], "from": 0, "to": 255, "unit": "deg", "seconds": 8, "source": "our reasoning: containers fold their doors along the side wall; at 260 degrees the handles would touch the wall of our model. A person opens them", "label": "estimate"},
+  {"part": "door_back", "kind": "turn", "axis": "z", "pivot": [5560, 2335, 0], "from": 0, "to": 255, "unit": "deg", "seconds": 8, "source": "as door_front", "label": "estimate"}
  ]
 }

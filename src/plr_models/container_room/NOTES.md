@@ -31,6 +31,7 @@ Not drawn here: machines with their trays, and `buffer_*`, `tips_*`, `plates_*`,
 The picture library of the viewer (three.js) leaves out the back of a face when the GLB does not call its material double sided. So the open container is made of
 sheets that look only into the room: a wall between the camera and the room is not drawn, from any side. Nothing has to be hidden, and there
 is nothing to select. `view="closed"` shows a real container from outside, with two door leaves that turn.
+`preview/room_*.png` and `door_end.png` were taken in the viewer (`Stage(ContainerRoom("g"))` of `common/check.py`), the others in Blender.
 
 ## Main sizes
 | What | mm | Label | Source |
@@ -50,7 +51,7 @@ is nothing to select. `view="closed"` shows a real container from outside, with 
 ## What moves
 - **Carriage**: slides 2000 mm, up to 750 mm/s (published), so 3 s for the whole way, without ramps. 0 is the middle. An arm set on it middle on middle
   has its shoulder exactly where `src/cell/rooms/room.py` counts it.
-- **Door leaves** (closed view only): turn 0 to 260 degrees. Hinge place and angle are estimates.
+- **Door leaves** (closed view only): turn 0 to 255 degrees. Hinge place and angle are estimates.
 - **No cable chain.** The maker writes that all cables run inside the rail; tape seals close its slots. So none is drawn.
 
 ## Pieces that the room file does not have

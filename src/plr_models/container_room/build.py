@@ -210,7 +210,7 @@ def carriage(size):
     inner, floor = V["rail width"] + 4, V["rail height"] + 1.5 - V["carriage bottom"]
     wall = (deep - inner) / 2
     body = bt.extrude("carriage", [(0, 0), (wall, 0), (wall, floor), (deep - wall, floor), (deep - wall, 0), (deep, 0), (deep, high - 3),
-                                   (deep - 3, high), (3, high), (0, high - 3)], long, axis="x", edge=2, material="rail_white")
+                                   (deep - 3, high), (3, high), (0, high - 3)], long, axis="x", material="rail_white")
     (cover_x, cover_y), (along, across) = V["carriage cable cover"], V["carriage cable channels"]
     bt.seam_frame(body, cover_x, cover_y, (long / 2, deep / 2, high), "z", "y", 3, 1.2, 2)
     for a, b, n in (((long / 2 - across / 2, deep / 2 + cover_y / 2 + 3), (long / 2 - across / 2, deep + 1), 0),
@@ -292,7 +292,8 @@ def end_wall(size):
     case = bt.box("case", (front - 45, wide, high), (25, 0, 0), material="white_steel")
     recess = bt.box("recess", (300, 1870, 1239), (0, 214, 231), 60, 2, edges="x")
     bt.cut(case, recess, inside="light_grey")
-    made = [case, bt.box("dark", (4, wide - 2 * margin, high - 2), (front - 21, margin, 1), material="dark_inside"),
+    # black only behind the two gaps for the air, or it shows at the edge of the panel when the camera looks along it
+    made = [case, *[bt.box("dark", (4, wide - 2 * margin, tall), (front - 21, margin, z), material="dark_inside") for z, tall in ((1, 45), (high - gap - 5, gap - 5))],
             bt.box("left", (37, margin, high), (deep - 37, 0, 0), 1, 1, "liner"), bt.box("right", (37, margin, high), (deep - 37, wide - margin, 0), 1, 1, "liner"),
             bt.box("header", (37, wide - 2 * margin, header), (deep - 37, margin, high - header), 1, 1, "liner")]
     # two panels, with a slot for the supply air below them
@@ -351,7 +352,7 @@ def frame(size):
                 made.append(block)
     unit = long - door - ROOM["size"][0]
     inner = unit + ROOM["size"][0]                          # the plane of the closed doors' inside
-    post = 85
+    post = V["door leaf thickness"] - 1                     # the hinge blades lie over the end of the post
     for y in (0, wide - side):
         made.append(bt.box("front post", (cl, side, high - 2 * ch), (0, y, ch), 3, 1, "white_steel"))
         made.append(bt.box("rear post", (post, side, high - 2 * ch), (inner, y, ch), 3, 1, "white_steel"))
@@ -391,7 +392,7 @@ def door_front(size):
     pin_x, pin_y = HINGE[0] - ROOM["size"][0], HINGE[1] + aside
     for z in V["hinge heights above the floor"]:
         z += below
-        made.append(bt.plate("blade", (6, 210, 76), (thick, pin_y, z - 38), 6, 1, "x", material="brushed_steel"))
+        made.append(bt.plate("blade", (6, 210, 74), (thick, pin_y, z - 37), 6, 1, "x", material="brushed_steel"))
         made.append(bt.box("ear", (pin_x - thick, 14, 70), (thick, pin_y - 7, z - 35), material="brushed_steel"))
         made.append(bt.cylinder("knuckle", 13, 72, (pin_x, pin_y, z - 36), sides=20, material="brushed_steel"))
         made += [bt.screw((thick + 6, pin_y + a, z + b), "x", 7, 4) for a in (90, 140, 190) for b in (-20, 20)]
@@ -400,7 +401,7 @@ def door_front(size):
     for off in V["bar distances from the middle"]:
         y = middle - off
         made.append(bt.cylinder("bar", r, high - 30, (x, y, 15), sides=20, material="light_grey"))
-        made += [bt.box("cam", (44, 56, 34), (deep - 48, y - 28, z), 6, 2, "brushed_steel") for z in (2, high - 36)]
+        made += [bt.box("cam", (42, 56, 34), (deep - 46, y - 28, z), 6, 2, "brushed_steel") for z in (2, high - 36)]
         for z in (*V["bar guide heights above the floor"], V["hinge heights above the floor"][0], V["hinge heights above the floor"][-1]):
             made.append(bt.box("guide", (2 * r + 14, 2 * r + 12, 44), (thick - 1, y - r - 6, z + below - 22), 5, 2, "brushed_steel"))
             made += [bt.screw((thick, y + s * (r + 18), z + below), "x", 6, 4) for s in (-1, 1)]
@@ -466,7 +467,8 @@ def open_container(room):
     made = []
     for piece in [*pieces.container(room), *pieces.doors(room)]:
         if piece.name in INSIDE:
-            seen = [t for t in DRAW[piece.kind](piece.size) if t.name.split(".")[0] not in OUTSIDE]
+            shapes = [(t.name.split(".")[0], t) for t in DRAW[piece.kind](piece.size)]
+            seen = [t for name, t in shapes if (name in ("leaf", "lining") if piece.kind.startswith("door") else name not in OUTSIDE)]
             sheets = only_facing(put(seen, piece), INSIDE[piece.name])
             made += sheets if piece.name == "end_wall" else cut_off(sheets, 0)
     near, far = -40, length + V["door leaf thickness"]     # where the floor and the two end walls are cut
@@ -489,8 +491,8 @@ def open_container(room):
     return made + rims
 
 
-OUTSIDE = {"wall", "outer bead", "roof top", "case", "housing", "fan", "ring", "spoke", "control box", "display", "keys", "compressor", "receiver", "power box",
-           "pipe", "cover", "screw outside", "sticker", "air vent", "blade", "ear", "knuckle", "bar", "cam", "guide", "foot", "handle hub", "handle", "handle rest", "skin", "gasket"}
+OUTSIDE = {"wall", "outer bead", "case", "housing", "sticker", "fan", "ring", "spoke", "control box", "display", "keys", "compressor", "receiver",
+           "power box", "pipe", "cover", "screw outside", "air vent"}       # shapes of the walls that nobody sees from inside
 
 
 def closed_container(room):
@@ -528,16 +530,11 @@ def build(rooms):
 
 
 def pictures(room, drawn):
-    folder = HERE / "preview"
+    """Rail and rack. The pictures of the whole room come from PyLabRobot's viewer: only there one looks through the walls as intended."""
     things = {name: drawn[file] for name, file in pieces.files(room).items()}
-    stands = [things[s.name] for s in pieces.stands(room)]
     carriage = bt.move(bt.copy(things["carriage"]), (1000, 0, 0))
-    bt.render(folder / "room_g.png", (-32, 33), [things["container_open"], things["rail"], carriage, *stands], 1300, 800)
-    bt.render(folder / "rail.png", (-62, 28), [things["rail"], carriage], 1200, 600)
-    bt.render(folder / "rack.png", (150, 20), [things["racks_ab"], things["cooler"]], 1000, 900)
-    x, y, _ = HINGE
-    leaf = bt.turn(bt.copy(things["door_front"]), -115, "z", (x, y, 0))
-    bt.render(folder / "door_end.png", (62, 12), [things["container_closed"], things["door_back"], leaf], 1100, 800)
+    bt.render(HERE / "preview" / "rail.png", (-62, 28), [things["rail"], carriage], 1200, 600)
+    bt.render(HERE / "preview" / "rack.png", (150, 20), [things["racks_ab"], things["cooler"]], 1000, 900)
 
 
 if __name__ == "__main__":

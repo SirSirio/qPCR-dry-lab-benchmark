@@ -163,14 +163,14 @@ def test_doors_turn_about_their_hinges(data):
         p = (door.pivot.x, door.pivot.y, door.pivot.z)
         hinge = door.get_absolute_location() + door.pivot
         assert abs(hinge.y - side) == 45 and hinge.x - length == 109
-        for angle in range(0, 261, 20):
+        for angle in range(0, 256, 15):
             door.turn_to(angle)
             turned = door.rotation.get_rotation_matrix()
             now = door.get_absolute_location() + Coordinate(*[sum(turned[r][i] * p[i] for i in range(3)) for r in range(3)])
             assert (now.x, now.y, now.z) == pytest.approx((hinge.x, hinge.y, hinge.z), abs=1e-6)
         door.turn_to(90)                        # the leaf points away from the room
         assert max(door.get_absolute_location(x, y, "b").x for x in "lr" for y in "fb") > length + 1000
-        door.turn_to(260)                       # and here it lies beside the long wall
+        door.turn_to(255)                       # and here it lies beside the long wall
         middle = door.get_absolute_location("c", "c", "b")
         assert middle.x < length and not 0 < middle.y < width
 
