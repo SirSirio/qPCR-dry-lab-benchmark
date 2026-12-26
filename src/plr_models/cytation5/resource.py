@@ -19,7 +19,7 @@ from ..common.parts import Lamp, Machine, SlidingPart, TurningPart, values
 FOLDER = pathlib.Path(__file__).resolve().parent
 
 
-class Carrier(SlidingPart):
+class PlateSlide(SlidingPart):
     """The plate carrier. It pushes the light-blocking flap open; a spring closes the flap behind it."""
 
     flap: Optional[TurningPart] = None
@@ -43,7 +43,7 @@ class Cytation5(Machine):
 
     def __init__(self, name: str = "cytation5"):
         super().__init__(name, FOLDER, category="plate_reader")
-        self.carrier: Carrier = self.parts["carrier"]
+        self.carrier: PlateSlide = self.parts["carrier"]
         self.flap: TurningPart = self.parts["flap"]
         self.top_door: TurningPart = self.parts["top_door"]
         self.side_door: TurningPart = self.parts["side_door"]
@@ -55,5 +55,5 @@ class Cytation5(Machine):
 
     def _make(self, folder, entry, motion, corner):
         if entry["name"] == "carrier":
-            return Carrier(f"{self.name}_carrier", entry["size"], folder / entry["glb"], motion, f"{self.spec['name']} carrier")
+            return PlateSlide(f"{self.name}_carrier", entry["size"], folder / entry["glb"], motion, f"{self.spec['name']} carrier")
         return super()._make(folder, entry, motion, corner)

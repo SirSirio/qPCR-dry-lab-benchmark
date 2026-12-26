@@ -58,6 +58,7 @@ In the maker's own photos the carrier is only partly out (front edge 84 mm befor
 - The black slot for the rollers beside the opening is wider open than in the video; the inner corners of the door frame are sharper.
 - The front feet are 14 mm high; in the back photo they look about 5 mm higher.
 - Seen from the front, the model is about 4 mm wider than the photo at the upper corners. The corner and side photos show no such difference.
+- The lower end of the black back plate and its two lower bumpers are about 15 mm too high (seen in the overlay on the back photo). To be corrected.
 - Small stickers on the back and the text on the type plates are missing or simplified.
 
 ## Checked
