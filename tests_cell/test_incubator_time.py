@@ -74,9 +74,11 @@ async def test_our_own_limit_is_in_lab_time(start_module, monkeypatch):
     server = await asyncio.start_server(serve, "127.0.0.1", 0)
     clock = await Clock.connect(start_module("src.cell.clock.server", "--speed", "200")[1], "test")
     await clock.resume()
+    other_machine = asyncio.create_task(clock.work(100_000))      # while a machine works, lab time runs at the chosen speed
     control = IncubatorControl("incubator", f"socket://127.0.0.1:{server.sockets[0].getsockname()[1]}", clock)
     with pytest.raises(TooSlow, match="incubator"):
         await control.start({})
     assert "took longer" in control.state()["state"]
+    other_machine.cancel()
     await clock.close()
     server.close()
