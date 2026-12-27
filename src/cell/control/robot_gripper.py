@@ -10,6 +10,7 @@ import contextlib
 import io
 
 from .motions import Film, hand_on, hang
+from .robot_channels import RobotChannels
 
 TRAVEL = 290                    # mm above the deck: so high it goes from place to place; its highest is 299
 GRIP_LOW = 4                    # mm from the underside of the plate to the underside of its fingers
@@ -33,6 +34,7 @@ class RobotGripper:
         self._iswap, self._arm = self._robot.iswap, self._robot.iswap.arm
         self.picture = self._arm.resource           # the bridge with the channels and the gripper
         self._now = self._parked = self._read()
+        self.channels = RobotChannels(self._robot)
 
     def _read(self) -> tuple:
         """Where it is: x, y and height of its elbow above the deck, both angles as its drives count them, and the width of the jaws."""

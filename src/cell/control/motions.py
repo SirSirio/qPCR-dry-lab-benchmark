@@ -23,14 +23,15 @@ PICTURE = 0.033     # real seconds from one position of a moving part to the nex
 
 class Film:
     def __init__(self):
-        self._clips: list[tuple] = []       # start, end, what to do with a number from 0 to 1
+        self._clips: list[tuple] = []       # start, end, what to do with a number from 0 to 1, and the pace
+        self.pace: float | None = None      # for all that is added from now on: how fast the speed "auto" may show it, None: slowly
         self._next = 0                      # the number of the first clip that is not over
         self.seconds = 0.0
         self._rest: int | None = None       # the number of the clip before which the rest goes in
 
     def move(self, seconds: float, act, gently: bool = True) -> None:
         """`act(f)` during the next `seconds`. `gently`: it starts and stops slowly."""
-        self._clips.append((self.seconds, self.seconds + seconds, act if not gently else lambda f: act(f * f * (3 - 2 * f))))
+        self._clips.append((self.seconds, self.seconds + seconds, act if not gently else lambda f: act(f * f * (3 - 2 * f)), self.pace))
         self.seconds += seconds
 
     def do(self, act) -> None:
@@ -54,28 +55,29 @@ class Film:
         """Make the whole film exactly so long."""
         if self._rest is not None and seconds >= self.seconds:
             more = seconds - self.seconds
-            self._clips = [(start + more, end + more, act) if k >= self._rest else (start, end, act)
-                           for k, (start, end, act) in enumerate(self._clips)]
+            self._clips = [(start + more, end + more, *clip) if k >= self._rest else (start, end, *clip)
+                           for k, (start, end, *clip) in enumerate(self._clips)]
         elif self.seconds:
             faster = seconds / self.seconds
-            self._clips = [(start * faster, end * faster, act) for start, end, act in self._clips]
+            self._clips = [(start * faster, end * faster, *clip) for start, end, *clip in self._clips]
         self.seconds = seconds
         return self
 
-    def scenes(self) -> list[tuple[float, float]]:
-        """When something moves, as pairs of seconds: not in the rest. The speed "auto" passes the time between them quickly."""
-        found: list[tuple[float, float]] = []
-        for start, end, _ in self._clips:
+    def scenes(self) -> list[tuple]:
+        """When something moves, as pairs of seconds, with the pace if there is one. The speed "auto" passes the time between them quickly."""
+        found: list[tuple] = []
+        for start, end, _, pace in self._clips:
             if end > start:
-                if found and start - found[-1][1] < 0.01:
+                extra = (pace,) if pace else ()
+                if found and start - found[-1][1] < 0.01 and found[-1][2:] == extra:
                     start = found.pop()[0]
-                found.append((start, end))
+                found.append((start, end, *extra))
         return found
 
     def show(self, t: float) -> None:
         """Every clip gets its last picture, however fast time goes, and in the right order."""
         while self._next < len(self._clips) and self._clips[self._next][0] <= t:
-            start, end, act = self._clips[self._next]
+            start, end, act, _ = self._clips[self._next]
             if t < end:
                 act((t - start) / (end - start))
                 return

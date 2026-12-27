@@ -209,3 +209,23 @@ async def test_auto_comes_softly_to_the_end_of_a_work(start_clock):
         await asyncio.sleep(0.01)
     assert max(rates.values()) == 100 and all(rate < 9 for lab, rate in rates.items() if 297 < lab < 300)
     await clock.close()
+
+
+@limited
+async def test_auto_shows_more_of_the_same_at_a_middle_pace(start_clock):
+    """The robot fills a plate: the first column slowly, the others at the pace that the scene gives."""
+    clock = await Clock.connect(start_clock(200), "test")
+    await clock.set_speed("auto")
+    await clock.join()
+    await clock.resume()
+    begin = (await clock.state())["time"]
+    work, = await start_tasks(clock.work(90, scenes=[[0, 6], [6, 90, 12]]))
+    rates = []
+    while not work.done():
+        state = await clock.state()
+        rates.append((state["time"] - begin, state["rate"]))
+        await asyncio.sleep(0.01)
+    assert {rate for lab, rate in rates if 0.1 < lab < 5.9} == {FOLLOW}
+    assert {rate for lab, rate in rates if 12 < lab < 84} == {12}
+    assert all(rate <= 12 for _, rate in rates)
+    await clock.close()

@@ -45,7 +45,7 @@ class Wait:
     number: object              # the client's own number for this wait, to give up exactly this one
     done: asyncio.Future
     order: int                  # equal times wake in the order of the questions
-    scenes: list | None         # when there is something to watch, as pairs of lab times; None: all the time
+    scenes: list | None         # when there is something to watch, as pairs of lab times, some with a pace; None: all the time
 
 
 class ClockServer:
@@ -83,7 +83,7 @@ class ClockServer:
                 begin = self._lab if since is None else checked_time(since, "since")
                 scenes = message.get("scenes")
                 if scenes is not None:
-                    scenes = [[begin + checked_time(t, "scenes") for t in scene] for scene in scenes]
+                    scenes = [[*(begin + checked_time(t, "scenes") for t in scene[:2]), *(checked_time(pace, "scenes") for pace in scene[2:])] for scene in scenes]
                 return {"time": await self._wait(member, begin + seconds, True, message["wait"], scenes)}
             case "give_up":
                 wait = self._members.get(member)
@@ -111,13 +111,15 @@ class ClockServer:
 
     def _pace(self, works: list[Wait]) -> float:
         """The speed "auto". Something to watch can also begin at the end of any work, so it is slow there, too."""
-        far = self._lab - self._seen
+        far, most = self._lab - self._seen, PASS
         for wait in works:
-            if wait.scenes is None or any(begin <= self._lab < end for begin, end in wait.scenes):
+            now = [[FOLLOW]] if wait.scenes is None else [pace or [FOLLOW] for begin, end, *pace in wait.scenes if begin <= self._lab < end]
+            most = min([most, *(pace for [pace] in now)])
+            if most <= FOLLOW:
                 self._seen = self._lab
                 return FOLLOW
-            far = min(far, wait.until - self._lab, *(begin - self._lab for begin, _ in wait.scenes if begin > self._lab))
-        return min(FOLLOW + SOFT * max(far, 0), PASS)
+            far = min(far, wait.until - self._lab, *(begin - self._lab for begin, _, *pace in wait.scenes if begin > self._lab and not pace))
+        return min(FOLLOW + SOFT * max(far, 0), most)
 
     def _first_wait(self) -> tuple | None:
         """(member, wait) of the one who is to be woken next."""

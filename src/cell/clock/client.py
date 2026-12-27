@@ -97,7 +97,7 @@ class Clock:
         A mock that answers "started" and works on in the background: let the task that works `join`
         before the answer goes out. Otherwise the program may fall asleep first, and the clock jumps.
 
-        `scenes`: when there is something to watch, as pairs of seconds after the beginning. Without it: all the time. It only counts
+        `scenes`: when there is something to watch, as pairs of seconds after the beginning; a third number: a pace for "auto". Without it: all the time. It only counts
         for the speed "auto", which passes the rest quickly.
         """
         return await self._wait("work", seconds=seconds, since=since, scenes=scenes)

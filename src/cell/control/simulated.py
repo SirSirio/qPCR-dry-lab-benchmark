@@ -516,13 +516,23 @@ class StandInsInTheRoom:
         try:
             if op == "carry":
                 await self._carry(machine, src, dst, seconds)
+            elif op == "work":
+                await self._pipette(seconds)
             else:
-                await self._clock.work(seconds, scenes=[])          # for example, the robot pipettes: only the time passes
-                if op == "new":
-                    self._room.add(plate, place)
+                await self._clock.work(seconds, scenes=[])
+                self._room.add(plate, place)            # "new"
         except (NothingThere, PlaceTaken) as error:
             return {"result": str(error), "stand_in": True}
         return {"result": "done", "stand_in": True}
+
+    async def _pipette(self, seconds: float) -> None:
+        """The robot has run the steps already, without time. Now it takes the time, and its channels are seen at work."""
+        gripper = self._room.gripper
+        film = gripper.channels.pipette(self._machines["robot"].commands, seconds) if gripper else Film()
+        try:
+            await play(self._clock, seconds, film.show, self._room.watched, film.scenes())
+        finally:
+            film.show(seconds)                  # also after an error: no channel stays half-way
 
     async def _carry(self, machine: str, src: str, dst: str, seconds: float) -> None:
         """The model of the machine plays it, and then the plate is there."""

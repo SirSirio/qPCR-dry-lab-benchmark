@@ -213,6 +213,7 @@ class Robot(StandIn):
     def __init__(self, address: str, lab):
         super().__init__(address, lab)
         self._pipetting = Pipetting(self._messages.received)
+        self.commands: list[tuple] = []         # what the channels do now, for the picture: see `QuietRobot`
 
     async def take_in(self, plate: str | None = None) -> None:
         """From "robot.in" to the first free place of the deck. Without a name: the plate that is there."""
@@ -259,11 +260,11 @@ class Robot(StandIn):
             await self._lab.to_the_end(self._pipette(steps))
 
     async def _pipette(self, steps) -> None:
-        commands = await self._timed("pipetting", 0, self._run(steps))
-        seconds = self._times["pipette_96_wells"] * commands / COMMANDS_PER_PLATE
+        self.commands = await self._timed("pipetting", 0, self._run(steps))
+        seconds = self._times["pipette_96_wells"] * len(self.commands) / COMMANDS_PER_PLATE
         await self._timed("pipetting", seconds, self._send("work", seconds=seconds))
 
-    async def _run(self, steps) -> int:
+    async def _run(self, steps) -> list[tuple]:
         IN_STEPS.set(True)          # `within` runs this in a task of its own, so it ends with the steps
         return await self._pipetting.run(steps, self._on_deck())
 
