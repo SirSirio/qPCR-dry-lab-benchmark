@@ -63,8 +63,10 @@ This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The add
 | above the list | why the run failed, with the line of your file |
 
 - **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
-  work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer. PyLabRobot does not draw the pipetting
-  robot's own gripper, so there the plate glides alone. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
+  work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer, the pipetting robot's own
+  gripper. Its eight channels stand still while it pipettes. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
+- **Trays that stand out** are no mistake: a reader, the sealer or the capper that waits for a plate has its tray outside. It goes in for the work and comes out
+  again. The real machines can wait like that too; that a reader shuts its tray in between, against dust and light, is not in our program.
 - **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
 - A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
   also ends when that one has to wait for another.

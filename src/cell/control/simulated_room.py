@@ -11,14 +11,12 @@ There are two trees of the same space. `tree` is what people see: the 3D models 
 `unseen` is for the collision check: the solid pieces of everything that has a model, as boxes, and nothing to click on.
 """
 
-import math
-
 from pylabrobot.brooks.precise_flex.resource_model.pf400_manipulator import SHOULDER_AXIS
 from pylabrobot.hamilton.star import STARlet
 from pylabrobot.legacy.centrifuge import Centrifuge
 from pylabrobot.legacy.storage import Incubator
 from pylabrobot.legacy.storage.cytomat.racks import cytomat_c2_tower_shaker_23mm_16
-from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder
+from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder, Tip
 from pylabrobot.resources.hamilton import hamilton_96_tiprack_300uL_filter
 from pylabrobot.resources.nest import nest_1_troughplate_195000uL_Vb
 from pylabrobot.visualizer3D.facility import Facility
@@ -32,9 +30,10 @@ from ..rooms.machines import box_in_the_room, turn_of
 from ..rooms.room import CARRIAGE_START, GRIP_ABOVE_SEAT, HEIGHT_AT_Z0, JAW_WIDTH, RAIL_Y, Room
 from .incubator import SIZE, new_plate
 from .machine_models import SHUT_DOOR, TRAYS, solid_shape, stand_up
-from .motions import hand_on
+from .motions import hand_on, hang
 from .pipetting import carriers
 from .places import SLOTS, STORES, is_bucket
+from .robot_gripper import RobotGripper
 
 LONG, SHORT = PLATE_LONG, PLATE_SHORT       # mm, the sides of a plate
 NEAR = 2                        # mm: so far the gripper may be from the plate, or the plate from the place
@@ -83,6 +82,7 @@ class SimulatedRoom:
         self.room, self.centrifuge = room, centrifuge
         self.tree, self.unseen = Facility("room", *room.size), Facility("unseen", *room.size)
         self.watched = False                    # True: somebody looks at the tree, so everything moves in small steps
+        self.gripper: RobotGripper | None = None
         self.pictures: list[Resource] = []      # what the collision check leaves out, because its solid pieces are in `unseen`
         self.solids: dict[str, tuple] = {}
         self._at_door: str | None = None
@@ -155,6 +155,9 @@ class SimulatedRoom:
         x, y, z, wide, deep, _ = box = self.room.boxes[name]
         self._solid(name, box)
         thing = supply(name)
+        if tips := [part for part in thing.get_all_children() if isinstance(part, Tip)]:        # they reach down to the shelf, not through it
+            thing.location = Coordinate.zero()
+            z -= min(tip.get_absolute_location("c", "c", "b").z for tip in tips)
         rack = next(rack for rack in self.pictures if x >= rack.location.x and x + wide <= rack.location.x + rack.get_size_x()
                     and y >= rack.location.y and y + deep <= rack.location.y + rack.get_size_y())
         middle = Coordinate(x + (wide - thing.get_size_x()) / 2, y + (deep - thing.get_size_y()) / 2, z)
@@ -246,6 +249,15 @@ class SimulatedRoom:
         plates = self.robot.get_resource(f"{prefix}plates")
         self._nests |= {f"robot.deck{k + 1}": site for k, site in plates.sites.items()}
 
+    async def watch(self) -> None:
+        """Somebody is going to look: from now on everything moves in small steps, and the pipetting robot gets its gripper."""
+        if not self.gripper:
+            gripper = RobotGripper(self.robot)
+            await gripper.draw()
+            self.pictures.append(gripper.picture)       # the check must find the same with a viewer and without
+            self.gripper = gripper
+        self.watched = True
+
     # ---- the arm
 
     def add_arm(self, arm: Resource, hand: Resource) -> None:
@@ -315,7 +327,7 @@ class SimulatedRoom:
         """The jaws close here. A plate between them now hangs in the hand. Returns its width there, None without a plate."""
         plate, width = self.between_jaws(x, y, height, direction)
         if plate:
-            self._hang(plate)
+            hang(plate, self._hand)
         return width
 
     def between_jaws(self, x: float, y: float, height: float, direction: float) -> tuple[Plate | None, float | None]:
@@ -359,15 +371,6 @@ class SimulatedRoom:
         machine, _, inner = place.partition(".")
         if machine in TRAYS:
             (self._inside.add if inner else self._inside.discard)(machine)
-
-    def _hang(self, plate: Plate) -> None:
-        """The plate becomes a part of the hand, without moving in the room."""
-        turned, plate_turned = self._hand.get_absolute_rotation().z, plate.get_absolute_rotation().z
-        away = plate.get_absolute_location() - self._hand.get_absolute_location()
-        c, s = math.cos(math.radians(turned)), math.sin(math.radians(turned))
-        plate.unassign()
-        plate.rotate_to(z=plate_turned - turned)
-        self._hand.assign_child_resource(plate, Coordinate(away.x * c + away.y * s, away.y * c - away.x * s, away.z))
 
     # ---- places
 

@@ -12,6 +12,7 @@ faster, one that is too short gets a rest where the machine measures, seals or w
 """
 
 import asyncio
+import math
 
 from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder
 
@@ -103,6 +104,16 @@ def hand_on(plate: Plate, holder) -> None:
     holder.assign_child_resource(plate)
 
 
+def hang(plate: Plate, hand: Resource) -> None:
+    """The plate becomes a part of the hand of a robot, without moving in the room."""
+    turned, plate_turned = hand.get_absolute_rotation().z, plate.get_absolute_rotation().z
+    away = plate.get_absolute_location() - hand.get_absolute_location()
+    c, s = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+    plate.unassign()
+    plate.rotate_to(z=plate_turned - turned)
+    hand.assign_child_resource(plate, Coordinate(away.x * c + away.y * s, away.y * c - away.x * s, away.z))
+
+
 # ---- incubators and freezer
 
 def transport(model, way) -> Film:
@@ -167,33 +178,4 @@ def treat(machine: str, model, job: str = "") -> Film:
         film.wait()
         go(True, seconds("tray") + seconds("door"))
         film.do(lambda: model.show_state("ready"))
-    return film
-
-
-# ---- a plate in a gripper that PyLabRobot does not draw
-
-def glide(plate: Plate, holder, height: float = 60) -> Film:
-    """The pipetting robot's own gripper: up, over, down. The plate hangs in the room meanwhile."""
-    film = Film()
-    root = plate.get_root()
-    start = plate.get_absolute_location()
-    goal = holder.get_absolute_location("c", "c", "b") - plate.get_absolute_location("c", "c", "b") + start
-    top = max(start.z, goal.z) + height
-
-    def loose():
-        turned = plate.get_absolute_rotation().z
-        plate.unassign()
-        plate.rotate_to(z=turned)
-        root.assign_child_resource(plate, start)
-
-    def to(a: Coordinate, b: Coordinate):
-        def act(f):
-            plate.location = a + Coordinate((b.x - a.x) * f, (b.y - a.y) * f, (b.z - a.z) * f)
-        return act
-    film.do(loose)
-    film.wait()
-    for seconds, a, b in ((2, start, Coordinate(start.x, start.y, top)),
-                          (5, Coordinate(start.x, start.y, top), Coordinate(goal.x, goal.y, top)), (2, Coordinate(goal.x, goal.y, top), goal)):
-        film.move(seconds, to(a, b))
-    film.do(lambda: hand_on(plate, holder))
     return film

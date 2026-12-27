@@ -38,7 +38,7 @@ from .centrifuge import DOOR_CLOSED, DOOR_OPEN, CentrifugeControl
 from .collisions import ArmWatch
 from .incubator import IncubatorControl
 from .messages import MessageLog, quietly
-from .motions import PICTURE, Film, glide, hand_on, play, transport, treat
+from .motions import PICTURE, Film, hand_on, play, transport, treat
 from .places import STORES
 from .simulated_room import GRIPPER_BELOW_WRIST, NothingThere, PlaceTaken, SimulatedRoom
 from .standins import stand_ins
@@ -94,7 +94,10 @@ class Simulation:
             viewer.found, viewer.say, viewer.step_of = self.watch.findings, self.watch.text, self.watch.step_of
         for addon in addons:                # screen/run_panel.py
             viewer.add(addon)
-        self._arm.watched = self.room.watched = True
+        await self.room.watch()
+        self._arm.watched = True
+        if self.watch:
+            self.watch.add_arm(self._arm.device)        # once more: it must know the parts that have come
         with contextlib.redirect_stdout(io.StringIO()):         # it prints its address; who opens the browser does that
             await viewer.start()
         return viewer
@@ -526,8 +529,8 @@ class StandInsInTheRoom:
             return transport(model, model.fetch(stack, -STACKER_REACH, STACKER_SEAT, room.nest(dst)))
         if src == f"{dst}.inside":              # it worked on the plate, and hands it out again
             return treat(machine, model, self._machines[machine].state()["state"])
-        if machine == "robot":                  # with its own gripper, which PyLabRobot does not draw
-            return glide(plate, room.nest(dst))
+        if machine == "robot":                  # with its own gripper
+            return room.gripper.carry(plate, room.nest(dst)) if room.gripper else Film()
         return Film()
 
 
