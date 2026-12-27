@@ -22,6 +22,9 @@ try {
   const { isBare, makeBlocks, stopsClick } = await import("./blocks.js");
   const { makeViews } = await import("./views.js");
   const { followCamera } = await import("./window.js");
+  const { keepSidePanel } = await import("./side_panel.js");
+
+  keepSidePanel(); // before the first view: the picture is wider without the panel
 
   light = makeLight();
   const parts = [followCamera, makeMerged(), makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
