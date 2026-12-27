@@ -50,6 +50,7 @@ class PageServer:
 
     def __init__(self, lab, note: str = ""):
         self.url, self._note = "", note
+        self.viewer_url = ""                # PyLabRobot's viewer beside this page, if there is one
         self.steps = None                   # workflow/steps.py; then a player can stop between two steps
         self._lab = lab
         self._run, self._message = "waiting", "The lab is ready."
@@ -222,6 +223,11 @@ class PageServer:
             return asyncio.run_coroutine_threadsafe(look(), self._loop).result(SILENT_AFTER)
         except concurrent.futures.TimeoutError:             # the experiment holds the whole program, for example with time.sleep
             return {**self._short(), "run": "silent"}
+
+    @property
+    def last_state(self) -> dict:
+        """What the lab said at the last look, see `Lab.state`. For other threads: it is never changed, only replaced."""
+        return self._state
 
     def _short(self) -> dict:
         return {"run": self._run, "message": self._message if self._run in OVER else "",

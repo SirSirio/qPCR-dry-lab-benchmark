@@ -4,19 +4,22 @@
 import * as THREE from "three";
 
 import * as drawn from "/drawn.js";
-import { view, renderer } from "/renderer.js";
+import { view, renderer, viewportEl } from "/renderer.js";
 import { invalidate, qualityNow } from "/frame.js";
 import { world } from "/world.js";
 
 const EXPOSURE = 1.0;
-const SURROUNDINGS = 0.38; // the light from all sides
-const LAMP = 1.95;
+const SURROUNDINGS = 0.52; // the light from all sides
+const LAMP = 2.6;
 const LAMP_FROM = new THREE.Vector3(-0.75, -0.5, 1.35); // over the left shoulder of somebody who stands in front of the room
-const FROM_BEHIND = 0.6; // for the sides that the lamp does not reach
+const FROM_BEHIND = 0.9; // for the sides that the lamp does not reach
 const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
-const AT_CAMERA = 0.5;
+const AT_CAMERA = 1.2;
 const SHADOW_PIXELS = 2048;
-const SHADOW_EVERY_MS = [90, 200, 400]; // while something moves, for the three steps of quality of the viewer
+const STILL_MS = 500;
+const TOO_SLOW_MS = 19.5;
+const POINTS = [0.85, 0.75, 0.65]; // of one pixel of the page, for a slow computer on the viewer's three steps of quality
+const SHADOW_EVERY_MS = [120, 200, 400]; // while something moves, for the three steps of quality of the viewer
 
 /** A white room with large lamps, made in code. Up is z, as in the lab. */
 function studio() {
@@ -28,9 +31,9 @@ function studio() {
     room.add(wall);
   };
   const box = new THREE.BoxGeometry();
-  add(box, 0.55, [0, 0, 2], [20, 20, 10]); // the walls
-  add(box, 0.42, [0, 0, -2.9], [19.8, 19.8, 0.1]); // the floor throws less back
-  add(box, 5, [-2, -2, 6.8], [9, 5, 0.1]); // the large lamp above
+  add(box, 0.9, [0, 0, 2], [20, 20, 10]); // the walls
+  add(box, 0.6, [0, 0, -2.9], [19.8, 19.8, 0.1]); // the floor throws less back
+  add(box, 4, [-2, -2, 6.8], [9, 5, 0.1]); // the large lamp above
   add(box, 3, [5, 4, 6.8], [5, 5, 0.1]);
   add(box, 3.2, [-9.8, -1, 2.5], [0.1, 6, 5]); // a tall one on the left: the bright line on steel and glass
   add(box, 1.8, [3, -9.8, 2], [5, 0.1, 5]);
@@ -71,12 +74,14 @@ export function makeLight() {
   view.add(lamp, lamp.target, second);
 
   let known = null;
+  const points = fewerPoints();
   let state = "";
   let last = 0;
   const light = () => {
     // On its lowest step of quality the viewer takes the surroundings away. Metal shows nothing else, so it would turn black. They cost
     // little (see README.md), so they stay, and the picture looks the same on every step.
     view.environment ??= view.userData.roomEnvironment;
+    points();
     if (known !== drawn.meshes) {
       known = drawn.meshes;
       reach(lamp);
@@ -91,6 +96,46 @@ export function makeLight() {
   };
   light.again = () => (state = "");
   return light;
+}
+
+/**
+ * How many points are drawn is what costs a small graphics chip most. So while something moves, a computer that does not reach some 50 frames
+ * per second draws fewer; and as soon as nothing moves, the picture is drawn once with all points. The viewer's own lower steps of quality,
+ * for still slower computers, changed on a normal screen nothing but the reflections, which stay here. They take away points now, too.
+ */
+function fewerPoints() {
+  const all = renderer.getPixelRatio();
+  let step = all; // so many are drawn while something moves
+  let last = 0; // when the last frame was drawn
+  let still = false; // the picture that stands there has all points
+  let slow = false;
+  let between = 0; // ms between two frames, on average
+  let counted = 0;
+  const draw = (points) => {
+    renderer.setPixelRatio(points);
+    renderer.setSize(viewportEl.clientWidth || 1, viewportEl.clientHeight || 1);
+  };
+  setInterval(() => {
+    if (still || step === all || performance.now() - last < STILL_MS) return;
+    still = true;
+    last = Infinity; // the next frame is this one, and not a movement
+    draw(all);
+    invalidate();
+  }, STILL_MS / 2);
+  return () => {
+    const now = performance.now();
+    const moves = last !== Infinity;
+    if (moves && now - last < 100) {
+      between += (now - last - between) / Math.min(++counted, 60);
+      slow ||= counted > 180 && between > TOO_SLOW_MS;
+    }
+    last = now;
+    const wanted = qualityNow() > 0 ? POINTS[qualityNow()] : slow ? all * POINTS[0] : all;
+    if (wanted === step && !(still && moves)) return;
+    step = wanted;
+    still = false;
+    draw(step);
+  };
 }
 
 /** The lamp lights the whole room, and its shadow picture is just as large as the room. */

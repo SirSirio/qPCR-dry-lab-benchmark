@@ -116,14 +116,19 @@ def test_run_again_takes_the_file_as_it_is_now(command, write):
     run = command(path, "--simulated", "--viewer", "--speed", "200")
     panel = Panel(run)
     assert "not over yet" in panel.send(type="again")
+    panel.send(type="speed", value=100)
     panel.send(type="start")
     panel.until("finished")
     path.write_text("async def main(lab) oh no", encoding="utf-8")
     assert "not correct Python" in panel.send(type="again") and panel.state()["run"] == "finished"
     path.write_text(THREE.replace("600", "1200"), encoding="utf-8")
+    old = panel.state()["address"]
     assert panel.send(type="again") == ""
     second = Panel(run)
-    assert second.address != panel.address and second.until("waiting")["steps"][1]["text"] == "Wait 20 min"
+    state = second.until("waiting")
+    assert second.address == panel.address and state["steps"][1]["text"] == "Wait 20 min"       # so the page that is open shows it ...
+    assert state["address"].startswith(second.address) and state["address"] != old              # ... and sees that it must load itself anew
+    assert state["speed"] == 100
     run.press_ctrl_c()
     assert "Traceback" not in run.end()[1] and run.nothing_left()
 

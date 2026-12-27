@@ -16,7 +16,7 @@ from pylabrobot.visualizer3D import Viewer3D
 from src.cell.screen.lab_look import LAB_LOOK
 from src.plr_collisions.front import Front
 from src.plr_look import View, better_look
-from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, PICK_SOLID, STATIC
+from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, PICK_SOLID, STATIC, TWICE_STAYS
 from tests_cell.test_machines_stand import make
 
 IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)";', re.MULTILINE)
@@ -90,3 +90,10 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["block"] == ["block", 1000]
     assert seen["behind"] == ["machine", 1600]
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
+
+
+async def test_one_click_is_enough_and_the_double_click_stays(front):
+    tools = await get(front, "/tools.js")
+    assert ONE_CLICK in tools and TWICE_STAYS in tools
+    for name in ("pick(event)", "select(hit.index, true)", "viewHelper.handleClick(event)"):
+        assert name in tools, name

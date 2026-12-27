@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import http.server
 import json
+import os
 import mimetypes
 import threading
 import urllib.error
@@ -40,11 +41,14 @@ class Addon:
 
 
 class Front:
-    """`data`, `order` and `changes` of the additions are called from another thread."""
+    """`data`, `order` and `changes` of the additions are called from another thread.
+
+    The environment variable PLR_FRONT_PORT gives the port when nobody else does: so a page that is open finds a program that was started again.
+    """
 
     def __init__(self, viewer: Viewer3D, addons: Optional[List[Addon]] = None, port: int = 0):
         self.viewer, self.addons = viewer, list(addons or [])
-        self._port = port
+        self._port = port or int(os.environ.get("PLR_FRONT_PORT", 0))
         self._server: Optional[http.server.ThreadingHTTPServer] = None
 
     @property

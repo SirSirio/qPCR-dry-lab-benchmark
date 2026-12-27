@@ -10,7 +10,14 @@
 #plr-look-views > :focus-visible { outline: 2px solid #1a4b8c; outline-offset: -2px; }
 /* The house stands on dark machines, too. */
 #home-button { opacity: 1; background: rgba(255, 255, 255, 0.85); }
+/* PyLabRobot's box with numbers about the page. The last entry of the menu shows it. */
+body:not(.plr-look-numbers) #stats-panel { display: none; }
+body.plr-look-numbers #stats-panel { display: block !important; bottom: 96px; }
+body.plr-preparing .dt-panel { visibility: hidden; }
 #plr-look-preparing {
   position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: #dfe5ea; color: #555;
   font-size: 15px; font-variant-numeric: tabular-nums;
 }
+/* Blurred glass over a picture that changes all the time: the browser must blur it anew in every frame. Nobody sees a difference to plain white. */
+main > *, main .tool-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+#scale-bar { background: rgba(255, 255, 255, 0.7); }

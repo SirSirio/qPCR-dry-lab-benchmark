@@ -346,9 +346,11 @@ def end_wall(size):
             bt.box("header", (37, wide - 2 * margin, header), (deep - 37, margin, high - header), 1, 1, "trim")]
     # two panels, with a slot for the supply air below them
     low, middle, top = 40, high - seam, high - gap
-    for a, b in ((low, middle - 2.5), (middle + 2.5, top)):
-        made.append(bt.box("panel", (18, wide - 2 * margin - 6, b - a), (front, margin + 3, a), 2, 1, "panel_white"))
+    for a, b in ((low, middle), (middle, top)):
+        made.append(bt.box("panel", (20, wide - 2 * margin, b - a), (front, margin, a), 2, 1, "panel_white"))
         made += [bolt((deep - 2, margin + 40 + i * (wide - 2 * margin - 80) / 3, z), "x", 7, 1.5) for i in range(4) for z in (a + 25, b - 25)]
+    # the joint of the panels is a dark line on them: through a real one, the camera would see the sky
+    made.append(bt.box("dark", (0.6, wide - 2 * margin, 5), (deep - 0.3, margin, middle - 2.5), material="groove"))
     slot = gap - header
     made += [bt.box("grille", (16, wide - 2 * margin, 3), (front - 8, margin, top + (i + 0.5) * slot / 5), material="trim") for i in range(5)]
     # outside, from the maker's front view: blue housing with fan and control box, compressor and power box below
@@ -509,7 +511,10 @@ def open_container(room):
         if piece.name in INSIDE:
             shapes = wall(piece.size, flat=True) if piece.kind == "wall" else DRAW[piece.kind](piece.size)
             seen = [t for t in shapes if t.name.split(".")[0] in SEEN_INSIDE[piece.kind]]
-            sheets = only_facing(put(seen, piece), INSIDE[piece.name])
+            sloped = [t for t in seen if t.name.split(".")[0] in ("strip", "bead")]
+            # Of all others only what looks straight into the room. A rounded edge of 2 mm also looks a little upwards: seen from above the
+            # wall, where the wall itself is not drawn, it would hang there as a thin bright line.
+            sheets = only_facing(put(sloped, piece), INSIDE[piece.name]) + only_facing(put([t for t in seen if t not in sloped], piece), INSIDE[piece.name], 0.75)
             made += sheets if piece.name == "end_wall" else cut_off(sheets, 0)
     near, far = -37, length + V["door leaf thickness"]      # where the floor is cut
     ground = pieces.container(room)[0]

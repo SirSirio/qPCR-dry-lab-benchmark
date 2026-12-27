@@ -56,6 +56,7 @@ def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private:
             return show_list()
         while (code := run(wanted, runs, private)) == AGAIN:
             print("\nOnce more, with the file as it is now.\n", flush=True)
+            take_over(wanted)
         return code
     except ExperimentError as error:
         print(error, file=sys.stderr)
@@ -66,6 +67,13 @@ def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private:
     finally:
         if signal.getsignal(signal.SIGINT) is only_once:
             signal.signal(signal.SIGINT, before)
+
+
+def take_over(wanted: argparse.Namespace) -> None:
+    """The next run has the speed that the player chose last, and the address of the page that is open: so that page shows it, too."""
+    told = json.loads((wanted.folder / "again.json").read_text(encoding="utf-8"))
+    wanted.speed = told["speed"] or wanted.speed
+    os.environ.update({"CELL_LAB_ONCE_MORE": "1", "PLR_FRONT_PORT": str(told["port"])})
 
 
 def only_once(*_) -> None:
@@ -121,6 +129,7 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
                               "Add --simulated")
     name = experiment.path.stem
     folder, private_folder = (new_folder(where, name + "-simulated" * wanted.simulated) for where in (runs, private))
+    wanted.folder = folder
     print(f"{name} in room {room.upper()}, speed {wanted.speed:g}{', simulated' * wanted.simulated}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)
     with Supervisor(private_folder) as processes:
         try:

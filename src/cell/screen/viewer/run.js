@@ -2,6 +2,8 @@
 // are those of the older qPCR model (src/twin/static/overlay.js). It only shows what the program says, four times a second, and sends
 // what the player presses; see run_panel.py. There is no Stop: Ctrl-C in the terminal ends the run.
 
+import "./info.js";
+
 const ASK_MS = 250;
 const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200];
 
@@ -26,11 +28,14 @@ const STATE = {
   failed: "Failed",
   silent: "No answer",
   gone: "Program ended",
+  again: "Starting again",
 };
 const OVER = ["finished", "failed"];
 const SILENT =
   "The program does not answer just now. It is busy with something in your file. Is there a time.sleep? It stops the whole lab: write await lab.sleep(...) instead.";
-const GONE = "This run is over, and its program has ended. If you pressed Run again, the new run has a page of its own.";
+const GONE = "This run is over, and its program has ended.";
+const STARTS_AGAIN = "The lab starts once more. This page shows it as soon as it stands.";
+const START_MS = 90000; // so long we wait for it
 const ICON_PLAY = "M7 4.5v15l12-7.5z";
 const ICON_PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
 
@@ -68,7 +73,7 @@ const panel = made(`
     <div id="lab-message" class="lab-message" role="alert" hidden></div>
     <p id="lab-note" class="lab-note" hidden></p>
     <ol id="lab-steps" class="lab-steps"></ol>
-    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
+    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br>Click a machine: what it is, and what it does now.<br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
   </aside>`);
 const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
 document.body.classList.add("lab-panel", "lab-list-open");
@@ -115,7 +120,7 @@ function drawBar() {
   const live = going || run.run === "waiting" || run.run === "paused";
   const over = OVER.includes(run.run);
   play.lastElementChild.textContent = going ? "Pause" : over ? "Run again" : "Play";
-  play.title = over ? "Start the same command once more, with your file as it is now. A new page opens" : "Space";
+  play.title = over ? "Start the same command once more, with your file as it is now, on this page" : "Space";
   play.querySelector("path").setAttribute("d", going ? ICON_PAUSE : ICON_PLAY);
   allow(play, (live || over) && !preparing());
   allow(step, live && !preparing() && run.run !== "stepping");
@@ -142,7 +147,7 @@ function drawBar() {
 
 // Why the run ended, or stopped somewhere else than it was told. The first line is the sentence, the others help.
 function drawMessage() {
-  const text = run.run === "silent" ? SILENT : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
+  const text = run.run === "silent" ? SILENT : run.run === "again" ? STARTS_AGAIN : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
   if (text === told) return false;
   told = text;
   message.hidden = !text;
@@ -203,7 +208,7 @@ function details(s) {
     return `<p class="lab-remark">${esc(text)}</p><button class="lab-btn" type="button" data-key="look" data-look="${esc(text)}">Look at it</button>`;
   });
   if (s.trouble && s.status === "waiting") problems.push(`<p class="lab-problem">${esc(s.trouble)}</p>`);
-  const live = !["finished", "failed", "gone", "silent"].includes(run.run);
+  const live = !["finished", "failed", "gone", "again", "silent"].includes(run.run);
   const button = !live || s.status !== "waiting" || s.next ? "" : s.target
     ? '<button class="lab-btn" type="button" data-key="go" data-go="resume">Do not stop here</button>'
     : `<button class="lab-btn" type="button" data-key="go" data-go="${s.id}" title="Stop before this step begins">Run to here</button>`;
@@ -223,14 +228,25 @@ function draw(now) {
 // ---- asking and sending
 
 let asking = Promise.resolve();
+let address = ""; // of this run, with its key. Another one: the program was started again
+let pressedAgain = -Infinity;
 const ask = () => {
-  asking = asking.then(async () => draw(await (await fetch("/run/state.json")).json()));
+  asking = asking.then(async () => {
+    const now = await (await fetch("/run/state.json")).json();
+    if (address && now.address && now.address !== address) {
+      history.replaceState(null, "", now.address);
+      return location.reload();
+    }
+    address ||= now.address;
+    draw(now);
+  });
   return asking;
 };
 
 async function send(order) {
   const answer = await fetch("/run/order", { method: "POST", body: JSON.stringify(order) });
   const { problem } = await answer.json();
+  if (order.type === "again" && !problem) pressedAgain = performance.now();
   if (problem) {
     announcer.textContent = problem;
     told = "";
@@ -299,7 +315,8 @@ for (;;) {
     await ask();
   } catch {
     asking = Promise.resolve();
-    if (run) draw({ ...run, run: "gone" }); // the page keeps its last picture
+    // The page keeps its last picture.
+    if (run) draw({ ...run, run: performance.now() - pressedAgain < START_MS ? "again" : "gone" });
   }
   await new Promise((done) => setTimeout(done, ASK_MS));
 }

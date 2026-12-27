@@ -70,7 +70,7 @@ This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The add
 - **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
 - A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
   also ends when that one has to wait for another.
-- **Run again** appears after the end. It starts the same command with your file as it is now, so you can change the file first. A new page opens.
+- **Run again** appears after the end. It starts the same command with your file as it is now, so you can change the file first. The page stays the same, and so does the speed that you have chosen.
 - Going back is not possible, and there is no Stop. Ctrl-C in the terminal ends the run.
 - **The list is made before the run:** your file is tried out once, without machines and in no time. This has no effect on the run: it happens in a program
   and in a folder of its own. Only what you write to a file with its *full* path, or send to the internet, happens twice. To prevent that:

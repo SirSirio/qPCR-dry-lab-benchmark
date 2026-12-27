@@ -20,6 +20,7 @@ collision, 75 the player wants it once more (the starter does that), 130 stopped
 import argparse
 import asyncio
 import gc
+import json
 import linecache
 import logging
 import os
@@ -29,6 +30,7 @@ import signal
 import sys
 import traceback
 import warnings
+from urllib.parse import urlsplit
 
 from ..clock.client import Clock
 from ..control.arm import CollisionAhead
@@ -41,6 +43,8 @@ from .experiment import EXPERIMENTS, Experiment, ExperimentError, place
 DONE, MACHINE_FAILED, MISTAKE, COLLISION, AGAIN, STOPPED = 0, 1, 2, 3, 75, 130
 CELL = pathlib.Path(__file__).resolve().parents[1]
 PYTHON = (sys.prefix, sys.base_prefix)      # Python itself and all installed packages
+AGAIN_FILE = "again.json"       # in the run folder: what the next run takes over from this one
+ONCE_MORE = "CELL_LAB_ONCE_MORE"        # environment variable: this run was started from the page of the one before
 START_SPEED = 200       # nobody has to watch the machines while they start
 
 
@@ -103,7 +107,11 @@ class Workflow:
             viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps, self.run_again), LAB_LOOK)
         try:
             if viewer:
-                open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # with a play button of its own
+                page.viewer_url = viewer.url
+                if ONCE_MORE in os.environ:         # the page that pressed "Run again" is still open, and goes there by itself
+                    print(f"PyLabRobot's own viewer is at {viewer.url}")
+                else:
+                    open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # with a play button of its own
                 print(f"The lab is shown at {page.url}\nPress Play in the viewer, or Start on the page.")
             else:
                 open_in_browser(page.url)           # prints the address, too
@@ -116,7 +124,11 @@ class Workflow:
             await asyncio.wait(ways_out, return_when=asyncio.FIRST_COMPLETED)
             for task in ways_out:
                 task.cancel()
-            return AGAIN if self.again.is_set() and not self.stop.is_set() else code
+            if self.again.is_set() and not self.stop.is_set():
+                told = {"speed": page.last_state.get("speed"), "port": urlsplit(viewer.url).port if viewer else 0}
+                pathlib.Path(self.wanted.folder, AGAIN_FILE).write_text(json.dumps(told), encoding="utf-8")
+                return AGAIN
+            return code
         finally:
             if viewer:
                 await viewer.stop()

@@ -9,7 +9,7 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 | `floor.js` | Background, and a floor that fades into it. Its squares are those of the viewer's scale bar |
 | `blocks.js` | Things without a 3D model: solid, with a soft edge and their name. Things with a model: no box, no lines |
 | `prepare.js` | Holds the picture back until all models are here and all programs of the graphics card are built |
-| `pick.js` | What is under the mouse, by the drawn shape |
+| `pick.js`, `click.js` | What is under the mouse, by the drawn shape; one click selects it |
 | `merge.js` | Makes one thing to draw out of the many meshes of a model |
 | `views.js`, `sight.js` | The first view, the menu of all machines, and the search for a side from which nothing stands in the way |
 
@@ -22,6 +22,12 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 - **A click takes what one sees.** The viewer looks at boxes, and the box of a rack is mostly air, so a click on a machine took the rack in
   front of it. Now the drawn shape counts, and glass lets the click pass. For this, two lines of the viewer's page are changed on the way to
   the browser: `PICK` and `HITS` in `look.py`.
+- **One click selects**, a click into the empty takes the selection away. The viewer needs a double click for that, and nobody finds it. The
+  double click is still there: it takes the part under the mouse when its machine is selected.
+- **White is white.** The photos of the makers show white housings at 235 to 245 of 255. Our upright sides were at 150 to 175, because the lamp
+  hangs above. They have more light from the room and from the camera now: 205 to 230 upright, up to 248 on top, and nothing is burnt out.
+- **Quiet at first:** the rings around the pipetting channels (button on the left), the box with numbers (last entry of the menu), and the thin
+  coloured lines at the reference points of moving parts are off.
 - **First the picture, then Play.** With an empty cache the graphics card needs seconds for its programs, and the page stood still for 2 to 5 s
   in the middle of the first movement. Now the page says "Preparing the picture ..." for some seconds, and then nothing stands still.
 - **Follow the plate** is a choice in the menu and off at first. It goes along with the plate that was moved last. While somebody holds the
@@ -29,7 +35,7 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
 - **Shadows are drawn again only when something has moved**, at most 11 times a second. Turning the view does not draw them again.
 - **The same look on every step of quality.** On a slow computer the viewer lowers its quality by itself, and on the last step it takes the
-  reflections away. Metal shows nothing else, so it turned black. Here they stay; only the picture gets coarser and shadows follow later.
+  reflections away. Metal shows nothing else, so it turned black. Here they stay. Instead fewer points are drawn while something moves, and shadows follow later. A picture that stands still always has all points.
 - **The menu comes from the tree**: all that stands in the room, is no furniture (`furniture`, by category) and is 150 mm or more to every side.
 - **The house button** leads to the first view of the page. The plan from above is still there: click the Z of the small axes.
 
@@ -47,6 +53,10 @@ Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an int
 - **Programs.** three.js writes a program of its own for each `InstancedMesh` with up to 1000 places: 279 in our lab. A model that stands in the
   room once is an ordinary mesh now, and the others have room for 1001 places, so 37 programs are enough. That took the first picture from
   11 s to 4 s (empty cache).
+- **A single half-transparent outline.** For this kind of line three.js copies the whole picture in every frame. The outlines are opaque now: 35
+  to 43 frames per second at 1920 x 1080.
+- With all that, on a quiet laptop with an integrated graphics chip and the arm in motion: 57 to 60 frames per second at 1400 x 850. At
+  1920 x 1080 the graphics chip reaches 43 with all points; so there the page draws 0.85 of a pixel in each direction while something moves, and reaches about 50.
 - The shadow costs about 6 ms of the graphics chip. For the reflections, the two weak lights and the floor no cost could be measured.
 
 ## Known limits
