@@ -8,6 +8,7 @@
 #plr-look-views > select { width: 168px; padding: 0 6px; }
 #plr-look-views > :hover { background: #e9ecef; }
 #plr-look-views > :focus-visible { outline: 2px solid #1a4b8c; outline-offset: -2px; }
+#plr-look-views > [aria-pressed="true"] { background: #1a4b8c; color: #fff; }
 /* The house stands on dark machines, too. */
 #home-button { opacity: 1; background: rgba(255, 255, 255, 0.85); }
 /* PyLabRobot's box with numbers about the page. The last entry of the menu shows it. */

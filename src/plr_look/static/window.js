@@ -9,6 +9,7 @@ import { modelMeshes } from "/drawn.js";
 import { whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
 import { mayBeCut, opening } from "./cut.js";
+import { surfaceOf } from "./glass.js";
 
 const { all, attribute, color, dot, length, mix, positionGeometry, positionWorld, renderGroup, select, uniform, varying } = THREE.TSL;
 
@@ -83,11 +84,12 @@ whileMoving((delta) => {
 // and wears the one with the window only while the window reaches it.
 const ball = new THREE.Sphere();
 
-/** `cut`: put the material with the window on, or the plain one. */
+/** `cut`: put the material with the window on, or the plain one. While one sees through, a housing wears glass instead, and
+ * the window cuts only what stays solid: the arm in front of a machine. */
 export function wear(mesh, cut) {
   const { twins } = mesh.userData;
-  const material = twins && (cut ? twins.cut : twins.plain);
-  if (!twins || mesh.material === material) return;
+  const material = surfaceOf(mesh) ?? (twins && (cut ? twins.cut : twins.plain));
+  if (!material || mesh.material === material) return;
   material.visible = mesh.material.visible;
   mesh.material = mesh.userData.lit = material; // the viewer puts `lit` back at a change of the view
 }

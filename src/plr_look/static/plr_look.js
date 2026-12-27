@@ -22,14 +22,15 @@ try {
   const { isBare, makeBlocks, stopsClick } = await import("./blocks.js");
   const { makeViews } = await import("./views.js");
   const { followCamera } = await import("./window.js");
+  const { addButton, makeSeeThrough, seeThrough } = await import("./glass.js");
 
   light = makeLight();
-  const parts = [followCamera, makeMerged(), makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
+  const parts = [makeMerged(), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come
   });
-  window.plrLook = { ...window.plrLook, click, stopsClick, hits: (raycaster, candidates) => hitsBySight(raycaster, candidates, isBare) };
+  window.plrLook = { ...window.plrLook, seeThrough, click, stopsClick, hits: (raycaster, candidates) => hitsBySight(raycaster, candidates, isBare) };
 
   // The file of a model can arrive while nothing moves. The viewer draws no frame for it, and the machine would stay away until the next click.
   let arrived = 0;
@@ -40,6 +41,7 @@ try {
   }, 250);
 
   parts.push(await makeViews(settings));
+  addButton(document.getElementById("plr-look-views"));
 } finally {
   await firstPicture(picture, drawn, frames, () => light?.again()); // also after a mistake of ours: the viewer must draw again
 }

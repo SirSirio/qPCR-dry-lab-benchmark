@@ -96,7 +96,63 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["windowIsShut"] == ["rack", 1000]
     assert seen["wearsTheWindow"] == [True, True, False, False, False] and seen["nobodyWearsIt"] is False
     assert seen["neverTheThingItself"] == ["machine", 1300]
+    assert seen["glassMachine"] == ["machine", 1100] and seen["machineBeforeRack"] == ["machine", 1600] and seen["glassRack"] == ["rack", 1000]
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
+
+
+GLASS = """
+import { glassOf } from "./solid.js";
+import { edgesOf, howMany } from "./edges.js";
+import { buildWorld, setWorld, world } from "./world.js";
+
+const mesh = { url: "x" };
+const things = { // name: [category, size, parent, has a model]
+  room: ["facility", [5000, 2000, 2000], null, true], rack: ["stand", [1000, 700, 2000], "room", true], tips: ["tip_rack", [120, 80, 20], "rack", true],
+  track: ["rail", [2000, 200, 100], "room", true], carriage: ["machine_part", [200, 200, 50], "track", true], arm: ["device", [200, 200, 10], "carriage", false],
+  group: [undefined, [500, 500, 900], "room", false], incubator: ["incubator", [500, 500, 900], "group", true], shovel: ["machine_part", [100, 150, 50], "incubator", true],
+  incubator_front: ["machine_part", [490, 100, 890], "incubator", true], incubator_gate: ["machine_part", [200, 10, 170], "incubator", true],
+  plate: ["plate", [127, 85, 14], "shovel", false], robot: ["device", [1100, 700, 900], "room", true], deck: ["deck", [1000, 650, 300], "robot", true],
+};
+const names = Object.keys(things);
+const models = names.map((name) => { const [category, [size_x, size_y, size_z], , drawn] = things[name]; return { category, size_x, size_y, size_z, ...(drawn && { mesh }) }; });
+const zeros = Buffer.from(new Float32Array(6 * names.length).buffer).toString("base64");
+setWorld(buildWorld({ models, instances: { names, model: names.map((_, k) => k), parent: names.map((name) => names.indexOf(things[name][2])), transforms: zeros } }));
+const glass = Object.fromEntries(names.map((name, k) => [name, glassOf(k, new Set(["stand", "rail"]))]).filter(([, kind]) => kind));
+
+// Two boxes, 100 mm and 4 mm wide, each corner given three times, as a file has it.
+const places = [];
+const corners = [];
+for (const [at, w, d, h] of [[0, 4, 4, 50], [500, 100, 100, 100]])
+  for (let axis = 0; axis < 3; axis++)
+    for (const side of [0, 1]) {
+      const start = places.length / 3;
+      for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
+        const point = [];
+        point[axis] = side; point[(axis + 1) % 3] = a; point[(axis + 2) % 3] = b;
+        places.push(at + point[0] * w, point[1] * d, point[2] * h);
+      }
+      corners.push(...(side ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => start + k));
+    }
+const { points, widths } = edgesOf(places, corners, 35);
+console.log(JSON.stringify({ glass, edges: points.length / 6, widths: [...new Set(widths)], first: points[0] >= 500, wide: howMany(widths, 50), all: howMany(widths, 1), none: howMany(widths, 500) }));
+"""
+
+
+async def test_housings_are_glass_and_what_moves_stays_solid(front, tmp_path):
+    if not shutil.which("node"):
+        pytest.skip("no Node here")
+    paths = {"world.js": "/world.js", "constants.js": "/constants.js", "three.js": "/vendor/three.core.min.js", "solid.js": "/plr_look/solid.js", "edges.js": "/plr_look/edges.js"}
+    for name, path in paths.items():
+        text = re.sub(r'from "/', 'from "./', await get(front, path)).replace('from "three"', 'from "./three.js"')
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    (tmp_path / "package.json").write_text('{"type": "module"}')
+    (tmp_path / "scene.js").write_text(GLASS, encoding="utf-8")
+    done = await asyncio.to_thread(subprocess.run, ["node", str(tmp_path / "scene.js")], capture_output=True, text=True, timeout=20)
+    assert done.returncode == 0, done.stderr
+    seen = json.loads(done.stdout)
+    assert seen["glass"] == {"rack": "furniture", "incubator": "machine", "incubator_front": "machine", "incubator_gate": "cover", "robot": "machine"}
+    assert seen["edges"] == 24 and seen["widths"] == [100, 4] and seen["first"], "twelve for each box, none across a face, the wide box first"
+    assert [seen["wide"], seen["all"], seen["none"]] == [12, 24, 0]
 
 
 CLICKS = """

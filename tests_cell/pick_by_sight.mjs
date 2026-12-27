@@ -62,5 +62,14 @@ opening.low.set(1300, 1300, 500);
 opening.high.set(1700, 1600, 900);
 seen.neverTheThingItself = look(1500, 560);
 opening.radius = 0;
+// See-through: the machine and the rack are glass. What is solid behind them is meant, else the machine, and the rack last of all.
+const parts = [...shapes[1], shapes[2][0]];
+const solid = parts.map((mesh) => mesh.material);
+for (const mesh of parts) mesh.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+for (const mesh of shapes[1]) mesh.userData.thin = true;
+seen.glassMachine = at(1500, 480 + 100);
+seen.glassRack = at(1025, 700);
+seen.machineBeforeRack = at(1500, 700, 4000);
+parts.forEach((mesh, k) => (mesh.material = solid[k]));
 drawn.hiddenNames.add("rack");
 console.log(JSON.stringify({ ...seen, withoutRack: at(1025, 700) }));
