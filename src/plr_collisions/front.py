@@ -18,7 +18,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple, Union
 from urllib.parse import urlsplit
 
 from pylabrobot.visualizer3D import Viewer3D
@@ -35,7 +35,8 @@ class Addon:
     folder: Path
     data: Dict[str, Callable[[], object]] = field(default_factory=dict)     # file name -> what the page gets when it asks for it
     order: Optional[Callable[[dict], object]] = None                        # gets what the page sends to "order"; its result is the answer
-    changes: Dict[str, Tuple[str, str]] = field(default_factory=dict)       # file of PyLabRobot's page -> a text in it, and the new text
+    # A file of PyLabRobot's page -> a text in it, and the new text; or several of such pairs.
+    changes: Dict[str, Union[Tuple[str, str], Tuple[Tuple[str, str], ...]]] = field(default_factory=dict)
 
 
 class Front:
@@ -156,8 +157,9 @@ def _handler(front: Front) -> type:
                 return self.answer(502)
             for addon in front.addons:
                 if path in addon.changes:
-                    old, new = addon.changes[path]
-                    body = body.replace(old.encode(), new.encode(), 1)
+                    pairs = addon.changes[path]
+                    for old, new in [pairs] if isinstance(pairs[0], str) else pairs:
+                        body = body.replace(old.encode(), new.encode(), 1)
             self.answer(200, front.page(body) if main else body, kind)
 
         def answer(self, status: int, body: bytes = b"", kind: str = "text/plain") -> None:

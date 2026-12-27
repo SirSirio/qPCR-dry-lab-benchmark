@@ -10,3 +10,7 @@
 #plr-look-views > :focus-visible { outline: 2px solid #1a4b8c; outline-offset: -2px; }
 /* The house stands on dark machines, too. */
 #home-button { opacity: 1; background: rgba(255, 255, 255, 0.85); }
+#plr-look-preparing {
+  position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: #dfe5ea; color: #555;
+  font-size: 15px; font-variant-numeric: tabular-nums;
+}
