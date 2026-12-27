@@ -14,7 +14,7 @@ from src.plr_collisions.front import Addon
 
 STATIC = Path(__file__).parent / "viewer"
 
-# A click takes a whole machine, or a plate. When the machine is selected already, the next click takes the part under the mouse.
+# A click takes a whole machine, or a plate. The arm is a machine (PyLabRobot: a "device"), although it rides on the rail. When the machine is selected already, the next click takes the part under the mouse.
 PICK = "export function pick(event) {"
 PICK_WHOLE = """export function pick(event) {
   const hit = pickPart(event);
@@ -23,7 +23,7 @@ PICK_WHOLE = """export function pick(event) {
   for (let at = whole; world.parentOf[at] >= 0; at = world.parentOf[at]) {
     if (at === selected && modelOf(at).category !== "plate") return hit;
     whole = at;
-    if (modelOf(at).category === "plate") break;
+    if (["plate", "device"].includes(modelOf(at).category)) break;
   }
   return { index: whole };
 }

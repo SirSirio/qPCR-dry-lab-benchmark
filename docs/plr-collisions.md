@@ -25,6 +25,8 @@ What to do: Take forgotten box away. In the simulated lab it stands in your file
 - It stands in the terminal, as an alarm on the page, in the 3D viewer, and in the run folder (`collisions.jsonl` and `journal.jsonl`). Exit code: 3.
 - **Your own obstacle:** add a line like this to an experiment: `OBSTACLES = {"box": (1560, 1500, 500, 60, 80, 120)}`. The numbers are x, y,
   height of the underside, width, depth and height in mm. The room's own numbers are in `src/cell/rooms/g.json`.
+- **What was no collision** ("very close", "touches") opens no window. It is a remark at its step in the list on the left. **Look at it** there
+  brings the camera to the place and marks it for 12 seconds.
 - The check is always on with `--simulated`. The mock-server version has no check yet.
 
 ## What it checks

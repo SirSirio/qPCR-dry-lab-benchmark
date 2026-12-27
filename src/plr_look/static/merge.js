@@ -130,20 +130,24 @@ function place(mesh, old) {
 /** One shape from many. Every corner keeps the colour, the roughness, the metal and the light of its old mesh. */
 function shapeOf(meshes) {
   const [places, normals, paint, glow, corners] = [[], [], [], [], []];
+  const pieces = []; // for the mouse: a piece that the ray does not meet need not be looked at
   const point = new THREE.Vector3();
   for (const { geometry, material, userData } of meshes) {
     const { position, normal } = geometry.attributes;
     const matrix = userData.at[0];
     const turn = new THREE.Matrix3().getNormalMatrix(matrix);
     const start = places.length / 3;
+    const bounds = new THREE.Box3();
     const light = material.emissive.clone().multiplyScalar(material.emissiveIntensity);
     for (let i = 0; i < position.count; i++) {
       places.push(...point.fromBufferAttribute(position, i).applyMatrix4(matrix));
+      bounds.expandByPoint(point);
       normals.push(...point.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize());
       paint.push(material.color.r, material.color.g, material.color.b, material.roughness);
       glow.push(light.r, light.g, light.b, material.metalness);
     }
     const count = geometry.index?.count ?? position.count;
+    pieces.push({ start: corners.length, count, bounds });
     const mirrored = matrix.determinant() < 0; // then the front would be the back
     for (let i = 0; i < count; i += 3)
       for (const k of mirrored ? [0, 2, 1] : [0, 1, 2]) corners.push(start + (geometry.index?.getX(i + k) ?? i + k));
@@ -154,5 +158,6 @@ function shapeOf(meshes) {
   shape.setAttribute("paint", new THREE.Float32BufferAttribute(paint, 4));
   shape.setAttribute("glow", new THREE.Float32BufferAttribute(glow, 4));
   shape.setIndex(corners);
+  shape.userData.pieces = pieces;
   return shape;
 }

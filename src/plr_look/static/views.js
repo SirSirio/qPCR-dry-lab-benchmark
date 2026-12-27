@@ -20,17 +20,17 @@ const FOLLOW_SECONDS = 0.35; // so softly the camera comes after it
 const HANDS_OFF_MS = 1500; // after the owner has turned the view, the camera waits
 
 let glide = null;
-let follow = null; // while the camera follows the plates: which one, and where it was
+let follow = null; // while the camera follows the plate
 let touched = -Infinity; // when the owner turned the view last; Infinity while the mouse is down
 
-export async function makeViews({ start, names, sides, furniture }) {
+export async function makeViews({ start, names, sides, furniture, follow_from }) {
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
   renderer.camera.updateProjectionMatrix();
   whileMoving(move);
   whileMoving(comeAfter);
-  const seen = (box, wanted, shown = box) => freeSide(box, wanted, shown, furniture);
+  const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
   window.plrLook = { ...window.plrLook, seen, stopFollowing }; // for other additions to the page
   // The hand on the mouse is stronger than any camera of ours.
   renderer.controls.addEventListener("start", () => {
@@ -62,7 +62,7 @@ export async function makeViews({ start, names, sides, furniture }) {
   stopped = () => (menu.value = "");
   menu.addEventListener("change", () => {
     const index = world.indexOfName.get(menu.value);
-    if (menu.value === FOLLOW) return startFollowing(new THREE.Vector3(...start.from));
+    if (menu.value === FOLLOW) return startFollowing(new THREE.Vector3(...follow_from));
     stopFollowing(); // it also sets the menu back, so the same machine can be chosen again
     if (index !== undefined) lookAt(index, sides[world.names[index]], seen);
   });
@@ -83,19 +83,24 @@ export async function makeViews({ start, names, sides, furniture }) {
 // ---- follow the plate that was moved last. The owner's direction and distance stay; only what the camera looks at goes along.
 
 let stopped = () => {};
+let last = null; // the name of the plate that was moved last
+const places = new Map(); // the name of a plate -> where it was in the last frame
 
-function plates() {
-  return world.names.flatMap((_, index) => (modelOf(index).category === "plate" ? [index] : []));
+/** Before each frame, also when nobody follows: so we know which plate it is as soon as somebody asks. */
+function watchPlates() {
+  let moved = null;
+  world.names.forEach((name, index) => {
+    if (modelOf(index).category !== "plate") return;
+    const place = drawn.worldBox(index).getCenter(new THREE.Vector3());
+    if (places.has(name) && places.get(name).distanceTo(place) > 1 && (!moved || name === last)) moved = name; // of two that move, the one we have
+    places.set(name, place);
+  });
+  last = moved ?? last;
 }
-const middleOf = (index) => drawn.worldBox(index).getCenter(new THREE.Vector3());
 
 function startFollowing(direction) {
-  const all = plates();
-  follow = { name: null, places: new Map(all.map((index) => [world.names[index], middleOf(index)])) };
-  const first = follow.places.get(world.names[all[0]]);
-  if (!first) return;
-  follow.name = world.names[all[0]];
-  show(new THREE.Box3(first.clone(), first.clone()).expandByScalar(FOLLOW_AROUND), direction, true);
+  follow = { direction }; // the camera goes there when the first plate moves, or now if one has moved already
+  invalidate();
 }
 
 function stopFollowing() {
@@ -104,17 +109,16 @@ function stopFollowing() {
 }
 
 function comeAfter(delta) {
-  if (!follow) return false;
-  let moved = null;
-  for (const index of plates()) {
-    const name = world.names[index];
-    const place = middleOf(index);
-    if (!follow.places.has(name) || follow.places.get(name).distanceTo(place) > 1) if (moved !== follow.name) moved = name; // of two, the one we have
-    follow.places.set(name, place);
+  if (!world) return false;
+  watchPlates();
+  const goal = places.get(last);
+  if (!follow || !goal || glide) return false;
+  if (follow.direction) {
+    const { direction } = follow;
+    follow.direction = null;
+    show(new THREE.Box3(goal.clone(), goal.clone()).expandByScalar(FOLLOW_AROUND), direction, true);
+    return true;
   }
-  follow.name = moved ?? follow.name;
-  const goal = follow.places.get(follow.name);
-  if (!goal || glide) return false;
   const { camera, controls } = renderer;
   const way = goal.clone().sub(controls.target);
   if (way.length() < 1) return false;
@@ -153,11 +157,11 @@ function lookAt(index, side, seen) {
   const isDrawn = (at) => drawn.modelMeshes.some(({ instances, meshes }) => meshes.length && instances.includes(at));
   const body = [index, ...world.childrenOf[index]].find(isDrawn) ?? index;
   const front = side ? new THREE.Vector3(...side) : new THREE.Vector3(...FRONT).transformDirection(world.matrices[body]);
-  show(box, seen(box, front), true);
+  show(box, seen(box, front, box, !!side), true);
 }
 
 /** `wanted`, or the nearest direction from which nothing stands before the box. `shown` is what the picture will hold: the box, or more. */
-function freeSide(box, wanted, shown, furniture) {
+function freeSide(box, wanted, shown, furniture, firm) {
   const [size, middle] = [box.getSize(new THREE.Vector3()), box.getCenter(new THREE.Vector3())];
   const points = [middle];
   for (const x of [-0.4, 0, 0.4]) for (const y of [-0.4, 0, 0.4]) for (const z of [-0.4, 0, 0.4]) points.push(new THREE.Vector3(x, y, z).multiply(size).add(middle));
@@ -169,7 +173,7 @@ function freeSide(box, wanted, shown, furniture) {
     renderer.frameBox(shown, direction);
     return camera.position.clone();
   };
-  const free = freeSight(points, wanted, eyeOf, furniture);
+  const free = freeSight(points, wanted, eyeOf, furniture, firm);
   camera.position.copy(place);
   controls.target.copy(target);
   return free;

@@ -65,7 +65,7 @@ function markCollision({ boxes, at }) {
 /** What was no collision: the two small pieces that came near, and a dot between them. */
 function markRemark({ boxes, at }) {
   boxes.forEach((box, k) => mark(near(box, at, SMALL_PIECE), k ? THING : PART, 0.25));
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(7, 20, 14), new THREE.MeshBasicMaterial({ color: PART, transparent: true, depthTest: false }));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false }));
   dot.position.set(...at);
   dot.renderOrder = 1e9 + 1;
   marks.add(dot);

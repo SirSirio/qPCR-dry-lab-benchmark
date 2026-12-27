@@ -7,6 +7,7 @@ MACHINES = ((0, 0, 0), (3950, 2290, 2050))      # they stand in the first 4 m of
 NAMES = {"incubator": "Incubator", "cold": "Cold store", "centrifuge": "Centrifuge", "robot": "Pipetting robot", "arm": "Robot arm",
          "camera_reader": "Picture reader", "tecan": "Tecan reader", "sealer": "Sealer", "capper": "Capper", "freezer": "Freezer",
          "plate_stacker": "Plate stacker", "cooler": "Cooler of the cold store"}
-SIDES = {"arm": (-1, -0.1, 0.3)}                # along its rail
+# Where the camera shall stand, if the front is not the good side: the arm from along its rail, some machines from where the arm hands over.
+SIDES = {"arm": (-1, -0.1, 0.3), "freezer": (0.3, 1, 0.5), "capper": (0.8, 1, 0.5), "sealer": (1, 0.8, 0.6), "centrifuge": (0.5, 1, 0.12)}
 
-LAB_LOOK = better_look(View("Whole lab", box=MACHINES, from_=(-1, 0.05, 0.55)), names=NAMES, sides=SIDES)
+LAB_LOOK = better_look(View("Whole lab", box=MACHINES, from_=(-1, 0.05, 0.72)), names=NAMES, sides=SIDES)

@@ -3,7 +3,10 @@ whether everything is still there that our scripts use."""
 
 import asyncio
 import json
+import pathlib
 import re
+import shutil
+import subprocess
 import urllib.request
 
 import pytest
@@ -13,7 +16,7 @@ from pylabrobot.visualizer3D import Viewer3D
 from src.cell.screen.lab_look import LAB_LOOK
 from src.plr_collisions.front import Front
 from src.plr_look import View, better_look
-from src.plr_look.look import LANDMARKS, PICK_SOLID, STATIC
+from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, PICK_SOLID, STATIC
 from tests_cell.test_machines_stand import make
 
 IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)";', re.MULTILINE)
@@ -42,7 +45,7 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
         assert await get(front, f"/plr_look/{script.name}") == script.read_text(encoding="utf-8")
     settings = json.loads(await get(front, "/plr_look/settings.json"))
     assert settings == {"start": {"name": "All", "box": None, "from": [0, -1, 0.5]}, "names": {"post": "The post"},
-                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"]}
+                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [-0.5, 0, 1]}
 
 
 async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
@@ -51,13 +54,14 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
         page = await get(front, path)
         for text in texts:
             assert text in page, (path, text)
-    assert PICK_SOLID in await get(front, "/tools.js")
+    tools = await get(front, "/tools.js")
+    assert PICK_SOLID in tools and HITS_BY_SIGHT in tools
     imported = 0
     for script in STATIC.glob("*.js"):
         for names, path in IMPORT.findall(script.read_text(encoding="utf-8")):
             theirs = await get(front, path if path.startswith("/") else f"/plr_look/{path[2:]}")
             for name in filter(None, (name.strip() for name in names.split(","))):
-                assert re.search(rf"export (?:let|const|function|class) {name}\b", theirs), (script.name, path, name)
+                assert re.search(rf"export (?:let|const|(?:async )?function|class) {name}\b", theirs), (script.name, path, name)
                 imported += 1
     assert imported > 15
 
@@ -66,3 +70,23 @@ def test_every_machine_has_a_name_for_the_menu():
     names = LAB_LOOK.data["settings.json"]()["names"]
     machines = {thing.name for thing in make("g").tree.children if thing.category not in ("stand", "rail")}
     assert machines <= set(names) and set(names) - machines == {"arm"}, "the arm comes when the lab starts"
+
+
+async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_path):
+    """Our pick.js with PyLabRobot's own modules, in Node, if there is Node on this computer. The scene: pick_by_sight.mjs."""
+    if not shutil.which("node"):
+        pytest.skip("no Node here")
+    files = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}, "pick.js": "/plr_look/pick.js"}
+    for name, path in files.items():
+        text = await get(front, path)
+        (tmp_path / name).write_text(re.sub(r'from "/', 'from "./', text).replace('from "three"', 'from "./three.js"'), encoding="utf-8")
+    (tmp_path / "package.json").write_text('{"type": "module"}')
+    shutil.copy(pathlib.Path(__file__).with_name("pick_by_sight.mjs"), tmp_path / "scene.js")
+    done = await asyncio.to_thread(subprocess.run, ["node", str(tmp_path / "scene.js")], capture_output=True, text=True, timeout=20)
+    assert done.returncode == 0, done.stderr
+    seen = json.loads(done.stdout)
+    assert seen["machine"] == ["machine", 1300]         # through the air of the rack, and through the glass before it
+    assert seen["post"] == ["rack", 1000] and seen["shelf"] == ["rack", 1000]
+    assert seen["block"] == ["block", 1000]
+    assert seen["behind"] == ["machine", 1600]
+    assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
