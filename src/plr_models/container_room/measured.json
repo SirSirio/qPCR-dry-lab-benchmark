@@ -1,0 +1,109 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "glb/rail_2381.glb": "9ae1699ba3b0f3b74e0a125cbe34e020af760a6dd71b461d821e04abc6890a46",
+  "glb/carriage.glb": "3bb72355ea5af8c22d15412830b7ab22ce3eb2b316c8cb63046dd7a4736da45a",
+  "glb/container_closed_5451x2290x2264.glb": "c08aa903f0ca0ecee4688f4dbff342429f99bdd957570a845b0e5af19d870b1d",
+  "glb/container_open_5451x2290x2264.glb": "1f5930931b8733de044d0235f1c7758d2f750351b79a01fc5ee5419e4501661d"
+ },
+ "probes": [
+  {
+   "glb": "glb/rail_2381.glb",
+   "from": [
+    600,
+    60,
+    300
+   ],
+   "towards": "-z",
+   "hit": [
+    600.0,
+    60.0,
+    104.64
+   ]
+  },
+  {
+   "glb": "glb/rail_2381.glb",
+   "from": [
+    600,
+    400,
+    30
+   ],
+   "towards": "-y",
+   "hit": [
+    600.0,
+    205.94,
+    30.0
+   ]
+  },
+  {
+   "glb": "glb/carriage.glb",
+   "from": [
+    20,
+    60,
+    300
+   ],
+   "towards": "-z",
+   "hit": [
+    20.0,
+    60.0,
+    61.2
+   ]
+  },
+  {
+   "glb": "glb/container_closed_5451x2290x2264.glb",
+   "from": [
+    2700,
+    1145,
+    -400
+   ],
+   "towards": "z",
+   "hit": [
+    2700.0,
+    1145.0,
+    -156.0
+   ]
+  },
+  {
+   "glb": "glb/container_open_5451x2290x2264.glb",
+   "from": [
+    2700,
+    1145,
+    60
+   ],
+   "towards": "y",
+   "hit": [
+    2700.0,
+    2290.1,
+    60.0
+   ]
+  },
+  {
+   "glb": "glb/container_open_5451x2290x2264.glb",
+   "from": [
+    2700,
+    400,
+    500
+   ],
+   "towards": "z",
+   "hit": [
+    2700.0,
+    400.0,
+    2263.2
+   ]
+  },
+  {
+   "glb": "glb/container_open_5451x2290x2264.glb",
+   "from": [
+    2700,
+    400,
+    500
+   ],
+   "towards": "x",
+   "hit": [
+    5451.0,
+    400.0,
+    500.0
+   ]
+  }
+ ]
+}

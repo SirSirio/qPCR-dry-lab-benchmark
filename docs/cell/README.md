@@ -39,12 +39,46 @@ py -3.10 -m venv .venv-cell
 is not ten times faster, because the driver of the arm waits a little at every move, in real time. Hours without work are jumped over.
 
 **The simulated version.** `--simulated` starts no mock servers: PyLabRobot's own simulators play the machines.
-It is faster (`spin_rounds` at speed 200: about 35 seconds), so it is good for trying out a new experiment.
-But nothing can go wrong in it, and it cannot show the messages of the machines. With `--viewer` it also opens PyLabRobot's own 3D picture.
+It is faster (`spin_rounds` at speed 200: about a minute), so it is good for trying out a new experiment.
+But the machines never fail in it, and it cannot show their messages. The arm stops if it would hit something: see
+[collision reports](../plr-collisions.md).
 
 ```powershell
 .venv-cell\Scripts\python -m src.cell run spin_rounds --simulated --no-page --speed 200
 ```
+
+### In PyLabRobot's 3D viewer
+
+```powershell
+.venv-cell\Scripts\python -m src.cell run tour --simulated --viewer
+```
+
+This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The address of our other page is only printed in the terminal.
+
+| Where | What |
+|---|---|
+| top bar | **Play / Pause** (Space), **Step** (right arrow), the speed, the step that runs, the lab time |
+| button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
+| a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
+| above the list | why the run failed, with the line of your file |
+
+- **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
+  work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer, the pipetting robot's own
+  gripper. Its eight channels stand still while it pipettes. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
+- **Trays that stand out** are no mistake: a reader, the sealer or the capper that waits for a plate has its tray outside. It goes in for the work and comes out
+  again. The real machines can wait like that too; that a reader shuts its tray in between, against dust and light, is not in our program.
+- **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
+- A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
+  also ends when that one has to wait for another.
+- **Run again** appears after the end. It starts the same command with your file as it is now, so you can change the file first. A new page opens.
+- Going back is not possible, and there is no Stop. Ctrl-C in the terminal ends the run.
+- **The list is made before the run:** your file is tried out once, without machines and in no time. This has no effect on the run: it happens in a program
+  and in a folder of its own. Only what you write to a file with its *full* path, or send to the internet, happens twice. To prevent that:
+  `if not lab.rehearsal: ...`. If this takes longer than 3 seconds, the steps appear as they happen.
+- Numbers in the list can change when a step begins, for example a time that you work out from `lab.now()`. The list then shows the real one.
+- Never use `time.sleep` in an experiment: it stops the whole lab, and the page says "No answer". Use `await lab.sleep(...)`.
+
+To keep the browser closed and only get the addresses, for example for tests: `$env:CELL_LAB_NO_BROWSER = "1"` before the command.
 
 ## Stop
 
@@ -57,6 +91,7 @@ Press **Ctrl-C** in the terminal. This stops all programs of the run. With the p
 | 0 | the experiment ran to its end |
 | 1 | a machine failed, or the lab did not start |
 | 2 | a mistake in the experiment or in the command |
+| 3 | only with `--simulated`: the arm has stopped before a collision |
 | 130 | stopped with Ctrl-C. A run with the page always ends like this |
 
 ## Where the files are
@@ -65,7 +100,7 @@ Every run makes two new folders and prints their names.
 
 | Folder | What is in it |
 |---|---|
-| `runs\cell\DATE-TIME-NAME` (with `-simulated` at the end for that version) | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python |
+| `runs\cell\DATE-TIME-NAME` (with `-simulated` at the end for that version) | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python. `collisions.jsonl`: only if the simulated arm hit something or came very close |
 | `$env:LOCALAPPDATA\cell-lab\DATE-TIME-NAME` | the private logs: one file for each machine (in the folder `private`), and `world.jsonl`: where the plates really were |
 
 ## What is real here, and what is not

@@ -1,0 +1,37 @@
+{
+  "name": "example box machine",
+  "variant": "not a real machine: it shows how the shared tools are used",
+  "size": [300, 260, 200],
+  "body": "body.glb",
+  "features": [
+    {"what": "wall", "value": 8, "unit": "mm", "source": "invented for the example", "label": "estimate", "uncertainty": "none"},
+    {"what": "door width", "value": 220, "unit": "mm", "source": "invented for the example", "label": "estimate", "uncertainty": "none"},
+    {"what": "door height", "value": 100, "unit": "mm", "source": "invented for the example", "label": "estimate", "uncertainty": "none"},
+    {"what": "door bottom", "value": 60, "unit": "mm", "source": "invented for the example", "label": "estimate", "uncertainty": "none"},
+    {"what": "door thickness", "value": 5, "unit": "mm", "source": "invented for the example", "label": "estimate", "uncertainty": "none"}
+  ],
+  "parts": [
+    {"name": "door", "glb": "door.glb", "at": [40, 0, 60], "size": [220, 5, 100]},
+    {"name": "tray", "glb": "tray.glb", "at": [80, 20, 70], "size": [140, 180, 6]},
+    {"name": "lamp", "colours": {"green": "lamp_green.glb", "red": "lamp_red.glb"}, "at": [265, 5, 170], "size": [12, 3, 12], "hide_by": [0, 12, 0]}
+  ],
+  "motions": [
+    {"part": "door", "kind": "turn", "axis": "x", "pivot": [150, 5, 60], "from": 0, "to": 90, "unit": "deg", "seconds": 1, "source": "invented for the example", "label": "estimate"},
+    {"part": "tray", "kind": "slide", "axis": "-y", "from": 0, "to": 150, "unit": "mm", "seconds": 2, "source": "invented for the example", "label": "estimate"}
+  ],
+  "hand_over": [
+    {"name": "plate", "on": "tray", "at": [150, 100, 76], "turn": 0, "source": "invented for the example", "label": "estimate"}
+  ],
+  "probes": [
+    {"what": "door bottom", "glb": "door.glb", "from": [150, 2.5, 0], "towards": "z"},
+    {"what": "door height", "glb": "door.glb", "from": [150, 2.5, 300], "towards": "-z", "zero": 60},
+    {"what": "wall", "glb": "body.glb", "from": [-10, 100, 120], "towards": "x", "value": 0},
+    {"what": "wall", "glb": "body.glb", "from": [150, 100, 120], "towards": "-x"}
+  ],
+  "solid": [
+    {"what": "sill of the opening", "box": [45, 5, 10, 255, 13, 65]},
+    {"what": "housing above the opening", "box": [45, 5, 155, 255, 13, 200]},
+    {"what": "housing left of the opening", "box": [0, 5, 10, 45, 13, 200]},
+    {"what": "housing right of the opening", "box": [255, 5, 10, 300, 13, 200]}
+  ]
+}

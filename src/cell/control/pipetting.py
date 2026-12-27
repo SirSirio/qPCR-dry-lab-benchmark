@@ -59,18 +59,23 @@ class QuietRobot(LiquidHandlerChatterboxBackend):
         await asyncio.sleep(0)      # a whole plate is a third of a second of computing: let the other tasks run, too
 
 
+def carriers(prefix: str = "") -> list[tuple]:
+    """What stands on the deck, and where: carrier and track. The order is our choice. `prefix`: for the names in a second deck."""
+    tips, troughs = hamilton_tip_carrier_L5(f"{prefix}tips"), Trough_CAR_5R60_A00(f"{prefix}troughs")
+    for k in range(5):
+        tips[k] = hamilton_96_tiprack_300uL_filter(f"{prefix}tips{k + 1}")
+    troughs[0] = hamilton_1_trough_60mL_Vb(f"{prefix}trough")
+    return [(tips, 1), (hamilton_plate_carrier_L5_ac(f"{prefix}plates"), 8), (troughs, 15)]
+
+
 class Pipetting:
     def __init__(self, tell):
         self._backend = QuietRobot(tell)
         self._plates = {}           # plates keep their PyLabRobot object, with all that an experiment noted in it
-        tips, self._carrier = hamilton_tip_carrier_L5("tips"), hamilton_plate_carrier_L5_ac("plates")
-        troughs = Trough_CAR_5R60_A00("troughs")
-        for k in range(5):
-            tips[k] = hamilton_96_tiprack_300uL_filter(f"tips{k + 1}")
-        troughs[0] = hamilton_1_trough_60mL_Vb("trough")
         deck = STARLetDeck()
-        for carrier, track in ((tips, 1), (self._carrier, 8), (troughs, 15)):       # the order is our choice
+        for carrier, track in carriers():
             deck.assign_child_resource(carrier, track=track)
+        self._carrier = deck.get_resource("plates")
         self._robot = LiquidHandler(backend=self._backend, deck=deck)
 
     async def run(self, steps, plates: list[str | None]) -> int:

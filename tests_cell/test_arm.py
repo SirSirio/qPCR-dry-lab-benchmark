@@ -6,6 +6,7 @@ import pytest
 from pylabrobot.brooks.precise_flex import PreciseFlexAxis as Axis
 
 from src.cell.control.arm import ArmControl, NotReady
+from src.cell.rooms.room import GRIP_ABOVE_SEAT
 from tests_cell.arm_bench import bench, on_the_way  # noqa: F401  `bench` is a fixture
 
 
@@ -38,7 +39,7 @@ async def test_the_caller_hears_of_the_grip_and_the_release_at_the_right_moment(
     assert grip[:2] == ("in_hand", "arm") and release[:2] == ("placed", "turn.middle")
     assert grip[2] < taken < release[2] < len(bench.log("move")), "before the arm goes up, and before it goes out"
 
-    seat = round(500 + 20 - 152.52, 3)
+    seat = round(500 + GRIP_ABOVE_SEAT - 152.52, 3)
     moves = [move["target"] for move in bench.log("move")]
     heights = [move["z"] for move in moves]
     heights = heights[heights.index(seat):]             # from the first drive on

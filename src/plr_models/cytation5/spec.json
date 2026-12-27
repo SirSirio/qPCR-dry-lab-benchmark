@@ -1,0 +1,2079 @@
+{
+ "name": "Agilent BioTek Cytation 5",
+ "variant": "present white Agilent look, with imaging module, without injectors and without gas controller",
+ "size": [
+  416,
+  514,
+  445
+ ],
+ "body": "body.glb",
+ "features": [
+  {
+   "what": "width",
+   "value": 416,
+   "unit": "mm",
+   "source": "data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf",
+   "label": "published",
+   "uncertainty": "rounded to 0.1 inch; the 2015 manual says 394, the photos fit 416"
+  },
+  {
+   "what": "depth",
+   "value": 514,
+   "unit": "mm",
+   "source": "data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf",
+   "label": "published",
+   "uncertainty": "rounded to 0.1 inch"
+  },
+  {
+   "what": "height",
+   "value": 445,
+   "unit": "mm",
+   "source": "data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf",
+   "label": "published",
+   "uncertainty": "rounded to 0.1 inch"
+  },
+  {
+   "what": "largest plate height",
+   "value": 25.4,
+   "unit": "mm",
+   "source": "Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, PDF page 114",
+   "label": "published",
+   "uncertainty": "with lid"
+  },
+  {
+   "what": "side profile front",
+   "value": [
+    [
+     20,
+     44.2
+    ],
+    [
+     47,
+     41.5
+    ],
+    [
+     71,
+     36.5
+    ],
+    [
+     100,
+     27
+    ],
+    [
+     132,
+     16
+    ],
+    [
+     165,
+     8
+    ],
+    [
+     195,
+     4
+    ],
+    [
+     225,
+     1.2
+    ],
+    [
+     250,
+     0
+    ],
+    [
+     277,
+     0.3
+    ],
+    [
+     304,
+     2.5
+    ],
+    [
+     330,
+     6.3
+    ],
+    [
+     355,
+     11
+    ],
+    [
+     380,
+     16.7
+    ],
+    [
+     403,
+     23.2
+    ],
+    [
+     420,
+     30
+    ],
+    [
+     430,
+     35.5
+    ],
+    [
+     437,
+     42
+    ],
+    [
+     442,
+     51
+    ],
+    [
+     445,
+     64
+    ]
+   ],
+   "unit": "mm",
+   "source": "outline in the left and right side photo, cameras fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "3 mm; pairs of height and distance behind y = 0"
+  },
+  {
+   "what": "side profile back",
+   "value": [
+    [
+     20,
+     43.5
+    ],
+    [
+     61,
+     36.5
+    ],
+    [
+     85,
+     31
+    ],
+    [
+     111,
+     23
+    ],
+    [
+     142,
+     14.5
+    ],
+    [
+     167,
+     8.4
+    ],
+    [
+     196,
+     4
+    ],
+    [
+     224,
+     1
+    ],
+    [
+     251,
+     0
+    ],
+    [
+     278,
+     0.4
+    ],
+    [
+     303,
+     2.7
+    ],
+    [
+     328,
+     5.4
+    ],
+    [
+     351,
+     10.4
+    ],
+    [
+     381,
+     17
+    ],
+    [
+     399,
+     22.5
+    ],
+    [
+     418,
+     29
+    ],
+    [
+     430,
+     35
+    ],
+    [
+     438,
+     42
+    ],
+    [
+     443,
+     50
+    ],
+    [
+     445,
+     60
+    ]
+   ],
+   "unit": "mm",
+   "source": "outline in the left and right side photo, cameras fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "3 mm; pairs of height and distance before y = 514"
+  },
+  {
+   "what": "front profile inset",
+   "value": [
+    [
+     20,
+     15
+    ],
+    [
+     45,
+     13
+    ],
+    [
+     66,
+     11
+    ],
+    [
+     90,
+     8
+    ],
+    [
+     110,
+     4.5
+    ],
+    [
+     131,
+     1.8
+    ],
+    [
+     158,
+     0.5
+    ],
+    [
+     200,
+     0
+    ],
+    [
+     250,
+     0
+    ],
+    [
+     300,
+     0.6
+    ],
+    [
+     343,
+     2.2
+    ],
+    [
+     380,
+     5.5
+    ],
+    [
+     399,
+     8
+    ],
+    [
+     417,
+     11
+    ],
+    [
+     434,
+     14.5
+    ],
+    [
+     445,
+     19
+    ]
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "3 mm; pairs of height and distance of the side from x = 0 or 416"
+  },
+  {
+   "what": "seam height",
+   "value": 250,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size. In the pictures the machine is only about 435 mm high; stretched to the published 445 the seam lies at 250, unstretched at 241 to 245",
+   "label": "measured",
+   "uncertainty": "-9 / +3 mm"
+  },
+  {
+   "what": "shell bottom",
+   "value": 20,
+   "unit": "mm",
+   "source": "shell 14.5 above the pads in the back and side photos, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/, plus rubber knobs of 3 to 5 mm seen in video of a white Cytation 5, https://www.youtube.com/watch?v=CrVEqpb_0WI, 4 s; sister machine Synergy H1, user manual appendix C, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf has 21",
+   "label": "measured",
+   "uncertainty": "4 mm"
+  },
+  {
+   "what": "front panel left and right",
+   "value": [
+    25,
+    388
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "2 mm; x of both edges"
+  },
+  {
+   "what": "front panel bottom",
+   "value": 123.5,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "4 mm"
+  },
+  {
+   "what": "front panel corner",
+   "value": 68,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "6 mm"
+  },
+  {
+   "what": "front panel depth",
+   "value": 8,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "3 mm behind the rims at both sides"
+  },
+  {
+   "what": "roof panel depth",
+   "value": 5,
+   "unit": "mm",
+   "source": "rim seen in the back photo; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "estimate",
+   "uncertainty": "2 mm"
+  },
+  {
+   "what": "foot pad height",
+   "value": 4.5,
+   "unit": "mm",
+   "source": "video of a white Cytation 5, https://www.youtube.com/watch?v=CrVEqpb_0WI, 4 s: dark knobs under the white feet",
+   "label": "measured",
+   "uncertainty": "1.5 mm"
+  },
+  {
+   "what": "top door left and right",
+   "value": [
+    165.4,
+    322.3
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "2 mm; x"
+  },
+  {
+   "what": "top door bottom",
+   "value": 293,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "3 mm"
+  },
+  {
+   "what": "top door back",
+   "value": 218,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size; hinge gap on the roof",
+   "label": "measured",
+   "uncertainty": "8 mm; y"
+  },
+  {
+   "what": "top door corner",
+   "value": 12,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "3 mm"
+  },
+  {
+   "what": "top door thickness",
+   "value": 10,
+   "unit": "mm",
+   "source": "video of a Cytation 5 of the older colour, https://www.youtube.com/watch?v=az_6RRKOYxc, 32.9 s: a frame with a flat panel inside",
+   "label": "estimate",
+   "uncertainty": "4 mm"
+  },
+  {
+   "what": "handle",
+   "value": [
+    177,
+    310,
+    308.5,
+    335.5
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "2 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "handle depth",
+   "value": 7,
+   "unit": "mm",
+   "source": "shading in the photos",
+   "label": "estimate",
+   "uncertainty": "3 mm"
+  },
+  {
+   "what": "door frame",
+   "value": [
+    163.5,
+    309,
+    134,
+    233
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size; lower edge between 131 and 139 in three pictures, video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side",
+   "label": "measured",
+   "uncertainty": "3 mm, lower edge 4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "opening",
+   "value": [
+    177,
+    298,
+    180,
+    219.5
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side; width from the front photos",
+   "label": "measured",
+   "uncertainty": "3 mm; x from, x to, z from, z to. The free way of the plate. The rim around it is closed"
+  },
+  {
+   "what": "opening rim",
+   "value": [
+    170.5,
+    302,
+    169.5,
+    229.5,
+    20.5
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side",
+   "label": "measured",
+   "uncertainty": "3 mm; outer x from, x to, z from, z to, and y of its front"
+  },
+  {
+   "what": "opening block",
+   "value": [
+    285,
+    204
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size: the upper right corner of the opening is closed; video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side (204)",
+   "label": "measured",
+   "uncertainty": "3 mm; right of x and above z"
+  },
+  {
+   "what": "flap hinge",
+   "value": [
+    28,
+    143
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 and 141.2 s: the two axles seen at two angles of the flap, camera fitted to seam, door frame and plate",
+   "label": "measured",
+   "uncertainty": "4 mm; y and z. The point about which both axles turn"
+  },
+  {
+   "what": "flap length",
+   "value": 87,
+   "unit": "mm",
+   "source": "closed front photo, brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf: 88 % of the height of the door frame; tip with the flap open at y -52, z 177 to 183 in video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel and in video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side",
+   "label": "measured",
+   "uncertainty": "2 mm"
+  },
+  {
+   "what": "flap width",
+   "value": 138.5,
+   "unit": "mm",
+   "source": "closed front photo, brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf: a dark gap of 3 to 3.5 mm at both sides",
+   "label": "measured",
+   "uncertainty": "1.5 mm"
+  },
+  {
+   "what": "flap bar",
+   "value": [
+    43,
+    75
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 130 s, the bare carrier from above, camera fitted to points of the 126 s picture, and the axles that sit on it",
+   "label": "measured",
+   "uncertainty": "3 mm; the black bar inside, from and to, along the flap from its hinge"
+  },
+  {
+   "what": "flap lean when closed",
+   "value": 8,
+   "unit": "deg",
+   "source": "flush with the front panel, whose slope is measured in the side photos, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "3 deg"
+  },
+  {
+   "what": "flap angle when open",
+   "value": 26,
+   "unit": "deg",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side, lower edge from hinge to tip; the drawing of the sister machine Synergy H1, user manual appendix C, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf gives 29",
+   "label": "measured",
+   "uncertainty": "3 deg above level"
+  },
+  {
+   "what": "flap rollers",
+   "value": [
+    [
+     -8,
+     172
+    ],
+    [
+     -24.5,
+     178.5
+    ]
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 and 141.2 s: the two axles seen at two angles of the flap, camera fitted to seam, door frame and plate",
+   "label": "measured",
+   "uncertainty": "3 mm; y and z of the two axles with the flap open. They sit on the flap, 46 and 63 mm from its hinge, and roll under the left rail"
+  },
+  {
+   "what": "flap roller radius",
+   "value": 7.4,
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side",
+   "label": "measured",
+   "uncertainty": "1 mm"
+  },
+  {
+   "what": "carrier top",
+   "value": 192,
+   "unit": "mm",
+   "source": "five pictures, each with its own fitted camera, heights stretched to the published 445 mm: 193 to 195 (video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s), 191 (video of a white Cytation 5, https://www.youtube.com/watch?v=CrVEqpb_0WI, 4 s), 195 (front photo, data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf), 197 to 199 (corner photo, https://www.biospx.com/product/cytation-5/). Without the stretch 183 to 188 above the pads. Taken in between",
+   "label": "measured",
+   "uncertainty": "6 mm; top of the bars beside the plate"
+  },
+  {
+   "what": "carrier front in the maker's photos",
+   "value": -73,
+   "unit": "mm",
+   "source": "front photo of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and corner photo https://www.biospx.com/product/cytation-5/: the carrier is only partly out there",
+   "label": "measured",
+   "uncertainty": "5 mm; y"
+  },
+  {
+   "what": "plate seat",
+   "value": 189,
+   "unit": "mm",
+   "source": "carrier top less 3 mm: of a 14.35 mm plate 10.7 to 11 are seen above the bar in the front photo, data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf. Above the table, with the height stretched to the published 445 mm; unstretched 183 to 190",
+   "label": "measured",
+   "uncertainty": "-6 / +6 mm"
+  },
+  {
+   "what": "carrier middle",
+   "value": 236,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size (236.5) and door frame (236.2); sister machine Synergy H1, user manual appendix C, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf has 27.6 mm right of its middle, which gives 235.6",
+   "label": "measured",
+   "uncertainty": "2 mm; x"
+  },
+  {
+   "what": "plate middle when out",
+   "value": -59,
+   "unit": "mm",
+   "source": "distance to the sunk front panel (y = 8 to 9), all with perspective: 65.5 to 68.5 (video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel, from the edge of the door frame and from the seam), 67 (robot drawing, sister machine Synergy H1, user manual appendix C, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf), 70 (video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side)",
+   "label": "measured",
+   "uncertainty": "5 mm; y"
+  },
+  {
+   "what": "carrier width",
+   "value": 113.4,
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel (113.4); bar to plate in the front photo, data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf (112.4)",
+   "label": "measured",
+   "uncertainty": "1 mm"
+  },
+  {
+   "what": "carrier front from plate middle",
+   "value": 68.5,
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel",
+   "label": "measured",
+   "uncertainty": "1.5 mm"
+  },
+  {
+   "what": "carrier front when out",
+   "value": -127.5,
+   "unit": "mm",
+   "source": "plate middle less 68.5, video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel",
+   "label": "measured",
+   "uncertainty": "5 mm; y"
+  },
+  {
+   "what": "pocket",
+   "value": [
+    86.2,
+    128.5
+   ],
+   "unit": "mm",
+   "source": "sister machine Synergy H1, user manual appendix C, https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf",
+   "label": "published",
+   "uncertainty": "of the sister machine; a plate is 85.5 x 127.8. Only the four corners hold the plate"
+  },
+  {
+   "what": "carrier window",
+   "value": [
+    185.5,
+    284.5
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 130 s, the bare carrier from above, camera fitted to points of the 126 s picture: free gaps of 7.8 mm left and 5.8 mm right of the plate",
+   "label": "measured",
+   "uncertainty": "1.5 mm; x of the inner edges of the side bars, between the corner blocks"
+  },
+  {
+   "what": "carrier corner blocks",
+   "value": [
+    40,
+    -36,
+    38,
+    61
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 130 s, the bare carrier from above, camera fitted to points of the 126 s picture",
+   "label": "measured",
+   "uncertainty": "2 mm; half width of the window at the corners; behind the plate middle: end of the front blocks, start of the back shoulders, end of the window"
+  },
+  {
+   "what": "carrier aperture",
+   "value": [
+    -50.5,
+    -42.6,
+    4
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel; clear aperture with glass, Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, page 46",
+   "label": "measured",
+   "uncertainty": "1 mm; x and y from the plate middle, radius"
+  },
+  {
+   "what": "carrier bar height",
+   "value": 5.8,
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side",
+   "label": "measured",
+   "uncertainty": "1 mm"
+  },
+  {
+   "what": "raised rails",
+   "value": [
+    179.3,
+    186,
+    286,
+    292.7
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side and the bare carrier in the seller's close-up, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "1.5 mm; x of outer and inner side, left and right"
+  },
+  {
+   "what": "raised rails from plate middle",
+   "value": [
+    36,
+    46.5
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel (35.9 and 46.5); video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side (37 and 46)",
+   "label": "measured",
+   "uncertainty": "2 mm; y where they begin to rise and where they are high"
+  },
+  {
+   "what": "rail arm",
+   "value": [
+    186.2,
+    202.8
+   ],
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side (11 above the bar)",
+   "label": "measured",
+   "uncertainty": "3 mm; z from, z to"
+  },
+  {
+   "what": "wall behind the plate",
+   "value": 65.5,
+   "unit": "mm",
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 130 s, the bare carrier from above, camera fitted to points of the 126 s picture",
+   "label": "measured",
+   "uncertainty": "3 mm; y from the plate middle to the cross wall"
+  },
+  {
+   "what": "eject button",
+   "value": [
+    361.5,
+    216
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "3 mm; x and z"
+  },
+  {
+   "what": "eject button radius",
+   "value": 9.2,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "1 mm"
+  },
+  {
+   "what": "eject channel",
+   "value": [
+    203,
+    227
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "3 mm; z from, z to"
+  },
+  {
+   "what": "power switch",
+   "value": [
+    323,
+    347,
+    54,
+    70
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "power switch recess",
+   "value": [
+    317,
+    357.5,
+    38,
+    71
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "print widths",
+   "value": [
+    14.5,
+    22.5,
+    16.4
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "1 mm; BioTek, Cytation 5, Agilent"
+  },
+  {
+   "what": "hollow under the top door",
+   "value": [
+    243,
+    46,
+    16,
+    2.8
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size; also in video of a white Cytation 5, https://www.youtube.com/watch?v=CrVEqpb_0WI, 4 s",
+   "label": "measured",
+   "uncertainty": "6 mm, depth is a guess; x of its middle, width, height below the door, depth"
+  },
+  {
+   "what": "blue bar",
+   "value": [
+    34,
+    90,
+    390,
+    405
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "2 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "print left",
+   "value": 94,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "1 mm; x"
+  },
+  {
+   "what": "print heights",
+   "value": [
+    400.8,
+    393.4
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "1 mm; z of the middle of both lines"
+  },
+  {
+   "what": "print capital",
+   "value": 4.4,
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "0.5 mm"
+  },
+  {
+   "what": "roof inlet",
+   "value": [
+    131,
+    112,
+    25
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size; entry for injector tubes, closed here",
+   "label": "measured",
+   "uncertainty": "5 mm; x, y, radius"
+  },
+  {
+   "what": "roof pads",
+   "value": [
+    [
+     42.7,
+     80.5
+    ],
+    [
+     334.5,
+     372
+    ]
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "4 mm; x from and to; what they are is not known"
+  },
+  {
+   "what": "front feet",
+   "value": [
+    [
+     53,
+     110
+    ],
+    [
+     307,
+     364
+    ]
+   ],
+   "unit": "mm",
+   "source": "front photos on page 1 of the data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf and page 5 of the brochure, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Brochure.pdf; camera fitted to several photos, scale = published size",
+   "label": "measured",
+   "uncertainty": "4 mm; x from and to"
+  },
+  {
+   "what": "foot depth",
+   "value": 60,
+   "unit": "mm",
+   "source": "no picture from below",
+   "label": "estimate",
+   "uncertainty": "20 mm"
+  },
+  {
+   "what": "side door",
+   "value": [
+    126,
+    306,
+    21,
+    183
+   ],
+   "unit": "mm",
+   "source": "left side photo, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; y from, y to, z from, z to"
+  },
+  {
+   "what": "side door handle",
+   "value": [
+    148,
+    283,
+    131,
+    163
+   ],
+   "unit": "mm",
+   "source": "left side photo, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; y from, y to, z from, z to"
+  },
+  {
+   "what": "side door knob",
+   "value": [
+    199,
+    150
+   ],
+   "unit": "mm",
+   "source": "left side photo, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; y and z"
+  },
+  {
+   "what": "side door thickness",
+   "value": 8,
+   "unit": "mm",
+   "source": "not visible",
+   "label": "estimate",
+   "uncertainty": "4 mm"
+  },
+  {
+   "what": "right side bulge",
+   "value": [
+    [
+     171,
+     212
+    ],
+    [
+     351,
+     212
+    ],
+    [
+     322,
+     14
+    ],
+    [
+     194,
+     14
+    ]
+   ],
+   "unit": "mm",
+   "source": "right side photo, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; y and z of its corners"
+  },
+  {
+   "what": "back frame",
+   "value": [
+    93,
+    300,
+    51,
+    390
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "back plate",
+   "value": [
+    109,
+    286,
+    49,
+    376
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "fan",
+   "value": [
+    197,
+    311,
+    44
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "3 mm; x, z, radius"
+  },
+  {
+   "what": "back slots",
+   "value": [
+    125,
+    274,
+    140,
+    209
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "3 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "back bumpers",
+   "value": [
+    [
+     276,
+     369
+    ],
+    [
+     121,
+     369
+    ],
+    [
+     273,
+     66
+    ],
+    [
+     120,
+     68
+    ]
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; x and z"
+  },
+  {
+   "what": "back bumper length",
+   "value": [
+    20,
+    26
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/; video of a white Cytation 5, https://www.youtube.com/watch?v=CrVEqpb_0WI, 109 s: the lower ones stand out clearly",
+   "label": "measured",
+   "uncertainty": "4 mm; upper, lower"
+  },
+  {
+   "what": "connector column",
+   "value": [
+    318,
+    378,
+    240,
+    419
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "connectors",
+   "value": {
+    "dispenser port": [
+     338,
+     388
+    ],
+    "joystick port": [
+     348,
+     340
+    ],
+    "USB port": [
+     341,
+     303
+    ],
+    "power inlet": [
+     345,
+     276
+    ]
+   },
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/; names from Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, page 27",
+   "label": "measured",
+   "uncertainty": "4 mm; x and z"
+  },
+  {
+   "what": "camera port box",
+   "value": [
+    126,
+    200,
+    56,
+    122
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "gas box",
+   "value": [
+    208,
+    280,
+    68,
+    122
+   ],
+   "unit": "mm",
+   "source": "back photo, camera fitted; seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/; only a cover here, because this variant has no gas",
+   "label": "measured",
+   "uncertainty": "4 mm; x from, x to, z from, z to"
+  },
+  {
+   "what": "imaging cubes",
+   "value": 4,
+   "unit": "pieces",
+   "source": "data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf",
+   "label": "published",
+   "uncertainty": "places for user-replaceable cubes"
+  },
+  {
+   "what": "objectives",
+   "value": 6,
+   "unit": "pieces",
+   "source": "data sheet 5994-3580EN, https://pbcf.chem.columbia.edu/sites/default/files/content/Instruments/Instrument_Documents/Agilent_BioTek_Cytation_5_Specifications.pdf",
+   "label": "published",
+   "uncertainty": "places in the turret"
+  },
+  {
+   "what": "imaging cube size",
+   "value": [
+    28,
+    31,
+    60
+   ],
+   "unit": "mm",
+   "source": "proportions in the photo of the cubes, seller's photos of a Cytation 5 of the older colour, same housing, https://questpair.com/general-laboratory-equipment-other/biotek/cytation-5-phase-objectives-filter-cubes/",
+   "label": "estimate",
+   "uncertainty": "6 mm"
+  },
+  {
+   "what": "cube slide place",
+   "value": [
+    236,
+    50
+   ],
+   "unit": "mm",
+   "source": "drawing in Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, page 19",
+   "label": "estimate",
+   "uncertainty": "20 mm; y of the front of the cubes, z of their underside"
+  },
+  {
+   "what": "turret place",
+   "value": [
+    104,
+    178,
+    100
+   ],
+   "unit": "mm",
+   "source": "photo and drawing in Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, pages 7 and 18",
+   "label": "estimate",
+   "uncertainty": "25 mm; x, y, z of the axis"
+  },
+  {
+   "what": "carrier way inside",
+   "value": 172,
+   "unit": "mm",
+   "source": "the rollers of the closed flap need this room; what the stage does inside is not visible",
+   "label": "estimate",
+   "uncertainty": "20 mm"
+  },
+  {
+   "what": "flap angle by carrier way",
+   "value": [
+    [
+     0,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     6,
+     2.0
+    ],
+    [
+     9,
+     5.5
+    ],
+    [
+     12,
+     9.5
+    ],
+    [
+     15,
+     13.0
+    ],
+    [
+     18,
+     17.0
+    ],
+    [
+     21,
+     21.0
+    ],
+    [
+     24,
+     24.5
+    ],
+    [
+     27,
+     28.5
+    ],
+    [
+     30,
+     32.5
+    ],
+    [
+     33,
+     36.0
+    ],
+    [
+     36,
+     39.0
+    ],
+    [
+     39,
+     42.0
+    ],
+    [
+     42,
+     44.0
+    ],
+    [
+     45,
+     45.5
+    ],
+    [
+     48,
+     45.5
+    ],
+    [
+     51,
+     45.5
+    ],
+    [
+     54,
+     46.0
+    ],
+    [
+     57,
+     50.0
+    ],
+    [
+     60,
+     52.5
+    ],
+    [
+     63,
+     54.5
+    ],
+    [
+     66,
+     55.5
+    ],
+    [
+     69,
+     56.0
+    ],
+    [
+     72,
+     56.0
+    ],
+    [
+     75,
+     56.0
+    ],
+    [
+     78,
+     56.0
+    ],
+    [
+     81,
+     56.0
+    ],
+    [
+     84,
+     56.0
+    ],
+    [
+     87,
+     56.0
+    ],
+    [
+     90,
+     56.0
+    ],
+    [
+     93,
+     56.0
+    ],
+    [
+     96,
+     56.0
+    ],
+    [
+     99,
+     56.0
+    ],
+    [
+     102,
+     56.0
+    ],
+    [
+     105,
+     56.0
+    ],
+    [
+     108,
+     56.0
+    ],
+    [
+     111,
+     56.0
+    ],
+    [
+     114,
+     56.0
+    ],
+    [
+     117,
+     56.0
+    ],
+    [
+     120,
+     56.0
+    ],
+    [
+     123,
+     56.0
+    ],
+    [
+     126,
+     56.0
+    ],
+    [
+     129,
+     56.0
+    ],
+    [
+     132,
+     56.0
+    ],
+    [
+     135,
+     56.0
+    ],
+    [
+     138,
+     56.0
+    ],
+    [
+     141,
+     56.0
+    ],
+    [
+     144,
+     56.0
+    ],
+    [
+     147,
+     56.0
+    ],
+    [
+     150,
+     56.0
+    ],
+    [
+     153,
+     56.0
+    ],
+    [
+     156,
+     56.0
+    ],
+    [
+     159,
+     56.0
+    ],
+    [
+     162,
+     56.0
+    ],
+    [
+     165,
+     56.0
+    ],
+    [
+     168,
+     56.0
+    ],
+    [
+     171,
+     56.0
+    ],
+    [
+     172,
+     56.0
+    ]
+   ],
+   "unit": "deg",
+   "source": "worked out here from the measured places of rollers, hinge and rails: the smallest angle at which nothing touches. In video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE the flap starts to close when the front of the carrier is just inside its tip, as here",
+   "label": "estimate",
+   "uncertainty": "8 deg; pairs of carrier way in mm and flap angle in deg"
+  }
+ ],
+ "parts": [
+  {
+   "name": "carrier",
+   "glb": "carrier.glb",
+   "at": [
+    179.3,
+    43.85,
+    186.2
+   ],
+   "size": [
+    113.4,
+    188.15,
+    17.75
+   ]
+  },
+  {
+   "name": "flap",
+   "glb": "flap.glb",
+   "at": [
+    167.0,
+    8.37,
+    140.6
+   ],
+   "size": [
+    138.5,
+    30.94,
+    86.6
+   ]
+  },
+  {
+   "name": "top_door",
+   "glb": "top_door.glb",
+   "at": [
+    165.4,
+    9.7,
+    293.0
+   ],
+   "size": [
+    156.9,
+    208.3,
+    147.0
+   ]
+  },
+  {
+   "name": "side_door",
+   "glb": "side_door.glb",
+   "at": [
+    -0.15,
+    126.0,
+    21.0
+   ],
+   "size": [
+    24.65,
+    180.0,
+    162.0
+   ]
+  },
+  {
+   "name": "cube_slide",
+   "glb": "cube_slide.glb",
+   "at": [
+    26.0,
+    231.0,
+    45.0
+   ],
+   "size": [
+    134.0,
+    41.0,
+    65.4
+   ]
+  },
+  {
+   "name": "eject_lamp",
+   "at": [
+    359.7,
+    16.51,
+    214.2
+   ],
+   "size": [
+    3.6,
+    0.8,
+    3.6
+   ],
+   "colours": {
+    "green": "lamp_green.glb",
+    "blue": "lamp_blue.glb",
+    "red": "lamp_red.glb"
+   },
+   "hide_by": [
+    0,
+    30,
+    0
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "carrier",
+   "kind": "slide",
+   "axis": "-y",
+   "from": 0,
+   "to": 172,
+   "unit": "mm",
+   "seconds": 2.5,
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 59.2 to 61.7 s for the way out; back in only about 1.3 s (140.5 to 141.8 s). Length: see 'carrier way inside'",
+   "label": "measured",
+   "uncertainty": "time 0.3 s; the visible end is good to 5 mm, the inner end is an estimate"
+  },
+  {
+   "part": "flap",
+   "kind": "turn",
+   "axis": "x",
+   "pivot": [
+    236,
+    28,
+    143
+   ],
+   "from": 0,
+   "to": 56,
+   "unit": "deg",
+   "seconds": 0.8,
+   "source": "video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.9 to 141.7 s; video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 140.4 s, camera almost at the height of the tray, fitted to seam, door frame and side",
+   "label": "measured",
+   "uncertainty": "3 deg, 0.2 s. The carrier moves it, see 'flap angle by carrier way'"
+  },
+  {
+   "part": "top_door",
+   "kind": "turn",
+   "axis": "-x",
+   "pivot": [
+    244,
+    218.6,
+    440.6
+   ],
+   "from": 0,
+   "to": 90,
+   "unit": "deg",
+   "seconds": 0.5,
+   "source": "video of a Cytation 5 of the older colour, https://www.youtube.com/watch?v=az_6RRKOYxc, 32.4 to 32.9 s: opened by hand, then stands upright",
+   "label": "measured",
+   "uncertainty": "15 deg; by hand"
+  },
+  {
+   "part": "side_door",
+   "kind": "turn",
+   "axis": "-y",
+   "pivot": [
+    16.5,
+    216,
+    22.5
+   ],
+   "from": 0,
+   "to": 86,
+   "unit": "deg",
+   "seconds": 1,
+   "source": "folds down flat on the table, drawings on pages 7 and 19 of Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf; by hand",
+   "label": "estimate",
+   "uncertainty": "8 deg"
+  },
+  {
+   "part": "cube_slide",
+   "kind": "slide",
+   "axis": "-x",
+   "from": 0,
+   "to": 126,
+   "unit": "mm",
+   "seconds": 1,
+   "source": "pulled out by hand over the side door, photo on page 19 of Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf",
+   "label": "estimate",
+   "uncertainty": "20 mm"
+  }
+ ],
+ "hand_over": [
+  {
+   "name": "plate",
+   "on": "carrier",
+   "at": [
+    236,
+    113,
+    189
+   ],
+   "turn": 270,
+   "highest": 25.4,
+   "source": "see the features 'plate seat', 'carrier middle', 'plate middle when out'; video of a white Cytation 5 at work, https://www.youtube.com/watch?v=AXgyOXZqhKE, 120 and 126 s, seen from above: camera fitted to the wells of the 96-well plate (9 mm pitch), miss 1 pixel; long side front to back, A1 at the right back corner: Instructions for Use 2015, https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf, PDF page 71",
+   "label": "measured",
+   "uncertainty": "height above the table -6 / +6 mm, left-right 2 mm, front-back 5 mm: teach it"
+  }
+ ],
+ "probes": [
+  {
+   "what": "carrier top",
+   "glb": "carrier.glb",
+   "from": [
+    182.3,
+    93,
+    230
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "carrier top",
+   "glb": "carrier.glb",
+   "from": [
+    288.6,
+    93,
+    230
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "plate seat",
+   "glb": "carrier.glb",
+   "from": [
+    194.5,
+    63,
+    230
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "plate seat",
+   "glb": "carrier.glb",
+   "from": [
+    277.5,
+    163,
+    230
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "carrier front when out",
+   "glb": "carrier.glb",
+   "from": [
+    236,
+    0,
+    190
+   ],
+   "towards": "y",
+   "add": 172
+  },
+  {
+   "what": "rail arm",
+   "index": 1,
+   "glb": "carrier.glb",
+   "from": [
+    182.3,
+    168,
+    240
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "rail arm",
+   "index": 1,
+   "glb": "carrier.glb",
+   "from": [
+    289.7,
+    168,
+    240
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "raised rails",
+   "index": 0,
+   "glb": "carrier.glb",
+   "from": [
+    150,
+    168,
+    198
+   ],
+   "towards": "x"
+  },
+  {
+   "what": "raised rails",
+   "index": 1,
+   "glb": "carrier.glb",
+   "from": [
+    236,
+    168,
+    198
+   ],
+   "towards": "-x"
+  },
+  {
+   "what": "raised rails",
+   "index": 2,
+   "glb": "carrier.glb",
+   "from": [
+    236,
+    168,
+    198
+   ],
+   "towards": "x"
+  },
+  {
+   "what": "raised rails",
+   "index": 3,
+   "glb": "carrier.glb",
+   "from": [
+    320,
+    168,
+    198
+   ],
+   "towards": "-x"
+  },
+  {
+   "what": "raised rails from plate middle",
+   "index": 0,
+   "glb": "carrier.glb",
+   "from": [
+    182.3,
+    0,
+    192.6
+   ],
+   "towards": "y",
+   "add": 113,
+   "within": 1.5
+  },
+  {
+   "what": "wall behind the plate",
+   "glb": "carrier.glb",
+   "from": [
+    236,
+    113,
+    197
+   ],
+   "towards": "y",
+   "add": 113
+  },
+  {
+   "what": "carrier window",
+   "index": 0,
+   "glb": "carrier.glb",
+   "from": [
+    236,
+    113,
+    189
+   ],
+   "towards": "-x"
+  },
+  {
+   "what": "carrier window",
+   "index": 1,
+   "glb": "carrier.glb",
+   "from": [
+    236,
+    113,
+    189
+   ],
+   "towards": "x"
+  },
+  {
+   "what": "opening",
+   "index": 0,
+   "glb": "body.glb",
+   "from": [
+    240,
+    32,
+    200
+   ],
+   "towards": "-x"
+  },
+  {
+   "what": "opening",
+   "index": 1,
+   "glb": "body.glb",
+   "from": [
+    240,
+    32,
+    190
+   ],
+   "towards": "x"
+  },
+  {
+   "what": "opening",
+   "index": 2,
+   "glb": "body.glb",
+   "from": [
+    240,
+    32,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "opening",
+   "index": 3,
+   "glb": "body.glb",
+   "from": [
+    240,
+    32,
+    200
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "opening rim",
+   "index": 4,
+   "glb": "body.glb",
+   "from": [
+    190,
+    -20,
+    175
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "opening block",
+   "index": 1,
+   "glb": "body.glb",
+   "from": [
+    290,
+    32,
+    186
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "front panel depth",
+   "glb": "body.glb",
+   "from": [
+    236,
+    -60,
+    252
+   ],
+   "towards": "y"
+  },
+  {
+   "what": "door frame",
+   "index": 2,
+   "glb": "body.glb",
+   "from": [
+    240,
+    30,
+    150
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "door frame",
+   "index": 3,
+   "glb": "body.glb",
+   "from": [
+    240,
+    14,
+    225
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "shell bottom",
+   "glb": "body.glb",
+   "from": [
+    208,
+    250,
+    1
+   ],
+   "towards": "z"
+  }
+ ],
+ "solid": [
+  {
+   "what": "carrier, front bar",
+   "box": [
+    179.3,
+    -127.5,
+    186.2,
+    292.7,
+    -123.3,
+    192
+   ]
+  },
+  {
+   "what": "carrier, left corner block",
+   "box": [
+    179.3,
+    -127.5,
+    186.2,
+    192.9,
+    -95,
+    192
+   ]
+  },
+  {
+   "what": "carrier, right corner block",
+   "box": [
+    279.1,
+    -127.5,
+    186.2,
+    292.7,
+    -95,
+    192
+   ]
+  },
+  {
+   "what": "carrier, left bar",
+   "box": [
+    179.3,
+    -95,
+    186.2,
+    185.5,
+    -21,
+    192
+   ]
+  },
+  {
+   "what": "carrier, right bar",
+   "box": [
+    284.5,
+    -95,
+    186.2,
+    292.7,
+    -21,
+    192
+   ]
+  },
+  {
+   "what": "carrier, left back shoulder",
+   "box": [
+    179.3,
+    -21,
+    186.2,
+    192.9,
+    6.5,
+    192
+   ]
+  },
+  {
+   "what": "carrier, right back shoulder",
+   "box": [
+    279.1,
+    -21,
+    186.2,
+    292.7,
+    6.5,
+    192
+   ]
+  },
+  {
+   "what": "carrier, raised left rail",
+   "box": [
+    179.3,
+    -23,
+    186.2,
+    186,
+    60,
+    202.8
+   ]
+  },
+  {
+   "what": "carrier, raised right rail",
+   "box": [
+    286,
+    -23,
+    186.2,
+    292.7,
+    60,
+    202.8
+   ]
+  },
+  {
+   "what": "carrier, wall behind the plate",
+   "box": [
+    186,
+    6.5,
+    186.2,
+    286,
+    60,
+    204.2
+   ]
+  },
+  {
+   "what": "open flap, outer part",
+   "box": [
+    165.3,
+    -57,
+    163,
+    307.2,
+    -20,
+    178.5
+   ]
+  },
+  {
+   "what": "open flap, inner part",
+   "box": [
+    165.3,
+    -20,
+    134,
+    307.2,
+    30,
+    166
+   ]
+  },
+  {
+   "what": "rollers of the flap",
+   "box": [
+    179.5,
+    -32,
+    164,
+    192,
+    0,
+    186
+   ]
+  },
+  {
+   "what": "front panel above the opening",
+   "box": [
+    25,
+    8,
+    233,
+    388,
+    60,
+    330
+   ]
+  },
+  {
+   "what": "front panel left of the opening",
+   "box": [
+    25,
+    8,
+    20,
+    163.5,
+    60,
+    250
+   ]
+  },
+  {
+   "what": "front panel right of the opening",
+   "box": [
+    309,
+    8,
+    20,
+    388,
+    60,
+    250
+   ]
+  },
+  {
+   "what": "left rim of the housing",
+   "box": [
+    0,
+    0,
+    20,
+    25,
+    60,
+    445
+   ]
+  },
+  {
+   "what": "right rim of the housing",
+   "box": [
+    388,
+    0,
+    20,
+    416,
+    60,
+    445
+   ]
+  }
+ ]
+}

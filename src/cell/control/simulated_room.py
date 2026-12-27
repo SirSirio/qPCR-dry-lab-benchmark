@@ -5,29 +5,43 @@ a plate is where it hangs in this tree. A plate changes its place in one of thes
 
     an incubator    PyLabRobot's own `fetch_plate_to_loading_tray` and `take_in_plate`
     the arm         `grip` and `let_go`: PyLabRobot does not do this on a rail
-    a stand-in      `carry`
-"""
+    a stand-in      `check_carry`, a film of motions.py, and `arrive`
 
-import math
+There are two trees of the same space. `tree` is what people see: the 3D models of src/plr_models, PyLabRobot's STARlet and the arm.
+`unseen` is for the collision check: the solid pieces of everything that has a model, as boxes, and nothing to click on.
+"""
 
 from pylabrobot.brooks.precise_flex.resource_model.pf400_manipulator import SHOULDER_AXIS
 from pylabrobot.hamilton.star import STARlet
 from pylabrobot.legacy.centrifuge import Centrifuge
 from pylabrobot.legacy.storage import Incubator
 from pylabrobot.legacy.storage.cytomat.racks import cytomat_c2_tower_shaker_23mm_16
-from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder
-from pylabrobot.resources.resource_holder import get_child_location
+from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder, Tip
+from pylabrobot.resources.hamilton import hamilton_96_tiprack_300uL_filter
+from pylabrobot.resources.nest import nest_1_troughplate_195000uL_Vb
 from pylabrobot.visualizer3D.facility import Facility
 
+from src.plr_models.common.parts import NOTHING, PLATE_LONG, PLATE_SHORT, PlateNest, load_spec, mesh
+from src.plr_models.container_room.resource import Rail, boxes_of_others, container_mesh, solid_parts, stands
+from src.plr_models.cytomat.resource import Thermostat
+from src.plr_models.intellixcap96.resource import FOLDER as INTELLIXCAP
+
+from ..rooms.machines import box_in_the_room, turn_of
 from ..rooms.room import CARRIAGE_START, GRIP_ABOVE_SEAT, HEIGHT_AT_Z0, JAW_WIDTH, RAIL_Y, Room
 from .incubator import SIZE, new_plate
+from .machine_models import SHUT_DOOR, TRAYS, solid_shape, stand_up
+from .motions import hand_on, hang
+from .pipetting import carriers
 from .places import SLOTS, STORES, is_bucket
+from .robot_gripper import RobotGripper
 
-LONG, SHORT = 127.76, 85.48     # mm, the sides of a plate
+LONG, SHORT = PLATE_LONG, PLATE_SHORT       # mm, the sides of a plate
 NEAR = 2                        # mm: so far the gripper may be from the plate, or the plate from the place
 GRIPPER_BELOW_WRIST = 51.25     # mm, the driver's gripper_z_offset
-FURNITURE = {"incubator": "cytomat_warm", "cold": "cytomat_cold", "centrifuge": "microspin", "robot": "starlet",
-             "camera_reader": "cytation5", "capper": "intellixcap", "stacker": "benchcel"}     # machine -> its box in the room
+TUBE_RACK = next(thing for thing in load_spec(INTELLIXCAP)["labware"] if thing["name"] == "rack")
+CORNERS = 14                    # mm above the seat: so high are the corners and pins that hold a plate, 13 at the sealer
+NEW = "new plate"
+STACKED = 12                    # new plates in the first rack of the stacker at the start, an estimate: they are only there to be seen
 
 
 class PlaceTaken(RuntimeError):
@@ -38,76 +52,226 @@ class NothingThere(RuntimeError):
     """There is no plate, or no place, where the machine reaches."""
 
 
-class Nest(ResourceHolder):
-    """A place for one plate. The plate may lie along or across; its middle is always the same."""
+class Lowest:
+    """The lowest plate of a stack, as a place for the lab: "stacker.stack1". The plates above it are new and have no name in the lab."""
 
-    def __init__(self, name: str):
-        super().__init__(name, LONG, SHORT, 0)
+    def __init__(self, stack):
+        self.stack, self._plate = stack, None
 
-    def get_default_child_location(self, resource: Resource) -> Coordinate:
-        along, across = resource.get_size_x(), resource.get_size_y()
-        if round(resource.rotation.z / 90) % 2:
-            along, across = across, along
-        return get_child_location(resource) + Coordinate((LONG - along) / 2, (SHORT - across) / 2, 0)
+    @property
+    def resource(self) -> Plate | None:
+        return self._plate if self._plate and self._plate.parent is self.stack else None
+
+    def assign_child_resource(self, plate: Plate) -> None:
+        """It takes the place of a new one."""
+        if self.stack.children and self.stack.children[-1].name.startswith(NEW):
+            self.stack.children[-1].unassign()
+        self.stack.assign_child_resource(plate)
+        self._plate = plate
+
+    def get_absolute_rotation(self):
+        return self.stack.get_absolute_rotation()
 
 
 class SimulatedRoom:
-    """`tree` is the root. `incubators` and `centrifuge` are PyLabRobot's machines, with the backends that they get here."""
+    """`tree` is the root. `incubators` and `centrifuge` are PyLabRobot's machines, with the backends that they get here.
+    `models`: machine -> its 3D model. `solids`: name -> box, everything that stands still and is solid, in both trees."""
 
-    def __init__(self, room: Room, incubator_backends: dict, centrifuge: Centrifuge):
+    def __init__(self, room: Room, incubator_backends: dict, centrifuge: Centrifuge, obstacles: dict | None = None):
+        """`obstacles`: name -> (x, y, z, width, depth, height), things that should not be there."""
         self.room, self.centrifuge = room, centrifuge
-        self.tree = Facility("room", *room.size)
-        self.at_door: str | None = None             # the bucket that the arm can reach; None while the door is shut
+        self.tree, self.unseen = Facility("room", *room.size), Facility("unseen", *room.size)
+        self.watched = False                    # True: somebody looks at the tree, so everything moves in small steps
+        self.gripper: RobotGripper | None = None
+        self.pictures: list[Resource] = []      # what the collision check leaves out, because its solid pieces are in `unseen`
+        self.solids: dict[str, tuple] = {}
+        self._at_door: str | None = None
         self._arm: Resource | None = None
         self._hand: Resource | None = None
         self._nests: dict[str, ResourceHolder] = {}
+        self._inside: set[str] = set()          # machines that have taken their plate in: the place is the same, its name is not
+        self._on_its_way: dict[str, str] = {}   # plate -> the place that it is leaving inside a machine
+        self._furniture()
+        self.models = {}
+        for machine in ("camera_reader", "tecan", "sealer", "capper", "freezer", "stacker"):
+            self._machine(machine, name="plate_stacker" if machine == "stacker" else machine)      # "stacker" is the nest beside it
+        for machine in TRAYS:
+            self._nests[machine] = self._nests[f"{machine}.inside"] = next(iter(self.models[machine].nests.values()))
+        self._freezer_and_stacker()
         self.incubators = {store: self._incubator(store, incubator_backends[store]) for store in STORES}
-        self._stand("centrifuge", centrifuge)
-        self._stand("robot", STARlet(simulation=True, name="robot"))
-        real = {FURNITURE[machine] for machine in (*STORES, "centrifuge", "robot")}
-        for name, (x, y, z, *size) in room.boxes.items():       # all other things are plain boxes
-            if name not in real:
-                self.tree.assign_child_resource(Resource(f"{name} (box)", *size), Coordinate(x, y, z))
-        self._nests |= {"centrifuge.bucket1": centrifuge.bucket1, "centrifuge.bucket2": centrifuge.bucket2}
+        self.obstacles = obstacles or {}
+        self.microspin = self._centrifuge(centrifuge)
+        self._robot()
+        for name, (x, y, z, *size) in self.obstacles.items():        # what should not be there
+            if self.tree.has_resource(name) or name in self.solids:
+                raise ValueError(f"OBSTACLES: the name {name!r} belongs to a thing of the room already. Choose another one")
+            self.solids[name] = (x, y, z, *size)
+            self.tree.assign_child_resource(Resource(name, *size), Coordinate(x, y, z))
         for place in dict.fromkeys(map(room.canonical, room.places())):
-            spot = room.spot(place)
-            nest = self._nests.get(place)
-            if nest is None:
-                nest = self._nests[place] = Nest(place)
-                self.tree.assign_child_resource(nest, Coordinate.zero())
-            # PyLabRobot does not know where a machine hands over its plates, so each of these places is put where the room has it.
-            along_y = place in STORES           # PyLabRobot lays the plate along the tray, and the tray along the way of the shovel
-            nest.rotate_to(z=90 if along_y else 0)
-            corner = Coordinate(SHORT / 2, -LONG / 2, 0) if along_y else Coordinate(-LONG / 2, -SHORT / 2, 0)
-            nest.location = Coordinate(spot.x, spot.y, spot.seat) + corner - nest.parent.get_absolute_location()
+            if place not in self._nests:        # only the waste bin
+                spot = room.spot(place)
+                nest = self._nests[place] = PlateNest(place)
+                bin = self.tree.get_resource("waste_bin")
+                bin.assign_child_resource(nest, Coordinate(spot.x - LONG / 2, spot.y - SHORT / 2, spot.seat) - bin.location)
+
+    @property
+    def at_door(self) -> str | None:
+        """The bucket that the arm can reach; None while the door is shut."""
+        return self._at_door
+
+    @at_door.setter
+    def at_door(self, bucket: str | None) -> None:
+        self._at_door = bucket
+        if bucket and is_bucket(bucket):
+            self.microspin.show_bucket(int(bucket[-1]))
+        x, y, z = self._door_shut
+        self._door.location = Coordinate(x, y, self.microspin.get_absolute_location().z if bucket else z)       # open: inside the solid base
+
+    # ---- the room itself
+
+    def _furniture(self) -> None:
+        """Container, racks, tables and the rail of the arm. The cooling thermostat of the cold incubator is a machine with a model of its own."""
+        version = self.room.version
+        self.tree.mesh = container_mesh(version)        # the container is the look of the room: nothing to click on
+        for stand in stands(version):
+            if stand.name == "cooler":
+                model, box = Thermostat("cooler"), stand.corner
+                model.rotate_to(z=180)                  # it looks at the arm, not at the wall
+                self._show(model, box + Coordinate(stand.get_size_x(), stand.get_size_y(), 0))
+            else:
+                self._show(stand, stand.corner)
+                self._nests |= stand.places
+        self.rail = Rail(version)
+        self._show(self.rail, self.rail.corner)
+        for name, box in solid_parts(version, rail_at=0).items():
+            if name != "rail_carriage":                 # it goes with the arm, right under its foot
+                self._solid(name, box)
+        for name, kind in boxes_of_others(version).items():
+            if kind == "labware":
+                self._supply(name)
+
+    def _supply(self, name: str) -> None:
+        """What waits on a shelf for a person or the pipetting robot: "tips_2", "empty_tubes_1", "buffer_1", ... Nobody moves it here."""
+        x, y, z, wide, deep, _ = box = self.room.boxes[name]
+        self._solid(name, box)
+        thing = supply(name)
+        if tips := [part for part in thing.get_all_children() if isinstance(part, Tip)]:        # they reach down to the shelf, not through it
+            thing.location = Coordinate.zero()
+            z -= min(tip.get_absolute_location("c", "c", "b").z for tip in tips)
+        rack = next(rack for rack in self.pictures if x >= rack.location.x and x + wide <= rack.location.x + rack.get_size_x()
+                    and y >= rack.location.y and y + deep <= rack.location.y + rack.get_size_y())
+        middle = Coordinate(x + (wide - thing.get_size_x()) / 2, y + (deep - thing.get_size_y()) / 2, z)
+        rack.assign_child_resource(thing, middle - rack.location)
+
+    def _show(self, resource: Resource, location: Coordinate) -> None:
+        self.tree.assign_child_resource(resource, location)
+        self.pictures.append(resource)
+
+    def _solid(self, name: str, box: tuple) -> Resource:
+        self.solids[name] = tuple(box)
+        x, y, z, *size = box
+        piece = Resource(name, *size)
+        self.unseen.assign_child_resource(piece, Coordinate(x, y, z))
+        return piece
+
+    def solid_near(self, spot) -> tuple[list[str], list[str]]:
+        """The solid pieces that belong to a place: low ones, such as corners and pins around the plate, and all higher ones of its machine."""
+        machine = spot.name.split(".")[0]
+        own = [name for name in self.solids if name.startswith((f"{machine}: ", f"guides of {spot.name},"))]
+        low = [name for name in own if self.solids[name][2] + self.solids[name][5] <= spot.seat + CORNERS]
+        return low, [name for name in own if name not in low]
 
     # ---- the machines
 
+    def _machine(self, machine: str, parent: Resource | None = None, name: str | None = None):
+        """The model stands where its plate place is where the arm goes. Its solid pieces go into the other tree."""
+        model = self.models[machine] = stand_up(machine, self.room, parent or self.tree, name)
+        self.pictures.append(parent or model)
+        corner, turn = model.get_absolute_location(), turn_of(machine, self.room.version)
+        for what, box in solid_shape(machine, model).items():
+            piece = self._solid(f"{machine}: {what}", box_in_the_room((corner.x, corner.y, corner.z), turn, box[:3], box[3:]))
+            if what == SHUT_DOOR:
+                self._door, self._door_shut = piece, (piece.location.x, piece.location.y, piece.location.z)
+        return model
+
     def _incubator(self, store: str, backend) -> Incubator:
+        """PyLabRobot's incubator is only a frame here. Its tray and its slots are put into the model, where the real ones are."""
         towers = [cytomat_c2_tower_shaker_23mm_16(f"{store}.tower{k}") for k in (1, 2)]
         incubator = Incubator(backend, store, *SIZE, towers, Coordinate.zero())
-        for k, tower in enumerate(towers):
-            tower.location = Coordinate(100 + 200 * k, 150, 100)        # estimate, only for the picture
-        self._stand(store, incubator)
-        self._nests[store] = incubator.loading_tray
-        for slot in SLOTS:                                              # 1 to 16 are tower 1, 17 to 32 are tower 2
-            self._nests[f"{store}.slot{slot}"] = towers[(slot - 1) // 16].sites[(slot - 1) % 16]
+        incubator.mesh = mesh(NOTHING)                  # the model is the picture, not this box
+        for tower in towers:
+            tower.unassign()
+        self.tree.assign_child_resource(incubator, Coordinate.zero())
+        model = self._machine(store, incubator, f"{store}_machine")
+        incubator.location, model.location = model.location, Coordinate.zero()
+        incubator.loading_tray.unassign()
+        self._nests[store] = model.station = _instead(model.nests, "station", incubator.loading_tray)
+        for slot in SLOTS:                              # 1 to 16 are tower 1, 17 to 32 are tower 2. The cold one has more, which nobody uses
+            tower, level = divmod(slot - 1, 16)
+            site = towers[tower].sites[level]
+            Resource.unassign_child_resource(towers[tower], site)       # PyLabRobot's own list of its slots stays as it is
+            name = f"slot_{tower * model.levels + level + 1}"
+            self._nests[f"{store}.slot{slot}"] = _instead(model.nests, name, site)
+        backend.model, backend.room = model, self       # it plays the way of the plates: simulated.py
         return incubator
 
-    def _stand(self, machine: str, resource: Resource) -> None:
-        self.tree.assign_child_resource(resource, Coordinate(*self.room.boxes[FURNITURE[machine]][:3]))
+    def _centrifuge(self, centrifuge: Centrifuge):
+        """PyLabRobot's centrifuge gets our 3D model, and its two buckets are the ones in the rotor of the model."""
+        for old in (centrifuge.bucket1, centrifuge.bucket2):
+            old.unassign()
+        centrifuge.mesh = mesh(NOTHING)
+        self.tree.assign_child_resource(centrifuge, Coordinate.zero())
+        model = self._machine("centrifuge", centrifuge, "microspin")
+        centrifuge._size_x, centrifuge._size_y, centrifuge._size_z = wide, deep, _ = model.spec["size"]        # PyLabRobot says 381 mm wide
+        turned = Coordinate(wide, deep, 0) if model.rotation.z == 180 else Coordinate.zero()
+        centrifuge.location, model.location = model.location - turned, turned       # so its frame is where the model stands
+        centrifuge.bucket1, centrifuge.bucket2 = model.plate_places[1], model.plate_places[2]
+        self._nests |= {"centrifuge.bucket1": centrifuge.bucket1, "centrifuge.bucket2": centrifuge.bucket2}
+        centrifuge.backend.model, centrifuge.backend.room = model, self     # it moves the door, the rotor and the buckets: simulated.py
+        return model
+
+    def _freezer_and_stacker(self) -> None:
+        freezer, stacker = self.models["freezer"], self.models["stacker"]
+        self._nests["freezer"] = freezer.transfer
+        self._nests |= {f"freezer.slot{k}": nest for k, nest in freezer.slots.items()}
+        for k in range(1, 21):                          # the lab knows 20 names, see places.py; the machine has four stacks
+            self._nests[f"stacker.stack{k}"] = Lowest(stacker.stacks[(k - 1) % 4 + 1])
+        for k in range(STACKED):
+            stacker.stacks[1].assign_child_resource(new_plate(f"{NEW} {k + 1}"))
+
+    def _robot(self) -> None:
+        """PyLabRobot's own STARlet, with the carriers of pipetting.py on its deck. Our plate spots stand at its open left side."""
+        self.robot = STARlet(simulation=True, name="robot", extension_housing=False)
+        self.tree.assign_child_resource(self.robot, Coordinate(*self.room.boxes["starlet"][:3]))
+        deck, prefix = self.robot.deck, "robot_"
+        for carrier, track in carriers(prefix):
+            deck.assign_child_resource(carrier, track=track)
+        plates = self.robot.get_resource(f"{prefix}plates")
+        self._nests |= {f"robot.deck{k + 1}": site for k, site in plates.sites.items()}
+
+    async def watch(self) -> None:
+        """Somebody is going to look: from now on everything moves in small steps, and the pipetting robot gets its gripper."""
+        if not self.gripper:
+            gripper = RobotGripper(self.robot)
+            await gripper.draw()
+            self.pictures.append(gripper.picture)       # the check must find the same with a viewer and without
+            self.gripper = gripper
+        self.watched = True
+
+    # ---- the arm
 
     def add_arm(self, arm: Resource, hand: Resource) -> None:
         """`hand` is the part of the arm in which a plate hangs. A second call changes nothing."""
         self._arm, self._hand = arm, hand
         if arm.parent is None:
-            self.tree.assign_child_resource(arm, Coordinate.zero())
-            self.move_arm(0)
+            carriage = self.rail.carriage
+            foot = Coordinate(CARRIAGE_START - SHOULDER_AXIS.x, RAIL_Y - SHOULDER_AXIS.y, HEIGHT_AT_Z0 + GRIPPER_BELOW_WRIST - SHOULDER_AXIS.z)
+            carriage.slide_to(0)
+            carriage.assign_child_resource(arm, foot - carriage.get_absolute_location())
 
     def move_arm(self, rail: float) -> None:
-        """PyLabRobot's simulated arm changes only the number of its rail, so we move the whole arm."""
-        self._arm.location = Coordinate(CARRIAGE_START + rail - SHOULDER_AXIS.x, RAIL_Y - SHOULDER_AXIS.y,
-                                        HEIGHT_AT_Z0 + GRIPPER_BELOW_WRIST - SHOULDER_AXIS.z)
+        """PyLabRobot's simulated arm changes only the number of its rail. Here the carriage moves, and the arm rides on it."""
+        self.rail.carriage.slide_to(rail)
 
     # ---- questions
 
@@ -115,11 +279,22 @@ class SimulatedRoom:
         """The place of a plate, in the names of `Lab.where`: "incubator.slot3", "arm", "gone"."""
         if not self.tree.has_resource(plate):
             return "gone"
-        holder = self.tree.get_resource(plate).parent
-        return "arm" if holder is self._hand else next(place for place, nest in self._nests.items() if nest is holder)
+        if plate in self._on_its_way:
+            return self._on_its_way[plate]
+        hanging = self.tree.get_resource(plate)
+        return "arm" if hanging.parent is self._hand else next(
+            place for place, nest in self._nests.items() if nest.resource is hanging and self._is_called(place))
 
     def plate_at(self, place: str) -> Plate | None:
-        return self._nest(place).resource
+        if leaving := next((name for name, start in self._on_its_way.items() if start == place), None):
+            return self.tree.get_resource(leaving)
+        plate = self.nest(place).resource
+        return plate if plate and self._is_called(place) and plate.name not in self._on_its_way else None
+
+    def _is_called(self, place: str) -> bool:
+        """A plate on the tray is at "tecan" or at "tecan.inside": the tray goes in and out with it."""
+        machine, _, inner = place.partition(".")
+        return machine not in TRAYS or (machine in self._inside) == bool(inner)
 
     def check_free(self, place: str, plate: str) -> None:
         there = self.plate_at(place)
@@ -131,27 +306,38 @@ class SimulatedRoom:
     def add(self, name: str, place: str) -> None:
         """A plate that was not in the room before."""
         self.check_free(place, name)
-        plate = new_plate(name)
-        if place not in STORES and place.split(".")[0] not in STORES:       # there PyLabRobot turns the place, not the plate
-            plate.rotate_to(z=self._facing(place))
-        self._nest(place).assign_child_resource(plate)
+        self._call(place)
+        nest = self.nest(place)
+        nest.assign_child_resource(new_plate(name))         # every place lies as its machine wants the plates
 
-    def carry(self, start: str, target: str) -> None:
-        """A stand-in brings a plate from one place to another."""
-        plate = self.plate_at(start)
-        if plate is None:
+    def check_carry(self, start: str, target: str) -> Plate:
+        """The plate that a machine is to bring from one place to another. An error if that cannot be."""
+        if (plate := self.plate_at(start)) is None:
             raise NothingThere(f"there is no plate at {start}")
-        self._put(plate, target)
+        self.check_free(target, plate.name)
+        return plate
+
+    def leaving(self, plate: str, start: str | None) -> None:
+        """While a machine carries a plate through its inside, it still counts as at `start`. None: it has arrived."""
+        self._on_its_way.pop(plate, None)
+        if start:
+            self._on_its_way[plate] = start
 
     def grip(self, x: float, y: float, height: float, direction: float) -> float | None:
         """The jaws close here. A plate between them now hangs in the hand. Returns its width there, None without a plate."""
+        plate, width = self.between_jaws(x, y, height, direction)
+        if plate:
+            hang(plate, self._hand)
+        return width
+
+    def between_jaws(self, x: float, y: float, height: float, direction: float) -> tuple[Plate | None, float | None]:
+        """The plate that jaws at this place would grip, and its width there."""
         for place in self._reachable():
             plate = self.plate_at(place)
             if plate and _near(plate, x, y, height - GRIP_ABOVE_SEAT):
                 along = round((plate.get_absolute_rotation().z - direction) / 90) % 2 == 0
-                self._hang(plate)
-                return JAW_WIDTH["long" if along else "short"]
-        return None
+                return plate, JAW_WIDTH["long" if along else "short"]
+        return None, None
 
     def let_go(self) -> None:
         """The jaws open. The plate now stands at the place where the arm has brought it."""
@@ -161,7 +347,7 @@ class SimulatedRoom:
         for place in self._reachable():
             spot = self.room.spot(place)
             if _near(plate, spot.x, spot.y, spot.seat):
-                return self._put(plate, place)
+                return self.arrive(plate, place)
         raise NothingThere(f"{plate.name} would fall: there is no open place below it")
 
     def _reachable(self) -> list[str]:
@@ -169,46 +355,59 @@ class SimulatedRoom:
         places = dict.fromkeys(map(self.room.canonical, self.room.places()))
         return [place for place in places if not is_bucket(place) or place == self.at_door]
 
-    def _put(self, plate: Plate, place: str) -> None:
+    def arrive(self, plate: Plate, place: str) -> None:
         """The plate keeps the direction in which it was brought: after a trip it may be turned by 180 degrees."""
         self.check_free(place, plate.name)
-        nest = self._nest(place)
-        turned = round(plate.get_absolute_rotation().z - nest.get_absolute_rotation().z) % 360
-        plate.unassign()
-        plate.rotate_to(z=turned)
-        if place != "waste":            # the bin takes any number of plates, and nobody sees them again
-            nest.assign_child_resource(plate)
+        nest = self.nest(place)
+        self._on_its_way.pop(plate.name, None)
+        self._call(place)
+        if place == "waste":            # the bin takes any number of plates, and nobody sees them again
+            plate.unassign()
+        elif nest.resource is not plate:
+            hand_on(plate, nest)
 
-    def _hang(self, plate: Plate) -> None:
-        """The plate becomes a part of the hand, without moving in the room."""
-        turned, plate_turned = self._hand.get_absolute_rotation().z, plate.get_absolute_rotation().z
-        away = plate.get_absolute_location() - self._hand.get_absolute_location()
-        c, s = math.cos(math.radians(turned)), math.sin(math.radians(turned))
-        plate.unassign()
-        plate.rotate_to(z=plate_turned - turned)
-        self._hand.assign_child_resource(plate, Coordinate(away.x * c + away.y * s, away.y * c - away.x * s, away.z))
+    def _call(self, place: str) -> None:
+        """From now on the plate on this tray is inside, or outside again. A plate that begins inside is there from the start."""
+        machine, _, inner = place.partition(".")
+        if machine in TRAYS:
+            (self._inside.add if inner else self._inside.discard)(machine)
 
     # ---- places
 
-    def _nest(self, place: str) -> ResourceHolder:
-        """Places inside a machine ("robot.deck2", "tecan.inside") are made when they are needed: one above the other in its box."""
-        if place not in self._nests:
-            machine, inside = place.split(".")
-            x, y, z, w, d, _ = self.room.boxes[FURNITURE.get(machine, machine)]
-            level = int("".join(filter(str.isdigit, inside)) or 1)
-            nest = self._nests[place] = Nest(place)
-            self.tree.assign_child_resource(nest, Coordinate(x + (w - LONG) / 2, y + (d - SHORT) / 2, z + 18 * level))
+    def nest(self, place: str) -> ResourceHolder:
         return self._nests[place]
 
-    def _facing(self, place: str) -> int:
-        """How a plate must lie so that the arm finds the right sides: 0 = along the room, 90 = across."""
-        if place not in self.room.places():         # inside a machine: as at its hand-over place
-            place = place.split(".")[0]
-            place = "robot.in" if place == "robot" else place
-        for sides, ways in self.room.spot(place).grips.items():
-            across = ways[0].inward[1] != 0
-            return 90 if across == (sides == "long") else 0
-        return 0
+    def name_of(self, nest: ResourceHolder) -> str:
+        return next(place for place, known in self._nests.items() if known is nest)
+
+
+def supply(name: str) -> Resource:
+    if name.startswith("tips"):
+        return hamilton_96_tiprack_300uL_filter(name.replace("_", " "))
+    if name.startswith("buffer"):
+        return nest_1_troughplate_195000uL_Vb(name.replace("_", " "))
+    if "tubes" in name:                 # without its 96 tubes: six such racks would be half of all that the viewer has to draw
+        rack = Resource(name.replace("_", " "), *TUBE_RACK["size"], category="tube_rack", model=TUBE_RACK["name"])
+        rack.mesh = mesh(INTELLIXCAP / "rack.glb")
+        return rack
+    return new_plate(name.replace("_", " "))
+
+
+def _instead(nests: dict, name: str, holder: ResourceHolder) -> ResourceHolder:
+    """PyLabRobot's own holder takes the place of one in a model, so that a plate lies there exactly the same way.
+
+    A holder lays a plate into its own corner, whatever its size is. PyLabRobot's slots are drawn for a plate that lies across, and the
+    holders of the models for one that lies along: so only the corner and the direction of the model count, and the size is made the same.
+    """
+    nest = nests[name]
+    parent, corner, turn = nest.parent, nest.location, nest.rotation.z
+    nest.unassign()
+    holder.rotate_to(z=turn)
+    holder._size_x, holder._size_y = LONG, SHORT
+    holder.mesh = mesh(NOTHING)
+    parent.assign_child_resource(holder, corner)
+    nests[name] = holder
+    return holder
 
 
 def _near(plate: Plate, x: float, y: float, seat: float) -> bool:

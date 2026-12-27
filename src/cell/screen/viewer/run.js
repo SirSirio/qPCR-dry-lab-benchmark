@@ -1,0 +1,305 @@
+// The run panel in PyLabRobot's 3D viewer: Play, Step and Speed in the top bar, and the list of steps beside the tools. The place and the look
+// are those of the older qPCR model (src/twin/static/overlay.js). It only shows what the program says, four times a second, and sends
+// what the player presses; see run_panel.py. There is no Stop: Ctrl-C in the terminal ends the run.
+
+const ASK_MS = 250;
+const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200];
+
+const CIRCLE = '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>';
+const mark = (path) => `<path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+const TRIANGLE = `<path d="M12 3l10 18H2z" fill="currentColor"/>${mark("M12 10v5M12 17.5v.5")}`;
+const STATUS = {
+  waiting: ["Waiting", CIRCLE],
+  running: ["Running", `${CIRCLE}<path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>`],
+  done: ["Done", `<circle cx="12" cy="12" r="9" fill="currentColor"/>${mark("M8 12.5l3 3 5-6")}`],
+  warning: ["Done, with a remark", TRIANGLE],
+  failed: ["Failed", `<circle cx="12" cy="12" r="9" fill="currentColor"/>${mark("M9 9l6 6M15 9l-6 6")}`],
+  stopped: ["Stopped", '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5h7v7h-7z" fill="currentColor"/>'],
+  not_run: ["Not run", '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>'],
+};
+const STATE = {
+  waiting: "Ready",
+  running: "Running",
+  stepping: "One step",
+  paused: "Paused",
+  finished: "Finished",
+  failed: "Failed",
+  silent: "No answer",
+  gone: "Program ended",
+};
+const OVER = ["finished", "failed"];
+const SILENT =
+  "The program does not answer just now. It is busy with something in your file. Is there a time.sleep? It stops the whole lab: write await lab.sleep(...) instead.";
+const GONE = "This run is over, and its program has ended. If you pressed Run again, the new run has a page of its own.";
+const ICON_PLAY = "M7 4.5v15l12-7.5z";
+const ICON_PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
+
+const ESCAPED = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const esc = (text) => String(text).replace(/[&<>"']/g, (sign) => ESCAPED[sign]);
+const two = (number) => String(Math.floor(number)).padStart(2, "0");
+const clock = (t) => `${Math.floor(t / 3600)}:${two((t / 60) % 60)}:${two(t % 60)}`;
+
+function made(html) {
+  const template = document.createElement("template");
+  template.innerHTML = html.trim();
+  return template.content.firstElementChild;
+}
+
+// ---- the pieces, and their places in the page
+
+const bar = made(`
+  <div id="lab-run" role="group" aria-label="Run the experiment">
+    <button id="lab-play" class="lab-btn lab-btn-primary" type="button" aria-keyshortcuts="Space" title="Space">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PLAY}"/></svg><span>Play</span></button>
+    <button id="lab-step" class="lab-btn" type="button" aria-keyshortcuts="ArrowRight" title="Do one step, then stop (right arrow)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l10-7.5z"/><rect x="16.5" y="4.5" width="2.5" height="15" rx=".5"/></svg><span>Step</span></button>
+    <label class="lab-speed"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${v}\u00d7</option>`).join("")}</select></label>
+    <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span></span>
+    <span class="lab-readout"><span class="lab-readout-label">Lab time</span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
+    <span id="lab-state" class="lab-pill"><span class="lab-dot" aria-hidden="true"></span><span></span></span>
+  </div>`);
+const railButton = made(`
+  <button class="toolbar-btn active" id="lab-workflow-btn" type="button" title="Workflow" aria-label="Workflow" aria-pressed="true" aria-controls="lab-workflow">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>
+  </button>`);
+const panel = made(`
+  <aside id="lab-workflow" aria-labelledby="lab-workflow-title">
+    <div class="lab-head"><h2 id="lab-workflow-title">Workflow</h2><span id="lab-progress" class="lab-sub lab-mono"></span></div>
+    <div id="lab-message" class="lab-message" role="alert" hidden></div>
+    <p id="lab-note" class="lab-note" hidden></p>
+    <ol id="lab-steps" class="lab-steps"></ol>
+    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
+  </aside>`);
+const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
+document.body.classList.add("lab-panel", "lab-list-open");
+document.getElementById("navbar-device-tools").after(bar);
+document.getElementById("toolbar-left").append(railButton);
+document.getElementById("toolbar-left").after(panel);
+document.body.append(announcer);
+
+const $ = (id) => document.getElementById(id);
+const play = $("lab-play");
+const step = $("lab-step");
+const speed = $("lab-speed");
+const list = $("lab-steps");
+const message = $("lab-message");
+
+// ---- what the program said last
+
+let run = null;
+let shown = ""; // the list as it is drawn
+let told = ""; // the message as it is drawn
+let selected = null; // the id of a step
+let current = -1; // the place of the step that runs, or comes next, or was the last one
+
+// src/plr_look is not ready to draw yet: whoever presses Play now would miss the beginning.
+const preparing = () => document.body.classList.contains("plr-preparing");
+
+// Switched off, but still there for the keyboard: a button that vanishes from the Tab order takes the focus with it.
+const allow = (button, yes) => button.setAttribute("aria-disabled", String(!yes));
+const allowed = (button) => button.getAttribute("aria-disabled") !== "true";
+
+function place() {
+  const steps = run.steps;
+  const running = steps.findIndex((s) => s.status === "running" && !s.blocked);
+  if (running >= 0) return [running, "Step"];
+  const next = steps.findIndex((s) => s.next);
+  if (next >= 0) return [next, "Next: step"];
+  const begun = steps.map((s) => s.begin !== null).lastIndexOf(true);
+  if (run.run === "waiting" || begun < 0) return [-1, "Step"];
+  return [begun, "Step"];
+}
+
+function drawBar() {
+  const going = run.run === "running" || run.run === "stepping";
+  const live = going || run.run === "waiting" || run.run === "paused";
+  const over = OVER.includes(run.run);
+  play.lastElementChild.textContent = going ? "Pause" : over ? "Run again" : "Play";
+  play.title = over ? "Start the same command once more, with your file as it is now. A new page opens" : "Space";
+  play.querySelector("path").setAttribute("d", going ? ICON_PAUSE : ICON_PLAY);
+  allow(play, (live || over) && !preparing());
+  allow(step, live && !preparing() && run.run !== "stepping");
+  speed.disabled = !live;
+  if (![...speed.options].some((option) => Number(option.value) === run.speed)) speed.add(new Option(`${run.speed}\u00d7`, run.speed));
+  if (document.activeElement !== speed) speed.value = run.speed;
+  const [at, word] = place();
+  const now = run.steps[at];
+  const others = run.steps.filter((s) => s.status === "running").length - 1;
+  $("lab-current-label").textContent = now ? `${word} ${at + 1} of ${run.steps.length}${others > 0 ? ` (and ${others} more)` : ""}` : "Step";
+  $("lab-current").textContent = $("lab-current").title = now ? now.text : "Not started";
+  $("lab-time").textContent = clock(run.time ?? 0);
+  $("lab-time").title = "Lab time counts from the moment when the machines are switched on. They need some seconds until your experiment can begin.";
+  $("lab-state").dataset.state = run.run;
+  const target = going ? run.steps.findIndex((s) => s.target) : -1;
+  $("lab-state").lastElementChild.textContent = preparing() ? "Preparing" : target >= 0 ? `To step ${target + 1}` : (STATE[run.run] ?? run.run);
+  if (at !== current) {
+    current = at;
+    if (now) announcer.textContent = `${word} ${at + 1}: ${now.text}`;
+    return true;
+  }
+  return false;
+}
+
+// Why the run ended, or stopped somewhere else than it was told. The first line is the sentence, the others help.
+function drawMessage() {
+  const text = run.run === "silent" ? SILENT : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
+  if (text === told) return false;
+  told = text;
+  message.hidden = !text;
+  message.classList.toggle("lab-bad", run.run === "failed");
+  message.replaceChildren(
+    ...text.split("\n").map((line) => {
+      const row = document.createElement("p");
+      const file = /^\s*File "(.+)", line (\d+)(?:, in \w+)?:?\s*(.*)$/.exec(line);
+      row.textContent = file ? `${file[1].split(/[\\/]/).pop()}, line ${file[2]}${file[3] ? `: ${file[3]}` : ""}` : line;
+      row.className = file ? "lab-mono" : "";
+      return row;
+    }),
+  );
+  return true; // the list below has another height now
+}
+
+function statusOf(s) {
+  if (s.trouble && s.status === "waiting") return ["Will fail, see below", TRIANGLE, "warning"];
+  const [word, icon] = STATUS[s.status];
+  return [s.target ? "Stops before this step" : s.blocked ? "Waits for its turn" : s.next ? "Comes next" : word, icon, s.target ? "target" : s.status];
+}
+
+function drawList(moved) {
+  const key = panel.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  list.innerHTML = run.steps
+    .map((s, k) => {
+      const [word, icon, look] = statusOf(s);
+      // Of a step that has not come, only the circle is seen. The word is there for people who cannot see it.
+      const quiet = word === "Waiting" ? ' class="lab-sr-only"' : "";
+      return `<li${quiet ? ' class="lab-quiet"' : ""}><button class="lab-step" type="button" data-key="step-${s.id}" data-id="${s.id}" aria-expanded="${s.id === selected}"${k === current ? ' aria-current="step"' : ""}>
+        <span class="lab-num">${k + 1}</span><span class="lab-label">${esc(s.text)}</span>
+        <span class="lab-status" data-status="${look}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span${quiet}>${word}</span></span></button>${s.id === selected ? details(s) : ""}</li>`;
+    })
+    .join("");
+  if (run.ending) list.insertAdjacentHTML("beforeend", `<li class="lab-note">${esc(run.ending)}</li>`);
+  const over = run.steps.filter((s) => s.status === "done" || s.status === "warning").length;
+  $("lab-progress").textContent = `${over} of ${run.steps.length} done`;
+  $("lab-progress").title = run.note ? "" : "Your file was tried out once, without the machines, to make this list.";
+  $("lab-note").hidden = !run.note;
+  $("lab-note").textContent = run.note;
+  if (key) panel.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
+  if (moved) list.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+}
+
+// A remark about a place in the room: src/plr_collisions knows where that is.
+const canLook = (text) => window.plrCollisions?.has(text) ?? false;
+
+function details(s) {
+  const facts = [];
+  if (s.line) facts.push([`${s.file.split(/[\\/]/).pop()}, line ${s.line}`, s.source]);
+  if (s.call !== s.source.replace(/^await /, "")) facts.push([s.source ? "with its values" : "in the file", s.call]);
+  if (s.begin !== null) facts.push(["began at", clock(s.begin)]);
+  if (s.end !== null) facts.push(["ended at", clock(s.end)]);
+  if (!s.planned && !run.note) facts.push(["note", "this step was not in the list before the run"]);
+  const problems = s.problems.map((text) => {
+    if (text.startsWith("Collision: ")) text = "The arm stopped before a collision: see the report.";
+    if (!canLook(text)) return `<p class="lab-problem">${esc(text)}</p>`;
+    return `<p class="lab-remark">${esc(text)}</p><button class="lab-btn" type="button" data-key="look" data-look="${esc(text)}">Look at it</button>`;
+  });
+  if (s.trouble && s.status === "waiting") problems.push(`<p class="lab-problem">${esc(s.trouble)}</p>`);
+  const live = !["finished", "failed", "gone", "silent"].includes(run.run);
+  const button = !live || s.status !== "waiting" || s.next ? "" : s.target
+    ? '<button class="lab-btn" type="button" data-key="go" data-go="resume">Do not stop here</button>'
+    : `<button class="lab-btn" type="button" data-key="go" data-go="${s.id}" title="Stop before this step begins">Run to here</button>`;
+  return `<div class="lab-details"><dl>${facts.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>${problems.join("")}${button}</div>`;
+}
+
+function draw(now) {
+  run = now;
+  const moved = [drawBar(), drawMessage()].some(Boolean);
+  const places = run.steps.flatMap((s) => s.problems.map(canLook));
+  const text = JSON.stringify([places, run.steps, run.note, run.ending, run.run, current, selected]);
+  if (text === shown) return;
+  shown = text;
+  drawList(moved);
+}
+
+// ---- asking and sending
+
+let asking = Promise.resolve();
+const ask = () => {
+  asking = asking.then(async () => draw(await (await fetch("/run/state.json")).json()));
+  return asking;
+};
+
+async function send(order) {
+  const answer = await fetch("/run/order", { method: "POST", body: JSON.stringify(order) });
+  const { problem } = await answer.json();
+  if (problem) {
+    announcer.textContent = problem;
+    told = "";
+    message.hidden = false;
+    message.textContent = `Not done: ${problem}`;
+  }
+  await ask();
+}
+
+function pressPlay() {
+  if (!allowed(play)) return;
+  send({ type: OVER.includes(run.run) ? "again" : run.run === "waiting" ? "start" : run.run === "paused" ? "resume" : "pause" });
+}
+function pressStep() {
+  if (allowed(step)) send({ type: "step" });
+}
+play.addEventListener("click", pressPlay);
+step.addEventListener("click", pressStep);
+speed.addEventListener("change", () => {
+  speed.blur(); // else the arrow key would change the speed again, and not do a step
+  send({ type: "speed", value: Number(speed.value) });
+});
+
+function openList(open) {
+  panel.hidden = !open;
+  document.body.classList.toggle("lab-list-open", open);
+  railButton.setAttribute("aria-pressed", String(open));
+  railButton.classList.toggle("active", open);
+}
+railButton.addEventListener("click", () => openList(panel.hidden));
+list.addEventListener("click", (event) => {
+  const go = event.target.closest("[data-go]");
+  if (go) return send(go.dataset.go === "resume" ? { type: "resume" } : { type: "run_to", step: Number(go.dataset.go) });
+  const look = event.target.closest("[data-look]");
+  if (look) return window.plrCollisions.lookAt(look.dataset.look);
+  const button = event.target.closest(".lab-step");
+  if (!button) return;
+  const id = Number(button.dataset.id);
+  selected = selected === id ? null : id;
+  draw(run);
+});
+
+// The collision report has a button for this.
+window.showStep = (id) => {
+  openList(true);
+  selected = id;
+  draw(run);
+  const button = list.querySelector(`[data-id="${id}"]`);
+  button?.scrollIntoView({ block: "center" });
+  button?.focus({ preventScroll: true });
+};
+
+document.addEventListener("keydown", (event) => {
+  const tag = event.target.tagName?.toLowerCase();
+  if (["input", "select", "textarea"].includes(tag) || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target.closest?.("#sidepanel")) return; // PyLabRobot's tree has its own arrow keys
+  // Space on a button in focus is a click of the browser. And it must not start a new run by accident.
+  if (event.key === " " && tag !== "button" && !OVER.includes(run.run)) pressPlay();
+  else if (event.key === "ArrowRight") pressStep();
+  else return;
+  event.preventDefault();
+});
+
+for (;;) {
+  try {
+    await ask();
+  } catch {
+    asking = Promise.resolve();
+    if (run) draw({ ...run, run: "gone" }); // the page keeps its last picture
+  }
+  await new Promise((done) => setTimeout(done, ASK_MS));
+}

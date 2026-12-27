@@ -26,7 +26,7 @@ import math
 
 from ..clock.client import Clock, ClockSync
 from ..rooms.room import Room
-from .arm import ArmControl, EmptyGrip, NotReady
+from .arm import ArmControl, CollisionAhead, EmptyGrip, NotReady
 from .centrifuge import CentrifugeControl
 from .incubator import ErrorNotCleared, IncubatorControl
 from .journal import Journal
@@ -44,7 +44,12 @@ class NoSuchMachine(RuntimeError):
 
 
 class Lab:
-    """Use `await Lab.connect(...)`. `changed` is a list of functions; each is called with every new line of the journal."""
+    """Use `await Lab.connect(...)`. `changed` is a list of functions; each is called with every new line of the journal.
+
+    `rehearsal` is True while an experiment is only tried out to make the list of its steps: `if not lab.rehearsal: write_my_results()`.
+    """
+
+    rehearsal = False
 
     def __init__(self, room: Room, clock: Clock, watch, machines: dict, journal_path, minutes_allowed: float = MINUTES_ALLOWED):
         """`watch` tells the lab time at once, without `await`: the journal must not wait between two lines."""
@@ -190,6 +195,10 @@ class Lab:
         """The exact place: "incubator.slot3", "tecan", "arm", "gone", or "uncertain: A or B"."""
         self._check_known(plate)
         return self._plates.where(plate)
+
+    def now(self) -> float:
+        """Lab time in seconds, since the start."""
+        return self._now()
 
     def minutes_outside(self, plate: str) -> float:
         """Lab minutes since it left the incubator or the cold store; 0 inside. A new plate counts from its first moment."""
@@ -397,6 +406,11 @@ class Lab:
         shown = {key: state[key] for key in ("state", "last_messages", "door") if key in state}
         return {"stand_in": state.get("stand_in", False), **shown}
 
+    def trip_of_the_arm(self) -> str:
+        """The plate that has the arm, and its whole way: "P1: incubator to tecan". Empty if there is none."""
+        plate = self.locks.owner("arm")
+        return f"{plate}: {self._moving[plate]}" if plate in self._moving else ""
+
     # ---- checks: a mistake in an experiment must show before anything moves
 
     def _check_known(self, plate: str) -> None:
@@ -603,8 +617,8 @@ class Lab:
                 if isinstance(error, EmptyGrip):
                     # The jaws are empty, so it is not in the hand. It fell, or it stands crooked at the place.
                     places = [target if start == "arm" else start, "lost"]
-                elif isinstance(error, ErrorNotCleared) or (isinstance(error, NotReady) and target == "arm"):
-                    raise                                   # the machine was sent nothing, so the plate has not moved
+                elif isinstance(error, (ErrorNotCleared, CollisionAhead)) or (isinstance(error, NotReady) and target == "arm"):
+                    raise       # the machine was sent nothing, or the arm has stopped in time: the plate has not changed its place
                 else:
                     places = [start, target]
                 self._write("uncertain", plate, places=places)

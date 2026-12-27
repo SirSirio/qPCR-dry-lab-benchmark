@@ -1,0 +1,2163 @@
+{
+ "name": "Azenta a4S",
+ "variant": "Automated Roll Heat Sealer 4ti-0665, formerly 4titude a4S, in Azenta's white and grey (older ones have a purple front)",
+ "size": [
+  230,
+  507,
+  276
+ ],
+ "body": "body.glb",
+ "drawn_box": {
+  "min": [
+   0,
+   0,
+   0
+  ],
+  "max": [
+   230,
+   597.7,
+   393.3
+  ],
+  "why": "the film roll stands out behind and above, manual page 66"
+ },
+ "features": [
+  {
+   "what": "width with door knob",
+   "value": 230,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 66",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "depth",
+   "value": 507,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 66",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "height with feet",
+   "value": 276,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 66",
+   "label": "published",
+   "uncertainty": "0; without the film roll, which stands higher"
+  },
+  {
+   "what": "lowest plate without adapter",
+   "value": 34,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 42",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "highest plate",
+   "value": 53,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 42",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "largest roll diameter",
+   "value": 265,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 16",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "largest roll on lower support",
+   "value": 140,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 16",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "film width",
+   "value": 78,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 45",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "film length per seal",
+   "value": 122,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 45",
+   "label": "published",
+   "uncertainty": "610 m of film give 5000 seals"
+  },
+  {
+   "what": "middle",
+   "value": 118.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, middle of body, tray, door and roll seen from the front",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "body half width",
+   "value": 111.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, the knob of the inspection door adds 7, together the published 230",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "body rear",
+   "value": 504,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, switch and socket stand out to the published 507",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "body bottom",
+   "value": 11.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, equals the height of the feet",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "post front",
+   "value": 41.6,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "post back",
+   "value": 55,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, seam between the white front post and the side panel",
+   "label": "measured",
+   "uncertainty": "0.6"
+  },
+  {
+   "what": "post screw heights",
+   "value": [
+    22.5,
+    264
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "post screw depth",
+   "value": 48.8,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "fascia half width",
+   "value": 98.4,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "fascia kink height",
+   "value": 162,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, below it the grey front is upright, above it it leans back",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "fascia top back",
+   "value": 41,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "screen half width",
+   "value": 77.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "screen top",
+   "value": 267.9,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "screen bottom",
+   "value": 180.2,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.6"
+  },
+  {
+   "what": "opening half width",
+   "value": 60.7,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "opening top",
+   "value": 135.3,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "opening bottom",
+   "value": 36.9,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1.2"
+  },
+  {
+   "what": "door top",
+   "value": 138.6,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, the two corner tabs; between them 3 mm lower",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "door tab inner side",
+   "value": 43.3,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "door crease",
+   "value": 57.2,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door slit",
+   "value": 40.8,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door hinge",
+   "value": [
+    7.1,
+    42.6
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, depth and height of the hinge, worked out from the closed and the open door",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "door angle open",
+   "value": 79.5,
+   "unit": "deg",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, seen from both sides",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door follows the tray",
+   "value": [
+    [
+     0,
+     0
+    ],
+    [
+     51,
+     0
+    ],
+    [
+     55,
+     8
+    ],
+    [
+     59,
+     20
+    ],
+    [
+     63,
+     39
+    ],
+    [
+     70,
+     56
+    ],
+    [
+     80.5,
+     66
+    ],
+    [
+     89.5,
+     70
+    ],
+    [
+     101,
+     73
+    ],
+    [
+     113,
+     75.5
+    ],
+    [
+     133,
+     77.5
+    ],
+    [
+     177,
+     79
+    ],
+    [
+     232,
+     79.5
+    ]
+   ],
+   "unit": "mm of the tray, deg",
+   "source": "63 mm: camera fitted to Azenta user manual 347598 (for customers, not linked) page 23; the others: camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 26.3 to 28.9 s, smoothed with the shape of the ribs",
+   "label": "measured",
+   "uncertainty": "2 at 63 mm, 5 elsewhere"
+  },
+  {
+   "what": "door ribs",
+   "value": [
+    [
+     3.9,
+     127.6
+    ],
+    [
+     10.8,
+     66
+    ],
+    [
+     10.1,
+     62
+    ],
+    [
+     9,
+     58
+    ],
+    [
+     8.5,
+     56
+    ],
+    [
+     9.4,
+     50
+    ],
+    [
+     9.4,
+     45
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, upper edge of the two ribs inside the shut door: depth, height; straight part read in manual page 23, lower end worked out from the way of the door",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "door cheeks",
+   "value": [
+    [
+     5.2,
+     131.9
+    ],
+    [
+     14,
+     69
+    ],
+    [
+     12.5,
+     54
+    ],
+    [
+     9,
+     44
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, upper edge of the two side walls of the shut door: depth, height; manual pages 14 and 23",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "seat height",
+   "value": 78.3,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, top of the tray frame in four photos; check: the plate in two of them comes out 42.1 high, its kind is 41.2 in the manual",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "plate in front",
+   "value": 94,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, middle of the plate in front of the front face, tray out",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "tray travel",
+   "value": 232,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, tray out in four photos, tray in in two photos through the door",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "frame half size",
+   "value": [
+    50,
+    71
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.6"
+  },
+  {
+   "what": "frame thickness",
+   "value": 5.3,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "lug top",
+   "value": 85.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "lugs beside",
+   "value": [
+    25,
+    45.5
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, on the long sides, from the middle of the plate",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "lugs before",
+   "value": [
+    15.5,
+    30.5
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, on the short sides, from the middle of the plate",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "pocket half size",
+   "value": [
+    36,
+    60.5
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "bar half width",
+   "value": 53,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, white plastic bar at the front of the tray",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "bar front",
+   "value": 169,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, in front of the front face, tray out",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "bar heights",
+   "value": [
+    58,
+    62.9,
+    74
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "bar screws",
+   "value": [
+    30.5,
+    45
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "bar screw height",
+   "value": 68.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.7"
+  },
+  {
+   "what": "carrier half width",
+   "value": 47,
+   "unit": "mm",
+   "source": "side skirts seen in photos, manual page 14",
+   "label": "estimate",
+   "uncertainty": "2"
+  },
+  {
+   "what": "carrier bottom",
+   "value": 61,
+   "unit": "mm",
+   "source": "side skirts seen in photos, manual pages 14 and 54",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "gripper front",
+   "value": 25,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, tray out; rides on the tray: at this depth the arrows stand symmetric in both product photos, and with the travel they fit manual page 54",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "gripper plate",
+   "value": [
+    50,
+    95.7,
+    118.5
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, half width, bend, top",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "gripper slot",
+   "value": [
+    45,
+    120.5
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, half width, height",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "gripper arrows",
+   "value": [
+    20.2,
+    103,
+    116
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, side, bottom, top",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "gripper top",
+   "value": 132,
+   "unit": "mm",
+   "source": "manual page 54, behind the tray",
+   "label": "estimate",
+   "uncertainty": "5"
+  },
+  {
+   "what": "heater bottom",
+   "value": 143,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, seen from the front (page 54) and through the inspection door (page 53)",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "heater half width",
+   "value": 50,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "heater depth",
+   "value": [
+    75,
+    203
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "cup half distance",
+   "value": 30,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "cup depths",
+   "value": [
+    68,
+    206
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "cup bottom",
+   "value": 137,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "heater stroke",
+   "value": 31,
+   "unit": "mm",
+   "source": "from the measured rest height down to a plate of 34 mm, the lowest one the manual allows without adapter",
+   "label": "estimate",
+   "uncertainty": "6"
+  },
+  {
+   "what": "hatch box",
+   "value": [
+    87,
+    208.5,
+    33.3,
+    151
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, inspection door on the left side: front, back, bottom, top",
+   "label": "measured",
+   "uncertainty": "1.2"
+  },
+  {
+   "what": "hatch knob",
+   "value": [
+    147.8,
+    144
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, depth, height",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "hatch knob reach",
+   "value": 7,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "hatch way",
+   "value": 150,
+   "unit": "mm",
+   "source": "manual page 14; drawn beside the machine when it is off",
+   "label": "estimate",
+   "uncertainty": "does not matter"
+  },
+  {
+   "what": "vent pitch",
+   "value": 7.1,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "vent slot length",
+   "value": 15.3,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.8"
+  },
+  {
+   "what": "vents left",
+   "value": [
+    [
+     255.5,
+     4,
+     25.2,
+     182,
+     12
+    ],
+    [
+     256,
+     4,
+     25.2,
+     113,
+     4
+    ],
+    [
+     76,
+     2,
+     25.1,
+     182.5,
+     7
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, per group: first depth, columns, column distance, lowest slot, rows",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "vents right",
+   "value": [
+    [
+     254.5,
+     4,
+     25.4,
+     182.5,
+     7
+    ],
+    [
+     256,
+     4,
+     25.2,
+     113,
+     4
+    ],
+    [
+     76,
+     2,
+     25.1,
+     182.5,
+     7
+    ],
+    [
+     443,
+     2,
+     25.2,
+     182.5,
+     7
+    ],
+    [
+     443,
+     2,
+     25.2,
+     45,
+     7
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, per group as on the left; the lowest group may be spread 5 mm more",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "vents top",
+   "value": [
+    75,
+    100.3
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, front ends of the two rows of 7 slots, 15.3 long, 6.7 apart",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "side screws",
+   "value": [
+    [
+     236,
+     200.8
+    ],
+    [
+     490,
+     25.3
+    ],
+    [
+     353.7,
+     25.2
+    ],
+    [
+     217.4,
+     25.8
+    ],
+    [
+     80.6,
+     25
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, both sides",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "top screws",
+   "value": [
+    [
+     93,
+     116.3
+    ],
+    [
+     68.2,
+     416.4
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "loading label",
+   "value": [
+    414.5,
+    489.8,
+    164,
+    263
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, left side: front, back, bottom, top",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "roll slot half width",
+   "value": 59.8,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "0.4"
+  },
+  {
+   "what": "roll slot front",
+   "value": 332.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1.7"
+  },
+  {
+   "what": "roll slot sill",
+   "value": 117,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "roll slot notch",
+   "value": [
+    218,
+    229
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "upper roll support",
+   "value": [
+    472.7,
+    268.3
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, depth, height; the back view gives the same height",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "lower roll support",
+   "value": [
+    428.7,
+    202.7
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "roll diameter",
+   "value": 250,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, the big roll of the reseller's photos; the roll in the manual has 225",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "roll wheel diameter",
+   "value": 89,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "roll wheel thickness",
+   "value": 9.5,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "half roll diameter",
+   "value": 185,
+   "unit": "mm",
+   "source": "half of the film area between the measured roll of 250 and a core of 78",
+   "label": "estimate",
+   "uncertainty": "5"
+  },
+  {
+   "what": "small roll diameter",
+   "value": 128,
+   "unit": "mm",
+   "source": "a roll that fits on the lower support, Azenta user manual 347598 (for customers, not linked) page 16",
+   "label": "estimate",
+   "uncertainty": "any size up to 140"
+  },
+  {
+   "what": "core diameter",
+   "value": 78,
+   "unit": "mm",
+   "source": "the black wheel hides the core in the photos of the maker, manual page 21",
+   "label": "estimate",
+   "uncertainty": "6"
+  },
+  {
+   "what": "film rods",
+   "value": [
+    [
+     487,
+     120
+    ],
+    [
+     495,
+     120
+    ],
+    [
+     433,
+     121
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, depth, height of the steel rods in the roll bay",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "back switch",
+   "value": [
+    -101.5,
+    -75.5,
+    77,
+    109.5
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height, from the middle, seen from the front: left, right, bottom, top",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "back socket",
+   "value": [
+    -103.5,
+    -72.5,
+    38,
+    72
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "back usb",
+   "value": [
+    -7,
+    7,
+    55,
+    69
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "back serial",
+   "value": [
+    15.4,
+    47,
+    55,
+    66
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "back plate label",
+   "value": [
+    26,
+    96.5,
+    12.5,
+    45
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "back screws",
+   "value": [
+    [
+     82,
+     267
+    ],
+    [
+     -82,
+     267
+    ],
+    [
+     68,
+     185
+    ],
+    [
+     -68,
+     185
+    ],
+    [
+     103.5,
+     154.4
+    ],
+    [
+     -103.5,
+     154.4
+    ],
+    [
+     0,
+     111
+    ],
+    [
+     99.5,
+     25
+    ]
+   ],
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "feet side",
+   "value": 80,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "feet radius",
+   "value": 13,
+   "unit": "mm",
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "feet depths",
+   "value": [
+    80,
+    122,
+    462
+   ],
+   "unit": "mm",
+   "source": "six feet are on the photo of the bottom (manual page 48): one pair at one end, two pairs at the other; one foot is seen at depth 117 and one at 480",
+   "label": "estimate",
+   "uncertainty": "20"
+  },
+  {
+   "what": "tray speed",
+   "value": 75,
+   "unit": "mm/s",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc",
+   "label": "measured",
+   "uncertainty": "5; nine frames between 26.6 and 28.9 s, even speed"
+  },
+  {
+   "what": "shortest sealing time",
+   "value": 0.1,
+   "unit": "s",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 66",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "longest sealing time",
+   "value": 10,
+   "unit": "s",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 66",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "adapter B, height",
+   "value": 43.7,
+   "unit": "mm",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 58.5 s; check: the holes come out 9.1 mm apart, they are 9",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "adapter B, block half size",
+   "value": [
+    37,
+    56.5
+   ],
+   "unit": "mm",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 58.5 s; check: the holes come out 9.1 mm apart, they are 9",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "adapter B, plate half size",
+   "value": [
+    49,
+    70
+   ],
+   "unit": "mm",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 58.5 s; check: the holes come out 9.1 mm apart, they are 9",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "adapter B, block height",
+   "value": 26,
+   "unit": "mm",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 58.5 s; check: the holes come out 9.1 mm apart, they are 9",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "adapter B, ledge",
+   "value": 29.2,
+   "unit": "mm",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 58.5 s; check: the holes come out 9.1 mm apart, they are 9; height above the tray when the side with 384 holes is up",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "adapter B, arms of the corners",
+   "value": [
+    19,
+    28
+   ],
+   "unit": "mm",
+   "source": "camera fitted to https://www.youtube.com/watch?v=VQyPxHJyjZc at 58.5 s; check: the holes come out 9.1 mm apart, they are 9",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "adapter B, platform",
+   "value": 33.2,
+   "unit": "mm",
+   "source": "4 mm above the ledge: seen as a step at 49.5 s in https://www.youtube.com/watch?v=VQyPxHJyjZc, height not measured",
+   "label": "estimate",
+   "uncertainty": "2"
+  },
+  {
+   "what": "adapter B, seat of a flat plate",
+   "value": 30.7,
+   "unit": "mm",
+   "source": "platform minus 2.5 mm, the space under the wells of cor_96_wellplate_360uL_Fb in PyLabRobot",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "lowest plate for adapter A",
+   "value": 18,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 43",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "highest plate for adapter B",
+   "value": 20,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 43",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "seal cycle",
+   "value": 15,
+   "unit": "s",
+   "source": "https://n-genetics.com/files/co/Documents/productcatalog/azenta_30002.pdf",
+   "label": "published",
+   "uncertainty": "shorter than this"
+  }
+ ],
+ "parts": [
+  {
+   "name": "door",
+   "glb": "door.glb",
+   "at": [
+    58.4,
+    0.0,
+    41.11
+   ],
+   "size": [
+    120.2,
+    14.0,
+    97.49
+   ]
+  },
+  {
+   "name": "tray",
+   "glb": "tray.glb",
+   "at": [
+    59.5,
+    62.51,
+    57.4
+   ],
+   "size": [
+    118.0,
+    279.49,
+    74.6
+   ]
+  },
+  {
+   "name": "heater",
+   "glb": "heater.glb",
+   "at": [
+    53.5,
+    62.0,
+    137.0
+   ],
+   "size": [
+    130.0,
+    150.0,
+    37.0
+   ]
+  },
+  {
+   "name": "film_roll",
+   "glb": "film_roll.glb",
+   "at": [
+    59.2,
+    347.7,
+    143.3
+   ],
+   "size": [
+    118.6,
+    250.0,
+    250.0
+   ]
+  },
+  {
+   "name": "film",
+   "glb": "film.glb",
+   "at": [
+    79.5,
+    308.48,
+    116.53
+   ],
+   "size": [
+    78.0,
+    189.96,
+    36.1
+   ]
+  },
+  {
+   "name": "hatch",
+   "glb": "hatch.glb",
+   "at": [
+    0.05,
+    87.7,
+    34.0
+   ],
+   "size": [
+    8.25,
+    120.1,
+    116.3
+   ]
+  },
+  {
+   "name": "adapter",
+   "glb": "adapter.glb",
+   "on": "tray",
+   "at": [
+    69.5,
+    68.0,
+    78.36
+   ],
+   "size": [
+    98.0,
+    140.0,
+    43.7
+   ]
+  },
+  {
+   "name": "status",
+   "colours": {
+    "heating": "status_heating.glb",
+    "ready": "status_ready.glb",
+    "cooling": "status_cooling.glb"
+   },
+   "hide_by": [
+    0,
+    14,
+    -5
+   ],
+   "at": [
+    49.27,
+    8.73,
+    185.04
+   ],
+   "size": [
+    43.03,
+    4.89,
+    12.3
+   ]
+  },
+  {
+   "name": "seal_button",
+   "colours": {
+    "ready": "seal_button_ready.glb",
+    "busy": "seal_button_busy.glb"
+   },
+   "hide_by": [
+    0,
+    14,
+    -5
+   ],
+   "at": [
+    145.29,
+    15.61,
+    204.16
+   ],
+   "size": [
+    43.23,
+    17.03,
+    46.05
+   ]
+  },
+  {
+   "name": "set_temperature",
+   "colours": {
+    "170": "set_temperature_170.glb",
+    "100": "set_temperature_100.glb",
+    "160": "set_temperature_160.glb",
+    "165": "set_temperature_165.glb",
+    "175": "set_temperature_175.glb",
+    "180": "set_temperature_180.glb",
+    "other": "set_temperature_other.glb"
+   },
+   "hide_by": [
+    0,
+    14,
+    -5
+   ],
+   "at": [
+    52.12,
+    17.18,
+    206.77
+   ],
+   "size": [
+    37.33,
+    10.64,
+    29.35
+   ]
+  },
+  {
+   "name": "message",
+   "colours": {
+    "warning": "message_warning.glb",
+    "error": "message_error.glb"
+   },
+   "hide_by": [
+    0,
+    14,
+    -5
+   ],
+   "at": [
+    72.28,
+    12.85,
+    199.56
+   ],
+   "size": [
+    87.26,
+    19.25,
+    52.42
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "tray",
+   "kind": "slide",
+   "axis": "-y",
+   "from": 0,
+   "to": 232,
+   "unit": "mm",
+   "seconds": 3.1,
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height; speed: https://www.youtube.com/watch?v=VQyPxHJyjZc at 26.6 to 28.9 s",
+   "label": "measured"
+  },
+  {
+   "part": "door",
+   "kind": "turn",
+   "axis": "x",
+   "pivot": [
+    118.5,
+    7.1,
+    42.6
+   ],
+   "from": 0,
+   "to": 79.5,
+   "unit": "deg",
+   "seconds": 0.7,
+   "source": "see the feature: door follows the tray. It has no motor",
+   "label": "measured"
+  },
+  {
+   "part": "heater",
+   "kind": "slide",
+   "axis": "-z",
+   "from": 0,
+   "to": 31,
+   "unit": "mm",
+   "seconds": 1.5,
+   "source": "Azenta user manual 347598 (for customers, not linked) page 52; way and time are ours, nobody shows them",
+   "label": "estimate"
+  },
+  {
+   "part": "film_roll",
+   "kind": "turn",
+   "axis": "x",
+   "pivot": [
+    118.5,
+    472.7,
+    268.3
+   ],
+   "from": 0,
+   "to": 360,
+   "unit": "deg",
+   "endless": true,
+   "seconds": 2,
+   "source": "Azenta user manual 347598 (for customers, not linked) page 21 and the label on the machine",
+   "label": "published"
+  },
+  {
+   "part": "hatch",
+   "kind": "slide",
+   "axis": "-x",
+   "from": 0,
+   "to": 150,
+   "unit": "mm",
+   "source": "Azenta user manual 347598 (for customers, not linked) page 14; the way is only for showing it",
+   "label": "estimate"
+  }
+ ],
+ "roll_choices": {
+  "full": {
+   "roll": "film_roll.glb",
+   "film": "film.glb",
+   "diameter": 250,
+   "pivot": [
+    118.5,
+    472.7,
+    268.3
+   ],
+   "roll_at": [
+    59.2,
+    347.7,
+    143.3
+   ],
+   "roll_size": [
+    118.6,
+    250.0,
+    250.0
+   ],
+   "film_at": [
+    79.5,
+    308.48,
+    116.53
+   ],
+   "film_size": [
+    78.0,
+    189.96,
+    36.1
+   ]
+  },
+  "half": {
+   "roll": "film_roll_half.glb",
+   "film": "film_half.glb",
+   "diameter": 185,
+   "pivot": [
+    118.5,
+    472.7,
+    268.3
+   ],
+   "roll_at": [
+    59.2,
+    380.2,
+    175.8
+   ],
+   "roll_size": [
+    118.6,
+    185.0,
+    185.0
+   ],
+   "film_at": [
+    79.5,
+    308.48,
+    116.53
+   ],
+   "film_size": [
+    78.0,
+    189.99,
+    82.51
+   ]
+  },
+  "small": {
+   "roll": "film_roll_small.glb",
+   "film": "film_small.glb",
+   "diameter": 128,
+   "pivot": [
+    118.5,
+    428.7,
+    202.7
+   ],
+   "roll_at": [
+    59.2,
+    364.7,
+    138.7
+   ],
+   "roll_size": [
+    118.6,
+    128.0,
+    128.0
+   ],
+   "film_at": [
+    79.5,
+    308.48,
+    116.53
+   ],
+   "film_size": [
+    78.0,
+    189.98,
+    23.37
+   ]
+  }
+ },
+ "hand_over": [
+  {
+   "name": "plate",
+   "on": "tray",
+   "at": [
+    118.5,
+    138,
+    78.3
+   ],
+   "turn": 90,
+   "highest": 53,
+   "source": "cameras fitted to ten photos at once: Azenta user manual 347598 (for customers, not linked) pages 14, 15, 31, 54; https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s; https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/; scale = the published height; the long side points away from the machine: manual page 30",
+   "label": "measured"
+  },
+  {
+   "name": "plate_on_adapter",
+   "on": "tray",
+   "at": [
+    118.5,
+    138,
+    109.0
+   ],
+   "turn": 90,
+   "highest": 22,
+   "source": "seat of the tray and the feature: adapter B, seat of a flat plate",
+   "label": "estimate"
+  }
+ ],
+ "solid_note": "with the tray out; the front leans back above 162 mm",
+ "solid": [
+  {
+   "what": "tray under the plate",
+   "box": [
+    68.5,
+    -165,
+    58,
+    168.5,
+    -21,
+    78.3
+   ]
+  },
+  {
+   "what": "white bar at the front of the tray",
+   "box": [
+    65.5,
+    -169,
+    58,
+    171.5,
+    -165,
+    74
+   ]
+  },
+  {
+   "what": "tray between plate and machine",
+   "box": [
+    71.5,
+    -23,
+    61,
+    165.5,
+    25,
+    73
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    68.5,
+    -139.5,
+    78.3,
+    75.4,
+    -119,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    161.6,
+    -139.5,
+    78.3,
+    168.5,
+    -119,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    68.5,
+    -69,
+    78.3,
+    75.4,
+    -48.5,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a long side of the plate",
+   "box": [
+    161.6,
+    -69,
+    78.3,
+    168.5,
+    -48.5,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    88.0,
+    -165,
+    78.3,
+    103.0,
+    -158.3,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    134.0,
+    -165,
+    78.3,
+    149.0,
+    -158.3,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    88.0,
+    -29.7,
+    78.3,
+    103.0,
+    -23,
+    85.5
+   ]
+  },
+  {
+   "what": "lug on a short side of the plate",
+   "box": [
+    134.0,
+    -29.7,
+    78.3,
+    149.0,
+    -23,
+    85.5
+   ]
+  },
+  {
+   "what": "open door below the tray",
+   "box": [
+    58.4,
+    -89,
+    36,
+    178.6,
+    0,
+    61
+   ]
+  },
+  {
+   "what": "front of the machine",
+   "box": [
+    20.1,
+    0,
+    11.5,
+    216.9,
+    55,
+    276
+   ]
+  }
+ ],
+ "solid_with_adapter": [
+  {
+   "what": "adapter B under the plate",
+   "box": [
+    69.5,
+    -164,
+    78.3,
+    167.5,
+    -24,
+    107.5
+   ]
+  },
+  {
+   "what": "corner of adapter B, short side",
+   "box": [
+    69.5,
+    -164,
+    107.5,
+    88.5,
+    -158.4,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, long side",
+   "box": [
+    69.5,
+    -164,
+    107.5,
+    75.3,
+    -136,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, short side",
+   "box": [
+    69.5,
+    -29.599999999999994,
+    107.5,
+    88.5,
+    -24,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, long side",
+   "box": [
+    69.5,
+    -52,
+    107.5,
+    75.3,
+    -24,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, short side",
+   "box": [
+    148.5,
+    -164,
+    107.5,
+    167.5,
+    -158.4,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, long side",
+   "box": [
+    161.7,
+    -164,
+    107.5,
+    167.5,
+    -136,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, short side",
+   "box": [
+    148.5,
+    -29.599999999999994,
+    107.5,
+    167.5,
+    -24,
+    122
+   ]
+  },
+  {
+   "what": "corner of adapter B, long side",
+   "box": [
+    161.7,
+    -52,
+    107.5,
+    167.5,
+    -24,
+    122
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "what": "seat height",
+   "glb": "tray.glb",
+   "from": [
+    158.5,
+    138,
+    150
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "lug top",
+   "glb": "tray.glb",
+   "from": [
+    166.5,
+    173,
+    150
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "bar front",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    0,
+    66
+   ],
+   "towards": "y",
+   "zero": 232
+  },
+  {
+   "what": "bar half width",
+   "glb": "tray.glb",
+   "from": [
+    0,
+    65,
+    70
+   ],
+   "towards": "x",
+   "zero": 118.5
+  },
+  {
+   "what": "lugs beside",
+   "glb": "tray.glb",
+   "from": [
+    165.5,
+    138,
+    82
+   ],
+   "towards": "y",
+   "zero": 138,
+   "index": 0
+  },
+  {
+   "what": "lugs before",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    69,
+    84
+   ],
+   "towards": "x",
+   "zero": 118.5,
+   "index": 0
+  },
+  {
+   "what": "room for the plate, front",
+   "glb": "tray.glb",
+   "from": [
+    141.5,
+    138,
+    81
+   ],
+   "towards": "-y",
+   "value": 64.3,
+   "zero": 138
+  },
+  {
+   "what": "room for the plate, side",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    173,
+    81
+   ],
+   "towards": "x",
+   "value": 43.1,
+   "zero": 118.5
+  },
+  {
+   "what": "carrier bottom",
+   "glb": "tray.glb",
+   "from": [
+    164.8,
+    138,
+    20
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "gripper front",
+   "glb": "tray.glb",
+   "from": [
+    118.5,
+    220,
+    110
+   ],
+   "towards": "y",
+   "zero": 232,
+   "add": -1
+  },
+  {
+   "what": "opening half width",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    10,
+    90
+   ],
+   "towards": "x",
+   "zero": 118.5
+  },
+  {
+   "what": "opening top",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    10,
+    90
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "opening bottom",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    10,
+    90
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "body half width",
+   "glb": "body.glb",
+   "from": [
+    400,
+    250,
+    150
+   ],
+   "towards": "-x",
+   "zero": 118.5
+  },
+  {
+   "what": "body bottom",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    20,
+    0
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "height with feet",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    200,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "roll slot sill",
+   "glb": "body.glb",
+   "from": [
+    158.5,
+    503,
+    200
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "roll slot half width",
+   "glb": "body.glb",
+   "from": [
+    118.5,
+    503,
+    200
+   ],
+   "towards": "x",
+   "zero": 118.5
+  },
+  {
+   "what": "lower end of the hand wheel",
+   "glb": "film_roll.glb",
+   "from": [
+    163.5,
+    472.7,
+    100
+   ],
+   "towards": "z",
+   "value": 228.2
+  },
+  {
+   "what": "door top",
+   "glb": "door.glb",
+   "from": [
+    168.5,
+    1.2,
+    300
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "rib of the door",
+   "glb": "door.glb",
+   "from": [
+    126.5,
+    60,
+    100
+   ],
+   "towards": "-y",
+   "value": 7
+  },
+  {
+   "what": "adapter B, ledge",
+   "glb": "adapter.glb",
+   "from": [
+    166.7,
+    138,
+    200
+   ],
+   "towards": "-z",
+   "add": 78.3
+  },
+  {
+   "what": "adapter B, platform",
+   "glb": "adapter.glb",
+   "from": [
+    120.75,
+    138,
+    200
+   ],
+   "towards": "-z",
+   "add": 78.3
+  },
+  {
+   "what": "adapter B, height",
+   "glb": "adapter.glb",
+   "from": [
+    166.0,
+    206.5,
+    200
+   ],
+   "towards": "-z",
+   "add": 78.3
+  },
+  {
+   "what": "heater bottom",
+   "glb": "heater.glb",
+   "from": [
+    118.5,
+    140,
+    90
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "cup bottom",
+   "glb": "heater.glb",
+   "from": [
+    151.4,
+    68,
+    90
+   ],
+   "towards": "z",
+   "within": 1.5
+  }
+ ]
+}

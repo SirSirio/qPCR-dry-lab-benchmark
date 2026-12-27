@@ -72,7 +72,7 @@ def test_the_buckets_share_a_spot_but_are_two_places(room):
 
 def test_which_sides_the_arm_may_grip(room):
     both = {"rescue", "waste", "turn.left", "turn.middle", "turn.right"}
-    long = {"incubator", "cold", "freezer", "camera_reader"}
+    long = {"incubator", "cold", "freezer", "camera_reader", "stacker"}
     for place in PLACES:
         if room.version == "f" and place == "camera_reader":
             expected = set()        # there only the pipetting robot's own gripper gets to it

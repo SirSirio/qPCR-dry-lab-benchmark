@@ -9,7 +9,7 @@
 
 The page gets what `Lab.state()` says plus "run" and "message", and nothing else: first everything
 ({"type": "state", ...}), then only the keys that changed ({"type": "change", ...}). It may send {"type": "start"},
-"pause", "resume" and {"type": "speed", "value": 20}.
+"pause", "resume" and {"type": "speed", "value": 20}. With `steps` (workflow/steps.py) also "step", and {"type": "run_to", "step": 7}.
 
 The run never waits for a page. One task looks at the lab: at once when the journal has a new line, else about 20
 times a second while somebody watches. Every page has a task of its own that sends. If a page is slow, its news pile up
@@ -17,6 +17,7 @@ in one dict, where a new position of the arm replaces the old one.
 """
 
 import asyncio
+import concurrent.futures
 import json
 import logging
 import os
@@ -36,6 +37,8 @@ WORDS = ("waiting", "running", "finished", "failed")
 OVER = ("finished", "failed")
 SPEEDS = (1, 200)           # what the clock allows
 PATIENCE = 2                # real seconds that `status` and `close` wait at most
+NO_BROWSER = "CELL_LAB_NO_BROWSER"
+SILENT_AFTER = 2            # real seconds without an answer of the program, for the run panel
 
 log = logging.getLogger(__name__)
 quiet = logging.getLogger(__name__ + ".network")        # a browser that hangs up early is no news for the player
@@ -47,6 +50,7 @@ class PageServer:
 
     def __init__(self, lab, note: str = ""):
         self.url, self._note = "", note
+        self.steps = None                   # workflow/steps.py; then a player can stop between two steps
         self._lab = lab
         self._run, self._message = "waiting", "The lab is ready."
         self._state: dict = {}              # the last answer of the lab; it stays when the lab is gone
@@ -69,6 +73,7 @@ class PageServer:
         self.url = f"http://127.0.0.1:{port}/"
         self._names = {f"127.0.0.1:{port}", f"localhost:{port}"}
         lab.changed.append(self._journal_line)
+        self._loop = asyncio.get_running_loop()
         self._watching = asyncio.create_task(self._watch())
         return self
 
@@ -163,25 +168,40 @@ class PageServer:
             sending.cancel()
             await asyncio.gather(sending, return_exceptions=True)
 
-    async def _obey(self, text: str | bytes) -> None:
-        """Do what a page asks for. Whatever it sends, the run goes on."""
+    async def _obey(self, text: str | bytes) -> str:
+        """Do what a page asks for. Whatever it sends, the run goes on. Returns why it was not done, or nothing."""
+        why = ""
         try:
             order = json.loads(text)
             if not await self._do(order["type"], order):
-                log.warning("message of a page ignored, it does not fit now (%s): %.80r", self._run, text)
+                why = f"this does not fit now, the run is {self._run}"
         except Exception as error:
-            log.warning("message of a page ignored: %.80r (%s: %s)", text, type(error).__name__, error)
+            why = str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
+        if why:
+            log.warning("message of a page ignored: %.80r (%s)", text, why)
         self._look_now.set()
+        return why
 
     async def _do(self, kind: str, order: dict) -> bool:
         """False if it makes no sense now."""
         clock = self._lab.clock
         if kind == "start" and self._run != "waiting":
             return True                     # two pages pressed it at the same time
-        if kind == "start":
+        if kind in ("step", "run_to"):
+            if not self.steps or self._run in OVER:
+                return False
+            if kind == "step":
+                self.steps.one_step()
+            else:
+                self.steps.run_to(order["step"])
+        elif kind in ("start", "resume") and self.steps:
+            self.steps.play()
+        if kind in ("start", "step", "run_to") and self._run == "waiting":
             await clock.resume()            # first: if it fails, somebody can press Start again
             self._run, self._message = "running", ""
             self._started.set()
+        elif kind in ("step", "run_to"):
+            await clock.resume()
         elif kind == "speed" and self._run not in OVER:
             await clock.set_speed(_checked_speed(order["value"]))
         elif kind == "pause" and self._run == "running":
@@ -191,6 +211,28 @@ class PageServer:
         else:
             return False
         return True
+
+    # ---- for the run panel in PyLabRobot's viewer (run_panel.py). Both are called from another thread
+
+    def short_state(self) -> dict:
+        async def look() -> dict:
+            await self._look()              # a fresh one: after "start", an old one would still say "paused"
+            return self._short()
+        try:
+            return asyncio.run_coroutine_threadsafe(look(), self._loop).result(SILENT_AFTER)
+        except concurrent.futures.TimeoutError:             # the experiment holds the whole program, for example with time.sleep
+            return {**self._short(), "run": "silent"}
+
+    def _short(self) -> dict:
+        return {"run": self._run, "message": self._message if self._run in OVER else "",
+                **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
+
+    def order_from_a_thread(self, order: dict) -> str:
+        """Why it was not done, or nothing."""
+        try:
+            return asyncio.run_coroutine_threadsafe(self._obey(json.dumps(order)), self._loop).result(SILENT_AFTER)
+        except concurrent.futures.TimeoutError:
+            return "the program does not answer just now. It will do this as soon as it can"
 
     # ---- plain web requests
 
@@ -296,12 +338,15 @@ def _checked_speed(speed) -> float:
 
 
 def open_in_browser(url: str, text: str = "The lab is shown at") -> None:
-    """Print the address, and open it in the player's browser.
+    """Print the address, and open it in the player's browser. With the environment variable CELL_LAB_NO_BROWSER=1 only print it: for tests
+    and for programs that must leave the player's browser alone. (Python's own BROWSER variable does not count on Windows.)
 
     On Windows we ask Explorer to open it. All that a run starts ends together with the run (referee side), and a browser
     that we start ourselves would end with it. Tried out: Explorer starts the browser outside of our group of processes.
     """
     print(f"{text} {url}", flush=True)
+    if os.environ.get(NO_BROWSER, "0") not in ("", "0"):
+        return
     try:
         if sys.platform == "win32":
             explorer = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "explorer.exe")

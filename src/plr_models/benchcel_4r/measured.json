@@ -1,0 +1,552 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "body.glb": "189b2ecd9f1123d09a6437062edfcf0b9413ec2e0f96e716b72ce36025bf848e",
+  "carriage.glb": "baa516630e309c4555f4819172c1916705d4118070d69ecccbb62a63db0cc867",
+  "head.glb": "6273bf1b4cba74f77586dad726896b4b4f786934e9f067736b507d540716e83f",
+  "arms.glb": "513286313e4aa90134657d2bee554c332482a9a37977ebfedfe4acba9d263009",
+  "finger_front.glb": "67aaaea7aebdf05ae3b9b63c364b3315a7936decee4837bd4b0fe4bb34cd6725",
+  "finger_back.glb": "93daee1bb46e50815dfd3263d5f004d00e9df389a13347836f67884d53671e62",
+  "rack.glb": "d3dc8494100f30a11671b7b8e3d24adcd73afdf263f59a438e936103a6a22808",
+  "clamp_left.glb": "596aaafc0941b596c112875b20028f2bf0cc5122740356e92a2da05bdd764ee7",
+  "clamp_right.glb": "e05197683dcbfcf131aca610020bbd0c931205aeff035bde1414f5157dd0b2a5",
+  "shelf_left.glb": "bc907aa186615898e7eef8fc1f47c2a681d5234cd3cae586309d8ea3c607d66b",
+  "shelf_right.glb": "5e4c0e1c21411696bd3d6752022999e4587cafb9968af43a29cff24ac05f6ec3",
+  "shield_left.glb": "84248e14e763205e587b08b373af5722f76497f6ea7482f7f3cb82c37b84bbc6",
+  "shield_right.glb": "09ddebd8099c3acfba5155ec722b5f03122673d8b0e0c2bab8b7fc64b1ff0cad"
+ },
+ "probes": [
+  {
+   "glb": "body.glb",
+   "from": [
+    60,
+    60,
+    50
+   ],
+   "towards": "-z",
+   "hit": [
+    60.0,
+    60.0,
+    12.5
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    432,
+    60,
+    20
+   ],
+   "towards": "z",
+   "hit": [
+    432.0,
+    60.0,
+    158.48
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    380,
+    62,
+    400
+   ],
+   "towards": "-z",
+   "hit": [
+    380.0,
+    62.0,
+    170.03
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    380,
+    17.5,
+    400
+   ],
+   "towards": "-z",
+   "hit": [
+    380.0,
+    17.5,
+    176.97
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    380,
+    95,
+    400
+   ],
+   "towards": "-z",
+   "hit": [
+    380.0,
+    95.0,
+    176.89
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    600,
+    30,
+    400
+   ],
+   "towards": "y",
+   "hit": [
+    600.0,
+    127.52,
+    400.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    600,
+    260,
+    400
+   ],
+   "towards": "-y",
+   "hit": [
+    600.0,
+    202.62,
+    400.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    900,
+    160,
+    400
+   ],
+   "towards": "-x",
+   "hit": [
+    864.0,
+    160.0,
+    400.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    216,
+    60,
+    500
+   ],
+   "towards": "z",
+   "hit": [
+    216.0,
+    60.0,
+    556.01
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    150,
+    170,
+    700
+   ],
+   "towards": "-z",
+   "hit": [
+    150.0,
+    170.0,
+    608.01
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    755.85,
+    61.5,
+    604
+   ],
+   "towards": "x",
+   "hit": [
+    834.72,
+    61.5,
+    604.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    755.85,
+    61.5,
+    604
+   ],
+   "towards": "-x",
+   "hit": [
+    677.5,
+    61.5,
+    604.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    695.85,
+    61.5,
+    604
+   ],
+   "towards": "-y",
+   "hit": [
+    695.85,
+    7.01,
+    604.0
+   ]
+  },
+  {
+   "glb": "body.glb",
+   "from": [
+    755.85,
+    3.5,
+    600
+   ],
+   "towards": "x",
+   "hit": [
+    805.08,
+    3.5,
+    600.0
+   ]
+  },
+  {
+   "glb": "carriage.glb",
+   "from": [
+    600,
+    50,
+    200
+   ],
+   "towards": "-x",
+   "hit": [
+    500.4,
+    50.0,
+    200.0
+   ]
+  },
+  {
+   "glb": "carriage.glb",
+   "from": [
+    440,
+    -40,
+    190
+   ],
+   "towards": "y",
+   "hit": [
+    440.0,
+    0.3,
+    190.0
+   ]
+  },
+  {
+   "glb": "carriage.glb",
+   "from": [
+    432,
+    20,
+    280
+   ],
+   "towards": "-z",
+   "hit": [
+    432.0,
+    20.0,
+    218.9
+   ]
+  },
+  {
+   "glb": "carriage.glb",
+   "from": [
+    600,
+    80,
+    300
+   ],
+   "towards": "-x",
+   "hit": [
+    501.19,
+    80.0,
+    300.0
+   ]
+  },
+  {
+   "glb": "head.glb",
+   "from": [
+    600,
+    60,
+    330
+   ],
+   "towards": "-x",
+   "hit": [
+    505.5,
+    60.0,
+    330.0
+   ]
+  },
+  {
+   "glb": "head.glb",
+   "from": [
+    432,
+    60,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    432.0,
+    60.0,
+    438.2
+   ]
+  },
+  {
+   "glb": "head.glb",
+   "from": [
+    480,
+    -40,
+    400
+   ],
+   "towards": "y",
+   "hit": [
+    480.0,
+    18.5,
+    400.0
+   ]
+  },
+  {
+   "glb": "arms.glb",
+   "from": [
+    440,
+    -40,
+    480
+   ],
+   "towards": "y",
+   "hit": [
+    440.0,
+    1.6,
+    480.0
+   ]
+  },
+  {
+   "glb": "arms.glb",
+   "from": [
+    432,
+    8,
+    150
+   ],
+   "towards": "z",
+   "hit": [
+    432.0,
+    8.0,
+    221.1
+   ]
+  },
+  {
+   "glb": "arms.glb",
+   "from": [
+    432,
+    8,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    432.0,
+    8.0,
+    533.9
+   ]
+  },
+  {
+   "glb": "finger_front.glb",
+   "from": [
+    459.25,
+    61.5,
+    497.4
+   ],
+   "towards": "-y",
+   "hit": [
+    459.25,
+    17.25,
+    497.4
+   ]
+  },
+  {
+   "glb": "finger_back.glb",
+   "from": [
+    459.25,
+    61.5,
+    497.4
+   ],
+   "towards": "y",
+   "hit": [
+    459.25,
+    105.75,
+    497.4
+   ]
+  },
+  {
+   "glb": "rack.glb",
+   "from": [
+    955.85,
+    30,
+    700
+   ],
+   "towards": "-x",
+   "hit": [
+    821.53,
+    30.0,
+    700.0
+   ]
+  },
+  {
+   "glb": "rack.glb",
+   "from": [
+    700.85,
+    17,
+    1400
+   ],
+   "towards": "-z",
+   "hit": [
+    700.85,
+    17.0,
+    1260.0
+   ]
+  },
+  {
+   "glb": "rack.glb",
+   "from": [
+    695.85,
+    17,
+    500
+   ],
+   "towards": "z",
+   "hit": [
+    695.85,
+    17.0,
+    573.2
+   ]
+  },
+  {
+   "glb": "clamp_left.glb",
+   "from": [
+    755.85,
+    61.5,
+    592
+   ],
+   "towards": "-x",
+   "hit": [
+    691.9,
+    61.5,
+    592.0
+   ]
+  },
+  {
+   "glb": "clamp_right.glb",
+   "from": [
+    755.85,
+    61.5,
+    592
+   ],
+   "towards": "x",
+   "hit": [
+    819.8,
+    61.5,
+    592.0
+   ]
+  },
+  {
+   "glb": "shelf_left.glb",
+   "from": [
+    685.85,
+    36.3,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    685.85,
+    36.3,
+    578.3
+   ]
+  },
+  {
+   "glb": "shelf_right.glb",
+   "from": [
+    825.85,
+    86.7,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    825.85,
+    86.7,
+    578.3
+   ]
+  },
+  {
+   "glb": "shelf_left.glb",
+   "from": [
+    755.85,
+    86.7,
+    577.5
+   ],
+   "towards": "-x",
+   "hit": [
+    691.27,
+    86.7,
+    577.5
+   ]
+  },
+  {
+   "glb": "shelf_right.glb",
+   "from": [
+    755.85,
+    86.7,
+    577.5
+   ],
+   "towards": "x",
+   "hit": [
+    820.43,
+    86.7,
+    577.5
+   ]
+  },
+  {
+   "glb": "shield_left.glb",
+   "from": [
+    200,
+    -60,
+    400
+   ],
+   "towards": "y",
+   "hit": [
+    200.0,
+    -16.0,
+    400.0
+   ]
+  },
+  {
+   "glb": "shield_right.glb",
+   "from": [
+    900,
+    20,
+    590
+   ],
+   "towards": "-x",
+   "hit": [
+    868.0,
+    20.0,
+    590.0
+   ]
+  },
+  {
+   "glb": "shield_left.glb",
+   "from": [
+    216,
+    -14.5,
+    700
+   ],
+   "towards": "-z",
+   "hit": [
+    216.0,
+    -14.5,
+    611.0
+   ]
+  }
+ ]
+}

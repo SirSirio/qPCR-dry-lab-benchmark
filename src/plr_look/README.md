@@ -1,0 +1,55 @@
+# A better look for PyLabRobot's 3D viewer
+
+An addition to the page of PyLabRobot's `visualizer3D`. No file of PyLabRobot is changed, and nothing here knows our lab: its views and
+names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
+
+| File in `static/` | What it does |
+|---|---|
+| `light.js` | A studio made in code (no picture is loaded) for reflections, one lamp with soft shadows, tone mapping that keeps colours |
+| `floor.js` | Background, and a floor that fades into it. Its squares are those of the viewer's scale bar |
+| `blocks.js` | Things without a 3D model: solid, with a soft edge and their name. Things with a model: no box, no lines |
+| `prepare.js` | Holds the picture back until all models are here and all programs of the graphics card are built |
+| `pick.js` | What is under the mouse, by the drawn shape |
+| `merge.js` | Makes one thing to draw out of the many meshes of a model |
+| `views.js`, `sight.js` | The first view, the menu of all machines, and the search for a side from which nothing stands in the way |
+
+## Decisions
+
+- **Solid blocks, no lines.** The form comes from light on a rounded edge. Racks and other thin things are a little darker than machines.
+- **Names stand on the block** like a sign, on four sides and on the top. So what stands in front of a machine also covers its name, and
+  the picture stays calm. Only things of 150 mm or more to every side get one.
+- **A block can be looked into.** While a block with something inside it is selected (double click), it is glass.
+- **A click takes what one sees.** The viewer looks at boxes, and the box of a rack is mostly air, so a click on a machine took the rack in
+  front of it. Now the drawn shape counts, and glass lets the click pass. For this, two lines of the viewer's page are changed on the way to
+  the browser: `PICK` and `HITS` in `look.py`.
+- **First the picture, then Play.** With an empty cache the graphics card needs seconds for its programs, and the page stood still for 2 to 5 s
+  in the middle of the first movement. Now the page says "Preparing the picture ..." for some seconds, and then nothing stands still.
+- **Follow the plate** is a choice in the menu and off at first. It goes along with the plate that was moved last. While somebody holds the
+  mouse button, and for 1.5 s after that, the camera stays where it is.
+- **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
+- **Shadows are drawn again only when something has moved**, at most 11 times a second. Turning the view does not draw them again.
+- **The same look on every step of quality.** On a slow computer the viewer lowers its quality by itself, and on the last step it takes the
+  reflections away. Metal shows nothing else, so it turned black. Here they stay; only the picture gets coarser and shadows follow later.
+- **The menu comes from the tree**: all that stands in the room, is no furniture (`furniture`, by category) and is 150 mm or more to every side.
+- **The house button** leads to the first view of the page. The plan from above is still there: click the Z of the small axes.
+
+## What costs time
+
+Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an integrated graphics chip, on a laptop at full load:
+
+| | Things to draw | Work of the processor for a frame | Frames per second |
+|---|---|---|---|
+| The viewer as it is | 871 | 58 ms | 10 to 12 |
+| With this look | 172 | 23 ms | 27 |
+
+- **The number of things to draw costs most, by far.** A model has one mesh for each colour, and the outlines are extra. So `merge.js` puts the
+  colours into the corners of one mesh. Meshes with a picture on them, with clear coat or with another transparency stay alone.
+- **Programs.** three.js writes a program of its own for each `InstancedMesh` with up to 1000 places: 279 in our lab. A model that stands in the
+  room once is an ordinary mesh now, and the others have room for 1001 places, so 37 programs are enough. That took the first picture from
+  11 s to 4 s (empty cache).
+- The shadow costs about 6 ms of the graphics chip. For the reflections, the two weak lights and the floor no cost could be measured.
+
+## Known limits
+
+- Two machines of the same kind share the lines of what is inside them, so a plan from above may show those of the second one, too.
+- The shadow picture covers the whole room with 2048 x 2048 points: about 3 mm for each in our room, coarser in a large hall.

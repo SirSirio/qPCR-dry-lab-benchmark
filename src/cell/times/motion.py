@@ -40,6 +40,17 @@ class Motion:
             part = self.speed * gone - self.speed ** 2 / (2 * self.speeding_up)
         return tuple(a + (b - a) * part for a, b in zip(self.begin, self.target))
 
+    def time_of(self, part: float) -> float:
+        """The other way round: the lab time when `part` of the way is done, from 0 to 1."""
+        if not self.seconds:
+            return self.start
+        up, down = self.speed ** 2 / (2 * self.speeding_up), self.speed ** 2 / (2 * self.braking)       # the parts for these two
+        if part < up:
+            return self.start + math.sqrt(2 * part / self.speeding_up)
+        if part > 1 - down:
+            return self.end - math.sqrt(2 * max(0, 1 - part) / self.braking)
+        return self.start + (part + up) / self.speed
+
 
 def plan(begin, target, start: float, speeds, accelerations, speed: float = 100, acceleration: float = 100,
          deceleration: float = 100) -> Motion:

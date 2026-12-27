@@ -1,0 +1,43 @@
+// Run by test_plr_look.py in a folder with PyLabRobot's own world.js and drawn.js and our pick.js. A room, seen from the front (y = 0):
+// a rack with a post at x 0 to 50 and nothing else in front, a machine deep in it, a glass pane before the machine, a plain block, a wall.
+import * as THREE from "./three.js";
+import * as drawn from "./drawn.js";
+import { hitsBySight } from "./pick.js";
+import { buildWorld, setWorld } from "./world.js";
+
+const url = (name) => ({ mesh: { url: name } });
+const models = [
+  { category: "facility", size_x: 5000, size_y: 5000, size_z: 5000, ...url("room") },
+  { category: "stand", size_x: 1000, size_y: 700, size_z: 2000, ...url("rack") },
+  { category: "machine", size_x: 400, size_y: 300, size_z: 400, ...url("machine") },
+  { category: undefined, size_x: 300, size_y: 300, size_z: 300 },
+];
+const instances = [["room", 0, -1, 0, 0, 0], ["rack", 1, 0, 1000, 1000, 0], ["machine", 2, 0, 1300, 1300, 500], ["block", 3, 0, 3000, 1000, 500]];
+const numbers = new Float32Array(instances.flatMap(([, , , x, y, z]) => [x, y, z, 0, 0, 0]));
+setWorld(buildWorld({ models, instances: { names: instances.map(([name]) => name), model: instances.map((one) => one[1]), parent: instances.map((one) => one[2]), transforms: Buffer.from(numbers.buffer).toString("base64") } }));
+
+const { world } = await import("./world.js");
+const box = (w, d, h, x, y, z, opacity = 1) => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, d, h).translate(x + w / 2, y + d / 2, z + h / 2), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: opacity < 1, opacity }));
+  mesh.userData.at = [new THREE.Matrix4()];
+  return mesh;
+};
+const shapes = [[box(5000, 10, 5000, 0, 4990, 0)], [box(50, 50, 2000, 0, 0, 0), box(1000, 700, 40, 0, 0, 460)], [box(400, 300, 400, 0, 0, 0), box(400, 5, 400, 0, -200, 0, 0.2)], []];
+drawn.clearDrawn();
+models.forEach((model, k) => {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), 1);
+  drawn.placeInstance(mesh, 0, world.matrices[k], model.size_x, model.size_y, model.size_z);
+  mesh.userData.instances = [k];
+  drawn.placementOf[k] = { mesh, slot: 0 };
+  drawn.meshes.push({ mesh, model, modelIndex: k, instances: [k], modelDrawn: shapes[k].length > 0, look: k < 3 ? "bare" : "block" });
+  drawn.modelMeshes.push({ modelIndex: k, instances: [k], meshes: shapes[k] });
+});
+
+const at = (x, z, from = -1000) => {
+  const caster = new THREE.Raycaster(new THREE.Vector3(x, from, z), new THREE.Vector3(0, from < 0 ? 1 : -1, 0));
+  const [hit] = hitsBySight(caster, drawn.meshes.map((entry) => entry.mesh), (entry) => entry.look === "bare");
+  return hit ? [world.names[hit.object.userData.instances[hit.instanceId]], Math.round(hit.point.y)] : null;
+};
+const seen = { machine: at(1500, 700), post: at(1025, 700), shelf: at(1800, 480), block: at(3100, 600), behind: at(1500, 700, 4000), wall: at(2500, 3000) };
+drawn.hiddenNames.add("rack");
+console.log(JSON.stringify({ ...seen, withoutRack: at(1025, 700) }));

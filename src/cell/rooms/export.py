@@ -2,13 +2,14 @@
 
 Run after a change of the layout or of the ways:  python -m src.cell.rooms.export
 
-Everything else in the cell reads only the two finished files. A layout calls a second way to put a plate
+The machines stand where their 3D models say, see machines.py. Everything else in the cell reads only the two finished files. A layout calls a second way to put a plate
 down "NAME, plate turned"; here both belong to one place with two grips.
 """
 
 import json
 import pathlib
 
+from . import machines
 from . import room as arm
 from .room import HERE, VERSIONS
 
@@ -36,6 +37,12 @@ STATIONS = {        # name in code -> station in the layout
     "turn.middle": "turning place, middle",
     "turn.right": "turning place, right",
 }
+# Ways that the layout script allowed, but it did not look at the plate that stands at the place itself. The collision check
+# (docs/plr-collisions.md) found that a finger hits this plate when the arm swings in or out: 1 mm deep at rail 80, 11 mm at 160.
+HIT_THE_PLATE = {("turn.middle", "long"): (80, 160)}        # place and grip -> positions of the rail
+# The drawing lays the plate at the stacker across the room. The robot of the BenchCel holds a plate only along its own long side, so it lies along
+# the room, and the same ways of the arm end with its jaws on the other two sides.
+PLATE_LIES = {("stacker", "short"): "long"}                 # place and grip in the drawing -> grip
 SAME_SPOT = {"g": {}, "f": {"robot.out": "robot.in"}}       # room F has one nest at the pipetting robot
 
 
@@ -51,12 +58,16 @@ def build(version: str) -> dict:
         stations["robot.in"] = "STARlet nest"
         del stations["camera_reader"]
     spots = {name: _spot(station, layout, ways) for name, station in stations.items()}
+    for (name, grip), rails in HIT_THE_PLATE.items():
+        spots[name]["grips"][grip] = [way for way in spots[name]["grips"][grip] if way["rail"] not in rails]
+    for (name, grip), true_grip in PLATE_LIES.items():
+        spots[name]["grips"][true_grip] = spots[name]["grips"].pop(grip)
     if version == "f":
         spots["camera_reader"] = _reader_beside_the_robot(layout)
     return {"note": "Made by src/cell/rooms/export.py, do not edit. mm and degrees. Positions are our proposal (estimate).",
             "version": version, "fold": ways["home"], "same_spot": SAME_SPOT[version], "spots": spots,
             "size": [layout["room"][side] for side in "LWH"],
-            "boxes": {box["id"]: [box[side] for side in "xyzwdh"] for box in layout["boxes"] if box["kind"] == "solid"}}
+            "boxes": machines.fit(version, spots, {box["id"]: [box[side] for side in "xyzwdh"] for box in layout["boxes"] if box["kind"] == "solid"})}
 
 
 def _spot(station: str, layout: dict, ways: dict) -> dict:

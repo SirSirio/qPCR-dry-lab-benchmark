@@ -13,6 +13,7 @@ There are two ways to describe the arm:
 also the centre of a plate in it.
 """
 
+import difflib
 import json
 import math
 import pathlib
@@ -28,8 +29,12 @@ RAIL_Y = 1100                               # the shoulder's y in the room, alwa
 HEIGHT_AT_Z0 = 152.52                       # grip height above the floor when the driver says z 0
 
 # How a plate is gripped.
-GRIP_ABOVE_SEAT = 20                        # the jaws close this high above the seat of the plate
+GRIP_ABOVE_SEAT = 25                        # the jaws close this high above the seat of the plate. The straight fingers reach 16.5 mm further
+                                            # down: 8.5 above the seat, just over the pins and corners of the trays (the capper's: 6.5)
 LIFT = 10                                   # straight up at the place, before going out with a plate
+OVER_THE_EDGE = {"centrifuge": 30, "sealer": 15}    # machine -> so far above that height the arm goes in and out there, and down and up inside:
+                                            # the edge of the centrifuge's opening, and the four corners of the sealer's adapter, are higher
+                                            # than the seat of the plate (src/plr_models/microspin and a4s_sealer)
 IN_FRONT = 220                              # the straight stretch before every place
 JAW_WIDTH = {"long": 85.5, "short": 127.8}  # by the sides the jaws touch
 JAW_OPEN_MORE = 6                           # open jaws are this much wider
@@ -86,7 +91,9 @@ class Room:
         """The one name of a spot, for locks, journal and plate lists: in room F "robot.out" is "robot.in"."""
         name = self._same_spot.get(place, place)
         if name not in self._spots:
-            raise UnknownPlace(f"there is no place {place!r}. Known places: {', '.join(self.places())}")
+            near = difflib.get_close_matches(str(place), self.places(), 1)
+            guess = f" Did you mean {near[0]!r}?" if near else ""
+            raise UnknownPlace(f"there is no place {place!r}.{guess} Known places: {', '.join(self.places())}")
         return name
 
     def spot(self, place: str) -> Spot:
@@ -95,6 +102,11 @@ class Room:
     def turning_places(self) -> list[Spot]:
         """Where the arm can put a plate down and take it by its other sides."""
         return [spot for name, spot in self._spots.items() if name.startswith("turn.")]
+
+
+def over_the_edge(place: str) -> int:
+    """mm that the arm goes in and out higher at this place than it grips; 0 at most places."""
+    return OVER_THE_EDGE.get(place.split(".")[0], 0)
 
 
 def _spot(name: str, entry: dict) -> Spot:

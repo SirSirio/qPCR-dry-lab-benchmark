@@ -19,3 +19,8 @@ def timing(machine: str) -> dict:
 def rpm_for(g: float) -> float:
     """The maker's formula for the MicroSpin: g = 1.12 x R x (rpm / 1000)^2, with R = 119.78 mm."""
     return 1000 * math.sqrt(g / (1.12 * 119.78))
+
+
+def g_at(rpm: float) -> float:
+    """The other way round."""
+    return 1.12 * 119.78 * (rpm / 1000) ** 2
