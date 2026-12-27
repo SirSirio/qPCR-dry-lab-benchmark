@@ -10,25 +10,26 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-State on 2026-12-27, 2:35: **the first complete lab is merged into `13-cell-workcell`.** All 1295 tests pass, and every way of the arm in both rooms is free of collisions.
+State on 2026-12-27, 3:50: **the complete lab is in `13-cell-workcell`.** All 1324 tests pass, the slow ones too, and every way of the arm in both rooms is free of collisions.
 
 | Part | Passed |
 |---|---|
 | Eight machines and the container room | draft, critic, second full pass |
 | Collision reports, run panel | draft, critic, second full pass |
-| Look of the 3D view: light, shadows, a menu that goes to each machine, "Follow the plate" | draft, critic; second pass running on `19-look` |
-| The lab as a whole | draft, critic; second pass running on `20-machines` |
-| Corrected numbers in the reports of the machines | done, merged |
+| Look of the 3D view: light, shadows, true colours, a menu that goes to each machine, one click shows what a machine is and how to use it in an experiment | draft, critic, second full pass |
+| The lab as a whole: speed "Auto", balance in the centrifuge | draft, critic, second full pass; third pass running (the pipetting robot's channels) |
+| Corrected numbers in the reports of the machines | done |
 
 **Found on the way**
 
 - Our room has the plate 35 mm too near to the front of the MicroSpin, and 5.5 mm too low (measured in two maker's pictures and a video). In the simulated lab the machine is moved, so the arm's ways stay.
 - A flat plate (14 mm) needs the maker's adapter in the a4S sealer; the lab uses it.
-- MicroSpin: the arm now goes in above the lower edge of the opening, then down, and leaves upwards, as in the maker's video. A flat plate (14 mm) is lower than the arm's straight fingers (33 mm), so
-  beside the plate the fingers still stand in the machine's inner lip. A real arm needs fingers that hang below the hand. The same at the rails beside the plate of the Cytation 5. Open, a question of hardware.
+- MicroSpin: the arm now goes in above the lower edge of the opening, then down, and leaves upwards, as in the maker's video. With the true shape of its v23 fingers it passes every edge of every machine. What a real arm should know: the pads hold
+  only the upper 5.7 mm of a flat plate, and at the centrifuge's lip there is no room to spare.
 - The models show more wrong hand-over places in the room files: Cytomats 66.5 mm to the side (checked twice), Tecan about 40 mm in height, Cytation about 73 mm in height, BenchCel about 40 mm in depth (all three confirmed by a second, independent measurement).
   The machines are moved, the arm's checked ways stay.
 - The STARlet's gripper only just reaches `robot.in`. For a real build the spot belongs about 80 mm further back.
+- PyLabRobot's viewer holds back a new location for 0.05 s, but not a new rotation, so a turning part can stand beside its axis for one picture. We go around it. A second candidate for a contribution.
 - PyLabRobot does not notice when a plate in the hand of the PF400 hits the arm's own column. Our check now does. The best candidate for a contribution; a bigger, general engine exists there as draft pull request 1470.
 - People cannot open the doors of the Cytomats and of the freezer: 60 and 130 mm to the wall, about 490 are needed.
 - Two ways of the arm at the middle turning place hit the plate that stands there. They are taken out on the collision branch.

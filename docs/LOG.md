@@ -1427,4 +1427,5 @@ One builder for each machine, then for each result a fresh critic who had to pro
 numbers called "measured" that were not, and a check that did not know the plate in the arm's own hand. The builders found more mistakes of their own while they repaired the list.
 
 The models also showed that the room was partly wrong: six hand-over places were 5 to 73 mm off. The machines were moved, so that the arm's checked ways could stay. All machines, racks, the container and the arm now stand in one simulated lab
-and move while they work. Not merged yet: the whole suite and a critic for the lab as a whole come first.
+and move while they work. At the end a critic used the whole lab like its owner: hand-overs and machines were praised, the first five minutes were not (the first view hid the arm, a harmless remark painted a robot orange, a click took the rack
+and not the machine). All of that is repaired. The lab is merged into `13-cell-workcell`: 1324 tests pass. Still open: machines never fail in this version, and after a collision the run is over. That is the next plan.
