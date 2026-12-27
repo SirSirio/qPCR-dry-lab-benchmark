@@ -7,6 +7,7 @@ import time
 import pytest
 
 from src.cell.clock.client import Clock
+from src.cell.clock.server import FOLLOW
 from tests_cell.clock_bench import DAY, limited, start_clock, start_tasks
 
 
@@ -146,4 +147,65 @@ async def test_a_late_wake_up_does_not_add_lab_time(start_clock):
         asked = time.perf_counter()
         late = await clock.now() - end
         assert 0 <= late < 0.1 + time.perf_counter() - asked
+    await clock.close()
+
+
+# ---- the speed "auto"
+
+@limited
+async def test_auto_is_slow_where_there_is_something_to_watch_and_quick_in_between(start_clock):
+    """Six lab minutes with a tray that goes in at the beginning and comes out at the end, like a photo."""
+    clock = await Clock.connect(start_clock(200), "test")
+    await clock.set_speed("auto")
+    await clock.join()
+    await clock.resume()
+    begin = time.perf_counter()
+    work, = await start_tasks(clock.work(360, scenes=[[0, 1.5], [357.5, 360]]))
+    seen = []
+    while not work.done():
+        state = await clock.state()
+        seen.append((state["time"], state["rate"], time.perf_counter() - begin))
+        await asyncio.sleep(0.01)
+    assert await work == pytest.approx(seen[0][0] + 360, abs=0.05), "it lasts as long as ever"
+    took = time.perf_counter() - begin
+    first, last = ([rate for lab, rate, _ in seen if low <= lab < high] for low, high in ((0.1, 1.4), (357.7, 359.9)))
+    assert len(first) > 10 and len(last) > 10 and set(first) | set(last) == {FOLLOW}
+    assert max(rate for _, rate, _ in seen) == 100 and took < 12, "a watcher would wait two and a half minutes at the slow speed"
+    leaps = [abs(b - a) / (t1 - t0) / max(a, b) for (_, a, t0), (_, b, t1) in zip(seen, seen[1:]) if t1 - t0 > 0.005]
+    assert sorted(leaps)[-len(leaps) // 20] < 5, "soft: it takes about half a second to become twice as fast"
+    await clock.close()
+
+
+@limited
+async def test_auto_stays_slow_for_work_that_says_nothing_and_beside_a_long_one(start_clock):
+    clock = await Clock.connect(start_clock(200), "test")
+    await clock.set_speed("auto")
+    await clock.join()
+    await clock.resume()
+    long, = await start_tasks(clock.work(DAY, scenes=[]))
+    await asyncio.sleep(3)
+    assert (await clock.state())["rate"] == 100
+    begin = time.perf_counter()
+    await clock.work(2)                                     # the arm moves meanwhile
+    assert time.perf_counter() - begin == pytest.approx(2 / FOLLOW, abs=0.1)
+    await clock.set_speed(20)
+    assert (await clock.state())["rate"] == 20
+    long.cancel()
+    await clock.close()
+
+
+@limited
+async def test_auto_comes_softly_to_the_end_of_a_work(start_clock):
+    """Nobody knows what begins there."""
+    clock = await Clock.connect(start_clock(200), "test")
+    await clock.set_speed("auto")
+    await clock.join()
+    await clock.resume()
+    work, = await start_tasks(clock.work(300, scenes=[]))
+    rates = {}
+    while not work.done():
+        state = await clock.state()
+        rates[state["time"]] = state["rate"]
+        await asyncio.sleep(0.01)
+    assert max(rates.values()) == 100 and all(rate < 9 for lab, rate in rates.items() if 297 < lab < 300)
     await clock.close()

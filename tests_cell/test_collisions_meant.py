@@ -19,7 +19,7 @@ def push(thing: Resource, x=0.0, y=0.0, z=0.0) -> None:
     thing.location += Coordinate(x, y, z)
 
 
-PIN = "tecan: pin beside the plate, tray out"         # 4.1 mm above the seat of the plate; the fingers pass 8.45 mm above the seat
+PIN = "tecan: pin beside the plate, tray out"         # 4.1 mm above the seat of the plate; the pads pass 4.35 mm above it on their way in
 
 
 async def test_a_pin_that_is_2_mm_too_high_for_the_fingers(simulated):
@@ -97,7 +97,7 @@ async def test_all_exceptions_are_for_the_hand_and_for_the_place(simulated):
             assert near, place
             for rule in near + swing:
                 assert rule.why and rule.parts is not None and not rule.parts & rest_of_the_arm, (place, rule)
-                assert not rule.enter or "black lip" in rule.name and "corner" in rule.name, (place, rule)
+                assert not rule.enter, (place, rule)
             assert {rule.name for rule in near} & {"P1", "P2"} or place != "tecan"
             for rule in swing:              # on the way there only the shelf below may be near, not the plate and not the machine
                 assert not rule.enter and rule.why == "the plate is put on it", (place, rule)
@@ -106,12 +106,21 @@ async def test_all_exceptions_are_for_the_hand_and_for_the_place(simulated):
 
 # ---- the plate in the jaws
 
-async def test_the_fingers_may_be_in_the_corners_of_the_sealers_adapter_and_nothing_else_may(simulated):
-    """The other thing that needs better fingers. Not the plate, not the gripper, and not a corner that stands wrong for the plate."""
+async def test_the_fingers_pass_above_the_corners_of_the_sealers_adapter(simulated):
+    """They are 13 mm high. The bar of a finger is above them, and its pads are between them. Nothing may go into them."""
     async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
         await lab.arm.place("P1", lab.room.spot("sealer"), "short")
         assert lab.arm.watch.reported == []
+        corner = "sealer: corner of adapter B, short side 3"            # one of the two under the bar
+        push(tree.unseen.get_resource(corner), z=3.6 + 2)
+        with pytest.raises(CollisionAhead, match=r"finger would hit the sealer \(corner of adapter B"):
+            await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
+    await simulated("g", {"P1": "sealer"}, experiment)
+
+
+async def test_a_corner_of_the_adapter_that_stands_wrong_for_the_plate(simulated):
+    async def experiment(lab, tree):
         await lab.arm.pick("P1", lab.room.spot("sealer"), "short")
         push(tree.unseen.get_resource("sealer: corner of adapter B, short side"), x=-3)
         with pytest.raises(CollisionAhead, match="plate P1 would hit the sealer"):

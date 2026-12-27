@@ -2,6 +2,15 @@
 
 You read a real experiment line by line, see what happens below it, and then change it yourself. Install and options: [README.md](README.md). Why it is built this way: [the design](../plans/13-cell-workcell-design.md).
 
+## First, watch one
+
+```powershell
+.venv-cell\Scripts\python -m src.cell run tour --simulated --viewer
+```
+
+PyLabRobot's 3D viewer opens. Press **Play**. At the left is the list of all steps; click a step, and you see its line in the file. The file is
+[tour.py](../../src/cell/experiments/tour.py). Below the picture is a menu: **Follow the plate**, or go to a machine.
+
 ## Three words
 
 | Word | Meaning |
@@ -16,6 +25,9 @@ experiment  ->  lab.move  ->  driver  ->  text  ->  mock server
 ```
 
 The driver is the original one, not changed. It does not know that no real machine is there.
+
+In the viewer you do not see these texts: with `--simulated`, PyLabRobot's own simulators take the place of the driver and the mock server. The
+experiment file is the same for both.
 
 ## `spin_rounds.py`, line by line
 
@@ -88,7 +100,7 @@ Before and after every act the program writes a line into its diary, the **journ
 
 *Source: `journal.jsonl` of a real run with one pair and one round; `t` is rounded.*
 
-During this move, the following text went over the wire. `>` is the driver, `<` is the machine:
+Without `--simulated`, the following text went over the wire during this move. `>` is the driver, `<` is the machine:
 
 ```text
 centrifuge  > open 1                       turn bucket 1 to the door and open it
@@ -133,7 +145,7 @@ import logging
 logging.getLogger("pylabrobot").setLevel(5)
 ```
 
-On the 3D page it is easier: click a machine, and you see its last messages.
+It is easier on our older 3D page, which opens if you leave out `--simulated --viewer`: click a machine, and you see its last messages.
 
 ## Five small tasks
 
@@ -144,9 +156,10 @@ mkdir my_experiments
 Copy-Item src\cell\experiments\spin_rounds.py my_experiments\my_spin.py
 ```
 
-Run it with this command after every change. Leave out `--no-page --speed 200` when you want to watch the 3D page.
+Run it after every change. The first command shows it in the viewer, the second is quick and shows only the table:
 
 ```powershell
+.venv-cell\Scripts\python -m src.cell run my_experiments\my_spin.py --simulated --viewer
 .venv-cell\Scripts\python -m src.cell run my_experiments\my_spin.py --no-page --speed 200
 ```
 
@@ -163,10 +176,10 @@ Select-String '"spin"|"spun"' "$run\journal.jsonl" | ForEach-Object Line
 | 2 | Only one pair, only once | Take P3 and P4 out of `PLATES`. In `main`, keep only `await spin_pair(lab, "P1", "P2")`, without the `for` | Table: two plates, `2` moves each. Takes about 40 seconds |
 | 3 | The same pair again, two hours after the start | Add two lines at the end of `main`: `await lab.sleep_until(2 * HOUR)` and once more `await spin_pair(...)` | Table: `4` moves. Journal: the second `spin` has a `t` a little above 7200. The lab jumps over the waiting time, so the run takes about 75 seconds |
 | 4 | P2 lives in the cold store | In `PLATES`, P2 gets `"cold"`. In the last line of `spin_pair`, write `lab.move(b, "cold")` | Table: P2 is at `cold.slot1`, P1 at `incubator.slot1` |
-| 5 | A new file, `my_experiments\to_tecan.py`: P1 goes to the Tecan reader, is measured, and comes back | Write it yourself. You need `PLATES`, `main`, two times `lab.move`, and `lab.tecan.measure("P1")`. The solution is at the end of this page | Table: P1 is at `incubator.slot1`, `2` moves, about 2.2 min outside. Journal: search for `tecan.inside`. On the page, the Tecan reader says `measuring P1` |
+| 5 | A new file, `my_experiments\to_tecan.py`: P1 goes to the Tecan reader, is measured, and comes back | Write it yourself. You need `PLATES`, `main`, two times `lab.move`, and `lab.tecan.measure("P1")`. The solution is at the end of this page | Table: P1 is at `incubator.slot1`, `2` moves, about 2.2 min outside. Journal: search for `tecan.inside`. In the viewer, the tray goes in with the plate |
 
 In task 4, try what happens if you change only `PLATES`: P2 comes from the cold store, but ends at `incubator.slot2`.
-For more examples, read [tour.py](../../src/cell/experiments/tour.py): one plate visits all machines.
+For more examples, read [tour.py](../../src/cell/experiments/tour.py): one plate visits all machines. A second one goes along to the centrifuge, as a counterweight.
 
 ## Common mistakes
 
@@ -199,8 +212,11 @@ This step was never done. Is `await` missing?
 
 **Wrong spaces at the start of a line.** Python says `unindent does not match any outer indentation level`. Look at the line it names: it must start with the same number of spaces as the line above it.
 
-**What the program does not check.** It does not know if your centrifuge is in balance: one plate alone spins without a message. And a plate that
-was outside for more than 30 minutes does not stop the run. The table marks it: `64.3 min, over 30`.
+**What does not stop the run.** You read these two only at the end:
+
+- One plate alone in the centrifuge: `Remark: The centrifuge is out of balance: only P1 is in it.` A real one would shake, or stop. Always put in two plates. The
+  program counts only the plates; it does not know their weight. The viewer says it at the step, too.
+- A plate that was outside for more than 30 minutes. The table marks it: `64.3 min, over 30`.
 
 ## Solution of task 5
 

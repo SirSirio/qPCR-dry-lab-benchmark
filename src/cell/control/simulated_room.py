@@ -73,6 +73,43 @@ class Lowest:
         return self.stack.get_absolute_rotation()
 
 
+class Bin:
+    """The waste bin as a place. A plate that is let go above it falls onto those that are there; nobody gets it out again."""
+
+    BOTTOM, HOLDS = 5, 25       # mm above the floor; so many plates are shown, the oldest ones vanish
+
+    def __init__(self, stand: Resource):
+        self._stand, self.falling, self.plates = stand, None, []
+
+    @property
+    def resource(self) -> Plate | None:
+        """Only while it still falls: then it is just below the open fingers."""
+        return self.falling
+
+    def take(self, plate: Plate) -> tuple[Coordinate, Coordinate]:
+        """The plate hangs in the bin now, still where it was. Returns from where it falls, and to where: about the middle of the bin."""
+        at, turn = plate.get_absolute_location() - self._stand.get_absolute_location(), plate.get_absolute_rotation().z
+        plate.unassign()
+        plate.rotate_to(z=turn)
+        if len(self.plates) == self.HOLDS:
+            self.plates.pop(0).unassign()
+            for other in self.plates:
+                other.location -= Coordinate(0, 0, plate.get_size_z())
+        self._stand.assign_child_resource(plate, at)
+        self.plates.append(plate)
+        self.falling = plate
+        count = len(self.plates) - 1            # they do not lie exactly on each other
+        middle = plate.get_absolute_location("c", "c", "b") - self._stand.get_absolute_location()
+        goal = Coordinate(self._stand.get_size_x() / 2 + (0, 5, -4, 3)[count % 4], self._stand.get_size_y() / 2 + (0, -6, 8, 4)[count % 4],
+                          self.BOTTOM + count * plate.get_size_z())
+        return at, at + goal - middle
+
+    def lies_at(self, plate: Plate, place: Coordinate, landed: bool) -> None:
+        plate.location = place
+        if landed and self.falling is plate:
+            self.falling = None
+
+
 class SimulatedRoom:
     """`tree` is the root. `incubators` and `centrifuge` are PyLabRobot's machines, with the backends that they get here.
     `models`: machine -> its 3D model. `solids`: name -> box, everything that stands still and is solid, in both trees."""
@@ -83,6 +120,7 @@ class SimulatedRoom:
         self.tree, self.unseen = Facility("room", *room.size), Facility("unseen", *room.size)
         self.watched = False                    # True: somebody looks at the tree, so everything moves in small steps
         self.gripper: RobotGripper | None = None
+        self.drop = None                        # shows how a plate falls into the bin, if somebody looks: simulated.py
         self.pictures: list[Resource] = []      # what the collision check leaves out, because its solid pieces are in `unseen`
         self.solids: dict[str, tuple] = {}
         self._at_door: str | None = None
@@ -109,10 +147,7 @@ class SimulatedRoom:
             self.tree.assign_child_resource(Resource(name, *size), Coordinate(x, y, z))
         for place in dict.fromkeys(map(room.canonical, room.places())):
             if place not in self._nests:        # only the waste bin
-                spot = room.spot(place)
-                nest = self._nests[place] = PlateNest(place)
-                bin = self.tree.get_resource("waste_bin")
-                bin.assign_child_resource(nest, Coordinate(spot.x - LONG / 2, spot.y - SHORT / 2, spot.seat) - bin.location)
+                self.bin = self._nests[place] = Bin(self.tree.get_resource("waste_bin"))
 
     @property
     def at_door(self) -> str | None:
@@ -282,6 +317,8 @@ class SimulatedRoom:
         if plate in self._on_its_way:
             return self._on_its_way[plate]
         hanging = self.tree.get_resource(plate)
+        if hanging in self.bin.plates:
+            return "gone"
         return "arm" if hanging.parent is self._hand else next(
             place for place, nest in self._nests.items() if nest.resource is hanging and self._is_called(place))
 
@@ -357,13 +394,18 @@ class SimulatedRoom:
 
     def arrive(self, plate: Plate, place: str) -> None:
         """The plate keeps the direction in which it was brought: after a trip it may be turned by 180 degrees."""
+        if place == "waste":            # the bin takes any number of plates
+            start, end = self.bin.take(plate)
+            if self.drop:
+                self.drop(plate, start, end)
+            else:
+                self.bin.lies_at(plate, end, True)
+            return
         self.check_free(place, plate.name)
         nest = self.nest(place)
         self._on_its_way.pop(plate.name, None)
         self._call(place)
-        if place == "waste":            # the bin takes any number of plates, and nobody sees them again
-            plate.unassign()
-        elif nest.resource is not plate:
+        if nest.resource is not plate:
             hand_on(plate, nest)
 
     def _call(self, place: str) -> None:

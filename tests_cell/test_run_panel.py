@@ -6,6 +6,7 @@ import urllib.request
 
 import pytest
 
+from src.cell.__main__ import read_arguments
 from tests_cell.run_bench import command, write        # noqa: F401
 
 THREE = '''PLATES = {"P1": "tecan"}
@@ -116,6 +117,7 @@ def test_run_again_takes_the_file_as_it_is_now(command, write):
     run = command(path, "--simulated", "--viewer", "--speed", "200")
     panel = Panel(run)
     assert "not over yet" in panel.send(type="again")
+    panel.send(type="speed", value=100)
     panel.send(type="start")
     panel.until("finished")
     path.write_text("async def main(lab) oh no", encoding="utf-8")
@@ -123,7 +125,8 @@ def test_run_again_takes_the_file_as_it_is_now(command, write):
     path.write_text(THREE.replace("600", "1200"), encoding="utf-8")
     assert panel.send(type="again") == ""
     second = Panel(run)
-    assert second.address != panel.address and second.until("waiting")["steps"][1]["text"] == "Wait 20 min"
+    state = second.until("waiting")
+    assert second.address != panel.address and state["steps"][1]["text"] == "Wait 20 min" and state["speed"] == 100
     run.press_ctrl_c()
     assert "Traceback" not in run.end()[1] and run.nothing_left()
 
@@ -139,3 +142,39 @@ def test_a_forgotten_await_is_still_explained_once(command, write):
     run.press_ctrl_c()
     output = run.end()[1]
     assert output.count("`await` is missing") == 1 and f'File "{path}", line 5' in output and "never awaited" not in output, output
+
+
+SPIN = '''PLATES = {"P1": "centrifuge.bucket1"}
+
+async def main(lab):
+    await lab.centrifuge.spin(g=300, duration=60)
+'''
+
+
+def test_the_viewer_begins_with_auto_and_a_spin_alone_gets_a_remark(command, write):
+    """About 200 lab seconds with nothing to see behind the shut lid. "Run again" keeps the speed that was chosen on the page."""
+    run = command(write(SPIN), "--simulated", "--viewer")
+    panel = Panel(run)
+    assert panel.until("waiting")["speed"] == "auto"
+    begin = time.monotonic()
+    assert panel.send(type="start") == ""
+    state = panel.until("finished")
+    assert time.monotonic() - begin < 20
+    [step] = state["steps"]
+    assert step["status"] == "warning" and "only P1 is in it" in step["problems"][0]
+    assert panel.send(type="speed", value=50) != "", "the run is over"
+    run.press_ctrl_c()
+    code, output = run.end()
+    assert "Remark: The centrifuge is out of balance: only P1 is in it." in output and run.nothing_left()
+
+
+@pytest.mark.parametrize("options, says", [(("--speed", "auto"), "only for --viewer"), (("--speed", "quick"), "from 1 to 200, or auto")])
+def test_auto_without_a_viewer_is_refused(options, says, capsys):
+    with pytest.raises(SystemExit):
+        read_arguments(["run", "tour", *options])
+    assert says in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("options, speed", [((), 20), (("--simulated", "--viewer"), "auto"), (("--simulated", "--viewer", "--speed", "5"), 5)])
+def test_the_normal_speed(options, speed):
+    assert read_arguments(["run", "tour", *options]).speed == speed

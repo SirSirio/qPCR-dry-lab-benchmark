@@ -9,7 +9,7 @@
 
 The page gets what `Lab.state()` says plus "run" and "message", and nothing else: first everything
 ({"type": "state", ...}), then only the keys that changed ({"type": "change", ...}). It may send {"type": "start"},
-"pause", "resume" and {"type": "speed", "value": 20}. With `steps` (workflow/steps.py) also "step", and {"type": "run_to", "step": 7}.
+"pause", "resume" and {"type": "speed", "value": 20} (or "auto"). With `steps` (workflow/steps.py) also "step", and {"type": "run_to", "step": 7}.
 
 The run never waits for a page. One task looks at the lab: at once when the journal has a new line, else about 20
 times a second while somebody watches. Every page has a task of its own that sends. If a page is slow, its news pile up
@@ -330,7 +330,9 @@ def _in_full_minutes(plates: dict, rounded=int) -> dict:
     return {name: {**plate, "minutes_outside": rounded and rounded(plate["minutes_outside"])} for name, plate in plates.items()}
 
 
-def _checked_speed(speed) -> float:
+def _checked_speed(speed) -> float | str:
+    if speed == "auto":
+        return speed
     slowest, fastest = SPEEDS
     if type(speed) not in (int, float) or not slowest <= speed <= fastest:      # refuses true and NaN, too
         raise ValueError(f"the speed must be a number from {slowest} to {fastest}")

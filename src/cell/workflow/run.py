@@ -20,6 +20,7 @@ collision, 75 the player wants it once more (the starter does that), 130 stopped
 import argparse
 import asyncio
 import gc
+import json
 import linecache
 import logging
 import os
@@ -41,6 +42,7 @@ from .experiment import EXPERIMENTS, Experiment, ExperimentError, place
 DONE, MACHINE_FAILED, MISTAKE, COLLISION, AGAIN, STOPPED = 0, 1, 2, 3, 75, 130
 CELL = pathlib.Path(__file__).resolve().parents[1]
 PYTHON = (sys.prefix, sys.base_prefix)      # Python itself and all installed packages
+AGAIN_WITH = "again.json"
 START_SPEED = 200       # nobody has to watch the machines while they start
 
 
@@ -135,16 +137,18 @@ class Workflow:
         steps = Steps(lab, done.steps, note, ending)
         watch = self.simulation.watch
         watch.step, watch.tell = STEP.get, lambda said: said["kind"] != "collision" and steps.problem(said["step"], said["text"])
+        lab.on_remark = lambda text: steps.problem(STEP.get(), text)
         return steps
 
-    def run_again(self) -> str:
-        """From the panel, after the end: the same command once more, with the file as it is now. Why not, or nothing."""
+    def run_again(self, speed: float | str) -> str:
+        """From the panel, after the end: the same command once more, with the file as it is now, and the speed that is chosen now. Why not, or nothing."""
         if not self.over:
             return "the run is not over yet"
         try:
             Experiment.read(self.wanted.experiment)
         except ExperimentError as error:
             return str(error)
+        self.journal.with_name(AGAIN_WITH).write_text(json.dumps({"speed": speed}), encoding="utf-8")       # for the program that starts us
         # From another thread, and a moment later: the page shall still get this answer.
         self.loop.call_soon_threadsafe(self.loop.call_later, 0.3, self.again.set)
         return ""
@@ -174,6 +178,8 @@ class Workflow:
             print(message)
         if self.simulation and (close := self.simulation.watch.close_calls()):
             print(close)
+        for remark in lab.remarks:
+            print(f"Remark: {remark}.")
         await self.print_table()
         self.over = True
         return code, message
@@ -299,7 +305,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Runs one experiment. Use `python -m src.cell run` instead.")
     parser.add_argument("experiment")
     parser.add_argument("--room", required=True)
-    parser.add_argument("--speed", type=float, required=True)
+    parser.add_argument("--speed", type=lambda text: text if text == "auto" else float(text), required=True)
     parser.add_argument("--folder", required=True)
     parser.add_argument("--no-page", action="store_true")
     parser.add_argument("--simulated", action="store_true")

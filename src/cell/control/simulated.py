@@ -25,8 +25,8 @@ from pylabrobot.legacy.centrifuge import MicroSpin
 from pylabrobot.legacy.centrifuge.chatterbox import CentrifugeChatterboxBackend
 from pylabrobot.legacy.centrifuge.highres.microspin_backend import MicroSpinBackend
 from pylabrobot.legacy.storage import IncubatorChatterboxBackend
-from pylabrobot.visualizer3D import Viewer3D
 
+from src.plr_collisions.front import SteadyViewer
 from src.plr_collisions.viewer import CollisionView
 
 from ..rooms.machines import STACKER_REACH, STACKER_SEAT
@@ -46,6 +46,10 @@ from .standins import stand_ins
 MARK = "(simulated) "
 RAIL_LIMITS, Z_LIMITS = [-1000, 1000], [1.5, 1161.5]    # mm, of our arm; the one recorded in PyLabRobot has no rail and a short column
 MOST_TURN = 31                                          # degrees between two of them: a faster rotor would seem to stand or to turn back
+# A finger of the PF400 (v23) as PyLabRobot draws it, in its own frame, mm: the end that is screwed on, a bar 7 mm high, and only then the
+# part with the two pads, which reaches down. Measured in PyLabRobot's 3D file, a little larger everywhere. Its box alone would be all this at once.
+FINGER = [((0, 0, 8.1), (21.5, 11.5, 33.1)), ((21.5, 0, 8.1), (79.5, 11.5, 16)), ((79.5, 0, 0), (120.3, 11.5, 16))]
+G = 9810                                                # mm/s²: how things fall
 FULLY_SHUT = 2                                          # mm from the end of the jaws' way, as in PyLabRobot's `sense_fully_closed`
 
 
@@ -89,12 +93,13 @@ class Simulation:
     async def open_viewer(self, *addons) -> CollisionView:
         """PyLabRobot's own 3D picture of the tree, as a web page at `viewer.url`. Collisions are marked in it. End it with
         `await viewer.stop()`."""
-        viewer = CollisionView(Viewer3D(self.room.tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
+        viewer = CollisionView(SteadyViewer(self.room.tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
         if self.watch:
             viewer.found, viewer.say, viewer.step_of = self.watch.findings, self.watch.text, self.watch.step_of
         for addon in addons:                # screen/run_panel.py
             viewer.add(addon)
         await self.room.watch()
+        self.room.drop = self._arm.drop
         self._arm.watched = True
         if self.watch:
             self.watch.add_arm(self._arm.device)        # once more: it must know the parts that have come
@@ -175,9 +180,9 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
         await self._work(whole, draw)
         self._open = True
 
-    async def _work(self, seconds: float, draw) -> None:
+    async def _work(self, seconds: float, draw, scenes=None) -> None:
         """Lab time passes, and meanwhile the model moves: `draw(t)` is called again and again with the seconds since the start."""
-        await play(self._clock, seconds, draw if self.model else lambda t: None, bool(self.room and self.room.watched))
+        await play(self._clock, seconds, draw if self.model else lambda t: None, bool(self.room and self.room.watched), scenes)
 
     async def spin(self, g: float, duration: float, acceleration: float = 0.5, deceleration: float = 0.5):
         """PyLabRobot's simulator takes any number, and does not know `deceleration`. The real driver refuses what we refuse."""
@@ -199,7 +204,7 @@ class TimedCentrifuge(CentrifugeChatterboxBackend):
             self.model.rotor.turn_to((self.model.rotor.value + min(now * 6 * PICTURE, MOST_TURN)) % 360)
             self.model.swing_buckets(self.model.swing_at(g_at(now)))
         self._open = False
-        await self._work(whole, draw)
+        await self._work(whole, draw, [(0, shut_door + 1)])         # after that the lid is shut, and there is nothing to see
 
 
 # ---- the incubators
@@ -291,7 +296,7 @@ class TimedIncubator(IncubatorChatterboxBackend):
         film = transport(self.model, getattr(self.model, way)(tower + 1, level + 1)).fit(self._carry)
         self.room.leaving(plate.name, self.room.name_of(before))
         try:
-            await play(self._clock, self._carry, film.show, self.room.watched)
+            await play(self._clock, self._carry, film.show, self.room.watched, film.scenes())
         except BaseException:
             film.show(self._carry)              # no part of the model stays half-way
             hand_on(plate, before)
@@ -358,7 +363,10 @@ class SimulatedArm(ArmControl):
         with self._doing("homing"):
             await self._clock.work(self._times["power_on"] + self._times["home"])
             await self.device.setup(skip_vision_setup=True, with_light_greeting=False)
-            self._tree.add_arm(self.device, self.device.gripper.resource)
+            hand = self.device.gripper.resource
+            for finger in hand.fingers:
+                finger.solid_pieces = FINGER            # for the collision check
+            self._tree.add_arm(self.device, hand)
             if self.watch:
                 self.watch.add_arm(self.device)
             await self._where()
@@ -455,6 +463,19 @@ class SimulatedArm(ArmControl):
             self._tree.move_arm(now[Axis.RAIL])
             await asyncio.wait({passing}, timeout=PICTURE)
 
+    def drop(self, plate, start, end) -> None:
+        """The plate falls into the bin, as fast as things fall. Only a picture: nothing waits for it, and it takes no lab time."""
+        async def fall():
+            share = 0.0
+            begin = await self._clock.now()
+            with contextlib.suppress(ConnectionError):          # the run is over, and the clock is gone
+                while share < 1:
+                    self._tree.bin.lies_at(plate, start + (end - start) * share, False)
+                    await asyncio.sleep(PICTURE / 2)
+                    share = G / 2 * (await self._clock.now() - begin) ** 2 / (start.z - end.z)
+        falling = self._falling = asyncio.create_task(fall())       # somebody must keep it, or Python may throw it away
+        falling.add_done_callback(lambda _: self._tree.bin.lies_at(plate, end, True))
+
     def _gripper(self) -> tuple[float, float, float, float]:
         """The middle of the jaws in the room, and where they point."""
         z, shoulder, elbow, wrist, _, rail = self._known.values()
@@ -496,7 +517,7 @@ class StandInsInTheRoom:
             if op == "carry":
                 await self._carry(machine, src, dst, seconds)
             else:
-                await self._clock.work(seconds)
+                await self._clock.work(seconds, scenes=[])          # for example, the robot pipettes: only the time passes
                 if op == "new":
                     self._room.add(plate, place)
         except (NothingThere, PlaceTaken) as error:
@@ -513,7 +534,7 @@ class StandInsInTheRoom:
         film = self._film(machine, src, dst, plate).fit(seconds)
         self._room.leaving(plate.name, src)
         try:
-            await play(self._clock, seconds, film.show, self._room.watched)
+            await play(self._clock, seconds, film.show, self._room.watched, film.scenes())
         finally:
             film.show(seconds)                  # also after an error: no part of a model stays half-way
             self._room.leaving(plate.name, None)

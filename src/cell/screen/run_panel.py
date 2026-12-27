@@ -32,10 +32,9 @@ function pickPart(event) {"""
 LOOK = Addon("look", STATIC, changes={"/tools.js": (PICK, PICK_WHOLE)})
 
 
-
 def run_panel(page, steps, again) -> Addon:
-    """`page` is the PageServer of this run: it already knows how to start, pause and change the speed. `again()` starts the same command
-    once more after the end, or says why not."""
+    """`page` is the PageServer of this run: it already knows how to start, pause and change the speed. `again(speed)` starts the
+    same command once more after the end, or says why not."""
     def state() -> dict:
         now = page.short_state()
         if now["run"] == "running":
@@ -43,5 +42,5 @@ def run_panel(page, steps, again) -> Addon:
         return {**now, "steps": steps.as_data(), "note": steps.note, "ending": steps.ending, "message": steps.message or now["message"]}
 
     def order(wanted: dict) -> dict:
-        return {"problem": again() if wanted.get("type") == "again" else page.order_from_a_thread(wanted)}
+        return {"problem": again(page.short_state()["speed"]) if wanted.get("type") == "again" else page.order_from_a_thread(wanted)}
     return Addon("run", STATIC, {"state.json": state}, order)

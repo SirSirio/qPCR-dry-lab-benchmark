@@ -22,7 +22,7 @@ class NoClock:
     """Work takes no time."""
     t = 0.0
 
-    async def work(self, seconds, since=None):
+    async def work(self, seconds, since=None, scenes=None):
         self.t += seconds
 
     async def now(self):

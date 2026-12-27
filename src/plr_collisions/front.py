@@ -39,6 +39,33 @@ class Addon:
     changes: Dict[str, Union[Tuple[str, str], Tuple[Tuple[str, str], ...]]] = field(default_factory=dict)
 
 
+class SteadyViewer(Viewer3D):
+    """PyLabRobot's viewer, with one mistake less. To take this out: when `_flush` in visualizer3D/server.py holds back more than locations.
+
+    When a plate changes its carrier, the viewer waits 0.05 s and then sends the new places. Meanwhile it holds back every location, but
+    not the rotations. So what turns about a point that is not its corner, like the rotor of a centrifuge or a link of an arm, stands beside
+    its axis for some pictures. Here everything about such a thing waits, and comes right after the new places.
+    """
+
+    def __init__(self, *arguments, **more):
+        super().__init__(*arguments, **more)
+        self._held: Dict[str, tuple] = {}
+
+    async def _flush(self) -> None:
+        if self._scene_timer is not None:
+            moved = {name: state for name, state in self._pending.items() if state[0].keys() & {"location", "rotation"}}
+            self._held.update(moved)
+            self._pending = {name: state for name, state in self._pending.items() if name not in moved}
+        await super()._flush()
+
+    async def _flush_scene(self) -> None:
+        await super()._flush_scene()
+        held, self._held = self._held, {}
+        self._pending = {name: state for name, state in held.items() if self.root.has_resource(name)} | self._pending
+        if self._pending:
+            await self._flush()
+
+
 class Front:
     """`data`, `order` and `changes` of the additions are called from another thread."""
 

@@ -7,7 +7,7 @@ tilted in another way is replaced by the upright box around it, which is larger,
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Container, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
@@ -95,6 +95,8 @@ def solid_boxes(root: Resource, leave_out: Container[int] = (), pictures: Contai
     - Something that holds a plate is open from above if the plate stands out of it, see `_open_height`.
     - Tips and tubes stand out of their rack: together they are one more box with the name of the rack.
     - A link of an arm is several boxes with the same name, see `_slices`.
+    - Something that is much smaller than its box may say so: `resource.solid_pieces = [(low, high), ...]`, two corners for each piece,
+      in the frame of the resource.
     """
     known: Dict[int, tuple] = {}
     return [box for child in root.children for _, box in solids(child, known, leave_out, pictures=pictures, drawn=id(root) in pictures)]
@@ -118,7 +120,9 @@ def solids(resource: Resource, known: Dict[int, tuple], leave_out: Container[int
         box = box_of(resource, _open_height(resource, children, known), known)
         for one in (box, contents):
             if one and min(one.size) > FLAT and not (around and _inside(one, around)):
-                yield from ((resource, piece) for piece in _slices(resource, one))
+                pieces = getattr(resource, "solid_pieces", None)
+                yield from ((resource, piece) for piece in (
+                    [replace(_box(resource, low, high, known), whole=one) for low, high in pieces] if pieces else _slices(resource, one)))
                 around = one if one is box else around
     for child in children:
         yield from solids(child, known, leave_out, loose, around, pictures, drawn)
