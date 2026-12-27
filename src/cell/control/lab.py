@@ -57,6 +57,8 @@ class Lab:
         self.machines = machines            # name -> its control: "arm", "incubator", "cold", "centrifuge", ...
         self.changed: list = []
         self.alarms: list[str] = []
+        self.remarks: list[str] = []        # what a real lab would not like, although the run goes on
+        self.on_remark = lambda text: None  # hears each new one, while the step that it belongs to still runs
         self.locks = Locks(clock, plate_at=lambda place: self._plates.at(place), blocked=self._why_blocked)
         self._watch, self._heard = watch, 0.0
         self._journal = Journal(journal_path)
@@ -639,6 +641,10 @@ class Lab:
         plates = {place: plate for place in self.room.places() if is_bucket(place) and (plate := self._plates.at(place))}
         self._spinning = f"centrifuge: {', '.join(plates.values()) or 'empty'}, {g:g} g for {duration:g} s"
         self._write("spin", None, plates=plates, g=g, duration=duration)
+        if len(plates) == 1:
+            [plate] = plates.values()
+            self._remark(f"The centrifuge is out of balance: only {plate} is in it. A real one would shake, or stop. "
+                         "Put a plate of the same weight into the other bucket")
         try:
             await self._machine("centrifuge").spin(g, duration)
             self._write("spun", None, plates=plates, g=g, duration=duration)
@@ -666,6 +672,11 @@ class Lab:
                 tell(line)
             except Exception:           # a mistake in the page must not stop the arm
                 logging.exception("a listener to the journal failed")
+
+    def _remark(self, text: str) -> None:
+        if text not in self.remarks:
+            self.remarks.append(text)
+        self.on_remark(text)
 
     def _note_error(self, plate: str | None, error: BaseException | str) -> None:
         self._write("error", plate, error=_text(error))

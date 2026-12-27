@@ -464,3 +464,19 @@ async def test_side_by_side_gives_results_and_can_be_nested(tmp_path):
         return k
     assert await soon(lab.together(number(1), lab.together(number(2), number(3)), lab.move("P1", "capper"))) == [1, [2, 3], None]
     assert await soon(lab.together()) == [] and lab.locks.running == 1
+
+
+async def test_a_spin_out_of_balance_is_a_remark_and_no_error(tmp_path):
+    """One plate alone: a real centrifuge would shake. Two plates, or none, are fine."""
+    lab = await fake_lab(tmp_path, {"P1": "incubator", "P2": "incubator"})
+    heard = []
+    lab.on_remark = heard.append
+    await soon(lab.centrifuge.spin(300, 60))
+    assert heard == []
+    await soon(lab.move("P1", "centrifuge.bucket2"))
+    await soon(lab.centrifuge.spin(300, 60))
+    await soon(lab.centrifuge.spin(500, 60))
+    assert len(heard) == 2 and lab.remarks == heard[:1] and "only P1 is in it" in heard[0] and "other bucket" in heard[0]
+    await soon(lab.move("P2", "centrifuge.bucket1"))
+    await soon(lab.centrifuge.spin(300, 60))
+    assert len(heard) == 2 and lab.alarms == []

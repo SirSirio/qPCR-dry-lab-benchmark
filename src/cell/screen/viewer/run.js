@@ -5,7 +5,10 @@
 import "./info.js";
 
 const ASK_MS = 250;
-const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200];
+const SPEEDS = ["auto", 1, 2, 5, 10, 20, 50, 100, 200];
+const speedName = (value) => (value === "auto" ? "Auto" : `${value}\u00d7`);
+const AUTO_TITLE = "Auto: slowly while something moves, and quickly through long waits. A number: always so many times real time, as far as this computer can follow.";
+const REAL_MS = 1500; // the real speed is a mean over so long
 
 const CIRCLE = '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>';
 const mark = (path) => `<path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -58,7 +61,8 @@ const bar = made(`
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PLAY}"/></svg><span>Play</span></button>
     <button id="lab-step" class="lab-btn" type="button" aria-keyshortcuts="ArrowRight" title="Do one step, then stop (right arrow)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l10-7.5z"/><rect x="16.5" y="4.5" width="2.5" height="15" rx=".5"/></svg><span>Step</span></button>
-    <label class="lab-speed"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${v}\u00d7</option>`).join("")}</select></label>
+    <label class="lab-speed" title="${AUTO_TITLE}"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${speedName(v)}</option>`).join("")}</select></label>
+    <span id="lab-real" class="lab-real lab-mono" title="So fast lab time really runs just now. The arm's program needs time for every move, so above about 5 times it cannot follow."></span>
     <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span></span>
     <span class="lab-readout"><span class="lab-readout-label">Lab time</span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
     <span id="lab-state" class="lab-pill"><span class="lab-dot" aria-hidden="true"></span><span></span></span>
@@ -115,6 +119,18 @@ function place() {
   return [begun, "Step"];
 }
 
+// Lab time against real time. A jump over a sleep is no speed: then it begins to count again.
+let times = [];
+function drawRealSpeed(going) {
+  const now = { real: performance.now(), lab: run.time ?? 0 };
+  const last = times.at(-1);
+  if (!going || (last && now.lab - last.lab > (250 * (now.real - last.real + ASK_MS)) / 1000)) times = [];
+  times = [...times.filter((t) => now.real - t.real < REAL_MS), now];
+  const real = (1000 * (now.lab - times[0].lab)) / (now.real - times[0].real);
+  const enough = going && now.real - times[0].real > REAL_MS / 2;
+  $("lab-real").textContent = enough && (run.speed === "auto" || real < 0.8 * run.speed) ? `${run.speed === "auto" ? "" : "really "}${real < 10 ? real.toFixed(1) : Math.round(real)}\u00d7` : "";
+}
+
 function drawBar() {
   const going = run.run === "running" || run.run === "stepping";
   const live = going || run.run === "waiting" || run.run === "paused";
@@ -125,8 +141,9 @@ function drawBar() {
   allow(play, (live || over) && !preparing());
   allow(step, live && !preparing() && run.run !== "stepping");
   speed.disabled = !live;
-  if (![...speed.options].some((option) => Number(option.value) === run.speed)) speed.add(new Option(`${run.speed}\u00d7`, run.speed));
+  if (![...speed.options].some((option) => option.value === String(run.speed))) speed.add(new Option(speedName(run.speed), run.speed));
   if (document.activeElement !== speed) speed.value = run.speed;
+  drawRealSpeed(going);
   const [at, word] = place();
   const now = run.steps[at];
   const others = run.steps.filter((s) => s.status === "running").length - 1;
@@ -267,7 +284,7 @@ play.addEventListener("click", pressPlay);
 step.addEventListener("click", pressStep);
 speed.addEventListener("change", () => {
   speed.blur(); // else the arrow key would change the speed again, and not do a step
-  send({ type: "speed", value: Number(speed.value) });
+  send({ type: "speed", value: speed.value === "auto" ? "auto" : Number(speed.value) });
 });
 
 function openList(open) {

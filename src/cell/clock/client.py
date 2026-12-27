@@ -72,7 +72,7 @@ class Clock:
     async def state(self) -> dict:
         """{"time", "speed", "paused", "rate"}, for the page.
 
-        "speed" is the chosen one. "rate" is how many lab seconds pass per real second right now: the
+        "speed" is the chosen one, a number or "auto". "rate" is how many lab seconds pass per real second right now: the
         speed while a machine works, 1 while none does, 0 in a pause.
         """
         return await self._ask("state")
@@ -81,7 +81,7 @@ class Clock:
         """Sleep until lab time t, and return the lab time then. If t is past, return at once."""
         return await self._wait("sleep", until=t)
 
-    async def work(self, seconds: float, since: float | None = None) -> float:
+    async def work(self, seconds: float, since: float | None = None, scenes: list | None = None) -> float:
         """A machine works for this much lab time. Returns the end time.
 
         The clock never jumps over it, and runs at the chosen speed meanwhile.
@@ -96,11 +96,14 @@ class Clock:
 
         A mock that answers "started" and works on in the background: let the task that works `join`
         before the answer goes out. Otherwise the program may fall asleep first, and the clock jumps.
-        """
-        return await self._wait("work", seconds=seconds, since=since)
 
-    async def set_speed(self, speed: float) -> None:
-        """1 to 200 times real time, while a machine works. A paused clock stays paused."""
+        `scenes`: when there is something to watch, as pairs of seconds after the beginning. Without it: all the time. It only counts
+        for the speed "auto", which passes the rest quickly.
+        """
+        return await self._wait("work", seconds=seconds, since=since, scenes=scenes)
+
+    async def set_speed(self, speed: float | str) -> None:
+        """1 to 200 times real time, while a machine works; or "auto". A paused clock stays paused."""
         await self._ask("set_speed", speed=speed)
 
     async def pause(self) -> None:

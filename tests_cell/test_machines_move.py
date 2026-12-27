@@ -5,6 +5,7 @@ import asyncio
 import pytest
 
 from tests_cell.simulated_bench import simulated        # noqa: F401 (a fixture)
+from tests_cell.test_machines_stand import make
 
 
 async def seen(tree, plate: str, call) -> list:
@@ -80,3 +81,41 @@ async def test_without_a_watcher_everything_ends_at_the_same_place(simulated):
         assert (tree.where("P1"), tree.where(new)) == ("freezer", "stacker")
         assert tree.models["stacker"].arms.value == 0
     await simulated("f", {"P1": "freezer"}, experiment)
+
+
+async def test_a_plate_falls_into_the_bin_and_does_not_vanish_in_the_hand(simulated):
+    async def experiment(lab, tree):
+        await tree.watch()
+        lab.arm.watched, tree.drop = True, lab.arm.drop
+        await lab.clock.set_speed(5)
+        stand, heights = tree.tree.get_resource("waste_bin"), []
+
+        async def look():
+            while True:
+                heights.append(tree.tree.get_resource("P1").get_absolute_location().z)
+                await asyncio.sleep(0.005)
+        looking = asyncio.create_task(look())
+        await lab.move("P1", "waste")
+        await asyncio.sleep(0.3)
+        looking.cancel()
+        assert tree.where("P1") == "gone" == lab.where("P1")
+        falling = [z for z in heights if 25 < z < 490]
+        assert len(falling) >= 3 and falling == sorted(falling, reverse=True), "it falls, it does not jump"
+        lies = tree.tree.get_resource("P1").get_absolute_location("c", "c", "b")
+        middle = stand.get_absolute_location("c", "c", "b")
+        assert abs(lies.x - middle.x) < 10 and abs(lies.y - middle.y) < 10 and lies.z == pytest.approx(5)
+        tree.watched = lab.arm.watched = False
+        tree.drop = None
+        await lab.move("P2", "waste")
+        assert tree.tree.get_resource("P2").get_absolute_location().z == pytest.approx(5 + 14.2, abs=0.5), "on the first one"
+        assert lab.arm.watch.reported == []
+    await simulated("g", {"P1": "sealer", "P2": "tecan"}, experiment)
+
+
+def test_a_full_bin_forgets_its_oldest_plates():
+    tree = make("g")
+    for k in range(30):
+        tree.add(f"P{k}", "sealer")
+        tree.arrive(tree.tree.get_resource(f"P{k}"), "waste")
+    assert len(tree.bin.plates) == 25 and {tree.where(f"P{k}") for k in range(30)} == {"gone"}
+    assert tree.bin.plates[-1].get_absolute_location("c", "c", "t").z < 460, "below its rim"

@@ -15,7 +15,7 @@ PyLabRobot's 3D viewer opens. Press **Play** there. A red box (the gripper) and 
 box) appear, with the report beside them. **Look at it** brings the camera there, **Show its step** opens the step in the list. Ctrl-C in the terminal ends everything. The report:
 
 ```text
-Collision: the gripper would hit forgotten box at x 1560, y 1500, height 553 mm, at lab time 0:01:06, while putting P1 to turn.middle
+Collision: the gripper would hit forgotten box at x 1560, y 1500, height 558 mm, at lab time 0:01:05, while putting P1 to turn.middle
 (P1: incubator to centrifuge.bucket1)
 The arm has stopped before the contact. It stays there for the rest of this run.
 P1 hangs in the jaws of the arm. Somebody has to take it out.
@@ -52,17 +52,17 @@ Contacts that are meant. This is the whole list (`_meant` in `src/cell/control/c
 | plate | corners and pins around the place | touch | they hold it, with 0.4 mm of play |
 | fingers | the same | 1 mm | they pass above them, 2 mm at the capper |
 | plate | higher parts of the machine at this place | 1.5 mm | it stands right in front of the machine, 1.9 mm at the freezer |
-| hand | the opening of the centrifuge, while its door is open for this bucket | 0.4 mm | it goes in 5 mm beside its sides, just above the lip |
-| fingers | the two round ends of the centrifuge's lip | **may go in** | a known fault: a flat plate needs other fingers than ours |
-| fingers | the four corners of the sealer's adapter for flat plates | **may go in** | the same fault |
+| hand | the opening of the centrifuge, while its door is open for this bucket | 0.4 mm | it goes in 5 mm beside its sides |
+| fingers | the two round ends of the centrifuge's lip | touch | the bar of the fingers and the lip are both 17 mm above the seat. The model of the machine is right to 1.5 mm |
 
-Everything nearer than this is reported. Each line has a test that fails if the exception becomes wider.
+Nothing may go *into* anything. Everything nearer than this is reported. Each line has a test that fails if the exception becomes wider.
 
 ## What it does not check
 
 - **Boxes, not real shapes.** What you see and what is checked are two things. The machines and racks look real in the viewer; for the check each one is a
   small number of boxes: its housing, and what stands around the plate. They come from `solid` in the `spec.json` of the 3D models
-  (`src/cell/control/machine_models.py`). The two links of the arm are cut into 8 short boxes each, because of their round ends.
+  (`src/cell/control/machine_models.py`). The two links of the arm are cut into 8 short boxes each, because of their round ends, and a
+  finger into three: only its last 4 cm, with the two pads, reach down to the plate.
 - **Inside the centrifuge:** its walls, its floor, the rotor's beam and the plates are known. The buckets are not.
 - **Doors and trays.** The check knows only the centrifuge's door as open or shut. All trays count as out all the time, also while the picture shows them inside.
   The doors for people count as shut.
@@ -81,12 +81,12 @@ Everything nearer than this is reported. Each line has a test that fails if the 
 2. **PyLabRobot's STARlet stood on our two plate spots.** It comes with a housing on its left side (265 mm), unless one says no. Our design has this
    side open. The simulated room now says so.
 3. **The machines as they really are** (their 3D models came later than the layout) brought three more findings:
-   - Straight fingers 3.5 mm above the seat of the plate hit the pins and corners that hold it in the Tecan reader, the capper and the sealer. The arm now grips
-     25 mm above the seat, not 20, and the fingers pass 8.5 mm above it.
+   - The fingers hit pins and corners that hold a plate in the Tecan reader, the capper and the sealer. The arm now grips 25 mm above the seat of the plate,
+     not 20: the pads end 8.5 mm above it, and the bar behind them 16.6 mm. The pads hold the upper 5.7 mm of a flat plate.
    - The stacker's robot lays a plate along the room, not across. The arm now takes it by its long sides there.
-   - The corners of the sealer's adapter are 13 mm high. The arm goes in above them and down, but beside a 14 mm plate its fingers are still in them.
+   - The corners of the sealer's adapter are 13 mm high, and the lip of the centrifuge 17 mm at its ends. The arm goes in above them, and then down.
 4. **Close, but free:** the forearm passes 4.5 mm beside the STARlet's corner on the way to `robot.in`. So `tour` and `sample_and_read` end with this
-   note. In room F a finger passes 3 mm beside a plate at `turn.right`, for one position of the rail.
+   note. In room F, for one position of the rail at `turn.right`, a finger passes 3 mm beside a plate, and the forearm 4.9 mm beside the freezer.
 
 Checked: every way to every place in both rooms, except the waste bin (`tests_cell/test_collisions_ways.py`, slow, about 2 minutes). `tour`,
 `spin_rounds` and `sample_and_read` run without a collision in both rooms.
@@ -120,7 +120,8 @@ sides, to shoulder -22.6, elbow 233.2, wrist -90.6: the driver finds 42 mm of ai
 1. **A bug in the 3D viewer that we met.** If a plate has moved to a part that comes later in the tree (from a shelf into the gripper), and the page is
    opened or reloaded after that, it stays empty: `Cannot read properties of undefined (reading 'clone')` in `world.js`. `_moves` in `server.py` breaks
    the rule "parents before children". A few lines and one test. Until then we work around it (`fresh_scene` in `src/plr_collisions/front.py`).
-   A smaller fault: in a window below about 1200 px the box with the numbers lies on the scale.
+   A second one in the same file: for 0.05 s after a plate has changed its carrier, `_flush` holds back new locations but not rotations, so a turning rotor or
+   link is drawn beside its axis. Our way around it: `SteadyViewer` in the same file. A smaller fault: in a window below about 1200 px the box with the numbers lies on the scale.
 2. **The plate in the jaws of the PF400 against its own column and foot.** It needs no collision engine: `_get_column_clearance` in the driver compares outlines, and
    the held plate is one more outline. One function and its tests.
 3. **The PF400 against its surroundings, on top of PR 1470**, after asking its author. Our arm geometry and our tests would go in, not our engine.

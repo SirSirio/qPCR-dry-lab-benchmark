@@ -29,8 +29,8 @@ RAIL_Y = 1100                               # the shoulder's y in the room, alwa
 HEIGHT_AT_Z0 = 152.52                       # grip height above the floor when the driver says z 0
 
 # How a plate is gripped.
-GRIP_ABOVE_SEAT = 25                        # the jaws close this high above the seat of the plate. The straight fingers reach 16.5 mm further
-                                            # down: 8.5 above the seat, just over the pins and corners of the trays (the capper's: 6.5)
+GRIP_ABOVE_SEAT = 25                        # the jaws close this high above the seat of the plate. The pads of the fingers end 16.5 mm further down, and the
+                                            # bar behind them 8.4 mm: so it passes above the corners that hold a plate (the sealer's: 13 mm)
 LIFT = 10                                   # straight up at the place, before going out with a plate
 OVER_THE_EDGE = {"centrifuge": 30, "sealer": 15}    # machine -> so far above that height the arm goes in and out there, and down and up inside:
                                             # the edge of the centrifuge's opening, and the four corners of the sealer's adapter, are higher

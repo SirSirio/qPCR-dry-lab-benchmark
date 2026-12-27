@@ -27,7 +27,7 @@ import signal
 import sys
 import time
 
-from .clock.server import FASTEST, SLOWEST, checked_speed
+from .clock.server import AUTO, FASTEST, SLOWEST, checked_speed
 from .control.places import PlaceError, start_places
 from .referee.supervisor import INTERRUPTED, ROOT, Supervisor
 from .rooms.room import VERSIONS, Room
@@ -56,7 +56,6 @@ def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private:
             return show_list()
         while (code := run(wanted, runs, private)) == AGAIN:
             print("\nOnce more, with the file as it is now.\n", flush=True)
-            take_over(wanted)
         return code
     except ExperimentError as error:
         print(error, file=sys.stderr)
@@ -67,13 +66,6 @@ def main(arguments: list[str] | None = None, runs: pathlib.Path = RUNS, private:
     finally:
         if signal.getsignal(signal.SIGINT) is only_once:
             signal.signal(signal.SIGINT, before)
-
-
-def take_over(wanted: argparse.Namespace) -> None:
-    """The next run has the speed that the player chose last, and the address of the page that is open: so that page shows it, too."""
-    told = json.loads((wanted.folder / "again.json").read_text(encoding="utf-8"))
-    wanted.speed = told["speed"] or wanted.speed
-    os.environ.update({"CELL_LAB_ONCE_MORE": "1", "PLR_FRONT_PORT": str(told["port"])})
 
 
 def only_once(*_) -> None:
@@ -89,8 +81,9 @@ def read_arguments(arguments: list[str] | None) -> argparse.Namespace:
     run_it = commands.add_parser("run", help="run an experiment")
     run_it.add_argument("experiment", help="a name from the list, or the path of a .py file")
     run_it.add_argument("--room", type=str.lower, choices=sorted(VERSIONS, reverse=True), default="g", help="version of the room")
-    run_it.add_argument("--speed", type=speed, default=20.0,
-                        help=f"{SLOWEST} to {FASTEST} times real time, while a machine works (normally 20). "
+    run_it.add_argument("--speed", type=speed,
+                        help=f"{SLOWEST} to {FASTEST} times real time, while a machine works (normally 20). With --viewer normally {AUTO}: "
+                             "slowly while something moves, and quickly through long waits. "
                              "Times outside can only be compared at the same speed and in the same version; "
                              "the lower the speed, the closer to a real lab")
     run_it.add_argument("--no-page", action="store_true", help="start at once, without the 3D page")
@@ -100,14 +93,18 @@ def read_arguments(arguments: list[str] | None) -> argparse.Namespace:
     wanted = parser.parse_args(arguments)
     if wanted.command == "run" and wanted.viewer and (wanted.no_page or not wanted.simulated):
         run_it.error("--viewer needs --simulated, and does not go together with --no-page")
+    if wanted.command == "run":
+        if wanted.speed == AUTO and not wanted.viewer:
+            run_it.error(f"--speed {AUTO} is only for --viewer: nobody else watches the machines")
+        wanted.speed = wanted.speed or (AUTO if wanted.viewer else 20.0)
     return wanted
 
 
-def speed(text: str) -> float:
+def speed(text: str) -> float | str:
     try:
-        return checked_speed(float(text))
+        return checked_speed(AUTO if text == AUTO else float(text))
     except ValueError:
-        raise argparse.ArgumentTypeError(f"it must be a number from {SLOWEST} to {FASTEST}, not {text!r}") from None
+        raise argparse.ArgumentTypeError(f"it must be a number from {SLOWEST} to {FASTEST}, or {AUTO}, not {text!r}") from None
 
 
 def show_list() -> int:
@@ -129,8 +126,7 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
                               "Add --simulated")
     name = experiment.path.stem
     folder, private_folder = (new_folder(where, name + "-simulated" * wanted.simulated) for where in (runs, private))
-    wanted.folder = folder
-    print(f"{name} in room {room.upper()}, speed {wanted.speed:g}{', simulated' * wanted.simulated}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)
+    print(f"{name} in room {room.upper()}, speed {wanted.speed if wanted.speed == AUTO else f'{wanted.speed:g}'}{', simulated' * wanted.simulated}\nRun folder: {folder}\nPrivate logs: {private_folder}", flush=True)
     with Supervisor(private_folder) as processes:
         try:
             ports, token = start_clock(processes) if wanted.simulated else start_lab(processes, room)
@@ -147,6 +143,11 @@ def run(wanted: argparse.Namespace, runs: pathlib.Path, private: pathlib.Path) -
             code = processes.run_child("workflow", "src.cell.workflow.run", experiment.path, *options, secret=told)
             if processes.ended_silently:
                 print(STOPPED, flush=True)
+            if code == AGAIN:
+                told = json.loads((folder / "again.json").read_text(encoding="utf-8"))
+                wanted.speed = told["speed"]                                # as chosen on the page
+                # The page stays open, and finds the next run at the address that it knows.
+                os.environ.update({"CELL_LAB_ONCE_MORE": "1", "PLR_FRONT_PORT": str(told["port"])})
             return code
         finally:
             if not wanted.simulated:

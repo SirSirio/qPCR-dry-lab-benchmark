@@ -113,7 +113,7 @@ function showRun() {
   const b = $('#run-button'), waiting = run?.run === 'waiting';
   b.textContent = waiting ? 'Start' : run?.paused && !over() ? 'Resume' : 'Pause'; b.disabled = !connected || !run || over();
   b.classList.toggle('main', waiting || !!run?.paused);
-  const speeds = [...new Set([...SPEEDS, ...(run?.speed ? [run.speed] : [])])].sort((x, y) => x - y);
+  const speeds = [...new Set([...SPEEDS, ...(run?.speed > 0 ? [run.speed] : [])])].sort((x, y) => x - y);
   fill($('#run-speed'), '<legend>Speed</legend>' + speeds.map(v => `<label><input type="radio" name="run-speed" value="${v}" aria-label="${v} times lab time"><span>${v}×</span></label>`).join(''));
   for (const i of $$('input[name=run-speed]')) { i.checked = +i.value === run?.speed; i.disabled = !connected || over(); }
   if (!run) return;

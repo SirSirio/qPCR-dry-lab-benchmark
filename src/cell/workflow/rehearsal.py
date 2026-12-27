@@ -230,7 +230,7 @@ class CountingClock:
         await asyncio.sleep(max(0, t - self.watch.now()))
         return self.watch.now()
 
-    async def work(self, seconds: float, since: float | None = None) -> float:
+    async def work(self, seconds: float, since: float | None = None, scenes: list | None = None) -> float:
         return await self.sleep_until((self.watch.now() if since is None else since) + seconds)
 
 

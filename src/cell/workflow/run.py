@@ -43,7 +43,7 @@ from .experiment import EXPERIMENTS, Experiment, ExperimentError, place
 DONE, MACHINE_FAILED, MISTAKE, COLLISION, AGAIN, STOPPED = 0, 1, 2, 3, 75, 130
 CELL = pathlib.Path(__file__).resolve().parents[1]
 PYTHON = (sys.prefix, sys.base_prefix)      # Python itself and all installed packages
-AGAIN_FILE = "again.json"       # in the run folder: what the next run takes over from this one
+AGAIN_WITH = "again.json"
 ONCE_MORE = "CELL_LAB_ONCE_MORE"        # environment variable: this run was started from the page of the one before
 START_SPEED = 200       # nobody has to watch the machines while they start
 
@@ -58,6 +58,7 @@ class Workflow:
         self.never_done: list[tuple[str, int]] = []     # steps without `await`: file and line
         self.simulation = self.steps = self.rehearsal = None
         self.loop = asyncio.get_running_loop()
+        self.viewer_port = 0
         self.again = asyncio.Event()        # the player pressed "Run again"
         if wanted.simulated:
             from ..control.simulated import Simulation          # here: it loads many parts of PyLabRobot
@@ -107,7 +108,7 @@ class Workflow:
             viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps, self.run_again), LAB_LOOK)
         try:
             if viewer:
-                page.viewer_url = viewer.url
+                page.viewer_url, self.viewer_port = viewer.url, urlsplit(viewer.url).port
                 if ONCE_MORE in os.environ:         # the page that pressed "Run again" is still open, and goes there by itself
                     print(f"PyLabRobot's own viewer is at {viewer.url}")
                 else:
@@ -124,11 +125,7 @@ class Workflow:
             await asyncio.wait(ways_out, return_when=asyncio.FIRST_COMPLETED)
             for task in ways_out:
                 task.cancel()
-            if self.again.is_set() and not self.stop.is_set():
-                told = {"speed": page.last_state.get("speed"), "port": urlsplit(viewer.url).port if viewer else 0}
-                pathlib.Path(self.wanted.folder, AGAIN_FILE).write_text(json.dumps(told), encoding="utf-8")
-                return AGAIN
-            return code
+            return AGAIN if self.again.is_set() and not self.stop.is_set() else code
         finally:
             if viewer:
                 await viewer.stop()
@@ -147,16 +144,18 @@ class Workflow:
         steps = Steps(lab, done.steps, note, ending)
         watch = self.simulation.watch
         watch.step, watch.tell = STEP.get, lambda said: said["kind"] != "collision" and steps.problem(said["step"], said["text"])
+        lab.on_remark = lambda text: steps.problem(STEP.get(), text)
         return steps
 
-    def run_again(self) -> str:
-        """From the panel, after the end: the same command once more, with the file as it is now. Why not, or nothing."""
+    def run_again(self, speed: float | str) -> str:
+        """From the panel, after the end: the same command once more, with the file as it is now, and the speed that is chosen now. Why not, or nothing."""
         if not self.over:
             return "the run is not over yet"
         try:
             Experiment.read(self.wanted.experiment)
         except ExperimentError as error:
             return str(error)
+        self.journal.with_name(AGAIN_WITH).write_text(json.dumps({"speed": speed, "port": self.viewer_port}), encoding="utf-8")       # for the program that starts us
         # From another thread, and a moment later: the page shall still get this answer.
         self.loop.call_soon_threadsafe(self.loop.call_later, 0.3, self.again.set)
         return ""
@@ -186,6 +185,8 @@ class Workflow:
             print(message)
         if self.simulation and (close := self.simulation.watch.close_calls()):
             print(close)
+        for remark in lab.remarks:
+            print(f"Remark: {remark}.")
         await self.print_table()
         self.over = True
         return code, message
@@ -311,7 +312,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Runs one experiment. Use `python -m src.cell run` instead.")
     parser.add_argument("experiment")
     parser.add_argument("--room", required=True)
-    parser.add_argument("--speed", type=float, required=True)
+    parser.add_argument("--speed", type=lambda text: text if text == "auto" else float(text), required=True)
     parser.add_argument("--folder", required=True)
     parser.add_argument("--no-page", action="store_true")
     parser.add_argument("--simulated", action="store_true")

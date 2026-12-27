@@ -126,3 +126,5 @@ main:has(.dt-panel) #collisions { top: 165px; }
   body.lab-panel .navbar-brand { font-size: 0; }
   body.lab-panel .brand-tag { font-size: 15px; }
 }
+/* The real speed, beside the chosen one. It keeps its place, so that the bar does not jump. */
+.lab-real { min-width: 68px; margin-left: -4px; font-size: 12px; color: var(--lab-text-3); flex: none; }

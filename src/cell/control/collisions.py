@@ -99,14 +99,12 @@ class ArmWatch:
                 allowed.append(Allowed(name, fingers, nearest=1, why="the fingers pass above the corners and pins, 2 mm at the capper"))
             for name in walls:
                 allowed.append(Allowed(name, held, nearest=1.5, why="the plate stands right in front of the machine, 1.9 mm at the freezer"))
-            # A known fault of our design, not of the program: a flat plate is 14 mm high, the arm's straight fingers are 33 mm high and long,
-            # so beside the plate they reach down to 8.5 mm above its seat. At two places a corner of the machine is higher there: the lip of the
-            # centrifuge at its round ends (17 mm), and the corners of the sealer's adapter for flat plates (13 mm). Fingers that hang below
-            # the hand would fit. Until ours has such fingers, these two parts may be there, and nothing else.
-            allowed += [Allowed(name, fingers, enter=True, why="see above: the arm needs other fingers") for name in corners + walls
-                        if "black lip" in name and "corner" in name or "corner of adapter B" in name]
             if is_bucket(spot.name) and self._room.at_door == spot.name:
-                allowed += [Allowed(name, parts, nearest=0.4, why="the hand goes in through the open door, 5 mm beside its sides, just above the lip") for name in corners + walls]
+                ends = [name for name in walls if "black lip" in name and "corner" in name]
+                allowed += [Allowed(name, parts, nearest=0.4, why="the hand goes in through the open door, 5 mm beside its sides")
+                            for name in corners + walls if name not in ends]
+                allowed += [Allowed(name, fingers, nearest=-0.5, why="beside the plate the bar of the fingers just touches the two round ends of the lip: both are "
+                                                       "17 mm above the seat. The model of the machine is right to 1.5 mm") for name in ends]
         return allowed
 
     def _spots_at_this_height(self, known: dict, goal: dict) -> list[tuple]:
