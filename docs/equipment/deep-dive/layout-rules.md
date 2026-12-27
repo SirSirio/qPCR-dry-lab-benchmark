@@ -33,7 +33,22 @@ Distance the arm travels, best rail positions, from `compare.py` (`measured` in 
 | Empty tubes, capper, STARlet, capper | 760 mm | 760 mm | 745 mm | 805 mm |
 
 Not checked: the STARlet gripper's own path to the reader (only its published reach and height band), and the reader's tray
-height, which no maker's document gives. The freezer gate's shape beyond the flyer drawing is also unknown.
+height, which no maker's document gives (measured in pictures since: 189 mm, see below). The freezer gate's shape beyond the flyer drawing is also unknown.
+
+## Hand-over places that were wrong (2026-12-27)
+
+The 3D models in `src/plr_models` gave better places than the room files `src/cell/rooms/f.json` and `g.json` had. In the simulated lab the machines are moved, so that the arm's checked ways stay.
+
+| Machine | Room file | Better | Source |
+|---|---|---|---|
+| MicroSpin | plate 95 mm behind the front, 245 high | 130 and 252 | `measured`, `microspin.md` §5 |
+| Both Cytomats | station 66.5 mm to the side | 252.5 from the left, seen from the people's door | `published`, `cytomat.md` §5 |
+| Cytation 5 | seat 116 above the shelf, middle of the machine | 189, and 28 mm right of the middle | `measured`, `plate-reader.md` §5 |
+| Tecan | seat 100 above the shelf | 60.5 | `measured`, `later-machines.md` |
+| BenchCel | line of plates 102 behind the front | 61.5 | `measured`, `later-machines.md` |
+| Sealer | seat 80 | 78.3 bare, 109 on adapter B for a flat plate | `measured` / `estimate`, `plate-sealer.md` §5 |
+
+Rule 6, people's doors: Cytomat and freezer doors need about 490 mm in front. The room gives 60 and 130 mm. Open.
 
 ## Layout G (main) against layout F (second)
 

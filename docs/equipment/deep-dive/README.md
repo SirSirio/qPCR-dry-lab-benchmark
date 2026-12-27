@@ -2,7 +2,8 @@
 
 Research reports, written on 2026-12-26 by one agent each (ten reports), for the **digital model** of a
 multi-machine lab (see [../../plans/13-cell-workcell-state.md](../../plans/13-cell-workcell-state.md)).
-Nothing here is built yet. Every report follows the same shape, and every number carries a source and
+**Corrected on 2026-12-27:** the 3D models in `src/plr_models` measured the machines again. Better numbers stand in the reports with that date; the full list with
+sources is in each model's `NOTES.md` and `spec.json`. Every report follows the same shape, and every number carries a source and
 one of these labels: `published`, `reseller`, `code`, `measured`, `estimate`, `not found`.
 
 Each report has a `.md` for people and a `.json` with the same numbers for code to read.
@@ -61,6 +62,7 @@ proofs, not the build.
 
 - `docs/equipment/README.md`: the published Cytomat hand-over at 654 mm is the **under-bench** version; the
   bench version hands over at 214 mm. Cytomat 5 and 10 publish a hand-over point too.
+- `docs/equipment/README.md` now lists the hand-over places of 2026-12-27.
 - `docs/equipment/equipment.json`: the Cytomat depth leaves out its 176 mm transfer station; the MicroSpin
   and Cytation have 3D models in PR 1484 after all (both unusable as they are); the Cytation size is now
   confirmed in the data sheet.

@@ -27,7 +27,7 @@ Words: **stacker** = a removable tower of shelves. **Pitch** = distance from one
 | Stackers | 2 | 2 | **2** | 5, on a turntable | 10, on a turntable |
 | Standard plates | 42 | 32 with ToS | **42, or 32 with ToS** | 105 | 210 |
 | Deep-well plates | 20 | see next column | **20, or 14 shaking (pitch 52)** | 50 | 100 |
-| Shaking | not offered | yes | **yes, 2 or 3 mm orbit** | **no** | no |
+| Shaking | sources disagree: the 2025 brochure marks it as able, the 2026 one calls it "Storage", the flyer offers it for C450 and C470 only (corrected 2026-12-27) | yes | **yes, 2 or 3 mm orbit** | **no** | no |
 | Temperature | 4 to 25 °C | 4 to 50 °C | **4 to 50 °C** | 5 C: room +10 to 50. C425: 4 to 25. C450: 4 to 50 | 4 to 50 °C |
 | CO2 | not listed | 0 to 20 % | **0 to 20 %** | 5 C and C450: 0 to 20 %. C425: not listed | 0 to 20 % |
 | Humidity | up to 90 % | up to 80 % with shaking | **up to 95 %. Up to 80 % at 37 °C with the shaking control** | up to 95 % (98 % option) | up to 95 % |
@@ -78,7 +78,8 @@ brochure still lists it [S1]. PyLabRobot has no type for it.
 3. The **automatic gate**, a small heated door, opens.
 4. The **shovel**, a flat fork, goes out under the plate, lifts it and pulls it in. A sensor checks that the plate is on the shovel.
 5. The gate closes, so little heat and CO2 is lost.
-6. The **handler** turns and moves up or down to the slot. It has three stepper motors: height, rotation, shovel.
+6. The **handler** turns and moves up or down to the slot. It has three stepper motors: height, rotation, shovel. Correction 2026-12-27: in the current C-LiN the whole column also
+   drives sideways, between tower 1 and the station (`measured` in the maker's pictures and video, [model notes](../../../src/plr_models/cytomat/NOTES.md)). There is no carousel and no turntable in a Cytomat 2.
 7. The shovel goes into the slot, lowers the plate and comes back empty. The sensor checks that it is empty.
 
 To fetch a plate (`mv:st 0003`) the same steps run in reverse. Thermo calls the whole handler the **Plate Shuttle System (PSS)**.
@@ -145,6 +146,8 @@ with the gate at the top. The bench unit is different:
 - As a coordinate: origin at the front left bottom corner, x to the right, y to the back, z up from the bench. The point is **x 252.5, y 616, z 214 mm** (511 + 105 = 616).
 - **Orientation: portrait.** The long side of the plate points away from the machine [S1, S5]. A 90° turning station is an option.
 - PyLabRobot's loading tray is 127.76 x 85.48 mm, so landscape (`incubator.py` L83-85). **Rotate it by 90° in our model.**
+- Correction 2026-12-27: "from the left" means the left of a person in front of the people's door. An arm behind the machine sees the point 252.5 mm from the **right** edge. Our room files
+  F and G had it 66.5 mm to the side. Fingers are free on all four sides when their underside is 3 mm or more above the shelf (`measured`, [model notes](../../../src/plr_models/cytomat/NOTES.md)).
 - The nest is 99 x 142 mm. Free height at the gate is 83.5 mm above the shelf [S5].
 - Other gate positions exist: rear top, left, right. A swap station and plate lifts (400 or 500 mm) are options too [S2, S4, S7].
 - Tallest plate: pitch minus 5 mm (`code`, L170-201). PyLabRobot adds only 3 mm for any lid (`incubator.py`, `_plate_height`). A 44 mm plate with a lid counts as 47 mm and just fits pitch 52. The Axygen 24 deep-well plate in PyLabRobot is 44.24 mm: **with a lid it counts as 47.24 mm and is refused** (from the code). Without a lid it fits (`measured`).
@@ -387,9 +390,10 @@ the driver raises the *old* error again after the next move.
 |---|---|---|---|
 | Fetch or store one plate | 12 s | published | "Mean access time" [S2]. Thermo does not say what is included |
 | Same, older Cytomat 2 | 20 s at most | published | [S9] |
-| Gate opens or closes | 1.5 s | estimate | Part of the 12 s |
+| Gate opens or closes | 1.0 s | measured | Maker's video, corrected 2026-12-27, [model notes](../../../src/plr_models/cytomat/NOTES.md) |
 | Turn and height travel, each of two | 2.5 s | estimate | Part of the 12 s |
 | Shovel out, lift, shovel in | 2.5 s | estimate | Part of the 12 s, happens twice |
+| Whole fetch / store in the 3D model, C450 | 10.7 to 13.9 s / 9.5 to 13.6 s, mean 12.1 / 11.4 | measured | Sum of the single motions of the video, 2026-12-27; the second half of a store is a fetch backwards (estimate) |
 | Gate retry by the machine | under 10 s | published | [S15] section 5 |
 | Handler retry by the machine | under 60 s | published | [S15] section 5 |
 | Scan of all slots | several minutes | published | [S15] |
@@ -557,7 +561,7 @@ Two files are in PR [#1484](https://github.com/PyLabRobot/pylabrobot/pull/1484),
 |---|---|---|---|
 | Body | 572, 511, 895 | 0, 0, 10 | published [S5] |
 | Transfer station plate | 99, 142, 10 | 203, 545, 204 | size and centre published [S5], 10 mm thickness estimate |
-| Gate (slides up) | 126, 10, 84 | 189.5, 511, 214 | height published [S5], width taken from the Cytomat 5 drawing [S8] (estimate) |
+| Gate opening | 188 wide, lower edge at z 192 | 158.5, 511, 192 | measured (±4), corrected 2026-12-27, [model notes](../../../src/plr_models/cytomat/NOTES.md). The gate goes up by 133 mm behind its cover; the lower edge of the cover is at z 297.5 |
 | Front door (hinge at the right) | 572, 40, 895 | 0, -40, 10 | estimate |
 | Tower Shaker, two times | 109, 142, 541 | inside, position not found | size from PyLabRobot, "roughly measured" (racks.py L20-22) |
 | Chiller (optional) | 200, 430, 581 | beside, 2 m hoses | published [S5] |

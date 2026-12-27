@@ -201,8 +201,11 @@ Hand-over places come from the machine reports. Here they are as plate **centre*
 |---|---|---|
 | Cytomat 2 LiN, bench version | 252.5, 616, 214 | `published`, see `cytomat.md` |
 | Cytomat 2 LiN, under-bench version (our GLB) | 347.5, 616, 654 | `published`, see `cytomat.md`; x = 572 - 224.5 |
-| Cytation 5, drawer out | 208, -67, 116 | x and z from the GLB (not verified), y from a sister machine; see `plate-reader.md` |
-| MicroSpin | about 190.5, 75 to 115, 245 | `estimate`, see `microspin.md` |
+| Cytation 5, drawer out | 236, -59, 189 | `measured`, corrected 2026-12-27; see `plate-reader.md` |
+| MicroSpin | 200, 130, 252 | `measured`, corrected 2026-12-27; x from the left of the 400 mm body; see `microspin.md` |
+| a4S sealer, tray out | 118.5, -94, 78.3 (109 on adapter B) | `measured` / `estimate`, added 2026-12-27; see `plate-sealer.md` |
+| Tecan Infinite M Plex, tray out | 233.8, -74, 60.5 | `measured`, added 2026-12-27; see `later-machines.md` |
+| Freezer STX44 | 245, 541, 1000 | `published`, added 2026-12-27; see `later-machines.md` |
 
 `holder.location` is a corner, not the centre. For a plate with its long side along X, subtract half of
 127.76 and half of 85.48. **The Cytation 5 tray holds the plate the other way** (long side front to back), but
@@ -505,11 +508,11 @@ version number is not enough, because both say 1.0.0b1. The qPCR project can sta
 ### Open questions
 
 - Is the Cytomat the bench or the under-bench version? The 3D file shows the under-bench one.
-- True tray height of the Cytation 5 and true bucket places of the MicroSpin: `not found`, see their reports.
+- True tray height of the Cytation 5 and true bucket places of the MicroSpin: measured in pictures since 2026-12-27, see their reports. A real machine must still be taught.
 - A 24 deep-well plate is 44.24 mm high; the Cytation 5 takes 25.4 mm (`plate-reader.md`). So the plate that travels to
   the reader may have to be another plate. The scene can show both, but the workflow must decide.
 - Which arm serves the machines the STAR cannot reach? Not researched here, as agreed.
-- Will PR 1484 be merged, and with separate moving parts?
+- Will PR 1484 be merged, and with separate moving parts? Since 2026-12-27 we have our own models with moving parts in `src/plr_models`.
 - Not tested: a rotated STAR deck, two decks in one room, a scene with real mock servers, runs of many hours.
 
 ### Sources

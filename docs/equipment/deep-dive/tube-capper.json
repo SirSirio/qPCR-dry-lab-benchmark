@@ -88,68 +88,68 @@
         "value": 256,
         "unit": "mm",
         "label": "published",
-        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+        "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
       },
       "d": {
         "value": 464,
         "unit": "mm",
         "label": "published",
-        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+        "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
       },
       "h": {
         "value": 340,
         "unit": "mm",
         "label": "published",
-        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24, with emergency stop"
+        "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24, with emergency stop"
       }
     },
     "weight_kg": {
       "value": 22,
       "unit": "kg",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
     },
     "tray_out": {
       "value": 121,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
     },
     "tray_out_extended": {
       "value": 207,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
     },
     "tray_width": {
       "value": 138,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
     },
     "power_max": {
       "value": 500,
       "unit": "W",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.26"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.26"
     },
     "power_idle": {
       "value": 100,
       "unit": "W",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.26"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.26"
     },
     "noise_max": {
       "value": 70,
       "unit": "dB(A)",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.26"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.26"
     },
     "cartridge_life": {
       "value": 5000,
       "unit": "cycles",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.87"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.87"
     },
     "hydrogen_peroxide_gas_allowed": false,
     "frozen_tubes_allowed": false
@@ -182,22 +182,34 @@
         "value": 31.5,
         "unit": "mm",
         "label": "published",
-        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.24"
+        "source": "Azenta IntelliXcap user manual 319430 Rev. E p.24"
       },
       "rack_centre_from_left": {
         "value": 128,
         "unit": "mm",
         "label": "published",
-        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf fig. 3-1, middle"
+        "source": "Azenta IntelliXcap user manual 319430 Rev. E fig. 3-1, middle"
       },
       "rack_centre_in_front": {
         "value": 69,
         "unit": "mm",
         "label": "measured",
-        "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf fig. 3-1; the 3D file says 68"
+        "source": "Azenta IntelliXcap user manual 319430 Rev. E fig. 3-1; the 3D file says 68"
       },
       "rack_long_side": "along the front",
-      "grip": "short sides"
+      "grip": "short sides",
+      "seat_corner_height": {
+        "value": 6.5,
+        "unit": "mm",
+        "label": "measured",
+        "source": "src/plr_models/intellixcap96/NOTES.md, 2026-12-27: four corners of the tray stand this much above the seat"
+      },
+      "finger_underside_above_seat_min": {
+        "value": 8,
+        "unit": "mm",
+        "label": "measured",
+        "source": "src/plr_models/intellixcap96/NOTES.md, 2026-12-27, calculated with boxes"
+      }
     },
     "first_choice": {
       "where": "rack 2",
@@ -795,13 +807,13 @@
       "value": 20,
       "unit": "s",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.55"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.55"
     },
     "stroke_intellixcap_max": {
       "value": 40,
       "unit": "s",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.55"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.55"
     },
     "tray_move": {
       "value": 5,
@@ -1006,7 +1018,7 @@
       "kind": "loud",
       "recovery": "person removes the cap or tube; then decide about the held caps",
       "label": "code",
-      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:170; https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.90"
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:170; Azenta IntelliXcap user manual 319430 Rev. E p.90"
     },
     {
       "id": "cap_left_unseen",
@@ -1039,7 +1051,7 @@
       "kind": "loud",
       "recovery": "person inspects, new cap, reset_error()",
       "label": "code",
-      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:174; https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.90, 93"
+      "source": "main d176232 pylabrobot/azenta/fluidx/intellixcap96.py:174; Azenta IntelliXcap user manual 319430 Rev. E p.90, 93"
     },
     {
       "id": "cap_too_loose",
@@ -1105,7 +1117,7 @@
       "kind": "no answer",
       "recovery": "keep the arm away at power-on, check that the same rack is there, then attempt recap",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf p.58, 93"
+      "source": "Azenta IntelliXcap user manual 319430 Rev. E p.58, 93"
     },
     {
       "id": "estop",

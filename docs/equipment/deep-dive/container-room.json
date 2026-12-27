@@ -2795,10 +2795,10 @@
        733
       ],
       "hand_over_height_mm": {
-       "value": 1016,
+       "value": 1089,
        "unit": "mm",
        "label": "estimate",
-       "source": "shelf or table height plus the figure in the machine report"
+       "source": "shelf or table height plus the figure in the machine report; machine figure measured, corrected 2026-12-27"
       },
       "shoulder_x_positions_mm": [
        [
@@ -2819,10 +2819,10 @@
        505
       ],
       "hand_over_height_mm": {
-       "value": 645,
+       "value": 652,
        "unit": "mm",
        "label": "estimate",
-       "source": "shelf or table height plus the figure in the machine report"
+       "source": "shelf or table height plus the figure in the machine report; machine figure measured, corrected 2026-12-27"
       },
       "shoulder_x_positions_mm": [
        [
@@ -3221,10 +3221,10 @@
        1459
       ],
       "hand_over_height_mm": {
-       "value": 1066,
+       "value": 1139,
        "unit": "mm",
        "label": "estimate",
-       "source": "shelf or table height plus the figure in the machine report"
+       "source": "shelf or table height plus the figure in the machine report; machine figure measured, corrected 2026-12-27"
       },
       "shoulder_x_positions_mm": [
        [
@@ -3245,10 +3245,10 @@
        1687
       ],
       "hand_over_height_mm": {
-       "value": 645,
+       "value": 652,
        "unit": "mm",
        "label": "estimate",
-       "source": "shelf or table height plus the figure in the machine report"
+       "source": "shelf or table height plus the figure in the machine report; machine figure measured, corrected 2026-12-27"
       },
       "shoulder_x_positions_mm": [
        [
@@ -3891,10 +3891,10 @@
        733
       ],
       "hand_over_height_mm": {
-       "value": 1016,
+       "value": 1089,
        "unit": "mm",
        "label": "estimate",
-       "source": "shelf or table height plus the figure in the machine report"
+       "source": "shelf or table height plus the figure in the machine report; machine figure measured, corrected 2026-12-27"
       },
       "shoulder_x_positions_mm": [
        [
@@ -3915,10 +3915,10 @@
        505
       ],
       "hand_over_height_mm": {
-       "value": 645,
+       "value": 652,
        "unit": "mm",
        "label": "estimate",
-       "source": "shelf or table height plus the figure in the machine report"
+       "source": "shelf or table height plus the figure in the machine report; machine figure measured, corrected 2026-12-27"
       },
       "shoulder_x_positions_mm": [
        [

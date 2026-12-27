@@ -309,34 +309,37 @@
       "source": "HighRes videos VD-DIG-230815-01 and -02"
     },
     "opening_width": {
-      "value": 170,
+      "value": 174,
       "unit": "mm",
-      "label": "estimate",
-      "source": "maker render 'AP-MicroSpin (Door Open)' and video VD-DIG-230815-01, range 150-185"
+      "label": "measured",
+      "source": "src/plr_models/microspin/NOTES.md: cameras fitted to two maker pictures and a video, corrected 2026-12-27; 167 between the inner walls",
+      "uncertainty": 3
     },
     "opening_bottom_height": {
-      "value": 245,
+      "value": 256,
       "unit": "mm",
-      "label": "estimate",
-      "source": "maker render 'AP-MicroSpin (Door Open)' and video VD-DIG-230815-01, +/- 20"
+      "label": "measured",
+      "source": "src/plr_models/microspin/NOTES.md: cameras fitted to two maker pictures and a video, corrected 2026-12-27; a black lip behind it stands at 260",
+      "uncertainty": 2
     },
     "seat_height": {
-      "value": 245,
+      "value": 252,
       "unit": "mm",
-      "label": "estimate",
-      "source": "maker render 'AP-MicroSpin (Door Open)' and video VD-DIG-230815-01, +/- 20"
+      "label": "measured",
+      "source": "src/plr_models/microspin/NOTES.md: cameras fitted to two maker pictures and a video, corrected 2026-12-27; 129 below the top of the cover. Up to 263 above the table if 381 mm leaves out part of the feet",
+      "uncertainty": 1.5
     },
     "seat_centre_from_front_min": {
-      "value": 75,
+      "value": 126,
       "unit": "mm",
-      "label": "estimate",
-      "source": "3D file has 77.5 mm; not a maker value"
+      "label": "measured",
+      "source": "src/plr_models/microspin/NOTES.md: cameras fitted to two maker pictures and a video, corrected 2026-12-27; best value 130"
     },
     "seat_centre_from_front_max": {
-      "value": 115,
+      "value": 134,
       "unit": "mm",
-      "label": "estimate",
-      "source": "widened range"
+      "label": "measured",
+      "source": "src/plr_models/microspin/NOTES.md: cameras fitted to two maker pictures and a video, corrected 2026-12-27; best value 130"
     },
     "max_plate_height": {
       "value": 65,
@@ -359,10 +362,10 @@
   },
   "timings_s": {
     "door_move": {
-      "value": 0.5,
+      "value": 0.7,
       "unit": "s",
       "label": "measured",
-      "source": "HighRes videos VD-DIG-230815-01 and -02, 10 frames/s, if played at real speed"
+      "source": "src/plr_models/microspin/NOTES.md, video VD-DIG-230815-02, if played at real speed, corrected 2026-12-27"
     },
     "open_bucket": {
       "value": 4,

@@ -1626,42 +1626,42 @@
    },
    "cytation_5_drawer_out": {
     "x": {
-     "value": 208,
+     "value": 236,
      "unit": "mm",
-     "label": "estimate",
-     "source": "GLB marker, not verified"
+     "label": "measured",
+     "source": "src/plr_models/cytation5/NOTES.md, corrected 2026-12-27"
     },
     "y": {
-     "value": -67,
+     "value": -59,
      "unit": "mm",
-     "label": "estimate",
-     "source": "plate-reader.md: from the drawing of the sister machine Synergy H1"
+     "label": "measured",
+     "source": "src/plr_models/cytation5/NOTES.md, corrected 2026-12-27"
     },
     "z": {
-     "value": 116,
+     "value": 189,
      "unit": "mm",
-     "label": "estimate",
-     "source": "GLB marker, not verified"
+     "label": "measured",
+     "source": "src/plr_models/cytation5/NOTES.md, corrected 2026-12-27"
     }
    },
    "microspin": {
     "x": {
-     "value": 190.5,
+     "value": 200,
      "unit": "mm",
-     "label": "estimate",
-     "source": "GLB rotor marker"
+     "label": "measured",
+     "source": "src/plr_models/microspin/NOTES.md, corrected 2026-12-27; from the left of the 400 mm body"
     },
     "y": {
-     "value": 75,
+     "value": 130,
      "unit": "mm",
-     "label": "estimate",
-     "source": "microspin.json, range 75 to 115"
+     "label": "measured",
+     "source": "src/plr_models/microspin/NOTES.md, corrected 2026-12-27"
     },
     "z": {
-     "value": 245,
+     "value": 252,
      "unit": "mm",
-     "label": "estimate",
-     "source": "microspin.json, +/- 20"
+     "label": "measured",
+     "source": "src/plr_models/microspin/NOTES.md, corrected 2026-12-27"
     }
    }
   },

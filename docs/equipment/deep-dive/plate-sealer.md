@@ -72,9 +72,9 @@ Whether the seal command moves the tray in and out by itself is `not found`. Our
 | Value | Figure | Label, source |
 |---|---|---|
 | Outer size, tray in | 230 W x 507 D x 276 H mm. More height with a large roll | `published` [MAN] |
-| Body only | 222 x 500 x 263 mm | `measured` in the 3D file, section 11 |
-| Depth with tray out | 672 mm. The tray stands out 165 mm | `estimate`: 507 plus the tray joint in the 3D file |
-| Height with the largest roll | about 334 mm | `estimate`: roll centre at 202 mm in the 3D file, plus half of 265 mm |
+| Body only | 223 mm wide, without the knob of the inspection door | `measured` in photos, corrected 2026-12-27, [model notes](../../../src/plr_models/a4s_sealer/NOTES.md) |
+| Depth with tray out | 676 mm. The tray stands out 169 mm | `measured` (±1.5) in photos and a video, corrected 2026-12-27, same |
+| With a film roll of 250 mm | **393 mm high, and 91 mm more behind the back** | `measured` in photos, corrected 2026-12-27, same. The published size leaves the roll out |
 | Weight | 27 kg without roll, two people lift it | `published` [MAN] |
 | Free space | **300 mm on all sides, rear included** | `published` [MAN] p.9 |
 | Power | 100-240 V AC, 700 W at most, 8 A fuse | `published` [MAN] |
@@ -93,16 +93,18 @@ Whether the seal command moves the tray in and out by itself is `not found`. Our
 
 | Item | Value | Label, source |
 |---|---|---|
-| Plate seat above the bench | **80 mm** | `estimate`: working assumption, no open source gives it |
-| Plate centre | **90 mm in front of the front face**, tray out | `estimate`: 165 mm tray projection, minus half a plate (64), minus about 11 for the tray rim |
+| Plate seat above the bench, plates of 34-53 mm | **78.3 mm** on the bare tray | `measured` (±1.5) in photos, corrected 2026-12-27, [model notes](../../../src/plr_models/a4s_sealer/NOTES.md) |
+| Plate seat, flat plates of 4-20 mm | **109 mm**, on adapter B | `estimate` from measured parts (±3), 2026-12-27, same |
+| Plate centre | **94 mm in front of the front face**, tray out | `measured` (±3), corrected 2026-12-27, same |
 | Direction | **portrait**: the long side points away from the machine | `published` [MAN] |
-| Free zone for fingers | `not found` | looked in [MAN] |
+| Free zone for fingers | Bare tray: eight lugs 7.2 mm above the seat, 50 mm free between them on the long sides, 31 on the short ones: **grip at least 26 mm above the seat**. Adapter B: corners 13 mm high, 84 and 60 mm free | `measured`, 2026-12-27, same |
 | Plate height | 34-53 mm without adapter. Lower plates need adapter A or B | `published` [MAN] |
 | Lid | must be off | `estimate`: the film must touch the rim |
 
-- Measure the 80 and 90 mm on a real machine before any real use.
+- Teach height and depth at a real machine before any real use.
+- The places below were worked out with the older 80 and 90 mm. The difference is 2 and 4 mm; for a flat plate on adapter B add 29 mm to every seat height.
 - **Grip:** on the long sides, as at the Cytomat and the Cytation. The MicroSpin wants the short sides (`microspin.md`). A plate that goes between them needs a new grip on a nest.
-- A grip on the short sides, coming from the side, also has a solution on paper. Only about 26 mm is free between the plate and the machine front there. Finger thickness must still be checked.
+- A grip on the short sides, coming from the side, also has a solution on paper. Only about 30 mm is free between the plate and the machine front there. Finger thickness must still be checked.
 - The tray is open at the top. PyLabRobot's normal pick, from 100 mm above, works here.
 - A PF400 on a rail or an arm with the same reach can load it. The Hamilton iSWAP cannot in this proposal: it works around deck height, about 900 mm and higher in layout D (`hamilton-star.md`, section 5; `estimate`).
 
@@ -125,7 +127,7 @@ We loaded `prototypes/container-room/layoutd.py` without changing it and added t
 - Free space: 301 mm to the STARlet, 295 mm to the plate station of the Cytomat (471 mm to its body), 300 mm behind. The rule is met, except for 5 mm of air at the plate station.
 - Tray tip at y 1220. The moving carriage goes up to y 1162. So 58 mm stay free.
 - All other machines keep the same rail positions as before.
-- **Why so low?** The extended arm can turn from wall to wall only at rail positions 2146-2546, just in front of this place. A sealer at bench height (750 or 900 mm) blocks that. In our check **no turning place was left**. At 270 mm the arm turns above the sealer, also with a large roll.
+- **Why so low?** The extended arm can turn from wall to wall only at rail positions 2146-2546, just in front of this place. A sealer at bench height (750 or 900 mm) blocks that. In our check **no turning place was left**. At 270 mm the arm turns above the sealer. **Not with a large roll** (correction 2026-12-27): then the top is at 663 mm, and the arm turns at 630 mm.
 - The standard arm does not have this problem. Then the sealer can stand at 750 mm, with the seat at 830 mm.
 - **Weak points:** a person must kneel to change the roll. The inspection door is on the left side, towards the STARlet.
 
@@ -399,15 +401,15 @@ The complete stand-in is in section 13.
 - **File:** `pylabrobot/azenta/resource_model/azenta_a4s.glb` in [PR 1484](https://github.com/PyLabRobot/pylabrobot/pull/1484), not merged. The repository has the MIT licence. Link to it, do not copy it.
 - **Size** (`measured`): 230 x 507 x 283.9 mm. The roll stands out at the top, so it is higher than the 276 mm in the manual. 513,948 bytes, 125,370 triangles, Draco compressed.
 - **Position:** metres, Z up, origin at a lower corner, front at y = 0, tray in.
-- **Moving parts:** there are named joints for tray (165 mm), door, heater, cutter, roll and side panel. **They are empty.** Moving them moves nothing.
-- **For us:** use the file as a fixed body. Add our own simple boxes for the tray (150 x 101 mm), the plate and the roll.
+- **Moving parts:** there are named joints for tray, door, heater, cutter, roll and side panel. **They are empty.** Moving them moves nothing.
+- **For us** (2026-12-27): not used. `src/plr_models/a4s_sealer` is our own model with moving tray, door and rolls. The door has no motor: the tray pushes it open.
 
 ## 12. Open questions
 
 1. What does the machine send when the film is empty, the plate is missing or the inspection door is open? The warning numbers are in a service manual that is not public.
 2. Does the seal command move the tray by itself? Does it end in state 0 or 4?
 3. Does the remote close command cut a film, as "close" on the touch screen does?
-4. Heating time, tray time, noise, steady heat, weight of a full roll: `not found`.
+4. Heating time, noise, steady heat, weight of a full roll: `not found`.
 5. What do bit 1024, the last two `T` fields, `005` and the `C` message mean?
 6. The film-roll bit is 0 in both healthy examples of the manual. Does 0 mean "film present"?
 7. May the free space at the sides be less than 300 mm? This decides if rack 3 is possible.
@@ -532,14 +534,14 @@ Opened on 2026-12-26.
 
 | Name | Document |
 |---|---|
-| [CMD] | Azenta, Integration Mode Command Set, 357454 Rev. D, 2025: <https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf> |
-| [MAN] | Azenta, Automated Roll Heat Sealer User Manual, 347598 Rev. E, 2023: <https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf> |
+| [CMD] | Azenta, Integration Mode Command Set, 357454 Rev. D, 2025; not linked: the maker gives it to customers only, not for distribution |
+| [MAN] | Azenta, Automated Roll Heat Sealer User Manual, 347598 Rev. E, 2023; not linked: the maker gives it to customers only, not for distribution |
 | [BRO] | Azenta brochure, copy at a reseller: <https://n-genetics.com/files/co/Documents/productcatalog/azenta_30002.pdf> |
 | [COMP] | Azenta, seals and instruments table, 40001-CAT-034: <https://web.azenta.com/hubfs/azenta-files/resources/brochures-flyers/40001-CAT-034-1221-Heat-Sealing-Comparison-Instruments-Compatibility-Table.pdf> |
 | [GAS] | Azenta, gas permeable heat seal: <https://www.azenta.com/products/gas-permeable-heat-seal> |
 | [ADH] | Azenta, cell culture adhesive seal: <https://www.azenta.com/products/cell-culture-adhesive-seal> |
 | Web page | Azenta, product page: <https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s> |
-| [XP] | Azenta, XPeel manual 440140 Rev. AJ: <https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf> |
+| [XP] | Azenta, XPeel manual 440140 Rev. AJ; not linked: the maker gives it to customers only, not for distribution |
 | [PL] | Agilent PlateLoc data sheet 5990-3483EN, archived copy: <https://web.archive.org/web/2015id_/http://htbc.stanford.edu/equipment/PlateLoc.pdf> (Agilent's own site refused the download) |
 | [UP], [UE], [UX] | KBiosystems: <https://www.kbiosystems.com/product/ultraseal-pro>, <https://www.kbiosystems.com/product/ultraseal-epro>, <https://www.kbiosystems.com/product/ultraseal-xt-pro> |
 | [KU] | KUBE data sheet: <https://biosearchassets.biosearchtech.com/assetsv6/kube.pdf> |

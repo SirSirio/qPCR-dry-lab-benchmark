@@ -91,7 +91,7 @@ Width = left to right seen from the front, depth = front to back. Tray inside, c
 | Older value | 394 x 514 x 445 mm | `published` | [IFU 2015](https://biomedcorefacilities.brown.edu/sites/g/files/dprerj1291/files/biotekcytation5usermanual.pdf) |
 | Weight | 36.3 kg | `published` | Data sheet |
 | Space behind | at least 152 mm (6 inches) | `published` | IFU PDF p.16 |
-| Space in front for the tray | about 150 mm | `estimate` | Synergy H1 drawing: 131 mm, plus margin |
+| Space in front for the tray | about 150 mm | `estimate` | The tray reaches 127.5 mm out (`measured`, corrected 2026-12-27), plus margin |
 | Side space, noise | - | `not found` | IFU, data sheet |
 | Power | max 250 W (2024), 130 W (2015); external 24 V supply, 100-240 V, 50-60 Hz | `published` | Data sheet, IFU |
 | Heat into the room | up to 250 W | `estimate` | All power becomes heat |
@@ -125,10 +125,11 @@ Width = left to right seen from the front, depth = front to back. Tray inside, c
 |---|---|---|
 | Orientation | **Portrait**: long side front to back. A1 at the **right rear** corner | `published`, IFU PDF p.71 |
 | Max height, with lid | 25.4 mm | `published`, IFU PDF p.114. For this limit the sister machine Synergy H1 gives 20.3 mm for absorbance and 22.6 mm for fluorescence |
-| Tray height above the bench | `not found`. 3D file: 116 mm (author: not verified). Synergy H1: 89.7 mm | `measured` / `published` |
-| Tray position left-right | 208 mm from the left, the middle, in the 3D file | `measured` |
+| Plate seat above the bench | **189 mm**. No maker's value exists: teach it. The 3D file of PR 1484 has 116 mm, which is wrong; Synergy H1: 89.7 mm | `measured` (±6), corrected 2026-12-27, [model notes](../../../src/plr_models/cytation5/NOTES.md) |
+| Middle of the plate, tray out | **236 mm from the left, 59 mm in front of the housing**. It is 28 mm right of the middle of the machine | `measured` (±2 and ±5), corrected 2026-12-27, same |
+| Grip | long sides only, about 20 mm in front of the middle of the plate, underside of the fingers at 194 mm or higher: raised rails (up to 202.8 mm) stand beside the rear half | `measured` and calculated with boxes, 2026-12-27, same |
 | Pocket on the H1 | 86.2 x 128.5 mm; front edge 131.2 mm in front of the housing | `published`, [H1 manual](https://cqls.oregonstate.edu/sites/cqls.oregonstate.edu/files/synergy_h1_user_manual_sd-xb000426.pdf) Appendix C |
-| Drawer travel in the 3D file | 155 mm, not verified | `measured` |
+| Tray travel | 172 mm; the inner end is a guess | `measured`, corrected 2026-12-27, same |
 | Lid | Allowed if plate + lid stay under the limit, but take it off for imaging and absorbance | `estimate` |
 
 - PyLabRobot's plate holder for this reader is 127.76 x 85.48 mm, so **landscape** (`code`, cytation/base.py). The real tray is portrait. The model must turn it by 90°.
@@ -364,7 +365,7 @@ The heater is independent of all this. It moves slowly to the target.
 
 | Action | Time | Label |
 |---|---|---|
-| Tray in or out | 5 s | `estimate`; CLARIOstar: about 4 s out, 8 s in (`code`) |
+| Tray out / in | 2.5 s / 1.3 s | `measured` in a video, corrected 2026-12-27, [model notes](../../../src/plr_models/cytation5/NOTES.md) |
 | Absorbance, 96 wells | 11 s | `published` |
 | Picture per well, 1 colour | 3.75 s with focus search, under 1.9 s with laser | `estimate` from the published 6 min and 3 min per 96 wells |
 | Camera setup | 1 s | `code` |
@@ -495,13 +496,13 @@ File: `pylabrobot/agilent/biotek/cytation/resource_model/biotek_cytation_5.glb` 
 - The author says it is a drawing for the eye, not a construction file.
 - The CLARIOstar and a "microscope module" (180 x 160 x 160 mm, estimated inside) are also there.
 
-**Do this:** use the file as the housing. Draw the tray as an own box, 100 wide x 140 deep x 8 mm, with a pocket of 86.2 x 128.5 mm (H1 size). Put its middle at x = 208 mm.
-Pocket middle: 67 mm in front of the housing when out (H1 drawing: 131.2 - 128.5/2), z = 116 mm (3D file, not verified). Tray outer size is an `estimate`.
+**Do this** (since 2026-12-27 we use our own model, `src/plr_models/cytation5`): use the file as the housing. Draw the tray as an own box, 100 wide x 140 deep x 8 mm, with a pocket of 86.2 x 128.5 mm (H1 size). Put its middle at x = 236 mm.
+Pocket middle: 59 mm in front of the housing when out, seat at z = 189 mm (`measured`, corrected 2026-12-27; the first version had 208, 67 and 116). Tray outer size is an `estimate`.
 If the file cannot be used: box 416 x 514 x 445 mm, white; dark slot 110 x 35 mm in the front at the tray height; power switch at the lower right, eject button above it (`published`, IFU).
 
 ## 11. Open questions and what was not found
 
-1. **Tray height and travel** of a real Cytation 5. Ask the maker for the robot drawing, or measure. The arm needs this.
+1. **Tray height and travel** of a real Cytation 5. Since 2026-12-27 measured in pictures (section 5), height ±6 mm. Ask the maker for the robot drawing, or measure. The arm needs this.
 2. What the reader answers to a plate height above 25.4 mm. We send it only to a mock.
 3. What it answers to `J` when the tray is out, and to a read with the tray out.
 4. An official error list for the Cytation 5. We use the Synergy H1 list.

@@ -647,11 +647,10 @@ fine, as long as the STARlet's own iSWAP carries the plate there.
 
 - **No heat sealer fits on the deck**: Hamilton gives 140 mm as the deck's labware height limit
   (medium, brochure snippet); heat sealers are 276–584 mm tall.
-- **Azenta a4S** (4ti-0665): ✓ body 222 × 500 × 263 mm, 230 × 507 × 276 mm with bezel and feet
-  (Azenta drawing TD-automated-roll-heat-sealer.pdf, high); 27 kg (medium); front shuttle
-  ~165 mm out; plate ~75 mm above the bench (scaled, low); no compressed air; RS-232;
-  ✓ PyLabRobot drivers `azenta/a4s.py` and `legacy/sealing/a4s.py`. No CAD (2D PDF only, "no
-  reproduction"). No Hamilton integration found.
+- **Azenta a4S** (4ti-0665): 230 × 507 × 276 mm (user manual 347598 Rev. E, high); 27 kg; tray 169 mm out, plate seat
+  78 mm above the bench (measured in public photos, 2026-12-27; figures from a drawing that may
+  not be reproduced were taken out); no compressed air; RS-232;
+  ✓ PyLabRobot drivers `azenta/a4s.py` and `legacy/sealing/a4s.py`. No open CAD. No Hamilton integration found.
 - **Thermo ALPS 5000**: 235 × 506 × 518 mm, 25 kg; shuttle 275 mm out, top 165.4 mm above the
   bench (datasheet drawing, high); PyLabRobot driver untested on hardware.
 - **Hamilton Plate Sealer** (93005-01, *adhesive*, not heat): 580 × 124 × 128.5 mm, 6.6 kg;

@@ -113,6 +113,8 @@ Hydrogen peroxide gas is a common way to clean a cell-culture room. The PF400 al
 
 - This is a point for the IXC: rack from the STARlet nest to the decapper **without changing the grip**. The LVL needs a turning place in between.
 - On the LVL the rack ends only about 5 mm from the housing (69 - 63.9). The holder walls are open for 53.8 mm in the middle of the long sides, room for gripper fingers [L5].
+- **Added 2026-12-27** (`measured`, [model notes](../../../src/plr_models/intellixcap96/NOTES.md)): four corners of the IXC tray stand 6.5 mm above the seat, and the fingers of a PF400 always pass over one of them. Keep the underside of the
+  fingers 8 mm or more above the seat. A grip 20 mm above the seat, as planned below, can be too low. The open safety door ends 93.6 mm above the bench.
 - **The long tray (207 mm) cannot be ordered through the driver as one move.** `extend_tray()` raises `NotImplementedError` (`driver:949`), because firmware V49 ignored the command. Plan with 121 mm.
 - The driver cannot ask where the tray is. The bit `stage_pos` exists, its meaning is not documented (`driver:364`).
 - No plate lids. A rack with its lid must lose the lid first: LX1000 with lid is 52.6 mm high.
@@ -329,7 +331,7 @@ What makes this driver a good model for others: it names each reply, separates "
 |---|---|---|
 | Decap / recap, LVL | 42 / 45 s | `published` [L2] |
 | Decap or recap, IXC | 20-40 s | `published` [A1 p.55] |
-| Tray in or out | about 5 s | `estimate`: a short slide and a door |
+| Tray in or out, IXC | about 3 s: tray 0.75 s, door 2.0 s | `measured` in a video of the older machine, corrected 2026-12-27, [model notes](../../../src/plr_models/intellixcap96/NOTES.md) |
 | Home | about 15 s | `estimate`: up to four motors one after the other |
 | Driver's own delay | 2-3 s per action | `measured` |
 | **Decap, tray out, tray in, recap, tray out** | **116 s** | `measured` with 42, 45 and 5 s in our stand-in |
@@ -513,7 +515,7 @@ LVL Technologies
 - Copyright of LVL. We link pictures and drawings and copy none.
 
 Azenta
-- [A1] IntelliXcap user manual 319430 Rev. E (2023): https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf . Copyright of Azenta
+- [A1] IntelliXcap user manual 319430 Rev. E (2023); not linked: the maker gives it to customers only, not for distribution. Copyright of Azenta
 - [A2] Driver and tests: https://github.com/PyLabRobot/pylabrobot/tree/main/pylabrobot/azenta/fluidx ; pull requests https://github.com/PyLabRobot/pylabrobot/pull/1175 and https://github.com/PyLabRobot/pylabrobot/pull/1187
 - [A3] 3D file: https://github.com/PyLabRobot/pylabrobot/pull/1484
 
