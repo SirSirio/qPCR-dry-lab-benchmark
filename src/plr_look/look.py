@@ -45,6 +45,15 @@ class View:
 
 
 @dataclass(frozen=True)
+class Row:
+    """One of two rows of machines, with a rail between them. The camera stands in the direction `from_`, seen from the rail, and looks at the
+    machines on the other side of it. Those on its own side are not shown; `note` is the line on the page that says so."""
+    name: str
+    from_: Point
+    note: str
+
+
+@dataclass(frozen=True)
 class LookInto:
     """The menu shows not the machine from outside, but these `parts` of it and what moves `above` them (mm), as on the deck of a pipetting
     robot. Everything that is more than `keep` mm nearer to the camera than their middle is cut open: a hood, a rack in front."""
@@ -57,7 +66,8 @@ class LookInto:
 def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]] = None, sides: Optional[Dict[str, Point]] = None,
                 furniture: Sequence[str] = ("stand", "rail"),
                 follow_from: Point = (0.55, 0.1, 1),
-                look_into: Optional[Dict[str, LookInto]] = None) -> Addon:
+                look_into: Optional[Dict[str, LookInto]] = None,
+                more: Sequence[View] = (), rows: Sequence[Row] = ()) -> Addon:
     """The page begins with the view `start`. All machines of the tree are in a menu beside it.
 
     `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
@@ -65,8 +75,10 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     `furniture`: categories of resources that stand in the room and are no machines.
     `follow_from`: the direction of the camera when it begins to follow the plate; what stands in the way is cut open.
     `look_into`: a machine -> what to show in it.
+    `more`, `rows`: each of them gets a button beside the one for `start`.
     """
-    settings = {"start": {"name": start.name, "box": start.box, "from": start.from_}, "names": dict(names or {}),
+    views = [{"name": view.name, "box": view.box, "from": view.from_} for view in (start, *more)]
+    settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
                               for name, one in (look_into or {}).items()}}
@@ -75,13 +87,14 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.
 LANDMARKS: Dict[str, List[str]] = {
-    "/": ['id="home-button"', "<main>", '"three"'],
-    "/app.js": ["plrViewer", "resources: () =>"],
+    "/": ['id="home-button"', "<main>", '"three"', 'id="sidepanel"', 'id="toolbar-tree-btn"', 'id="toolbar-search-btn"', 'id="toolbar-right-toggle"'],
+    "/app.js": ["plrViewer", "resources: () =>", "for (const name of [...hiddenNames]) setHidden(name, true)"],
     "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn", "entry.standsIn = fills"],
     "/models.js": ["for (const mesh of built.meshes) {", "remember(index, mesh, slot, mesh.userData.at)", "mesh.userData.asModelled = "],
     "/boxes.js": ["entry.modelIndex = ", "entry.instances = ", "edges: ", "overlays: "],
     "/frame.js": ["view.userData.roomEnvironment", "for (const prepare of preparers) prepare();", "renderer.render(view, cameraNow())"],
-    "/live.js": ['kind: "moves"'],
+    "/live.js": ['kind: "moves"', "hiddenNames.add(name)"],
     "/marks.js": ["floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
+    "/tree.js": ['sidepanel.classList.toggle("collapsed", showing)'],
     "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

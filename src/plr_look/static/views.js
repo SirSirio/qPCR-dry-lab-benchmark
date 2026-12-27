@@ -1,22 +1,23 @@
-// The first view, and beside the viewer's own house button a button for it and a menu with all machines of the room. The menu comes from the
-// tree, so a new machine is in it at once. The camera glides there, to a side from which nothing stands in the way.
+// The first view, and beside the viewer's own house button a button for it, one for each other view and each row of machines, and a menu with
+// all machines of the room. The menu comes from the tree, so a new machine is in it at once. The camera glides there, to a side from which
+// nothing stands in the way.
 
 import * as THREE from "three";
 
 import * as drawn from "/drawn.js";
 import { invalidate, whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
-import { modelOf, sizeOf, world } from "/world.js";
+import { modelOf, world } from "/world.js";
 import { readable } from "./blocks.js";
+import { machines, whole } from "./room.js";
+import { alongRow, hidden, keepRow, showAll, showRow } from "./rows.js";
 import { freeSight } from "./sight.js";
+import { isTravelling, show, stay } from "./travel.js";
 import { openFor, shut } from "./window.js";
 
 const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
-const GLIDE_MS = 650;
-const X = new THREE.Vector3(1, 0, 0);
 const WHOLE_PICTURE = 4;
 const FRONT = [-0.35, -1, 0.4]; // PyLabRobot: the front of a resource is its side y = 0
-const LARGE = 150; // mm to every side: what is smaller is no machine
 
 const FOLLOW_AROUND = 440; // mm shown around the plate
 const PLATE_WINDOW = 170; // mm around the plate from which everything in front of it is taken away
@@ -27,48 +28,70 @@ const WAITS = "Follow the plate (from its first move)"; // so nobody wonders why
 const CHOSEN = "plr-look-view"; // the entry of the menu, for the page after a reload
 const HANDS_OFF_MS = 1500; // after the owner has turned the view, the camera waits
 
-let glide = null;
 let follow = null; // while the camera follows the plate
 let touched = -Infinity; // when the owner turned the view last; Infinity while the mouse is down
 
-export async function makeViews({ start, names, sides, furniture, follow_from, look_into }) {
+export async function makeViews({ views, names, sides, furniture, follow_from, look_into, rows }) {
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
   renderer.camera.updateProjectionMatrix();
-  whileMoving(move);
   whileMoving(comeAfter);
   const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
-  window.plrLook = { ...window.plrLook, seen, stopFollowing, openFor }; // for other additions to the page
+  window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden }; // for other additions to the page
   // The hand on the mouse is stronger than any camera of ours.
   renderer.controls.addEventListener("start", () => {
-    glide = null;
+    stay();
     touched = Infinity;
   });
   renderer.controls.addEventListener("end", () => (touched = performance.now()));
 
-  const everything = (gently) => {
-    stopFollowing();
-    const box = start.box ? new THREE.Box3(new THREE.Vector3(...start.box[0]), new THREE.Vector3(...start.box[1])) : drawn.worldBox(0);
-    show(box, new THREE.Vector3(...start.from), gently);
+  const [start] = views;
+  const go = ({ box, from }, gently = true) => {
+    leave();
+    show(box ? new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])) : drawn.worldBox(0), new THREE.Vector3(...from), gently);
   };
-  everything(false);
+  go(start, false);
   const house = document.getElementById("home-button");
   house.title = start.name;
   // The viewer's own start view is a plan from above. The house now leads to the view that the page has begun with.
-  house.addEventListener("click", (event) => { event.stopImmediatePropagation(); everything(true); }, true);
+  house.addEventListener("click", (event) => {
+    event.stopImmediatePropagation();
+    buttons.get(start.name).click();
+  }, true);
 
   window.plrViewer.halos(false); // the rings around the pipetting channels; PyLabRobot's button on the left shows them
 
   const bar = document.createElement("div");
   bar.id = "plr-look-views";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = start.name;
-  button.addEventListener("click", () => {
-    sessionStorage.removeItem(CHOSEN);
-    everything(true);
+  const note = document.createElement("p"); // what a view does not show
+  note.id = "plr-look-note";
+  note.setAttribute("role", "status");
+  note.hidden = true;
+  const buttons = new Map();
+  const press = (name, look) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name;
+    button.addEventListener("click", () => {
+      sessionStorage.setItem(CHOSEN, name);
+      look();
+    });
+    buttons.set(name, button);
+  };
+  for (const view of views) press(view.name, () => go(view));
+  for (const row of rows) press(row.name, () => {
+    leave();
+    const from = new THREE.Vector3(...row.from);
+    show(showRow(from, furniture), from, true);
+    note.textContent = row.note;
+    note.hidden = false;
+    buttons.get(row.name).setAttribute("aria-pressed", "true");
   });
+  allShown = () => {
+    note.hidden = true;
+    for (const button of buttons.values()) button.removeAttribute("aria-pressed");
+  };
   const menu = document.createElement("select");
   menu.setAttribute("aria-label", "Look at a machine");
   const FOLLOW = "\n"; // no resource has such names
@@ -84,15 +107,16 @@ export async function makeViews({ start, names, sides, furniture, follow_from, l
       document.body.classList.toggle("plr-look-numbers");
       return (menu.value = follow ? FOLLOW : "");
     }
-    stopFollowing(); // it also sets the menu back, so the same machine can be chosen again
+    leave(); // it also sets the menu back, so the same machine can be chosen again
     if (index !== undefined) lookAt(index, sides[world.names[index]], look_into[world.names[index]], seen);
   });
-  bar.append(button, menu);
-  document.querySelector("main").append(bar);
+  bar.append(...buttons.values(), menu);
+  document.querySelector("main").append(bar, note);
 
   let known = null;
   let again = performance.getEntriesByType("navigation")[0]?.type === "reload" ? sessionStorage.getItem(CHOSEN) : "";
   return () => { // before each frame: a new scene may have other machines
+    keepRow();
     if (known === drawn.meshes) return;
     known = drawn.meshes;
     const found = machines(furniture).map((index) => [readable(world.names[index], names), world.names[index]]);
@@ -100,11 +124,23 @@ export async function makeViews({ start, names, sides, furniture, follow_from, l
     menu.replaceChildren(new Option("Go to a machine …", ""), followOption, document.createElement("hr"), ...found.map(([text, name]) => new Option(text, name)), document.createElement("hr"), new Option("Numbers for developers", NUMBERS));
     if (follow) menu.value = FOLLOW;
     if (!again) return;
-    menu.value = again; // a name that this room does not have leaves the menu empty
+    const [button, entry] = [buttons.get(again), [...menu.options].find(({ value }) => value === again)];
     again = "";
-    if (menu.value) menu.dispatchEvent(new Event("change"));
+    if (button) return button.click();
+    if (!entry) return; // this room does not have it
+    menu.value = entry.value;
+    menu.dispatchEvent(new Event("change"));
   };
 }
+
+/** Before any other view: nobody is followed, and everything is there. */
+function leave() {
+  stopFollowing();
+  showAll();
+  allShown();
+}
+
+let allShown = () => {};
 
 // ---- follow the plate that was moved last. The owner's direction and distance stay; only what the camera looks at goes along.
 
@@ -143,7 +179,7 @@ function comeAfter(delta) {
   if (!world) return false;
   watchPlates();
   const goal = places.get(last);
-  if (!follow || !goal || glide) return false;
+  if (!follow || !goal || isTravelling()) return false;
   if (follow.direction) {
     const { direction } = follow;
     follow.direction = null;
@@ -159,28 +195,6 @@ function comeAfter(delta) {
   controls.target.add(way);
   camera.position.add(way);
   return true;
-}
-
-/** All that stands in the room and is no furniture. A machine that rides on a piece of furniture counts, too: an arm on its rail. */
-function machines(furniture) {
-  const isDevice = (index) => modelOf(index).category === "device";
-  const devicesIn = (index) => world.childrenOf[index].flatMap((child) => (isDevice(child) ? [child] : devicesIn(child)));
-  const roots = world.parentOf.flatMap((parent, index) => (parent < 0 ? [index] : []));
-  return roots.flatMap((root) => world.childrenOf[root]).flatMap((index) => {
-    if (furniture.includes(modelOf(index).category)) return devicesIn(index);
-    return isDevice(index) || Math.min(...sizeOf(modelOf(index))) >= LARGE ? [index] : [];
-  });
-}
-
-/** Its box, with all its parts: the box of an arm is only its foot. */
-function whole(index) {
-  const all = drawn.worldBox(index);
-  const add = (at) => world.childrenOf[at].forEach((child) => {
-    if (modelOf(child).mesh?.url) all.union(drawn.worldBox(child));
-    add(child);
-  });
-  add(index);
-  return all;
 }
 
 function lookAt(index, side, into, seen) {
@@ -231,35 +245,4 @@ function freeSide(box, wanted, shown, furniture, firm) {
   camera.position.copy(place);
   controls.target.copy(target);
   return free;
-}
-
-function show(box, direction, gently) {
-  const { camera: before, controls } = renderer;
-  const from = { place: before.position.clone(), target: controls.target.clone() };
-  const wasFlat = renderer.projection === "orthographic";
-  renderer.setProjection("perspective");
-  renderer.frameBox(box, direction);
-  invalidate();
-  if (!gently || wasFlat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const { camera } = renderer;
-  const to = { place: camera.position.clone(), target: controls.target.clone() };
-  const [a, b] = [from, to].map(({ place, target }) => place.clone().sub(target));
-  glide = { from, to, ms: GLIDE_MS * (1 + a.angleTo(b)), began: performance.now() }; // longer for a large turn
-  move();
-}
-
-/** On an arc around what one looks at: on a straight line the camera would shoot over it, and turn round in one moment. */
-function move() {
-  if (!glide) return false;
-  const { from, to, ms, began } = glide;
-  const share = Math.min(1, (performance.now() - began) / ms);
-  const eased = share * share * (3 - 2 * share);
-  const { camera, controls } = renderer;
-  controls.target.lerpVectors(from.target, to.target, eased);
-  const [a, b] = [from, to].map(({ place, target }) => new THREE.Spherical().setFromVector3(place.clone().sub(target).applyAxisAngle(X, -Math.PI / 2))); // its up is y
-  const round = THREE.MathUtils.euclideanModulo(b.theta - a.theta + Math.PI, 2 * Math.PI) - Math.PI;
-  const now = new THREE.Spherical(a.radius * (b.radius / a.radius) ** eased, a.phi + (b.phi - a.phi) * eased, a.theta + round * eased);
-  camera.position.setFromSpherical(now).applyAxisAngle(X, Math.PI / 2).add(controls.target);
-  if (share === 1) glide = null;
-  return true;
 }

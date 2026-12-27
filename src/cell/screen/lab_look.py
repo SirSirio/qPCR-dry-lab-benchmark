@@ -1,6 +1,6 @@
 """How our lab is shown in PyLabRobot's 3D viewer: the first view, and good names for the machines. The look itself: src/plr_look."""
 
-from src.plr_look import LookInto, View, better_look
+from src.plr_look import LookInto, Row, View, better_look
 
 MACHINES = ((0, 0, 0), (3950, 2290, 2050))      # they stand in the first 4 m of the room, behind them is only floor.
 # The view goes along the arm's rail, from the end where the front of the arm is seen: its links, its hand and the plate in it.
@@ -13,7 +13,13 @@ SIDES = {"arm": (1, 0.25, 0.4), "freezer": (0.3, 1, 0.5), "capper": (0.8, 1, 0.5
 PIPETTING = LookInto(["robot_tips", "robot_plates", "robot_troughs"], from_=(-0.45, -1, 0.42), above=110, keep=330)
 IN_ROOM = {"g": {}, "f": {"camera_reader": (0.6, -0.6, 0.8)}}         # in room F it looks at the pipetting robot, not at the arm
 
+# Not quite from above: from exactly there PyLabRobot changes to a plan, in which the arm is seen through.
+TOP = View("Top", box=MACHINES, from_=(0, -0.06, 1))
+ROWS = [Row("Front wall", from_=(0, 1, 0.12), note="The machines at the back wall are not shown."),
+        Row("Back wall", from_=(0, -1, 0.12), note="The machines at the front wall are not shown.")]
+
 
 def lab_look(version: str):
     """The look of room "g" or "f"."""
-    return better_look(View("Whole lab", box=MACHINES, from_=(1, 0.05, 0.8)), names=NAMES, sides=SIDES | IN_ROOM[version], look_into={"robot": PIPETTING})
+    return better_look(View("Whole lab", box=MACHINES, from_=(1, 0.05, 0.8)), names=NAMES, sides=SIDES | IN_ROOM[version], look_into={"robot": PIPETTING},
+                       more=[TOP], rows=ROWS)

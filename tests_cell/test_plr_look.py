@@ -15,7 +15,7 @@ from pylabrobot.visualizer3D import Viewer3D
 
 from src.cell.screen.lab_look import lab_look
 from src.plr_collisions.front import Front
-from src.plr_look import LookInto, View, better_look
+from src.plr_look import LookInto, Row, View, better_look
 from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, PICK_SOLID, STATIC, TWICE_STAYS
 from tests_cell.test_machines_stand import make
 
@@ -25,7 +25,8 @@ IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)"
 @pytest.fixture
 async def front(capsys):
     look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"],
-                       look_into={"post": LookInto(["foot"], (0, -1, 1), above=20, keep=50)})
+                       look_into={"post": LookInto(["foot"], (0, -1, 1), above=20, keep=50)},
+                       more=[View("Top", from_=(0, 0, 1))], rows=[Row("Left", (1, 0, 0), "No right")])
     front = Front(Viewer3D(Resource("room", 2000, 1000, 1000), fs_port=18348, ws_port=18132, open_browser=False), [look])
     await front.start()
     yield front
@@ -45,7 +46,8 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
     for script in STATIC.glob("*.js"):
         assert await get(front, f"/plr_look/{script.name}") == script.read_text(encoding="utf-8")
     settings = json.loads(await get(front, "/plr_look/settings.json"))
-    assert settings == {"start": {"name": "All", "box": None, "from": [0, -1, 0.5]}, "names": {"post": "The post"},
+    assert settings == {"views": [{"name": "All", "box": None, "from": [0, -1, 0.5]}, {"name": "Top", "box": None, "from": [0, 0, 1]}],
+                        "rows": [{"name": "Left", "from": [1, 0, 0], "note": "No right"}], "names": {"post": "The post"},
                         "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [0.55, 0.1, 1],
                         "look_into": {"post": {"parts": ["foot"], "from": [0, -1, 1], "above": 20, "keep": 50}}}
 
@@ -75,19 +77,26 @@ def test_every_machine_has_a_name_for_the_menu():
     assert machines <= set(names) and set(names) - machines == {"arm"}, "the arm comes when the lab starts"
 
 
-async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_path):
-    """Our pick.js with PyLabRobot's own modules, in Node, if there is Node on this computer. The scene: pick_by_sight.mjs."""
+async def in_node(front, folder, scene: str, files: dict[str, str]):
+    """What the script `scene` in this folder prints. `files`: its other files -> their address in the page, or their text."""
     if not shutil.which("node"):
         pytest.skip("no Node here")
-    files = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}, "pick.js": "/plr_look/pick.js", "cut.js": "/plr_look/cut.js"}
-    for name, path in files.items():
-        text = await get(front, path)
-        (tmp_path / name).write_text(re.sub(r'from "/', 'from "./', text).replace('from "three"', 'from "./three.js"'), encoding="utf-8")
-    (tmp_path / "package.json").write_text('{"type": "module"}')
-    shutil.copy(pathlib.Path(__file__).with_name("pick_by_sight.mjs"), tmp_path / "scene.js")
-    done = await asyncio.to_thread(subprocess.run, ["node", str(tmp_path / "scene.js")], capture_output=True, text=True, timeout=20)
+    for name, source in files.items():
+        text = await get(front, source) if source.startswith("/") else source
+        (folder / name).write_text(re.sub(r'from "/', 'from "./', text).replace('from "three"', 'from "./three.js"'), encoding="utf-8")
+    (folder / "package.json").write_text('{"type": "module"}')
+    shutil.copy(pathlib.Path(__file__).with_name(scene), folder / "scene.js")
+    done = await asyncio.to_thread(subprocess.run, ["node", str(folder / "scene.js")], capture_output=True, text=True, timeout=20)
     assert done.returncode == 0, done.stderr
-    seen = json.loads(done.stdout)
+    return json.loads(done.stdout)
+
+
+OF_THE_VIEWER = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}}
+
+
+async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_path):
+    """Our pick.js with PyLabRobot's own modules, in Node, if there is Node on this computer. The scene: pick_by_sight.mjs."""
+    seen = await in_node(front, tmp_path, "pick_by_sight.mjs", {**OF_THE_VIEWER, "pick.js": "/plr_look/pick.js", "cut.js": "/plr_look/cut.js"})
     assert seen["machine"] == ["machine", 1300]         # through the air of the rack, and through the glass before it
     assert seen["post"] == ["rack", 1000] and seen["shelf"] == ["rack", 1000]
     assert seen["block"] == ["block", 1000]
@@ -97,6 +106,24 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["wearsTheWindow"] == [True, True, False, False, False] and seen["nobodyWearsIt"] is False
     assert seen["neverTheThingItself"] == ["machine", 1300]
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
+
+
+SWITCH = """
+import { hiddenNames } from "./drawn.js";
+export const switched = [];
+export const setHidden = (name, hidden) => (switched.push(name), hidden ? hiddenNames.add(name) : hiddenNames.delete(name));
+"""
+
+
+async def test_a_view_of_one_row_takes_the_other_row_away(front, tmp_path):
+    """Our rows.js with PyLabRobot's own modules. The scene: rows_of_machines.mjs."""
+    seen = await in_node(front, tmp_path, "rows_of_machines.mjs", {**OF_THE_VIEWER, "live.js": SWITCH, "room.js": "/plr_look/room.js", "rows.js": "/plr_look/rows.js"})
+    assert seen["front"] == {"hidden": ["back shelf", "back reader"], "from": [1000, 100, 0], "to": [1400, 1200, 400], "along": 1}
+    assert seen["newScene"] == ["back shelf", "back reader", "new lamp"]            # the numbers in the tree have changed, the names have not
+    assert seen["lateModel"] == ["back reader", "back shelf", "front shelf", "new lamp"] and seen["nothingNew"] == []
+    assert seen["ownerIsStronger"] is False and seen["partThatMoves"] is False
+    assert seen["back"] == ["front reader"]                 # the stacker stands across the line, and the shelf was hidden before
+    assert seen["all"] == [[], ["front shelf"], None]
 
 
 CLICKS = """
