@@ -15,7 +15,7 @@ from pylabrobot.visualizer3D import Viewer3D
 
 from src.cell.screen.lab_look import lab_look
 from src.plr_collisions.front import Front
-from src.plr_look import View, better_look
+from src.plr_look import LookInto, View, better_look
 from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, PICK_SOLID, STATIC, TWICE_STAYS
 from tests_cell.test_machines_stand import make
 
@@ -24,7 +24,8 @@ IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)"
 
 @pytest.fixture
 async def front(capsys):
-    look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"])
+    look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"],
+                       look_into={"post": LookInto(["foot"], (0, -1, 1), above=20, keep=50)})
     front = Front(Viewer3D(Resource("room", 2000, 1000, 1000), fs_port=18348, ws_port=18132, open_browser=False), [look])
     await front.start()
     yield front
@@ -45,7 +46,8 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
         assert await get(front, f"/plr_look/{script.name}") == script.read_text(encoding="utf-8")
     settings = json.loads(await get(front, "/plr_look/settings.json"))
     assert settings == {"start": {"name": "All", "box": None, "from": [0, -1, 0.5]}, "names": {"post": "The post"},
-                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [-0.5, 0, 1]}
+                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [0.55, 0.1, 1],
+                        "look_into": {"post": {"parts": ["foot"], "from": [0, -1, 1], "above": 20, "keep": 50}}}
 
 
 async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
@@ -77,7 +79,7 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     """Our pick.js with PyLabRobot's own modules, in Node, if there is Node on this computer. The scene: pick_by_sight.mjs."""
     if not shutil.which("node"):
         pytest.skip("no Node here")
-    files = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}, "pick.js": "/plr_look/pick.js"}
+    files = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}, "pick.js": "/plr_look/pick.js", "cut.js": "/plr_look/cut.js"}
     for name, path in files.items():
         text = await get(front, path)
         (tmp_path / name).write_text(re.sub(r'from "/', 'from "./', text).replace('from "three"', 'from "./three.js"'), encoding="utf-8")
@@ -90,7 +92,42 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["post"] == ["rack", 1000] and seen["shelf"] == ["rack", 1000]
     assert seen["block"] == ["block", 1000]
     assert seen["behind"] == ["machine", 1600]
+    assert seen["throughThePost"] == ["machine", 1300] and seen["besideTheWindow"] == ["rack", 1000]      # a window for what lies behind it
+    assert seen["windowIsShut"] == ["rack", 1000]
+    assert seen["wearsTheWindow"] == [True, True, False, False, False] and seen["nobodyWearsIt"] is False
+    assert seen["neverTheThingItself"] == ["machine", 1300]
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
+
+
+CLICKS = """
+import { click } from "./click.js";
+import { panel } from "./panel.js";
+const taken = {};
+for (const [name, selected, under] of [["arm on the rail", 0, 2], ["part of the arm", 2, 3], ["plate in the hand", 2, 4], ["machine again", 2, 2], ["empty", 2, -1]]) {
+  panel.selected = selected;
+  taken[name] = null;
+  click({ detail: 1 }, () => (under < 0 ? null : { index: under }), (index) => (taken[name] = index), () => (taken[name] = "nothing"));
+}
+console.log(JSON.stringify(taken));
+"""
+CLICK_WORLD = """
+const models = ["rail", "carriage", "device", "link", "plate"].map((category) => ({ category }));
+export const modelOf = (index) => models[index];
+export const world = { parentOf: [-1, 0, 1, 2, 3] };
+"""
+
+
+async def test_a_click_takes_the_arm_although_its_rail_is_selected(front, tmp_path):
+    if not shutil.which("node"):
+        pytest.skip("no Node here")
+    text = (await get(front, "/plr_look/click.js")).replace('import * as panel from "/panel.js"', 'import { panel } from "./panel.js"')
+    files = {"click.js": re.sub(r'from "/', 'from "./', text), "world.js": CLICK_WORLD, "scene.js": CLICKS, "package.json": '{"type": "module"}',
+             "panel.js": "export const panel = {};", "renderer.js": "export const renderer = { domElement: { addEventListener() {} } };"}
+    for name, content in files.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+    done = await asyncio.to_thread(subprocess.run, ["node", str(tmp_path / "scene.js")], capture_output=True, text=True, timeout=20)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == {"arm on the rail": 2, "part of the arm": None, "plate in the hand": 4, "machine again": None, "empty": "nothing"}
 
 
 async def test_one_click_is_enough_and_the_double_click_stays(front):

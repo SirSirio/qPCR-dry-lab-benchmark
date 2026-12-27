@@ -7,7 +7,8 @@ import * as THREE from "three";
 import { modelMeshes, own, remember } from "/drawn.js";
 import { GLAZED_MAX_OPACITY } from "/constants.js";
 import { invalidate } from "/frame.js";
-import { view } from "/renderer.js";
+import { renderer, view } from "/renderer.js";
+import { notCut, withRim } from "./window.js";
 
 const { attribute } = THREE.TSL;
 const PLAIN = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "alphaMap", "aoMap", "bumpMap", "displacementMap", "lightMap"];
@@ -68,29 +69,45 @@ function kindOf({ material, geometry }) {
 
 const materials = new Map();
 
-/** One material for all models of a kind: each new one costs the graphics card some 100 ms before the first picture. */
+/** Two materials for all models of a kind, without and with the window of window.js: each new one costs the graphics card some 100 ms before the first picture. */
 function materialFor(kind, { side, transparent, opacity, depthWrite }) {
   if (!materials.has(kind)) {
-    const material = new THREE.MeshStandardNodeMaterial({ side, transparent, opacity, depthWrite });
-    material.colorNode = attribute("paint", "vec4").xyz;
-    material.roughnessNode = attribute("paint", "vec4").w;
-    material.emissiveNode = attribute("glow", "vec4").xyz;
-    material.metalnessNode = attribute("glow", "vec4").w;
-    materials.set(kind, material);
+    const [plain, cut] = [0, 1].map(() => {
+      const material = new THREE.MeshStandardNodeMaterial({ side, transparent, opacity, depthWrite });
+      material.colorNode = attribute("paint", "vec4").xyz;
+      material.roughnessNode = attribute("paint", "vec4").w;
+      material.emissiveNode = attribute("glow", "vec4").xyz;
+      material.metalnessNode = attribute("glow", "vec4").w;
+      return material;
+    });
+    cut.colorNode = withRim(plain.colorNode);
+    cut.maskNode = notCut;
+    materials.set(kind, { plain, cut });
   }
   return materials.get(kind);
+}
+
+/** A mesh with a picture on it stays alone, and gets the window, too: else a label would hang in the air where its machine is cut open. */
+function withWindow(mesh) {
+  const [plain, cut] = [0, 1].map(() => renderer.library.fromMaterial(mesh.material.clone()));
+  if (!plain) return;
+  cut.maskNode = notCut;
+  mesh.userData.twins = { plain, cut };
+  mesh.material = mesh.userData.lit = plain;
 }
 
 function merge(built) {
   const groups = new Map();
   for (const mesh of built.meshes) {
     const kind = kindOf(mesh);
+    if (!kind) withWindow(mesh);
     if (kind) groups.set(kind, [...(groups.get(kind) ?? []), mesh]);
   }
   for (const [kind, meshes] of groups) {
     const first = meshes[0];
     const { side, transparent, opacity, depthWrite } = first.material;
-    const material = materialFor(kind, first.material);
+    const twins = materialFor(kind, first.material);
+    const material = twins.plain;
     const key = meshes.map(({ geometry, material }) => `${geometry.uuid} ${material.color.getHex()}`).join();
     if (!shapes.has(key)) shapes.set(key, shapeOf(meshes));
     const mesh = first.count === 1 ? new OnlyOne(shapes.get(key), material) : new THREE.InstancedMesh(shapes.get(key), material, Math.max(first.count, SHARED_FROM));
@@ -100,6 +117,7 @@ function merge(built) {
       at: [ITSELF], // its corners already stand where the file has them
       instances: first.userData.instances,
       lit: material,
+      twins,
       asModelled: { transparent, opacity, depthWrite, color: 0xffffff, glazed: transparent && opacity <= GLAZED_MAX_OPACITY },
     });
     own(built, mesh); // not the material: it serves all models

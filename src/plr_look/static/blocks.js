@@ -11,6 +11,7 @@ import { onChange } from "/live.js";
 import * as marks from "/marks.js";
 import { shareProgram } from "./merge.js";
 import { isShaped } from "./pick.js";
+import { cutToo } from "./window.js";
 import { modelOf, sizeOf, world } from "/world.js";
 
 const BLOCK = 0xe6e9ec; // a machine that waits for its model
@@ -69,6 +70,7 @@ function prepare(entry) {
   else entry.look = flat ? "bare" : "block";
   looks[entry.modelIndex] = entry.look;
   for (const part of [mesh, ...entry.overlays]) shareProgram(part);
+  if (!ground && !MOVING_PARTS.has(model.category)) cutToo(entry); // what the pipetting robot moves stays whole: it is what one looks at
   // Also for the box of a model that is still on its way, or that is too small in the picture to be drawn as a model.
   if (!known && !ground && !isVessel && model.appearance?.color === undefined) mesh.material.color.setHex(Math.min(...sizeOf(model)) < SLIM ? FRAME : BLOCK);
   if (entry.look !== "block") return;
@@ -88,6 +90,9 @@ function keep(entry) {
   }
   if (shutIn) for (const part of [mesh, ...overlays]) part.visible = false;
   else if (!mesh.visible && entry.detailVisible) for (const part of [mesh, ...overlays]) part.visible = !part.userData.planOnly;
+  // A model that is too small in the picture is drawn as its box. In a new scene, and from straight above, the viewer hides that box again: then
+  // neither is there, and a full rack of tips looks empty from the first plate that is brought in.
+  if (entry.modelDrawn && entry.standsIn && !mesh.material.visible) mesh.material.visible = true;
   if (look !== "block") return;
   const { material } = mesh;
   let changed = false;

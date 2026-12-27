@@ -44,18 +44,32 @@ class View:
     from_: Point = (-0.45, -1, 0.7)
 
 
+@dataclass(frozen=True)
+class LookInto:
+    """The menu shows not the machine from outside, but these `parts` of it and what moves `above` them (mm), as on the deck of a pipetting
+    robot. Everything that is more than `keep` mm nearer to the camera than their middle is cut open: a hood, a rack in front."""
+    parts: Sequence[str]
+    from_: Point
+    above: float = 0
+    keep: float = 300
+
+
 def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]] = None, sides: Optional[Dict[str, Point]] = None,
                 furniture: Sequence[str] = ("stand", "rail"),
-                follow_from: Point = (-0.5, 0, 1)) -> Addon:
+                follow_from: Point = (0.55, 0.1, 1),
+                look_into: Optional[Dict[str, LookInto]] = None) -> Addon:
     """The page begins with the view `start`. All machines of the tree are in a menu beside it.
 
     `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
     without it, in front of the machine. The camera goes a little further round when something stands in the way.
     `furniture`: categories of resources that stand in the room and are no machines.
-    `follow_from`: the direction of the camera when it begins to follow the plate; from above no rack stands in the way.
+    `follow_from`: the direction of the camera when it begins to follow the plate; what stands in the way is cut open.
+    `look_into`: a machine -> what to show in it.
     """
     settings = {"start": {"name": start.name, "box": start.box, "from": start.from_}, "names": dict(names or {}),
-                "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from}
+                "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
+                "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
+                              for name, one in (look_into or {}).items()}}
     return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 
@@ -63,11 +77,11 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
 LANDMARKS: Dict[str, List[str]] = {
     "/": ['id="home-button"', "<main>", '"three"'],
     "/app.js": ["plrViewer", "resources: () =>"],
-    "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn"],
+    "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn", "entry.standsIn = fills"],
     "/models.js": ["for (const mesh of built.meshes) {", "remember(index, mesh, slot, mesh.userData.at)", "mesh.userData.asModelled = "],
     "/boxes.js": ["entry.modelIndex = ", "entry.instances = ", "edges: ", "overlays: "],
     "/frame.js": ["view.userData.roomEnvironment", "for (const prepare of preparers) prepare();", "renderer.render(view, cameraNow())"],
     "/live.js": ['kind: "moves"'],
     "/marks.js": ["floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
-    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync("]}
+    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

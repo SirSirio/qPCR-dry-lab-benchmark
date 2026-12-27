@@ -115,8 +115,10 @@
 
 /* A smaller window: first the name of the scene goes, then the words that only explain. */
 body.lab-panel #source-filename { flex: 0 1 auto; margin-right: 0; }
-@media (max-width: 1350px) {
+@media (max-width: 1500px) {
   body.lab-panel #source-filename, body.lab-panel #status-label, .lab-speed > span { display: none; }
+}
+@media (max-width: 1350px) {
   .lab-current { flex-basis: 170px; }
   #lab-workflow { width: 260px; }
 }

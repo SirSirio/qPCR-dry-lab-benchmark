@@ -11,6 +11,7 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 | `prepare.js` | Holds the picture back until all models are here and all programs of the graphics card are built |
 | `pick.js`, `click.js` | What is under the mouse, by the drawn shape; one click selects it |
 | `merge.js` | Makes one thing to draw out of the many meshes of a model |
+| `window.js`, `cut.js` | A window through what stands in the way: for the picture, and the same rule for the mouse |
 | `views.js`, `sight.js` | The first view, the menu of all machines, and the search for a side from which nothing stands in the way |
 
 ## Decisions
@@ -32,6 +33,13 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   in the middle of the first movement. Now the page says "Preparing the picture ..." for some seconds, and then nothing stands still.
 - **Follow the plate** is a choice in the menu and off at first. It goes along with the plate that was moved last. While somebody holds the
   mouse button, and for 1.5 s after that, the camera stays where it is.
+- **What stands in the way is cut open.** In a full room no side is free: the best of 22 cameras saw a moving plate 69 % of the time. So all that
+  stands between the camera and the thing it looks at is left out. For the plate that is a round window with a thin blue line, so nobody takes it for a
+  hole in the machine. For a machine from the menu and for the place of a collision it is the whole picture. The camera need not jump to look for a free
+  side, and the mouse goes through the window, too. Shadows stay whole. The plate is seen 92 to 93 % of the time now (31 and 48 % before); the rest is
+  inside closed machines.
+- **A pipetting robot is shown from inside** (`LookInto` in `look.py`): its tips, its plates and the channels above them, and not its hood.
+- **After a reload** the page shows the same entry of the menu again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
 - **Shadows are drawn again only when something has moved**, at most 11 times a second. Turning the view does not draw them again.
 - **The same look on every step of quality.** On a slow computer the viewer lowers its quality by itself, and on the last step it takes the
@@ -57,9 +65,13 @@ Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an int
   to 43 frames per second at 1920 x 1080.
 - With all that, on a quiet laptop with an integrated graphics chip and the arm in motion: 57 to 60 frames per second at 1400 x 850. At
   1920 x 1080 the graphics chip reaches 43 with all points; so there the page draws 0.85 of a pixel in each direction while something moves, and reaches about 50.
+- **A material that can leave out points** costs about 7 ms at 1920 x 1080, also when nothing is left out, because the graphics card cannot know early what
+  is hidden. So each model has two materials, and wears the one with the window only while the window reaches it. Following the plate: 52 frames per
+  second at 1400 x 850, 35 at 1920 x 1080.
 - The shadow costs about 6 ms of the graphics chip. For the reflections, the two weak lights and the floor no cost could be measured.
 
 ## Known limits
 
+- Moving parts of a pipetting robot (its beam, the channels) are never cut open: they are what one looks at there.
 - Two machines of the same kind share the lines of what is inside them, so a plan from above may show those of the second one, too.
 - The shadow picture covers the whole room with 2048 x 2048 points: about 3 mm for each in our room, coarser in a large hall.

@@ -86,10 +86,15 @@ async function build(renderer, view, camera, drawn) {
     show(part, "frustumCulled", false);
     if (later.has(part)) show(part, "visible", true);
   });
+  const { wear } = await import("./window.js"); // not at the top: it loads modules of the viewer, see plr_look.js
   const before = renderer.getRenderTarget();
-  renderer.setRenderTarget(renderer._getFrameBufferTarget());
-  const built = renderer.compileAsync(view, camera);
-  renderer.setRenderTarget(before);
+  const built = [];
+  for (const cut of [true, false]) { // also with the window, or the picture would stand still when it opens for the first time
+    for (const { meshes } of drawn.modelMeshes) for (const mesh of meshes) wear(mesh, cut);
+    renderer.setRenderTarget(renderer._getFrameBufferTarget());
+    built.push(renderer.compileAsync(view, camera));
+    renderer.setRenderTarget(before);
+  }
   for (const [thing, name, value] of changed.reverse()) thing[name] = value;
-  await built;
+  await Promise.all(built);
 }
