@@ -1429,3 +1429,8 @@ numbers called "measured" that were not, and a check that did not know the plate
 The models also showed that the room was partly wrong: six hand-over places were 5 to 73 mm off. The machines were moved, so that the arm's checked ways could stay. All machines, racks, the container and the arm now stand in one simulated lab
 and move while they work. At the end a critic used the whole lab like its owner: hand-overs and machines were praised, the first five minutes were not (the first view hid the arm, a harmless remark painted a robot orange, a click took the rack
 and not the machine). All of that is repaired. The lab is merged into `13-cell-workcell`: 1324 tests pass. Still open: machines never fail in this version, and after a collision the run is over. That is the next plan.
+
+**The third pass, 5:00.** The pipetting robot now shows its work: the eight channels fetch tips, draw, give, and throw the tips away, at the places named in the experiment. The way between the places is ours, not PyLabRobot's.
+To see it brought a real mistake to light: in `sample_and_read` the plate stood turned by 180 degrees on the robot, so the program's A1 was H12. The example is corrected, and a plate that stands turned gets a remark.
+The robot's gripper joined the collision check, which found two more: it could meet the arm at `robot.out`, and in room F it carried a plate through a rim of the picture reader. Both are repaired. 1347 tests pass, and 35 long ones.
+Not checked yet: collisions of the channels, and of the gripper inside the robot. Tips never run out.
