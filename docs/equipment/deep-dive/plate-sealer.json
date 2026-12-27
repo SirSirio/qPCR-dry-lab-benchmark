@@ -7,49 +7,38 @@
       "value": 230,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf specifications"
+      "source": "Azenta user manual 347598 Rev. E specifications"
     },
     "d": {
       "value": 507,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf specifications"
+      "source": "Azenta user manual 347598 Rev. E specifications"
     },
     "h": {
       "value": 276,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf specifications"
+      "source": "Azenta user manual 347598 Rev. E specifications"
     },
     "w_body": {
-      "value": 222,
+      "value": 223,
       "unit": "mm",
       "label": "measured",
-      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; base pan"
-    },
-    "d_body": {
-      "value": 500,
-      "unit": "mm",
-      "label": "measured",
-      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; base pan"
-    },
-    "h_body": {
-      "value": 263,
-      "unit": "mm",
-      "label": "measured",
-      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; enclosure side"
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27"
     },
     "d_tray_out": {
-      "value": 672,
-      "unit": "mm",
-      "label": "estimate",
-      "source": "507 + 165"
-    },
-    "tray_projection": {
-      "value": 165,
+      "value": 676,
       "unit": "mm",
       "label": "measured",
-      "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; carrier slide joint, 165 mm outward"
+      "source": "507 + 169, corrected 2026-12-27"
+    },
+    "tray_projection": {
+      "value": 169,
+      "unit": "mm",
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27",
+      "uncertainty": 1.5
     },
     "h_glb": {
       "value": 283.9,
@@ -58,10 +47,10 @@
       "source": "https://github.com/PyLabRobot/pylabrobot/pull/1484 azenta_a4s.glb; the roll sticks out at the top"
     },
     "h_large_roll": {
-      "value": 334,
+      "value": 393,
       "unit": "mm",
-      "label": "estimate",
-      "source": "roll centre at z 202 in the GLB plus half of the largest roll, 265 mm"
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27; with a roll of 250 mm, which also reaches 91 mm behind the back"
     }
   },
   "weight_kg": {
@@ -69,13 +58,13 @@
       "value": 27,
       "unit": "kg",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; without roll"
+      "source": "Azenta user manual 347598 Rev. E; without roll"
     },
     "roll": {
       "value": null,
       "unit": "kg",
       "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     }
   },
   "clearance_mm": {
@@ -83,13 +72,13 @@
       "value": 300,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.9; rear included"
+      "source": "Azenta user manual 347598 Rev. E p.9; rear included"
     },
     "cables": {
       "value": null,
       "unit": "mm",
       "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     }
   },
   "utilities": {
@@ -97,85 +86,85 @@
       "value": 100,
       "unit": "VAC",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "voltage_high": {
       "value": 240,
       "unit": "VAC",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "power_max": {
       "value": 700,
       "unit": "W",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "fuse": {
       "value": 8,
       "unit": "A",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "compressed_air": {
       "value": 0,
       "unit": "bar",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; electric motors, no air inlet"
+      "source": "Azenta user manual 347598 Rev. E; electric motors, no air inlet"
     },
     "co2": {
       "value": 0,
       "unit": "bar",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; none"
+      "source": "Azenta user manual 347598 Rev. E; none"
     },
     "noise": {
       "value": null,
       "unit": "dB(A)",
       "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, command manual, brochure"
+      "source": "Azenta user manual 347598 Rev. E, command manual, brochure"
     },
     "steady_heat": {
       "value": null,
       "unit": "W",
       "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, brochure"
+      "source": "Azenta user manual 347598 Rev. E, brochure"
     },
     "room_t_min": {
       "value": 10,
       "unit": "°C",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "room_t_max": {
       "value": 30,
       "unit": "°C",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "seal_t_min": {
       "value": 100,
       "unit": "°C",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "seal_t_max": {
       "value": 195,
       "unit": "°C",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; the command manual allows 50 to 200"
+      "source": "Azenta user manual 347598 Rev. E; the command manual allows 50 to 200"
     },
     "seal_time_min": {
       "value": 0.1,
       "unit": "s",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "seal_time_max": {
       "value": 10,
       "unit": "s",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "baud": {
       "value": 19200,
@@ -198,53 +187,55 @@
   },
   "handover": {
     "plate_seat_z": {
-      "value": 80,
+      "value": 78.3,
       "unit": "mm",
-      "label": "estimate",
-      "source": "working assumption for the layout. No open source gives it. Measure it on a real machine"
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27; bare tray, plates of 34 to 53 mm",
+      "uncertainty": 1.5
     },
     "carrier_z": {
       "value": null,
       "unit": "mm",
       "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "guide_top_z": {
-      "value": null,
+      "value": 85.5,
       "unit": "mm",
-      "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27; eight lugs 7.2 above the seat"
     },
     "plate_centre_in_front_of_face": {
-      "value": 90,
+      "value": 94,
       "unit": "mm",
-      "label": "estimate",
-      "source": "165 mm tray projection, minus half a plate (64), minus about 11 for the tray rim. Measure it on a real machine"
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27",
+      "uncertainty": 3
     },
     "guide_free_zone": {
-      "value": null,
+      "value": 50,
       "unit": "mm",
-      "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27; 50 mm between the lugs on the long sides, 31 on the short sides"
     },
     "orientation": "long side of the plate points away from the machine (portrait)",
     "plate_h_min": {
       "value": 4,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "plate_h_max": {
       "value": 53,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf; the web page says 60"
+      "source": "Azenta user manual 347598 Rev. E; the web page says 60"
     },
     "no_adapter_from": {
       "value": 34,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "Azenta user manual 347598 Rev. E"
     },
     "workcell_plate_h": {
       "value": 44.24,
@@ -443,6 +434,13 @@
         "label": "code",
         "source": "prototypes/container-room/layoutd.py:6"
       }
+    },
+    "plate_seat_z_adapter_b": {
+      "value": 109,
+      "unit": "mm",
+      "label": "estimate",
+      "source": "src/plr_models/a4s_sealer/NOTES.md: cameras fitted to ten photos, corrected 2026-12-27; flat plates of 4 to 20 mm on adapter B; sum of measured parts",
+      "uncertainty": 3
     }
   },
   "timings_s": {
@@ -456,13 +454,13 @@
       "value": null,
       "unit": "s",
       "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, brochure"
+      "source": "Azenta user manual 347598 Rev. E, brochure"
     },
     "tray_move": {
-      "value": null,
+      "value": 3.1,
       "unit": "s",
-      "label": "not found",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf, command manual"
+      "label": "measured",
+      "source": "src/plr_models/a4s_sealer/NOTES.md, maker's video, 232 mm at 75 mm/s, corrected 2026-12-27"
     },
     "press_gas_permeable": {
       "value": 2,
@@ -474,7 +472,7 @@
       "value": 1,
       "unit": "s",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf p.7, recorded screen"
+      "source": "Azenta command manual 357454 Rev. D p.7, recorded screen"
     },
     "driver_status_interval": {
       "value": 2,
@@ -510,7 +508,7 @@
       "value": 3600,
       "unit": "s",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.36"
+      "source": "Azenta user manual 347598 Rev. E p.36"
     }
   },
   "pylabrobot": {
@@ -565,13 +563,7 @@
       "label": "measured",
       "source": "own reader"
     },
-    "movable_nodes": "six named joint nodes, but empty: moving them moves nothing",
-    "tray_travel": {
-      "value": 165,
-      "unit": "mm",
-      "label": "measured",
-      "source": "JOINT_Plate_carrier_slide limits"
-    }
+    "movable_nodes": "six named joint nodes, but empty: moving them moves nothing"
   },
   "peeler": {
     "name": "Azenta XPeel",
@@ -580,25 +572,25 @@
       "value": 373.9,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+      "source": "Azenta XPeel manual 440140 Rev. AJ"
     },
     "d": {
       "value": 637.8,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+      "source": "Azenta XPeel manual 440140 Rev. AJ"
     },
     "h": {
       "value": 373.4,
       "unit": "mm",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+      "source": "Azenta XPeel manual 440140 Rev. AJ"
     },
     "weight": {
       "value": 35,
       "unit": "kg",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/440140-Xpeel-Manual.pdf"
+      "source": "Azenta XPeel manual 440140 Rev. AJ"
     },
     "transport": "RS-232, 9600 baud, 8N1",
     "pylabrobot": "full; use main (fix #1473)"
@@ -615,7 +607,7 @@
       "tell_apart": "Code 06 and a flat temperature curve. A stale buffer (F14) shows no curve at all",
       "recovery": "Stop using the sealer. Heater off, call service. Keep the plate on another station",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64 (codes); a4s.py:235"
+      "source": "Azenta user manual 347598 Rev. E p.64 (codes); a4s.py:235"
     },
     {
       "id": "heater-too-hot",
@@ -628,7 +620,7 @@
       "tell_apart": "The two digits in the message",
       "recovery": "Take the plate away if the tray is out. Power off, call service",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64"
+      "source": "Azenta user manual 347598 Rev. E p.64"
     },
     {
       "id": "tray-does-not-close",
@@ -641,7 +633,7 @@
       "tell_apart": "03 = closing, 04 = opening. The arm must be out",
       "recovery": "Arm away, look, remove the obstacle, `system_reset()`, `open()`",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64; exception seen in the stand-in run"
+      "source": "Azenta user manual 347598 Rev. E p.64; exception seen in the stand-in run"
     },
     {
       "id": "tray-does-not-open",
@@ -654,7 +646,7 @@
       "tell_apart": "The open bit stays 0",
       "recovery": "Heater off first, because the block is just above the plate. A person frees it",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64"
+      "source": "Azenta user manual 347598 Rev. E p.64"
     },
     {
       "id": "block-stuck",
@@ -667,7 +659,7 @@
       "tell_apart": "Heater-up bit 0, heater-down bit 1",
       "recovery": "**Heater off at once** and note the time: the cells are warming. A person frees the plate",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64; exception seen in the stand-in run"
+      "source": "Azenta user manual 347598 Rev. E p.64; exception seen in the stand-in run"
     },
     {
       "id": "motor-overcurrent",
@@ -680,7 +672,7 @@
       "tell_apart": "09 or 10 instead of 02, 03, 04",
       "recovery": "Power off, remove the jam, check the plate height. Service if it returns",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf p.64"
+      "source": "Azenta user manual 347598 Rev. E p.64"
     },
     {
       "id": "film-out",
@@ -693,7 +685,7 @@
       "tell_apart": "Count the seals yourself (5000 per 610 m roll). Print `warning_code`",
       "recovery": "A person loads a new roll at the screen. Then check the plate: is there a seal or not?",
       "label": "estimate",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.59-63 (texts); the wire part is a guess"
+      "source": "Azenta user manual 347598 Rev. E pp.59-63 (texts); the wire part is a guess"
     },
     {
       "id": "no-plate",
@@ -706,7 +698,7 @@
       "tell_apart": "Same exception as F07. Ask the arm: did the gripper feel a plate?",
       "recovery": "Person presses OK, removes the loose film from the tray, then retry",
       "label": "estimate",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.59-63 (texts); the wire part is a guess"
+      "source": "Azenta user manual 347598 Rev. E pp.59-63 (texts); the wire part is a guess"
     },
     {
       "id": "inspection-door-open",
@@ -719,7 +711,7 @@
       "tell_apart": "The screen text. The clean-door bit (8) may change",
       "recovery": "Close the door, switch off and on, `setup()` again, heat again",
       "label": "estimate",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.59-63 (texts); the wire part is a guess"
+      "source": "Azenta user manual 347598 Rev. E pp.59-63 (texts); the wire part is a guess"
     },
     {
       "id": "plate-rotated",
@@ -732,7 +724,7 @@
       "tell_apart": "Barcode side, camera, or a marker well in the reader",
       "recovery": "Correct the plate map, or turn the plate. No need to unseal",
       "label": "estimate",
-      "source": "no orientation key is described in https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf"
+      "source": "no orientation key is described in Azenta user manual 347598 Rev. E"
     },
     {
       "id": "partial-seal",
@@ -758,7 +750,7 @@
       "tell_apart": "Read the film number at loading and store it in the program",
       "recovery": "Open or pierce the seal as soon as possible, move the cells to a breathing cover",
       "label": "estimate",
-      "source": "No film-type field exists in https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf"
+      "source": "No film-type field exists in Azenta command manual 357454 Rev. D"
     },
     {
       "id": "command-rejected",
@@ -771,7 +763,7 @@
       "tell_apart": "Look for `*N` or `*X` in the log of the bytes",
       "recovery": "Check the values before sending: time 0.1 to 10 s. Wait for idle, send again",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/357454-Microplate-Sealer-Integration-Mode-Command.pdf (answers); effect seen in the stand-in run"
+      "source": "Azenta command manual 357454 Rev. D (answers); effect seen in the stand-in run"
     },
     {
       "id": "stale-status",
@@ -797,7 +789,7 @@
       "tell_apart": "Temperature about 100 °C, nobody asked for it",
       "recovery": "Switch power saving off at the screen, or set the temperature again after emptying the buffer (F14)",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf pp.36-37"
+      "source": "Azenta user manual 347598 Rev. E pp.36-37"
     },
     {
       "id": "cut-seal-on-tray",
@@ -810,7 +802,7 @@
       "tell_apart": "Camera, or the plate sits too high for the arm",
       "recovery": "Remove the film before the next plate",
       "label": "published",
-      "source": "https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf (tray and warning sections)"
+      "source": "Azenta user manual 347598 Rev. E (tray and warning sections)"
     },
     {
       "id": "cable-lost",
@@ -869,7 +861,7 @@
     "What does the machine send for film empty, no plate and inspection door? Warning numbers are not in the public manuals",
     "Does GS close and open the tray by itself, and which state follows (0 or 4)?",
     "Does the remote close command cut a film, as the touch screen does?",
-    "Heat-up time, tray time, noise, steady heat, weight of a full roll",
+    "Heat-up time, noise, steady heat, weight of a full roll",
     "Meaning of bit 1024, of the last two T fields, of 005 in the D frame and of the C frame",
     "Polarity of the seal-roll bit: 0 in both healthy examples",
     "Does the 300 mm rule of the maker allow less at the sides?",

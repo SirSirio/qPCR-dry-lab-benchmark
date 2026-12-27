@@ -530,6 +530,9 @@ It stands off the wall, because at the wall its plate would be beyond the arm.
 The rail gives shoulder positions from x = 546 to 2546 mm. The arm can turn from wall to wall at every position of the rail; the extended arm only at x = 2146-2546. **So take the standard arm.**
 We checked the end positions and the turn, not every path between them.
 
+Correction 2026-12-27: this check used older hand-over places. Measured since then: Cytation 5 8 mm nearer to the housing and 28 mm to the side, MicroSpin 35 mm deeper. The table was not calculated again;
+the later rooms F and G are checked with every way of the arm (`src/cell/rooms`).
+
 **Which rail?** (`measured`)
 
 | Rail | Result |
@@ -542,12 +545,12 @@ We checked the end positions and the turn, not every path between them.
 
 | Station | Plate height | From |
 |---|---|---|
-| MicroSpin | 645 mm | frame 400 + 245 (`estimate`) |
+| MicroSpin | 652 mm | frame 400 + 252 (`measured`, corrected 2026-12-27, see [microspin.md](microspin.md)) |
 | Cytomat station | 814 mm | stand 600 + 214 (`published`) |
-| Cytation 5, tray out | 1016 mm | shelf 900 + 116 (3D file, not verified) |
+| Cytation 5, tray out | 1089 mm | shelf 900 + 189 (`measured`, corrected 2026-12-27, see [plate-reader.md](plate-reader.md)) |
 | STARlet, nest on its left | 1088 mm | table 823 + 265 (`estimate`, normal plate height on the deck) |
 
-With 15 mm below and 50 mm above for the lifting move (`estimate`), the fingers must cover **630 to 1138 mm**, a range of 508 mm.
+With 15 mm below and 50 mm above for the lifting move (`estimate`), the fingers must cover **637 to 1139 mm**, a range of 502 mm (corrected 2026-12-27).
 
 | Arm travel | Rail on | Fingers reach | Column top | Covers the range |
 |---|---|---|---|---|
@@ -561,7 +564,7 @@ With 15 mm below and 50 mm above for the lifting move (`estimate`), the fingers 
 - **Choose 1160 mm of travel, with the rail on the floor.** It reaches 143 to 1303 mm, and the column top is at 1552 mm.
 - 750 mm works only if the rail stands on a beam 245 to 502 mm high. People cannot step over that easily.
 - 400 mm is shorter than the range itself, so it never works.
-- A machine on a shelf at 1100 mm (the free place above the MicroSpin) is still reachable. The Cytation shelf can go up to 1137 mm. A tray at 1500 mm needs a beam of about 250 mm under the 1160 mm arm.
+- A machine on a shelf at 1100 mm (the free place above the MicroSpin) is still reachable. The Cytation shelf can go up to 1064 mm (corrected 2026-12-27). A tray at 1500 mm needs a beam of about 250 mm under the 1160 mm arm.
 - That explains why such a column often ends close to the ceiling. Ours could rise by 796 mm before it meets the duct zone.
 
 **Centrifuge and microscope.** Do not put them in the same rack. A tall aluminium frame bends and passes shaking on (`estimate`); the Cytation manual asks for a place without vibration (`published`).
@@ -610,7 +613,7 @@ The free floor is not a normal walkway:
 
 **Weak points**
 
-- *MicroSpin.* Its plate seat lies about 95 mm behind the front (`estimate`). The gripper is short, so the wrist stops 45 mm before the front, while the arm is 57 mm wide on each side of it.
+- *MicroSpin.* Its plate seat lies 130 mm behind the front (`measured`, corrected 2026-12-27; the check above used 95). The gripper is short, so the wrist stops only 10 mm before the front, while the arm is 57 mm wide on each side of it.
   Arm and housing could touch. With PyLabRobot's 162 mm it would just pass. Longer fingers may be needed. Measure this first.
 - *STARlet.* The iSWAP (its own plate gripper) puts the plate on a nest 97 mm outside its left wall. The 24 deep-well plate is 44 mm high, above Hamilton's 43 mm limit (see the STAR report).
 - *Software.* In PyLabRobot main, picking from a taught station on an arm with a rail raises `NotImplementedError` (`code`, `precise_flex/driver/features/arm.py:439-442`), and by our project README the rail does not work in its simulator.
@@ -741,7 +744,7 @@ We read the code; we did not run any driver against a simulated room fault, beca
 ## 10. Open questions and sources
 
 1. Which Cytomat exactly? Layout D assumes the C450-LiN, bench version, 905 mm high. Another version changes the hand-over height.
-2. PF400 at the MicroSpin: does the wrist touch the housing? The distance from wrist to plate is 140 mm in the manual and 162 mm in PyLabRobot; the seat depth is an estimate.
+2. PF400 at the MicroSpin: does the wrist touch the housing? The distance from wrist to plate is 140 mm in the manual and 162 mm in PyLabRobot; the seat depth is 130 mm (measured in pictures, 2026-12-27).
 3. How much space behind it and how much power does the MicroSpin need?
 4. PF400: width of the gripper (100 mm used) and height of the arm above the fingers (215 mm used, read off a drawing) are estimates. Paths between stations are not checked.
 5. Is 711 mm over a rail accepted for a room that people enter only while the arm is stopped?

@@ -119,22 +119,25 @@ CHO = Chinese hamster ovary cells, the usual cells for making antibodies.
 | Hand-over point | the seat of the presented bucket, at the front opening | `measured`, videos [S6] [S7] |
 | Orientation | long side of the plate faces the front, left to right | `measured`, videos |
 | How the maker's arm grips | two fingers on the **short** sides, plate about level | `measured`, videos |
-| Opening width | about 170 mm (150-185) | `estimate`, below |
-| Height of the lower edge of the opening | about 245 mm (±20) above the base | `estimate`, below |
-| Height of the seat | about 245 mm (±20). A thin plate stands just above the lower edge | `estimate`, below |
-| Seat centre, distance from the front of the body | about 75-115 mm | `estimate`: the 3D file puts it at 77.5 mm; no maker value |
+| Opening width | 174 mm outside, 167 mm between the inner walls | `measured` (±3), corrected 2026-12-27, [model notes](../../../src/plr_models/microspin/NOTES.md) |
+| Height of the lower edge of the opening | 256 mm above the base. **A black lip behind it stands at 260 mm** | `measured` (±2), corrected 2026-12-27, same |
+| Height of the seat | **252 mm**, 129 below the top of the cover. So the seat lies 8 mm **below** the lip. Up to 263 above the table if the published 381 mm leaves out part of the feet | `measured` (±1.5), corrected 2026-12-27, same |
+| Seat centre, distance from the front of the body | **130 mm** | `measured` (±4), corrected 2026-12-27, same. The 3D file of PR 1484 (77.5 mm) is wrong |
 | Plate height limit | 65 mm | `published` [S1] |
 | Lid | not stated by the maker. **Take a loose lid off**: it adds height and mass and nothing holds it | `estimate` |
 | Exact coordinates | not found. On a real machine the arm must be taught | `not found` |
 
-How the estimates were made. In the maker's render of the open machine, the opening takes 36 % of the body height, about 135 mm of 381. Its two edges are about 50° apart on a 203 mm radius, which gives about 170 mm. In the front video the plate (127.76 mm) gives a scale for the opening of 150-170 mm.
+**Way in and out** (2026-12-27, [model notes](../../../src/plr_models/microspin/NOTES.md)): level, with the underside of plate and fingers at 264 mm or more; at the seat centre straight down; the same way back. Straight
+fingers cannot hold a flat plate (14 mm) on the seat: they would stand in the lip. Fingers that hang below the hand can.
+
+How the first estimates (170, 245 and 75-115 mm) were made, before the measurement. In the maker's render of the open machine, the opening takes 36 % of the body height, about 135 mm of 381. Its two edges are about 50° apart on a 203 mm radius, which gives about 170 mm. In the front video the plate (127.76 mm) gives a scale for the opening of 150-170 mm.
 
 **Which way in?**
 
 - **From the front:** a SCARA arm (an arm that moves in a flat plane, such as the PF400) pushes the plate in level, then lowers it. The maker's video shows this [S6].
 - **From the top:** an arm that comes straight down. The maker's "top" video still shows a SCARA arm that comes from the front, over the edge, and then down [S7].
 - **For our PF400: use the front.** The gripper must hold the short sides, or a turning station is needed first. Check this against the PF400 report.
-- **Hamilton iSWAP:** not verified. The machine would have to stand inside the reach of the gripper beside the deck. The working height of 245 mm and the walls of the opening make this doubtful (`estimate`).
+- **Hamilton iSWAP:** not verified. The machine would have to stand inside the reach of the gripper beside the deck. The working height of 252 mm and the walls of the opening make this doubtful (`estimate`).
 
 The two buckets use the **same** hand-over point. Load bucket 1, send `open 2`, load bucket 2. The arm must be out of the opening before every `open`, `home` and `spin`, because the door and rotor move. **No software check exists for this.**
 
@@ -297,7 +300,7 @@ So the recovery text in backend.py:450-452 cannot work on the connection that ha
 
 | Action | Time | Label |
 |---|---|---|
-| Door slides open or closed | about 0.5 s | `measured` in the videos at 10 frames/s, if they play at real speed |
+| Door slides open or closed | about 0.7 s (corrected 2026-12-27) | `measured` in the videos at 10 frames/s, if they play at real speed |
 | `open n` complete (turn, lock, door) | not found. Placeholder 4 s | `estimate`: under the driver limit of 60 s |
 | `home` | not found. Placeholder 15 s | `estimate`: under the driver limit of 120 s |
 | Brake, 1000 g, 20 % | about 7 min | `code`, tested on the real machine, backend.py:129-133 |
@@ -499,7 +502,7 @@ Wrapping (a relay in front of the mock) is good only for network faults: late, c
 | Command | Steps |
 |---|---|
 | `home` | refuse if latched; close door; turn slowly to zero; `homed = True` |
-| `open n` | refuse if latched or not homed; unlock nest; turn to n (positions 4096 counts apart if 8192 counts = one turn, which is itself a guess from line 681); lock nest; slide door 0.5 s |
+| `open n` | refuse if latched or not homed; unlock nest; turn to n (positions 4096 counts apart if 8192 counts = one turn, which is itself a guess from line 681); lock nest; slide door 0.7 s |
 | `spin g a d t` | check values; close and lock door; speed up; check balance; hold; brake; wait for sensor; `OK!` |
 | `abort` | set latch at once; answer at once; rotor slows down on its own |
 | `status` | wait until `rpm == 0` **and** the sensor is good |
@@ -537,18 +540,21 @@ File: `pylabrobot/legacy/centrifuge/highres/resource_model/HighRes Biosolutions 
 
 ### Build it from simple shapes
 
+**Corrected on 2026-12-27.** The model in `src/plr_models/microspin` replaces this table; its numbers are `measured` ([model notes](../../../src/plr_models/microspin/NOTES.md)). Body 400 mm across, the side vents make it 406; opening 81° wide
+from 256 mm up; the door opens by 147°, not 60°; bucket pins 70 mm from the axis, 298 mm high; plate seat at 252 mm, 70 mm in front of the axis.
+
 Origin: centre of the base, on the floor. X to the right, Y to the back, Z up. The front is at Y = -203. "Real" sizes are the outer size and R; the rest are estimates from the maker's pictures.
 
 | Part | Shape, mm | Parent, motion | Label |
 |---|---|---|---|
 | Base ring, dark blue | cylinder, diameter 406, Z 0-60 | fixed | `estimate` |
-| Body, white | hollow cylinder, diameter 406, wall 3, Z 60-373. Cut-out 50° wide at the front, from Z 245 up | fixed | diameter `published`, cut-out `estimate` |
+| Body, white | hollow cylinder, diameter 406, wall 3, Z 60-373. Cut-out 81° wide at the front, from Z 256 up | fixed | diameter `published`, cut-out `measured` |
 | Top, dark blue | disc, diameter 406, Z 373-381. Cut-out 170 wide at the front, narrower towards the centre, about 160 deep | fixed | `estimate` |
 | Chamber, black | hollow cylinder, diameter about 330, Z 150-365 | fixed | `estimate` |
-| **Door**, white | curved plate, radius 195, 54° wide, Z 243-370, plus a flat top part to the centre | turns about the **vertical centre axis**, 0° closed to about 60° open, 0.5 s | motion `published` [S4], angle `estimate` |
+| **Door**, white | curved plate, radius 195, 54° wide, Z 243-370, plus a flat top part to the centre | turns about the **vertical centre axis**, 0° closed to 147° (±3) open, 0.7 s | motion `published` [S4], angle `measured` |
 | **Rotor** | arm 180 × 40 × 20 at Z about 320, with a hub | turns about the vertical centre axis | `estimate` |
 | **Bucket 1, bucket 2** | U-shaped yoke and a floor plate 140 × 98 × 5 | child of the rotor; swings on a pin line parallel to the plate's long side; 0° at rest, 90° at speed | `estimate` |
-| Plate seat | empty node on the bucket floor, centre, Z about 245 | child of the bucket; the plate attaches here | `estimate` |
+| Plate seat | empty node on the bucket floor, centre, Z 252 | child of the bucket; the plate attaches here | `measured` |
 
 At 90° the bucket floor should be 119.78 mm from the axis. This fits if R is the bucket floor. With tan(angle) = g, the bucket is already at 89° at 60 g.
 

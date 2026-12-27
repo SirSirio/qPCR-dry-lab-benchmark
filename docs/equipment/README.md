@@ -127,11 +127,11 @@ Rated full or mostly, with no request for hardware testing. Machines from sectio
 
 ## Still missing
 
-- **Sizes.** `size_mm` in `equipment.json` is filled for nine machines, each with its source. Any
+- **Sizes.** `size_mm` in `equipment.json` is filled for twelve machines, each with its source. Any
   other machine needs a manufacturer's figure before it goes into a container layout.
 - **Where a robot hands over a plate** on each machine, needed to check that the arm can reach it.
-  Only the Cytomat 2 LiN has a published figure: at the rear, the plate centre sits 105 mm out,
-  654 mm up and 224.5 mm from one side. For every other machine the hand-over point would be our
-  own estimate, as it already is for the sealer and the qPCR machine in the current twin.
+  Corrected 2026-12-27. Published: Cytomat 2 LiN, bench version, 105 mm behind the rear, **214 mm** up, 252.5 mm from the left
+  (654 mm is the under-bench version), Cytomat 5 and 10, freezer STX44, IntelliXcap 96. Measured in public pictures: MicroSpin,
+  Cytation 5, Tecan Infinite, a4S sealer, BenchCel. All of them: `deep-dive/integration-3d.md` §4 and `deep-dive/layout-rules.md`.
 - **Reach beats floor space.** The PF400 arm cannot use its linear rail in simulation, so every
   machine must stand within about 730 mm of it. That, not the container, sets the layout.

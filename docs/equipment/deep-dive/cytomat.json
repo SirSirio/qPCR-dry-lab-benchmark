@@ -268,7 +268,8 @@
         "value": 252.5,
         "unit": "mm",
         "label": "published",
-        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf"
+        "source": "https://qa1-assets.thermofisher.cn/TFS-Assets/CMD/Specification-Sheets/ps-90629-cytomat-2-underbench-ps90629-en.pdf",
+        "note": "from the left of a person in front of the people's door. An arm behind the machine sees it 252.5 from the right"
       },
       "y": {
         "value": 616,
@@ -446,10 +447,10 @@
       "note": "same figure used"
     },
     "gate_move": {
-      "value": 1.5,
+      "value": 1.0,
       "unit": "s",
-      "label": "estimate",
-      "source": "share of the 12 s"
+      "label": "measured",
+      "source": "src/plr_models/cytomat/NOTES.md, Thermo video of the C-LiN series, corrected 2026-12-27"
     },
     "travel": {
       "value": 2.5,
