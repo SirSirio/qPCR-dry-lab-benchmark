@@ -131,9 +131,10 @@ class ClockServer:
         lab time turns slow there, even if Windows wakes this process late. With AUTO it goes in short steps.
         """
         real = time.perf_counter()
+        step = max(LOOK, (real - self._real) / 1000) if self._speed == AUTO else math.inf      # few steps also after a long pause
         while True:
             rate = self._rate()
-            until = real if self._speed != AUTO else min(real, self._real + LOOK)
+            until = min(real, self._real + step)
             lab = self._lab + max(0, until - self._real) * rate
             first = self._first_wait()
             if not first or first[1].until > lab:
