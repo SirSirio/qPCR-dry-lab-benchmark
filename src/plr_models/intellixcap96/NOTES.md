@@ -86,7 +86,7 @@ caps stand where the resource tree has them. Not checked: a real machine, and wh
 
 ## Sources (opened 2026-12-26; pictures, videos and drawings belong to their owners and are only linked)
 
-1. https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf
+1. Azenta user manual 319430 (for customers, not linked)
 2. https://www.youtube.com/watch?v=txJRI2iIp10 (maker's video, 14 to 40 s)
 3. https://www.youtube.com/watch?v=Kk9rUwEzcrw (maker's video, 21 to 57 s: the head from close by)
 4. https://lvl-technologies.com/en/safetubes/mx500/ and the drawings `2024-03-12_MX500_*.png` in https://lvl-technologies.com/en/distributor-downloads/

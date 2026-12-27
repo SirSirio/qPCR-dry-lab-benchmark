@@ -80,7 +80,7 @@ draws every part where the resource tree has it, also during a whole sealing, an
 
 ## Sources (opened 2026-12-26; pictures and videos belong to their owners and are only linked)
 
-1. User manual 347598 Rev. E ("page" above means this one): https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/347598-Microplate-Sealer.pdf
+1. Azenta user manual 347598 Rev. E (for customers, not linked)
 2. Product page: https://www.azenta.com/products/automated-roll-heat-sealer-formerly-a4s
 3. Resellers: https://americanlaboratorytrading.com/lab-equipment-products/4titude-a4s-automatic-heat-sealer-20299/ and https://www.dotmed.com/listing/lab-general/4titude/a4s/azenta-4titude-a4s-automatic-roll-heat-sealer-pred-4ti-0665-av/4769616
 4. Maker's video, tray in at 24.5 s, out at 26.2 s, adapter B at 48 to 59 s: https://www.youtube.com/watch?v=VQyPxHJyjZc

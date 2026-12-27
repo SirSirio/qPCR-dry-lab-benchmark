@@ -11,7 +11,7 @@
    "what": "width",
    "value": 256,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -19,7 +19,7 @@
    "what": "depth",
    "value": 464,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -27,7 +27,7 @@
    "what": "height with emergency stop",
    "value": 340,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -35,7 +35,7 @@
    "what": "stage height",
    "value": 31.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -43,7 +43,7 @@
    "what": "stage width",
    "value": 138,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -51,7 +51,7 @@
    "what": "stage reach in front of the body",
    "value": 121,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -59,7 +59,7 @@
    "what": "extended stage reach",
    "value": 207,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -75,7 +75,7 @@
    "what": "weight",
    "value": 22,
    "unit": "kg",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (page 24)",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (page 24)",
    "label": "published",
    "uncertainty": "0"
   },
@@ -83,7 +83,7 @@
    "what": "housing top",
    "value": 316,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -91,7 +91,7 @@
    "what": "housing bottom",
    "value": 10,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -99,7 +99,7 @@
    "what": "housing edge radius",
    "value": 5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -110,7 +110,7 @@
     252.5
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -121,7 +121,7 @@
     452
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2; in front the plate of the sill reaches to y = 3 (maker's video https://www.youtube.com/watch?v=txJRI2iIp10)"
   },
@@ -129,7 +129,7 @@
    "what": "base plate bottom",
    "value": 3.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -137,7 +137,7 @@
    "what": "foot radius",
    "value": 9,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -148,7 +148,7 @@
     218
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -160,7 +160,7 @@
     411
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -171,7 +171,7 @@
     241
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -179,7 +179,7 @@
    "what": "front glass top",
    "value": 301.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -187,7 +187,7 @@
    "what": "front glass y",
    "value": 8,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -195,7 +195,7 @@
    "what": "upper window bottom",
    "value": 129.6,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -203,7 +203,7 @@
    "what": "black print bottom",
    "value": 211,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -215,7 +215,7 @@
     201
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; page 46",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm; page 46",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -226,7 +226,7 @@
     178.4
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -237,7 +237,7 @@
     280.6
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -270,7 +270,7 @@
     235
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -281,7 +281,7 @@
     253
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -292,7 +292,7 @@
     76
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -303,7 +303,7 @@
     252
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -311,7 +311,7 @@
    "what": "side seam z",
    "value": 129,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -319,7 +319,7 @@
    "what": "side seam y",
    "value": 188,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -330,7 +330,7 @@
     24
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -341,7 +341,7 @@
     432
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -349,7 +349,7 @@
    "what": "light slot z",
    "value": 128.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -357,7 +357,7 @@
    "what": "light slot height",
    "value": 3,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -392,7 +392,7 @@
    "what": "emergency stop x",
    "value": 128,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -400,7 +400,7 @@
    "what": "emergency stop y",
    "value": 122.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -408,7 +408,7 @@
    "what": "emergency stop knob radius",
    "value": 12.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm; same in maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -416,7 +416,7 @@
    "what": "emergency stop collar radius",
    "value": 14.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -424,7 +424,7 @@
    "what": "emergency stop knob bottom",
    "value": 326,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -432,7 +432,7 @@
    "what": "sill front y",
    "value": 18.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 38: step in the sill",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 38: step in the sill",
    "label": "measured",
    "uncertainty": "4"
   },
@@ -481,7 +481,7 @@
     30
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "4"
   },
@@ -546,7 +546,7 @@
    "what": "door width",
    "value": 226.5,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -554,7 +554,7 @@
    "what": "door height",
    "value": 119,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm; Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -578,7 +578,7 @@
    "what": "door closed front y",
    "value": 2,
    "unit": "mm",
-   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "3"
   },
@@ -644,7 +644,7 @@
     46
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46",
    "label": "measured",
    "uncertainty": "5"
   },
@@ -652,7 +652,7 @@
    "what": "door arm top above door bottom",
    "value": 178,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46",
    "label": "measured",
    "uncertainty": "6"
   },
@@ -679,7 +679,7 @@
    "what": "door rod y closed",
    "value": 40,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46: depth at which the two pictures agree",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 46: depth at which the two pictures agree",
    "label": "measured",
    "uncertainty": "6"
   },
@@ -725,7 +725,7 @@
    "what": "tray depth",
    "value": 105,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -733,7 +733,7 @@
    "what": "tray bottom step",
    "value": 24,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -744,7 +744,7 @@
     187
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -752,7 +752,7 @@
    "what": "tray slab bottom",
    "value": 20.4,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -760,7 +760,7 @@
    "what": "tray corner top",
    "value": 38,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -768,7 +768,7 @@
    "what": "tray side guide top",
    "value": 34,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -779,7 +779,7 @@
     17
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -790,7 +790,7 @@
     26.6
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, figure 3-1 (page 23), scaled with the published width of 256 mm",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), figure 3-1 (page 23), scaled with the published width of 256 mm",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -817,7 +817,7 @@
     208
    ],
    "unit": "mm",
-   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "2"
   },
@@ -825,7 +825,7 @@
    "what": "frame top",
    "value": 157.6,
    "unit": "mm",
-   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "maker's video https://www.youtube.com/watch?v=txJRI2iIp10, front view; scale and distance from the tray (138 mm wide), check: the tray at the end of its way is measured at 121 mm, as published; Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "1"
   },
@@ -833,7 +833,7 @@
    "what": "frame front y",
    "value": 60,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1: depth at which photo and video agree",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1: depth at which photo and video agree",
    "label": "measured",
    "uncertainty": "4"
   },
@@ -857,7 +857,7 @@
     57
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; the photos differ by up to 20 mm, chosen so that the rack stays free",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1; the photos differ by up to 20 mm, chosen so that the rack stays free",
    "label": "estimate",
    "uncertainty": "8"
   },
@@ -947,7 +947,7 @@
    "what": "head beam y",
    "value": 58,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1",
    "label": "measured",
    "uncertainty": "5"
   },
@@ -996,7 +996,7 @@
     209
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 40, on the tray",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 40, on the tray",
    "label": "measured",
    "uncertainty": "4"
   },
@@ -1004,7 +1004,7 @@
    "what": "cartridge depth",
    "value": 107,
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 40",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 1, 38 and 46, camera fitted to points of figure 3-1, page 40",
    "label": "measured",
    "uncertainty": "6"
   },
@@ -1069,7 +1069,7 @@
     142
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photos on pages 37 and 38, scaled with a usual 28 mm wide power inlet",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photos on pages 37 and 38, scaled with a usual 28 mm wide power inlet",
    "label": "estimate",
    "uncertainty": "15"
   },
@@ -1091,7 +1091,7 @@
     218
    ],
    "unit": "mm",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, photo on page 42",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), photo on page 42",
    "label": "estimate",
    "uncertainty": "10"
   },
@@ -1143,7 +1143,7 @@
     40
    ],
    "unit": "s",
-   "source": "user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, page 55",
+   "source": "Azenta user manual 319430 Rev. E (for customers, not linked), page 55",
    "label": "published",
    "uncertainty": "0"
   },
@@ -1578,7 +1578,7 @@
    "to": 53,
    "unit": "mm",
    "seconds": 6.7,
-   "source": "page 46 of the user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, where the head stands 53 mm lower, as low as any picture shows it; with the higher tubes of maker's video https://www.youtube.com/watch?v=txJRI2iIp10 it goes down 27.7 mm from 18.5 to 22.0 s, that is 7.9 mm in a second, from which `seconds` is worked out. The real lower limit is not published",
+   "source": "page 46 of the Azenta user manual 319430 Rev. E (for customers, not linked), where the head stands 53 mm lower, as low as any picture shows it; with the higher tubes of maker's video https://www.youtube.com/watch?v=txJRI2iIp10 it goes down 27.7 mm from 18.5 to 22.0 s, that is 7.9 mm in a second, from which `seconds` is worked out. The real lower limit is not published",
    "label": "measured",
    "uncertainty": "2 mm; time 0.6 s"
   },
@@ -2027,7 +2027,7 @@
     31.5
    ],
    "turn": 0,
-   "source": "height 31.5 mm above the table: published, user manual 319430 Rev. E https://web.azenta.com/hubfs/azenta-files/resources/manuals-guides/319430-IXC-User-Manual.pdf, table 3-2 (stage height). Place in x and y: middle of the tray in figure 3-1, whose reach of 121 mm is published. Long side of the rack to the front: photo on page 59",
+   "source": "height 31.5 mm above the table: published, Azenta user manual 319430 Rev. E (for customers, not linked), table 3-2 (stage height). Place in x and y: middle of the tray in figure 3-1, whose reach of 121 mm is published. Long side of the rack to the front: photo on page 59",
    "label": "measured",
    "uncertainty": "height 0; 1 mm in x and y when the tray is out"
   }
