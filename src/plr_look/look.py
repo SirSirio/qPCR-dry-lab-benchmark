@@ -84,4 +84,4 @@ LANDMARKS: Dict[str, List[str]] = {
     "/live.js": ['kind: "moves"'],
     "/marks.js": ["floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
-    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync("]}
+    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

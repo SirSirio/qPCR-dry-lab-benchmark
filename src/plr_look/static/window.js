@@ -5,20 +5,22 @@
 
 import * as THREE from "three";
 
+import { modelMeshes } from "/drawn.js";
 import { whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
-import { opening } from "./cut.js";
+import { mayBeCut, opening } from "./cut.js";
 
-const { all, attribute, color, dot, length, mix, positionGeometry, positionWorld, select, uniform, varying } = THREE.TSL;
+const { all, attribute, color, dot, length, mix, positionGeometry, positionWorld, renderGroup, select, uniform, varying } = THREE.TSL;
 
 const OPEN_SECONDS = 0.35;
 const RIM = 0x1a4b8c; // the blue of the page
 const RIM_WIDE = 1.025;
 
-// The vectors are those of cut.js, so both sides always have the same.
-const [eye, goal, low, high] = [opening.eye, opening.goal, opening.low, opening.high].map((point) => uniform(point));
-const radius = uniform(0);
-const keep = uniform(0);
+// The vectors are those of cut.js, so both sides always have the same. The group: sent once for each picture, and not again for each thing in it.
+const shared = (value) => uniform(value).setGroup(renderGroup);
+const [eye, goal, low, high] = [opening.eye, opening.goal, opening.low, opening.high].map(shared);
+const radius = shared(0);
+const keep = shared(0);
 
 const way = goal.sub(eye);
 const far = length(way);
@@ -77,5 +79,30 @@ whileMoving((delta) => {
   return opening.radius !== aim;
 });
 
+// A material that can leave out points costs the graphics card much more, everywhere: it cannot know early what is hidden. So a model has two,
+// and wears the one with the window only while the window reaches it.
+const ball = new THREE.Sphere();
+
+/** `cut`: put the material with the window on, or the plain one. */
+export function wear(mesh, cut) {
+  const { twins } = mesh.userData;
+  const material = twins && (cut ? twins.cut : twins.plain);
+  if (!twins || mesh.material === material) return;
+  material.visible = mesh.material.visible;
+  mesh.material = mesh.userData.lit = material; // the viewer puts `lit` back at a change of the view
+}
+
+function isReached(mesh) {
+  if (opening.radius < 1) return false;
+  if (mesh.count > 1) return true;
+  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  mesh.getMatrixAt(0, place);
+  return mayBeCut(ball.copy(mesh.geometry.boundingSphere).applyMatrix4(place));
+}
+const place = new THREE.Matrix4();
+
 /** Before each frame, when the camera stands where it will stand. */
-export const followCamera = () => opening.eye.copy(renderer.camera.position);
+export function followCamera() {
+  opening.eye.copy(renderer.camera.position);
+  for (const { meshes } of modelMeshes) for (const mesh of meshes) wear(mesh, isReached(mesh));
+}

@@ -94,6 +94,7 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["behind"] == ["machine", 1600]
     assert seen["throughThePost"] == ["machine", 1300] and seen["besideTheWindow"] == ["rack", 1000]      # a window for what lies behind it
     assert seen["windowIsShut"] == ["rack", 1000]
+    assert seen["wearsTheWindow"] == [True, True, False, False, False] and seen["nobodyWearsIt"] is False
     assert seen["neverTheThingItself"] == ["machine", 1300]
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
 

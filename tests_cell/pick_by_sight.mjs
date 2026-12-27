@@ -2,7 +2,7 @@
 // a rack with a post at x 0 to 50 and nothing else in front, a machine deep in it, a glass pane before the machine, a plain block, a wall.
 import * as THREE from "./three.js";
 import * as drawn from "./drawn.js";
-import { opening } from "./cut.js";
+import { mayBeCut, opening } from "./cut.js";
 import { hitsBySight } from "./pick.js";
 import { buildWorld, setWorld } from "./world.js";
 
@@ -51,8 +51,12 @@ const look = (x, z) => {
 };
 seen.throughThePost = look(1500, 560);
 seen.besideTheWindow = look(1690, 560);
+// Which things wear the material with the window: in the middle, half in it, far beside it, behind the goal, behind the camera.
+const ball = (x, y, z, r) => mayBeCut(new THREE.Sphere(new THREE.Vector3(x, y, z), r));
+seen.wearsTheWindow = [ball(1500, 1000, 560, 50), ball(1800, 1000, 560, 250), ball(2500, 1000, 560, 250), ball(1500, 2000, 900, 250), ball(1500, -1500, 0, 100)];
 opening.radius = 0;
 seen.windowIsShut = look(1500, 560);
+seen.nobodyWearsIt = ball(1500, 1000, 560, 50);
 Object.assign(opening, { radius: 900, keep: 0 });
 opening.low.set(1300, 1300, 500);
 opening.high.set(1700, 1600, 900);
