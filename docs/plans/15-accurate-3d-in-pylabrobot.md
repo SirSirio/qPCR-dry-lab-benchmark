@@ -10,15 +10,15 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-State on 2026-12-27, 2:17. All machines, the room, the collision reports, the run panel and the new look are together in one lab, on branch `20-machines`. The whole suite passes (1294 tests), and so does every way of the arm in both rooms.
-A critic now uses the whole lab like its owner; the first five findings are fixed. Not merged into `13-cell-workcell` yet. Corrected numbers for the reports of the machines wait on `21-docs`.
+State on 2026-12-27, 2:35: **the first complete lab is merged into `13-cell-workcell`.** All 1295 tests pass, and every way of the arm in both rooms is free of collisions.
 
 | Part | Passed |
 |---|---|
 | Eight machines and the container room | draft, critic, second full pass |
 | Collision reports, run panel | draft, critic, second full pass |
-| Look of the 3D view: light, shadows, a menu that goes to each machine, "Follow the plate" | draft, first findings of the lab critic fixed |
-| The lab as a whole | draft; critic at work |
+| Look of the 3D view: light, shadows, a menu that goes to each machine, "Follow the plate" | draft, critic; second pass running on `19-look` |
+| The lab as a whole | draft, critic; second pass running on `20-machines` |
+| Corrected numbers in the reports of the machines | done, merged |
 
 **Found on the way**
 
