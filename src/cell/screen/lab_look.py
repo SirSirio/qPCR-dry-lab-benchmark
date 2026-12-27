@@ -17,9 +17,10 @@ IN_ROOM = {"g": {}, "f": {"camera_reader": (0.6, -0.6, 0.8)}}         # in room 
 TOP = View("Top", box=MACHINES, from_=(0, -0.06, 1))
 ROWS = [Row("Front wall", from_=(0, 1, 0.12), note="The machines at the back wall are not shown."),
         Row("Back wall", from_=(0, -1, 0.12), note="The machines at the front wall are not shown.")]
+SPARE = ("new plate", "plates", "buffer")               # they wait on a shelf or in the stacker. A new plate gets a name, N1, when it comes out
 
 
 def lab_look(version: str):
     """The look of room "g" or "f"."""
     return better_look(View("Whole lab", box=MACHINES, from_=(1, 0.05, 0.8)), names=NAMES, sides=SIDES | IN_ROOM[version], look_into={"robot": PIPETTING},
-                       more=[TOP], rows=ROWS)
+                       more=[TOP], rows=ROWS, spare=SPARE)

@@ -1,200 +1,170 @@
 // The first view, and beside the viewer's own house button a button for it, one for each other view and each row of machines, and a menu with
-// all machines of the room. The menu comes from the tree, so a new machine is in it at once. The camera glides there, to a side from which
-// nothing stands in the way.
+// all machines of the room, and with what the camera can follow. The menu comes from the tree, so a new machine is in it at once. The camera
+// glides there, to a side from which nothing stands in the way.
 
 import * as THREE from "three";
 
 import * as drawn from "/drawn.js";
-import { invalidate, whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
-import { modelOf, world } from "/world.js";
+import { world } from "/world.js";
 import { readable } from "./blocks.js";
+import { armsIn, followed, hasMoved, isPlate, markFollowed, onFollow, startFollowing, stopFollowing, WHICHEVER } from "./follow.js";
 import { machines, whole } from "./room.js";
-import { alongRow, hidden, keepRow, showAll, showRow } from "./rows.js";
+import { hidden, keepRow, showAll, showRow } from "./rows.js";
 import { freeSight } from "./sight.js";
-import { isTravelling, show, stay } from "./travel.js";
-import { openFor, shut } from "./window.js";
+import { show } from "./travel.js";
+import { openFor } from "./window.js";
 
 const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
 const WHOLE_PICTURE = 4;
 const FRONT = [-0.35, -1, 0.4]; // PyLabRobot: the front of a resource is its side y = 0
 
-const FOLLOW_AROUND = 440; // mm shown around the plate
-const PLATE_WINDOW = 170; // mm around the plate from which everything in front of it is taken away
-const PLATE_KEEPS = 75; // mm in front of its middle that stay: the fingers and the place where it stands
-const FOLLOW_SECONDS = 0.35; // so softly the camera comes after it
-const FOLLOWS = "Follow the plate";
-const WAITS = "Follow the plate (from its first move)"; // so nobody wonders why nothing happens before Play
-const CHOSEN = "plr-look-view"; // the entry of the menu, for the page after a reload
-const HANDS_OFF_MS = 1500; // after the owner has turned the view, the camera waits
+// In front of a name in the menu. No resource has such names.
+const FOLLOW = "\n";
+const NUMBERS = "\t";
+const CHOSEN = "plr-look-view"; // what is chosen, for the page after a reload
 
-let follow = null; // while the camera follows the plate
-let touched = -Infinity; // when the owner turned the view last; Infinity while the mouse is down
-
-export async function makeViews({ views, names, sides, furniture, follow_from, look_into, rows }) {
+export async function makeViews(settings) {
+  const { views, names, sides, furniture, follow_from, look_into, rows, spare } = settings;
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
   renderer.camera.updateProjectionMatrix();
-  whileMoving(comeAfter);
+  window.plrViewer.halos(false); // the rings around the pipetting channels; PyLabRobot's button on the left shows them
   const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
-  window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden }; // for other additions to the page
-  // The hand on the mouse is stronger than any camera of ours.
-  renderer.controls.addEventListener("start", () => {
-    stay();
-    touched = Infinity;
-  });
-  renderer.controls.addEventListener("end", () => (touched = performance.now()));
-
   const [start] = views;
-  const go = ({ box, from }, gently = true) => {
+  const buttons = new Map(); // the name of a view -> its button
+  const note = makeNote();
+
+  // ---- the views
+
+  /** Before any other view: nobody is followed, and everything is there. */
+  const leave = () => {
+    stopFollowing();
+    showAll();
+    note.hidden = true;
+    for (const button of buttons.values()) button.removeAttribute("aria-pressed");
+  };
+  const lookFrom = ({ box, from }, gently = true) => {
     leave();
     show(box ? new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])) : drawn.worldBox(0), new THREE.Vector3(...from), gently);
   };
-  go(start, false);
-  const house = document.getElementById("home-button");
-  house.title = start.name;
-  // The viewer's own start view is a plan from above. The house now leads to the view that the page has begun with.
-  house.addEventListener("click", (event) => {
-    event.stopImmediatePropagation();
-    buttons.get(start.name).click();
-  }, true);
-
-  window.plrViewer.halos(false); // the rings around the pipetting channels; PyLabRobot's button on the left shows them
-
-  const bar = document.createElement("div");
-  bar.id = "plr-look-views";
-  const note = document.createElement("p"); // what a view does not show
-  note.id = "plr-look-note";
-  note.setAttribute("role", "status");
-  note.hidden = true;
-  const buttons = new Map();
-  const press = (name, look) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = name;
-    button.addEventListener("click", () => {
-      sessionStorage.setItem(CHOSEN, name);
-      look();
-    });
-    buttons.set(name, button);
-  };
-  for (const view of views) press(view.name, () => go(view));
-  for (const row of rows) press(row.name, () => {
+  const lookAtRow = (row) => {
     leave();
     const from = new THREE.Vector3(...row.from);
     show(showRow(from, furniture), from, true);
     note.textContent = row.note;
     note.hidden = false;
     buttons.get(row.name).setAttribute("aria-pressed", "true");
-  });
-  allShown = () => {
-    note.hidden = true;
-    for (const button of buttons.values()) button.removeAttribute("aria-pressed");
   };
-  const menu = document.createElement("select");
-  menu.setAttribute("aria-label", "Look at a machine");
-  const FOLLOW = "\n"; // no resource has such names
-  const NUMBERS = "\t";
-  stopped = () => (menu.value = "");
-  const followOption = new Option(FOLLOWS, FOLLOW);
-  waiting = (yes) => (followOption.textContent = yes ? WAITS : FOLLOWS);
-  menu.addEventListener("change", () => {
-    if (menu.value !== NUMBERS) sessionStorage.setItem(CHOSEN, menu.value);
-    const index = world.indexOfName.get(menu.value);
-    if (menu.value === FOLLOW) return startFollowing(new THREE.Vector3(...follow_from));
-    if (menu.value === NUMBERS) {
-      document.body.classList.toggle("plr-look-numbers");
-      return (menu.value = follow ? FOLLOW : "");
+  const lookAtMachine = (name) => {
+    leave();
+    lookAt(world.indexOfName.get(name), sides[name], look_into[name], seen);
+  };
+  const lookHow = new Map([...views.map((view) => [view.name, () => lookFrom(view)]), ...rows.map((row) => [row.name, () => lookAtRow(row)])]);
+
+  // ---- what the owner chooses: the name of a view or of a machine, or FOLLOW and the name of what the camera shall follow
+
+  const choose = (choice) => {
+    if (choice.startsWith(FOLLOW)) {
+      const name = choice.slice(FOLLOW.length);
+      sessionStorage.setItem(CHOSEN, JSON.stringify([...chosen().filter((one) => lookHow.has(one)), choice])); // in the view that is there
+      return name === WHICHEVER ? startFollowing(name, new THREE.Vector3(...follow_from)) : startFollowing(name);
     }
-    leave(); // it also sets the menu back, so the same machine can be chosen again
-    if (index !== undefined) lookAt(index, sides[world.names[index]], look_into[world.names[index]], seen);
+    sessionStorage.setItem(CHOSEN, JSON.stringify([choice]));
+    (lookHow.get(choice) ?? (() => lookAtMachine(choice)))();
+  };
+  const letGo = () => {
+    sessionStorage.setItem(CHOSEN, JSON.stringify(chosen().filter((one) => lookHow.has(one))));
+    stopFollowing();
+  };
+
+  for (const name of lookHow.keys()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name;
+    button.addEventListener("click", () => choose(name));
+    buttons.set(name, button);
+  }
+  const house = document.getElementById("home-button");
+  house.title = start.name;
+  // The viewer's own start view is a plan from above. The house now leads to the view that the page has begun with.
+  house.addEventListener("click", (event) => {
+    event.stopImmediatePropagation();
+    choose(start.name);
+  }, true);
+
+  const menu = document.createElement("select");
+  menu.setAttribute("aria-label", "Go to a machine, or follow something");
+  menu.addEventListener("change", () => {
+    if (menu.value === NUMBERS) document.body.classList.toggle("plr-look-numbers");
+    else if (menu.value) choose(menu.value);
+    else letGo();
+    fill(); // it also sets the menu back, so the same machine can be chosen again
   });
+  const isSpare = (name) => spare.some((beginning) => name.startsWith(beginning));
+  const canFollow = (name) => {
+    const index = world.indexOfName.get(name);
+    return index !== undefined && ((isPlate(index) && !isSpare(name)) || armsIn(furniture).includes(index));
+  };
+  const entries = (indices, value = "") => indices.map((index) => [readable(world.names[index], names), value + world.names[index]])
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
+  const fill = () => {
+    const arms = armsIn(furniture);
+    const plates = world.names.flatMap((name, index) => (isPlate(index) && canFollow(name) ? [index] : []));
+    const follows = [
+      [hasMoved() || followed() !== WHICHEVER ? "Follow the plate" : "Follow the plate (from its first move)", FOLLOW + WHICHEVER], // so nobody wonders why nothing happens before Play
+      ...entries(arms, FOLLOW).map(([text, value]) => [arms.length > 1 ? `Follow ${text}` : "Follow the arm", value]),
+      ...entries(plates, FOLLOW).map(([text, value]) => [`Follow ${text}`, value]),
+    ];
+    const options = (list) => list.map(([text, value]) => new Option(text, value));
+    const line = () => document.createElement("hr");
+    menu.replaceChildren(new Option("Go to or follow \u2026", ""), ...options(follows), line(), ...options(entries(machines(furniture))), line(), new Option("Numbers for developers", NUMBERS));
+    menu.value = followed() === null ? "" : FOLLOW + followed();
+  };
+  onFollow(() => world && fill());
+
+  // For other additions to the page. `follow` takes the name of a plate or of the arm, and null to let it go; `followed` tells it.
+  const follow = (name) => (name === null ? letGo() : choose(FOLLOW + name));
+  window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden, canFollow, follow, followed };
+
+  const bar = document.createElement("div");
+  bar.id = "plr-look-views";
   bar.append(...buttons.values(), menu);
   document.querySelector("main").append(bar, note);
+  lookFrom(start, false);
 
   let known = null;
-  let again = performance.getEntriesByType("navigation")[0]?.type === "reload" ? sessionStorage.getItem(CHOSEN) : "";
-  return () => { // before each frame: a new scene may have other machines
+  let again = performance.getEntriesByType("navigation")[0]?.type === "reload" ? chosen() : [];
+  return () => { // before each frame
     keepRow();
+    markFollowed();
     if (known === drawn.meshes) return;
-    known = drawn.meshes;
-    const found = machines(furniture).map((index) => [readable(world.names[index], names), world.names[index]]);
-    found.sort(([a], [b]) => a.localeCompare(b));
-    menu.replaceChildren(new Option("Go to a machine …", ""), followOption, document.createElement("hr"), ...found.map(([text, name]) => new Option(text, name)), document.createElement("hr"), new Option("Numbers for developers", NUMBERS));
-    if (follow) menu.value = FOLLOW;
-    if (!again) return;
-    const [button, entry] = [buttons.get(again), [...menu.options].find(({ value }) => value === again)];
-    again = "";
-    if (button) return button.click();
-    if (!entry) return; // this room does not have it
-    menu.value = entry.value;
-    menu.dispatchEvent(new Event("change"));
+    known = drawn.meshes; // a new scene may have other machines and plates
+    fill();
+    const there = (choice) => buttons.has(choice) || [...menu.options].some(({ value }) => value && value === choice);
+    const choices = again.filter(there); // another room may not have them
+    again = [];
+    choices.forEach(choose);
   };
 }
 
-/** Before any other view: nobody is followed, and everything is there. */
-function leave() {
-  stopFollowing();
-  showAll();
-  allShown();
-}
-
-let allShown = () => {};
-
-// ---- follow the plate that was moved last. The owner's direction and distance stay; only what the camera looks at goes along.
-
-let stopped = () => {};
-let waiting = () => {}; // says in the menu whether there is no plate to follow yet
-let last = null; // the name of the plate that was moved last
-const places = new Map(); // the name of a plate -> where it was in the last frame
-
-/** Before each frame, also when nobody follows: so we know which plate it is as soon as somebody asks. */
-function watchPlates() {
-  let moved = null;
-  world.names.forEach((name, index) => {
-    if (modelOf(index).category !== "plate") return;
-    const place = drawn.worldBox(index).getCenter(new THREE.Vector3());
-    if (places.has(name) && places.get(name).distanceTo(place) > 1 && (!moved || name === last)) moved = name; // of two that move, the one we have
-    places.set(name, place);
-  });
-  last = moved ?? last;
-}
-
-function startFollowing(direction) {
-  openFor({ middle: () => places.get(last) ?? null, radius: PLATE_WINDOW, keep: PLATE_KEEPS });
-  follow = { direction }; // the camera goes there when the first plate moves, or now if one has moved already
-  waiting(!places.get(last));
-  invalidate();
-}
-
-function stopFollowing() {
-  follow = null;
-  waiting(false);
-  shut();
-  stopped();
-}
-
-function comeAfter(delta) {
-  if (!world) return false;
-  watchPlates();
-  const goal = places.get(last);
-  if (!follow || !goal || isTravelling()) return false;
-  if (follow.direction) {
-    const { direction } = follow;
-    follow.direction = null;
-    waiting(false);
-    show(new THREE.Box3(goal.clone(), goal.clone()).expandByScalar(FOLLOW_AROUND), direction, true);
-    return true;
+/** What the owner has chosen last, also before a reload of the page: a view or a machine, and what is followed in it. */
+function chosen() {
+  try {
+    return JSON.parse(sessionStorage.getItem(CHOSEN)) ?? [];
+  } catch {
+    return [];
   }
-  const { camera, controls } = renderer;
-  const way = goal.clone().sub(controls.target);
-  if (way.length() < 1) return false;
-  if (performance.now() - touched < HANDS_OFF_MS) return touched !== Infinity; // keep the frames coming until we may go on
-  way.multiplyScalar(1 - Math.exp(-Math.min(delta, 0.1) / FOLLOW_SECONDS));
-  controls.target.add(way);
-  camera.position.add(way);
-  return true;
+}
+
+/** A line that says what a view does not show. */
+function makeNote() {
+  const note = document.createElement("p");
+  note.id = "plr-look-note";
+  note.setAttribute("role", "status");
+  note.hidden = true;
+  return note;
 }
 
 function lookAt(index, side, into, seen) {

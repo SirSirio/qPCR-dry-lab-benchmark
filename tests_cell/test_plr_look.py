@@ -26,7 +26,7 @@ IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)"
 async def front(capsys):
     look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"],
                        look_into={"post": LookInto(["foot"], (0, -1, 1), above=20, keep=50)},
-                       more=[View("Top", from_=(0, 0, 1))], rows=[Row("Left", (1, 0, 0), "No right")])
+                       more=[View("Top", from_=(0, 0, 1))], rows=[Row("Left", (1, 0, 0), "No right")], spare=["new"])
     front = Front(Viewer3D(Resource("room", 2000, 1000, 1000), fs_port=18348, ws_port=18132, open_browser=False), [look])
     await front.start()
     yield front
@@ -47,7 +47,7 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
         assert await get(front, f"/plr_look/{script.name}") == script.read_text(encoding="utf-8")
     settings = json.loads(await get(front, "/plr_look/settings.json"))
     assert settings == {"views": [{"name": "All", "box": None, "from": [0, -1, 0.5]}, {"name": "Top", "box": None, "from": [0, 0, 1]}],
-                        "rows": [{"name": "Left", "from": [1, 0, 0], "note": "No right"}], "names": {"post": "The post"},
+                        "rows": [{"name": "Left", "from": [1, 0, 0], "note": "No right"}], "spare": ["new"], "names": {"post": "The post"},
                         "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [0.55, 0.1, 1],
                         "look_into": {"post": {"parts": ["foot"], "from": [0, -1, 1], "above": 20, "keep": 50}}}
 
@@ -124,6 +124,22 @@ async def test_a_view_of_one_row_takes_the_other_row_away(front, tmp_path):
     assert seen["ownerIsStronger"] is False and seen["partThatMoves"] is False
     assert seen["back"] == ["front reader"]                 # the stacker stands across the line, and the shelf was hidden before
     assert seen["all"] == [[], ["front shelf"], None]
+
+
+async def test_the_camera_comes_softly_and_does_not_lose_what_it_follows(front, tmp_path):
+    seen = await in_node(front, tmp_path, "chase.mjs", {"three.js": "/vendor/three.core.min.js", "chase.js": "/plr_look/chase.js"})
+    assert seen["arrives"] == [1000, 1000] and seen["beginsSoftly"]
+    assert not seen["shootsOver"] and not seen["turnsBack"]
+    assert 400 < seen["staysBehind"] < 500
+    assert seen["inside"] == [0, 0, 0] and seen["outside"] == [100, 0, -50] and seen["deeper"] == [0, 0, 0]
+    assert seen["wall"] == [30, 0, 50]
+
+
+def test_what_waits_in_a_pile_is_not_in_the_menu():
+    """The camera can follow P1 and N1, but the menu would be long with the new plates in the stacker and the plates on the shelves."""
+    spare = tuple(lab_look("g").data["settings.json"]()["spare"])
+    plates = [thing.name for thing in make("g").tree.get_all_children() if thing.category == "plate"]
+    assert plates and all(name.startswith(spare) for name in plates) and not "N1".startswith(spare)
 
 
 CLICKS = """

@@ -67,7 +67,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 furniture: Sequence[str] = ("stand", "rail"),
                 follow_from: Point = (0.55, 0.1, 1),
                 look_into: Optional[Dict[str, LookInto]] = None,
-                more: Sequence[View] = (), rows: Sequence[Row] = ()) -> Addon:
+                more: Sequence[View] = (), rows: Sequence[Row] = (), spare: Sequence[str] = ()) -> Addon:
     """The page begins with the view `start`. All machines of the tree are in a menu beside it.
 
     `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
@@ -76,9 +76,11 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     `follow_from`: the direction of the camera when it begins to follow the plate; what stands in the way is cut open.
     `look_into`: a machine -> what to show in it.
     `more`, `rows`: each of them gets a button beside the one for `start`.
+    The camera can follow each plate that is in the menu. `spare`: beginnings of names of plates that are not, such as a pile of new ones.
     """
     views = [{"name": view.name, "box": view.box, "from": view.from_} for view in (start, *more)]
-    settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "names": dict(names or {}),
+    settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "spare": list(spare),
+                "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
                               for name, one in (look_into or {}).items()}}

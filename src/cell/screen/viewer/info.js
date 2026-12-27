@@ -33,7 +33,8 @@ function draw() {
   if (!shown?.card.isConnected) return;
   const { card, name, part } = shown;
   const it = known[name];
-  const text = JSON.stringify([name, part, it]);
+  const follow = it && followButton(part);
+  const text = JSON.stringify([name, part, it, follow?.textContent]);
   if (card.dataset.text === text) return; // so a line that is being copied stays selected
   card.dataset.text = text;
   if (!it) return card.replaceChildren(make("h2", "", part.replaceAll("_", " ")), make("p", "", "Part of the room."));
@@ -43,7 +44,22 @@ function draw() {
   if (it.plates) fact("Plates", it.plates.join(", ") || "none");
   if (part !== name) fact("Selected part", part.replace(`${name}_`, "").replaceAll("_", " "));
   card.replaceChildren(make("h2", "", it.title), ...(it.product ? [make("p", "lab-product", it.product)] : []), make("p", "", it.about), facts);
+  if (follow) card.append(follow);
   if (it.lines.length) card.append(make("p", "lab-try", "In your experiment"), make("pre", "", it.lines.join("\n")));
+}
+
+/** For a plate and for the arm: the camera goes along with it, see src/plr_look/static/follow.js. */
+function followButton(part) {
+  const look = window.plrLook;
+  if (!look?.canFollow?.(part)) return null;
+  const now = look.followed() === part;
+  const button = make("button", "lab-btn lab-follow", now ? "Stop following" : "Follow");
+  button.type = "button";
+  button.addEventListener("click", () => {
+    look.follow(now ? null : part);
+    draw();
+  });
+  return button;
 }
 
 async function keepAsking() {

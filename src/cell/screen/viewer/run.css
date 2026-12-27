@@ -108,6 +108,7 @@
 .lab-about dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; font-size: 13px; }
 .lab-about dt { color: var(--lab-text-3); }
 .lab-about dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lab-about .lab-follow { height: 28px; margin-top: 10px; font-size: 13px; }
 .lab-about .lab-try { margin-top: 12px; color: var(--lab-text-3); }
 .lab-about pre { margin: 4px 0 0; padding: 8px 10px; border-radius: 4px; background: #eef1f4; font-family: var(--lab-mono); font-size: 12px; white-space: pre-wrap; user-select: text; }
 .lab-data { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--lab-border); }
