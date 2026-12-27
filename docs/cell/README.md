@@ -64,7 +64,7 @@ After a collision the run is over, and with `--simulated` a machine never fails:
 - Hours in which nobody works are jumped over, at every speed.
 - The speed changes only how long you wait. How long something takes in the lab stays the same.
 
-`spin_rounds` lasts 16 hours in the lab. With `--simulated --no-page --speed 200` it takes about a minute; with mock servers about 5 minutes at 20,
+`spin_rounds` lasts 16 hours in the lab. In the viewer with Auto it takes about 8 minutes. With `--simulated --no-page --speed 200` it takes about a minute; with mock servers about 5 minutes at 20,
 and about 2.5 minutes at 200.
 
 ## The viewer
