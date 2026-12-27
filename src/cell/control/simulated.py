@@ -83,7 +83,7 @@ class Simulation:
                 self.room.add(plate, place)
         others = stand_ins("nowhere:0", lab)
         for machine in others.values():
-            machine.connect = StandInsInTheRoom(self.room, clock, others).connect
+            machine.connect = StandInsInTheRoom(self.room, clock, others, lab.remark).connect
             machine._messages.mark = MARK
         self._arm = SimulatedArm(self.room, clock, self.watch)
         return {"centrifuge": SimulatedCentrifuge(self.room, clock),
@@ -503,8 +503,8 @@ class SimulatedArm(ArmControl):
 class StandInsInTheRoom:
     """In the place of the process mocks/standin.py: takes the same commands, and moves the plates in the tree."""
 
-    def __init__(self, room: SimulatedRoom, clock, machines: dict):
-        self._room, self._clock, self._machines = room, clock, machines
+    def __init__(self, room: SimulatedRoom, clock, machines: dict, remark=lambda text: None):
+        self._room, self._clock, self._machines, self._remark = room, clock, machines, remark
 
     async def connect(self) -> "StandInsInTheRoom":
         return self
@@ -527,6 +527,9 @@ class StandInsInTheRoom:
 
     async def _pipette(self, seconds: float) -> None:
         """The robot has run the steps already, without time. Now it takes the time, and its channels are seen at work."""
+        for plate in self._room.turned_on_the_robot():
+            self._remark(f"{plate} stands turned by 180 degrees on the pipetting robot: A1 in your file is H12 of the plate. "
+                         "The arm turned it on its way; it depends on the turning place")
         gripper = self._room.gripper
         film = gripper.channels.pipette(self._machines["robot"].commands, seconds) if gripper else Film()
         try:

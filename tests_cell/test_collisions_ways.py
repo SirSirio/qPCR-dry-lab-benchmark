@@ -54,9 +54,6 @@ async def go_everywhere(version: str, place: str, grips: dict) -> ArmWatch:
     return watch
 
 
-# What is known to be nearer than 5 mm, without contact: room and place -> thing and mm. docs/plr-collisions.md tells more.
-VERY_CLOSE = {("g", "robot.in"): {"the pipetting robot": 4.5}, ("f", "robot.in"): {"the pipetting robot": 4.5}, 
-              ("f", "turn.right"): {"plate P1": 3.0, "the freezer (end pads)": 4.9}}
 PLACES = [(version, place) for version in "gf" for place, spot in ((name, Room.load(version).spot(name)) for name in Room.load(version).places())
           if spot.grips and Room.load(version).canonical(place) == place and place not in ("waste", "centrifuge.bucket2")]
 
@@ -67,7 +64,7 @@ async def test_no_way_hits_anything(version, place):
     watch = await go_everywhere(version, place, Room.load(version).spot(place).grips)
     assert watch.checks > 40        # a collision would have ended the trip with an error
     print([found["text"] for found in watch.reported])
-    assert {found["thing"]: found["gap"] for found in watch.reported} == VERY_CLOSE.get((version, place), {})
+    assert watch.reported == [], "nothing is nearer than 5 mm"
 
 
 @pytest.mark.parametrize("rail", HIT_THE_PLATE["turn.middle", "long"])

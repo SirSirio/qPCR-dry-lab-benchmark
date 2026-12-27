@@ -40,6 +40,9 @@ STATIONS = {        # name in code -> station in the layout
 # Ways that the layout script allowed, but it did not look at the plate that stands at the place itself. The collision check
 # (docs/plr-collisions.md) found that a finger hits this plate when the arm swings in or out: 1 mm deep at rail 80, 11 mm at 160.
 HIT_THE_PLATE = {("turn.middle", "long"): (80, 160)}        # place and grip -> positions of the rail
+# Ways that pass something with less than 5 mm of air, while the next position of the rail has more. A warning that comes in every run is soon not read.
+VERY_CLOSE = {("robot.in", "short"): (-760,),               # the forearm, 4.5 mm beside the corner of the pipetting robot
+              ("turn.right", "short"): (1000,)}             # a finger 3 mm beside the plate, the forearm 4.9 mm beside the freezer
 # The drawing lays the plate at the stacker across the room. The robot of the BenchCel holds a plate only along its own long side, so it lies along
 # the room, and the same ways of the arm end with its jaws on the other two sides.
 PLATE_LIES = {("stacker", "short"): "long"}                 # place and grip in the drawing -> grip
@@ -58,7 +61,7 @@ def build(version: str) -> dict:
         stations["robot.in"] = "STARlet nest"
         del stations["camera_reader"]
     spots = {name: _spot(station, layout, ways) for name, station in stations.items()}
-    for (name, grip), rails in HIT_THE_PLATE.items():
+    for (name, grip), rails in (HIT_THE_PLATE | VERY_CLOSE).items():
         spots[name]["grips"][grip] = [way for way in spots[name]["grips"][grip] if way["rail"] not in rails]
     for (name, grip), true_grip in PLATE_LIES.items():
         spots[name]["grips"][true_grip] = spots[name]["grips"].pop(grip)

@@ -173,3 +173,33 @@ async def test_in_the_lab_the_channels_move_while_the_robot_works(simulated):
         await lab.robot.pipette(column)
         looking.cancel()
     await simulated("g", {"P1": "turn.middle"}, experiment)
+
+
+@pytest.mark.parametrize("room", "gf")
+async def test_the_samples_go_into_the_same_wells(simulated, room):
+    """The arm turns some plates by 180 degrees on their way. The example must be right: both plates stand on the robot as the program thinks."""
+    from src.cell.experiments import sample_and_read
+
+    async def experiment(lab, tree):
+        work = lab.robot.pipette
+
+        async def look_first(steps):
+            assert [tree.plate_at(f"robot.deck{k}").rotation.z % 360 for k in (1, 2)] == [0, 0]
+            await work(steps)
+        lab.robot.pipette = look_first
+        await sample_and_read.main(lab)
+        assert lab.remarks == []
+    await simulated(room, sample_and_read.PLATES, experiment)
+
+
+async def test_a_turned_plate_on_the_robot_is_a_remark(simulated):
+    async def experiment(lab, tree):
+        plate = tree.tree.get_resource("P1")
+        nest = plate.parent
+        plate.unassign()
+        plate.rotate_to(z=180)
+        nest.assign_child_resource(plate)
+        await lab.robot.pipette(lambda robot: column(robot))
+        [said] = lab.remarks
+        assert said.startswith("P1 stands turned by 180 degrees on the pipetting robot: A1 in your file is H12 of the plate.")
+    await simulated("g", {"P1": "robot.deck1", "N1": "robot.deck2"}, experiment)

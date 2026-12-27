@@ -341,11 +341,20 @@ class SimulatedRoom:
     # ---- plates change their place
 
     def add(self, name: str, place: str) -> None:
-        """A plate that was not in the room before."""
+        """A plate that was not in the room before. In an incubator it lies the other way round: so it stands right on the pipetting robot
+        in `sample_and_read`, in both rooms. Another turning place on the way, and it stands turned there: `turned_on_the_robot`."""
         self.check_free(place, name)
         self._call(place)
         nest = self.nest(place)
-        nest.assign_child_resource(new_plate(name))         # every place lies as its machine wants the plates
+        plate = new_plate(name)                 # every place lies as its machine wants the plates
+        if "slot" in place and place.split(".")[0] in STORES:
+            plate.rotate_to(z=180)
+        nest.assign_child_resource(plate)
+
+    def turned_on_the_robot(self) -> list[str]:
+        """The plates on the deck whose A1 is where the program believes H12 to be."""
+        plates = [nest.resource for place, nest in self._nests.items() if place.startswith("robot.deck") and nest.resource]
+        return [plate.name for plate in plates if round(plate.rotation.z) % 360 == 180]
 
     def check_carry(self, start: str, target: str) -> Plate:
         """The plate that a machine is to bring from one place to another. An error if that cannot be."""

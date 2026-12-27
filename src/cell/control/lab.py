@@ -643,7 +643,7 @@ class Lab:
         self._write("spin", None, plates=plates, g=g, duration=duration)
         if len(plates) == 1:
             [plate] = plates.values()
-            self._remark(f"The centrifuge is out of balance: only {plate} is in it. A real one would shake, or stop. "
+            self.remark(f"The centrifuge is out of balance: only {plate} is in it. A real one would shake, or stop. "
                          "Put a plate of the same weight into the other bucket")
         try:
             await self._machine("centrifuge").spin(g, duration)
@@ -673,7 +673,7 @@ class Lab:
             except Exception:           # a mistake in the page must not stop the arm
                 logging.exception("a listener to the journal failed")
 
-    def _remark(self, text: str) -> None:
+    def remark(self, text: str) -> None:
         if text not in self.remarks:
             self.remarks.append(text)
         self.on_remark(text)
