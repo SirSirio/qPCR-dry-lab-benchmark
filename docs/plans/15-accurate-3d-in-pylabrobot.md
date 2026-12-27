@@ -10,16 +10,15 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-State on 2026-12-27, 1:17. "Second pass done" = a fresh critic has checked the draft, the builder has fixed the list and gone through everything once more.
+State on 2026-12-27, 2:17. All machines, the room, the collision reports, the run panel and the new look are together in one lab, on branch `20-machines`. The whole suite passes (1294 tests), and so does every way of the arm in both rooms.
+A critic now uses the whole lab like its owner; the first five findings are fixed. Not merged into `13-cell-workcell` yet. Corrected numbers for the reports of the machines wait on `21-docs`.
 
-| Part | Branch | State |
-|---|---|---|
-| Shared Blender tools and all eight machines: MicroSpin, Cytomat warm and cold, freezer STX44, Cytation 5, Tecan, a4S sealer, BenchCel 4R, IntelliXcap 96 | `16-*` | second pass done |
-| Container room with racks and rail | `16-room` | second pass done |
-| Collision reports (`docs/plr-collisions.md`) and the run panel in PyLabRobot's viewer | `18-run-panel` | second pass done |
-| Better look of the 3D view: light, shadows, quiet floor, a menu that goes to each machine; 27 instead of 10 to 12 pictures a second | `19-look` | first version |
-| All of it together in one lab | `20-machines` | everything merged; last tests, then a critic for the lab as a whole |
-| Corrected numbers in the reports of the machines | `21-docs` | in work |
+| Part | Passed |
+|---|---|
+| Eight machines and the container room | draft, critic, second full pass |
+| Collision reports, run panel | draft, critic, second full pass |
+| Look of the 3D view: light, shadows, a menu that goes to each machine, "Follow the plate" | draft, first findings of the lab critic fixed |
+| The lab as a whole | draft; critic at work |
 
 **Found on the way**
 
@@ -29,6 +28,7 @@ State on 2026-12-27, 1:17. "Second pass done" = a fresh critic has checked the d
   beside the plate the fingers still stand in the machine's inner lip. A real arm needs fingers that hang below the hand. The same at the rails beside the plate of the Cytation 5. Open, a question of hardware.
 - The models show more wrong hand-over places in the room files: Cytomats 66.5 mm to the side (checked twice), Tecan about 40 mm in height, Cytation about 73 mm in height, BenchCel about 40 mm in depth (all three confirmed by a second, independent measurement).
   The machines are moved, the arm's checked ways stay.
+- The STARlet's gripper only just reaches `robot.in`. For a real build the spot belongs about 80 mm further back.
 - PyLabRobot does not notice when a plate in the hand of the PF400 hits the arm's own column. Our check now does. The best candidate for a contribution; a bigger, general engine exists there as draft pull request 1470.
 - People cannot open the doors of the Cytomats and of the freezer: 60 and 130 mm to the wall, about 490 are needed.
 - Two ways of the arm at the middle turning place hit the plate that stands there. They are taken out on the collision branch.
