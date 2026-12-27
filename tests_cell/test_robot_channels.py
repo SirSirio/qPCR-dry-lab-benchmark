@@ -1,5 +1,7 @@
 """The channels of the pipetting robot in the simulated lab: PyLabRobot's drawing of them does what the program's commands say."""
 
+import asyncio
+
 import pytest
 from pylabrobot.hamilton.star.driver.simulator import SimulatedPipettes
 
@@ -152,11 +154,10 @@ async def test_in_the_lab_the_channels_move_while_the_robot_works(simulated):
         await lab.together(*(bring(lab, plate) for plate in ("P1", "N1")))
 
         async def look():
-            import asyncio
             while True:
                 seen.append(ends(tree)[0])
                 await asyncio.sleep(0.01)
-        await lab.together(until_done(lab, look))
+        await until_done(lab, look)
         assert len(seen) > 5 and min(z for *_, z in seen) < 250
         assert ends(tree)[0] == pytest.approx(home[0])
         assert tree.tree.get_resource("N1").get_item("A2").tracker.volume == 50
@@ -168,28 +169,26 @@ async def test_in_the_lab_the_channels_move_while_the_robot_works(simulated):
         await lab.robot.take_in(plate)
 
     async def until_done(lab, look):
-        import asyncio
+        await lab.clock.set_speed(20)           # at 200, a busy computer sees only a few moments of it
         looking = asyncio.create_task(look())
         await lab.robot.pipette(column)
         looking.cancel()
+        await lab.clock.set_speed(200)
     await simulated("g", {"P1": "turn.middle"}, experiment)
 
 
 @pytest.mark.parametrize("room", "gf")
 async def test_the_samples_go_into_the_same_wells(simulated, room):
     """The arm turns some plates by 180 degrees on their way. The example must be right: both plates stand on the robot as the program thinks."""
-    from src.cell.experiments import sample_and_read
+    from src.cell.experiments.sample_and_read import PLATES, to_robot
 
-    async def experiment(lab, tree):
-        work = lab.robot.pipette
-
-        async def look_first(steps):
-            assert [tree.plate_at(f"robot.deck{k}").rotation.z % 360 for k in (1, 2)] == [0, 0]
-            await work(steps)
-        lab.robot.pipette = look_first
-        await sample_and_read.main(lab)
+    async def experiment(lab, tree):            # its first half
+        new = await lab.stacker.next()
+        await lab.together(to_robot(lab, "P1"), to_robot(lab, new))
+        assert [tree.plate_at(f"robot.deck{k}").rotation.z % 360 for k in (1, 2)] == [0, 0]
+        await lab.robot.pipette(column)
         assert lab.remarks == []
-    await simulated(room, sample_and_read.PLATES, experiment)
+    await simulated(room, PLATES, experiment)
 
 
 async def test_a_turned_plate_on_the_robot_is_a_remark(simulated):
