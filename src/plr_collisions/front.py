@@ -25,6 +25,7 @@ from pylabrobot.visualizer3D import Viewer3D
 
 OWN_NAMES = {"127.0.0.1", "localhost"}
 LONGEST_ORDER = 1000        # bytes
+READ_AT_MOST = 65536        # bytes of a request that we refuse
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,7 @@ def _handler(front: Front) -> type:
             host, length = self.headers.get("Host", ""), self.headers.get("Content-Length", "")
             addon, name = self.of_an_addon(self.path)
             self.close_connection = True                    # what we do not read must not be taken for the next request
+            sent = self.read_order(int(length) if length.isdigit() else 0)      # before any answer: see there
             if urlsplit(f"//{host}").hostname not in OWN_NAMES or self.headers.get("Origin") != f"http://{host}":
                 return self.answer(403)
             if addon is None or addon.order is None or name != "order":
@@ -121,12 +123,20 @@ def _handler(front: Front) -> type:
             if not length.isdigit() or int(length) > LONGEST_ORDER:
                 return self.answer(413)
             try:
-                order = json.loads(self.rfile.read(int(length)))
+                order = json.loads(sent)
             except ValueError:
                 order = None
             if not isinstance(order, dict):
                 return self.answer(400)
             self.answer(200, json.dumps(addon.order(order)).encode(), "application/json")
+
+        def read_order(self, length: int) -> bytes:
+            """Windows cuts a connection that is closed with something unread, and the answer is lost with it."""
+            self.connection.settimeout(2)
+            try:
+                return self.rfile.read(min(length, READ_AT_MOST))
+            except OSError:                                 # it said that more would come
+                return b""
 
         def of_an_addon(self, path: str) -> Tuple[Optional[Addon], str]:
             _, first, *rest = path.split("/", 2)
