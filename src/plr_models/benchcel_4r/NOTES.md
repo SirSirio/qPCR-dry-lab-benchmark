@@ -82,7 +82,7 @@ What is there **while the robot is there** (m = middle of the plate, s = seat, o
 ## Checked
 
 47 positions, 24 of them with a plate in the hand: no part cuts another (`build.py -- --check`), except the pillars that slide up into the head. In PyLabRobot's
-viewer: a plate from stack 1 to a place on the left and back, 40 steps, all places right. Colours were judged there against the photos.
+viewer: a plate from stack 1 to a place on the left and back, all places right. Colours are judged in the lab's viewer (`src/plr_look`) beside [1].
 Beware: videos of the older **BenchCel 4X** show another robot (a claw), and PyLabRobot's driver class is also called `BenchCel4R`.
 
 ## Sources (opened 2026-12-26 and 27; pictures and videos belong to their owners and are only linked)

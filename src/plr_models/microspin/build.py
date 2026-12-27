@@ -53,6 +53,20 @@ def opening(half, back, bottom, corner):
     return bt.plate("opening", (2 * half, 400, 400), (-half, -400 - back, bottom), corner=corner, axis="y", segments=8)
 
 
+def dark_inside(thing, test):
+    """Blacken the faces that look into the housing: there is no light in there, but the viewer does not know that."""
+    thing.data.materials.append(bt.material("dark_inside"))
+    slot = len(thing.data.materials) - 1
+    for face in thing.data.polygons:
+        if test(face.center, face.normal):
+            face.material_index = slot
+    return thing
+
+
+def inwards(centre, normal):
+    return centre.x * normal.x + centre.y * normal.y < -0.7 * math.hypot(centre.x, centre.y)
+
+
 # ---------------------------------------------------------------------------------------------------- housing
 half, bottom, back = v["opening half width"], v["opening bottom"], v["notch back from axis"]
 strip, strip_half = v["strip angle"], v["strip width"] / 2
@@ -61,11 +75,12 @@ body = []
 
 front_panel = ring("front panel", PANEL, PANEL - wall, v["skirt top"], COVER, -strip + strip_half, strip - strip_half, edge=0.6,
                    material=WHITE)
-body.append(bt.cut(front_panel, opening(half, back, bottom, v["opening corner radius"])))
+body.append(dark_inside(bt.cut(front_panel, opening(half, back, bottom, v["opening corner radius"])), inwards))
 for first, last in ((strip + strip_half, 180 - strip_half), (-180 + strip_half, -strip - strip_half)):
-    body.append(ring("side panel", PANEL, PANEL - wall, v["skirt top"], COVER, first, last, edge=0.6, material=WHITE))
+    body.append(dark_inside(ring("side panel", PANEL, PANEL - wall, v["skirt top"], COVER, first, last, edge=0.6, material=WHITE), inwards))
 for angle in (-strip, strip, 180):          # the blue frame behind the panels shows between them; the one at the back is a guess
-    body.append(ring("strip", PANEL - 1.1, PANEL - wall - 0.2, v["skirt top"] - 1, COVER + 1, angle - 3, angle + 3, material=NAVY))
+    body.append(dark_inside(ring("strip", PANEL - 1.1, PANEL - wall - 0.2, v["skirt top"] - 1, COVER + 1, angle - 3, angle + 3, material=NAVY),
+                            inwards))
 
 low, side_low, step = v["skirt front bottom"], v["skirt side bottom"], v["skirt step angle"]
 skirt = ring("skirt", PANEL - 0.5, PANEL - 6, low, v["skirt top"] - 0.6, material=NAVY)
@@ -81,7 +96,8 @@ body.append(bt.feet([on_arc(v["feet from axis"], a) for a in (0, 120, 240)], v["
 
 cover = bt.cylinder("cover", R, TOP - COVER, (0, 0, COVER), sides=SIDES, material=NAVY)
 notch = bt.plate("notch", (2 * half, 400, 40), (-half, -400 - back, COVER - 10), corner=v["notch corner radius"], segments=8)
-body.append(bt.soften(bt.cut(cover, notch, inside=NAVY), 1.2, 3, angle=50))
+bt.soften(bt.cut(cover, notch, inside=NAVY), 1.2, 3, angle=50)
+body.append(dark_inside(cover, lambda centre, normal: normal.z < -0.99))
 edge = math.degrees(math.asin(half / R))
 for side in (-1, 1):                        # small tongues of the cover at the front corners of the opening
     first, last = sorted((side * (edge - 0.9), side * (edge + 0.15)))
@@ -164,14 +180,34 @@ r_out, r_in, roof, floor = v["chamber outer radius"], v["lip inner radius"], v["
 under_roof, chamber_back = v["chamber roof underside"], v["chamber opening back from axis"]
 chamber = bt.cylinder("chamber", r_out, roof - floor + 12, (0, 0, floor - 12), sides=96, material=CHAMBER)
 bt.cut(chamber, bt.cylinder("inside", r_in, under_roof - floor, (0, 0, floor), sides=96), inside=CHAMBER)
-bt.cut(chamber, opening(v["chamber opening half width"], chamber_back, v["lip top"], v["chamber opening corner radius"]), inside=RIM)
+post, corner = v["chamber opening half width"], v["chamber roof corner radius"]
+bt.cut(chamber, opening(post, 60, v["lip top"], v["chamber opening corner radius"]), inside=RIM)
+bt.cut(chamber, bt.plate("roof opening", (2 * post, 400, 60), (-post, -400 - chamber_back, under_roof - 5), corner=corner, segments=8),
+       inside=RIM)
+seam_high, seam_low = v["chamber lid seam"]
+bt.cut(chamber, ring("seam", r_out + 5, r_out - 2, seam_high - 0.7, seam_high + 0.7), inside="dark_inside")     # lid and wall are two pieces
+for side in (-1, 1):
+    bt.cut(chamber, bt.box("step", (4, 2.4, seam_high - seam_low), (side * post - 2, -math.sqrt(r_out ** 2 - post ** 2) + 5, seam_low)),
+           inside="dark_inside")
 bt.soften(chamber, 2.0, 3, angle=50)
+web_long, web_high = v["chamber corner web"]
+webs, web_y = [], -math.sqrt(r_in ** 2 - post ** 2)
+curve = [rad(a) for a in range(0, 91, 9)]               # a hollow curve from the post up to the roof, on both sides of the opening
+outline = [(web_y + web_long * (1 - math.cos(a)), under_roof - web_high * (1 - math.sin(a))) for a in curve]
+outline += [(web_y + web_long, under_roof + 0.6), (web_y - 3, under_roof + 0.6), (web_y - 3, under_roof - web_high)]
+for side in (-1, 1):
+    web = bt.extrude("corner web", outline, 24, (post if side > 0 else -post - 24, 0, 0), "x", 0.5, material=CHAMBER)
+    webs.append(bt.common(web, bt.cylinder("limit", r_in + 3, 60, (0, 0, under_roof - 50), sides=96)))
+from_x, to_x, block_low = v["blocks under the roof"]
+for side in (-1, 1):
+    webs.append(bt.plate("block", (to_x - from_x, 16, under_roof - block_low + 0.5), (from_x if side > 0 else -to_x, -20, block_low), 3.5, 0.5, "y",
+                         material="black_plastic"))
+    webs += [bt.screw((side * x, y, roof), "z", 3.2, 1.0, up="y") for x, y in v["chamber lid screws"]]
 sleeve = bt.cylinder("sleeve", R - 7, 3, (0, 0, v["door bottom"] - 6), sides=SIDES, material=CHAMBER)       # closes the gap below the door
 bt.cut(sleeve, bt.cylinder("hole", r_out - 1, 20, (0, 0, v["door bottom"] - 15), sides=96), inside=CHAMBER)
-chamber_parts = [chamber, sleeve]
+chamber_parts = [chamber, sleeve, *webs]
 x, y, r = v["floor fitting"]
-chamber_parts.append(bt.cylinder("fitting", r, 3.5, (x, y, floor - 0.5), edge=1, sides=32, material="mid_grey"))
-chamber_parts.append(bt.cylinder("fitting bolt", 4, 1.5, (x, y, floor + 2.5), edge=0.5, sides=16, material=STEEL))
+chamber_parts.append(bt.cylinder("fitting", r, 3.5, (x, y, floor - 0.5), edge=1, sides=32, material=CHAMBER))
 flange_radius, flange_top = v["shaft flange"]
 chamber_parts.append(bt.cylinder("flange", flange_radius, flange_top - floor + 1, (0, 0, floor - 1), edge=1.5, sides=48, material=STEEL))
 
@@ -191,6 +227,8 @@ collar = bt.cylinder("clamp", clamp["radius"], clamp["top"] - clamp["bottom"], (
 holder.append(bt.common(collar, bt.box("limit", (80, 2 * chamber_back - web["thickness"] - 0.2, 60),
                                        (-40, -chamber_back + web["thickness"] + 0.1, 300))))
 bt.shade(chamber_parts, 0.5)
+bolt = bt.cylinder("fitting bolt", 2.6, 1.5, (x, y, floor + 2.5), edge=0.5, sides=16, material="brushed_steel")
+chamber_parts.append(bt.shade(bolt, 0.6))
 bt.shade(holder, 0.28)
 body += chamber_parts + holder
 

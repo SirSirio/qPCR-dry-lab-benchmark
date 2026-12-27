@@ -409,6 +409,65 @@
    "uncertainty": "1.5"
   },
   {
+   "what": "chamber corner web",
+   "value": [
+    24.5,
+    18.5
+   ],
+   "unit": "mm",
+   "source": "open picture O: the edge leaves the post at y = -145, z = 332.5 and meets the roof at y = -119 (length along the roof, height)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "chamber roof corner radius",
+   "value": 14,
+   "unit": "mm",
+   "source": "front picture F and open picture O, back corners of the roof's opening",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "chamber lid seam",
+   "value": [
+    348,
+    340.5
+   ],
+   "unit": "mm",
+   "source": "open picture O: gap between the lid and the wall of the chamber, with a step at the post (heights)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "chamber lid screws",
+   "value": [
+    [
+     24.5,
+     -17
+    ],
+    [
+     91.5,
+     -128.5
+    ]
+   ],
+   "unit": "mm",
+   "source": "open picture O (x, y from the axis, on both sides by symmetry)",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "blocks under the roof",
+   "value": [
+    64,
+    84,
+    341.5
+   ],
+   "unit": "mm",
+   "source": "front picture F: dark rounded blocks in the upper corners behind the opening (x from, x to, lower edge); their depth is not visible",
+   "label": "measured",
+   "uncertainty": "2.5"
+  },
+  {
    "what": "chamber floor",
    "value": 220,
    "unit": "mm",
