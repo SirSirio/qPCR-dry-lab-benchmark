@@ -72,7 +72,7 @@ and about 2.5 minutes at 200.
 | Where | What |
 |---|---|
 | top bar | **Play / Pause** (Space), **Step** (right arrow), the speed, the step that runs, the lab time |
-| menu below the picture | goes to a machine, or follows the plate. Besides the eleven machines it has the cooler that belongs to the cold store |
+| menu below the picture | **Follow the plate** goes along with the plate that moves; what stands in the way is cut open in a round window. Or go to a machine: **Pipetting robot** shows the tips, the plates and the eight channels from near. Besides the eleven machines it has the cooler that belongs to the cold store |
 | button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
@@ -82,7 +82,7 @@ and about 2.5 minutes at 200.
 - **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
   work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer, the pipetting robot's own
   gripper. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
-- **Pipetting:** try `sample_and_read`. The eight channels fetch tips, draw, give, and throw the tips away, at the places of the commands in your file.
+- **Pipetting:** try `sample_and_read`, and choose **Pipetting robot** in the menu below the picture. The eight channels fetch tips, draw, give, and throw the tips away, at the places of the commands in your file.
   With Auto you see the first column slowly, and the other eleven about 12 times as fast as in real life. A well gets a colour when liquid is put in: the more, the stronger.
   Bright white wells are empty. To write such steps yourself, start from [sample_and_read.py](../../src/cell/experiments/sample_and_read.py).
   - **Real here:** the places, the order, the tips that are missing in the rack afterwards, and the 320 seconds for a whole plate.
