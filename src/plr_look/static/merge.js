@@ -11,8 +11,40 @@ import { view } from "/renderer.js";
 
 const { attribute } = THREE.TSL;
 const PLAIN = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "alphaMap", "aoMap", "bumpMap", "displacementMap", "lightMap"];
+// Up to 1000 places three writes a program for each single mesh, with its own buffer in it. From 1001 on, all meshes share one program: with
+// 130 models that is the difference between seconds and a moment before the first picture. Only the memory is for 1001; `count` is drawn.
+export const SHARED_FROM = 1001;
 const ITSELF = new THREE.Matrix4();
 const shapes = new Map(); // the shapes of the old meshes -> the new one: the same file is merged once, for however many scenes
+
+/** The same for a mesh that the viewer has made: room for 1001 places, before it is drawn for the first time. */
+export function shareProgram(mesh) {
+  if (mesh.instanceMatrix.count >= SHARED_FROM) return;
+  const places = new THREE.InstancedBufferAttribute(new Float32Array(16 * SHARED_FROM), 16);
+  places.array.set(mesh.instanceMatrix.array);
+  mesh.instanceMatrix = places;
+}
+
+/**
+ * A model that stands in the room once, as most machines do. For the viewer it behaves like an InstancedMesh with one place. For three it is an
+ * ordinary mesh, and those with the same material share all that is prepared for them; each InstancedMesh is prepared for itself.
+ */
+class OnlyOne extends THREE.Mesh {
+  constructor(shape, material) {
+    super(shape, material);
+    this.matrixAutoUpdate = false;
+    this.instanceMatrix = { version: 0, count: 1, set needsUpdate(_) { this.version++; } };
+  }
+  set boundingSphere(_) {} // the viewer writes it after a move. It stays undefined, so three takes the one of the shape
+  setMatrixAt(_, matrix) {
+    this.matrix.copy(matrix);
+    this.matrixWorldNeedsUpdate = true;
+  }
+  getMatrixAt(_, matrix) {
+    matrix.copy(this.matrix);
+  }
+  dispose() {} // the shape is kept for the next scene
+}
 
 /** Looks at the models that have come since the last call. Before each frame; without new models it costs nothing. */
 export function makeMerged() {
@@ -34,25 +66,35 @@ function kindOf({ material, geometry }) {
   return `${material.side} ${material.transparent ? material.opacity : "solid"} ${material.depthWrite}`;
 }
 
+const materials = new Map();
+
+/** One material for all models of a kind: each new one costs the graphics card some 100 ms before the first picture. */
+function materialFor(kind, { side, transparent, opacity, depthWrite }) {
+  if (!materials.has(kind)) {
+    const material = new THREE.MeshStandardNodeMaterial({ side, transparent, opacity, depthWrite });
+    material.colorNode = attribute("paint", "vec4").xyz;
+    material.roughnessNode = attribute("paint", "vec4").w;
+    material.emissiveNode = attribute("glow", "vec4").xyz;
+    material.metalnessNode = attribute("glow", "vec4").w;
+    materials.set(kind, material);
+  }
+  return materials.get(kind);
+}
+
 function merge(built) {
   const groups = new Map();
   for (const mesh of built.meshes) {
     const kind = kindOf(mesh);
     if (kind) groups.set(kind, [...(groups.get(kind) ?? []), mesh]);
   }
-  for (const meshes of groups.values()) {
-    if (meshes.length < 2) continue;
+  for (const [kind, meshes] of groups) {
     const first = meshes[0];
     const { side, transparent, opacity, depthWrite } = first.material;
-    const material = new THREE.MeshStandardNodeMaterial({ side, transparent, opacity, depthWrite });
-    material.colorNode = attribute("paint", "vec4").xyz;
-    material.roughnessNode = attribute("paint", "vec4").w;
-    material.emissiveNode = attribute("glow", "vec4").xyz;
-    material.metalnessNode = attribute("glow", "vec4").w;
+    const material = materialFor(kind, first.material);
     const key = meshes.map(({ geometry, material }) => `${geometry.uuid} ${material.color.getHex()}`).join();
     if (!shapes.has(key)) shapes.set(key, shapeOf(meshes));
-    const mesh = new THREE.InstancedMesh(shapes.get(key), material, first.count);
-    mesh.instanceMatrix.copy(first.instanceMatrix); // the places come below, from the resources themselves
+    const mesh = first.count === 1 ? new OnlyOne(shapes.get(key), material) : new THREE.InstancedMesh(shapes.get(key), material, Math.max(first.count, SHARED_FROM));
+    mesh.count = first.count;
     mesh.visible = first.visible;
     Object.assign(mesh.userData, {
       at: [ITSELF], // its corners already stand where the file has them
@@ -60,7 +102,7 @@ function merge(built) {
       lit: material,
       asModelled: { transparent, opacity, depthWrite, color: 0xffffff, glazed: transparent && opacity <= GLAZED_MAX_OPACITY },
     });
-    own(built, mesh, material);
+    own(built, mesh); // not the material: it serves all models
     place(mesh, first);
     view.add(mesh);
     built.meshes = built.meshes.filter((old) => !meshes.includes(old));

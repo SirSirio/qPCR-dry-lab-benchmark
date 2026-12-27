@@ -96,6 +96,7 @@
 .lab-details dd { margin: 0 0 4px; font-family: var(--lab-mono); overflow-wrap: anywhere; }
 .lab-details p { margin: 0 0 8px; font-size: 12px; overflow-wrap: anywhere; }
 .lab-problem { color: var(--lab-fail); }
+.lab-remark { color: var(--lab-warn); }
 .lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }
 .lab-hint kbd { padding: 0 4px; border: 1px solid var(--lab-border-2); border-bottom-width: 2px; border-radius: 3px; background: var(--lab-card); font-family: var(--lab-mono); }
 

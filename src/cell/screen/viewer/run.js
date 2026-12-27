@@ -92,6 +92,9 @@ let told = ""; // the message as it is drawn
 let selected = null; // the id of a step
 let current = -1; // the place of the step that runs, or comes next, or was the last one
 
+// src/plr_look is not ready to draw yet: whoever presses Play now would miss the beginning.
+const preparing = () => document.body.classList.contains("plr-preparing");
+
 // Switched off, but still there for the keyboard: a button that vanishes from the Tab order takes the focus with it.
 const allow = (button, yes) => button.setAttribute("aria-disabled", String(!yes));
 const allowed = (button) => button.getAttribute("aria-disabled") !== "true";
@@ -114,8 +117,8 @@ function drawBar() {
   play.lastElementChild.textContent = going ? "Pause" : over ? "Run again" : "Play";
   play.title = over ? "Start the same command once more, with your file as it is now. A new page opens" : "Space";
   play.querySelector("path").setAttribute("d", going ? ICON_PAUSE : ICON_PLAY);
-  allow(play, live || over);
-  allow(step, live && run.run !== "stepping");
+  allow(play, (live || over) && !preparing());
+  allow(step, live && !preparing() && run.run !== "stepping");
   speed.disabled = !live;
   if (![...speed.options].some((option) => Number(option.value) === run.speed)) speed.add(new Option(`${run.speed}\u00d7`, run.speed));
   if (document.activeElement !== speed) speed.value = run.speed;
@@ -128,7 +131,7 @@ function drawBar() {
   $("lab-time").title = "Lab time counts from the moment when the machines are switched on. They need some seconds until your experiment can begin.";
   $("lab-state").dataset.state = run.run;
   const target = going ? run.steps.findIndex((s) => s.target) : -1;
-  $("lab-state").lastElementChild.textContent = target >= 0 ? `To step ${target + 1}` : (STATE[run.run] ?? run.run);
+  $("lab-state").lastElementChild.textContent = preparing() ? "Preparing" : target >= 0 ? `To step ${target + 1}` : (STATE[run.run] ?? run.run);
   if (at !== current) {
     current = at;
     if (now) announcer.textContent = `${word} ${at + 1}: ${now.text}`;
@@ -184,6 +187,9 @@ function drawList(moved) {
   if (moved) list.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
 }
 
+// A remark about a place in the room: src/plr_collisions knows where that is.
+const canLook = (text) => window.plrCollisions?.has(text) ?? false;
+
 function details(s) {
   const facts = [];
   if (s.line) facts.push([`${s.file.split(/[\\/]/).pop()}, line ${s.line}`, s.source]);
@@ -191,19 +197,24 @@ function details(s) {
   if (s.begin !== null) facts.push(["began at", clock(s.begin)]);
   if (s.end !== null) facts.push(["ended at", clock(s.end)]);
   if (!s.planned && !run.note) facts.push(["note", "this step was not in the list before the run"]);
-  const problems = s.problems.map((text) => (text.startsWith("Collision: ") ? "The arm stopped before a collision: see the report." : text));
-  if (s.trouble && s.status === "waiting") problems.push(s.trouble);
+  const problems = s.problems.map((text) => {
+    if (text.startsWith("Collision: ")) text = "The arm stopped before a collision: see the report.";
+    if (!canLook(text)) return `<p class="lab-problem">${esc(text)}</p>`;
+    return `<p class="lab-remark">${esc(text)}</p><button class="lab-btn" type="button" data-key="look" data-look="${esc(text)}">Look at it</button>`;
+  });
+  if (s.trouble && s.status === "waiting") problems.push(`<p class="lab-problem">${esc(s.trouble)}</p>`);
   const live = !["finished", "failed", "gone", "silent"].includes(run.run);
   const button = !live || s.status !== "waiting" || s.next ? "" : s.target
     ? '<button class="lab-btn" type="button" data-key="go" data-go="resume">Do not stop here</button>'
     : `<button class="lab-btn" type="button" data-key="go" data-go="${s.id}" title="Stop before this step begins">Run to here</button>`;
-  return `<div class="lab-details"><dl>${facts.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>${problems.map((text) => `<p class="lab-problem">${esc(text)}</p>`).join("")}${button}</div>`;
+  return `<div class="lab-details"><dl>${facts.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>${problems.join("")}${button}</div>`;
 }
 
 function draw(now) {
   run = now;
   const moved = [drawBar(), drawMessage()].some(Boolean);
-  const text = JSON.stringify([run.steps, run.note, run.ending, run.run, current, selected]);
+  const places = run.steps.flatMap((s) => s.problems.map(canLook));
+  const text = JSON.stringify([places, run.steps, run.note, run.ending, run.run, current, selected]);
   if (text === shown) return;
   shown = text;
   drawList(moved);
@@ -253,6 +264,8 @@ railButton.addEventListener("click", () => openList(panel.hidden));
 list.addEventListener("click", (event) => {
   const go = event.target.closest("[data-go]");
   if (go) return send(go.dataset.go === "resume" ? { type: "resume" } : { type: "run_to", step: Number(go.dataset.go) });
+  const look = event.target.closest("[data-look]");
+  if (look) return window.plrCollisions.lookAt(look.dataset.look);
   const button = event.target.closest(".lab-step");
   if (!button) return;
   const id = Number(button.dataset.id);

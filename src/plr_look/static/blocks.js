@@ -8,6 +8,7 @@ import * as panel from "/panel.js";
 import { RESOURCE_COLORS, MOVING_PARTS } from "/constants.js";
 import { view, renderer } from "/renderer.js";
 import { onChange } from "/live.js";
+import { shareProgram } from "./merge.js";
 import { modelOf, sizeOf, world } from "/world.js";
 
 const BLOCK = 0xe6e9ec; // a machine that waits for its model
@@ -62,6 +63,7 @@ function prepare(entry) {
   else if (known || isVessel) entry.look = flat && !isVessel ? "bare" : "own";
   else entry.look = flat ? "bare" : "block";
   looks[entry.modelIndex] = entry.look;
+  for (const part of [mesh, ...entry.overlays]) shareProgram(part);
   // Also for the box of a model that is still on its way, or that is too small in the picture to be drawn as a model.
   if (!known && !ground && !isVessel && model.appearance?.color === undefined) mesh.material.color.setHex(Math.min(...sizeOf(model)) < SLIM ? FRAME : BLOCK);
   if (entry.look !== "block") return;

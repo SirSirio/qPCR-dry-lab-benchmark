@@ -2,10 +2,11 @@
 
 from src.plr_look import View, better_look
 
-MACHINES = ((0, 0, 0), (3950, 2290, 2050))      # they stand in the first 4 m of the room, behind them is only floor
+MACHINES = ((0, 0, 0), (3950, 2290, 2050))      # they stand in the first 4 m of the room, behind them is only floor.
+# The view goes along the arm's rail: only from there one sees the arm and both rows of machines during the whole run.
 NAMES = {"incubator": "Incubator", "cold": "Cold store", "centrifuge": "Centrifuge", "robot": "Pipetting robot", "arm": "Robot arm",
          "camera_reader": "Picture reader", "tecan": "Tecan reader", "sealer": "Sealer", "capper": "Capper", "freezer": "Freezer",
          "plate_stacker": "Plate stacker", "cooler": "Cooler of the cold store"}
 SIDES = {"arm": (-1, -0.1, 0.3)}                # along its rail
 
-LAB_LOOK = better_look(View("Whole lab", box=MACHINES, from_=(-0.5, -1, 0.48)), names=NAMES, sides=SIDES)
+LAB_LOOK = better_look(View("Whole lab", box=MACHINES, from_=(-1, 0.05, 0.55)), names=NAMES, sides=SIDES)

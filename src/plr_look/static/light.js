@@ -73,7 +73,7 @@ export function makeLight() {
   let known = null;
   let state = "";
   let last = 0;
-  return () => {
+  const light = () => {
     // On its lowest step of quality the viewer takes the surroundings away. Metal shows nothing else, so it would turn black. They cost
     // little (see README.md), so they stay, and the picture looks the same on every step.
     view.environment ??= view.userData.roomEnvironment;
@@ -89,6 +89,8 @@ export function makeLight() {
     lamp.shadow.needsUpdate = true;
     invalidate(); // the new shadows are seen one frame later
   };
+  light.again = () => (state = "");
+  return light;
 }
 
 /** The lamp lights the whole room, and its shadow picture is just as large as the room. */
