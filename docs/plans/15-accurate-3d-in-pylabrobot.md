@@ -10,16 +10,16 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-State on 2026-12-27, 0:47. "Second pass done" = a fresh critic has checked the draft, the builder has fixed the list and gone through everything once more.
+State on 2026-12-27, 1:17. "Second pass done" = a fresh critic has checked the draft, the builder has fixed the list and gone through everything once more.
 
 | Part | Branch | State |
 |---|---|---|
-| Shared Blender tools; MicroSpin; Cytomat warm and cold; freezer STX44; Cytation 5; Tecan; a4S sealer | `16-base`, `16-cytomat`, `16-freezer`, `16-cytation`, `16-tecan`, `16-sealer` | second pass done |
-| BenchCel 4R, IntelliXcap 96, container room with racks and rail | `16-benchcel`, `16-capper`, `16-room` | second pass running |
-| Collision reports, a module that needs only PyLabRobot (`docs/plr-collisions.md` on that branch) | `18-run-panel` | second pass done |
-| Run panel in PyLabRobot's viewer: play, step, speed, list of steps, "run to here" | `18-run-panel` | critic: 4 must, 9 should; second pass running |
-| Better look of the 3D view: light, shadows, quiet floor, buttons for good views | `19-look` | first version; now the speed with all machines |
-| All machines, the room and the run panel together in one lab | `20-machines` | all machines stand as models and move while they work; next the collision check with the real shapes, then the whole suite, then a critic for the lab as a whole |
+| Shared Blender tools and all eight machines: MicroSpin, Cytomat warm and cold, freezer STX44, Cytation 5, Tecan, a4S sealer, BenchCel 4R, IntelliXcap 96 | `16-*` | second pass done |
+| Container room with racks and rail | `16-room` | second pass done |
+| Collision reports (`docs/plr-collisions.md`) and the run panel in PyLabRobot's viewer | `18-run-panel` | second pass done |
+| Better look of the 3D view: light, shadows, quiet floor, a menu that goes to each machine; 27 instead of 10 to 12 pictures a second | `19-look` | first version |
+| All of it together in one lab | `20-machines` | everything merged; last tests, then a critic for the lab as a whole |
+| Corrected numbers in the reports of the machines | `21-docs` | in work |
 
 **Found on the way**
 
