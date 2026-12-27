@@ -3,7 +3,9 @@
 import asyncio
 import json
 import re
+import select
 import shutil
+import socket
 import subprocess
 import urllib.error
 import urllib.request
@@ -72,6 +74,19 @@ async def test_only_our_own_page_may_steer(front):
                                ("/mine/order", b"x" * 2000, 413), ("/mine/order", b"no json", 400), ("/mine/order", b"[1]", 400)]:
         assert (await ask(front, path, body, Origin=own))[0] == status, (path, body[:10])
     assert len(front.orders) == 1
+
+
+async def test_a_refused_order_is_read_first_so_that_the_answer_arrives(front):
+    """Closing with an unread order makes Windows cut the connection: the page would see that instead of the reason."""
+    host = front.url.split("/#")[0].removeprefix("http://")
+
+    def refused() -> bytes:
+        with socket.create_connection(tuple(host.split(":")), timeout=5) as line:
+            line.sendall(f"POST /order HTTP/1.1\r\nHost: {host}\r\nOrigin: http://{host}\r\nContent-Length: 2\r\n\r\n".encode())
+            assert not select.select([line], [], [], 0.3)[0], "answered before the order was read"
+            line.sendall(b"{}")
+            return line.recv(100)
+    assert b" 404 " in await asyncio.to_thread(refused)
 
 
 async def test_a_page_can_be_opened_again_after_a_plate_has_moved(front):
