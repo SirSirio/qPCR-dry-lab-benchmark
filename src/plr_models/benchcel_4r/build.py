@@ -25,14 +25,14 @@ TOP, HEAD, LIP = v["height on risers without racks"], v["head bottom"], v["head 
 PIVOT = v["arm pivot height"]
 
 bt.start()
-# Judged in PyLabRobot's viewer against the photos: a paint of 0.5 looks like 190 of 255 there, one of 0.8 is blown out.
-GREY = bt.paint("anodised_grey", (0.27, 0.285, 0.31), metallic=0.2, roughness=0.45)
-PALE = bt.paint("anodised_pale", (0.35, 0.36, 0.375), metallic=0.2, roughness=0.45)
-WHITE = bt.paint("box_white", (0.60, 0.615, 0.645), roughness=0.5)
-FRONT = bt.paint("robot_white", (0.68, 0.675, 0.65), roughness=0.45)
-SHEET = bt.paint("rack_steel", (0.37, 0.34, 0.315), metallic=0.3, roughness=0.4)
-STEEL = bt.paint("part_steel", (0.38, 0.375, 0.36), metallic=0.25, roughness=0.4)
-LID = bt.paint("clear_lid", (0.66, 0.685, 0.72), roughness=0.3)
+# Judged in the lab's viewer (src/plr_look: a studio light with shadows), beside the dealer's photos. Without that look the whites are very bright.
+GREY = bt.paint("anodised_grey", (0.225, 0.243, 0.28), metallic=0.4, roughness=0.45)
+PALE = bt.paint("anodised_pale", (0.32, 0.337, 0.37), metallic=0.5, roughness=0.4)
+WHITE = bt.paint("box_white", (0.82, 0.825, 0.835), metallic=0.0, roughness=0.45)
+FRONT = bt.paint("robot_white", (0.83, 0.83, 0.83), metallic=0.0, roughness=0.4)
+SHEET = bt.paint("rack_steel", (0.65, 0.635, 0.6), metallic=0.9, roughness=0.28)
+STEEL = bt.paint("part_steel", (0.5, 0.5, 0.49), metallic=0.6, roughness=0.4)
+LID = bt.paint("clear_lid", (0.72, 0.73, 0.74), metallic=0.0, roughness=0.25)
 CLEAR = bt.paint("clear_shield", (0.10, 0.12, 0.13), roughness=0.2, opacity=0.05, shine=0.15)
 ORANGE = bt.paint("finger_orange", bt.from_hex("#dd6a14"), metallic=0.2, roughness=0.4)
 
