@@ -77,7 +77,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
 LANDMARKS: Dict[str, List[str]] = {
     "/": ['id="home-button"', "<main>", '"three"'],
     "/app.js": ["plrViewer", "resources: () =>"],
-    "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn"],
+    "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn", "entry.standsIn = fills"],
     "/models.js": ["for (const mesh of built.meshes) {", "remember(index, mesh, slot, mesh.userData.at)", "mesh.userData.asModelled = "],
     "/boxes.js": ["entry.modelIndex = ", "entry.instances = ", "edges: ", "overlays: "],
     "/frame.js": ["view.userData.roomEnvironment", "for (const prepare of preparers) prepare();", "renderer.render(view, cameraNow())"],

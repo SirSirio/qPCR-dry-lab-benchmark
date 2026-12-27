@@ -88,6 +88,9 @@ function keep(entry) {
   }
   if (shutIn) for (const part of [mesh, ...overlays]) part.visible = false;
   else if (!mesh.visible && entry.detailVisible) for (const part of [mesh, ...overlays]) part.visible = !part.userData.planOnly;
+  // A model that is too small in the picture is drawn as its box. In a new scene, and from straight above, the viewer hides that box again: then
+  // neither is there, and a full rack of tips looks empty from the first plate that is brought in.
+  if (entry.modelDrawn && entry.standsIn && !mesh.material.visible) mesh.material.visible = true;
   if (look !== "block") return;
   const { material } = mesh;
   let changed = false;

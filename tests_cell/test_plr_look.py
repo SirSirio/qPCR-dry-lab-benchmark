@@ -98,6 +98,37 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
 
 
+CLICKS = """
+import { click } from "./click.js";
+import { panel } from "./panel.js";
+const taken = {};
+for (const [name, selected, under] of [["arm on the rail", 0, 2], ["part of the arm", 2, 3], ["plate in the hand", 2, 4], ["machine again", 2, 2], ["empty", 2, -1]]) {
+  panel.selected = selected;
+  taken[name] = null;
+  click({ detail: 1 }, () => (under < 0 ? null : { index: under }), (index) => (taken[name] = index), () => (taken[name] = "nothing"));
+}
+console.log(JSON.stringify(taken));
+"""
+CLICK_WORLD = """
+const models = ["rail", "carriage", "device", "link", "plate"].map((category) => ({ category }));
+export const modelOf = (index) => models[index];
+export const world = { parentOf: [-1, 0, 1, 2, 3] };
+"""
+
+
+async def test_a_click_takes_the_arm_although_its_rail_is_selected(front, tmp_path):
+    if not shutil.which("node"):
+        pytest.skip("no Node here")
+    text = (await get(front, "/plr_look/click.js")).replace('import * as panel from "/panel.js"', 'import { panel } from "./panel.js"')
+    files = {"click.js": re.sub(r'from "/', 'from "./', text), "world.js": CLICK_WORLD, "scene.js": CLICKS, "package.json": '{"type": "module"}',
+             "panel.js": "export const panel = {};", "renderer.js": "export const renderer = { domElement: { addEventListener() {} } };"}
+    for name, content in files.items():
+        (tmp_path / name).write_text(content, encoding="utf-8")
+    done = await asyncio.to_thread(subprocess.run, ["node", str(tmp_path / "scene.js")], capture_output=True, text=True, timeout=20)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == {"arm on the rail": 2, "part of the arm": None, "plate in the hand": 4, "machine again": None, "empty": "nothing"}
+
+
 async def test_one_click_is_enough_and_the_double_click_stays(front):
     tools = await get(front, "/tools.js")
     assert ONE_CLICK in tools and TWICE_STAYS in tools
