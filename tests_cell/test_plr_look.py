@@ -15,7 +15,7 @@ from pylabrobot.visualizer3D import Viewer3D
 
 from src.cell.screen.lab_look import lab_look
 from src.plr_collisions.front import Front
-from src.plr_look import View, better_look
+from src.plr_look import LookInto, View, better_look
 from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, PICK_SOLID, STATIC, TWICE_STAYS
 from tests_cell.test_machines_stand import make
 
@@ -24,7 +24,8 @@ IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)"
 
 @pytest.fixture
 async def front(capsys):
-    look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"])
+    look = better_look(View("All", from_=(0, -1, 0.5)), names={"post": "The post"}, sides={"post": (1, 0, 0)}, furniture=["rack"],
+                       look_into={"post": LookInto(["foot"], (0, -1, 1), above=20, keep=50)})
     front = Front(Viewer3D(Resource("room", 2000, 1000, 1000), fs_port=18348, ws_port=18132, open_browser=False), [look])
     await front.start()
     yield front
@@ -45,7 +46,8 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
         assert await get(front, f"/plr_look/{script.name}") == script.read_text(encoding="utf-8")
     settings = json.loads(await get(front, "/plr_look/settings.json"))
     assert settings == {"start": {"name": "All", "box": None, "from": [0, -1, 0.5]}, "names": {"post": "The post"},
-                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [-0.5, 0, 1]}
+                        "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [0.55, 0.1, 1],
+                        "look_into": {"post": {"parts": ["foot"], "from": [0, -1, 1], "above": 20, "keep": 50}}}
 
 
 async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
@@ -77,7 +79,7 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     """Our pick.js with PyLabRobot's own modules, in Node, if there is Node on this computer. The scene: pick_by_sight.mjs."""
     if not shutil.which("node"):
         pytest.skip("no Node here")
-    files = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}, "pick.js": "/plr_look/pick.js"}
+    files = {"three.js": "/vendor/three.core.min.js", **{name: f"/{name}" for name in ("constants.js", "drawn.js", "world.js")}, "pick.js": "/plr_look/pick.js", "cut.js": "/plr_look/cut.js"}
     for name, path in files.items():
         text = await get(front, path)
         (tmp_path / name).write_text(re.sub(r'from "/', 'from "./', text).replace('from "three"', 'from "./three.js"'), encoding="utf-8")
@@ -90,6 +92,9 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["post"] == ["rack", 1000] and seen["shelf"] == ["rack", 1000]
     assert seen["block"] == ["block", 1000]
     assert seen["behind"] == ["machine", 1600]
+    assert seen["throughThePost"] == ["machine", 1300] and seen["besideTheWindow"] == ["rack", 1000]      # a window for what lies behind it
+    assert seen["windowIsShut"] == ["rack", 1000]
+    assert seen["neverTheThingItself"] == ["machine", 1300]
     assert seen["wall"] is None and seen["withoutRack"] is None        # the walls of the room are never meant
 
 

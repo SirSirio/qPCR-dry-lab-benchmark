@@ -5,6 +5,7 @@ import * as THREE from "three";
 
 import { isVisible, meshes, meshRoots, modelMeshes, placementOf } from "/drawn.js";
 import { modelOf, sizeOf, world } from "/world.js";
+import { isCut } from "./cut.js";
 
 const STICKS_OUT = 60; // mm: so far a handle or a cable may stand out of the box of its machine
 
@@ -66,7 +67,7 @@ function onSurface(ray, index, modelIndex) {
   let best = null;
   const look = (mesh, matrix) => {
     if (!mesh.visible || !mesh.material.visible || isGlass(mesh.material)) return;
-    const point = firstTriangle(ray, mesh.geometry, matrix);
+    const point = firstTriangle(ray, mesh.geometry, matrix, isCut);
     if (point && (!best || point.distanceTo(ray.origin) < best.distanceTo(ray.origin))) best = point;
   };
   for (const built of modelMeshes)
@@ -77,10 +78,11 @@ function onSurface(ray, index, modelIndex) {
 
 const isGlass = (material) => material.transparent && material.opacity < 0.6;
 
+const inRoom = new THREE.Vector3();
 const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 
-/** Where a ray meets a shape that stands at `matrix`, or null. */
-export function firstTriangle(ray, geometry, matrix) {
+/** Where a ray meets a shape that stands at `matrix`, or null. `open`: points through which it goes on, see window.js. */
+export function firstTriangle(ray, geometry, matrix, open = () => false) {
   local.copy(ray).applyMatrix4(back.copy(matrix).invert());
   geometry.boundingBox ?? geometry.computeBoundingBox();
   if (!local.intersectsBox(geometry.boundingBox)) return null;
@@ -95,7 +97,7 @@ export function firstTriangle(ray, geometry, matrix) {
       for (let k = 0; k < 3; k++) corners[k].fromBufferAttribute(position, order ? order.getX(i + k) : i + k);
       if (!local.intersectTriangle(...corners, false, point)) continue;
       const far = point.distanceToSquared(local.origin);
-      if (far < least) [least, best] = [far, point.clone()];
+      if (far < least && !open(inRoom.copy(point).applyMatrix4(matrix))) [least, best] = [far, point.clone()];
     }
   }
   return best?.applyMatrix4(matrix) ?? null;

@@ -9,13 +9,18 @@ import * as renderer from "/renderer.js";
 import { modelOf, sizeOf, world } from "/world.js";
 import { readable } from "./blocks.js";
 import { freeSight } from "./sight.js";
+import { openFor, shut } from "./window.js";
 
 const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
 const GLIDE_MS = 650;
+const X = new THREE.Vector3(1, 0, 0);
+const WHOLE_PICTURE = 4;
 const FRONT = [-0.35, -1, 0.4]; // PyLabRobot: the front of a resource is its side y = 0
 const LARGE = 150; // mm to every side: what is smaller is no machine
 
-const FOLLOW_AROUND = 550; // mm shown around the plate
+const FOLLOW_AROUND = 440; // mm shown around the plate
+const PLATE_WINDOW = 170; // mm around the plate from which everything in front of it is taken away
+const PLATE_KEEPS = 75; // mm in front of its middle that stay: the fingers and the place where it stands
 const FOLLOW_SECONDS = 0.35; // so softly the camera comes after it
 const HANDS_OFF_MS = 1500; // after the owner has turned the view, the camera waits
 
@@ -23,7 +28,7 @@ let glide = null;
 let follow = null; // while the camera follows the plate
 let touched = -Infinity; // when the owner turned the view last; Infinity while the mouse is down
 
-export async function makeViews({ start, names, sides, furniture, follow_from }) {
+export async function makeViews({ start, names, sides, furniture, follow_from, look_into }) {
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
@@ -31,7 +36,7 @@ export async function makeViews({ start, names, sides, furniture, follow_from })
   whileMoving(move);
   whileMoving(comeAfter);
   const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
-  window.plrLook = { ...window.plrLook, seen, stopFollowing }; // for other additions to the page
+  window.plrLook = { ...window.plrLook, seen, stopFollowing, openFor }; // for other additions to the page
   // The hand on the mouse is stronger than any camera of ours.
   renderer.controls.addEventListener("start", () => {
     glide = null;
@@ -71,7 +76,7 @@ export async function makeViews({ start, names, sides, furniture, follow_from })
       return (menu.value = follow ? FOLLOW : "");
     }
     stopFollowing(); // it also sets the menu back, so the same machine can be chosen again
-    if (index !== undefined) lookAt(index, sides[world.names[index]], seen);
+    if (index !== undefined) lookAt(index, sides[world.names[index]], look_into[world.names[index]], seen);
   });
   bar.append(button, menu);
   document.querySelector("main").append(bar);
@@ -106,12 +111,14 @@ function watchPlates() {
 }
 
 function startFollowing(direction) {
+  openFor({ middle: () => places.get(last) ?? null, radius: PLATE_WINDOW, keep: PLATE_KEEPS });
   follow = { direction }; // the camera goes there when the first plate moves, or now if one has moved already
   invalidate();
 }
 
 function stopFollowing() {
   follow = null;
+  shut();
   stopped();
 }
 
@@ -158,13 +165,35 @@ function whole(index) {
   return all;
 }
 
-function lookAt(index, side, seen) {
+function lookAt(index, side, into, seen) {
+  if (into) return lookInto(into);
   const box = whole(index);
   // The side y = 0 of what is really drawn: a machine may be turned inside its own box.
   const isDrawn = (at) => drawn.modelMeshes.some(({ instances, meshes }) => meshes.length && instances.includes(at));
   const body = [index, ...world.childrenOf[index]].find(isDrawn) ?? index;
-  const front = side ? new THREE.Vector3(...side) : new THREE.Vector3(...FRONT).transformDirection(world.matrices[body]);
-  show(box, seen(box, front, box, !!side), true);
+  // A side that somebody has chosen is taken as it is: what stands in the way is cut open. Without one, the front, or a freer side near it.
+  const direction = side ? new THREE.Vector3(...side) : seen(box, new THREE.Vector3(...FRONT).transformDirection(world.matrices[body]));
+  openBefore(box, direction);
+  show(box, direction, true);
+}
+
+/** Not the machine from outside, but what works in it: a hood, and all else in front, is cut open. See LookInto in look.py. */
+function lookInto({ parts, above, from, keep }) {
+  const box = new THREE.Box3();
+  for (const name of parts) if (world.indexOfName.has(name)) box.union(drawn.worldBox(world.indexOfName.get(name)));
+  if (box.isEmpty()) return;
+  box.max.z += above;
+  const direction = new THREE.Vector3(...from);
+  openBefore(box, direction, keep);
+  show(box, direction, true);
+}
+
+/** All that stands between the camera and a box goes away, in the whole picture: a round window as large as a machine would only be in the way. */
+function openBefore(box, direction, keep) {
+  const [half, middle] = [box.getSize(new THREE.Vector3()).multiplyScalar(0.5), box.getCenter(new THREE.Vector3())];
+  const axis = direction.clone().normalize();
+  const deep = Math.abs(half.x * axis.x) + Math.abs(half.y * axis.y) + Math.abs(half.z * axis.z);
+  openFor({ middle: () => middle, radius: half.length() * WHOLE_PICTURE, keep: keep ?? deep * 0.6, box: box.clone().expandByScalar(25) });
 }
 
 /** `wanted`, or the nearest direction from which nothing stands before the box. `shown` is what the picture will hold: the box, or more. */
@@ -195,16 +224,24 @@ function show(box, direction, gently) {
   invalidate();
   if (!gently || wasFlat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const { camera } = renderer;
-  glide = { from, to: { place: camera.position.clone(), target: controls.target.clone() }, began: performance.now() };
+  const to = { place: camera.position.clone(), target: controls.target.clone() };
+  const [a, b] = [from, to].map(({ place, target }) => place.clone().sub(target));
+  glide = { from, to, ms: GLIDE_MS * (1 + a.angleTo(b)), began: performance.now() }; // longer for a large turn
   move();
 }
 
+/** On an arc around what one looks at: on a straight line the camera would shoot over it, and turn round in one moment. */
 function move() {
   if (!glide) return false;
-  const share = Math.min(1, (performance.now() - glide.began) / GLIDE_MS);
+  const { from, to, ms, began } = glide;
+  const share = Math.min(1, (performance.now() - began) / ms);
   const eased = share * share * (3 - 2 * share);
-  renderer.controls.target.lerpVectors(glide.from.target, glide.to.target, eased);
-  renderer.camera.position.lerpVectors(glide.from.place, glide.to.place, eased);
+  const { camera, controls } = renderer;
+  controls.target.lerpVectors(from.target, to.target, eased);
+  const [a, b] = [from, to].map(({ place, target }) => new THREE.Spherical().setFromVector3(place.clone().sub(target).applyAxisAngle(X, -Math.PI / 2))); // its up is y
+  const round = THREE.MathUtils.euclideanModulo(b.theta - a.theta + Math.PI, 2 * Math.PI) - Math.PI;
+  const now = new THREE.Spherical(a.radius * (b.radius / a.radius) ** eased, a.phi + (b.phi - a.phi) * eased, a.theta + round * eased);
+  camera.position.setFromSpherical(now).applyAxisAngle(X, Math.PI / 2).add(controls.target);
   if (share === 1) glide = null;
   return true;
 }

@@ -96,6 +96,8 @@ function lookAt(finding, around) {
   const shown = box.clone().expandByScalar(around);
   window.plrLook?.stopFollowing();
   const free = window.plrLook?.seen(box, from, shown) ?? from; // src/plr_look, if it is there: machines are solid, and would hide the place
+  // What stands before the place is cut open, but not the arm and the thing themselves.
+  window.plrLook?.openFor({ middle: () => place, radius: around * 0.75, keep: around * 0.8 });
   frameBox(shown, free);
   invalidate();
 }

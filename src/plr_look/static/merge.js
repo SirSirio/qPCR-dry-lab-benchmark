@@ -7,7 +7,8 @@ import * as THREE from "three";
 import { modelMeshes, own, remember } from "/drawn.js";
 import { GLAZED_MAX_OPACITY } from "/constants.js";
 import { invalidate } from "/frame.js";
-import { view } from "/renderer.js";
+import { renderer, view } from "/renderer.js";
+import { notCut, withRim } from "./window.js";
 
 const { attribute } = THREE.TSL;
 const PLAIN = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "alphaMap", "aoMap", "bumpMap", "displacementMap", "lightMap"];
@@ -72,19 +73,29 @@ const materials = new Map();
 function materialFor(kind, { side, transparent, opacity, depthWrite }) {
   if (!materials.has(kind)) {
     const material = new THREE.MeshStandardNodeMaterial({ side, transparent, opacity, depthWrite });
-    material.colorNode = attribute("paint", "vec4").xyz;
+    material.colorNode = withRim(attribute("paint", "vec4").xyz);
     material.roughnessNode = attribute("paint", "vec4").w;
     material.emissiveNode = attribute("glow", "vec4").xyz;
     material.metalnessNode = attribute("glow", "vec4").w;
+    material.maskNode = notCut; // see window.js
     materials.set(kind, material);
   }
   return materials.get(kind);
+}
+
+/** A mesh with a picture on it stays alone, and gets the window, too: else a label would hang in the air where its machine is cut open. */
+function withWindow(mesh) {
+  const material = renderer.library.fromMaterial(mesh.material);
+  if (!material) return;
+  material.maskNode = notCut;
+  mesh.material = mesh.userData.lit = material;
 }
 
 function merge(built) {
   const groups = new Map();
   for (const mesh of built.meshes) {
     const kind = kindOf(mesh);
+    if (!kind) withWindow(mesh);
     if (kind) groups.set(kind, [...(groups.get(kind) ?? []), mesh]);
   }
   for (const [kind, meshes] of groups) {

@@ -2,6 +2,7 @@
 // a rack with a post at x 0 to 50 and nothing else in front, a machine deep in it, a glass pane before the machine, a plain block, a wall.
 import * as THREE from "./three.js";
 import * as drawn from "./drawn.js";
+import { opening } from "./cut.js";
 import { hitsBySight } from "./pick.js";
 import { buildWorld, setWorld } from "./world.js";
 
@@ -39,5 +40,23 @@ const at = (x, z, from = -1000) => {
   return hit ? [world.names[hit.object.userData.instances[hit.instanceId]], Math.round(hit.point.y)] : null;
 };
 const seen = { machine: at(1500, 700), post: at(1025, 700), shelf: at(1800, 480), block: at(3100, 600), behind: at(1500, 700, 4000), wall: at(2500, 3000) };
+// The camera looks at the middle of the machine, and the shelf (x 1000 to 2000, height 460 to 500) lies in its way.
+opening.eye.set(1500, -1000, 0);
+opening.goal.set(1500, 1450, 700);
+Object.assign(opening, { radius: 150, keep: 200 });
+const look = (x, z) => {
+  const caster = new THREE.Raycaster(opening.eye.clone(), new THREE.Vector3(x, 1300, z).sub(opening.eye).normalize());
+  const [hit] = hitsBySight(caster, [], () => false);
+  return hit ? [world.names[hit.object.userData.instances[hit.instanceId]], Math.round(hit.point.y)] : null;
+};
+seen.throughThePost = look(1500, 560);
+seen.besideTheWindow = look(1690, 560);
+opening.radius = 0;
+seen.windowIsShut = look(1500, 560);
+Object.assign(opening, { radius: 900, keep: 0 });
+opening.low.set(1300, 1300, 500);
+opening.high.set(1700, 1600, 900);
+seen.neverTheThingItself = look(1500, 560);
+opening.radius = 0;
 drawn.hiddenNames.add("rack");
 console.log(JSON.stringify({ ...seen, withoutRack: at(1025, 700) }));

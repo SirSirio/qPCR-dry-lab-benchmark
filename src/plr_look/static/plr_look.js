@@ -21,9 +21,10 @@ try {
   const { hitsBySight } = await import("./pick.js");
   const { isBare, makeBlocks, stopsClick } = await import("./blocks.js");
   const { makeViews } = await import("./views.js");
+  const { followCamera } = await import("./window.js");
 
   light = makeLight();
-  const parts = [makeMerged(), makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
+  const parts = [followCamera, makeMerged(), makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come
