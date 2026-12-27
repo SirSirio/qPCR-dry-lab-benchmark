@@ -8,6 +8,7 @@ import * as panel from "/panel.js";
 import { RESOURCE_COLORS, MOVING_PARTS } from "/constants.js";
 import { view, renderer } from "/renderer.js";
 import { onChange } from "/live.js";
+import * as marks from "/marks.js";
 import { shareProgram } from "./merge.js";
 import { isShaped } from "./pick.js";
 import { modelOf, sizeOf, world } from "/world.js";
@@ -37,6 +38,9 @@ export function makeBlocks(settings) {
       stale = true;
       opened = -1; // a new scene has new numbers for everything
       for (const entry of known) prepare(entry);
+      // Thin coloured lines at the reference points of moving parts: for who programs them, and in the way of who looks at the lab.
+      for (const { plane } of marks.referenceMarks) plane.visible = false;
+      for (const { line } of marks.arms) line.visible = false;
       for (const name of names) name.leave();
       names = known.filter((entry) => entry.look === "block" && Math.min(...sizeOf(entry.model)) >= NAMED_FROM).flatMap((entry) => entry.instances.map((index) => nameOn(index, settings.names)));
     }
@@ -77,6 +81,11 @@ function keep(entry) {
   const { edges, mesh, overlays, look, shutIn } = entry;
   const lines = look === "own" && !shutIn;
   if (edges && edges.visible !== lines) edges.visible = lines;
+  if (edges?.material.transparent) {
+    // A see-through line of this kind makes three copy the whole picture in each frame, to mix the colours itself: some ms for one line.
+    edges.material.transparent = false;
+    edges.material.needsUpdate = true;
+  }
   if (shutIn) for (const part of [mesh, ...overlays]) part.visible = false;
   else if (!mesh.visible && entry.detailVisible) for (const part of [mesh, ...overlays]) part.visible = !part.userData.planOnly;
   if (look !== "block") return;

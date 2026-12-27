@@ -62,6 +62,16 @@ class Film:
         self.seconds = seconds
         return self
 
+    def scenes(self) -> list[tuple[float, float]]:
+        """When something moves, as pairs of seconds: not in the rest. The speed "auto" passes the time between them quickly."""
+        found: list[tuple[float, float]] = []
+        for start, end, _ in self._clips:
+            if end > start:
+                if found and start - found[-1][1] < 0.01:
+                    start = found.pop()[0]
+                found.append((start, end))
+        return found
+
     def show(self, t: float) -> None:
         """Every clip gets its last picture, however fast time goes, and in the right order."""
         while self._next < len(self._clips) and self._clips[self._next][0] <= t:
@@ -73,17 +83,18 @@ class Film:
             self._next += 1
 
 
-async def play(clock, seconds: float, show, watched: bool) -> None:
+async def play(clock, seconds: float, show, watched: bool, scenes=None) -> None:
     """Lab time passes, and meanwhile `show(t)` is called again and again with the seconds since the start; and once at the end.
+    `scenes`: see `Clock.work`.
 
     If nobody looks, only the end counts, so nothing gets slower.
     """
     if not watched:
-        await clock.work(seconds)
+        await clock.work(seconds, scenes=scenes)
         show(seconds)
         return
     start = await clock.now()
-    work = asyncio.create_task(clock.work(seconds, since=start))
+    work = asyncio.create_task(clock.work(seconds, since=start, scenes=scenes))
     try:
         while not work.done():
             show(min(max(await clock.now() - start, 0), seconds))

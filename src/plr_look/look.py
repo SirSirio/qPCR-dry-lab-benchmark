@@ -28,6 +28,11 @@ HITS = "raycaster.intersectObjects(candidates, false).filter("
 HITS_BY_SIGHT = f"(window.plrLook?.hits?.(raycaster, candidates) ?? {HITS[:-len('.filter(')]}).filter("
 PICK = "world.childrenOf[index].length === 0 ||"
 PICK_SOLID = f"window.plrLook?.stopsClick?.(index) || {PICK}"
+# PyLabRobot selects with a double click. One click is enough here, see `click` in static/click.js; a double click takes the part under the mouse.
+CLICK = "if (performance.now() - panelOpenedAt > PANEL_GUARD_MS) clearSelection();"
+ONE_CLICK = f"if (window.plrLook?.click) window.plrLook.click(event, pick, select, clearSelection);\n  else {CLICK}"
+TWICE = "if (selected === hit.index && infoPanel?.isConnected) {"
+TWICE_STAYS = "if (selected === hit.index && infoPanel?.isConnected && !window.plrLook?.click) {"
 Point = Tuple[float, float, float]
 
 
@@ -51,7 +56,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     """
     settings = {"start": {"name": start.name, "box": start.box, "from": start.from_}, "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from}
-    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT))})
+    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.

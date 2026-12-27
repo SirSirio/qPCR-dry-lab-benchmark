@@ -5,5 +5,5 @@ const { setGlideSeconds } = await import("/live.js");
 
 setGlideSeconds(0.06); // the program sends about 20 positions a second; the page draws the way between two of them
 
-// PyLabRobot opens a picture of the arm's gripper over the room. It stays one click away, in the top bar.
-if (document.querySelector("main .dt-panel")) document.querySelector("#navbar-device-tools button.active")?.click();
+// PyLabRobot opens pictures of the grippers and of the pipetting channels over the room. They stay one click away, in the top bar.
+if (document.querySelector("main .dt-panel")) for (const button of [...document.querySelectorAll("#navbar-device-tools button.active")]) button.click();

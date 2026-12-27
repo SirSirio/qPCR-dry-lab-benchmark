@@ -2,7 +2,8 @@
 
 How fast lab time runs depends on who takes part:
 
-- somebody works:       `speed` times faster than real time
+- somebody works:       `speed` times faster than real time; with the speed "auto" as in `_pace`: slowly while there is
+                        something to watch, quickly in between
 - everybody sleeps:     it jumps to the next wake-up time
 - anything else:        real speed. Somebody is awake and waits for something in real seconds, for
                         example a driver. At `speed` this would cost minutes of lab time.
@@ -29,6 +30,11 @@ from src.cell.net import read_secret, serve_json
 
 SLOWEST, FASTEST = 1, 200
 REAL_SPEED = 1              # lab seconds per real second while nobody works
+AUTO = "auto"
+# Our choice. One can follow the arm with the eyes. In fact it is a little slower, 2 to 2.5, because the arm's program needs time between two moves.
+FOLLOW, PASS = 3, 100     # with AUTO: while there is something to watch, and at most in a long wait
+SOFT = 2                    # and how softly it changes: 2 more for every lab second between now and the next thing to watch, or the last
+LOOK = 0.01                 # real seconds: with AUTO the speed is worked out again so often
 
 
 @dataclasses.dataclass
@@ -39,11 +45,13 @@ class Wait:
     number: object              # the client's own number for this wait, to give up exactly this one
     done: asyncio.Future
     order: int                  # equal times wake in the order of the questions
+    scenes: list | None         # when there is something to watch, as pairs of lab times; None: all the time
 
 
 class ClockServer:
     def __init__(self, speed: float):
         self._speed = checked_speed(speed)
+        self._seen = 0.0            # lab time of the last thing to watch
         self._paused = True
         self._lab, self._real = 0.0, time.perf_counter()    # at this real time it was this lab time
         self._members: dict[tuple, Wait | None] = {}        # None: awake
@@ -73,7 +81,10 @@ class ClockServer:
                 seconds = checked_time(message["seconds"], "seconds")
                 since = message.get("since")
                 begin = self._lab if since is None else checked_time(since, "since")
-                return {"time": await self._wait(member, begin + seconds, True, message["wait"])}
+                scenes = message.get("scenes")
+                if scenes is not None:
+                    scenes = [[begin + checked_time(t, "scenes") for t in scene] for scene in scenes]
+                return {"time": await self._wait(member, begin + seconds, True, message["wait"], scenes)}
             case "give_up":
                 wait = self._members.get(member)
                 if wait and wait.number == message["wait"]:
@@ -93,7 +104,20 @@ class ClockServer:
         """Lab seconds per real second, right now."""
         if self._paused:
             return 0
-        return self._speed if any(wait and wait.works for wait in self._members.values()) else REAL_SPEED
+        works = [wait for wait in self._members.values() if wait and wait.works]
+        if not works:
+            return REAL_SPEED
+        return self._pace(works) if self._speed == AUTO else self._speed
+
+    def _pace(self, works: list[Wait]) -> float:
+        """The speed "auto". Something to watch can also begin at the end of any work, so it is slow there, too."""
+        far = self._lab - self._seen
+        for wait in works:
+            if wait.scenes is None or any(begin <= self._lab < end for begin, end in wait.scenes):
+                self._seen = self._lab
+                return FOLLOW
+            far = min(far, wait.until - self._lab, *(begin - self._lab for begin, _ in wait.scenes if begin > self._lab))
+        return min(FOLLOW + SOFT * max(far, 0), PASS)
 
     def _first_wait(self) -> tuple | None:
         """(member, wait) of the one who is to be woken next."""
@@ -104,25 +128,31 @@ class ClockServer:
         """Bring lab time to the present, and wake who is due.
 
         Goes from wake-up to wake-up, because each may change the rate. So work ends exactly on time, and
-        lab time turns slow there, even if Windows wakes this process late.
+        lab time turns slow there, even if Windows wakes this process late. With AUTO it goes in short steps.
         """
         real = time.perf_counter()
+        step = max(LOOK, (real - self._real) / 1000) if self._speed == AUTO else math.inf      # few steps also after a long pause
         while True:
             rate = self._rate()
-            lab = self._lab + max(0, real - self._real) * rate
+            until = min(real, self._real + step)
+            lab = self._lab + max(0, until - self._real) * rate
             first = self._first_wait()
             if not first or first[1].until > lab:
-                self._lab, self._real = lab, real
-                return
+                self._lab, self._real = lab, max(until, self._real)
+                if until >= real:
+                    return
+                continue
             member, wait = first
             if wait.until > self._lab:
                 self._real += (wait.until - self._lab) / rate
                 self._lab = wait.until
             self._wake(member)
 
-    async def _wait(self, member: tuple, until: float, works: bool, number) -> float:
+    async def _wait(self, member: tuple, until: float, works: bool, number, scenes: list | None = None) -> float:
         self._wake(member)          # a task waits for one thing at a time: an earlier wait was given up
-        wait = Wait(until, works, number, asyncio.get_running_loop().create_future(), next(self._order))
+        wait = Wait(until, works, number, asyncio.get_running_loop().create_future(), next(self._order), scenes)
+        if works:
+            self._seen = self._lab
         self._members[member] = wait
         self._settle()
         return await wait.done
@@ -136,7 +166,8 @@ class ClockServer:
             self._catch_up()
             first = self._first_wait()
         if first and not self._paused:
-            self._alarm.set((first[1].until - self._lab) / self._rate())
+            seconds = (first[1].until - self._lab) / self._rate()
+            self._alarm.set(seconds if self._speed != AUTO else min(seconds, 0.1))      # it may soon be faster than now
 
     def _wake(self, member: tuple) -> None:
         """The member is awake now, and hears the time: the planned end of its work, or the time now."""
@@ -159,9 +190,11 @@ class ClockServer:
         self._settle()
 
 
-def checked_speed(speed) -> float:
+def checked_speed(speed) -> float | str:
+    if speed == AUTO:
+        return AUTO
     if not isinstance(speed, (int, float)) or not SLOWEST <= speed <= FASTEST:      # refuses "nan", too
-        raise ValueError(f"speed must be a number from {SLOWEST} to {FASTEST}, not {speed}")
+        raise ValueError(f"speed must be a number from {SLOWEST} to {FASTEST}, or {AUTO}, not {speed}")
     return speed
 
 

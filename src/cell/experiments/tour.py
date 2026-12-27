@@ -5,12 +5,14 @@ At the end a new plate shows the last two places: it comes from the stacker and 
 
 from src.cell.control.lab import Lab
 
-PLATES = {"P1": "incubator"}
+PLATES = {"P1": "incubator", "P2": "incubator"}     # P1 makes the tour. P2 is only the counterweight in the centrifuge
 
 
 async def main(lab: Lab) -> None:
     await lab.move("P1", "centrifuge.bucket1")
+    await lab.move("P2", "centrifuge.bucket2")  # one plate alone would be out of balance
     await lab.centrifuge.spin(g=300, duration=60)
+    await lab.move("P2", "incubator")
 
     await lab.move("P1", "robot.in")            # the pipetting robot takes plates in here ...
     await lab.robot.take_in("P1")

@@ -18,7 +18,7 @@ def rehearse(name, room: str = "g", start: float = 40, limit: float = PATIENT) -
     return rehearsal
 
 
-@pytest.mark.parametrize("name, count", [("tour", 19), ("spin_rounds", 33), ("sample_and_read", 14), ("forgotten_box", 2)])
+@pytest.mark.parametrize("name, count", [("tour", 21), ("spin_rounds", 33), ("sample_and_read", 14), ("forgotten_box", 2)])
 def test_all_our_experiments_can_be_rehearsed(name, count):
     done = rehearse(name)
     assert len(done.steps) == count and done.broken is None and done.why_none == ""

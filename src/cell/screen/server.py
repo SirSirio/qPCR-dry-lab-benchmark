@@ -9,7 +9,7 @@
 
 The page gets what `Lab.state()` says plus "run" and "message", and nothing else: first everything
 ({"type": "state", ...}), then only the keys that changed ({"type": "change", ...}). It may send {"type": "start"},
-"pause", "resume" and {"type": "speed", "value": 20}. With `steps` (workflow/steps.py) also "step", and {"type": "run_to", "step": 7}.
+"pause", "resume" and {"type": "speed", "value": 20} (or "auto"). With `steps` (workflow/steps.py) also "step", and {"type": "run_to", "step": 7}.
 
 The run never waits for a page. One task looks at the lab: at once when the journal has a new line, else about 20
 times a second while somebody watches. Every page has a task of its own that sends. If a page is slow, its news pile up
@@ -50,6 +50,7 @@ class PageServer:
 
     def __init__(self, lab, note: str = ""):
         self.url, self._note = "", note
+        self.viewer_url = ""                # PyLabRobot's viewer beside this page, if there is one
         self.steps = None                   # workflow/steps.py; then a player can stop between two steps
         self._lab = lab
         self._run, self._message = "waiting", "The lab is ready."
@@ -223,6 +224,11 @@ class PageServer:
         except concurrent.futures.TimeoutError:             # the experiment holds the whole program, for example with time.sleep
             return {**self._short(), "run": "silent"}
 
+    @property
+    def last_state(self) -> dict:
+        """What the lab said at the last look, see `Lab.state`. For other threads: it is never changed, only replaced."""
+        return self._state
+
     def _short(self) -> dict:
         return {"run": self._run, "message": self._message if self._run in OVER else "",
                 **{name: self._state.get(name) for name in ("paused", "speed", "time")}}
@@ -330,7 +336,9 @@ def _in_full_minutes(plates: dict, rounded=int) -> dict:
     return {name: {**plate, "minutes_outside": rounded and rounded(plate["minutes_outside"])} for name, plate in plates.items()}
 
 
-def _checked_speed(speed) -> float:
+def _checked_speed(speed) -> float | str:
+    if speed == "auto":
+        return speed
     slowest, fastest = SPEEDS
     if type(speed) not in (int, float) or not slowest <= speed <= fastest:      # refuses true and NaN, too
         raise ValueError(f"the speed must be a number from {slowest} to {fastest}")

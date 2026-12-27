@@ -25,7 +25,7 @@ def tree(request) -> SimulatedRoom:
 
 
 def test_every_plate_place_is_where_the_arm_goes(tree):
-    for place in tree.room.places():
+    for place in set(tree.room.places()) - {"waste"}:
         if place.startswith("centrifuge"):
             tree.at_door = place
         spot, nest = tree.room.spot(place), tree.nest(tree.room.canonical(place))

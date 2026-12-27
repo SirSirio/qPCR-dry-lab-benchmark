@@ -16,7 +16,7 @@ from pylabrobot.visualizer3D import Viewer3D
 
 from src.cell.control.simulated import _free_port as free_port       # two tests at once must not have the same port
 from src.cell.screen.run_panel import LOOK, PICK, PICK_WHOLE, STATIC
-from src.plr_collisions.front import Addon, Front
+from src.plr_collisions.front import Addon, Front, SteadyViewer
 
 
 @pytest.fixture
@@ -124,7 +124,7 @@ def names_we_use() -> tuple[set[str], dict[str, set[str]]]:
 async def test_all_names_that_we_use_are_still_in_pylabrobots_page(front):
     """If an update of PyLabRobot changes one of these names, this fails and not the page."""
     names, imports = names_we_use()
-    assert {"navbar-device-tools", "toolbar-left", "toolbar-btn", "sidepanel", "dt-panel", "navbar-brand", "stats-panel", "source-filename"} <= names
+    assert {"navbar-device-tools", "toolbar-left", "toolbar-btn", "sidepanel", "dt-panel", "navbar-brand", "source-filename"} <= names
     assert imports == {"/live.js": {"setGlideSeconds"}}
     front.addons.clear()                        # its own files, as they are
     page = "".join([(await ask(front, path))[1] for path in ("/", "/main.css", "/app.js", "/device_tools.js", "/tree.js", "/tools.js")])
@@ -168,3 +168,40 @@ results.push(pick(4).index);
 console.log(JSON.stringify(results));"""
     done = await asyncio.to_thread(subprocess.run, ["node", "-e", script], capture_output=True, text=True, timeout=20)
     assert json.loads(done.stdout) == [None, 1, 1, 3, 3, 0, 2, 3, 3], done.stderr
+
+
+@pytest.mark.parametrize("kind, together", [(SteadyViewer, True), (Viewer3D, False)])
+async def test_what_turns_stays_on_its_axis_while_a_plate_changes_its_carrier(kind, together, capsys):
+    """The place and the turn of a rotor must reach the page together. If the second case fails, PyLabRobot has corrected it: then take SteadyViewer out."""
+    room = Resource("room", 1000, 1000, 1000)
+    room.location = Coordinate.zero()
+    for k, name in enumerate(("shelf", "gripper", "rotor")):
+        room.assign_child_resource(Resource(name, 100, 100, 10), Coordinate(300 * k, 0, 0))
+    plate = Resource("plate", 50, 50, 10)
+    room.children[0].assign_child_resource(plate, Coordinate(0, 0, 10))
+    viewer, told = kind(room, fs_port=free_port(), ws_port=free_port(), open_browser=False), []
+    await viewer.start()
+    try:
+        viewer._scene_message()
+        viewer._clients = {object()}                            # somebody looks
+
+        async def broadcast(event, data):
+            told.append((event, data))
+        pack, viewer._broadcast = viewer._delta_message, broadcast
+        viewer._delta_message = lambda states: (told.append(("states", {name: set(state) for name, (state, _) in states.items()})), pack(states))[1]
+        rotor = room.get_resource("rotor")
+        for degrees in range(10, 100, 10):
+            if degrees == 30:
+                plate.unassign()
+                room.get_resource("gripper").assign_child_resource(plate, Coordinate(0, 0, 10))
+            rotor.rotate_to(z=degrees)
+            rotor.location = Coordinate(600 + degrees, degrees, 0)
+            await asyncio.sleep(0.015)
+        await asyncio.sleep(0.15)
+    finally:
+        viewer._clients = set()
+        await viewer.stop()
+    alone = [states for event, states in told if event == "states" and "rotation" in states.get("rotor", ()) and "location" not in states["rotor"]]
+    assert ("moves" in {event for event, _ in told}) and (not alone) == together
+    last = [states["rotor"] for event, states in told if event == "states" and "rotor" in states][-1]
+    assert not together or last >= {"rotation", "location"}, "what waited has come afterwards"

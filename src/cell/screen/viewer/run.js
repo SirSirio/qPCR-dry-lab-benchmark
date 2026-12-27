@@ -2,8 +2,13 @@
 // are those of the older qPCR model (src/twin/static/overlay.js). It only shows what the program says, four times a second, and sends
 // what the player presses; see run_panel.py. There is no Stop: Ctrl-C in the terminal ends the run.
 
+import "./info.js";
+
 const ASK_MS = 250;
-const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200];
+const SPEEDS = ["auto", 1, 2, 5, 10, 20, 50, 100, 200];
+const speedName = (value) => (value === "auto" ? "Auto" : `${value}\u00d7`);
+const AUTO_TITLE = "Auto: slowly while something moves, and quickly through long waits. A number: always so many times real time, as far as this computer can follow.";
+const REAL_MS = 1500; // the real speed is a mean over so long
 
 const CIRCLE = '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>';
 const mark = (path) => `<path d="${path}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -26,11 +31,14 @@ const STATE = {
   failed: "Failed",
   silent: "No answer",
   gone: "Program ended",
+  again: "Starting again",
 };
 const OVER = ["finished", "failed"];
 const SILENT =
   "The program does not answer just now. It is busy with something in your file. Is there a time.sleep? It stops the whole lab: write await lab.sleep(...) instead.";
-const GONE = "This run is over, and its program has ended. If you pressed Run again, the new run has a page of its own.";
+const GONE = "This run is over, and its program has ended.";
+const STARTS_AGAIN = "The lab starts once more. This page shows it as soon as it stands.";
+const START_MS = 90000; // so long we wait for it
 const ICON_PLAY = "M7 4.5v15l12-7.5z";
 const ICON_PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
 
@@ -53,7 +61,8 @@ const bar = made(`
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PLAY}"/></svg><span>Play</span></button>
     <button id="lab-step" class="lab-btn" type="button" aria-keyshortcuts="ArrowRight" title="Do one step, then stop (right arrow)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l10-7.5z"/><rect x="16.5" y="4.5" width="2.5" height="15" rx=".5"/></svg><span>Step</span></button>
-    <label class="lab-speed"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${v}\u00d7</option>`).join("")}</select></label>
+    <label class="lab-speed" title="${AUTO_TITLE}"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${speedName(v)}</option>`).join("")}</select></label>
+    <span id="lab-real" class="lab-real lab-mono" title="So fast lab time really runs just now. The arm's program needs time for every move, so above about 5 times it cannot follow."></span>
     <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span></span>
     <span class="lab-readout"><span class="lab-readout-label">Lab time</span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
     <span id="lab-state" class="lab-pill"><span class="lab-dot" aria-hidden="true"></span><span></span></span>
@@ -68,7 +77,7 @@ const panel = made(`
     <div id="lab-message" class="lab-message" role="alert" hidden></div>
     <p id="lab-note" class="lab-note" hidden></p>
     <ol id="lab-steps" class="lab-steps"></ol>
-    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
+    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br>Click a machine: what it is, and what it does now.<br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
   </aside>`);
 const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
 document.body.classList.add("lab-panel", "lab-list-open");
@@ -110,18 +119,31 @@ function place() {
   return [begun, "Step"];
 }
 
+// Lab time against real time. A jump over a sleep is no speed: then it begins to count again.
+let times = [];
+function drawRealSpeed(going) {
+  const now = { real: performance.now(), lab: run.time ?? 0 };
+  const last = times.at(-1);
+  if (!going || (last && now.lab - last.lab > (250 * (now.real - last.real + ASK_MS)) / 1000)) times = [];
+  times = [...times.filter((t) => now.real - t.real < REAL_MS), now];
+  const real = (1000 * (now.lab - times[0].lab)) / (now.real - times[0].real);
+  const enough = going && now.real - times[0].real > REAL_MS / 2;
+  $("lab-real").textContent = enough && (run.speed === "auto" || real < 0.8 * run.speed) ? `${run.speed === "auto" ? "" : "really "}${real < 10 ? real.toFixed(1) : Math.round(real)}\u00d7` : "";
+}
+
 function drawBar() {
   const going = run.run === "running" || run.run === "stepping";
   const live = going || run.run === "waiting" || run.run === "paused";
   const over = OVER.includes(run.run);
   play.lastElementChild.textContent = going ? "Pause" : over ? "Run again" : "Play";
-  play.title = over ? "Start the same command once more, with your file as it is now. A new page opens" : "Space";
+  play.title = over ? "Start the same command once more, with your file as it is now, on this page" : "Space";
   play.querySelector("path").setAttribute("d", going ? ICON_PAUSE : ICON_PLAY);
   allow(play, (live || over) && !preparing());
   allow(step, live && !preparing() && run.run !== "stepping");
   speed.disabled = !live;
-  if (![...speed.options].some((option) => Number(option.value) === run.speed)) speed.add(new Option(`${run.speed}\u00d7`, run.speed));
+  if (![...speed.options].some((option) => option.value === String(run.speed))) speed.add(new Option(speedName(run.speed), run.speed));
   if (document.activeElement !== speed) speed.value = run.speed;
+  drawRealSpeed(going);
   const [at, word] = place();
   const now = run.steps[at];
   const others = run.steps.filter((s) => s.status === "running").length - 1;
@@ -142,7 +164,7 @@ function drawBar() {
 
 // Why the run ended, or stopped somewhere else than it was told. The first line is the sentence, the others help.
 function drawMessage() {
-  const text = run.run === "silent" ? SILENT : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
+  const text = run.run === "silent" ? SILENT : run.run === "again" ? STARTS_AGAIN : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
   if (text === told) return false;
   told = text;
   message.hidden = !text;
@@ -203,7 +225,7 @@ function details(s) {
     return `<p class="lab-remark">${esc(text)}</p><button class="lab-btn" type="button" data-key="look" data-look="${esc(text)}">Look at it</button>`;
   });
   if (s.trouble && s.status === "waiting") problems.push(`<p class="lab-problem">${esc(s.trouble)}</p>`);
-  const live = !["finished", "failed", "gone", "silent"].includes(run.run);
+  const live = !["finished", "failed", "gone", "again", "silent"].includes(run.run);
   const button = !live || s.status !== "waiting" || s.next ? "" : s.target
     ? '<button class="lab-btn" type="button" data-key="go" data-go="resume">Do not stop here</button>'
     : `<button class="lab-btn" type="button" data-key="go" data-go="${s.id}" title="Stop before this step begins">Run to here</button>`;
@@ -223,14 +245,25 @@ function draw(now) {
 // ---- asking and sending
 
 let asking = Promise.resolve();
+let address = ""; // of this run, with its key. Another one: the program was started again
+let pressedAgain = -Infinity;
 const ask = () => {
-  asking = asking.then(async () => draw(await (await fetch("/run/state.json")).json()));
+  asking = asking.then(async () => {
+    const now = await (await fetch("/run/state.json")).json();
+    if (address && now.address && now.address !== address) {
+      history.replaceState(null, "", now.address);
+      return location.reload();
+    }
+    address ||= now.address;
+    draw(now);
+  });
   return asking;
 };
 
 async function send(order) {
   const answer = await fetch("/run/order", { method: "POST", body: JSON.stringify(order) });
   const { problem } = await answer.json();
+  if (order.type === "again" && !problem) pressedAgain = performance.now();
   if (problem) {
     announcer.textContent = problem;
     told = "";
@@ -251,7 +284,7 @@ play.addEventListener("click", pressPlay);
 step.addEventListener("click", pressStep);
 speed.addEventListener("change", () => {
   speed.blur(); // else the arrow key would change the speed again, and not do a step
-  send({ type: "speed", value: Number(speed.value) });
+  send({ type: "speed", value: speed.value === "auto" ? "auto" : Number(speed.value) });
 });
 
 function openList(open) {
@@ -299,7 +332,8 @@ for (;;) {
     await ask();
   } catch {
     asking = Promise.resolve();
-    if (run) draw({ ...run, run: "gone" }); // the page keeps its last picture
+    // The page keeps its last picture.
+    if (run) draw({ ...run, run: performance.now() - pressedAgain < START_MS ? "again" : "gone" });
   }
   await new Promise((done) => setTimeout(done, ASK_MS));
 }

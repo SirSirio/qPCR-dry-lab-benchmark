@@ -19,48 +19,64 @@ py -3.10 -m venv .venv-cell
 
 ## Run
 
-```powershell
-.venv-cell\Scripts\python -m src.cell list
-.venv-cell\Scripts\python -m src.cell run tour
-.venv-cell\Scripts\python -m src.cell run spin_rounds --no-page --speed 200
-.venv-cell\Scripts\python -m src.cell run my_experiments\my_spin.py       # your own file
-```
-
-`list` shows the experiments. `run` opens the 3D page in your browser and waits until you press **Start** there.
-
-| Option | Meaning |
-|---|---|
-| `--no-page` | no 3D page; the run starts at once |
-| `--speed 200` | lab time runs up to 200 times faster than real time. From 1 to 200, normally 20 |
-| `--room f` | the other version of the room. Normally `g` |
-| `--simulated` | without mock servers, see below |
-
-**How long it takes.** `spin_rounds` lasts 16 hours in the lab. For you it is about 5 minutes at speed 20, and about 2.5 minutes at 200. It
-is not ten times faster, because the driver of the arm waits a little at every move, in real time. Hours without work are jumped over.
-
-**The simulated version.** `--simulated` starts no mock servers: PyLabRobot's own simulators play the machines.
-It is faster (`spin_rounds` at speed 200: about a minute), so it is good for trying out a new experiment.
-But the machines never fail in it, and it cannot show their messages. The arm stops if it would hit something: see
-[collision reports](../plr-collisions.md).
-
-```powershell
-.venv-cell\Scripts\python -m src.cell run spin_rounds --simulated --no-page --speed 200
-```
-
-### In PyLabRobot's 3D viewer
+Start with this one:
 
 ```powershell
 .venv-cell\Scripts\python -m src.cell run tour --simulated --viewer
 ```
 
-This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The address of our other page is only printed in the terminal.
+The lab opens in your browser, in PyLabRobot's own 3D viewer. When the picture is ready, press **Play**. One plate visits all machines; that takes
+about 3 minutes. Ctrl-C in the terminal ends the program.
+
+Other commands:
+
+```powershell
+.venv-cell\Scripts\python -m src.cell list                                              # all experiments
+.venv-cell\Scripts\python -m src.cell run my_experiments\my_spin.py --simulated --viewer   # your own file
+.venv-cell\Scripts\python -m src.cell run spin_rounds --simulated --no-page --speed 200    # quick, without a picture
+```
+
+| Option | Meaning |
+|---|---|
+| `--simulated` | PyLabRobot's own simulators play the machines. Without it: mock servers, see below |
+| `--viewer` | PyLabRobot's 3D viewer. Only together with `--simulated` |
+| `--no-page` | no picture at all; the run starts at once |
+| `--speed 20` | how fast lab time runs, see below. From 1 to 200 times real time, normally 20; with `--viewer` normally `auto` |
+| `--room f` | the other version of the room. Normally `g` |
+
+## Two versions
+
+| | `--simulated` | without it |
+|---|---|---|
+| Who plays the machines | PyLabRobot's simulators, all in one program | a **mock server** for each machine: it speaks the machine's own language |
+| Good for | watching, and trying out a new experiment | seeing the messages that go over the wire |
+| Picture | our 3D models in PyLabRobot's viewer | an older page of ours, with simpler drawings. Press **Start** there |
+| Collisions | the arm stops before it hits something: [collision reports](../plr-collisions.md) | are not checked |
+
+After a collision the run is over, and with `--simulated` a machine never fails: faults, and what a person does after them, are the next part of this project.
+
+## Speed
+
+- **Auto** (normal in the viewer): slowly while the arm or a machine moves, about 2 to 3 times real time, so that you can follow it. Long waits, such as a spin or a
+  photo, pass quickly. You choose another speed in the top bar at any time.
+- **A number:** always so many times real time, if the computer can follow. It cannot always: the arm's program needs a moment for every move. So with 20 the
+  arm really runs at about 6, and with 200 at about 7. The top bar then says, for example, "really 6×". A machine that works alone does run at 20 or 200.
+- Hours in which nobody works are jumped over, at every speed.
+- The speed changes only how long you wait. How long something takes in the lab stays the same.
+
+`spin_rounds` lasts 16 hours in the lab. In the viewer with Auto it takes about 8 minutes. With `--simulated --no-page --speed 200` it takes about a minute; with mock servers about 5 minutes at 20,
+and about 2.5 minutes at 200.
+
+## The viewer
 
 | Where | What |
 |---|---|
 | top bar | **Play / Pause** (Space), **Step** (right arrow), the speed, the step that runs, the lab time |
+| menu below the picture | goes to a machine, or follows the plate. Besides the eleven machines it has the cooler that belongs to the cold store |
 | button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
+| a step with a yellow sign | it was done, but there is a remark: the arm came very close to something, or the centrifuge was out of balance. Click the step to read it |
 
 - **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
   work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer, the pipetting robot's own
@@ -70,7 +86,7 @@ This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The add
 - **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
 - A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
   also ends when that one has to wait for another.
-- **Run again** appears after the end. It starts the same command with your file as it is now, so you can change the file first. A new page opens.
+- **Run again** appears after the end. It starts the same command with your file as it is now, so you can change the file first. The page stays the same, and so does the speed that you have chosen.
 - Going back is not possible, and there is no Stop. Ctrl-C in the terminal ends the run.
 - **The list is made before the run:** your file is tried out once, without machines and in no time. This has no effect on the run: it happens in a program
   and in a folder of its own. Only what you write to a file with its *full* path, or send to the internet, happens twice. To prevent that:

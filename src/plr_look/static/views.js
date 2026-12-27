@@ -50,6 +50,8 @@ export async function makeViews({ start, names, sides, furniture, follow_from })
   // The viewer's own start view is a plan from above. The house now leads to the view that the page has begun with.
   house.addEventListener("click", (event) => { event.stopImmediatePropagation(); everything(true); }, true);
 
+  window.plrViewer.halos(false); // the rings around the pipetting channels; PyLabRobot's button on the left shows them
+
   const bar = document.createElement("div");
   bar.id = "plr-look-views";
   const button = document.createElement("button");
@@ -58,11 +60,16 @@ export async function makeViews({ start, names, sides, furniture, follow_from })
   button.addEventListener("click", () => everything(true));
   const menu = document.createElement("select");
   menu.setAttribute("aria-label", "Look at a machine");
-  const FOLLOW = "\n"; // no resource has such a name
+  const FOLLOW = "\n"; // no resource has such names
+  const NUMBERS = "\t";
   stopped = () => (menu.value = "");
   menu.addEventListener("change", () => {
     const index = world.indexOfName.get(menu.value);
     if (menu.value === FOLLOW) return startFollowing(new THREE.Vector3(...follow_from));
+    if (menu.value === NUMBERS) {
+      document.body.classList.toggle("plr-look-numbers");
+      return (menu.value = follow ? FOLLOW : "");
+    }
     stopFollowing(); // it also sets the menu back, so the same machine can be chosen again
     if (index !== undefined) lookAt(index, sides[world.names[index]], seen);
   });
@@ -75,7 +82,7 @@ export async function makeViews({ start, names, sides, furniture, follow_from })
     known = drawn.meshes;
     const found = machines(furniture).map((index) => [readable(world.names[index], names), world.names[index]]);
     found.sort(([a], [b]) => a.localeCompare(b));
-    menu.replaceChildren(new Option("Go to a machine …", ""), new Option("Follow the plate", FOLLOW), document.createElement("hr"), ...found.map(([text, name]) => new Option(text, name)));
+    menu.replaceChildren(new Option("Go to a machine …", ""), new Option("Follow the plate", FOLLOW), document.createElement("hr"), ...found.map(([text, name]) => new Option(text, name)), document.createElement("hr"), new Option("Numbers for developers", NUMBERS));
     if (follow) menu.value = FOLLOW;
   };
 }

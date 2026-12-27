@@ -100,6 +100,19 @@
 .lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }
 .lab-hint kbd { padding: 0 4px; border: 1px solid var(--lab-border-2); border-bottom-width: 2px; border-radius: 3px; background: var(--lab-card); font-family: var(--lab-mono); }
 
+/* ---- the window about the thing that is selected: info.js */
+.uml-panel.lab-info { width: 320px; box-sizing: border-box; padding: 14px 16px; background: #fff; }
+.lab-about h2 { margin: 0 24px 0 0; font-size: 17px; }
+.lab-about p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+.lab-about .lab-product { margin-top: 0; color: var(--lab-text-3); }
+.lab-about dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; font-size: 13px; }
+.lab-about dt { color: var(--lab-text-3); }
+.lab-about dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.lab-about .lab-try { margin-top: 12px; color: var(--lab-text-3); }
+.lab-about pre { margin: 4px 0 0; padding: 8px 10px; border-radius: 4px; background: #eef1f4; font-family: var(--lab-mono); font-size: 12px; white-space: pre-wrap; user-select: text; }
+.lab-data { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--lab-border); }
+.lab-data > summary { color: var(--lab-text-3); font-size: 12px; cursor: pointer; }
+
 /* A smaller window: first the name of the scene goes, then the words that only explain. */
 body.lab-panel #source-filename { flex: 0 1 auto; margin-right: 0; }
 @media (max-width: 1350px) {
@@ -107,12 +120,11 @@ body.lab-panel #source-filename { flex: 0 1 auto; margin-right: 0; }
   .lab-current { flex-basis: 170px; }
   #lab-workflow { width: 260px; }
 }
-/* Beside the list, the 3D picture is narrow: PyLabRobot's box with numbers about the page would lie on its scale. (In a window below about
- * 1200 px it does that also without us.) */
-@media (max-width: 1540px) { body.lab-list-open #stats-panel { display: none; } }
 /* PyLabRobot's picture of a gripper opens at the top. The collision report then goes below it. */
 main:has(.dt-panel) #collisions { top: 165px; }
 @media (max-width: 1180px) {
   body.lab-panel .navbar-brand { font-size: 0; }
   body.lab-panel .brand-tag { font-size: 15px; }
 }
+/* The real speed, beside the chosen one. It keeps its place, so that the bar does not jump. */
+.lab-real { min-width: 68px; margin-left: -4px; font-size: 12px; color: var(--lab-text-3); flex: none; }

@@ -10,8 +10,8 @@ const { color, distance, float, fract, fwidth, max, min, mix, positionWorld, scr
 
 const ABOVE = 0xc2cbd3;
 const BELOW = 0xd6dce1;
-const FLOOR = 0xc3cacf;
-const LINES = 0x8d99a2;
+const FLOOR = 0x9fa7ac;
+const LINES = 0x768087;
 const ORIGIN_SIZE = 0.55; // of the viewer's own arrows at the corner of the room
 
 export function makeFloor() {
