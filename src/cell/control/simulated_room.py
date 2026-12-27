@@ -5,7 +5,7 @@ a plate is where it hangs in this tree. A plate changes its place in one of thes
 
     an incubator    PyLabRobot's own `fetch_plate_to_loading_tray` and `take_in_plate`
     the arm         `grip` and `let_go`: PyLabRobot does not do this on a rail
-    a stand-in      `carry`
+    a stand-in      `check_carry`, a film of motions.py, and `arrive`
 
 There are two trees of the same space. `tree` is what people see: the 3D models of src/plr_models, PyLabRobot's STARlet and the arm.
 `unseen` is for the collision check: the solid pieces of everything that has a model, as boxes, and nothing to click on.
@@ -21,10 +21,9 @@ from pylabrobot.legacy.storage.cytomat.racks import cytomat_c2_tower_shaker_23mm
 from pylabrobot.resources import Coordinate, Plate, Resource, ResourceHolder
 from pylabrobot.resources.hamilton import hamilton_96_tiprack_300uL_filter
 from pylabrobot.resources.nest import nest_1_troughplate_195000uL_Vb
-from pylabrobot.resources.resource_holder import get_child_location
 from pylabrobot.visualizer3D.facility import Facility
 
-from src.plr_models.common.parts import NOTHING, PLATE_LONG, PLATE_SHORT, load_spec, mesh
+from src.plr_models.common.parts import NOTHING, PLATE_LONG, PLATE_SHORT, PlateNest, load_spec, mesh
 from src.plr_models.container_room.resource import Rail, boxes_of_others, container_mesh, solid_parts, stands
 from src.plr_models.cytomat.resource import Thermostat
 from src.plr_models.intellixcap96.resource import FOLDER as INTELLIXCAP
@@ -42,6 +41,7 @@ NEAR = 2                        # mm: so far the gripper may be from the plate, 
 GRIPPER_BELOW_WRIST = 51.25     # mm, the driver's gripper_z_offset
 TUBE_RACK = next(thing for thing in load_spec(INTELLIXCAP)["labware"] if thing["name"] == "rack")
 CORNERS = 14                    # mm above the seat: so high are the corners and pins that hold a plate, 13 at the sealer
+NEW = "new plate"
 STACKED = 12                    # new plates in the first rack of the stacker at the start, an estimate: they are only there to be seen
 
 
@@ -51,19 +51,6 @@ class PlaceTaken(RuntimeError):
 
 class NothingThere(RuntimeError):
     """There is no plate, or no place, where the machine reaches."""
-
-
-class Nest(ResourceHolder):
-    """A place for one plate. The plate may lie along or across; its middle is always the same."""
-
-    def __init__(self, name: str):
-        super().__init__(name, LONG, SHORT, 0)
-
-    def get_default_child_location(self, resource: Resource) -> Coordinate:
-        along, across = resource.get_size_x(), resource.get_size_y()
-        if round(resource.rotation.z / 90) % 2:
-            along, across = across, along
-        return get_child_location(resource) + Coordinate((LONG - along) / 2, (SHORT - across) / 2, 0)
 
 
 class Lowest:
@@ -78,7 +65,7 @@ class Lowest:
 
     def assign_child_resource(self, plate: Plate) -> None:
         """It takes the place of a new one."""
-        if self.stack.children:
+        if self.stack.children and self.stack.children[-1].name.startswith(NEW):
             self.stack.children[-1].unassign()
         self.stack.assign_child_resource(plate)
         self._plate = plate
@@ -116,13 +103,14 @@ class SimulatedRoom:
         self.microspin = self._centrifuge(centrifuge)
         self._robot()
         for name, (x, y, z, *size) in self.obstacles.items():        # what should not be there
+            if self.tree.has_resource(name) or name in self.solids:
+                raise ValueError(f"OBSTACLES: the name {name!r} belongs to a thing of the room already. Choose another one")
             self.solids[name] = (x, y, z, *size)
             self.tree.assign_child_resource(Resource(name, *size), Coordinate(x, y, z))
         for place in dict.fromkeys(map(room.canonical, room.places())):
             if place not in self._nests:        # only the waste bin
                 spot = room.spot(place)
-                nest = self._nests[place] = Nest(place)
-                nest.mesh = mesh(NOTHING)
+                nest = self._nests[place] = PlateNest(place)
                 bin = self.tree.get_resource("waste_bin")
                 bin.assign_child_resource(nest, Coordinate(spot.x - LONG / 2, spot.y - SHORT / 2, spot.seat) - bin.location)
 
@@ -246,7 +234,7 @@ class SimulatedRoom:
         for k in range(1, 21):                          # the lab knows 20 names, see places.py; the machine has four stacks
             self._nests[f"stacker.stack{k}"] = Lowest(stacker.stacks[(k - 1) % 4 + 1])
         for k in range(STACKED):
-            stacker.stacks[1].assign_child_resource(new_plate(f"new plate {k + 1}"))
+            stacker.stacks[1].assign_child_resource(new_plate(f"{NEW} {k + 1}"))
 
     def _robot(self) -> None:
         """PyLabRobot's own STARlet, with the carriers of pipetting.py on its deck. Our plate spots stand at its open left side."""
@@ -310,15 +298,8 @@ class SimulatedRoom:
         nest = self.nest(place)
         nest.assign_child_resource(new_plate(name))         # every place lies as its machine wants the plates
 
-    def carry(self, start: str, target: str) -> None:
-        """A stand-in brings a plate from one place to another."""
-        plate = self.plate_at(start)
-        if plate is None:
-            raise NothingThere(f"there is no plate at {start}")
-        self.arrive(plate, target)
-
     def check_carry(self, start: str, target: str) -> Plate:
-        """The plate that `carry` would move. An error if it would be refused."""
+        """The plate that a machine is to bring from one place to another. An error if that cannot be."""
         if (plate := self.plate_at(start)) is None:
             raise NothingThere(f"there is no plate at {start}")
         self.check_free(target, plate.name)

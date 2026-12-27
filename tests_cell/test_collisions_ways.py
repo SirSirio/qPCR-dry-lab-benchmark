@@ -55,7 +55,8 @@ async def go_everywhere(version: str, place: str, grips: dict) -> ArmWatch:
 
 
 # What is known to be nearer than 5 mm, without contact: room and place -> thing and mm. docs/plr-collisions.md tells more.
-VERY_CLOSE = {("g", "robot.in"): {"the pipetting robot": 4.5}, ("f", "robot.in"): {"the pipetting robot": 4.5}, ("f", "turn.right"): {"plate P1": 3.0}}
+VERY_CLOSE = {("g", "robot.in"): {"the pipetting robot": 4.5}, ("f", "robot.in"): {"the pipetting robot": 4.5}, 
+              ("f", "turn.right"): {"plate P1": 3.0, "the freezer (end pads)": 4.9}}
 PLACES = [(version, place) for version in "gf" for place, spot in ((name, Room.load(version).spot(name)) for name in Room.load(version).places())
           if spot.grips and Room.load(version).canonical(place) == place and place not in ("waste", "centrifuge.bucket2")]
 

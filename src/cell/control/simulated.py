@@ -522,7 +522,7 @@ class StandInsInTheRoom:
             slot, storing = next((int(place.split("slot")[1]), place == dst) for place in (src, dst) if "slot" in place)
             return transport(model, model.store(slot) if storing else model.fetch(slot))
         if machine == "stacker":
-            stack = (int(src.split("stack")[1]) - 1) % 4 + 1
+            stack = (int(src.split("stack")[-1]) - 1) % 4 + 1
             return transport(model, model.fetch(stack, -STACKER_REACH, STACKER_SEAT, room.nest(dst)))
         if src == f"{dst}.inside":              # it worked on the plate, and hands it out again
             return treat(machine, model, self._machines[machine].state()["state"])

@@ -69,7 +69,7 @@ async def test_a_reader_that_stands_2_mm_in_the_place(simulated):
 
 
 @pytest.mark.parametrize("part, by, hit", [
-    ("roof of the chamber", (0, 0, -45), "finger would hit the centrifuge"), ("housing right of the opening 2", (30, 0, 0), "would hit the centrifuge")])
+    ("roof of the chamber", (0, 40, -45), "finger would hit the centrifuge"), ("housing right of the opening 2", (30, 0, 0), "would hit the centrifuge")])
 async def test_the_centrifuge_is_open_only_where_it_is_open(simulated, part, by, hit):
     """Its cover and its sides are no part of the exception for the lip."""
     async def experiment(lab, tree):
@@ -100,7 +100,7 @@ async def test_all_exceptions_are_for_the_hand_and_for_the_place(simulated):
                 assert not rule.enter or "black lip" in rule.name and "corner" in rule.name, (place, rule)
             assert {rule.name for rule in near} & {"P1", "P2"} or place != "tecan"
             for rule in swing:              # on the way there only the shelf below may be near, not the plate and not the machine
-                assert not rule.enter and ": " not in rule.name and "guides" not in rule.name, (place, rule)
+                assert not rule.enter and rule.why == "the plate is put on it", (place, rule)
     await simulated("g", {"P1": "tecan", "P2": "turn.middle"}, experiment)
 
 
