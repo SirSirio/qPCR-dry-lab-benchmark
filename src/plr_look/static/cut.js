@@ -3,8 +3,9 @@
 import * as THREE from "three";
 
 /** `goal` is what the camera at `eye` looks at. Around the line between them everything is open, up to `keep` mm before the goal. The opening is
- * `radius` mm wide at the goal and narrower towards the camera, so it is a round window in the picture. Inside the box `low`, `high` nothing is cut. */
-export const opening = { eye: new THREE.Vector3(), goal: new THREE.Vector3(), low: new THREE.Vector3(), high: new THREE.Vector3(), radius: 0, keep: 0 };
+ * `radius` mm wide at the goal and narrower towards the camera, so it is a round window in the picture. Inside the box `low`, `high` nothing is cut.
+ * `isWhole` tells for a number in the tree whether this thing is never cut, wherever it stands. */
+export const opening = { eye: new THREE.Vector3(), goal: new THREE.Vector3(), low: new THREE.Vector3(), high: new THREE.Vector3(), radius: 0, keep: 0, isWhole: () => false };
 
 const whole = new THREE.Box3();
 const RIM_TOO = 1.03; // the line around the window is a little outside of it

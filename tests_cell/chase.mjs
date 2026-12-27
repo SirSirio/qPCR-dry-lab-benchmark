@@ -1,5 +1,5 @@
 // Run by test_plr_look.py in a folder with our chase.js: a camera that comes after something.
-import { comeSoftly, inTheWall, shiftToSee } from "./chase.js";
+import { comeSoftly, inTheWall, pixelsWide, shiftToSee } from "./chase.js";
 import { PerspectiveCamera, Vector3 } from "./three.js";
 
 /** `goalAt(t)`: where the thing is on a line; what the camera looks at in each picture. */
@@ -32,5 +32,6 @@ const shift = (x, y, z, share) => shiftToSee(new Vector3(x, y, z), camera.positi
 seen.inside = shift(790, 0, -390, 0.8);
 seen.outside = shift(900, 0, -450, 0.8);
 seen.deeper = shift(900, 1000, 0, 0.8);
+seen.wide = Math.round(pixelsWide(100, 1000, camera, 800));
 seen.wall = inTheWall(new Vector3(30, 40, 50), new Vector3(-1, 0, 0)).toArray().map((mm) => mm || 0);
 console.log(JSON.stringify(seen));

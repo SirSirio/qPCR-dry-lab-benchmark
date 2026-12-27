@@ -26,5 +26,8 @@ export function shiftToSee(point, eye, { quaternion, fov, aspect }, share) {
   return right.multiplyScalar(over(way.dot(right), high * aspect)).addScaledVector(up, over(way.dot(up), high));
 }
 
+/** So many pixels wide is a thing of `mm` in the middle of a picture that is `height` pixels high. */
+export const pixelsWide = (mm, distance, { fov }, height) => (mm * height) / (2 * distance * Math.tan((fov * Math.PI) / 360));
+
 /** Of a way, only what lies in the plane of a wall: `along` is the level direction of the wall. */
 export const inTheWall = (way, along) => new THREE.Vector3(0, 0, way.z).addScaledVector(along, way.dot(along));

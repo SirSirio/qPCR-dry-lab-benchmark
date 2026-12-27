@@ -69,7 +69,7 @@ export async function makeViews(settings) {
     if (choice.startsWith(FOLLOW)) {
       const name = choice.slice(FOLLOW.length);
       sessionStorage.setItem(CHOSEN, JSON.stringify([...chosen().filter((one) => lookHow.has(one)), choice])); // in the view that is there
-      return name === WHICHEVER ? startFollowing(name, new THREE.Vector3(...follow_from)) : startFollowing(name);
+      return startFollowing(name, new THREE.Vector3(...follow_from), furniture);
     }
     sessionStorage.setItem(CHOSEN, JSON.stringify([choice]));
     (lookHow.get(choice) ?? (() => lookAtMachine(choice)))();

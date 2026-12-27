@@ -93,8 +93,8 @@ and about 2.5 minutes at 200.
     plates come into the menu when the stacker hands them out.
   - **Follow the arm** goes along the rail with the arm. Its hand is always in the picture.
   - **Follow the plate** goes along with whichever plate moves.
-  - What stands in the way is cut open in a round window.
-  - Your angle and your zoom stay; only **Follow the plate** begins with a view of its own. You can turn and zoom at any time. If you push the picture aside, the camera comes back after 1.5 seconds.
+  - What stands in the way is cut open in a round window. The arm that carries the plate is never cut.
+  - From far away, the camera first goes near, once. After that your angle and your zoom stay. You can turn and zoom at any time. If you push the picture aside, the camera comes back after 1.5 seconds.
   - First press **Front wall** or **Back wall** and then follow: the camera only slides along that wall.
   - To end it, choose the first entry of the menu, or any other view.
 - **Pipetting:** try `sample_and_read`, and choose **Pipetting robot** in the menu below the picture. The eight channels fetch tips, draw, give, and throw the tips away, at the places of the commands in your file.

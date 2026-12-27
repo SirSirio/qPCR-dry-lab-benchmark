@@ -15,6 +15,17 @@ export const isTravelling = () => glide !== null;
 /** The hand on the mouse is stronger than any camera of ours. */
 export const stay = () => (glide = null);
 
+/** From how far the camera would show this box. */
+export function distanceFor(box, direction) {
+  const { camera, controls } = renderer;
+  const [place, target] = [camera.position.clone(), controls.target.clone()];
+  renderer.frameBox(box, direction);
+  const distance = camera.position.distanceTo(controls.target);
+  camera.position.copy(place);
+  controls.target.copy(target);
+  return distance;
+}
+
 export function show(box, direction, gently) {
   const { camera: before, controls } = renderer;
   const from = { place: before.position.clone(), target: controls.target.clone() };

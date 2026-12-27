@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 import { isVisible, meshes, meshRoots, modelMeshes, placementOf } from "/drawn.js";
 import { modelOf, sizeOf, world } from "/world.js";
-import { isCut } from "./cut.js";
+import { isCut, opening } from "./cut.js";
 
 const STICKS_OUT = 60; // mm: so far a handle or a cable may stand out of the box of its machine
 
@@ -65,9 +65,10 @@ function toBox(ray, index) {
 /** The first point of the drawn model on the ray, or null. */
 function onSurface(ray, index, modelIndex) {
   let best = null;
+  const open = opening.isWhole(index) ? undefined : isCut;
   const look = (mesh, matrix) => {
     if (!mesh.visible || !mesh.material.visible || isGlass(mesh.material)) return;
-    const point = firstTriangle(ray, mesh.geometry, matrix, isCut);
+    const point = firstTriangle(ray, mesh.geometry, matrix, open);
     if (point && (!best || point.distanceTo(ray.origin) < best.distanceTo(ray.origin))) best = point;
   };
   for (const built of modelMeshes)

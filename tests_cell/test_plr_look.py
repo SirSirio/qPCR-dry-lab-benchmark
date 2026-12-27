@@ -102,6 +102,7 @@ async def test_a_click_takes_what_one_sees_and_not_the_box_of_a_rack(front, tmp_
     assert seen["block"] == ["block", 1000]
     assert seen["behind"] == ["machine", 1600]
     assert seen["throughThePost"] == ["machine", 1300] and seen["besideTheWindow"] == ["rack", 1000]      # a window for what lies behind it
+    assert seen["staysWhole"] == ["rack", 1000]                         # such as an arm that carries the plate
     assert seen["windowIsShut"] == ["rack", 1000]
     assert seen["wearsTheWindow"] == [True, True, False, False, False] and seen["nobodyWearsIt"] is False
     assert seen["neverTheThingItself"] == ["machine", 1300]
@@ -132,7 +133,7 @@ async def test_the_camera_comes_softly_and_does_not_lose_what_it_follows(front, 
     assert not seen["shootsOver"] and not seen["turnsBack"]
     assert 400 < seen["staysBehind"] < 500
     assert seen["inside"] == [0, 0, 0] and seen["outside"] == [100, 0, -50] and seen["deeper"] == [0, 0, 0]
-    assert seen["wall"] == [30, 0, 50]
+    assert seen["wide"] == 80 and seen["wall"] == [30, 0, 50]
 
 
 def test_what_waits_in_a_pile_is_not_in_the_menu():

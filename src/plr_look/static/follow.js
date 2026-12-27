@@ -3,19 +3,26 @@
 
 import * as THREE from "three";
 
+import { worldBox } from "/drawn.js";
 import { invalidate, whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
 import { modelOf, treeDepth, world } from "/world.js";
-import { comeSoftly, inTheWall, shiftToSee } from "./chase.js";
+import { comeSoftly, inTheWall, pixelsWide, shiftToSee } from "./chase.js";
 import { markOn } from "./mark.js";
-import { isOnRail, middleOf, rails, ridersOf } from "./room.js";
+import { isOnRail, middleOf, partsOf, rails, ridersOf } from "./room.js";
 import { alongRow } from "./rows.js";
-import { isTravelling, show, stay } from "./travel.js";
+import { distanceFor, isTravelling, show, stay } from "./travel.js";
 import { openFor, shut } from "./window.js";
 
-const FIRST_AROUND = 440; // mm shown around the plate that moves, when we begin to follow it
-const PLATE = { radius: 170, keep: 75 }; // mm: the window around it, and what stays in front of its middle: the fingers and the place where it stands
-const HAND = { radius: 340, keep: 300 }; // its own links stay
+const PLATE_AROUND = 440; // mm shown around the plate, when we begin to follow it
+const ARM_AROUND = 650; // around the hand of an arm: with both links
+const PLATE_WIDE = 127; // mm
+const WIDE_ENOUGH = 60; // pixels for a plate: when it would be smaller, the camera goes nearer once
+const TINY = 24; // the same in the view of one row, which the owner has chosen to see all of it
+const PLATE = { radius: 170, keep: 75 }; // mm: the window around it, and what stays in front of its middle: the place where it stands
+const HAND_KEEP = 90; // mm: the plate in the hand
+const ARM_SPARE = 60; // mm more than the arm needs
+const AT_WORK = 500; // mm: when the hand is nearer to the plate, the arm is at work with it
 const BEHIND_SECONDS = 0.45; // so softly the camera comes after it
 const IN_A_MACHINE = 300; // mm: so far a plate may move in a machine before the camera goes after it. A rotor and a tray must not make the picture sway
 const HANDS_OFF_MS = 1500; // after the owner has moved the view aside, the camera waits
@@ -25,7 +32,7 @@ const ALWAYS_IN = 0.8;
 /** Not a name in the tree: whichever plate moves. */
 export const WHICHEVER = "\t";
 
-let follow = null; // { name, at: () => where the camera shall look, see: () => what must be in the picture, direction }
+let follow = null; // { name, at: () => where the camera shall look, see: () => what must be in the picture, around, direction, furniture, begins }
 let changed = () => {};
 let last = null; // the name of the plate that was moved last
 const places = new Map(); // the name of a plate -> where it was in the last frame
@@ -47,13 +54,57 @@ function watchPlates() {
   last = moved ?? last;
 }
 
-/** The middle between the ends of an arm: they are the deepest parts of its tree. What it carries does not count. */
+/** The ends of an arm are the deepest parts of its tree. */
+function endsOf(arm) {
+  const parts = partsOf(arm);
+  const deepest = Math.max(...parts.map(treeDepth));
+  return parts.filter((index) => treeDepth(index) === deepest);
+}
+
+/** The middle between them. */
 function handOf(arm) {
-  const parts = (index) => [index, ...world.childrenOf[index].filter((child) => !isPlate(child)).flatMap(parts)];
-  const all = parts(arm);
-  const deepest = Math.max(...all.map(treeDepth));
-  const ends = all.filter((index) => treeDepth(index) === deepest).map(middleOf);
+  const ends = endsOf(arm).map(middleOf);
   return ends.reduce((sum, end) => sum.add(end), new THREE.Vector3()).divideScalar(ends.length);
+}
+
+/** The window for an arm holds its hand and its links. It is as deep as the hand, so what stands in front of the hand is cut, and what the hand
+ * works at is not. */
+function windowForArm(arm) {
+  const ball = new THREE.Sphere();
+  const lookAgain = () => {
+    const box = new THREE.Box3();
+    for (const index of [...endsOf(arm()), ...partsOf(arm()).filter((part) => modelOf(part).category === "link_body")]) box.union(worldBox(index));
+    box.getBoundingSphere(ball);
+  };
+  return {
+    middle: () => {
+      if (arm() === undefined) return null;
+      lookAgain();
+      const { position } = renderer.camera;
+      const way = ball.center.clone().sub(position);
+      const deep = handOf(arm()).sub(position).dot(way) / way.lengthSq();
+      return way.multiplyScalar(deep).add(position);
+    },
+    get radius() {
+      return ball.radius + ARM_SPARE;
+    },
+    keep: HAND_KEEP,
+    isWhole: isOnRail,
+  };
+}
+
+/** An arm that carries the plate, or is about to, is not cut. One that only stands in front of it is. */
+function windowForPlate(at) {
+  let whole = false;
+  return {
+    ...PLATE,
+    middle: () => {
+      const place = at();
+      whole = place !== null && armsIn(follow.furniture).some((arm) => handOf(arm).distanceTo(place) < AT_WORK);
+      return place;
+    },
+    isWhole: (index) => whole && isOnRail(index),
+  };
 }
 
 /** The links of an arm turn to and fro, so the camera does not go after the hand itself, but along the rail with the arm. Only when that would
@@ -65,13 +116,14 @@ function besideTheArm(arm, hand) {
   return place.add(shiftToSee(hand, eye, camera, HAND_IN));
 }
 
-/** `name`: a plate, an arm, or WHICHEVER. `direction`: where the camera shall stand in the beginning; without it, it stays as it is. */
-export function startFollowing(name, direction = null) {
+/** `name`: a plate, an arm, or WHICHEVER. `direction`: where the camera shall stand when it must go nearer. */
+export function startFollowing(name, direction, furniture) {
   const index = () => world.indexOfName.get(name);
   const isArm = name !== WHICHEVER && !isPlate(index());
   const see = name === WHICHEVER ? () => places.get(last) ?? null : isArm ? () => (index() === undefined ? null : handOf(index())) : () => places.get(name) ?? null;
-  openFor({ middle: see, ...(isArm ? HAND : PLATE) });
-  follow = { name, see, at: isArm ? (hand) => besideTheArm(index(), hand) : (place) => place.clone(), plate: isArm || name === WHICHEVER ? null : name, direction: alongRow() ? null : direction };
+  follow = { name, see, furniture, direction, begins: true, around: isArm ? ARM_AROUND : PLATE_AROUND, plate: isArm || name === WHICHEVER ? null : name,
+    at: isArm ? (hand) => besideTheArm(index(), hand) : (place) => place.clone() };
+  openFor(isArm ? windowForArm(index) : windowForPlate(see));
   if (name !== WHICHEVER) clearSight();
   arrive();
   changed();
@@ -135,11 +187,10 @@ function comeAfter(delta) {
     arrive();
     return false;
   }
-  if (follow.direction) {
-    show(new THREE.Box3(point.clone(), point.clone()).expandByScalar(FIRST_AROUND), follow.direction, true);
-    follow.direction = null;
+  if (follow.begins) {
+    follow.begins = false;
     changed();
-    return true;
+    if (comeNear(point)) return true;
   }
   const { camera, controls } = renderer;
   if (left && left.distanceTo(controls.target) > 0.01) {
@@ -171,6 +222,20 @@ whileMoving(comeAfter);
 function isInMachine() {
   const index = world.indexOfName.get(follow.name === WHICHEVER ? last : follow.name);
   return index !== undefined && isPlate(index) && !isOnRail(index);
+}
+
+/** Once, in the beginning: the owner need not zoom. What is near enough stays as it is, and in the view of one row the direction stays. */
+function comeNear(point) {
+  const { camera, controls, viewportEl } = renderer;
+  const away = camera.position.clone().sub(controls.target);
+  const row = alongRow();
+  const direction = row ? away : follow.direction;
+  const box = new THREE.Box3(point.clone(), point.clone()).expandByScalar(follow.around);
+  const wide = pixelsWide(PLATE_WIDE, away.length(), camera, viewportEl.clientHeight);
+  const isNear = away.length() < distanceFor(box, direction) * 1.05 || wide > (row ? TINY : (WIDE_ENOUGH * PLATE_AROUND) / follow.around);
+  if (isNear && (follow.name !== WHICHEVER || row)) return false;
+  show(box, direction, true);
+  return true;
 }
 
 /** In the view of one row of machines the camera slides along the wall. It goes up or down only when it would lose the thing. */

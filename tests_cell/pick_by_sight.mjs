@@ -51,6 +51,9 @@ const look = (x, z) => {
 };
 seen.throughThePost = look(1500, 560);
 seen.besideTheWindow = look(1690, 560);
+opening.isWhole = (index) => world.names[index] === "rack";
+seen.staysWhole = look(1500, 560);
+opening.isWhole = () => false;
 // Which things wear the material with the window: in the middle, half in it, far beside it, behind the goal, behind the camera.
 const ball = (x, y, z, r) => mayBeCut(new THREE.Sphere(new THREE.Vector3(x, y, z), r));
 seen.wearsTheWindow = [ball(1500, 1000, 560, 50), ball(1800, 1000, 560, 250), ball(2500, 1000, 560, 250), ball(1500, 2000, 900, 250), ball(1500, -1500, 0, 100)];

@@ -39,7 +39,11 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   stays. This follows from the places of the things, and no name is needed. The viewer's own switch for a resource does the work, so hidden things have no
   shadow, cannot be clicked, and stay away in a new scene. Their names are in `window.plrLook.hidden`.
 - **Following** is a choice in the menu, or in the info window of our lab, and off at first. "Follow the plate" goes along with the plate that was moved
-  last, and begins from a side of its own. A plate or an arm that somebody has picked is followed from where the camera is.
+  last.
+  - The camera goes near once, to the side `follow_from`, if a plate would be less than 60 pixels wide. If it is near enough, it stays on its side. In the
+    view of one row it always stays on its side, and goes nearer only below 24 pixels.
+  - The window never cuts an arm that is followed, or that is at work with the plate (`isWhole` in `openFor`). For an arm the window is as large as its hand
+    and its links. This costs nothing: these models only keep the material without the window.
   - To turn the view or to zoom does not disturb it. After somebody has pushed the picture aside, the camera waits for 1.5 s.
   - Whatever the speed of the run is, the thing never comes nearer to the edge of the picture than a fifth of the half picture.
   - With an arm, the camera goes along the rail and not after the hand: the links turn to and fro, and the picture would sway.

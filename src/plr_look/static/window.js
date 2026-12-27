@@ -52,9 +52,9 @@ export function cutToo({ mesh, overlays, edges }) {
   if (edges) edges.material.maskNode = lineNotCut;
 }
 
-let wanted = null; // { middle: () => Vector3 or null, radius, keep, box: a Box3 that stays whole }
+let wanted = null; // { middle: () => Vector3 or null, radius, keep, box: a Box3 that stays whole, isWhole: (index) => whether this thing stays whole }
 
-/** Open it for a thing. `middle` is asked before each frame, so it may move. */
+/** Open it for a thing. `middle`, `radius` and `isWhole` are asked before each frame, so it may move, and grow. */
 export function openFor(thing) {
   wanted = thing;
 }
@@ -104,5 +104,9 @@ const place = new THREE.Matrix4();
 /** Before each frame, when the camera stands where it will stand. */
 export function followCamera() {
   opening.eye.copy(renderer.camera.position);
-  for (const { meshes } of modelMeshes) for (const mesh of meshes) wear(mesh, isReached(mesh));
+  if (wanted) opening.isWhole = wanted.isWhole ?? (() => false); // it closes with what it had
+  for (const { instances, meshes } of modelMeshes) {
+    const whole = opening.radius >= 1 && instances.every(opening.isWhole);
+    for (const mesh of meshes) wear(mesh, !whole && isReached(mesh));
+  }
 }
