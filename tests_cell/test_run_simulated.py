@@ -33,7 +33,8 @@ def test_the_page_says_that_it_is_simulated_and_the_viewer_opens(command, write)
     run = command(write(NOTHING), "--simulated", "--viewer")
     said = [run.process.stdout.readline() for _ in range(6)]
     assert said[3].startswith("PyLabRobot's own viewer is at http://127.0.0.1:"), said
-    viewer, lab = (line.split("http://")[1].split("/")[0] for line in said[3:5])
+    assert said[4] == "Press Play there.\n" and said[5].startswith("(Our older, simpler page: http://127.0.0.1:"), "the first address is the one to use"
+    viewer, lab = (said[k].split("http://")[1].split("/")[0] for k in (3, 5))
     assert viewer != lab
     with connect(f"ws://{lab}/ws", proxy=None) as page:
         assert news_until(page, "waiting")["message"] == f"{Simulation.NOTE} The lab is ready."

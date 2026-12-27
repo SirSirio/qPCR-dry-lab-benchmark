@@ -113,7 +113,7 @@ class Workflow:
                     print(f"PyLabRobot's own viewer is at {viewer.url}")
                 else:
                     open_in_browser(viewer.url, "PyLabRobot's own viewer is at")        # with a play button of its own
-                print(f"The lab is shown at {page.url}\nPress Play in the viewer, or Start on the page.")
+                print(f"Press Play there.\n(Our older, simpler page: {page.url})")
             else:
                 open_in_browser(page.url)           # prints the address, too
                 print("Press Start on the page.")

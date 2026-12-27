@@ -26,7 +26,8 @@ MACHINES = {
                     lines=(MOVE.format(place="cold"),)),
     "centrifuge": Machine("Centrifuge", "HighRes Biosolutions MicroSpin", "Spins two plates. The door belongs to the move, so you do not open it yourself.",
                           lines=(MOVE.format(place="centrifuge.bucket1"), "await lab.centrifuge.spin(g=300, duration=60)")),
-    "robot": Machine("Pipetting robot", "Hamilton Microlab STARlet", "Moves liquids. A plate goes in at robot.in and comes out at robot.out.",
+    "robot": Machine("Pipetting robot", "Hamilton Microlab STARlet", "Moves liquids. A plate goes in at robot.in and comes out at robot.out. "
+                     "In between, lab.robot.pipette(...) moves the liquids: sample_and_read.py shows how.",
                      lines=(MOVE.format(place="robot.in"), 'await lab.robot.take_in("P1")', 'await lab.robot.put_out("P1")')),
     "camera_reader": Machine("Picture reader", "Agilent BioTek Cytation 5", "Photographs all 96 wells of a plate.",
                              lines=(MOVE.format(place="camera_reader"), 'await lab.camera_reader.picture("P1")')),

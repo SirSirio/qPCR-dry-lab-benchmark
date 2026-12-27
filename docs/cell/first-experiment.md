@@ -180,6 +180,7 @@ Select-String '"spin"|"spun"' "$run\journal.jsonl" | ForEach-Object Line
 
 In task 4, try what happens if you change only `PLATES`: P2 comes from the cold store, but ends at `incubator.slot2`.
 For more examples, read [tour.py](../../src/cell/experiments/tour.py): one plate visits all machines. A second one goes along to the centrifuge, as a counterweight.
+And [sample_and_read.py](../../src/cell/experiments/sample_and_read.py) shows how to pipette, with `lab.robot.pipette`: 50 microlitres from every well of one plate into a new one.
 
 ## Common mistakes
 
@@ -188,7 +189,7 @@ Each of these was tried with the solution below. The paths are shortened.
 **A wrong place name** (`"tecna"`). Nothing moves. The message shows all names you can use:
 
 ```text
-The experiment has a mistake: P1 cannot go to tecna: there is no place 'tecna'. Known places: incubator, cold, centrifuge.bucket1, ...
+The experiment has a mistake: P1 cannot go to tecna: there is no place 'tecna'. Did you mean 'tecan'? Known places: incubator, cold, centrifuge.bucket1, ...
   File "...\my_experiments\to_tecan.py", line 9: await lab.move("P1", "tecna")
 ```
 

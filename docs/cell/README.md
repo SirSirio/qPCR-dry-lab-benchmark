@@ -76,6 +76,7 @@ and about 2.5 minutes at 200.
 | button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
+| a machine in the picture | click it: what it is, what it does now, which plates are in it, and what you can write in an experiment |
 | a step with a yellow sign | it was done, but there is a remark: the arm came very close to something, the centrifuge was out of balance, or a plate stood turned on the pipetting robot. Click the step to read it |
 
 - **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
@@ -83,6 +84,7 @@ and about 2.5 minutes at 200.
   gripper. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
 - **Pipetting:** try `sample_and_read`. The eight channels fetch tips, draw, give, and throw the tips away, at the places of the commands in your file.
   With Auto you see the first column slowly, and the other eleven about 12 times as fast as in real life. A well gets a colour when liquid is put in: the more, the stronger.
+  Bright white wells are empty. To write such steps yourself, start from [sample_and_read.py](../../src/cell/experiments/sample_and_read.py).
   - **Real here:** the places, the order, the tips that are missing in the rack afterwards, and the 320 seconds for a whole plate.
   - **Our choice:** how a command divides its time between moving and pipetting.
   - **Not there:** what was in a well before the program began. So the wells of P1 and the trough look empty. Tips never run out: a used place in a rack simply
@@ -102,6 +104,7 @@ and about 2.5 minutes at 200.
 - Numbers in the list can change when a step begins, for example a time that you work out from `lab.now()`. The list then shows the real one.
 - Never use `time.sleep` in an experiment: it stops the whole lab, and the page says "No answer". Use `await lab.sleep(...)`.
 
+The terminal prints the address of the viewer, for a tab that you have closed, or for a second one. Copy it from there, not from the browser: the address in the browser lacks its key.
 To keep the browser closed and only get the addresses, for example for tests: `$env:CELL_LAB_NO_BROWSER = "1"` before the command.
 
 ## Stop
@@ -125,7 +128,7 @@ Every run makes two new folders and prints their names.
 | Folder | What is in it |
 |---|---|
 | `runs\cell\DATE-TIME-NAME` (with `-simulated` at the end for that version) | `journal.jsonl`: every step, as the program believes it. `program.log`: remarks of PyLabRobot and Python. `collisions.jsonl`: only if the simulated arm hit something or came very close |
-| `$env:LOCALAPPDATA\cell-lab\DATE-TIME-NAME` | the private logs: one file for each machine (in the folder `private`), and `world.jsonl`: where the plates really were |
+| `$env:LOCALAPPDATA\cell-lab\DATE-TIME-NAME` | the private logs, in the folder `private`. With mock servers: one file for each machine, and `world.jsonl`: where the plates really were. With `--simulated`: only the log of the clock |
 
 ## What is real here, and what is not
 

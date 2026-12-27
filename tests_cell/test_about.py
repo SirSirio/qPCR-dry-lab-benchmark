@@ -43,6 +43,7 @@ def test_what_happens_now_and_which_plates_are_there():
     assert told["plate_stacker"]["plates"] == ["P2"]
     assert told["P1"]["now"] == "At cold.slot12. 3.2 minutes outside of an incubator so far." and told["P2"]["now"].startswith("Probably at stacker")
     assert told["waste_bin"]["plates"] is None
+    assert "lab.robot.pipette" in told["robot"]["about"], "the first thing a biologist wants to try"
 
 
 def test_before_the_lab_has_answered():
