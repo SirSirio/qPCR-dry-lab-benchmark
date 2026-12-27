@@ -39,7 +39,7 @@ py -3.10 -m venv .venv-cell
 is not ten times faster, because the driver of the arm waits a little at every move, in real time. Hours without work are jumped over.
 
 **The simulated version.** `--simulated` starts no mock servers: PyLabRobot's own simulators play the machines.
-It is faster (`spin_rounds` at speed 200: about 35 seconds), so it is good for trying out a new experiment.
+It is faster (`spin_rounds` at speed 200: about a minute), so it is good for trying out a new experiment.
 But the machines never fail in it, and it cannot show their messages. The arm stops if it would hit something: see
 [collision reports](../plr-collisions.md).
 
@@ -62,6 +62,9 @@ This opens PyLabRobot's own 3D viewer, with a panel of ours for the run. The add
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
 
+- **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
+  work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer. PyLabRobot does not draw the pipetting
+  robot's own gripper, so there the plate glides alone. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
 - **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
 - A step is one call in your file, such as `lab.move(...)`. With `lab.together` several run at the same time: then **Step** begins one of them, and
   also ends when that one has to wait for another.
