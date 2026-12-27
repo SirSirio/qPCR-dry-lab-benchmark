@@ -9,6 +9,7 @@ import { modelMeshes } from "/drawn.js";
 import { whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
 import { mayBeCut, opening } from "./cut.js";
+import { surfaceOf } from "./glass.js";
 
 const { all, attribute, color, dot, length, mix, positionGeometry, positionWorld, renderGroup, select, uniform, varying } = THREE.TSL;
 
@@ -81,25 +82,57 @@ whileMoving((delta) => {
 
 // A material that can leave out points costs the graphics card much more, everywhere: it cannot know early what is hidden. So a model has two,
 // and wears the one with the window only while the window reaches it.
-const ball = new THREE.Sphere();
 
-/** `cut`: put the material with the window on, or the plain one. */
+/** `cut`: put the material with the window on, or the plain one. While one sees through, a housing wears glass instead, and
+ * the window cuts only what stays solid: the arm in front of a machine. */
 export function wear(mesh, cut) {
   const { twins } = mesh.userData;
-  const material = twins && (cut ? twins.cut : twins.plain);
-  if (!twins || mesh.material === material) return;
+  const material = surfaceOf(mesh) ?? (twins && (cut ? twins.cut : twins.plain));
+  if (!material || mesh.material === material) return;
   material.visible = mesh.material.visible;
   mesh.material = mesh.userData.lit = material; // the viewer puts `lit` back at a change of the view
 }
 
 function isReached(mesh) {
   if (opening.radius < 1) return false;
-  if (mesh.count > 1) return true;
-  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  if (mesh.count > 1) return mayBeCut([boxOfAll(mesh)], ITSELF);
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
   mesh.getMatrixAt(0, place);
-  return mayBeCut(ball.copy(mesh.geometry.boundingSphere).applyMatrix4(place));
+  if (!mayBeCut([mesh.geometry.boundingBox], place)) return false;
+  return mayBeCut(boxesOf(mesh.geometry), place);
 }
 const place = new THREE.Matrix4();
+const ITSELF = new THREE.Matrix4();
+
+const LARGE = 1500; // mm
+const FEW = 3000; // corners
+
+/** The boxes of the pieces of a shape. The room is one shape, and a rack is mostly air: so of a large piece each face has a box of its own. Without
+ * this the floor and all walls would wear the material with the window all the time. */
+function boxesOf(shape) {
+  const { userData, index, attributes: { position } } = shape;
+  userData.boxes ??= (userData.pieces ?? [{ bounds: shape.boundingBox, count: Infinity }]).flatMap(({ start, count, bounds }) => {
+    if (count > FEW || Math.max(...bounds.getSize(new THREE.Vector3())) < LARGE) return [bounds];
+    return Array.from({ length: count / 3 }, (_, face) => new THREE.Box3().setFromPoints([0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(position, index.getX(start + 3 * face + k)))));
+  });
+  return userData.boxes;
+}
+
+const boxes = new WeakMap(); // many things of one shape -> { version, box } around them all
+
+function boxOfAll(mesh) {
+  const known = boxes.get(mesh);
+  const { version } = mesh.instanceMatrix;
+  if (known?.version === version && known.count === mesh.count) return known.box;
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+  const [box, one] = [new THREE.Box3(), new THREE.Box3()];
+  for (let k = 0; k < mesh.count; k++) {
+    mesh.getMatrixAt(k, place);
+    if (place.determinant() !== 0) box.union(one.copy(mesh.geometry.boundingBox).applyMatrix4(place)); // 0: it is hidden
+  }
+  boxes.set(mesh, { version, count: mesh.count, box });
+  return box;
+}
 
 /** Before each frame, when the camera stands where it will stand. */
 export function followCamera() {

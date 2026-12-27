@@ -10,16 +10,26 @@ export const opening = { eye: new THREE.Vector3(), goal: new THREE.Vector3(), lo
 const whole = new THREE.Box3();
 const RIM_TOO = 1.03; // the line around the window is a little outside of it
 
-/** Whether anything of a thing in this sphere may be cut now. It may say yes too often, but never no by mistake. */
-export function mayBeCut({ center, radius: size }) {
+const inside = new THREE.Matrix4();
+const way = new THREE.Ray();
+const end = new THREE.Vector3();
+const wide = new THREE.Box3();
+const hit = new THREE.Vector3();
+
+/** Whether anything in one of these `boxes` may be cut now; `matrix` puts them into the room. It may say yes too often, but never no by mistake: a
+ * box that is so much larger as the window is wide must meet the line from the eye to the goal. */
+export function mayBeCut(boxes, matrix) {
   const { eye, goal, radius, keep } = opening;
   if (radius < 1) return false;
-  const way = goal.clone().sub(eye);
-  const far = way.length();
-  const here = center.clone().sub(eye);
-  const along = here.dot(way.normalize());
-  if (along + size < 0 || along - size > far - keep) return false;
-  return here.addScaledVector(way, -along).length() - size < (RIM_TOO * radius * Math.min(along + size, far)) / far;
+  inside.copy(matrix).invert();
+  way.origin.copy(eye).applyMatrix4(inside);
+  end.copy(goal).applyMatrix4(inside).sub(way.origin); // things are only turned and moved, so lengths stay mm
+  const far = end.length() - keep;
+  way.direction.copy(end).normalize();
+  return boxes.some((box) => {
+    wide.copy(box).expandByScalar(radius * RIM_TOO);
+    return wide.containsPoint(way.origin) || (way.intersectBox(wide, hit) !== null && hit.distanceTo(way.origin) < far);
+  });
 }
 
 export function isCut(point) {

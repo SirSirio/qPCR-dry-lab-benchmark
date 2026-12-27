@@ -19,8 +19,11 @@ export const ridersOf = (index) => world.childrenOf[index].flatMap((child) => (i
 export function isOnRail(index) {
   let at = index;
   while (world.parentOf[world.parentOf[at]] >= 0) at = world.parentOf[at];
-  return ridersOf(at).length > 0;
+  if (known !== world) [known, withRider] = [world, new Set(standing().filter((one) => ridersOf(one).length))]; // asked for each model in each frame
+  return withRider.has(at);
 }
+let known = null;
+let withRider = new Set();
 
 /** This and all below it in the tree, without what an arm carries. */
 export const partsOf = (index) => [index, ...world.childrenOf[index].filter((child) => modelOf(child).category !== "plate").flatMap(partsOf)];

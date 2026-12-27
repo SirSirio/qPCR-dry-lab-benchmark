@@ -78,6 +78,7 @@ and about 2.5 minutes at 200.
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
 | a machine in the picture | click it: what it is, what it does now, which plates are in it, and what you can write in an experiment |
+| button **See-through** | turns housings, racks and shelves into glass; the arm, the plates and what moves in the machines stay solid. Following switches it on, and off again at the end. If you switch it off, it stays off |
 | a plate in the picture | click it: where it is, and for how long it was outside. **Follow** lets the camera go along with it |
 | button with the tree, at the right | opens and closes PyLabRobot's **Facility Tree**, a list of all things in the room. It is closed at the start, so the picture is wider |
 | a step with a yellow sign | it was done, but there is a remark: the arm came very close to something, the centrifuge was out of balance, or a plate stood turned on the pipetting robot. Click the step to read it |
@@ -93,7 +94,8 @@ and about 2.5 minutes at 200.
     plates come into the menu when the stacker hands them out.
   - **Follow the arm** goes along the rail with the arm. Its hand is always in the picture.
   - **Follow the plate** goes along with whichever plate moves.
-  - What stands in the way is cut open in a round window. The arm that carries the plate is never cut.
+  - **See-through** goes on by itself: so you see the plate and the moving parts also inside a machine.
+  - What is still solid and stands in the way is cut open in a round window. The arm that carries the plate is never cut.
   - From far away, the camera first goes near, once. After that your angle and your zoom stay. You can turn and zoom at any time. If you push the picture aside, the camera comes back after 1.5 seconds.
   - First press **Front wall** or **Back wall** and then follow: the camera only slides along that wall.
   - To end it, choose the first entry of the menu, or any other view.

@@ -86,7 +86,15 @@ async def test_without_a_watcher_everything_ends_at_the_same_place(simulated):
 async def test_a_plate_falls_into_the_bin_and_does_not_vanish_in_the_hand(simulated):
     async def experiment(lab, tree):
         await tree.watch()
-        lab.arm.watched, tree.drop = True, lab.arm.drop
+        slow = []
+
+        def drop(*fall):
+            """The fall takes 0.3 s. A busy computer needs all of them to show it, so only the way there is quick."""
+            async def slowly():
+                await lab.clock.set_speed(1)
+                lab.arm.drop(*fall)
+            slow.append(asyncio.create_task(slowly()))
+        lab.arm.watched, tree.drop = True, drop
         await lab.clock.set_speed(5)
         stand, heights = tree.tree.get_resource("waste_bin"), []
 
@@ -94,9 +102,13 @@ async def test_a_plate_falls_into_the_bin_and_does_not_vanish_in_the_hand(simula
             while True:
                 heights.append(tree.tree.get_resource("P1").get_absolute_location().z)
                 await asyncio.sleep(0.005)
+
+        async def landing():
+            while heights[-1] > 5.1:
+                await asyncio.sleep(0.02)
         looking = asyncio.create_task(look())
         await lab.move("P1", "waste")
-        await asyncio.sleep(0.3)
+        await asyncio.wait_for(landing(), 10)
         looking.cancel()
         assert tree.where("P1") == "gone" == lab.where("P1")
         falling = [z for z in heights if 25 < z < 490]

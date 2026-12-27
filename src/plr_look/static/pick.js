@@ -14,10 +14,12 @@ const STICKS_OUT = 60; // mm: so far a handle or a cable may stand out of the bo
  * `isBare`: whether nothing is drawn for the box of a model; such a box counts only when there is nothing else on the way.
  */
 export function hitsBySight(raycaster, candidates, isBare) {
-  const surfaces = hitSurfaces(raycaster.ray);
+  let surfaces = hitSurfaces(raycaster.ray);
   const boxes = candidates.filter((mesh) => !isShaped(entryOf(mesh)));
   const hits = raycaster.intersectObjects(boxes, false);
   const bare = hits.filter(({ object }) => isBare(entryOf(object)));
+  // The mouse goes through glass. Only where nothing is behind it, the glass itself is meant, and a rack of glass last of all.
+  for (const glass of ["machine", "all"]) if (!surfaces.length && bare.length === hits.length) surfaces = hitSurfaces(raycaster.ray, glass);
   return [...[...surfaces, ...hits.filter((hit) => !bare.includes(hit))].sort((a, b) => a.distance - b.distance), ...bare];
 }
 
@@ -26,7 +28,7 @@ export const isShaped = (entry) => entry.modelDrawn && !entry.standsIn;
 
 const entryOf = (mesh) => meshes.find((entry) => entry.mesh === mesh);
 
-function hitSurfaces(ray) {
+function hitSurfaces(ray, glass = "") {
   const inFront = [];
   for (const entry of meshes) {
     if (!isShaped(entry) || modelOf(entry.instances[0]).category === "facility") continue; // the walls of the room are never meant
@@ -40,7 +42,7 @@ function hitSurfaces(ray) {
   let nearest = Infinity;
   for (const [far, index, entry] of inFront) {
     if (far > nearest) break; // all that follows is behind what we have
-    const point = onSurface(ray, index, entry.modelIndex);
+    const point = onSurface(ray, index, entry.modelIndex, glass);
     if (!point) continue;
     const distance = point.distanceTo(ray.origin);
     hits.push({ object: entry.mesh, instanceId: placementOf[index].slot, distance, point });
@@ -63,11 +65,11 @@ function toBox(ray, index) {
 }
 
 /** The first point of the drawn model on the ray, or null. */
-function onSurface(ray, index, modelIndex) {
+function onSurface(ray, index, modelIndex, glass) {
   let best = null;
   const open = opening.isWhole(index) ? undefined : isCut;
   const look = (mesh, matrix) => {
-    if (!mesh.visible || !mesh.material.visible || isGlass(mesh.material)) return;
+    if (!mesh.visible || !mesh.material.visible || (isGlass(mesh.material) && (!glass || (glass === "machine" && mesh.userData.thin)))) return;
     const point = firstTriangle(ray, mesh.geometry, matrix, open);
     if (point && (!best || point.distanceTo(ray.origin) < best.distanceTo(ray.origin))) best = point;
   };

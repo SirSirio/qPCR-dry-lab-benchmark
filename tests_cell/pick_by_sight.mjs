@@ -54,16 +54,25 @@ seen.besideTheWindow = look(1690, 560);
 opening.isWhole = (index) => world.names[index] === "rack";
 seen.staysWhole = look(1500, 560);
 opening.isWhole = () => false;
-// Which things wear the material with the window: in the middle, half in it, far beside it, behind the goal, behind the camera.
-const ball = (x, y, z, r) => mayBeCut(new THREE.Sphere(new THREE.Vector3(x, y, z), r));
-seen.wearsTheWindow = [ball(1500, 1000, 560, 50), ball(1800, 1000, 560, 250), ball(2500, 1000, 560, 250), ball(1500, 2000, 900, 250), ball(1500, -1500, 0, 100)];
+// Which things wear the material with the window: in the middle, half in it, far beside it, behind the goal, behind the camera, the floor.
+const cube = (x, y, z, r) => mayBeCut([new THREE.Box3(new THREE.Vector3(x, y, z), new THREE.Vector3(x, y, z)).expandByScalar(r)], new THREE.Matrix4());
+seen.wearsTheWindow = [cube(1500, 1000, 560, 50), cube(1800, 1000, 560, 250), cube(2500, 1000, 560, 250), cube(1500, 2000, 900, 250), cube(1500, -1500, 0, 100), cube(1500, 1500, -6000, 5800)];
 opening.radius = 0;
 seen.windowIsShut = look(1500, 560);
-seen.nobodyWearsIt = ball(1500, 1000, 560, 50);
+seen.nobodyWearsIt = cube(1500, 1000, 560, 50);
 Object.assign(opening, { radius: 900, keep: 0 });
 opening.low.set(1300, 1300, 500);
 opening.high.set(1700, 1600, 900);
 seen.neverTheThingItself = look(1500, 560);
 opening.radius = 0;
+// See-through: the machine and the rack are glass. What is solid behind them is meant, else the machine, and the rack last of all.
+const parts = [...shapes[1], shapes[2][0]];
+const solid = parts.map((mesh) => mesh.material);
+for (const mesh of parts) mesh.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+for (const mesh of shapes[1]) mesh.userData.thin = true;
+seen.glassMachine = at(1500, 480 + 100);
+seen.glassRack = at(1025, 700);
+seen.machineBeforeRack = at(1500, 700, 4000);
+parts.forEach((mesh, k) => (mesh.material = solid[k]));
 drawn.hiddenNames.add("rack");
 console.log(JSON.stringify({ ...seen, withoutRack: at(1025, 700) }));

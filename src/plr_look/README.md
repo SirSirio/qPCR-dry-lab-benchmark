@@ -17,6 +17,7 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 | `rows.js`, `room.js` | A view of one row of machines, without the other; which thing stands where in the room |
 | `follow.js`, `chase.js`, `mark.js` | The camera goes along with a plate or the arm; its soft movement; the colour of the plate that is followed |
 | `side_panel.js` | The Facility Tree starts closed |
+| `glass.js`, `solid.js`, `edges.js`, `edges_worker.js` | See-through: housings and racks as glass with their edges, and the rule for what stays solid |
 
 ## Decisions
 
@@ -83,6 +84,19 @@ Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an int
 - **A material that can leave out points** costs about 7 ms at 1920 x 1080, also when nothing is left out, because the graphics card cannot know early what
   is hidden. So each model has two materials, and wears the one with the window only while the window reaches it. Following the plate: 52 frames per
   second at 1400 x 850, 35 at 1920 x 1080.
+- **Following is slower than the view of the whole lab, with glass and without it.** In frames per second, with the arm in motion at real speed, on an
+  integrated graphics chip:
+
+  | | 1400 x 850 | 1920 x 1080 |
+  |---|---|---|
+  | Whole lab | 59 | 45 |
+  | Follow the arm: without glass, with glass | 41, 37 | 37, 32 |
+  | Follow P1: without glass, with glass | 41, 41 | 36, 33 |
+
+  The cause is the graphics chip, and not our program, which rests half of the time. From near, machines fill the picture, and each of its points must
+  be lit. With one plain colour for all, or with 0.6 of the points, the same view has 60.
+- The material with the window is worn only where the line from the eye to the thing comes near a piece of the model (`mayBeCut` in `cut.js`), and not by
+  the whole room and all racks.
 - The shadow costs about 6 ms of the graphics chip. For the reflections, the two weak lights and the floor no cost could be measured.
 
 ## Known limits

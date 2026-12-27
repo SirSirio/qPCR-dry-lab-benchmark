@@ -89,11 +89,15 @@ async function build(renderer, view, camera, drawn) {
   const { wear } = await import("./window.js"); // not at the top: it loads modules of the viewer, see plr_look.js
   const before = renderer.getRenderTarget();
   const built = [];
-  for (const cut of [true, false]) { // also with the window, or the picture would stand still when it opens for the first time
+  const { tryOut } = await import("./glass.js");
+  // Also with the window and with glass, or the picture would stand still when one of them comes for the first time.
+  for (const [cut, glass] of [[true, false], [false, true], [false, false]]) {
+    const undo = glass ? tryOut() : null;
     for (const { meshes } of drawn.modelMeshes) for (const mesh of meshes) wear(mesh, cut);
     renderer.setRenderTarget(renderer._getFrameBufferTarget());
     built.push(renderer.compileAsync(view, camera));
     renderer.setRenderTarget(before);
+    undo?.();
   }
   for (const [thing, name, value] of changed.reverse()) thing[name] = value;
   await Promise.all(built);

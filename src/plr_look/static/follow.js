@@ -121,10 +121,10 @@ export function startFollowing(name, direction, furniture) {
   const index = () => world.indexOfName.get(name);
   const isArm = name !== WHICHEVER && !isPlate(index());
   const see = name === WHICHEVER ? () => places.get(last) ?? null : isArm ? () => (index() === undefined ? null : handOf(index())) : () => places.get(name) ?? null;
+  if (!follow) clearSight(); // not when only the thing changes: the owner may have switched it off meanwhile
   follow = { name, see, furniture, direction, begins: true, around: isArm ? ARM_AROUND : PLATE_AROUND, plate: isArm || name === WHICHEVER ? null : name,
     at: isArm ? (hand) => besideTheArm(index(), hand) : (place) => place.clone() };
   openFor(isArm ? windowForArm(index) : windowForPlate(see));
-  if (name !== WHICHEVER) clearSight();
   arrive();
   changed();
   invalidate();
@@ -152,6 +152,7 @@ function clearSight() {
   seeThrough(true);
   switchedOn = true;
 }
+window.addEventListener("plr-look-see-through", ({ detail }) => (switchedOn &&= detail)); // what the owner does counts more
 
 // ---- the way of the camera
 
