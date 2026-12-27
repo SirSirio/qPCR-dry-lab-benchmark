@@ -76,7 +76,7 @@ The machine has no place of its own for waste: caps fall into a carrier that som
 - PyLabRobot's viewer draws every resource with a `max_volume` as a plain block. `LvlTube` therefore hides its volume from the viewer; the liquid is not seen.
 - **After `take_caps` or `give_caps` the viewer builds its scene again.** A part that jumps to its last place in the same moment stays wrong on the screen for good. Wait 0.5 s, or move in
   small steps, as `decap()` does.
-- On slow frames the viewer lowers its quality: white gets brighter, brass turns dark. The housing is painted darker than the real one so that it does not burn out then.
+- The colours are judged in the viewer with the look of `src/plr_look`: housing about 224 of 255 on upright sides. In PyLabRobot's plain viewer, on slow frames, the same white can burn out.
 
 ## Checked
 
