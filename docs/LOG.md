@@ -1434,3 +1434,7 @@ and not the machine). All of that is repaired. The lab is merged into `13-cell-w
 To see it brought a real mistake to light: in `sample_and_read` the plate stood turned by 180 degrees on the robot, so the program's A1 was H12. The example is corrected, and a plate that stands turned gets a remark.
 The robot's gripper joined the collision check, which found two more: it could meet the arm at `robot.out`, and in room F it carried a plate through a rim of the picture reader. Both are repaired. 1347 tests pass, and 35 long ones.
 Not checked yet: collisions of the channels, and of the gripper inside the robot. Tips never run out.
+
+**A second critic, 5:40, and the last repairs.** A fresh critic used the lab once more like its owner. Verdict: it can be shown, but the two things the pages send a beginner to first were hard to see. "Follow the plate" showed the plate in only 31 % of
+the pictures in room G and 48 % in room F, because the arm's column and the shelves stood in front; now it is 93 % and 92 % (room F was measured with a different experiment before and after). What stands in the way is cut open. The menu shows
+the pipetting from near. Known and open: following the plate is less smooth in a large window (35 pictures a second at 1920x1080), and small rail numbers on the robot's deck are sometimes half drawn.
