@@ -1438,3 +1438,7 @@ Not checked yet: collisions of the channels, and of the gripper inside the robot
 **A second critic, 5:40, and the last repairs.** A fresh critic used the lab once more like its owner. Verdict: it can be shown, but the two things the pages send a beginner to first were hard to see. "Follow the plate" showed the plate in only 31 % of
 the pictures in room G and 48 % in room F, because the arm's column and the shelves stood in front; now it is 93 % and 92 % (room F was measured with a different experiment before and after). What stands in the way is cut open. The menu shows
 the pipetting from near. Known and open: following the plate is less smooth in a large window (35 pictures a second at 1920x1080), and small rail numbers on the robot's deck are sometimes half drawn.
+
+**The owner's first look, and what came of it, 9:20.** The owner likes the lab, but had to zoom and turn all the time to follow what moves. Now there are the views Top, Front wall and Back wall (a wall view hides the machines of the other side), a chosen plate
+or the arm can be followed (the plate is violet, angle and zoom stay as one has set them), and See-through turns housings, racks and shelves into thin glass while the arm, the plates and the moving parts stay solid. Five kinds of glass were tried: with
+plain glass the insides add up to fog; only the nearest surface with its edges can be read. The Facility Tree starts closed. Following from near runs at 32 to 41 pictures a second (45 to 59 for the whole lab): the graphics chip is the limit.

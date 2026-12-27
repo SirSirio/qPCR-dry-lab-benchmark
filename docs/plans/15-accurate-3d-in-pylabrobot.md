@@ -10,13 +10,14 @@ and recoveries. Later perhaps a contribution to PyLabRobot. **Nothing is posted 
 
 ## What is being built
 
-State on 2026-12-27, 6:30: **the complete lab is in `13-cell-workcell`.** All 1348 tests pass, the slow ones too, and every way of the arm in both rooms is free of collisions.
+State on 2026-12-27, 9:20: **the complete lab is in `13-cell-workcell`.** All 1352 tests pass, the slow ones too, and every way of the arm in both rooms is free of collisions.
 
 | Part | Passed |
 |---|---|
 | Eight machines and the container room | draft, critic, second full pass; MicroSpin, BenchCel and IntelliXcap also a third |
 | Collision reports, run panel | draft, critic, second full pass |
 | Look of the 3D view: light, shadows, true colours, a menu that goes to each machine, one click shows what a machine is and how to use it in an experiment | draft, critic, second full pass, second critic, third pass (what stands in the way of the plate, a machine or a collision is cut open) |
+| Views the owner asked for after the first look: Top, Front wall, Back wall; follow a chosen plate or the arm; see-through | built, looked at and approved by the owner |
 | The lab as a whole: speed "Auto", balance in the centrifuge | draft, critic, second full pass, third pass (the pipetting robot's channels move, its gripper is in the collision check), second critic |
 | Corrected numbers in the reports of the machines | done |
 
