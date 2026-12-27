@@ -9,7 +9,7 @@ import { whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
 import { opening } from "./cut.js";
 
-const { all, color, dot, length, mix, positionWorld, select, uniform } = THREE.TSL;
+const { all, attribute, color, dot, length, mix, positionGeometry, positionWorld, select, uniform, varying } = THREE.TSL;
 
 const OPEN_SECONDS = 0.35;
 const RIM = 0x1a4b8c; // the blue of the page
@@ -23,18 +23,32 @@ const keep = uniform(0);
 const way = goal.sub(eye);
 const far = length(way);
 const axis = way.div(far.max(1));
-const here = positionWorld.sub(eye);
-const along = dot(here, axis);
-const aside = length(here.sub(axis.mul(along)));
-const edge = radius.mul(along).div(far.max(1)); // as wide as the thing, seen from the camera
-const inBox = all(positionWorld.greaterThan(low)).and(all(positionWorld.lessThan(high)));
-const inFront = along.lessThan(far.sub(keep)).and(radius.greaterThan(1)).and(inBox.not());
+
+/** Whether a point of the room lies in front of the thing and inside the window, or, for the rim, a little beside it. */
+function inside(point, wider = 1) {
+  const here = point.sub(eye);
+  const along = dot(here, axis);
+  const aside = length(here.sub(axis.mul(along)));
+  const edge = radius.mul(along).div(far.max(1)); // as wide as the thing, seen from the camera
+  const inBox = all(point.greaterThan(low)).and(all(point.lessThan(high)));
+  return along.lessThan(far.sub(keep)).and(radius.greaterThan(1)).and(inBox.not()).and(aside.lessThan(edge.mul(wider)));
+}
 
 /** For a material: true where a point of it is drawn. */
-export const notCut = inFront.and(aside.lessThan(edge)).not();
+export const notCut = inside(positionWorld).not();
 
 /** For a material: its colour, with a thin line around the window, so that nobody takes it for a hole in the machine. */
-export const withRim = (colour) => mix(colour, color(RIM), select(inFront.and(aside.lessThan(edge.mul(RIM_WIDE))), 1, 0));
+export const withRim = (colour) => mix(colour, color(RIM), select(inside(positionWorld, RIM_WIDE), 1, 0));
+
+// The viewer's lines are drawn as thin strips, whose corners stand in the room at the two ends of the line.
+const onLine = varying(mix(attribute("instanceStart", "vec3"), attribute("instanceEnd", "vec3"), positionGeometry.y.greaterThan(0.5).select(1, 0)));
+const lineNotCut = inside(onLine).not();
+
+/** The same for what the viewer draws itself: three takes the mask over when it prepares the material. Before the first picture of it. */
+export function cutToo({ mesh, overlays, edges }) {
+  for (const { material } of [mesh, ...overlays]) material.maskNode = notCut;
+  if (edges) edges.material.maskNode = lineNotCut;
+}
 
 let wanted = null; // { middle: () => Vector3 or null, radius, keep, box: a Box3 that stays whole }
 

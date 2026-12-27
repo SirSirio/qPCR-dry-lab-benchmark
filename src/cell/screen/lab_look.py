@@ -11,7 +11,7 @@ NAMES = {"incubator": "Incubator", "cold": "Cold store", "centrifuge": "Centrifu
 SIDES = {"arm": (1, 0.25, 0.4), "freezer": (0.3, 1, 0.5), "capper": (0.8, 1, 0.5), "sealer": (1, 0.8, 0.6), "centrifuge": (0.5, 1, 0.12)}
 # The deck with the tips, the plates and the eight channels above them. The arm of the robot hangs over it, so one must look from low down.
 PIPETTING = LookInto(["robot_tips", "robot_plates", "robot_troughs"], from_=(-0.45, -1, 0.42), above=110, keep=330)
-IN_ROOM = {"g": {}, "f": {"camera_reader": (0.9, -0.42, 0.58)}}         # in room F it looks at the pipetting robot, not at the arm
+IN_ROOM = {"g": {}, "f": {"camera_reader": (0.6, -0.6, 0.8)}}         # in room F it looks at the pipetting robot, not at the arm
 
 
 def lab_look(version: str):

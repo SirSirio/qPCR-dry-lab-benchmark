@@ -11,6 +11,7 @@ import { onChange } from "/live.js";
 import * as marks from "/marks.js";
 import { shareProgram } from "./merge.js";
 import { isShaped } from "./pick.js";
+import { cutToo } from "./window.js";
 import { modelOf, sizeOf, world } from "/world.js";
 
 const BLOCK = 0xe6e9ec; // a machine that waits for its model
@@ -69,6 +70,7 @@ function prepare(entry) {
   else entry.look = flat ? "bare" : "block";
   looks[entry.modelIndex] = entry.look;
   for (const part of [mesh, ...entry.overlays]) shareProgram(part);
+  if (!ground && !MOVING_PARTS.has(model.category)) cutToo(entry); // what the pipetting robot moves stays whole: it is what one looks at
   // Also for the box of a model that is still on its way, or that is too small in the picture to be drawn as a model.
   if (!known && !ground && !isVessel && model.appearance?.color === undefined) mesh.material.color.setHex(Math.min(...sizeOf(model)) < SLIM ? FRAME : BLOCK);
   if (entry.look !== "block") return;
