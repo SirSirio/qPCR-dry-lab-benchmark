@@ -102,10 +102,10 @@ class Workflow:
         page = await PageServer.start(lab, self.simulation.NOTE if self.simulation else "")
         viewer = None
         if self.wanted.viewer:
-            from ..screen.lab_look import LAB_LOOK
+            from ..screen.lab_look import lab_look
             from ..screen.run_panel import LOOK, run_panel
             page.steps = self.steps = await self.list_of_steps(lab)
-            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps, self.run_again), LAB_LOOK)
+            viewer = await self.simulation.open_viewer(LOOK, run_panel(page, self.steps, self.run_again), lab_look(self.simulation.room.room.version))
         try:
             if viewer:
                 page.viewer_url, self.viewer_port = viewer.url, urlsplit(viewer.url).port

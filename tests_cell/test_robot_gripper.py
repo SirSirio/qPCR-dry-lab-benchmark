@@ -2,6 +2,7 @@
 
 import pytest
 
+from src.cell.control.robot_gripper import NAME
 from src.cell.control.standins import DECK as DECK_PLACES
 from src.cell.rooms.room import VERSIONS
 from tests_cell.simulated_bench import simulated        # noqa: F401 (a fixture)
@@ -59,3 +60,32 @@ async def test_nobody_looks_so_nothing_is_set_up(simulated):
         await lab.robot.put_out("P1")
         assert tree.gripper and tree.where("P1") == "robot.out"
     await simulated("g", {"P1": "robot.in"}, experiment)
+
+
+@pytest.mark.parametrize("room", VERSIONS)
+async def test_the_arm_and_the_gripper_take_turns(simulated, room):
+    """While the gripper takes a plate from robot.in, the arm waits, also for robot.out: its way there goes over robot.in."""
+    async def experiment(lab, tree):
+        await lab.robot.put_out("P2")
+        if lab.room.canonical("robot.out") == "robot.in":
+            await lab.robot.take_in("P2")
+            return
+        busy, seen = lab.robot.bring, []
+
+        async def bring(doing, *more):
+            seen.append((doing, lab.locks.owner("robot.in"), lab.locks.owner("robot.out")))
+            await busy(doing, *more)
+        lab.robot.bring = bring
+        await lab.together(lab.robot.take_in("P1"), lab.move("P2", "turn.right"))
+        assert seen == [("taking in", "the robot", "the robot")]
+    await simulated(room, {"P2": "robot.deck2"} | ({"P1": "robot.in"} if room == "g" else {}), experiment)
+
+
+async def test_its_space_is_full_for_the_arm_while_it_works(simulated):
+    async def experiment(lab, tree):
+        full = []
+        unseen = tree.unseen.assign_child_resource
+        tree.unseen.assign_child_resource = lambda piece, *more: (full.append(piece.name), unseen(piece, *more))
+        await lab.robot.take_in("P1")
+        assert full == [NAME] and not tree.unseen.has_resource(NAME)
+    await simulated("f", {"P1": "robot.in"}, experiment)

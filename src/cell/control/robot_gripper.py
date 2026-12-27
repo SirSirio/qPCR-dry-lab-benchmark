@@ -15,6 +15,10 @@ from .robot_channels import RobotChannels
 TRAVEL = 290                    # mm above the deck: so high it goes from place to place; its highest is 299
 GRIP_LOW = 4                    # mm from the underside of the plate to the underside of its fingers
 OPEN_MORE = 10                  # mm
+ASIDE = 15                      # mm to the right on the way to the picture reader: its housing has a rim 5 mm in front of the plate, too high to pass over
+NAME = "the pipetting robot's own gripper"
+LONG, SHORT = 127.76, 85.48     # mm, the sides of a plate; at the places outside it lies along the room
+BESIDE, ABOVE = 62, 40          # mm: so far beside the plate it may be while it comes and goes, and so high the hand is above its fingers
 REACH_Y = 90, 559               # mm on the deck, the middle of a plate outside the left side: Hamilton's manual, section 8.3 (a band of 469 mm that ends 124 mm
 #                                 from the rear). PyLabRobot is stricter: it stops at 179, a safe distance to the channels wherever they are
 
@@ -82,9 +86,26 @@ class RobotGripper:
         for pose, seconds in ((opened(over_start), 2), (opened(start), 1), (start, 0.5)):
             go(pose, seconds)
         film.do(lambda: hang(plate, hand))
-        for pose, seconds in ((over_start, 1), (over_goal, 2), (goal, 1)):
+        if all(at.x < self._robot.get_absolute_location().x for at in ends):        # both places are outside
+            across = [((x + ASIDE, *more), seconds) for (x, *more), seconds in ((over_start, 0.3), (over_goal, 2))] + [(over_goal, 0.3)]
+        else:                                   # straight out of the robot and straight in, so it needs little room beside it
+            corner = (over_goal[0], *over_start[1:]) if over_start[0] < over_goal[0] else (over_start[0], *over_goal[1:])
+            across = [(corner, 1), (over_goal, 1)]
+        for pose, seconds in ((over_start, 1), *across, (goal, 1)):
             go(pose, seconds)
         film.do(lambda: hand_on(plate, holder))
         for pose, seconds in ((opened(goal), 0.5), (opened(over_goal), 1), ((*self._parked[:2], over_goal[2], *self._parked[3:]), 2), (self._parked, 0.7)):
             go(pose, seconds)
         return film
+
+
+def space_outside(robot, plate, holder) -> dict[str, tuple]:
+    """The space outside the robot where the gripper is while it carries a plate to `holder`: name -> (x, y, z, width, depth, height) in the room."""
+    side = robot.get_absolute_location().x
+    ends = [at for thing in (plate, holder) if (at := thing.get_absolute_location("c", "c", "b")).x < side]
+    if not ends:
+        return {}
+    x, low = min(at.x for at in ends) - LONG / 2 - 1, min(at.y for at in ends) - SHORT / 2 - BESIDE
+    seat = min(at.z for at in ends)
+    top = robot.deck.get_absolute_location().z + TRAVEL + ABOVE
+    return {NAME: (x, low, seat, side - x, max(at.y for at in ends) + SHORT / 2 + BESIDE - low, top - seat)}

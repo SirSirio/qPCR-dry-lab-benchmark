@@ -13,7 +13,7 @@ import pytest
 from pylabrobot.resources import Resource
 from pylabrobot.visualizer3D import Viewer3D
 
-from src.cell.screen.lab_look import LAB_LOOK
+from src.cell.screen.lab_look import lab_look
 from src.plr_collisions.front import Front
 from src.plr_look import View, better_look
 from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, PICK_SOLID, STATIC, TWICE_STAYS
@@ -67,7 +67,8 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
 
 
 def test_every_machine_has_a_name_for_the_menu():
-    names = LAB_LOOK.data["settings.json"]()["names"]
+    names = lab_look("g").data["settings.json"]()["names"]
+    assert "camera_reader" in lab_look("f").data["settings.json"]()["sides"], "there its front is not to be seen from the arm"
     machines = {thing.name for thing in make("g").tree.children if thing.category not in ("stand", "rail")}
     assert machines <= set(names) and set(names) - machines == {"arm"}, "the arm comes when the lab starts"
 

@@ -11,6 +11,8 @@ There are two trees of the same space. `tree` is what people see: the 3D models 
 `unseen` is for the collision check: the solid pieces of everything that has a model, as boxes, and nothing to click on.
 """
 
+import contextlib
+
 from pylabrobot.brooks.precise_flex.resource_model.pf400_manipulator import SHOULDER_AXIS
 from pylabrobot.hamilton.star import STARlet
 from pylabrobot.legacy.centrifuge import Centrifuge
@@ -292,6 +294,19 @@ class SimulatedRoom:
             self.pictures.append(gripper.picture)       # the check must find the same with a viewer and without
             self.gripper = gripper
         self.watched = True
+
+    @contextlib.contextmanager
+    def filled(self, boxes: dict[str, tuple]):
+        """For the collision check, this space is full meanwhile: name -> (x, y, z, width, depth, height)."""
+        pieces = []
+        try:
+            for name, (x, y, z, *size) in boxes.items():
+                pieces.append(piece := Resource(name, *size))
+                self.unseen.assign_child_resource(piece, Coordinate(x, y, z))
+            yield
+        finally:
+            for piece in pieces:
+                piece.unassign()
 
     # ---- the arm
 

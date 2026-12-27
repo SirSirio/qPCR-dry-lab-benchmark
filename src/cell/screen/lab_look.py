@@ -9,5 +9,9 @@ NAMES = {"incubator": "Incubator", "cold": "Cold store", "centrifuge": "Centrifu
          "plate_stacker": "Plate stacker", "cooler": "Cooler of the cold store"}
 # Where the camera shall stand, if the front is not the good side: the arm from along its rail, some machines from where the arm hands over.
 SIDES = {"arm": (-1, -0.1, 0.3), "freezer": (0.3, 1, 0.5), "capper": (0.8, 1, 0.5), "sealer": (1, 0.8, 0.6), "centrifuge": (0.5, 1, 0.12)}
+IN_ROOM = {"g": {}, "f": {"camera_reader": (0.9, -0.42, 0.58)}}         # in room F it looks at the pipetting robot, not at the arm
 
-LAB_LOOK = better_look(View("Whole lab", box=MACHINES, from_=(-1, 0.05, 0.72)), names=NAMES, sides=SIDES)
+
+def lab_look(version: str):
+    """The look of room "g" or "f"."""
+    return better_look(View("Whole lab", box=MACHINES, from_=(-1, 0.05, 0.72)), names=NAMES, sides=SIDES | IN_ROOM[version])

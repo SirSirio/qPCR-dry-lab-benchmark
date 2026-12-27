@@ -216,8 +216,10 @@ class Robot(StandIn):
         self.commands: list[tuple] = []         # what the channels do now, for the picture: see `QuietRobot`
 
     async def take_in(self, plate: str | None = None) -> None:
-        """From "robot.in" to the first free place of the deck. Without a name: the plate that is there."""
-        async with self._hold("robot.in"):
+        """From "robot.in" to the first free place of the deck. Without a name: the plate that is there.
+
+        In room G the arm reaches "robot.out" over "robot.in", where the robot's gripper then is: so it keeps the arm away from both."""
+        async with self._hold("robot.in", "robot.out"):
             plate = plate or self._lab.plate_at("robot.in")
             if plate is None:
                 raise WrongPlace("there is no plate at robot.in to take in")

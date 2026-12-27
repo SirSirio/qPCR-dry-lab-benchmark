@@ -40,6 +40,7 @@ from .incubator import IncubatorControl
 from .messages import MessageLog, quietly
 from .motions import PICTURE, Film, hand_on, play, transport, treat
 from .places import STORES
+from .robot_gripper import space_outside
 from .simulated_room import GRIPPER_BELOW_WRIST, NothingThere, PlaceTaken, SimulatedRoom
 from .standins import stand_ins
 
@@ -546,8 +547,10 @@ class StandInsInTheRoom:
             raise
         film = self._film(machine, src, dst, plate).fit(seconds)
         self._room.leaving(plate.name, src)
+        reach = space_outside(self._room.robot, plate, self._room.nest(dst)) if machine == "robot" else {}
         try:
-            await play(self._clock, seconds, film.show, self._room.watched, film.scenes())
+            with self._room.filled(reach):      # the arm must not come there
+                await play(self._clock, seconds, film.show, self._room.watched, film.scenes())
         finally:
             film.show(seconds)                  # also after an error: no part of a model stays half-way
             self._room.leaving(plate.name, None)
