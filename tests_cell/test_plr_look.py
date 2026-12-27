@@ -10,12 +10,11 @@ import pytest
 from pylabrobot.resources import Resource
 from pylabrobot.visualizer3D import Viewer3D
 
-from src.cell.control.incubator import SIZE
-from src.cell.rooms.room import Room
 from src.cell.screen.lab_look import LAB_LOOK
 from src.plr_collisions.front import Front
 from src.plr_look import View, better_look
 from src.plr_look.look import LANDMARKS, PICK_SOLID, STATIC
+from tests_cell.test_machines_stand import make
 
 IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)";', re.MULTILINE)
 
@@ -32,7 +31,7 @@ async def front(capsys):
 async def get(front, path) -> str:
     def ask():
         with urllib.request.urlopen(front.url.split("/#")[0] + path, timeout=5) as answer:
-            return answer.read().decode("utf-8")
+            return answer.read().decode("utf-8").replace("\r\n", "\n")          # Git may have written Windows line ends
     return await asyncio.to_thread(ask)
 
 
@@ -63,10 +62,7 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
     assert imported > 15
 
 
-def test_a_machine_that_waits_for_its_model_has_a_good_name():
-    """The boxes of our room that are large enough to get a name (NAMED_FROM in blocks.js). A new one should not be called "xy (box)"."""
+def test_every_machine_has_a_name_for_the_menu():
     names = LAB_LOOK.data["settings.json"]()["names"]
-    furniture = ("microspin", "starlet", "cytomat", "freezer", "power_cabinet")        # have another name in the tree, or a plain one
-    large = {name for name, box in Room.load("g").boxes.items() if min(box[3:]) >= 150 and not name.startswith(furniture)}
-    assert {f"{name} (box)" for name in large - {"sealer"}} <= set(names)
-    assert min(SIZE) >= 150
+    machines = {thing.name for thing in make("g").tree.children if thing.category not in ("stand", "rail")}
+    assert machines <= set(names) and set(names) - machines == {"arm"}, "the arm comes when the lab starts"
