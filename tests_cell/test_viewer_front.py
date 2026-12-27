@@ -205,3 +205,25 @@ async def test_what_turns_stays_on_its_axis_while_a_plate_changes_its_carrier(ki
     assert ("moves" in {event for event, _ in told}) and (not alone) == together
     last = [states["rotor"] for event, states in told if event == "states" and "rotor" in states][-1]
     assert not together or last >= {"rotation", "location"}, "what waited has come afterwards"
+
+
+async def test_a_viewer_that_is_busy_for_a_moment_does_not_empty_the_page(front, monkeypatch):
+    """PyLabRobot's own server may drop a connection while the computer is busy. Then we ask again, and do not give up at once."""
+    door = socket.create_server(("127.0.0.1", 0))
+    door.settimeout(8)                          # so that a failed test ends
+
+    def busy():
+        for k in range(3):
+            line, _ = door.accept()
+            with line:
+                if k == 2:                      # the first two are cut off without an answer
+                    line.recv(1000)
+                    line.sendall(b"HTTP/1.0 200 OK\r\nContent-Type: text/javascript\r\n\r\n// here")
+    answering = asyncio.create_task(asyncio.to_thread(busy))
+    with monkeypatch.context() as patch:
+        patch.setattr(front.viewer, "fs_port", door.getsockname()[1])
+        assert await ask(front, "/some.js") == (200, "// here")
+        await answering
+        door.close()
+        patch.setattr("src.plr_collisions.front.PATIENCE", 0.3)
+        assert (await ask(front, "/some.js"))[0] == 502, "a viewer that is gone is said so in the end"

@@ -10,11 +10,13 @@ its style and its script. The idea comes from the older qPCR model of this proje
 
 from __future__ import annotations
 
+import http.client
 import http.server
 import json
 import os
 import mimetypes
 import threading
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -23,6 +25,8 @@ from typing import Callable, Dict, List, Optional, Tuple, Union
 from urllib.parse import urlsplit
 
 from pylabrobot.visualizer3D import Viewer3D
+
+PATIENCE = 4        # seconds that we ask PyLabRobot's own server again if it gives no answer
 
 OWN_NAMES = {"127.0.0.1", "localhost"}
 LONGEST_ORDER = 1000        # bytes
@@ -179,13 +183,18 @@ def _handler(front: Front) -> type:
             main = path in ("/", "/index.html")
             if main:
                 front.fresh_scene()
-            try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{front.viewer.fs_port}{self.path}", timeout=30) as answer:
-                    body, kind = answer.read(), answer.headers.get("Content-Type", "application/octet-stream")
-            except urllib.error.HTTPError as error:
-                return self.answer(error.code)
-            except OSError:
-                return self.answer(502)
+            give_up = time.monotonic() + PATIENCE
+            while True:
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{front.viewer.fs_port}{self.path}", timeout=30) as answer:
+                        body, kind = answer.read(), answer.headers.get("Content-Type", "application/octet-stream")
+                    break
+                except urllib.error.HTTPError as error:
+                    return self.answer(error.code)
+                except (OSError, http.client.HTTPException):        # a busy computer drops a connection now and then: ask again
+                    if time.monotonic() > give_up:
+                        return self.answer(502)
+                    time.sleep(0.05)
             for addon in front.addons:
                 if path in addon.changes:
                     pairs = addon.changes[path]
