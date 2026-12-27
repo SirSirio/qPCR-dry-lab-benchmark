@@ -391,15 +391,18 @@ def supply(name: str) -> Resource:
 
 
 def _instead(nests: dict, name: str, holder: ResourceHolder) -> ResourceHolder:
-    """PyLabRobot's own holder takes the place of one in a model, so that a plate lies there exactly the same way."""
+    """PyLabRobot's own holder takes the place of one in a model, so that a plate lies there exactly the same way.
+
+    A holder lays a plate into its own corner, whatever its size is. PyLabRobot's slots are drawn for a plate that lies across, and the
+    holders of the models for one that lies along: so only the corner and the direction of the model count, and the size is made the same.
+    """
     nest = nests[name]
     parent, corner, turn = nest.parent, nest.location, nest.rotation.z
     nest.unassign()
-    c, s = round(math.cos(math.radians(turn))), round(math.sin(math.radians(turn)))
-    x, y = (LONG - holder.get_size_x()) / 2, (SHORT - holder.get_size_y()) / 2
     holder.rotate_to(z=turn)
+    holder._size_x, holder._size_y = LONG, SHORT
     holder.mesh = mesh(NOTHING)
-    parent.assign_child_resource(holder, corner + Coordinate(c * x - s * y, s * x + c * y, 0))
+    parent.assign_child_resource(holder, corner)
     nests[name] = holder
     return holder
 

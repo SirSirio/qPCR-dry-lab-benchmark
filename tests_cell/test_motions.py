@@ -3,13 +3,23 @@
 import pytest
 
 from src.cell.control.motions import Film, hand_on, transport, treat
-from src.cell.rooms.machines import STACKER_REACH, STACKER_SEAT
+from src.cell.rooms.machines import MODELS, STACKER_REACH, STACKER_SEAT
+from src.plr_models.common.parts import load_spec
 from tests_cell.test_machines_stand import make
 
 
 @pytest.fixture(scope="module")
 def tree():
     return make("g")
+
+
+@pytest.fixture(autouse=True)
+def tidy(tree):
+    """A test that fails must not leave its plate to the next one."""
+    yield
+    for name in ("P1", "N1"):
+        if tree.tree.has_resource(name):
+            tree.tree.get_resource(name).unassign()
 
 
 def moving(model) -> dict:
@@ -58,6 +68,59 @@ def test_a_film_that_is_too_long_is_played_faster():
     assert seen == [0.5]
     film.show(3)
     assert seen == [0.5, 1, "end"]
+
+
+def drawn_places(folder: str) -> dict:
+    """What the model itself says about its places: name -> middle of the underside of a plate, in the frame of the machine."""
+    return {entry["name"]: entry["at"] for entry in load_spec(MODELS / folder)["hand_over"]}
+
+
+@pytest.mark.parametrize("machine, folder, slots", [("incubator", "cytomat", 32), ("cold", "cytomat/c425", 32), ("freezer", "liconic_stx44", 44)])
+@pytest.mark.parametrize("turned", [0, 180])
+def test_a_plate_in_a_slot_stands_exactly_in_the_middle_of_it(tree, machine, folder, slots, turned):
+    """In the middle, for both directions in which the arm may have brought it, and it lies as the shovel carries it."""
+    model, drawn = tree.models[machine], drawn_places(folder)
+    corner = model.get_absolute_location()          # none of the three is turned
+    for slot in range(1, slots + 1):
+        tree.add("P1", f"{machine}.slot{slot}")
+        plate, nest = tree.tree.get_resource("P1"), tree.nest(f"{machine}.slot{slot}")
+        plate.unassign()
+        plate.rotate_to(z=turned)
+        nest.assign_child_resource(plate)
+        number = slot if machine == "freezer" else model.slot_number((slot - 1) // 16 + 1, (slot - 1) % 16 + 1)
+        x, y, z = drawn[f"slot_{number}"]
+        assert middle(plate) == pytest.approx((corner.x + x, corner.y + y, corner.z + z), abs=0.05), slot
+        deep = abs(plate.get_absolute_location("r", "b", "b").y - plate.get_absolute_location("l", "f", "b").y)
+        if machine != "freezer":
+            assert deep == pytest.approx(127.76, abs=0.1), "its long side goes in, as on the shovel"
+        plate.unassign()
+
+
+@pytest.mark.parametrize("machine, slots", [("incubator", 32), ("cold", 32), ("freezer", 44)])
+def test_no_plate_jumps_when_it_changes_its_carrier(tree, machine, slots):
+    """Slot, shovel, station: at the moment of each change the two carriers must hold it at the same point, in every slot."""
+    model = tree.models[machine]
+    for slot in range(1, slots + 1):
+        tree.add("P1", f"{machine}.slot{slot}")
+        plate = tree.tree.get_resource("P1")
+        for way in ("fetch", "store"):
+            if machine == "freezer":
+                steps = getattr(model, way)(slot)
+            else:
+                steps = getattr(model, way)((slot - 1) // 16 + 1, (slot - 1) % 16 + 1)
+            jumps, pass_plate = [], type(model).pass_plate
+
+            def noted(step):
+                before = middle(plate)
+                pass_plate(step)
+                jumps.append(longest_leap([before, middle(plate)]))
+            model.pass_plate = noted
+            try:
+                transport(model, steps).fit(12).show(12)
+            finally:
+                del model.pass_plate
+            assert len(jumps) == 2 and max(jumps) < 0.05, (slot, way, jumps)
+        plate.unassign()
 
 
 @pytest.mark.parametrize("store, slot", [("incubator", 1), ("incubator", 32), ("cold", 16), ("cold", 17)])
