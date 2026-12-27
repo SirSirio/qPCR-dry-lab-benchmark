@@ -3,7 +3,7 @@
 from src.plr_look import LookInto, View, better_look
 
 MACHINES = ((0, 0, 0), (3950, 2290, 2050))      # they stand in the first 4 m of the room, behind them is only floor.
-# The view goes along the arm's rail: only from there one sees the arm and both rows of machines during the whole run.
+# The view goes along the arm's rail, from the end where the front of the arm is seen: its links, its hand and the plate in it.
 NAMES = {"incubator": "Incubator", "cold": "Cold store", "centrifuge": "Centrifuge", "robot": "Pipetting robot", "arm": "Robot arm",
          "camera_reader": "Picture reader", "tecan": "Tecan reader", "sealer": "Sealer", "capper": "Capper", "freezer": "Freezer",
          "plate_stacker": "Plate stacker", "cooler": "Cooler of the cold store"}
@@ -16,4 +16,4 @@ IN_ROOM = {"g": {}, "f": {"camera_reader": (0.9, -0.42, 0.58)}}         # in roo
 
 def lab_look(version: str):
     """The look of room "g" or "f"."""
-    return better_look(View("Whole lab", box=MACHINES, from_=(-1, 0.05, 0.72)), names=NAMES, sides=SIDES | IN_ROOM[version], look_into={"robot": PIPETTING})
+    return better_look(View("Whole lab", box=MACHINES, from_=(1, 0.05, 0.8)), names=NAMES, sides=SIDES | IN_ROOM[version], look_into={"robot": PIPETTING})

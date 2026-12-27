@@ -22,6 +22,9 @@ const FOLLOW_AROUND = 440; // mm shown around the plate
 const PLATE_WINDOW = 170; // mm around the plate from which everything in front of it is taken away
 const PLATE_KEEPS = 75; // mm in front of its middle that stay: the fingers and the place where it stands
 const FOLLOW_SECONDS = 0.35; // so softly the camera comes after it
+const FOLLOWS = "Follow the plate";
+const WAITS = "Follow the plate (from its first move)"; // so nobody wonders why nothing happens before Play
+const CHOSEN = "plr-look-view"; // the entry of the menu, for the page after a reload
 const HANDS_OFF_MS = 1500; // after the owner has turned the view, the camera waits
 
 let glide = null;
@@ -62,13 +65,19 @@ export async function makeViews({ start, names, sides, furniture, follow_from, l
   const button = document.createElement("button");
   button.type = "button";
   button.textContent = start.name;
-  button.addEventListener("click", () => everything(true));
+  button.addEventListener("click", () => {
+    sessionStorage.removeItem(CHOSEN);
+    everything(true);
+  });
   const menu = document.createElement("select");
   menu.setAttribute("aria-label", "Look at a machine");
   const FOLLOW = "\n"; // no resource has such names
   const NUMBERS = "\t";
   stopped = () => (menu.value = "");
+  const followOption = new Option(FOLLOWS, FOLLOW);
+  waiting = (yes) => (followOption.textContent = yes ? WAITS : FOLLOWS);
   menu.addEventListener("change", () => {
+    if (menu.value !== NUMBERS) sessionStorage.setItem(CHOSEN, menu.value);
     const index = world.indexOfName.get(menu.value);
     if (menu.value === FOLLOW) return startFollowing(new THREE.Vector3(...follow_from));
     if (menu.value === NUMBERS) {
@@ -82,19 +91,25 @@ export async function makeViews({ start, names, sides, furniture, follow_from, l
   document.querySelector("main").append(bar);
 
   let known = null;
+  let again = performance.getEntriesByType("navigation")[0]?.type === "reload" ? sessionStorage.getItem(CHOSEN) : "";
   return () => { // before each frame: a new scene may have other machines
     if (known === drawn.meshes) return;
     known = drawn.meshes;
     const found = machines(furniture).map((index) => [readable(world.names[index], names), world.names[index]]);
     found.sort(([a], [b]) => a.localeCompare(b));
-    menu.replaceChildren(new Option("Go to a machine …", ""), new Option("Follow the plate", FOLLOW), document.createElement("hr"), ...found.map(([text, name]) => new Option(text, name)), document.createElement("hr"), new Option("Numbers for developers", NUMBERS));
+    menu.replaceChildren(new Option("Go to a machine …", ""), followOption, document.createElement("hr"), ...found.map(([text, name]) => new Option(text, name)), document.createElement("hr"), new Option("Numbers for developers", NUMBERS));
     if (follow) menu.value = FOLLOW;
+    if (!again) return;
+    menu.value = again; // a name that this room does not have leaves the menu empty
+    again = "";
+    if (menu.value) menu.dispatchEvent(new Event("change"));
   };
 }
 
 // ---- follow the plate that was moved last. The owner's direction and distance stay; only what the camera looks at goes along.
 
 let stopped = () => {};
+let waiting = () => {}; // says in the menu whether there is no plate to follow yet
 let last = null; // the name of the plate that was moved last
 const places = new Map(); // the name of a plate -> where it was in the last frame
 
@@ -113,11 +128,13 @@ function watchPlates() {
 function startFollowing(direction) {
   openFor({ middle: () => places.get(last) ?? null, radius: PLATE_WINDOW, keep: PLATE_KEEPS });
   follow = { direction }; // the camera goes there when the first plate moves, or now if one has moved already
+  waiting(!places.get(last));
   invalidate();
 }
 
 function stopFollowing() {
   follow = null;
+  waiting(false);
   shut();
   stopped();
 }
@@ -130,6 +147,7 @@ function comeAfter(delta) {
   if (follow.direction) {
     const { direction } = follow;
     follow.direction = null;
+    waiting(false);
     show(new THREE.Box3(goal.clone(), goal.clone()).expandByScalar(FOLLOW_AROUND), direction, true);
     return true;
   }
