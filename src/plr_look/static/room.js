@@ -15,6 +15,13 @@ export const standing = () => world.parentOf.flatMap((parent, index) => (parent 
 /** The machines that ride on a thing: an arm on its rail. */
 export const ridersOf = (index) => world.childrenOf[index].flatMap((child) => (isDevice(child) ? [child] : ridersOf(child)));
 
+/** Whether this rides on a rail now, in the hand of an arm. */
+export function isOnRail(index) {
+  let at = index;
+  while (world.parentOf[world.parentOf[at]] >= 0) at = world.parentOf[at];
+  return ridersOf(at).length > 0;
+}
+
 /** All that stands in the room and is no furniture. A machine that rides on a piece of furniture counts, too. */
 export function machines(furniture) {
   return standing().flatMap((index) => {

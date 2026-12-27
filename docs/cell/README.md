@@ -72,16 +72,31 @@ and about 2.5 minutes at 200.
 | Where | What |
 |---|---|
 | top bar | **Play / Pause** (Space), **Step** (right arrow), the speed, the step that runs, the lab time |
-| menu below the picture | **Follow the plate** goes along with the plate that moves; what stands in the way is cut open in a round window. Or go to a machine: **Pipetting robot** shows the tips, the plates and the eight channels from near. Besides the eleven machines it has the cooler that belongs to the cold store |
+| buttons below the picture | **Whole lab** shows everything. **Top** looks from above. **Front wall** and **Back wall** look straight at one row of machines |
+| menu beside them | what the camera shall follow, or a machine to go to. **Pipetting robot** shows the tips, the plates and the eight channels from near. Besides the eleven machines it has the cooler that belongs to the cold store |
 | button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
 | a machine in the picture | click it: what it is, what it does now, which plates are in it, and what you can write in an experiment |
+| a plate in the picture | click it: where it is, and for how long it was outside. **Follow** lets the camera go along with it |
+| button with the tree, at the right | opens and closes PyLabRobot's **Facility Tree**, a list of all things in the room. It is closed at the start, so the picture is wider |
 | a step with a yellow sign | it was done, but there is a remark: the arm came very close to something, the centrifuge was out of balance, or a plate stood turned on the pipetting robot. Click the step to read it |
 
 - **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
   work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer, the pipetting robot's own
   gripper. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
+- **One row of machines:** the arm rides between two rows. **Front wall** shows one of them, **Back wall** the other. The row that would stand in the way
+  is not shown, and a line at the top of the picture says so. The arm and its rail are always there. So is the plate stacker, because it stands at the end
+  of the rail. **Whole lab**, or any other view, brings everything back.
+- **Follow:** the camera goes along, and you need not move the picture yourself.
+  - **Follow P1** stays with this one plate, also when others move and when it rests in a machine. The plate is violet as long as you follow it. New
+    plates come into the menu when the stacker hands them out.
+  - **Follow the arm** goes along the rail with the arm. Its hand is always in the picture.
+  - **Follow the plate** goes along with whichever plate moves.
+  - What stands in the way is cut open in a round window.
+  - Your angle and your zoom stay. You can turn and zoom at any time. If you push the picture aside, the camera comes back after 1.5 seconds.
+  - First press **Front wall** or **Back wall** and then follow: the camera only slides along that wall.
+  - To end it, choose the first entry of the menu, or any other view.
 - **Pipetting:** try `sample_and_read`, and choose **Pipetting robot** in the menu below the picture. The eight channels fetch tips, draw, give, and throw the tips away, at the places of the commands in your file.
   With Auto you see the first column slowly, and the other eleven about 12 times as fast as in real life. A well gets a colour when liquid is put in: the more, the stronger.
   Bright white wells are empty. To write such steps yourself, start from [sample_and_read.py](../../src/cell/experiments/sample_and_read.py).

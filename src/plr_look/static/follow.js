@@ -8,7 +8,7 @@ import * as renderer from "/renderer.js";
 import { modelOf, treeDepth, world } from "/world.js";
 import { comeSoftly, inTheWall, shiftToSee } from "./chase.js";
 import { markOn } from "./mark.js";
-import { middleOf, rails, ridersOf } from "./room.js";
+import { isOnRail, middleOf, rails, ridersOf } from "./room.js";
 import { alongRow } from "./rows.js";
 import { isTravelling, show, stay } from "./travel.js";
 import { openFor, shut } from "./window.js";
@@ -17,6 +17,7 @@ const FIRST_AROUND = 440; // mm shown around the plate that moves, when we begin
 const PLATE = { radius: 170, keep: 75 }; // mm: the window around it, and what stays in front of its middle: the fingers and the place where it stands
 const HAND = { radius: 340, keep: 300 }; // its own links stay
 const BEHIND_SECONDS = 0.45; // so softly the camera comes after it
+const IN_A_MACHINE = 300; // mm: so far a plate may move in a machine before the camera goes after it. A rotor and a tray must not make the picture sway
 const HANDS_OFF_MS = 1500; // after the owner has moved the view aside, the camera waits
 const HAND_IN = 0.5; // the camera goes with the carriage of the arm, as long as the hand is in this part of the picture
 const ALWAYS_IN = 0.8;
@@ -104,13 +105,14 @@ function clearSight() {
 
 const speed = new THREE.Vector3();
 let there = false; // it has come to the thing, and from now on it must not lose it
+let rests = false; // it has come to the middle of the thing, and stands still
 let left = null; // what the camera looked at when we saw it last
 let held = false; // the owner has the view in the hand
 let aside = -Infinity; // when the owner has moved the view aside. To turn it or to zoom does not disturb: that leaves its middle where it is
 
 function arrive() {
   speed.set(0, 0, 0);
-  there = false;
+  there = rests = false;
   left = null;
   aside = -Infinity;
 }
@@ -148,18 +150,28 @@ function comeAfter(delta) {
   if (performance.now() - aside < HANDS_OFF_MS) return !held; // keep the frames coming until we may go on
   const wall = alongRow();
   const place = left.clone();
-  comeSoftly(place, goalOf(point, wall), speed, BEHIND_SECONDS, Math.min(delta, 0.1));
+  const goal = goalOf(point, wall);
+  rests &&= isInMachine() && goal.distanceTo(left) < IN_A_MACHINE;
+  comeSoftly(place, rests ? left : goal, speed, BEHIND_SECONDS, Math.min(delta, 0.1));
   const shift = shiftToSee(point, camera.position.clone().sub(left).add(place), camera, ALWAYS_IN);
   there ||= shift.length() === 0;
   if (there) place.add(wall ? inTheWall(shift, wall) : shift);
   const way = place.sub(left);
-  if (way.length() < 0.05) return false;
+  if (way.length() < 0.05) {
+    rests ||= goal.distanceTo(left) < 2;
+    return false;
+  }
   controls.target.add(way);
   camera.position.add(way);
   left = controls.target.clone();
   return true;
 }
 whileMoving(comeAfter);
+
+function isInMachine() {
+  const index = world.indexOfName.get(follow.name === WHICHEVER ? last : follow.name);
+  return index !== undefined && isPlate(index) && !isOnRail(index);
+}
 
 /** In the view of one row of machines the camera slides along the wall. It goes up or down only when it would lose the thing. */
 function goalOf(point, wall) {
