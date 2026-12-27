@@ -66,8 +66,11 @@ Nothing may go *into* anything. Everything nearer than this is reported. Each li
 - **Inside the centrifuge:** its walls, its floor, the rotor's beam and the plates are known. The buckets are not.
 - **Doors and trays.** The check knows only the centrifuge's door as open or shut. All trays count as out all the time, also while the picture shows them inside.
   The doors for people count as shut.
-- **Only the arm moves.** The pipetting robot's own arm, the incubator's shovel and the stacker are not checked. A movement is looked at before it
-  begins: a plate that another machine puts into the way after that is not seen.
+- **Only the arm's movements are looked at while the lab runs.** While the pipetting robot's own gripper (iSWAP) carries a plate outside the robot, all the space
+  that it needs there counts as full, so the arm would stop before it. The gripper's own ways were tried once, against all machines beside it
+  (`tests_cell/test_collisions_gripper.py`). Not checked: the gripper inside the robot, its channels, the incubator's shovel and the stacker.
+- A movement is looked at before it begins: what another machine puts into the way after that is not seen. For the arm and the gripper the locks take care of
+  that: they never have the same place at the same time.
 - **The arm without a plate against itself.** PyLabRobot refuses moves into its own column. Between other parts of the arm nobody looks.
 - **Very thin things.** Two things that are together thinner than about 2 mm can pass through each other.
 - **Only turns about the vertical.** A door on a horizontal hinge or a swinging bucket cannot be described as a movement.
@@ -85,8 +88,13 @@ Nothing may go *into* anything. Everything nearer than this is reported. Each li
      not 20: the pads end 8.5 mm above it, and the bar behind them 16.6 mm. The pads hold the upper 5.7 mm of a flat plate.
    - The stacker's robot lays a plate along the room, not across. The arm now takes it by its long sides there.
    - The corners of the sealer's adapter are 13 mm high, and the lip of the centrifuge 17 mm at its ends. The arm goes in above them, and then down.
-4. **Close, but free:** the forearm passes 4.5 mm beside the STARlet's corner on the way to `robot.in`. So `tour` and `sample_and_read` end with this
-   note. In room F, for one position of the rail at `turn.right`, a finger passes 3 mm beside a plate, and the forearm 4.9 mm beside the freezer.
+4. **Close, but free:** with the rail at -760 the forearm passed 4.5 mm beside the STARlet's corner on the way to `robot.in`, and this note came in every run. In room F,
+   with the rail at 1000, a finger passed 3 mm beside a plate at `turn.right`, and the forearm 4.9 mm beside the freezer. These two positions are taken out as well: at the
+   next ones, 40 or 80 mm away, there is more than 5 mm of air. Now no way of the arm comes nearer than 5 mm to anything, except the contacts that are meant.
+5. **The arm and the pipetting robot's gripper could have met** in room G. The arm reaches `robot.out` over `robot.in`, and the lab allowed the gripper to take a plate from
+   `robot.in` at that moment. Now taking in locks both places. At `robot.out` the gripper is not in the way of the arm at `robot.in`.
+6. **The gripper carried a plate through a corner of the picture reader** in room F: the rim of its housing stands 5 mm in front of the plate, and is too high to pass over. Now it goes
+   15 mm beside it.
 
 Checked: every way to every place in both rooms, except the waste bin (`tests_cell/test_collisions_ways.py`, slow, about 2 minutes). `tour`,
 `spin_rounds` and `sample_and_read` run without a collision in both rooms.
@@ -134,7 +142,7 @@ defined before they are used. `numpy` is only an optional package there, so the 
 1. Shall we offer anything, and under which name? PyLabRobot asks people to say on its forum first what they plan.
 2. First the small viewer bug, or first the plate in the jaws? Both stand alone.
 3. A contribution is under the MIT licence. This repository has no licence file yet. Which one shall it get?
-4. Is 5 mm the right "very close"? Shall the STARlet or the rail move a little, so that the forearm gets more air at `robot.in`?
+4. Is 5 mm the right "very close"?
 
 ## Files
 

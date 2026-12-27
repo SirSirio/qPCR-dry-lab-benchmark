@@ -76,11 +76,19 @@ and about 2.5 minutes at 200.
 | button with the list, at the left | opens and closes the list **Workflow**: every step of the experiment, and whether it is done |
 | a step in the list | click it for its line in your file and its times. **Run to here** at a later step: the lab goes on and stops before it |
 | above the list | why the run failed, with the line of your file |
-| a step with a yellow sign | it was done, but there is a remark: the arm came very close to something, or the centrifuge was out of balance. Click the step to read it |
+| a step with a yellow sign | it was done, but there is a remark: the arm came very close to something, the centrifuge was out of balance, or a plate stood turned on the pipetting robot. Click the step to read it |
 
 - **What you see:** every machine as a 3D model of ours at its place, and the pipetting robot and the arm as PyLabRobot draws them. The machines move while they
   work, in the time that the program knows: the shovel of an incubator, the tray of a reader, the block of the sealer, the pipetting robot's own
-  gripper. Its eight channels stand still while it pipettes. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
+  gripper. Where a machine stands follows from its model: `src/cell/rooms/machines.py`.
+- **Pipetting:** try `sample_and_read`. The eight channels fetch tips, draw, give, and throw the tips away, at the places of the commands in your file.
+  With Auto you see the first column slowly, and the other eleven about 12 times as fast as in real life. A well gets a colour when liquid is put in: the more, the stronger.
+  - **Real here:** the places, the order, the tips that are missing in the rack afterwards, and the 320 seconds for a whole plate.
+  - **Our choice:** how a command divides its time between moving and pipetting.
+  - **Not there:** what was in a well before the program began. So the wells of P1 and the trough look empty. Tips never run out: a used place in a rack simply
+    gives a new one. And nothing checks whether the channels could hit something.
+- **A plate can stand turned.** The arm turns some plates by 180 degrees on their way; it depends on the turning place. On the pipetting robot, A1 in your file would then be H12 of
+  the plate. The step gets a remark if that happens. A real lab has the same problem, and mock servers do not show it.
 - **Trays that stand out** are no mistake: a reader, the sealer or the capper that waits for a plate has its tray outside. It goes in for the work and comes out
   again. The real machines can wait like that too; that a reader shuts its tray in between, against dust and light, is not in our program.
 - **Pause** stops everything at once, also in the middle of a move. **Step** and **Run to here** stop only between two steps.
