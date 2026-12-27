@@ -93,7 +93,9 @@ function windowForArm(arm) {
   };
 }
 
-/** An arm that carries the plate, or is about to, is not cut. One that only stands in front of it is. */
+const isLink = (index) => index >= 0 && (modelOf(index).category === "link_body" || isLink(world.parentOf[index]));
+
+/** An arm that carries the plate, or is about to, is not cut. When it only stands in front of the plate, its column is, but never its links. */
 function windowForPlate(at) {
   let whole = false;
   return {
@@ -103,7 +105,7 @@ function windowForPlate(at) {
       whole = place !== null && armsIn(follow.furniture).some((arm) => handOf(arm).distanceTo(place) < AT_WORK);
       return place;
     },
-    isWhole: (index) => whole && isOnRail(index),
+    isWhole: (index) => isOnRail(index) && (whole || isLink(index)),
   };
 }
 

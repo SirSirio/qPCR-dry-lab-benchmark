@@ -123,6 +123,12 @@ const back = new THREE.Matrix4();
 const AT_THE_EYE = 50; // mm
 const distances = new Map(); // a housing -> how far it is from the eye
 
+/** At each change between a free view and a plan, and when a model arrives, the viewer gives a material the flags that the file had: solid. */
+function staysGlass(surface) {
+  if (surface.transparent && !surface.depthWrite && surface.visible) return;
+  Object.assign(surface, { transparent: true, depthWrite: false, visible: true, needsUpdate: true });
+}
+
 /** Before each frame. */
 export function makeSeeThrough({ furniture }) {
   FURNITURE = new Set(furniture);
@@ -130,6 +136,7 @@ export function makeSeeThrough({ furniture }) {
   return () => {
     if (!on && !was) return;
     if (on) prepareGlass();
+    if (on) for (const { surface } of coats.values()) staysGlass(surface);
     for (const [mesh, { veil, lines, index }] of coats) {
       if (!mesh.parent) leave(mesh); // the scene that it belonged to is gone
       else for (const thing of [veil, lines]) if (thing) thing.visible = on && mesh.visible && isVisible(index);

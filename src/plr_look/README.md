@@ -43,7 +43,8 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   last.
   - The camera goes near once, to the side `follow_from`, if a plate would be less than 60 pixels wide. If it is near enough, it stays on its side. In the
     view of one row it always stays on its side, and goes nearer only below 24 pixels.
-  - The window never cuts an arm that is followed, or that is at work with the plate (`isWhole` in `openFor`). For an arm the window is as large as its hand
+  - The window never cuts an arm that is followed, or that is at work with the plate (`isWhole` in `openFor`). Of an arm that only stands
+    in front of the plate it cuts the column, but not the links. For an arm the window is as large as its hand
     and its links. This costs nothing: these models only keep the material without the window.
   - To turn the view or to zoom does not disturb it. After somebody has pushed the picture aside, the camera waits for 1.5 s.
   - Whatever the speed of the run is, the thing never comes nearer to the edge of the picture than a fifth of the half picture.
