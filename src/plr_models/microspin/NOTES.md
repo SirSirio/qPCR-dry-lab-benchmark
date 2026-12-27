@@ -71,8 +71,8 @@ Swung out, the seat is 116 from the axis. The maker's formula has R = 119.78 and
 ## Differences that remain
 
 - "HighRes" is drawn by ourselves in the same style, "MicroSpin" uses the only serif font that comes with Blender; the real one is thinner.
-- Missing: clamps and small screws on the chamber, two small red pieces beside the door hub (only in the older [O]).
-- The inside is painted darker than its material (`bt.shade`), because PyLabRobot's viewer knows no shadow.
+- Missing: two small red pieces beside the door hub (only in the older [O]). The two dark blocks under the chamber's roof are seen in [F], their depth is a guess.
+- The inside is painted darker than its material (`bt.shade`), and the inner faces of the housing are black, because PyLabRobot's viewer knows no shadow.
 
 ## Checked
 

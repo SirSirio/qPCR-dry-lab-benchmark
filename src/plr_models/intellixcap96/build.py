@@ -27,7 +27,7 @@ ROWS = [CENTRE + (i - 3.5) * PITCH for i in range(8)]
 FONT = "Inter.woff2"                        # a free font that comes with Blender, close to the maker's plain letters
 
 bt.start()
-SHELL = bt.paint("shell_white", (0.68, 0.68, 0.67), roughness=0.45, shine=0.6)
+SHELL = bt.paint("shell_white", (0.80, 0.80, 0.795), roughness=0.42)
 BLACK = bt.paint("glossy_black", (0.006, 0.0065, 0.009), roughness=0.16, shine=0.5)
 SMOKED = bt.paint("tinted_glass", (0.018, 0.017, 0.016), roughness=0.08, opacity=0.36)
 DECK = bt.paint("deck_black", (0.016, 0.016, 0.017), roughness=0.50, shine=0.4)
@@ -78,6 +78,16 @@ def fit(line, left, right):
     """Our font is wider or narrower than the maker's: stretch a line of print to its true width."""
     (x0, _, _), (x1, _, _) = bt.bounds(line)
     return bt.move(bt.scale(line, ((right - left) / (x1 - x0), 1, 1), (x0, 0, 0)), (left - x0, 0, 0))
+
+
+def front_only(thing):
+    """Of a very thin piece on the front only the face to the front is ever seen. Its narrow sides would glitter as single points."""
+    shape = bmesh.new()
+    shape.from_mesh(thing.data)
+    bmesh.ops.delete(shape, geom=[face for face in shape.faces if face.normal.y > -0.9], context="FACES")
+    shape.to_mesh(thing.data)
+    shape.free()
+    return thing
 
 
 def funnel(outer, inner, y_out, y_in, top_out, top_in):
@@ -158,7 +168,7 @@ for height in (40, 112, 138):
 (near, far), (y_near, y_far) = v["inner wall angle x"], v["inner wall y"]
 walls = both(bt.extrude("side wall", [(left + 0.2, y_near), (near, y_near), (far, y_far), (far, y_far + 1.5), (left + 0.2, y_far + 1.5)],
                         300 - deck, (0, 0, deck - 0.2), material=WALL))
-body += bt.shade(walls, 0.75)
+body += walls
 inside = []
 for y, z in ((96, 50), (96, 66), (96, 104)):
     x = near + (far - near) * (y - y_near) / (y_far - y_near)
@@ -173,7 +183,7 @@ inside.append(bt.cylinder("spindle", 4, 230, (122, rail_y + 9, 60), sides=20, ma
 inside.append(bt.cylinder("motor", 26, 34, (98, rail_y + 42, 42), edge=1.5, sides=36, material="light_grey"))
 inside.append(bt.cylinder("pulley", 24, 8, (98, rail_y + 42, 77), edge=1, sides=36, material="dark_metal"))
 inside.append(span("motor bracket", (124, 148), (rail_y + 30, rail_y + 56), (40, 78), radius=1, segments=1, material="dark_metal"))
-body += bt.shade(inside, 0.4)
+body += bt.shade(inside, 0.7)
 
 # The black front: opaque print above, tinted glass below it, screen, print
 print_low = v["black print bottom"]
@@ -182,7 +192,7 @@ body.append(bt.plate("upper window", (right - left, 4, print_low - window), (lef
 for z in v["print stripes"]:
     body.append(span("stripe", (left + 0.3, right - 0.3), (glass_y - 0.1, glass_y + 0.1), (z - 0.9, z + 0.9), material=BLACK))
 (sx0, sx1), (sz0, sz1) = v["screen glass x"], v["screen glass z"]
-body.append(bt.panel("screen glass", sx1 - sx0, sz1 - sz0, ((sx0 + sx1) / 2, glass_y, (sz0 + sz1) / 2), thick=0.15, corner=2, edge=0, material=SCREEN))
+body.append(front_only(bt.panel("screen glass", sx1 - sx0, sz1 - sz0, ((sx0 + sx1) / 2, glass_y, (sz0 + sz1) / 2), thick=0.15, corner=2, edge=0, material=SCREEN)))
 for words, what in (("INTELLIXCAP 96", "name print"), ("AZENTA", "maker print")):
     (a, b), (low, high) = v[f"{what} x"], v[f"{what} z"]
     body.append(fit(bt.text(words, high - low, (a, glass_y, (low + high) / 2), align="left", material="print_white", font=FONT, detail=3), a, b))
@@ -356,8 +366,8 @@ head.append(span("light curtain", (55, 201), (curtain_y, curtain_y + 4), (92, 10
 head.append(span("film", (74, 182), (curtain_y - 0.3, curtain_y + 0.5), (94.5, 101), material=FILM))
 head += both(span("curtain leg", (inner, inner + 5), (curtain_y, curtain_y + 4), (92, bends[1] + 8), material="dark_metal"))
 
-bt.shade(head, 0.6)
-bt.shade([d for d in drivers if d.name.split(".")[0] != "sleeve"], 0.6)
+bt.shade(head, 1.15)
+bt.shade([d for d in drivers if d.name.split(".")[0] != "sleeve"], 1.0)
 
 # ---------------------------------------------------------------------------------------------------- lamp and screen
 lamps = {}
@@ -372,7 +382,7 @@ for colour in ("green", "orange", "red"):
     lamps[colour] = bars
 
 (qx0, qx1), (qz0, qz1) = v["screen picture x"], v["screen picture z"]
-SCREEN_Y = glass_y - 0.15                               # the picture stands a hair in front of the screen glass
+SCREEN_Y = glass_y - 0.3                               # the picture stands a hair in front of the screen glass
 mid_x, mid_z = (qx0 + qx1) / 2, (qz0 + qz1) / 2
 
 
@@ -384,13 +394,7 @@ def picture(title, *things):
 
 
 def write(words, height, x, z, align="centre", proud=0.1):
-    line = bt.text(words, height, (x, SCREEN_Y - proud, z), align=align, thick=0.12, material=WHITE, detail=2, font=FONT)
-    shape = bmesh.new()                                 # only the front of the letters is ever seen: a quarter of the triangles
-    shape.from_mesh(line.data)
-    bmesh.ops.delete(shape, geom=[face for face in shape.faces if face.normal.y > -0.9], context="FACES")
-    shape.to_mesh(line.data)
-    shape.free()
-    return line
+    return bt.text(words, height, (x, SCREEN_Y - proud, z), align=align, thick=0.12, material=WHITE, detail=2, font=FONT)
 
 
 def flat(outline, x, z, colour, proud=0.1):
@@ -425,7 +429,7 @@ def button(words, x, z, wide, high=5.6):
 def home(title, *more):
     """The start screen: start button, information, standby, settings."""
     return picture(title, disc(9.5, mid_x, mid_z - 1, PLAY), flat([(-3.6, -5.2), (5.6, 0), (-3.6, 5.2)], mid_x, mid_z - 1, WHITE, 0.25),
-                   disc(4.2, qx1 - 11, qz1 - 13, LILAC, hole=3.5), write("i", 4, qx1 - 11, qz1 - 13), flat(moon, qx0 + 11, qz0 + 8, LILAC),
+                   disc(4.2, qx1 - 11, qz1 - 13, LILAC, hole=3.5), flat([(-0.35, -2), (0.35, -2), (0.35, 0.7), (-0.35, 0.7)], qx1 - 11, qz1 - 13, WHITE), disc(0.45, qx1 - 11, qz1 - 11.3, WHITE, sides=10), flat(moon, qx0 + 11, qz0 + 8, LILAC),
                    flat(gear, qx1 - 11, qz0 + 8, LILAC), disc(1.5, qx1 - 11, qz0 + 8, SCREEN, 0.25, 12), *more)
 
 
@@ -518,7 +522,7 @@ cap = [cap]
 made, boxes = {}, {}
 groups = {"body": body, "door": door, "tray": tray, "head": head, "drivers": drivers}
 groups.update({f"lamp_{c}": things for c, things in lamps.items()})
-groups.update({f"screen_{s}": things for s, things in screens.items()})
+groups.update({f"screen_{s}": [front_only(thing) for thing in things] for s, things in screens.items()})
 for name, things in groups.items():
     low_corner, high_corner = bt.bounds(*things)
     corner = (0, 0, 0) if name == "body" else tuple(round(c, 2) for c in low_corner)
