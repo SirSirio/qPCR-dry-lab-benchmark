@@ -22,7 +22,8 @@ function make() {
   const box = new THREE.BoxGeometry(1, 1, 1);
   const body = new THREE.Mesh(box, [side, side, side, side, lid, side]);
   const edges = new LineSegmentsGeometry().fromEdgesGeometry(new THREE.EdgesGeometry(box));
-  const line = new LineSegments2(edges, new THREE.Line2NodeMaterial({ color: COLOUR, linewidth: LINE, transparent: true, depthTest: false, toneMapped: false }));
+  // Not transparent: for a see-through line three copies the whole picture in each frame, see blocks.js.
+  const line = new LineSegments2(edges, new THREE.Line2NodeMaterial({ color: COLOUR, linewidth: LINE, transparent: false, depthTest: false, depthWrite: false, toneMapped: false }));
   line.renderOrder = OVERLAY_ORDER + 20;
   line.frustumCulled = false;
   const group = new THREE.Group();

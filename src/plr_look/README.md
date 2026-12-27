@@ -12,7 +12,11 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 | `pick.js`, `click.js` | What is under the mouse, by the drawn shape; one click selects it |
 | `merge.js` | Makes one thing to draw out of the many meshes of a model |
 | `window.js`, `cut.js` | A window through what stands in the way: for the picture, and the same rule for the mouse |
-| `views.js`, `sight.js` | The first view, the menu of all machines, and the search for a side from which nothing stands in the way |
+| `views.js`, `sight.js` | The buttons for the views, the menu, and the search for a side from which nothing stands in the way |
+| `travel.js` | The camera glides to a view |
+| `rows.js`, `room.js` | A view of one row of machines, without the other; which thing stands where in the room |
+| `follow.js`, `chase.js`, `mark.js` | The camera goes along with a plate or the arm; its soft movement; the colour of the plate that is followed |
+| `side_panel.js` | The Facility Tree starts closed |
 
 ## Decisions
 
@@ -31,15 +35,22 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   coloured lines at the reference points of moving parts are off.
 - **First the picture, then Play.** With an empty cache the graphics card needs seconds for its programs, and the page stood still for 2 to 5 s
   in the middle of the first movement. Now the page says "Preparing the picture ..." for some seconds, and then nothing stands still.
-- **Follow the plate** is a choice in the menu and off at first. It goes along with the plate that was moved last. While somebody holds the
-  mouse button, and for 1.5 s after that, the camera stays where it is.
+- **One row of machines** (`Row` in `look.py`). What stands wholly between the camera and the line of the rail is taken away; what stands across that line
+  stays. This follows from the places of the things, and no name is needed. The viewer's own switch for a resource does the work, so hidden things have no
+  shadow, cannot be clicked, and stay away in a new scene. Their names are in `window.plrLook.hidden`.
+- **Following** is a choice in the menu, or in the info window of our lab, and off at first. "Follow the plate" goes along with the plate that was moved
+  last, and begins from a side of its own. A plate or an arm that somebody has picked is followed from where the camera is.
+  - To turn the view or to zoom does not disturb it. After somebody has pushed the picture aside, the camera waits for 1.5 s.
+  - Whatever the speed of the run is, the thing never comes nearer to the edge of the picture than a fifth of the half picture.
+  - With an arm, the camera goes along the rail and not after the hand: the links turn to and fro, and the picture would sway.
+  - In a machine a plate may move by 300 mm before the camera goes after it. Else the picture would turn with the centrifuge.
 - **What stands in the way is cut open.** In a full room no side is free: the best of 22 cameras saw a moving plate 69 % of the time. So all that
   stands between the camera and the thing it looks at is left out. For the plate that is a round window with a thin blue line, so nobody takes it for a
   hole in the machine. For a machine from the menu and for the place of a collision it is the whole picture. The camera need not jump to look for a free
   side, and the mouse goes through the window, too. Shadows stay whole. The plate is seen 92 to 93 % of the time now (31 and 48 % before); the rest is
   inside closed machines.
 - **A pipetting robot is shown from inside** (`LookInto` in `look.py`): its tips, its plates and the channels above them, and not its hood.
-- **After a reload** the page shows the same entry of the menu again.
+- **After a reload** the page shows the same view and follows the same thing again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
 - **Shadows are drawn again only when something has moved**, at most 11 times a second. Turning the view does not draw them again.
 - **The same look on every step of quality.** On a slow computer the viewer lowers its quality by itself, and on the last step it takes the
