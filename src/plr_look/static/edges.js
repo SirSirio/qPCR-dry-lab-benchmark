@@ -1,12 +1,13 @@
 // The edges of a shape: where two of its faces meet at an angle, or where a face ends. three.js can do that, too, but it took 4 s for our lab, and it
 // does not know which edges belong together. No picture is needed here, so this also runs beside the page, see edges_worker.js.
 
+const SHORT = 8; // a piece of 2 mm is only drawn where something 16 mm wide is drawn
 const FINE = 0.05; // mm: corners that are nearer than this are one corner
 
 /**
  * `places`: x, y, z of all corners in mm; `corners`: three for each face; `angle` in degrees.
  * Gives the two ends of each edge, and for each edge how wide the thing is that it belongs to: a slot of 150 x 4 mm is 4 wide, a letter perhaps 5, a
- * housing 400. The widest come first, so from far away one draws only the beginning.
+ * housing 400. A very short piece of a line (of a small round corner) counts as narrow, too. The widest come first, so from far away one draws only the beginning.
  */
 export function edgesOf(places, corners, angle) {
   const count = places.length / 3;
@@ -70,7 +71,7 @@ function sorted(places, count, found) {
     }
   }
   const wide = new Map([...boxes].map(([at, box]) => [at, [0, 1, 2].map((k) => box[k + 3] - box[k]).sort((a, b) => a - b)[1]]));
-  const all = ends.map(([p, q]) => [wide.get(top(p)), p, q]).sort(([a], [b]) => b - a);
+  const all = ends.map(([p, q]) => [Math.min(wide.get(top(p)), SHORT * Math.hypot(...[0, 1, 2].map((k) => places[3 * p + k] - places[3 * q + k]))), p, q]).sort(([a], [b]) => b - a);
   const points = new Float32Array(6 * all.length);
   all.forEach(([, p, q], k) => {
     for (let i = 0; i < 3; i++) [points[6 * k + i], points[6 * k + 3 + i]] = [places[3 * p + i], places[3 * q + i]];

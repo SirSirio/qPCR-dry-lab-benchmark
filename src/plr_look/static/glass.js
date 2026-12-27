@@ -11,7 +11,7 @@ import { modelOf, sizeOf, world } from "/world.js";
 import { howMany } from "./edges.js";
 import { glassOf, housingOf } from "./solid.js";
 
-const { attribute, color, float, mix, normalView, normalWorld, positionViewDirection, positionWorld, smoothstep, uniform } = THREE.TSL;
+const { attribute, color, float, mix, normalView, normalWorld, positionView, positionViewDirection, positionWorld, smoothstep, uniform } = THREE.TSL;
 
 const FIRST = 100; // of the order of drawing: after all that is solid, and before the viewer's marks
 const EDGE_ANGLE = 35; // degrees between two faces from which on there is a line
@@ -29,12 +29,15 @@ let FURNITURE = new Set(); // categories
 const coats = new Map(); // a mesh of glass -> what is drawn for it beside itself
 const edges = new WeakMap(); // a shape -> { shape: its edges, widths: see edges.js }
 
+const REACH = 0.3; // of the distance between the eye and what it looks at
 // Where one looks, all is clear; what is far from there is fainter. Else the lines of the whole room would lie over the one machine that one looks at.
 const target = uniform(new THREE.Vector3());
 const reach = uniform(1);
 const FAINT = 0.3;
-const clear = mix(1, FAINT, smoothstep(1, 2.5, positionWorld.sub(target).length().div(reach)));
-const REACH = 0.3; // of the distance between the eye and what it looks at
+const FAR = 2.5; // times the reach: from there on glass is faint, and edges are not drawn, because they cost more than all the rest together
+const away = smoothstep(1, FAR, positionWorld.sub(target).length().div(reach));
+// And what is much nearer to the eye than the thing one looks at vanishes: a shelf right before the eye would be a milky band over the picture.
+const near = smoothstep(0.35, 0.7, positionView.length().div(reach).mul(REACH));
 const NARROWEST = 5; // pixels: the edges of narrower things (screws, letters, slots) would only make dark spots
 const SMALL = 15; // mm: the same from near. Of a name only the wide letters would be left
 
@@ -45,12 +48,12 @@ const glassFor = Object.fromEntries(Object.entries(STYLES).map(([name, { face, r
   const turned = float(1).sub(normalView.dot(positionViewDirection).abs()).pow(2.5);
   const light = normalWorld.z.mul(0.15).add(0.85);
   material.colorNode = mix(attribute("paint", "vec4").xyz.mul(light), color(INK), turned.mul(0.6));
-  material.opacityNode = mix(float(face), float(rim), turned).mul(clear);
+  material.opacityNode = mix(float(face), float(rim), turned).mul(mix(1, FAINT, away)).mul(near);
   return [name, material];
 }));
 const inkFor = Object.fromEntries(Object.entries(STYLES).map(([name, { line }]) => {
   const material = new THREE.LineBasicNodeMaterial({ color: INK, transparent: true, opacity: line, depthWrite: false });
-  material.opacityNode = float(line).mul(clear);
+  material.opacityNode = float(line).mul(away.oneMinus()).mul(near);
   return [name, material];
 }));
 
@@ -89,7 +92,10 @@ function coatOf(mesh, kind) {
   if (mesh.isInstancedMesh) {
     // It has a picture on it, or something else that kept it alone, see merge.js. It lies on a housing, so it needs no depth of its own.
     coat.surface = mesh.userData.twins?.plain.clone() ?? mesh.material;
-    if (mesh.userData.twins) Object.assign(coat.surface, { transparent: true, opacity: PRINT * coat.surface.opacity, depthWrite: false });
+    if (mesh.userData.twins) {
+      const opacity = (coat.surface.map ? PRINT : STYLES[kind].face) * coat.surface.opacity;
+      Object.assign(coat.surface, { transparent: true, opacity, opacityNode: float(opacity).mul(near), depthWrite: false });
+    }
   } else {
     const shape = mesh.geometry;
     coat.edges = edgesFor(shape);
@@ -112,7 +118,18 @@ function leave(mesh) {
 export const surfaceOf = (mesh) => (on ? coats.get(mesh)?.surface ?? null : null);
 
 const middle = new THREE.Vector3();
+const ball = new THREE.Sphere();
+const back = new THREE.Matrix4();
+const AT_THE_EYE = 50; // mm
 const distances = new Map(); // a housing -> how far it is from the eye
+
+/** Whether another addition has taken this thing out of the picture for now, or something that holds it. */
+function isPutAway(index) {
+  const hidden = window.plrLook?.hidden;
+  if (!hidden?.size) return false;
+  for (let at = index; at >= 0; at = world.parentOf[at]) if (hidden.has(at)) return true;
+  return false;
+}
 
 /** Before each frame. */
 export function makeSeeThrough({ furniture }) {
@@ -121,9 +138,9 @@ export function makeSeeThrough({ furniture }) {
   return () => {
     if (!on && !was) return;
     if (on) prepareGlass();
-    for (const [mesh, { veil, lines }] of coats) {
+    for (const [mesh, { veil, lines, index }] of coats) {
       if (!mesh.parent) leave(mesh); // the scene that it belonged to is gone
-      else for (const thing of [veil, lines]) if (thing) thing.visible = on && mesh.visible;
+      else for (const thing of [veil, lines]) if (thing) thing.visible = on && mesh.visible && !isPutAway(index);
       if (!on) mesh.renderOrder = 0;
     }
     was = on;
@@ -154,15 +171,24 @@ export function prepareGlass() {
     }
 }
 
+/** Whether the camera stands in this thing, as in a rack. Lines right before the eye show nothing, and one table of them cost 25 ms. */
+function isAtTheEye({ geometry, matrixWorld }) {
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  return geometry.boundingBox.distanceToPoint(middle.copy(camera.position).applyMatrix4(back.copy(matrixWorld).invert())) < AT_THE_EYE;
+}
+
 /** The farthest machine first, furniture after all machines: a rack in front of a machine then hides nothing of it. */
 function sort() {
   target.value.copy(controls.target);
   reach.value = REACH * camera.position.distanceTo(controls.target);
   const least = Math.max(SMALL, NARROWEST * mmPerPixel());
-  for (const { lines, edges: found } of coats.values()) {
+  for (const { veil, lines, edges: found } of coats.values()) {
     if (!lines) continue;
     lines.geometry = found.shape;
     lines.geometry.setDrawRange(0, 2 * howMany(found.widths, least));
+    if (!veil.geometry.boundingSphere) veil.geometry.computeBoundingSphere();
+    ball.copy(veil.geometry.boundingSphere).applyMatrix4(veil.matrixWorld);
+    if (ball.distanceToPoint(controls.target) > FAR * reach.value || isAtTheEye(veil)) lines.visible = false;
   }
   distances.clear();
   for (const { index, kind } of coats.values()) {
