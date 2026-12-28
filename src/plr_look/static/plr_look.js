@@ -13,6 +13,7 @@ prepareSurface(picture);
 const frames = await import("/frame.js");
 const drawn = await import("/drawn.js");
 let light;
+let quick = false;
 try {
   const settings = await (await fetch("/plr_look/settings.json")).json();
   const scene = await import("/world.js");
@@ -29,7 +30,8 @@ try {
 
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
-  light = makeLight();
+  light = makeLight(settings);
+  quick = !!settings.one_machine;
   const parts = [makeMerged(), makeSeeThrough(settings), followCamera, ...(settings.one_machine ? [keepModels] : []), makeBlocks(settings), makeFloor(), light, makeAxes(picture)]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
@@ -48,5 +50,5 @@ try {
   parts.push(await makeViews(settings));
   addButton(document.getElementById("plr-look-views"));
 } finally {
-  await firstPicture(picture, drawn, frames, () => light?.again()); // also after a mistake of ours: the viewer must draw again
+  await firstPicture(picture, drawn, frames, () => light?.again(), quick); // also after a mistake of ours: the viewer must draw again
 }

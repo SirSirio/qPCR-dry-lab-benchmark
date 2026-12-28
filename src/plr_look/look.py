@@ -151,4 +151,4 @@ LANDMARKS: Dict[str, List[str]] = {
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
     "/vendor/ViewHelper.js": ["const dim = 128;", "renderer.render( this, orthoCamera );"],
     "/tree.js": ['sidepanel.classList.toggle("collapsed", showing)'],
-    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "this._frameBufferTarget=null", "UnsignedInt101111Type", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}
+    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "this._frameBufferTarget=null", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

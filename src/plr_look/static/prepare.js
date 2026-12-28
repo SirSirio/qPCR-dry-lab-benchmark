@@ -25,8 +25,8 @@ export function hold({ renderer, view }) {
   renderer.render = (scene, camera) => (scene === view ? undefined : draw.call(renderer, scene, camera));
 }
 
-/** `released` is called when the drawing begins. */
-export async function firstPicture({ renderer, view, camera }, drawn, { applyQuality, invalidate, qualityNow, qualityPinned, sceneArrived }, released) {
+/** `released` is called when the drawing begins. `quick`: also build the programs for the quick way of drawing, see surface.js. */
+export async function firstPicture({ renderer, view, camera }, drawn, { applyQuality, invalidate, qualityNow, qualityPinned, sceneArrived }, released, quick) {
   const end = performance.now() + LONGEST_MS;
   try {
     await models(drawn, end);
@@ -34,7 +34,7 @@ export async function firstPicture({ renderer, view, camera }, drawn, { applyQua
       invalidate();
       await frame();
     }
-    await Promise.race([build(renderer, view, camera, drawn), wait(Math.max(0, end - performance.now()))]);
+    await Promise.race([build(renderer, view, camera, drawn, quick), wait(Math.max(0, end - performance.now()))]);
   } catch (error) {
     console.warn("the picture could not be prepared; it is built while it is drawn", error);
   } finally {
@@ -71,7 +71,7 @@ async function models(drawn, end) {
 }
 
 /** All programs, also for what stands behind the camera or is hidden now. `_getFrameBufferTarget`: the programs must be for the picture that is drawn later. */
-async function build(renderer, view, camera, drawn) {
+async function build(renderer, view, camera, drawn, quickToo) {
   card.textContent = "Preparing the picture \u2026";
   await frame();
   const changed = [];
@@ -95,7 +95,7 @@ async function build(renderer, view, camera, drawn) {
   // Also with the window and with glass, and as it is drawn while something moves (see surface.js), or the picture would stand still when one of
   // them comes for the first time.
   const kinds = [[true, false], [false, true], [false, false]];
-  for (const [cut, glass, quick] of [...kinds.map((kind) => [...kind, true]), ...kinds]) {
+  for (const [cut, glass, quick] of [...(quickToo ? kinds.map((kind) => [...kind, true]) : []), ...kinds]) {
     drawQuick(!!quick);
     const undo = glass ? tryOut() : null;
     for (const { meshes } of drawn.modelMeshes) for (const mesh of meshes) wear(mesh, cut);

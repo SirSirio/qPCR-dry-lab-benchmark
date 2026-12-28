@@ -1,7 +1,6 @@
 // What the picture is drawn into. Three draws the scene into a large picture of its own, with four samples for each point, and from there onto
 // the page. For a small graphics chip that alone was a large part of the work, whatever stood in the scene:
 // - the page itself had four samples for each point, too, which nobody sees (ONE_SAMPLE in look.py takes them away);
-// - each colour took 8 bytes. 4 are enough for a picture without a see-through background;
 // - the small axes in the corner were drawn as a second whole picture. Now they are a small one, that is only drawn when the view turns;
 // - while something moves on a slow computer, one sample is enough: `soften` then makes the edges soft, on the way to the page. See light.js.
 
@@ -22,24 +21,21 @@ export const drawQuick = (wanted) => (now = wanted ? quick : fine);
 
 /** Once, before the first picture. */
 export function prepareSurface({ renderer }) {
-  const { backend, _nodes: nodes } = renderer;
-  const small = backend.isWebGPUBackend && backend.device.features.has("rg11b10ufloat-renderable");
+  const nodes = renderer._nodes;
   // The viewer may have drawn a frame already, into one without samples.
   renderer._frameBufferTarget?.dispose();
   fine.quad = renderer._quad;
   quick.quad = new THREE.QuadMesh(new THREE.NodeMaterial());
   const targetOf = renderer._getFrameBufferTarget.bind(renderer);
   renderer._getFrameBufferTarget = () => {
-    const isNew = now.target === null;
     renderer._frameBufferTarget = now.target;
     renderer._quad = now.quad;
     renderer.samples = now.samples;
-    now.target = targetOf();
+    const target = targetOf();
     renderer.samples = 0; // of the page
-    if (!isNew || !now.target) return now.target;
-    if (small) Object.assign(now.target.texture, { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type });
-    if (now === quick) now.target.texture.minFilter = now.target.texture.magFilter = THREE.LinearFilter;
-    return now.target;
+    if (!target) return null; // this picture is not for the page: a shadow, the axes. Then the one for the page must stay
+    if (target !== now.target && now === quick) target.texture.minFilter = target.texture.magFilter = THREE.LinearFilter;
+    return (now.target = target);
   };
   const onto = nodes.getOutputNode.bind(nodes);
   nodes.getOutputNode = (picture) => {
