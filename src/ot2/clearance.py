@@ -5,7 +5,7 @@ without turning, so on its way one map slides over the other, and the smallest d
 
 What this cannot see: something that reaches under a roof, and how far a tip is from the side wall of a tube. Neither happens on this deck.
 
-A collision stops the pipette. What the real robot does, too, or what only touches, is told lightly, once, in one sentence for one move
+A collision stops the pipette. What only touches, by our drawings, is told lightly, once, in one sentence for one move
 (remarks.py). The findings are those of src/plr_collisions, so the report and the red and orange boxes in the viewer are the same.
 """
 
@@ -37,7 +37,7 @@ class CollisionAhead(RuntimeError):
 class Clearance:
     def __init__(self, world, name=lambda name: name, like: "Clearance | None" = None, known: list[Allowed] = ()):
         """`name`: name of a resource -> what people call it. `like`: the check of another world with the same shapes, which are then not worked out
-        again. `known`: contacts that the real robot has, too, or that nobody could settle yet; `why` is said with the numbers."""
+        again. `known`: contacts that the drawings cannot settle; `why` is said with the numbers."""
         self.world, self.name, self.known = world, name, list(known)
         self.surface = like.surface if like else Surface(world.deck, name)
         self.findings: list[Finding] = []

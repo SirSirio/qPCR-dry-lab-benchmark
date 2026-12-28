@@ -159,3 +159,14 @@ def test_the_run_panel(panel):
     in_gel = [row["gel"] for row in state["table"]]
     assert rows["gel 1, left row, lane 1"]["count"] == 8 and in_gel == sorted(in_gel, reverse=True)
     assert all(step["status"] in FINE for step in state["steps"]) and panel.send(type="step") != ""
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="a file for Windows")
+def test_the_one_command_works_from_any_folder(tmp_path):
+    def start(choices: str) -> subprocess.CompletedProcess:
+        """As the owner types it, in PowerShell."""
+        return subprocess.run(["powershell", "-NoProfile", "-Command", f"& '{ROOT / 'gel.cmd'}' {choices}; exit $LASTEXITCODE"], cwd=tmp_path,
+                              capture_output=True, text=True, timeout=60)
+    assert "--strips" in start("--help").stdout
+    wrong = start("--stripes 3")
+    assert wrong.returncode == 2 and "Did you mean --strips?" in wrong.stderr, "what one types behind it goes to the protocol"

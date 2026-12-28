@@ -49,6 +49,7 @@ PLACES = (("Gel 1", (1,), (300, -190, 215), (175, 135, 20)),
           ("Tips", (10, 11), (400, 60, 330), (245, 380, 55)),
           ("Trash", (12,), (320, 130, 420), (437, 375, 15)))
 BESIDE_THE_TIPS = (125, -300, 125)          # from the end of the tips to the camera: it stands inside the frame
+BESIDE_ONE_TIP = (235, -205, 165)           # a single tip hangs at the back: from the front the pipette would hide it
 BESIDE_A_CONTACT = (120, -230, 170)
 
 
@@ -62,7 +63,8 @@ def look(lab) -> Addon:
     corners = model.get_absolute_location(), model.get_absolute_location("r", "b", "t")
     whole = View("Whole machine", box=tuple((corner.x, corner.y, corner.z) for corner in corners), from_=(-0.55, -1, 0.42))
     places = [place(name, eye, at) for name, slots, eye, at in PLACES if all(deck.children[slot - 1].resource for slot in slots)]
-    follow = [Follow(model.shaft(mount, 3).name, "the pipette", below=38, eye=BESIDE_THE_TIPS, also=_parts(model.mounts[mount], model)) for mount in lab.machine.pipettes]
+    follow = [Follow(model.shaft(mount, 3).name, "the pipette", below=38, eye=BESIDE_THE_TIPS, also=_parts(model.mounts[mount], model),
+                     alone=BESIDE_ONE_TIP, hands=[model.shaft(mount, k).name for k in range(8)]) for mount in lab.machine.pipettes]
     return better_look(place(*START), names={}, more=[*(place(*one) for one in BUTTONS), whole], places=places, follow=follow, furniture=("bench",),
                        spare=("",), near=BESIDE_A_CONTACT, one_machine=True)
 

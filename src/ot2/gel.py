@@ -42,7 +42,7 @@ class Gel:
                "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2, "ladder 1"),
                "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2, "ladder 2")}
 
-    # Contacts that the drawings cannot settle. The real robot did these steps, so nothing stops there. `nearest`: mm, seen from above
+    # Contacts that the drawings cannot settle. They are small, so nothing stops there; a look at the real robot would tell. `nearest`: mm, seen from above
     known = [Allowed(f"the tube of ladder {n}", frozenset({"nozzle 5", "nozzle 8"}), 8.5, why="hangs 7 or 8 mm beside the middle of that tube, "
                      "whose rim is drawn 6.4 mm wide: about 1 mm too much. Worth a look at the real robot") for n in (1, 2)]
     known += [Allowed(f"the tube of {tube}", frozenset({"the pipette", "the ejector of the pipette"}), 2, why="presses on its open lid by less than "

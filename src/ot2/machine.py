@@ -65,7 +65,8 @@ class Machine:
         self.say = lambda text: None
         self.remark = lambda text: None         # something went another way than the program believes
         self.vessels_changed = lambda: None     # for the picture of the liquids
-        self.x, self.y = 300.0, 300.0           # the back nozzle of the first pipette: switched off, it stands anywhere
+        # The back nozzle of the first pipette. Switched off, it stands anywhere: here near its home, so that it hides nothing on the deck
+        self.x, self.y = (most - 40 for most in self.model_home())
         for pipette in self.pipettes.values():
             pipette.z = self.top[pipette.mount] - 30
         self._show()
@@ -203,8 +204,7 @@ class Machine:
             if spot := self.world.empty_spot(self.x, self.y - PITCH * k):       # back into a rack
                 spot.assign_tip(tip)
                 continue
-            begin, end, lean = self.world.throw(tip)
-            falls.append((tip, begin, end, lean))
+            falls.append((tip, *self.world.throw(tip)))
         pipette.tips, pipette.tip_length, pipette.ready = {}, 0.0, False
         self.vessels_changed()
         if falls:
@@ -212,15 +212,15 @@ class Machine:
         await self._plunger_home(pipette)
 
     async def _fall(self, falls: list[tuple]) -> None:
-        seconds = max(max((2 * (begin.z - end.z) / speeds.GRAVITY), 0) ** 0.5 for _, begin, end, _ in falls) + FALL_LEAST
+        seconds = max(max((2 * (begin.z - end.z) / speeds.GRAVITY), 0) ** 0.5 for _, begin, end, *_ in falls) + FALL_LEAST
 
         def fall(t: float) -> None:
-            for tip, begin, end, lean in falls:
+            for tip, begin, end, lean, turn in falls:
                 gone = speeds.GRAVITY * t * t / 2
                 whole = max(begin.z - end.z, 1e-6)
                 share = min(gone / whole, 1)
                 tip.location = Coordinate(begin.x + (end.x - begin.x) * share, begin.y + (end.y - begin.y) * share, begin.z - whole * share)
-                tip.rotate_to(x=lean * share)
+                tip.rotate_to(x=lean * share, y=turn * share)
         await self.clock.work(seconds, fall)
 
     async def draw(self, mount: str, volume: float, flow: float) -> None:

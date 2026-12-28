@@ -43,6 +43,7 @@ PLATE = bt.paint("plate_aluminium", (0.46, 0.455, 0.44), metallic=0.85, roughnes
 STEEL = bt.paint("bright_steel", (0.62, 0.63, 0.64), metallic=0.8, roughness=0.28)          # not wholly metal: on a slow computer the viewer takes the
 DARK = bt.paint("black_steel", (0.10, 0.10, 0.105), metallic=0.6, roughness=0.42)          # reflections away, and pure metal turns black
 SHADE = bt.paint("inner_aluminium", (0.36, 0.363, 0.37), metallic=0.9, roughness=0.5)
+MILLED = bt.paint("milled_aluminium", (0.13, 0.127, 0.12), metallic=0.5, roughness=0.6)      # the floors of the numbers: rough from the cutter, and in shade
 SPRING = bt.paint("spring_steel", (0.62, 0.61, 0.60), metallic=0.85, roughness=0.22)
 GAP = bt.paint("spring_gap", (0.02, 0.02, 0.02), roughness=0.5)
 PIPETTE = bt.paint("pipette_black", (0.016, 0.016, 0.017), roughness=0.5, shine=0.4)
@@ -432,10 +433,11 @@ for digit, x0, x1, y0, y1 in v["engraved numbers"]:
         bt.cut(cutter, sloped(hole, -1.7, DECK + 0.9, DECK - 0.9))
     cutters.append(cutter)
 bt.cut(plate, *cutters, inside=RIDGE)
+plate.data.materials.append(bt.material(MILLED))
 names = [m.name for m in plate.data.materials]
-for face in plate.data.polygons:                                    # the floors are as the deck, only the walls shine
+for face in plate.data.polygons:                                    # the walls shine, and the floors are darker: so one reads the numbers from the front, too
     if abs(face.normal.z) > 0.95:
-        face.material_index = names.index(DECKALU)
+        face.material_index = names.index(MILLED if DECK - 1 < face.center.z < DECK - 0.4 else DECKALU)
 body += deck
 
 a, b, c, d = v["door stop"]

@@ -73,7 +73,8 @@ class Follow:
     and down all the time. What stands before it is cut open, but not `whole`: names of resources that the thing is a part of, or that it works at.
 
     With `eye` the camera begins so many mm (x, y, z) beside the thing, near enough that nothing stands between them. Then nothing is cut open and
-    nothing becomes glass. `also`: things whose info window has the button "Follow", too."""
+    nothing becomes glass. `also`: things whose info window has the button "Follow", too. `hands`: parts of the thing that can hold something, such as
+    the places for tips: the camera looks at those that do. `alone`: as `eye`, for when only one of them holds something; the camera turns there softly."""
     name: str
     label: str
     around: float = 300
@@ -82,6 +83,8 @@ class Follow:
     whole: Sequence[str] = ()
     eye: Optional[Point] = None
     also: Sequence[str] = ()
+    hands: Sequence[str] = ()
+    alone: Optional[Point] = None
 
 
 @dataclass(frozen=True)
@@ -130,7 +133,8 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
         settings["places"] = [sent(view) for view in places]
     if follow:
         settings["follow"] = [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name],
-                               "below": one.below, "eye": one.eye, "also": list(one.also)} for one in follow]
+                               "below": one.below, "eye": one.eye, "also": list(one.also), "hands": list(one.hands),
+                               "alone": one.alone} for one in follow]
     if near:
         settings["near"] = near
     if one_machine:

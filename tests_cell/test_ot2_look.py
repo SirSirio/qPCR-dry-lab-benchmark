@@ -31,6 +31,14 @@ def test_no_view_cuts_anything_open(settings):
     assert all(follow["eye"] for follow in settings["follow"])
 
 
+def test_one_tip_is_seen_from_the_side(lab, settings):
+    """It hangs on the back nozzle, and the pipette would hide it from the front. The page looks at what hangs on these eight places."""
+    [follow] = settings["follow"]
+    assert follow["hands"] == [shaft.name for shaft in lab.world.model.pipette("left").shafts]
+    (x, y, _), (front_x, front_y, _) = follow["alone"], follow["eye"]
+    assert x / -y > 1 > front_x / -front_y, "more from the right than from the front"
+
+
 def test_nobody_stands_in_a_thing(lab, settings):
     boxes = []
     for thing in (slot.resource for slot in lab.world.deck.children if getattr(slot, "resource", None)):

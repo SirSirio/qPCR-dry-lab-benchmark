@@ -34,7 +34,7 @@ export function prepareSurface({ renderer }) {
     const target = targetOf();
     renderer.samples = 0; // of the page
     if (!target) return null; // this picture is not for the page: a shadow, the axes. Then the one for the page must stay
-    if (target !== now.target && now === quick) target.texture.minFilter = target.texture.magFilter = THREE.LinearFilter;
+    if (target !== now.target) dress(target, renderer);
     return (now.target = target);
   };
   const onto = nodes.getOutputNode.bind(nodes);
@@ -42,6 +42,14 @@ export function prepareSurface({ renderer }) {
     const plain = onto(picture); // also when it is not used: so three knows that this picture has its way onto the page
     return quick.target?.texture === picture ? renderOutput(soften(picture), renderer.toneMapping, renderer.currentColorSpace) : plain;
   };
+}
+
+function dress(target, { backend }) {
+  // Its depth picture must have as many samples as its colours. If three makes one by itself, that takes the number of whatever target is drawn into at
+  // this moment. When somebody clears the page before the first picture (the axes do), that is none: then the graphics card refuses each picture, and
+  // the page stays white. A depth picture that is given to a target knows it, and asks that one.
+  if (backend.isWebGPUBackend) target.depthTexture = new THREE.DepthTexture(target.width, target.height);
+  if (now === quick) target.texture.minFilter = target.texture.magFilter = THREE.LinearFilter;
 }
 
 /** Soft edges from one sample: along an edge, the colours of its two sides are mixed. The known method "FXAA" (T. Lottes, NVIDIA 2009), in its short form.

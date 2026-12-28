@@ -2,6 +2,8 @@
 
 from .liquids import AIR
 
+SEEN = 0.05         # uL: less would stand there as 0
+
 
 def amount(volume: float) -> str:
     """5, 935.4: more is not worth a look."""
@@ -12,7 +14,7 @@ def table(lab) -> list[dict]:
     """One row for each strip, tube and lane that holds something: thing, how many tubes, uL in each, what it is. The gels come first."""
     rows: dict[str, list] = {}
     for name, vessel in lab.world.vessels.items():
-        if vessel.volume > 0.005:
+        if vessel.volume >= SEEN:
             rows.setdefault(lab.protocol.thing(name), []).append(vessel)
     found = []
     for thing, vessels in rows.items():
@@ -38,10 +40,10 @@ def in_the_tips(lab) -> str:
             if liquid != AIR:
                 mixture[liquid] = mixture.get(liquid, 0) + volume
     whole = sum(mixture.values())
-    if whole + air < 0.005:
+    if whole + air < SEEN:
         return f"{many}, empty"
     each = ", in each" if len(tips) > 1 else ""
-    if whole < 0.005:
+    if whole < SEEN:
         return f"{many}{each}: {amount(air)} \u00b5L of air"
-    what = " + ".join(lab.protocol.liquids[liquid].short for liquid, volume in sorted(mixture.items(), key=lambda pair: -pair[1]) if volume > 0.005)
-    return f"{many}{each}: {amount(whole)} \u00b5L {what or 'liquid'}" + (f", and {amount(air)} \u00b5L of air" if air > 0.005 else "")
+    what = " + ".join(lab.protocol.liquids[liquid].short for liquid, volume in sorted(mixture.items(), key=lambda pair: -pair[1]) if volume >= SEEN)
+    return f"{many}{each}: {amount(whole)} \u00b5L {what or 'liquid'}" + (f", and {amount(air)} \u00b5L of air" if air >= SEEN else "")

@@ -158,19 +158,23 @@ class World:
     def trash(self) -> Trash:
         return next(thing for thing in _all(self.deck) if isinstance(thing, Trash) and not any(isinstance(child, Trash) for child in thing.children))
 
-    def throw(self, tip: Tip) -> tuple[Coordinate, Coordinate, float]:
-        """The tip hangs in the trash now, still where it was. Returns from where it falls, to where, and how far it leans then, in degrees."""
+    def throw(self, tip: Tip) -> tuple[Coordinate, Coordinate, float, float]:
+        """The tip hangs in the trash now, still where it was. Returns from where it falls, to where, and how far it leans then: about x and about y, in
+        degrees. They lie criss-cross, as thrown tips do."""
         trash = self.trash
         at = tip.get_absolute_location() - trash.get_absolute_location()
         tip.unassign()
         trash.assign_child_resource(tip, at)
         count = next(self._fallen)
         lie = TRASH_FLOOR + 3 + min(count * 0.16, 45)              # the pile grows. A tip is 5 mm thick, and there is much air between them
-        long, (x, y) = tip.get_size_z(), (at.x + self._chance.uniform(-14, 14), at.y + self._chance.uniform(-12, 12))
-        lean = self._chance.uniform(78, 96) * (1 if y > trash.get_size_y() / 2 else -1)     # its upper end falls towards the middle: it lies inside
-        least, most = TRASH_WALL + (0 if lean < 0 else long), trash.get_size_y() - TRASH_WALL - (long if lean < 0 else 0)
-        x = min(max(x, TRASH_WALL), trash.get_size_x() - TRASH_WALL)
-        return at, Coordinate(x, min(max(y, least), most), lie), lean
+        x, y = at.x + self._chance.uniform(-30, 30), at.y + self._chance.uniform(-25, 25)
+        lean = self._chance.uniform(84, 94) * (1 if y > trash.get_size_y() / 2 else -1)     # its upper end falls towards the middle: it lies inside
+        turn = self._chance.uniform(5, 75) * (-1 if x > trash.get_size_x() / 2 else 1)
+        long = tip.get_size_z()
+        ends = long * math.sin(math.radians(turn)), -long * math.sin(math.radians(lean)) * math.cos(math.radians(turn))
+        x, y = (min(max(v, TRASH_WALL - min(end, 0)), whole - TRASH_WALL - max(end, 0)) for v, end, whole in
+                zip((x, y), ends, (trash.get_size_x(), trash.get_size_y())))
+        return at, Coordinate(x, y, lie), lean, turn
 
 
 def _without_picture(thing: Resource) -> None:

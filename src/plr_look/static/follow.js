@@ -149,11 +149,21 @@ export function startFollowing(name, direction, furniture, other) {
   invalidate();
 }
 
-function followThing(name, direction, furniture, { around, whole, below, eye }) {
+function followThing(name, direction, furniture, { around, whole, below, eye, hands = [], alone }) {
   const index = () => world.indexOfName.get(name);
-  const see = () => (index() === undefined ? null : middleOf(index()).sub(new THREE.Vector3(0, 0, below)));
+  const holding = () => hands.map((hand) => world.indexOfName.get(hand)).filter((hand) => hand !== undefined && world.childrenOf[hand].length);
+  const see = () => {
+    if (index() === undefined) return null;
+    const full = holding().map(middleOf);
+    const middle = full.length ? full.reduce((sum, one) => sum.add(one), new THREE.Vector3()).divideScalar(full.length) : middleOf(index());
+    return middle.sub(new THREE.Vector3(0, 0, below));
+  };
   if (!follow && !eye) clearSight();
   follow = { name, see, furniture, direction, begins: true, around, thing: true, plate: null, at: besideTheThing, eye: eye && new THREE.Vector3(...eye) };
+  if (alone) Object.assign(follow, { holding, sides: { alone: new THREE.Vector3(...alone), many: follow.eye } });
+  if (alone && holding().length === 1) follow.eye = follow.sides.alone;
+  turn = null;
+  ownAngle = false;
   if (eye) shut();
   else openFor(windowForThing(whole, see, around));
   arrive();
@@ -201,14 +211,45 @@ function arrive() {
   aside = -Infinity;
 }
 
+const looksAlong = () => renderer.camera.position.clone().sub(renderer.controls.target).normalize();
+let before = null;
 renderer.controls.addEventListener("start", () => {
   stay();
   held = true;
+  turn = null;
+  before = looksAlong();
 });
 renderer.controls.addEventListener("end", () => {
   held = false;
+  ownAngle ||= before !== null && before.angleTo(looksAlong()) > 0.02;
   invalidate();
 });
+
+// One tip hangs at the back of a pipette, and from the front the pipette hides it. So the camera goes round to the side, and back for all tips. Who has
+// turned the picture by hand has chosen, and keeps that angle.
+const TURN_SECONDS = 1.6;
+let turn = null; // { from, to, share }: from one direction to the other
+let ownAngle = false;
+
+function turnRound(delta) {
+  const many = follow.holding?.().length ?? 0;
+  const side = many ? follow.sides[many === 1 ? "alone" : "many"] : follow.eye;
+  if (side !== follow.eye) {
+    follow.eye = side;
+    turn = ownAngle ? null : { from: looksAlong(), to: side.clone().normalize(), share: 0 };
+  }
+  if (!turn) return false;
+  turn.share = Math.min(1, turn.share + Math.min(delta, 0.1) / TURN_SECONDS);
+  const eased = turn.share * turn.share * (3 - 2 * turn.share);
+  const [a, b] = [turn.from, turn.to].map((way) => [Math.atan2(way.y, way.x), Math.asin(way.z)]);
+  const [round, up] = [a[0] + (THREE.MathUtils.euclideanModulo(b[0] - a[0] + Math.PI, 2 * Math.PI) - Math.PI) * eased, a[1] + (b[1] - a[1]) * eased];
+  const { camera, controls } = renderer;
+  const far = camera.position.distanceTo(controls.target);
+  camera.position.set(Math.cos(up) * Math.cos(round), Math.cos(up) * Math.sin(round), Math.sin(up)).multiplyScalar(far).add(controls.target);
+  camera.lookAt(controls.target);
+  if (turn.share === 1) turn = null;
+  return true;
+}
 
 function comeAfter(delta) {
   if (!world) return false;
@@ -230,6 +271,7 @@ function comeAfter(delta) {
     aside = performance.now();
   }
   left = controls.target.clone();
+  const turns = follow.sides ? turnRound(delta) : false;
   if (performance.now() - aside < HANDS_OFF_MS) return !held; // keep the frames coming until we may go on
   const wall = alongRow();
   const place = left.clone();
@@ -242,7 +284,7 @@ function comeAfter(delta) {
   const way = place.sub(left);
   if (way.length() < 0.05) {
     rests ||= goal.distanceTo(left) < 2;
-    return false;
+    return turns;
   }
   controls.target.add(way);
   camera.position.add(way);

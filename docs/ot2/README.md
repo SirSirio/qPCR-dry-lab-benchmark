@@ -7,30 +7,34 @@ This lab is private. It lives in a folder of its own inside the repository, `.cl
 
 ## Start
 
-All commands are for Windows PowerShell. Open it in the main folder of the repository (`27. PCR Agent Lab`), and go into the folder of this lab once:
+Open Windows PowerShell in the main folder of the repository (`27. PCR Agent Lab`). In the Explorer: click the folder with the right mouse button, then
+**Open in Terminal**. Type this one line:
 
 ```powershell
-cd ".claude\worktrees\30-ot2-lab"
-```
-
-Then start it, as often as you like:
-
-```powershell
-..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel --viewer
+.claude\worktrees\30-ot2-lab\gel.cmd
 ```
 
 The program first tries the protocol out once, without waiting. After six to eight seconds PyLabRobot's 3D viewer opens in your browser. Press **Play**.
-What the protocol prints comes in the terminal while the robot works. Ctrl-C there ends the program; `cd ..\..\..` brings you back to the main folder.
+What the protocol prints comes in the terminal while the robot works. **Ctrl-C** in the terminal ends the program.
 
-More, from the same folder:
+Choices of the protocol stand behind it:
 
 ```powershell
-..\..\..\.venv-cell\Scripts\python -m src.ot2 list                                               # all protocols
-..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel --help                                     # all choices of the protocol
-..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel --strips 3 --no-loading-buffer --viewer    # other choices
-..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel                                            # no picture: steps, collisions, what is where at the end
-..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel --details                                  # the same, with the numbers of all light touches
+.claude\worktrees\30-ot2-lab\gel.cmd --strips 12
+.claude\worktrees\30-ot2-lab\gel.cmd --strips 3 --no-loading-buffer
+.claude\worktrees\30-ot2-lab\gel.cmd --help                    # all choices
 ```
+
+Without a picture, only text: steps, collisions, and what is where at the end. For this go into the folder of the lab first:
+
+```powershell
+cd .claude\worktrees\30-ot2-lab
+..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel
+..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel --details    # the same, with the numbers of all light touches
+cd ..\..\..
+```
+
+"No module named src.ot2" means: you are in another folder.
 
 The choices are those of your original, with the same limits. Three have shorter names: `--strips`, `--loading-buffer`, `--volume`.
 
@@ -46,12 +50,12 @@ but something went wrong, for example a tip drew air).
 | below the list | what is in the tips now |
 | above the list, at the end | **What is where now**: each lane, strip and tube, with how much is in it |
 | buttons below | **Front** (the first view), **Like your film**, **From above**, **Whole machine**, **See-through** (only when you press it) |
-| menu beside them | **Follow the pipette**: from near, inside the frame. Or go to the gels, the samples, the tips, the trash |
+| menu beside them | **Follow the pipette**: from near, inside the frame. When only one tip hangs on it, the camera goes round to the side, or the pipette would hide it. Or go to the gels, the samples, the tips, the trash |
 | anything in the picture | click it: what it is, and what is in it now |
 
 - **Auto** speed: moves 1.5 times as fast as in reality, the plunger 5 times. A number is always so many times real time.
 - The camera only stands where a person could look from. Nothing is cut open. If something is in the way, turn the picture.
-- A sample in a gel is drawn dark, and one sees it through the gel, as in the real one. The tubes show the colours that we chose.
+- One sees a sample through the gel, as in the real one. That it is so dark is our choice, so that each lane is seen. So are the colours in the tubes.
 - At the end of the run the camera goes to the loaded gels. After a collision it goes near the place.
 - After the end, **Run again** starts the same once more, with the files as they are then.
 
@@ -69,7 +73,8 @@ but something went wrong, for example a tip drew air).
 ## What the check says about your protocol
 
 **No collision**, with 6 and with 12 strips, with and without loading buffer. Some things touch **lightly** ("Done, light touch", in green: a click on the
-step tells what, and its numbers are folded there). Your real robot did all this, so either it really touches there and gives way, or a drawing is not exact:
+step tells what, and its numbers are folded there). This is so by our drawings; nobody has measured it. If your real robot does it without trouble, then either it touches there and gives way, or a
+drawing is not exact. A look at the real robot would tell:
 
 | What | Numbers | Why |
 |---|---|---|
