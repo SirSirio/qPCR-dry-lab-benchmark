@@ -48,7 +48,8 @@ class Run:
     def as_data(self) -> dict:
         """`starts_in`: seconds until the 3D picture is there, about."""
         told = dict(vars(self))
-        return told | {"starts_in": max(1, round(told.pop("begins_at") - time.monotonic())) if self.state == "starting" else None}
+        left = told.pop("begins_at") - time.monotonic()
+        return told | {"starts_in": max(1, round(left)) if told["state"] == "starting" else None}
 
 
 class Desk:
