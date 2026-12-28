@@ -168,7 +168,7 @@ class Desk:
             while run.state in LIVE and not self._closed.wait(LOOK):
                 self._take(run, robot.ask("how"))
         except Gone:
-            self._broken(run, f"The 3D lab has ended by itself. Its last words are in {robot.log}")
+            self._broken(run, f"The 3D lab has ended by itself. Its last words are in {robot.log}.")
         except Exception as error:
             self._broken(run, f"The 3D lab did not start: {error}")
         if self._closed.is_set():
