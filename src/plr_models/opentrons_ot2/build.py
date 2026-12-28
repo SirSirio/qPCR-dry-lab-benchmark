@@ -35,11 +35,10 @@ ROW = MOVES["beam"]["drawn_at"] + FRONT                             # y of the m
 bt.start()
 BLACK = bt.paint("frame_black", (0.021, 0.021, 0.022), roughness=0.55, shine=0.45)
 POST = bt.paint("post_black", (0.012, 0.012, 0.0125), roughness=0.6, shine=0.3)
-SATIN = bt.paint("satin_aluminium", (0.70, 0.705, 0.715), metallic=0.85, roughness=0.34)      # deck, cover, beam, strips: it gets the grain
+SATIN = bt.paint("satin_aluminium", (0.56, 0.565, 0.575), metallic=0.85, roughness=0.34)      # deck, cover, beam, strips: it gets the grain
 ALU = DECKALU = COVER = SATIN
 RIDGE = bt.paint("ridge_aluminium", (0.80, 0.805, 0.81), metallic=0.8, roughness=0.26)
-DEEPALU = bt.paint("engraved_aluminium", (0.20, 0.203, 0.207), metallic=0.4, roughness=0.55)
-PLATE = bt.paint("plate_aluminium", (0.70, 0.705, 0.715), metallic=0.85, roughness=0.36)     # small pieces, without grain
+PLATE = bt.paint("plate_aluminium", (0.62, 0.625, 0.635), metallic=0.85, roughness=0.36)     # small pieces, without grain
 STEEL = bt.paint("bright_steel", (0.62, 0.63, 0.64), metallic=0.8, roughness=0.28)          # not wholly metal: on a slow computer the viewer takes the
 DARK = bt.paint("black_steel", (0.10, 0.10, 0.105), metallic=0.6, roughness=0.42)          # reflections away, and pure metal turns black
 SHADE = bt.paint("inner_aluminium", (0.36, 0.363, 0.37), metallic=0.9, roughness=0.5)
@@ -515,15 +514,31 @@ body += both([*hinge_leaf(axis_z + 5.2, hz1, [(h0, h0 + 9), (h1 - 9, h1)]), *hin
 e0, e1, ez = v["electronics box"]
 inside_y, behind = DEEP - 10, v["electronics box behind the frame"]
 box = bt.plate("electronics", (e1 - e0 + 1, behind + 10, crest - 41 - ez), (e0, inside_y, ez), corner=14, edge=2, axis="y", segments=6, material=POST)
-slots = [bt.turn(bt.plate("vent", (3.2, 6, 27), (e0 + 40 + i * 9.5, DEEP + behind - 3, ez + 60), corner=1.5, edge=0, axis="y", segments=2), 35, "y", (e0 + 41.6 + i * 9.5, 0, ez + 73.5)) for i in range(15)]
+vx0, vx1, vz0, vz1 = v["vents at the back"]                         # a field of slanted slots, each line broken into pieces
+slots, steep = [], math.radians(54)
+for number in range(-8, 14):
+    for piece in range(-1, 5):
+        begin = piece * 30.0 + (number % 3) * 10
+        ends = []
+        for along in (begin, begin + 25):                           # seen from behind the slots rise to the right, so to the left here
+            ends.append((vx1 - number * 9.7 - along * math.cos(steep), vz0 + along * math.sin(steep)))
+        (ax, az), (bx, bz) = ends
+        t0, t1 = 0.0, 1.0                                           # only what lies in the field
+        for a, b, low_end, high_end in ((ax, bx, vx0, vx1), (az, bz, vz0, vz1)):
+            near, far = sorted(((low_end - a) / (b - a), (high_end - a) / (b - a)))
+            t0, t1 = max(t0, near), min(t1, far)
+        if (t1 - t0) * 25 < 4:
+            continue
+        mx, mz, long_slot = ax + (bx - ax) * (t0 + t1) / 2, az + (bz - az) * (t0 + t1) / 2, (t1 - t0) * 25
+        slots.append(bt.turn(bt.box("vent", (long_slot, 6, 2.6), (mx - long_slot / 2, DEEP + behind - 3, mz - 1.3)), 54, "y", (mx, 0, mz)))
 bt.cut(box, bt.join("vents", slots), inside="dark_inside")
 body.append(box)
-body.append(bt.box("usb hub", (116, 15, 25), (e0 + 36, inside_y - 14.5, ez - 1), 2.5, 2, POST))
+body.append(bt.box("usb hub", (116, 15, 25), (e0 + 30, inside_y - 14.5, ez - 6), 2.5, 2, POST))
 for i in range(4):
-    x = e0 + 56 + i * 25.2                                          # middle of a socket; they look down
-    body.append(bt.box("usb", (13, 6, 0.4), (x - 6.5, inside_y - 11, ez - 1.2), material=DARK))
-    body.append(bt.text(f"USB-{i + 1}", 2.8, (x, inside_y - 14.5, ez + 12), material=PRINT, detail=1))
-    body.append(bt.extrude("arrow", [(-1.6, 1), (1.6, 1), (0, -1.6)], 0.2, (x, inside_y - 14.6, ez + 6), "y", 0, PIPETTE2))
+    x = e0 + 50 + i * 25.2                                          # middle of a socket; they look down
+    body.append(bt.box("usb", (13, 6, 0.4), (x - 6.5, inside_y - 11, ez - 6.2), material=DARK))
+    body.append(bt.text(f"USB-{i + 1}", 2.8, (x, inside_y - 14.5, ez + 6), material=PRINT, detail=1))
+    body.append(bt.extrude("arrow", [(-1.6, 1), (1.6, 1), (0, -1.6)], 0.2, (x, inside_y - 14.6, ez + 0.5), "y", 0, PIPETTE2))
 body.append(bt.panel("lamp label", 15, 72, (e0, DEEP + 10.5, 539), "-x", thick=0.2, corner=1, edge=0, material=PIPETTE2))
 for number, z in enumerate(v["status lamps"]):                      # power, network, wireless, heartbeat, not used
     at_y = DEEP + 13.5
@@ -534,9 +549,10 @@ for number, z in enumerate(v["status lamps"]):                      # power, net
             lambda: bt.join("sign", [bt.box("sign", (0.6, h, 0.15), (x, -h / 2, 0), material=PRINT) for x, h in ((-1.6, 2.4), (-0.3, 6), (1.0, 3.4))] + [bt.box("sign", (7, 0.5, 0.15), (-3.5, -0.25, 0), material=PRINT)]),
             lambda: bt.join("sign", [bt.cylinder("sign", 0.65, 0.15, (x, 0, 0), sides=8, material=PRINT) for x in (-2.2, 0, 2.2)])][number]()
     body.append(bt.on_surface(sign, (e0 - 0.2, at_y, z), "-x"))
-label = [bt.panel("type label", 42, 24, (e0 + 80, DEEP - 0.6, 624), "y", thick=0.2, material="white_plastic")]
-label += [bt.box("line", (long_line, 0.2, 1.1), (e0 + 97 - long_line, DEEP - 0.45, z), material="dark_grey") for long_line, z in ((26, 631), (33, 627), (20, 623))]
-label += [bt.box("line", (0.5 + (i * 7 % 3) * 0.45, 0.2, 5), (e0 + 64 + i * 2.1, DEEP - 0.45, 614.5), material="print_black") for i in range(16)]
+lx, lz = v["label at the back"]                                     # a plain bar code and three lines, no real number
+label = [bt.panel("type label", 36, 20, (lx, DEEP + behind, lz), "y", thick=0.2, corner=1, edge=0, material="white_plastic")]
+label += [bt.box("line", (long_line, 0.2, 0.8), (lx + 14 - long_line, DEEP + behind + 0.15, z), material=DARK) for long_line, z in ((28, lz - 3.4), (22, lz - 5.6), (25, lz - 7.8))]
+label += [bt.box("line", (0.5 + (i * 7 % 3) * 0.4, 0.2, 9), (lx - 14.5 + i * 1.75, DEEP + behind + 0.15, lz - 1), material="print_black") for i in range(17)]
 body.append(bt.join("label", label))
 back_pane = bt.box("back pane", (W - 2 * wide + 8, 3, 610 - DECK), (wide - 4, DEEP - 5.4, DECK), material=CLEAR)
 bt.cut(back_pane, bt.box("away", (e1 - e0 + 20, 20, 300), (e0 - 20, DEEP - 15, ez + 6)))
@@ -596,7 +612,7 @@ glow = both(glow) + [bt.panel("front glow", 7, inner[1] - 32, (W / 2, front_stri
 export("lights", glow)
 edge_x, edge_y = sheet + 3, FRONT + 4
 film("deck_light", [(edge_x, edge_y, DECK + 0.35), (W - edge_x, edge_y, DECK + 0.35), (W - edge_x, DEEP - 9, DECK + 0.35), (edge_x, DEEP - 9, DECK + 0.35)],
-     lambda x, y: (0.05 + 0.36 * min(y / 0.62, 1) ** 1.3 * (1 - 0.35 * max(y - 0.75, 0) / 0.25)) * (0.75 + 0.5 * abs(2 * x - 1) ** 2) * min(1, 12 * y, 12 * (1 - y), 16 * x, 16 * (1 - x)))
+     lambda x, y: (0.03 + 0.45 * min(y / 0.62, 1) ** 1.4 * (1 - 0.35 * max(y - 0.75, 0) / 0.25)) * (0.75 + 0.5 * abs(2 * x - 1) ** 2) * min(1, 12 * y, 12 * (1 - y), 16 * x, 16 * (1 - x)))
 x, z, _ = v["button"]
 export("button_light", [bt.tube("ring", 10.0, 8.25, 0.4, (x, FRONT - 1.45, z), "-y", sides=36, material=BLUE)])
 
@@ -640,7 +656,7 @@ beam += [bt.box("X belt", (bx1 - bx0 - 60, 1.4, 6), (bx0 + 30, face_y + 21, bz0 
 beam.append(bt.box("flat cable", (11, 54, 0.8), (loop_x - 5.5, face_y - 46, (shelf_low + 2.4 + rail_low) / 2 + 21.2), material=RIBBON))        # the first piece of its upper part
 export("beam", beam, grain=True)
 film("beam_light", [(bx0 + 1, face_y - 0.35, bz0 + 2), (bx1 - 1, face_y - 0.35, bz0 + 2), (bx1 - 1, face_y - 0.35, bz1 - 0.6), (bx0 + 1, face_y - 0.35, bz1 - 0.6)],
-     lambda x, z: 0.04 + 0.80 * max(z - 0.08, 0) ** 2.0)
+     lambda x, z: 0.04 + 0.90 * max(z - 0.08, 0) ** 2.0)
 
 # ------------------------------------------------------------------- flat cable along the left side; its bend goes half the way
 # Three pieces lie on each other and slide apart: one on the beam, one that goes three quarters of its way, and the bend, which goes half of it.
@@ -684,7 +700,7 @@ for sign, x in ((-1, LEFT), (1, RIGHT)):                            # rails of t
     carriage.append(bt.box("Z motor", (30, 36, 34), (x + sign * 28 - 15, ROW - 20, cz_top - 44), 2, 1, "black_plastic"))
 export("carriage", carriage, grain=True)
 film("cover_light", [(MIDDLE - half + 4.2, cover_y - 0.35, 420), (MIDDLE + half - 4.2, cover_y - 0.35, 420), (MIDDLE + half - 4.2, cover_y - 0.35, cz_top - 1), (MIDDLE - half + 4.2, cover_y - 0.35, cz_top - 1)],
-     lambda x, z: 0.68 * z ** 1.7 * min(1, 14 * x, 14 * (1 - x)))
+     lambda x, z: 0.80 * z ** 1.7 * min(1, 14 * x, 14 * (1 - x)))
 
 # ------------------------------------------------------------------------------- mounts: plate, black cover, flat cable, screws
 mount_low = DECK + v["P20 nozzle heights"][1] + v["mount cover bottom over the P20 nozzles"]
@@ -729,25 +745,27 @@ def mount(name, x, sign):
     def at(depth, size=0.0):
         """x of something that begins `depth` mm outside of the pipette and is `size` thick."""
         return face + sign * depth if sign > 0 else face - depth - size
-    profile = [(0, low), (thickness - 9, low), (thickness, low + 28), (thickness, head), (0, head)]
-    pieces = [bt.extrude("mount cover", [(face + sign * a, z) for a, z in profile], 46.5, (0, ROW - 22.5, 0), "y", 1.2, POST),
+    inner = [(0, low), (4, low), (thickness - 4, low + 26), (thickness - 4, head), (0, head)]
+    outer = [(thickness - 9, low + 1), (thickness - 6, low + 1), (thickness, low + 27), (thickness, head), (thickness - 9, head)]
+    pieces = [bt.extrude("mount cover", [(face + sign * a, z) for a, z in inner], 46.5, (0, ROW - 22.5, 0), "y", 1.0, POST),
+              bt.extrude("outer shell", [(face + sign * a, z) for a, z in outer], 37, (0, ROW - 13.5, 0), "y", 1.0, BLACK),
               bt.box("carrier", (5, 46.5, top - head + 2), (at(0, 5), ROW - 22.5, head - 2), 0.6, 1, SHADE)]
-    for y in (-14, 12):
+    for y in (-6, 14):
         pieces.append(bt.screw((face + sign * thickness, ROW + y, head - 60), outward, 2.8, 1, DARK))
-    # the bright edge of the inner shell along the slope, on the side that looks to the front
-    pieces.append(bt.extrude("bright edge", [(face + sign * a, z) for a, z in ((thickness - 8.6, low + 1.4), (thickness - 7.2, low + 1.4), (thickness + 0.3, low + 27.4), (thickness - 1.1, low + 27.4))],
-                             0.6, (0, ROW - 22.9, 0), "y", 0, PLATE))
+    # a bright metal edge runs along the slope between the two shells and looks to the front
+    pieces.append(bt.extrude("bright edge", [(face + sign * a, z) for a, z in ((4.3, low + 1.2), (6.2, low + 1.2), (thickness - 1.6, low + 26.5), (thickness - 1.6, low + 40), (thickness - 3.7, low + 40),
+                                                                              (thickness - 3.7, low + 26.5))], 0.8, (0, ROW - 14.3, 0), "y", 0, PLATE))
     holder = [bt.plate("holder", (2, 45, 47), (at(9.5, 2), ROW - 22, head + 0.4), corner=5, edge=0, axis="x", segments=3, material=HOLDER)]
     for y, z, radius, long in ((8, 16, 7.0, 8.5), (16.5, 7, 4.2, 5.5), (-13, 7, 5.0, 10.5)):         # posts: y, height over the cover, radius, length
         holder.append(bt.cylinder("post", radius, long, (at(11.5), ROW + y, head + z), outward, 0.6, 20, material=HOLDER))
         pieces.append(bt.cylinder("screw", radius * 0.42, 1.0, (at(11.5 + (4 if radius > 6 else 1.2)), ROW + y, head + z), outward, 0.3, 12, material=RIDGE if radius > 6 else "dark_inside"))
     way = rounded_way([(ROW + 22, head + 66), (ROW + 22.6, head + 40), (ROW + 22, head + 18), (ROW + 15, head - 2), (ROW + 3, head - 9), (ROW - 8, head - 3), (ROW - 10.5, head + 9),
                        (ROW - 5, head + 21), (ROW + 6, head + 30), (ROW + 9, head + 40)])
-    pieces.append(ribbon(way, 1.1, at(thickness + 3.2, 8.5), 8.5))
+    pieces.append(ribbon(way, 1.1, at(thickness + 4.2, 8), 8))
     pieces.append(bt.box("plug", (6, 15, 14), (at(12, 6), ROW - 19, head + 31), 1.5, 2, RIBBON))
     for k in range(4):                                              # the single wires between the cable and its plug
         pieces.append(ribbon(rounded_way([(ROW - 5, head + 43 - 3 * k), (ROW + 2, head + 41 - 3 * k), (ROW + 8.5, head + 41 - 1.2 * k)], 3), 1.2, at(12.6 + 0.9 * k, 1.2), 1.2))
-    truck = bt.box("slider", (3.4, 17, 60), (at(thickness - 10, 3.4) if False else at(15.2, 3.4), ROW + 24.4, low + 90), 0.6, 1, DARK)
+    truck = bt.box("slider", (3.4, 17, 60), (at(15.2, 3.4), ROW + 24.4, low + 90), 0.6, 1, DARK)
     bt.cut(truck, bt.box("rail hole", (4.6, 10, 80), (x + sign * 35.2 - 2.3, ROW + 29.5, low + 80)), inside=POST)
     link = bt.box("link", (6, 6, 40), (at(9, 6), ROW + 20, low + 100), 0.6, 1, DARK)
     export(name, [*pieces, truck, link], holder)
@@ -803,11 +821,11 @@ def pipette(model, high, bottom, seam, radii, plate_screws):
     label_z = shoulder - under
     pieces.append(bt.panel("label", lw, lh, (FACE, CENTRE, label_z), "x", thick=0.3, corner=1.2, material=PIPETTE2))
     number, generation = words.split()
-    for at, normal, scale in (((FACE + 0.3, CENTRE, label_z), "x", 1.0), ((left - 0.02, CENTRE, bottom + 3.4), "-x", 0.8)):
+    for at, normal, scale in (((FACE + 0.3, CENTRE, label_z), "x", 1.0), ((left - 0.02, CENTRE, bottom + 3.4), "-x", 0.72)):
         side_sign = 1 if normal == "x" else -1
         for word, tall, side in ((number, 5.0, -1), (generation, 3.6, 1)):
             print_ = bt.text(word, tall * scale, (0, 0, 0), "z", up="y", align="right" if side < 0 else "left", material=PRINT, bold=0.12, detail=2, font="Inter.woff2")
-            bt.scale(print_, (0.72, 1, 1))                           # the real letters are narrow
+            bt.scale(print_, (0.92, 1, 1))                           # the real letters are narrow
             bt.move(print_, (side * 0.7, 0 if side < 0 else -0.7 * scale, 0))
             pieces.append(bt.on_surface(print_, at, normal))
     nozzles = []
@@ -944,10 +962,10 @@ def pictures():
     top = MOVES["mount_left"]["to"]
     for name, place, view, near in (("closed", (LEFT, ROW + 3.5 * PITCH, top, top, 0), (-24, 14), False),
                                     ("working", (280, 330, 30, top, 180), (24, 12), False),
-                                    ("pipettes", (280, 330, 30, top, 180), (48, 6), True),
+                                    ("pipettes", (280, 330, 10, top, 180), (-52, 6), True),
                                     ("back", (280, 330, top, top, 0), (152, 20), False)):
         shown, tools = scene(*place)
-        bt.render(folder / f"{name}.png", view, things=shown[7:] if near else shown, around=tools if near else None, width=1000, height=860)
+        bt.render(folder / f"{name}.png", view, things=shown[7:] if near else shown, around=tools if near else None, width=1000, height=860, margin=1.02)
         bt.delete(*shown)
 
 

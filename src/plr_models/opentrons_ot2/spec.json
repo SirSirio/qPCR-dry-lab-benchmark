@@ -1141,6 +1141,30 @@
    "uncertainty": "4"
   },
   {
+   "what": "vents at the back",
+   "value": [
+    83,
+    205,
+    513,
+    587
+   ],
+   "unit": "mm",
+   "source": "[M] page 94, photo of the machine from behind, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf, scale from the box, 200 mm wide: field of slanted slots, x and z",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "label at the back",
+   "value": [
+    138.5,
+    603
+   ],
+   "unit": "mm",
+   "source": "[M] page 94, photo of the machine from behind, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf: middle of the white label with a bar code",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
    "what": "status lamps",
    "value": [
     568,
@@ -1274,13 +1298,13 @@
    "name": "mount_left",
    "glb": "mount_left.glb",
    "at": [
-    456.75,
-    402.93,
+    456.25,
+    403.33,
     331.02
    ],
    "size": [
-    26.7,
-    64.3,
+    27.2,
+    63.9,
     240.25
    ],
    "on": "carriage"
@@ -1290,12 +1314,12 @@
    "glb": "mount_right.glb",
    "at": [
     549.85,
-    402.93,
+    403.33,
     331.02
    ],
    "size": [
-    26.7,
-    64.3,
+    27.2,
+    63.9,
     240.25
    ],
    "on": "carriage"
