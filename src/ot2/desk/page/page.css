@@ -207,7 +207,8 @@ body[data-gels="2"]:not([data-view="run"]) { --left: 310px; --right: 306px; --ga
 @media print {
   @page { size: A4; margin: 0; }
   body > :not(#paper) { display: none !important; }
-  #paper { position: static; display: block; width: auto; max-width: none; max-height: none; border-radius: 0; overflow: visible; }
+  html, body { background: #fff; }
+  #paper { position: absolute; inset: 0 auto auto 0; margin: 0; display: block; width: 210mm; height: auto; max-width: none; max-height: none; border-radius: 0; overflow: visible; }
   #paper header { display: none; } #sheets { display: block; padding: 0; background: none; }
   #sheets svg { width: 210mm; height: 296mm; max-width: none; box-shadow: none; break-after: page; } #sheets svg:last-child { break-after: auto; }
 }

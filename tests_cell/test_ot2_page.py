@@ -240,6 +240,12 @@ def test_the_map_has_every_sample_and_becomes_a_picture(page, desk, tmp_path):
     assert [n for n in range(1, 97) if str(n) in words] == [*range(1, 65), *range(65, 80, 2)] and words.count("empty") == 24
     page.click("#save")
     page.until("document.getElementById('save').textContent === 'Saved'")
+    page.do(page.chrome.call("Emulation.setEmulatedMedia", {"media": "print"}))
+    try:
+        tops = page.ask("[...document.querySelectorAll('#sheets svg')].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.height]; })")
+        assert tops[0][:2] == [0, 0] and tops[1][1] == pytest.approx(tops[0][2], abs=1)
+    finally:
+        page.do(page.chrome.call("Emulation.setEmulatedMedia", {"media": ""}))
     paper = base64.b64decode(page.do(page.chrome.call("Page.printToPDF", {"preferCSSPageSize": True}))["data"])
     assert len(re.findall(rb"/Type\s*/Page\b", paper)) == 2          # one sheet for each gel, and nothing else of the page
     open(tmp_path / "map.pdf", "wb").write(paper)
