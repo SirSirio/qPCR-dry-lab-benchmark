@@ -1,0 +1,109 @@
+{"choices": {"num_PCR_strips": 2, "Loading_Buffer": true}, "stops_with": null}
+home
+pick_up 245.86 282.76 64.69
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 253.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 244.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 235.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 226.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 217.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 208.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 199.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 190.0 11.2 400 74.69
+dispense 4.02 7.6
+trash 363.895 351.5 82.0 400 82.0
+drop
+pick_up 245.86 291.76 64.69
+move 115.03 223.75 8.1 400 74.69
+aspirate 5.0 7.6
+move 9.25 118.5 16.4 400 74.69
+dispense 5.0 1.0
+move 9.25 118.5 26.4 5 direct
+trash 331.785 351.5 82.0 400 82.0
+drop
+pick_up 245.86 300.76 64.69
+move 115.03 223.75 8.1 400 74.69
+aspirate 5.0 7.6
+move 66.25 118.5 16.5 400 74.69
+dispense 5.0 1.0
+move 66.25 118.5 26.5 5 direct
+trash 363.895 351.5 82.0 400 82.0
+drop
+pick_up 245.86 309.76 64.69
+move 115.03 223.75 8.1 400 74.69
+aspirate 5.0 7.6
+move 141.75 118.5 16.4 400 74.69
+dispense 5.0 1.0
+move 141.75 118.5 26.4 5 direct
+trash 331.785 351.5 82.0 400 82.0
+drop
+pick_up 245.86 318.76 64.69
+move 115.03 223.75 8.1 400 74.69
+aspirate 5.0 7.6
+move 198.75 118.5 16.5 400 74.69
+dispense 5.0 1.0
+move 198.75 118.5 26.5 5 direct
+trash 363.895 351.5 82.0 400 82.0
+drop
+pick_up 14.36 345.76 64.69
+move 0.0 181.0 80.0 400 80.0
+aspirate 1.0 7.6
+move 100.55 253.0 11.2 400 80.0
+aspirate 1.01 7.6
+move 6.5 253.0 11.75 400 74.69
+dispense 1.0 7.6
+aspirate 3.0 7.6
+dispense 3.0 7.6
+aspirate 3.0 7.6
+dispense 3.0 7.6
+aspirate 3.0 7.6
+dispense 3.0 7.6
+move 6.5 253.0 10.75 400 direct
+aspirate 5.0 7.6
+move 9.25 74.5 16.4 400 74.69
+dispense 6.0 1.0
+move 9.25 74.5 26.4 5 direct
+trash 331.785 351.5 82.0 400 82.0
+drop
+pick_up 23.36 345.76 64.69
+move 0.0 181.0 80.0 400 80.0
+aspirate 1.0 7.6
+move 100.55 253.0 11.2 400 80.0
+aspirate 1.01 7.6
+move 15.0 257.45 11.75 400 74.69
+dispense 1.0 7.6
+aspirate 3.0 7.6
+dispense 3.0 7.6
+aspirate 3.0 7.6
+dispense 3.0 7.6
+aspirate 3.0 7.6
+dispense 3.0 7.6
+move 15.0 257.45 10.75 400 direct
+aspirate 5.0 7.6
+move 9.25 79.0 16.4 400 74.69
+dispense 6.0 1.0
+move 9.25 79.0 26.4 5 direct
+trash 363.895 351.5 82.0 400 82.0
+drop
