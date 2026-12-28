@@ -112,7 +112,7 @@
 .lab-table table { width: 100%; padding: 0 8px 8px 12px; border-spacing: 0; }
 .lab-table td { padding: 2px 6px 2px 0; vertical-align: top; }
 .lab-table th { padding: 6px 0 2px; text-align: left; font-weight: 600; }
-.lab-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lab-table td:nth-child(n + 2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lab-doing { font-size: 11px; color: var(--lab-text-2); }
 .lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }
 .lab-hint kbd { padding: 0 4px; border: 1px solid var(--lab-border-2); border-bottom-width: 2px; border-radius: 3px; background: var(--lab-card); font-family: var(--lab-mono); }

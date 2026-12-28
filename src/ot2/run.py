@@ -144,7 +144,7 @@ class Show:
             viewer.say, viewer.step_of = (lambda one: of(one)["text"]), (lambda one: of(one)["step"])
             viewer.numbers_of = lambda one: of(one)["numbers"]
         viewer.mover = "pipette"
-        viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=WORDS | show.WORDS))
+        viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=show.WORDS | WORDS))
         for addon in (show.GLIDE, LABELS, show.liquids(lab), show.look(lab)):
             viewer.add(addon)
         with contextlib.redirect_stdout(io.StringIO()):     # it prints its address; we do that

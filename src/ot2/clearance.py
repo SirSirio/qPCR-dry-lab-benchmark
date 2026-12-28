@@ -128,12 +128,12 @@ class Clearance:
             return None
         aside, low = place.aside(x, y), place.bottom - z
         if not place.is_slot and self.name(place.resource.name) == thing and aside + TIP_END <= place.half[0] and low <= PRESS:
-            floor = f"ends {low:.1f} mm lower than its floor is drawn"
+            floor = f"{low:.1f} mm lower than the floor of the tube is drawn"
             if aside < 0.3:
                 return "floor", floor
-            return "wall", f"goes in {aside:.1f} mm beside the middle" + (f", and {floor}" if low > 0.3 else "")
+            return "wall", f"{aside:.1f} mm beside the middle" + (f" and {floor}" if low > 0.3 else "")
         if place.is_slot and thing.startswith("gel ") and low <= 0:
-            return "gel", f"goes in {abs(x - place.x):.1f} mm in x and {abs(y - place.y):.1f} mm in y beside the middle of the well"
+            return "gel", f"{abs(x - place.x):.1f} mm in x and {abs(y - place.y):.1f} mm in y beside the middle of the well"
         return None
 
     def _gaps(self, tool: Tool, x: float, y: float, z: float, taking) -> list[tuple]:

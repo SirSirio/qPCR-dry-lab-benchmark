@@ -147,7 +147,7 @@ def test_light_touches_are_one_sentence_for_one_event():
     assert texts[0] == "At the tube of loading buffer the pipette brushes the tubes of ladder 1, ladder 2 and loading buffer."
     assert "At strip 5 the tips slide down the wall of their tube." in texts
     strip = next(said for said in done.findings if "strip 5" in said["text"])
-    assert strip["numbers"][0] == "the tips on nozzles 1 to 8, strip 5: goes in 1.1 mm beside the middle"
+    assert strip["numbers"][0] == "the tips on nozzles 1 to 8, strip 5: 1.1 mm beside the middle"
     assert strip["numbers"][1].startswith("place: x ")
     assert not any(step.trouble for step in done.steps), "it is no warning"
     data = done.lab.steps.as_data()

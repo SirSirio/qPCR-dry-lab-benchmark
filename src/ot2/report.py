@@ -3,6 +3,11 @@
 from .liquids import AIR
 
 
+def amount(volume: float) -> str:
+    """5, 935.4: more is not worth a look."""
+    return f"{round(volume, 1):g}"
+
+
 def table(lab) -> list[dict]:
     """One row for each strip, tube and lane that holds something: thing, how many tubes, uL in each, what it is. The gels come first."""
     rows: dict[str, list] = {}
@@ -12,9 +17,9 @@ def table(lab) -> list[dict]:
     found = []
     for thing, vessels in rows.items():
         volumes = [vessel.volume for vessel in vessels]
-        even = max(volumes) - min(volumes) < 0.01
+        least, most = amount(min(volumes)), amount(max(volumes))
         what = dict.fromkeys(liquid for vessel in vessels for liquid in sorted(vessel.liquids, key=vessel.liquids.get, reverse=True))
-        found.append({"thing": thing, "count": len(vessels), "volume": f"{min(volumes):.4g}" if even else f"{min(volumes):.4g} to {max(volumes):.4g}",
+        found.append({"thing": thing, "count": len(vessels), "volume": least if least == most else f"{least} to {most}",
                       "what": " + ".join(lab.protocol.liquids[liquid].short for liquid in what), "gel": thing.startswith("gel")})
     return sorted(found, key=lambda row: not row["gel"])
 

@@ -57,7 +57,8 @@ def main(arguments: list[str] | None = None) -> int:
 
 def run(wanted: argparse.Namespace, choices) -> int:
     """In a process of its own, so that "Run again" reads the files as they are then."""
-    print("The protocol is tried out once, without waiting ..." + " Then your browser opens." * wanted.viewer, flush=True)
+    again = "OT2_LAB_ONCE_MORE" in os.environ                                   # then the page is open already
+    print("The protocol is tried out once, without waiting ..." + " Then your browser opens." * (wanted.viewer and not again), flush=True)
     folder = new_folder(RUNS, wanted.protocol)
     told = {"protocol": wanted.protocol, "choices": vars(choices), "viewer": wanted.viewer, "speed": wanted.speed, "folder": str(folder),
             "details": wanted.details}
