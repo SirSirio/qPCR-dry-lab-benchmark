@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pylabrobot.resources import Container
 from pylabrobot.resources.opentrons import OTDeck
 
+from src.plr_collisions.check import Allowed
 from src.plr_models.gel_parts import build_deck
 
 from .protocol.places import Places
@@ -41,6 +42,10 @@ class Gel:
     # would see which is which.
     liquids = {"sample": Liquid("PCR sample", (0.45, 0.72, 0.95)), "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4),
                "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2), "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2)}
+
+    # `nearest`: mm that it may look deep from above
+    known = [Allowed("the tube of ladder 2", frozenset({"nozzle 8"}), 7, why="The front nozzle stands 7 mm beside the middle of that tube, whose rim is "
+                     "drawn 6.4 mm wide to each side: about 1 mm too much. The real robot does this step, so the tube gives way there, or its rim is smaller")]
 
     def __init__(self):
         self.moved: list = []           # how far the drawn parts were moved to their calibrated places, see settle.py

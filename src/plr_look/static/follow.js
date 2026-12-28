@@ -111,7 +111,7 @@ function windowForPlate(at) {
 
 /** Any other thing that moves, for example a pipette. It stays whole, with all that hangs on it. */
 function windowForThing(whole, at, around) {
-  const isInIt = (part) => part >= 0 && (world.names[part] === whole || isInIt(world.parentOf[part]));
+  const isInIt = (part) => part >= 0 && (whole.includes(world.names[part]) || isInIt(world.parentOf[part]));
   return { middle: at, radius: around * 0.7, keep: around * 0.3, isWhole: isInIt };
 }
 

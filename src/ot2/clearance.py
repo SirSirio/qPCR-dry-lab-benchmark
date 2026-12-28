@@ -18,7 +18,7 @@ import numpy as np
 from pylabrobot.resources import Container, Resource, TipRack, TipSpot, Trash
 
 from src.plr_collisions.boxes import Box
-from src.plr_collisions.check import Finding
+from src.plr_collisions.check import Allowed, Finding
 
 from .shapes import triangles
 
@@ -28,7 +28,7 @@ TOUCH = 0.5             # mm: so deep two things may overlap, from above or from
 MARGIN = 2.0            # mm: a nozzle without a tip that comes nearer than this is "very close": PyLabRobot's own number, `empty_nozzle_clearance`
 HOLE = 3.2              # mm: half the width of the hole in a tip rack
 NOZZLE_LONG = 11.0      # mm: what is higher belongs to the housing
-FAR_UP, NOTHING = 1e6, -1e6
+FAR_UP = 1e6
 
 
 class CollisionAhead(RuntimeError):
@@ -60,10 +60,31 @@ def points_on(shape: np.ndarray, apart: float) -> np.ndarray:
 
 
 _meshes: dict[str, np.ndarray] = {}
+_tops: dict[str, np.ndarray] = {}           # file -> its upper side: for each square the highest point
 
 
-def shape_of(resource: Resource, root: Resource) -> np.ndarray | None:
-    """The drawn triangles of one resource in the frame of `root`; None if it has no model."""
+def looking(shape: np.ndarray, up: bool) -> np.ndarray:
+    """Only the triangles that look up, or down: of a solid thing the others are hidden behind them."""
+    a, b = (shape[:, 1] - shape[:, 0])[:, :2], (shape[:, 2] - shape[:, 0])[:, :2]
+    lean = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+    return shape[lean > 1e-6] if up else shape[lean < -1e-6]
+
+
+def highest(points: np.ndarray) -> np.ndarray:
+    """Of all points in one square only the highest one."""
+    if not len(points):
+        return points
+    squares = np.round(points[:, :2] / GRID).astype(np.int32)
+    squares -= squares.min(axis=0)
+    wide, deep = squares.max(axis=0) + 1
+    number, best = squares[:, 0] * deep + squares[:, 1], np.full(wide * deep, -1, np.int64)
+    order = np.argsort(points[:, 2].astype(np.float32))
+    best[number[order]] = order                 # the highest one comes last, and stays
+    return points[best[best >= 0]]
+
+
+def model_of(resource: Resource) -> str | None:
+    """The file that the viewer draws for it, read into `_meshes`; None if there is none."""
     mesh = getattr(resource, "mesh", None) or package_mesh(resource)
     if not isinstance(mesh, dict) or "path" not in mesh:
         return None
@@ -73,6 +94,14 @@ def shape_of(resource: Resource, root: Resource) -> np.ndarray | None:
         if mesh.get("up", "Y") == "Y":
             found = np.stack((found[..., 0], -found[..., 2], found[..., 1]), axis=-1)
         _meshes[path] = found
+    return path
+
+
+def shape_of(resource: Resource, root: Resource) -> np.ndarray | None:
+    """The drawn triangles of one resource in the frame of `root`; None if it has no model."""
+    path = model_of(resource)
+    if path is None:
+        return None
     corner = resource.get_location_wrt(root)
     turn = np.array(resource.get_absolute_rotation().get_rotation_matrix())
     before = np.array(root.get_absolute_rotation().get_rotation_matrix())
@@ -119,9 +148,9 @@ class Surface:
         for child in resource.children:
             if isinstance(child, TipSpot):
                 continue
-            shape = shape_of(child, self.deck)
-            if shape is not None:
-                self._add(points_on(shape, GRID), child.name)
+            points = self._top_of(child)
+            if points is not None:
+                self._add(points, child.name)
             elif isinstance(child, Container) and not isinstance(child, Trash) and child.max_volume:
                 self._hollow(child)
             elif isinstance(child, Trash):
@@ -130,17 +159,24 @@ class Surface:
                 self._block(child)
             self._draw(child)
 
+    def _top_of(self, thing: Resource) -> np.ndarray | None:
+        """The upper side of its model, on the deck. Twelve strips have one model, so it is worked out once."""
+        found = model_of(thing)
+        if found is None:
+            return None
+        path, turned = found, thing.get_absolute_rotation()
+        if any(abs(angle) > 0.01 for angle in (turned.x, turned.y, turned.z)):
+            return highest(points_on(shape_of(thing, self.deck), GRID))
+        if path not in _tops:
+            _tops[path] = highest(points_on(looking(_meshes[path], up=True), GRID))
+        corner = thing.get_location_wrt(self.deck)
+        return _tops[path] + np.array([corner.x, corner.y, corner.z])
+
     def _add(self, points: np.ndarray, name: str) -> None:
         i, j, z = _squares(points, 0, 0, self.map.height.shape)
         if not len(z):
             return
-        new = np.full(self.map.height.shape, NOTHING, np.float32) if len(z) > 200_000 else None
         number = self._number(name)
-        if new is not None:
-            np.maximum.at(new, (i, j), z)
-            higher = new > self.map.height
-            self.map.height[higher], self.map.who[higher] = new[higher], number
-            return
         order = np.argsort(z)
         i, j, z = i[order], j[order], z[order]
         higher = z > self.map.height[i, j]
@@ -235,8 +271,10 @@ class Tool:
 class Clearance:
     """`names`: name of a resource -> what people call it."""
 
-    def __init__(self, world, name=lambda name: name, like: "Clearance | None" = None):
-        """`like`: the check of another world with the same shapes, which are then not worked out again."""
+    def __init__(self, world, name=lambda name: name, like: "Clearance | None" = None, known: list[Allowed] = ()):
+        """`like`: the check of another world with the same shapes, which are then not worked out again. `known`: contacts that the real robot
+        has, too, or that nobody could settle yet, each with its reason. They are remarks and stop nothing. Names as in the report."""
+        self.known = list(known)
         self.world, self.name = world, name
         self.surface = like.surface if like else Surface(world.deck, name)
         self.findings: list[Finding] = []
@@ -256,7 +294,7 @@ class Clearance:
     def _body(self, model, pipette) -> list[tuple[str, np.ndarray]]:
         """The pipette as it is drawn, with its nozzles, seen from the back nozzle."""
         if pipette.mount not in self._bodies:
-            self._bodies[pipette.mount] = [part for name, shape in model_parts(model, pipette.mount) for part in with_nozzles(name, points_on(shape, GRID), pipette.channels)]
+            self._bodies[pipette.mount] = [part for name, shape in model_parts(model, pipette.mount) for part in with_nozzles(name, points_on(looking(shape, up=False), GRID), pipette.channels)]
         return self._bodies[pipette.mount]
 
     def _tip(self, tip) -> np.ndarray:
@@ -269,7 +307,7 @@ class Clearance:
             if shape is None or not len(shape):
                 self._tip_shapes[key] = cone(tip.get_size_z())
             else:
-                self._tip_shapes[key] = points_on(shape - np.array([tip.get_size_x() / 2, tip.get_size_y() / 2, tip.get_size_z()]), GRID / 2)
+                self._tip_shapes[key] = points_on(looking(shape, up=False) - np.array([tip.get_size_x() / 2, tip.get_size_y() / 2, tip.get_size_z()]), GRID / 2)
         return self._tip_shapes[key]
 
     def tool(self, machine, pipette) -> Tool:
@@ -305,6 +343,8 @@ class Clearance:
             if gap < -TOUCH and not any((one, other) == (part, thing) and gap < -TOUCH for gap, one, other, _ in self._gaps(tool.core, *where, taking)):
                 if not is_tip:
                     self._found(machine, pipette, move, "touches", part, thing, at, 0.0, share, where)
+            elif gap < -TOUCH and (rule := next((rule for rule in self.known if rule.fits(part, thing) and -gap <= rule.nearest), None)):
+                self._found(machine, pipette, move, "touches", part, thing, at, 0.0, share, where, f". {rule.why}")
             elif gap < -TOUCH:
                 self._found(machine, pipette, move, "collision", part, thing, at, gap, share, where)
             elif not is_tip and gap < MARGIN:
@@ -351,7 +391,7 @@ class Clearance:
 
     # ---- the report
 
-    def _found(self, machine, pipette, move, kind, part, thing, at, gap, share, where) -> None:
+    def _found(self, machine, pipette, move, kind, part, thing, at, gap, share, where, why: str = "") -> None:
         corner = self.world.deck.get_absolute_location()
         place = (corner.x + at[0], corner.y + at[1], corner.z + at[2])
         size = 9.0 if part.startswith("the tip") else 14.0
@@ -362,7 +402,7 @@ class Clearance:
         spot = f"at x {at[0] - self.world.deck.slot_locations[0].x:.1f}, y {at[1] - self.world.deck.slot_locations[0].y:.1f}, height {at[2]:.1f} mm"
         what = {"collision": f"{part} would go {-gap:.1f} mm into {thing}", "touches": f"{part} touches {thing}",
                 "very close": f"{part} comes very close to {thing}: {gap:.1f} mm"}[kind]
-        text = f"{what} {spot}, at lab time {clock_text(self.time())}, while: {self.during()}"
+        text = f"{what} {spot}, at lab time {clock_text(self.time())}, while: {self.during()}{why}"
         known = next((k for k, one in enumerate(self.findings) if (one.part, one.thing, one.kind) == (part, thing, kind)), None)
         if known is None:
             said = {"t": round(self.time(), 1), "kind": kind, "part": part, "thing": thing, "gap": round(gap, 2), "step": self.step(), "text": text}

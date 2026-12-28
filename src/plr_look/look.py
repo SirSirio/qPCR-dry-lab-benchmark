@@ -39,11 +39,13 @@ Point = Tuple[float, float, float]
 @dataclass(frozen=True)
 class View:
     """A `box` (two corners in mm), or everything. `from_` is the direction in which the camera stands. `open_`: what is more than so many mm
-    nearer to the camera than the middle of the box is cut open: a roof, a bridge over a deck."""
+    nearer to the camera than the middle of the box is cut open: a roof, a bridge over a deck. `whole`: a resource that is never cut, with all that
+    stands in it."""
     name: str
     box: Optional[Tuple[Point, Point]] = None
     from_: Point = (-0.45, -1, 0.7)
     open_: Optional[float] = None
+    whole: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -60,13 +62,13 @@ class Follow:
     """Something besides plates and arms that the camera can go along with: the resource `name`, for example a pipette. It appears as "Follow
     LABEL" in the menu. `around`: mm that are shown around it; `below`: the camera looks at a point so many mm under its middle. `from_`: where the camera stands when it must go nearer. The camera goes along
     sideways; up and down only when the thing would leave the picture: a pipette goes up and down all the time. What stands before it is cut open,
-    but not `whole`: a resource that the thing is a part of, or its own name."""
+    but not `whole`: names of resources that the thing is a part of, or that it works at."""
     name: str
     label: str
     around: float = 300
     below: float = 0
     from_: Point = (-0.5, -1, 0.5)
-    whole: Optional[str] = None
+    whole: Sequence[str] = ()
 
 
 @dataclass(frozen=True)
@@ -97,14 +99,14 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     the box of such a view is cut open. `follow`: what the camera can follow besides plates and arms.
     The camera can follow each plate that is in the menu. `spare`: beginnings of names of plates that are not, such as a pile of new ones.
     """
-    views = [{"name": view.name, "box": view.box, "from": view.from_, "open": view.open_} for view in (start, *more)]
+    views = [{"name": view.name, "box": view.box, "from": view.from_, "open": view.open_, "whole": view.whole} for view in (start, *more)]
     settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "spare": list(spare),
                 "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
                               for name, one in (look_into or {}).items()},
-                "places": [{"name": view.name, "box": view.box, "from": view.from_, "open": view.open_} for view in places],
-                "follow": [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": one.whole or one.name, "below": one.below} for one in follow]}
+                "places": [{"name": view.name, "box": view.box, "from": view.from_, "open": view.open_, "whole": view.whole} for view in places],
+                "follow": [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name], "below": one.below} for one in follow]}
     return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 

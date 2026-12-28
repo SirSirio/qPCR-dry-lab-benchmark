@@ -45,9 +45,9 @@ export async function makeViews(settings) {
     note.hidden = true;
     for (const button of buttons.values()) button.removeAttribute("aria-pressed");
   };
-  const lookFrom = ({ box, from, open = null }, gently = true) => {
+  const lookFrom = ({ box, from, open = null, whole }, gently = true) => {
     leave();
-    if (box && open !== null) openBefore(new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])), new THREE.Vector3(...from), open, false);
+    if (box && open !== null) openBefore(new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])), new THREE.Vector3(...from), open, false, whole);
     show(box ? new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])) : drawn.worldBox(0), new THREE.Vector3(...from), gently);
   };
   const lookAtRow = (row) => {
@@ -63,10 +63,10 @@ export async function makeViews(settings) {
     lookAt(world.indexOfName.get(name), sides[name], look_into[name], seen);
   };
   /** A place in the menu: what stands before it is cut open. */
-  const lookAtPlace = ({ box: [low, high], from, open }) => {
+  const lookAtPlace = ({ box: [low, high], from, open, whole }) => {
     leave();
     const [box, direction] = [new THREE.Box3(new THREE.Vector3(...low), new THREE.Vector3(...high)), new THREE.Vector3(...from)];
-    openBefore(box, direction, open ?? undefined);
+    openBefore(box, direction, open ?? undefined, true, whole);
     show(box, direction, true);
   };
   const lookHow = new Map([...views.map((view) => [view.name, () => lookFrom(view)]), ...places.map((place) => [place.name, () => lookAtPlace(place)]), ...rows.map((row) => [row.name, () => lookAtRow(row)])]);
@@ -202,13 +202,15 @@ function lookInto({ parts, above, from, keep }) {
 }
 
 /** All that stands between the camera and a box goes away, in the whole picture: a round window as large as a machine would only be in the way.
- * `whole`: what is in the box stays. */
-function openBefore(box, direction, keep, whole = true) {
+ * `boxStays`: what is in the box is not cut. `whole`: the name of a thing that is not cut either, with all that hangs on it. */
+function openBefore(box, direction, keep, boxStays = true, whole = null) {
   const [half, middle] = [box.getSize(new THREE.Vector3()).multiplyScalar(0.5), box.getCenter(new THREE.Vector3())];
   const axis = direction.clone().normalize();
   const deep = Math.abs(half.x * axis.x) + Math.abs(half.y * axis.y) + Math.abs(half.z * axis.z);
-  openFor({ middle: () => middle, radius: half.length() * WHOLE_PICTURE, keep: keep ?? deep * 0.6, box: whole ? box.clone().expandByScalar(25) : undefined });
+  openFor({ middle: () => middle, radius: half.length() * WHOLE_PICTURE, keep: keep ?? deep * 0.6, box: boxStays ? box.clone().expandByScalar(25) : undefined, isWhole: whole ? (index) => isIn(index, whole) : undefined });
 }
+
+const isIn = (index, whole) => index >= 0 && (world.names[index] === whole || isIn(world.parentOf[index], whole));
 
 /** `wanted`, or the nearest direction from which nothing stands before the box. `shown` is what the picture will hold: the box, or more. */
 function freeSide(box, wanted, shown, furniture, firm) {

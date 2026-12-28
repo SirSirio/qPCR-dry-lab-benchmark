@@ -37,7 +37,7 @@ class Lab:
         self.deck = protocol.deck(choices)                  # what the program believes
         truth = protocol.deck(choices, true=True)
         self.world = World(model_with(truth, protocol.pipettes), truth, protocol.contents(truth))
-        self.watch = Clearance(self.world, protocol.thing, like.watch if like else None) if check else None
+        self.watch = Clearance(self.world, protocol.thing, like.watch if like else None, protocol.known) if check else None
         self.machine = Machine(self.world, clock, protocol.pipettes, self.watch)
         self.server = RobotServer(self.machine, Words(self.world, protocol.thing))
         self.robot = OT2("simulated", deck=self.deck, io=self.server, command_poll_interval=0)
