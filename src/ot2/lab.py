@@ -19,7 +19,7 @@ from src.plr_models.opentrons_ot2 import OT2Model
 from .beliefs import Beliefs
 from .clearance import Clearance, CollisionAhead
 from .clock import NoClock
-from .desk import LabOfSteps, OwnSteps
+from .panel import LabOfSteps, OwnSteps
 from .machine import Machine
 from .names import Words
 from .protocols import words_of_call
@@ -149,9 +149,9 @@ class Rehearsal:
         return list(first.values())
 
 
-async def rehearse(protocol, choices, check: bool = True) -> Rehearsal:
-    """The whole protocol in no time, in a lab of its own. A collision does not end it: so all of them are found."""
-    lab = Lab(protocol, choices, NoClock(), check)
+async def rehearse(protocol, choices, check: bool = True, like: Lab | None = None) -> Rehearsal:
+    """The whole protocol in no time, in a lab of its own. A collision does not end it: so all of them are found. `like`: see Lab."""
+    lab = Lab(protocol, choices, NoClock(), check, like)
     if lab.watch:
         lab.watch.stop_at_collision = False
     broken = ""

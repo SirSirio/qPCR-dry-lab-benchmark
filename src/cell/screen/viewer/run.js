@@ -43,6 +43,11 @@ const WORDS = {
   hint: "Click a machine: what it is, and what it does now.",
   trouble: "Will fail, see below",
   warning: "Done, with a remark",
+  home: "New run",
+  leave_title: "Stop this run?",
+  leave_text: "The robot stops where it is, and this run cannot go on later.",
+  leave_no: "No, go on",
+  leave_yes: "Stop and start a new one",
   light: "Done, light touch", // a step with `notes`: something that is worth a look, and no warning
 };
 const say = (key) => run?.words?.[key] ?? WORDS[key];
@@ -76,7 +81,14 @@ const bar = made(`
     <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span><span id="lab-doing" class="lab-doing" hidden></span></span>
     <span class="lab-readout"><span class="lab-readout-label">Lab time</span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
     <span id="lab-state" class="lab-pill"><span class="lab-dot" aria-hidden="true"></span><span></span></span>
+    <button id="lab-home" class="lab-btn" type="button" hidden></button>
   </div>`);
+// Where a run is prepared on a page of its own, one goes back there from here (`home` in the state). While a run goes on, this asks first.
+const leaving = made(`
+  <dialog id="lab-leave" aria-labelledby="lab-leave-title">
+    <h2 id="lab-leave-title"></h2><p></p>
+    <form method="dialog"><button class="lab-btn" value="stay" autofocus></button><button class="lab-btn lab-btn-primary" value="leave"></button></form>
+  </dialog>`);
 const railButton = made(`
   <button class="toolbar-btn active" id="lab-workflow-btn" type="button" title="Workflow" aria-label="Workflow" aria-pressed="true" aria-controls="lab-workflow">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>
@@ -96,7 +108,7 @@ document.body.classList.add("lab-panel", "lab-list-open");
 document.getElementById("navbar-device-tools").after(bar);
 document.getElementById("toolbar-left").append(railButton);
 document.getElementById("toolbar-left").after(panel);
-document.body.append(announcer);
+document.body.append(announcer, leaving);
 
 const $ = (id) => document.getElementById(id);
 const play = $("lab-play");
@@ -151,6 +163,11 @@ function drawBar() {
   const over = OVER.includes(run.run);
   play.lastElementChild.textContent = going ? "Pause" : over ? "Run again" : "Play";
   play.title = over ? "Start the same command once more, with your file as it is now, on this page" : "Space";
+  play.hidden = Boolean(run.home) && !live;
+  const home = $("lab-home");
+  home.hidden = !run.home;
+  home.classList.toggle("lab-btn-primary", !live); // then it is the next thing to do
+  if (home.textContent !== say("home")) home.textContent = say("home");
   play.querySelector("path").setAttribute("d", going ? ICON_PAUSE : ICON_PLAY);
   allow(play, (live || over) && !preparing());
   allow(step, live && !preparing() && run.run !== "stepping");
@@ -292,6 +309,7 @@ function draw(now) {
   run = now;
   drawLiquids();
   tellTheEnd();
+  beginByItself();
   const moved = [drawBar(), drawMessage()].some(Boolean);
   const places = run.steps.flatMap((s) => s.problems.map(canLook));
   const text = JSON.stringify([places, run.steps, run.note, run.ending, run.run, current, selected]);
@@ -340,6 +358,31 @@ function pressStep() {
 }
 play.addEventListener("click", pressPlay);
 step.addEventListener("click", pressStep);
+
+$("lab-home").addEventListener("click", () => {
+  if (play.hidden) return location.assign(run.home); // the run is over
+  for (const [where, word] of [["h2", "title"], ["p", "text"], ["[value=stay]", "no"], ["[value=leave]", "yes"]]) leaving.querySelector(where).textContent = say(`leave_${word}`);
+  leaving.returnValue = "stay";
+  leaving.showModal();
+});
+leaving.addEventListener("close", async () => {
+  if (leaving.returnValue !== "leave") return;
+  const home = run.home;
+  try {
+    await fetch("/run/order", { method: "POST", body: JSON.stringify({ type: "leave" }) });
+  } catch {
+    // The run has ended in this moment.
+  }
+  location.assign(home);
+});
+
+// Somebody has pressed Start on the page before: the run begins by itself, when the picture is there.
+let begun = false;
+function beginByItself() {
+  if (begun || !run.begins || run.run !== "waiting" || preparing()) return;
+  begun = true;
+  send({ type: "start" }).catch(() => (begun = false));
+}
 speed.addEventListener("change", () => {
   speed.blur(); // else the arrow key would change the speed again, and not do a step
   send({ type: "speed", value: speed.value === "auto" ? "auto" : Number(speed.value) });
@@ -381,9 +424,9 @@ window.showStep = (id) => {
 document.addEventListener("keydown", (event) => {
   const tag = event.target.tagName?.toLowerCase();
   if (["input", "select", "textarea"].includes(tag) || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.target.closest?.("#sidepanel")) return; // PyLabRobot's tree has its own arrow keys
+  if (event.target.closest?.("#sidepanel") || leaving.open) return; // PyLabRobot's tree has its own arrow keys
   // Space on a button in focus is a click of the browser. And it must not start a new run by accident.
-  if (event.key === " " && tag !== "button" && !OVER.includes(run.run)) pressPlay();
+  if (event.key === " " && tag !== "button" && !OVER.includes(run.run) && !play.hidden) pressPlay();
   else if (event.key === "ArrowRight") pressStep();
   else return;
   event.preventDefault();

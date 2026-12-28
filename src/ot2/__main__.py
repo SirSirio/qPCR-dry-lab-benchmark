@@ -1,5 +1,6 @@
-"""The command that shows a protocol of the Opentrons OT-2:
+"""The Opentrons OT-2 as a digital model. Without more words it opens the page on which one prepares a gel run (desk/). With words it shows a protocol:
 
+    python -m src.ot2
     python -m src.ot2 list
     python -m src.ot2 run gel --viewer
     python -m src.ot2 run gel --strips 3 --no-loading-buffer --viewer
@@ -28,6 +29,12 @@ def main(arguments: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
+    if not (sys.argv[1:] if arguments is None else arguments):
+        from .desk import program
+        return program.main()
+    if (first := (sys.argv[1:] if arguments is None else arguments)[0]).startswith("--") and first != "--help":
+        print(f"The choices are made on the page now: type gel.cmd alone. For the old protocol: gel.cmd original {first} ...", file=sys.stderr)
+        return 2
     protocols = {name: kind() for name, kind in PROTOCOLS.items()}
     wanted = read_arguments(arguments, protocols)
     if wanted.command == "list":

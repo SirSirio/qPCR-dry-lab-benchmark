@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Prepare a gel run</title></head>
+<body style="font: 16px system-ui; max-width: 40em; margin: 3em auto">
+<h1>Prepare a gel run</h1>
+<p>This is only a stand-in: the files of the real page are not here (src/ot2/desk/page).</p>
+<p><label>Strips <input id="strips" type="number" min="2" max="12" value="6"></label> <button id="start">Start</button> <button id="stop">Stop the run</button></p>
+<p id="text" role="status"></p>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const send = (what, body) => fetch(what, { method: "POST", body: JSON.stringify(body) }).then((answer) => answer.json());
+let pressed = false;
+$("start").onclick = async () => {
+  const { error } = await send("/start", { strips: Number($("strips").value) });
+  pressed = !error;
+  $("text").textContent = error ?? "";
+};
+$("stop").onclick = () => send("/stop", {});
+for (;;) {
+  const run = await (await fetch("/run.json")).json().catch(() => ({ text: "The program has ended." }));
+  if (run.state !== "none" || run.text) $("text").textContent = `${run.state}: ${run.text}`;
+  if (pressed && run.viewer) location.assign(run.viewer);
+  await new Promise((done) => setTimeout(done, 300));
+}
+</script>
+</body>
+</html>

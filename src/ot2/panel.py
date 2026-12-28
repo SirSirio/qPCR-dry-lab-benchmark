@@ -79,17 +79,23 @@ class Desk:
         self.in_the_tips = lambda: ""
         self.started = asyncio.Event()
         self.loop = asyncio.get_running_loop()
+        self.home = ""                                  # the address of the page that prepares a run, if there is one: "New gel run" goes there
+        self.begins = False                             # somebody has pressed Start already: the run begins as soon as its picture is there
+        self.leave = None                               # a coroutine function that ends the run at once, for who goes back to that page
 
     def over(self, run: str, message: str, table: list[dict]) -> None:
         self.run, self.message, self.table = run, message, table
 
     def short_state(self) -> dict:
         return {"run": self.run, "message": self.message, "paused": self.clock.paused, "speed": self.clock.speed, "time": self.clock.time,
-                "doing": self.steps.doing(), "tips": self.in_the_tips(), "table": self.table}
+                "doing": self.steps.doing(), "tips": self.in_the_tips(), "table": self.table, "home": self.home, "begins": self.begins}
 
     def order_from_a_thread(self, order: dict) -> str:
         """Why it was not done, or nothing."""
         async def obey() -> str:
+            if order.get("type") == "leave" and self.leave:
+                await self.leave()
+                return ""
             try:
                 return "" if self._do(order.get("type"), order) else f"this does not fit now, the run is {self.run}"
             except (ValueError, KeyError) as error:

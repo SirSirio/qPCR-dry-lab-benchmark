@@ -3,8 +3,9 @@
 import inspect
 
 from .gel import Gel
+from .gels.in_lab import Gels
 
-PROTOCOLS = {"gel": Gel}
+PROTOCOLS = {"gel": Gel, "gels": Gels}
 
 
 def words_of_call(function, words, arguments: tuple, more: dict) -> str:

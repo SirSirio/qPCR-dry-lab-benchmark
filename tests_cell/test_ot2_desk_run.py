@@ -1,0 +1,154 @@
+"""From Start on the page to the end of the run in the 3D lab, and back: with the real program and its real processes, without a browser."""
+
+import ctypes
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+import pytest
+
+from src.ot2.gels.tips import Tips
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+LIMIT = 60          # real seconds
+CTRL_C = """
+import ctypes, sys
+console = ctypes.windll.kernel32
+console.FreeConsole()
+assert console.AttachConsole(int(sys.argv[1]))
+console.SetConsoleCtrlHandler(None, True)
+console.GenerateConsoleCtrlEvent(0, 0)
+"""                 # goes into the console of another program and presses Ctrl-C there
+
+
+class Program:
+    def __init__(self, folder: pathlib.Path):
+        self.folder = folder
+        if sys.platform == "win32":
+            ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)       # who starts the tests may ignore Ctrl-C, and a child inherits that
+        self.process = subprocess.Popen([sys.executable, "-u", "-m", "src.ot2"], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NO_WINDOW,
+                                        env={**os.environ, "CELL_LAB_NO_BROWSER": "1", "PYTHONIOENCODING": "utf-8", "OT2_DESK_FOLDER": str(folder)})
+        self.said = []
+        while not (found := re.search(r"gel run is at (\S+)/\?key=(\S+)", "".join(self.said))):
+            line = self.process.stdout.readline()
+            assert line, "".join(self.said)
+            self.said.append(line)
+        self.url, self.key = found.groups()
+
+    def ask(self, what: str, order: dict | None = None, url: str = "") -> dict:
+        """`url`: of the 3D lab, and otherwise the page."""
+        at = url or self.url
+        cookie = f"gel_{self.url.rsplit(':', 1)[1]}={self.key}"
+        request = urllib.request.Request(f"{at}/{what}", None if order is None else json.dumps(order).encode(), {"Origin": at, "Cookie": cookie})
+        with urllib.request.urlopen(request, timeout=30) as answer:
+            return json.loads(answer.read())
+
+    def until(self, state: str) -> dict:
+        end = time.monotonic() + LIMIT
+        while (run := self.ask("run.json"))["state"] != state:
+            assert time.monotonic() < end and (run["state"] != "failed"), run
+            time.sleep(0.05)
+        return run
+
+    def start(self, **choices) -> str:
+        """Until the 3D lab is open. Its address."""
+        assert self.ask("start", choices)["ok"]
+        return self.until("ready")["viewer"].split("/#")[0]
+
+    def tips(self) -> Tips:
+        return Tips.load(self.folder / "tips.json")
+
+    def end(self) -> None:
+        subprocess.run(["taskkill", "/PID", str(self.process.pid), "/T", "/F"], capture_output=True)
+        self.process.wait()
+        self.process.stdout.close()
+
+
+def is_there(url: str) -> bool:
+    try:
+        urllib.request.urlopen(f"{url}/run/state.json", timeout=5).close()
+        return True
+    except urllib.error.URLError:
+        return False
+
+
+@pytest.fixture
+def program(tmp_path):
+    one = Program(tmp_path)
+    yield one
+    one.end()
+
+
+def test_two_runs_one_after_the_other(program, tmp_path):
+    Tips.load(tmp_path / "tips.json").used(10, *(f"{row}1" for row in "ABCDEFGH"))
+    choices = {"strips": 2, "buffer": "in_samples", "ladders": "ladder_1,none,none,none"}
+    plan = program.ask("plan?strips=2&buffer=in_samples&ladders=ladder_1,none,none,none")
+    lab = program.start(**choices)
+    state = program.ask("run/state.json", url=lab)
+    assert state["begins"] and state["home"] == f"{program.url}/?key={program.key}" and state["words"]["home"] == "New gel run"
+    assert [step["text"] for step in state["steps"][1:]] == [step["text"] for step in plan["steps"]], "the 3D lab does what the page has shown"
+    there = json.loads(urllib.request.urlopen(f"{lab}/run/about.json", timeout=10).read())
+    assert ["Tips left", "88 of 96"] in there["tiprack_20_main"]["facts"], "the used tips are not in the picture"
+    assert program.tips().gone(11) == [], "the trial run takes no real tips"
+    program.ask("run/order", {"type": "speed", "value": 200}, url=lab)
+    program.ask("run/order", {"type": "start"}, url=lab)            # what the 3D page does by itself, as soon as one sees something
+    run = program.until("finished")
+    assert run["step"] == run["of"] == len(plan["steps"]) and run["seconds_left"] == 0 and is_there(lab)
+    rows = {row["thing"]: row for row in program.ask("run/state.json", url=lab)["table"]}
+    assert (rows["gel 1, line 1"]["count"], rows["gel 1, line 1"]["volume"]) == (16, "6")
+    for slot, names in plan["tips"].items():
+        assert set(program.tips().gone(int(slot))) == {*names["used"], *names["now"]}
+    second = program.start(**choices)
+    assert not is_there(lab) and second != lab, "the old picture has gone, with its process"
+    assert set(program.ask("plan")["tips"]["10"]["now"]) == {f"{row}{n}" for row in "ABCDEFGH" for n in (4, 5)}
+
+
+def test_a_run_that_is_left_in_the_middle(program):
+    lab = program.start(strips=2)
+    program.ask("run/order", {"type": "speed", "value": 10}, url=lab)
+    program.ask("run/order", {"type": "start"}, url=lab)
+    end = time.monotonic() + LIMIT
+    while program.ask("run.json")["step"] < 1 or not program.tips().gone(11):
+        assert time.monotonic() < end
+        time.sleep(0.05)
+    try:
+        assert program.ask("run/order", {"type": "leave"}, url=lab) == {"problem": ""}
+    except (urllib.error.URLError, ConnectionError):
+        pass                                                        # its process may be gone before the answer
+    run = program.ask("run.json")
+    assert run["state"] == "none" and "stopped in step 1" in run["text"], "who comes back sees it at once"
+    assert program.tips().gone(11) == ["H12"] and program.tips().gone(10) == []
+    assert program.start(strips=2)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="consoles and jobs of Windows")
+@pytest.mark.parametrize("how", ["Ctrl-C", "killed"])
+def test_when_the_program_ends_nothing_is_left(program, how):
+    lab = program.start(strips=2, buffer="in_samples")
+    program.ask("run/order", {"type": "speed", "value": 10}, url=lab)
+    program.ask("run/order", {"type": "start"}, url=lab)
+    end = time.monotonic() + LIMIT
+    while not program.tips().gone(11):
+        assert time.monotonic() < end
+        time.sleep(0.05)
+    if how == "Ctrl-C":
+        subprocess.run([sys.executable, "-c", CTRL_C, str(program.process.pid)], check=True, timeout=20)
+        assert program.process.wait(10) == 130 and "Stopped by Ctrl-C." in program.process.stdout.read()
+    else:
+        program.process.kill()
+        program.process.wait(10)
+    time.sleep(0.5)
+    assert not is_there(lab) and program.tips().gone(11) == ["H12"], "the tip was written down when it was taken"
+
+
+def test_a_second_start_shows_the_page_that_is_open(program, tmp_path):
+    second = subprocess.run([sys.executable, "-m", "src.ot2"], cwd=ROOT, capture_output=True, text=True, timeout=30,
+                            env={**os.environ, "CELL_LAB_NO_BROWSER": "1", "OT2_DESK_FOLDER": str(tmp_path)})
+    assert second.returncode == 0 and f"{program.url}/?key={program.key}" in second.stdout and "runs already" in second.stdout

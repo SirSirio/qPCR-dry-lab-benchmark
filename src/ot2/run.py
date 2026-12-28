@@ -25,7 +25,7 @@ from . import report, show
 from .bench import Bench
 from .clearance import CollisionAhead, clock_text
 from .clock import Clock
-from .desk import Desk, LabOfSteps, OwnSteps
+from .panel import Desk, LabOfSteps, OwnSteps
 from .lab import Lab, Rehearsal, rehearse
 from .protocols import PROTOCOLS
 
@@ -36,7 +36,8 @@ LABEL = "[world.names[hit.index], model.type, model.model, liquid(model, stateOf
 LABEL_FOR_PEOPLE = f"window.ot2Label?.(world.names[hit.index]) ?? {LABEL}"
 LABELS = Addon("words", show.STATIC, changes={"/tools.js": (f": {LABEL}", f": {LABEL_FOR_PEOPLE}")})
 # What the panel says at a step where something goes wrong; the other words are those of show.py.
-WORDS = {"trouble": "Something goes wrong here, a click tells more", "warning": "Done, but something went wrong"}
+WORDS = {"trouble": "Something goes wrong here, a click tells more", "warning": "Done, but something went wrong",
+         "home": "New gel run", "leave_text": "The robot stops where it is, and this run cannot go on later. The tips that it has used stay used."}
 
 
 def say(text: str = "") -> None:
@@ -94,19 +95,17 @@ class Show:
     async def run(self) -> int:
         done = await rehearse(self.protocol, self.choices)
         print_plan(done, self.details)
-        lab = self.lab = Lab(self.protocol, self.choices, self.clock, like=done.lab)
-        ending = f"The protocol was tried out before the run. It will stop, because: {done.broken}" if done.broken else ""
-        lab.steps = OwnSteps(LabOfSteps(self.clock), done.steps, done.commands, ending=ending)
-        lab.say = say
-        self.desk = Desk(self.clock, lab.steps)
-        self.desk.in_the_tips = lambda: report.in_the_tips(lab)
+        lab = self.set_table(done)
         viewer = await self.open_viewer(lab)
+        if ONCE_MORE in os.environ:                         # the page that pressed "Run again" goes there by itself
+            say(f"\nPyLabRobot's 3D viewer is at {viewer.url}")
+        else:
+            say()
+            open_in_browser(viewer.url, "PyLabRobot's 3D viewer is at")
         try:
             say("Press Play there.\n")
             await self.desk.started.wait()
-            code, message = await self.perform(lab)
-            self.over, lab.steps.ending = True, ""          # what the rehearsal foretold has been seen now
-            self.desk.over("finished" if code in (DONE, WRONG) else "failed", message, report.table(lab))
+            code = await self.perform(lab)
             say("The page stays open. Ctrl-C ends the program.")
             waits = [asyncio.create_task(event.wait()) for event in (self.again, self.stop)]
             await asyncio.wait(waits, return_when=asyncio.FIRST_COMPLETED)
@@ -116,7 +115,18 @@ class Show:
         finally:
             await viewer.stop()
 
-    async def perform(self, lab: Lab) -> tuple[int, str]:
+    def set_table(self, done: Rehearsal) -> Lab:
+        """The lab that is shown, with the steps that the rehearsal has found."""
+        lab = self.lab = Lab(self.protocol, self.choices, self.clock, like=done.lab)
+        ending = f"The protocol was tried out before the run. It will stop, because: {done.broken}" if done.broken else ""
+        lab.steps = OwnSteps(LabOfSteps(self.clock), done.steps, done.commands, ending=ending)
+        lab.say = say
+        self.desk = Desk(self.clock, lab.steps)
+        self.desk.in_the_tips = lambda: report.in_the_tips(lab)
+        return lab
+
+    async def perform(self, lab: Lab) -> int:
+        """The run itself. Its exit code."""
         code, message = DONE, ""
         try:
             await lab.run()
@@ -135,10 +145,13 @@ class Show:
             message = f"The robot did everything, but {many} went wrong:\n" + "\n".join(f"{text}." for text in lab.wrong)
             say(message)
         print_end(lab)
-        return code, message
+        self.over, lab.steps.ending = True, ""              # what the rehearsal foretold has been seen now
+        self.desk.over("finished" if code in (DONE, WRONG) else "failed", message, report.table(lab))
+        return code
 
     async def open_viewer(self, lab: Lab) -> CollisionView:
-        viewer = CollisionView(SteadyViewer(lab.world.room(Bench()), fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
+        files, news = _free_ports(2)
+        viewer = CollisionView(SteadyViewer(lab.world.room(Bench()), fs_port=files, ws_port=news, open_browser=False))
         if lab.watch:
             viewer.found, of = lab.watch.findings, lab.watch.of
             viewer.say, viewer.step_of = (lambda one: of(one)["text"]), (lambda one: of(one)["step"])
@@ -150,11 +163,6 @@ class Show:
         with contextlib.redirect_stdout(io.StringIO()):     # it prints its address; we do that
             await viewer.start()
         self.desk.viewer_url, self.port = viewer.url, urlsplit(viewer.url).port
-        if ONCE_MORE in os.environ:                         # the page that pressed "Run again" goes there by itself
-            say(f"\nPyLabRobot's 3D viewer is at {viewer.url}")
-        else:
-            say()
-            open_in_browser(viewer.url, "PyLabRobot's 3D viewer is at")
         return viewer
 
     def run_again(self, speed) -> str:
@@ -166,10 +174,16 @@ class Show:
         return ""
 
 
-def _free_port() -> int:
-    with socket.socket() as one:
-        one.bind(("127.0.0.1", 0))
-        return one.getsockname()[1]
+def _free_ports(count: int) -> list[int]:
+    """All are held at the same time, so no two are the same."""
+    held = [socket.socket() for _ in range(count)]
+    try:
+        for one in held:
+            one.bind(("127.0.0.1", 0))
+        return [one.getsockname()[1] for one in held]
+    finally:
+        for one in held:
+            one.close()
 
 
 async def main(told: dict) -> int:

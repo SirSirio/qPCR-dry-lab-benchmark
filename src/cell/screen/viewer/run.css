@@ -31,6 +31,13 @@
 .lab-btn-primary { min-width: 86px; border-color: var(--lab-accent); background: var(--lab-accent); color: #fff; }
 .lab-btn-primary:hover:not([aria-disabled="true"]) { background: #153d72; }
 .lab-btn svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.lab-btn[hidden] { display: none; }
+#lab-home { margin-left: 6px; }
+#lab-leave { max-width: 400px; padding: 20px 22px; border: 1px solid var(--lab-border-2); border-radius: 8px; background: var(--lab-card); color: var(--lab-text); font-size: 14px; line-height: 1.5; }
+#lab-leave::backdrop { background: rgb(20 30 45 / 45%); }
+#lab-leave h2 { margin: 0 0 6px; font-size: 17px; }
+#lab-leave p { margin: 0 0 16px; }
+#lab-leave form { display: flex; justify-content: flex-end; gap: 8px; }
 .lab-speed { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--lab-text-2); flex: none; }
 .lab-speed select {
   height: 32px; padding: 0 4px; border: 1px solid var(--lab-border-2); border-radius: 4px; background: var(--lab-card); font-family: var(--lab-mono);

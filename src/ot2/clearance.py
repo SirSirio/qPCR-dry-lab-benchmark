@@ -13,6 +13,8 @@ import math
 
 import numpy as np
 
+from pylabrobot.resources import TipSpot
+
 from src.plr_collisions.boxes import Box
 from src.plr_collisions.check import Allowed, Finding
 
@@ -36,10 +38,11 @@ class CollisionAhead(RuntimeError):
 
 class Clearance:
     def __init__(self, world, name=lambda name: name, like: "Clearance | None" = None, known: list[Allowed] = ()):
-        """`name`: name of a resource -> what people call it. `like`: the check of another world with the same shapes, which are then not worked out
+        """`name`: name of a resource -> what people call it. `like`: the check of another world: shapes that are the same are not worked out
         again. `known`: contacts that the drawings cannot settle; `why` is said with the numbers."""
         self.world, self.name, self.known = world, name, list(known)
-        self.surface = like.surface if like else Surface(world.deck, name)
+        self.things = [thing.name for thing in world.deck.get_all_children() if not isinstance(thing.parent, TipSpot)]
+        self.surface = like.surface if like and like.things == self.things else Surface(world.deck, name)
         self.findings: list[Finding] = []
         self.told: list[dict] = []              # for each finding: kind, text, numbers, step
         self.step = lambda: None                # the number of the step that runs
