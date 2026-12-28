@@ -99,14 +99,20 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     the box of such a view is cut open. `follow`: what the camera can follow besides plates and arms.
     The camera can follow each plate that is in the menu. `spare`: beginnings of names of plates that are not, such as a pile of new ones.
     """
-    views = [{"name": view.name, "box": view.box, "from": view.from_, "open": view.open_, "whole": view.whole} for view in (start, *more)]
+    def sent(view: View) -> dict:
+        """What the page gets. The two that few views have are left out when they are not used."""
+        more = {name: value for name, value in (("open", view.open_), ("whole", view.whole)) if value is not None}
+        return {"name": view.name, "box": view.box, "from": view.from_, **more}
+    views = [sent(view) for view in (start, *more)]
     settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "spare": list(spare),
                 "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
-                              for name, one in (look_into or {}).items()},
-                "places": [{"name": view.name, "box": view.box, "from": view.from_, "open": view.open_, "whole": view.whole} for view in places],
-                "follow": [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name], "below": one.below} for one in follow]}
+                              for name, one in (look_into or {}).items()}}
+    if places:
+        settings["places"] = [sent(view) for view in places]
+    if follow:
+        settings["follow"] = [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name], "below": one.below} for one in follow]
     return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 

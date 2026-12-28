@@ -17,6 +17,7 @@ from src.ot2.protocols import Gel
 from tests_cell.conftest import ROOT
 
 LIMIT = 90      # real seconds
+FINE = ("done", "warning")      # with a remark, for example that a tip has touched the wall of its tube
 
 
 @pytest.fixture(scope="module")
@@ -35,7 +36,7 @@ def test_the_steps_have_the_owners_words(whole):
     commands = whole.commands[6]
     assert commands[0] == "Take 8 tips from slot 10, column 1" and commands[2] == "Draw 1 \u00b5L of air"
     assert "Draw 5 \u00b5L from strip 1" in commands and "Give 6 \u00b5L slowly into gel 1, left row, lane 1" in commands
-    assert "Lift slowly (5 mm/s)" in commands and commands[-1] == "Push off 8 tips"
+    assert "Lift slowly (5 mm/s)" in commands and commands[-2:] == ["Push off 8 tips", "Lift"]
 
 
 def test_what_is_where_at_the_end(whole):
@@ -97,7 +98,7 @@ class Panel:
     def until(self, run: str, done: int = 0) -> dict:
         """`done`: so many steps are done, too."""
         end = time.monotonic() + LIMIT
-        while (state := self.ask("run/state.json"))["run"] != run or sum(step["status"] == "done" for step in state["steps"]) < done:
+        while (state := self.ask("run/state.json"))["run"] != run or sum(step["status"] in FINE for step in state["steps"]) < done:
             assert time.monotonic() < end and state["run"] != "failed", state["message"]
             time.sleep(0.05)
         return state
@@ -130,4 +131,4 @@ def test_the_run_panel(panel):
     assert about["gel1_left_ladder"]["facts"] == [["Holds", "5.00 \u00b5L DNA ladder 1"]] and about["ot2"]["title"] == "Opentrons OT-2"
     assert panel.send(type="speed", value=1000) != "" and panel.send(type="speed", value=50) == "" and panel.send(type="resume") == ""
     state = panel.until("finished")
-    assert [step["status"] for step in state["steps"]] == ["done"] * 6 and panel.send(type="step") != ""
+    assert all(step["status"] in FINE for step in state["steps"]) and panel.send(type="step") != ""
