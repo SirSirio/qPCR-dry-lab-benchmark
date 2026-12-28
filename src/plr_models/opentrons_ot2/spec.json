@@ -1,0 +1,1288 @@
+{
+ "name": "Opentrons OT-2",
+ "variant": "OT-2 with two GEN2 8-channel pipettes, P20 left and P300 right, black side frames; the machine that was photographed",
+ "size": [
+  624.3,
+  570,
+  660
+ ],
+ "body": "body.glb",
+ "pictures": {
+  "M": "maker's manual, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+  "W": "maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+  "D": "Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json",
+  "C": "Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py",
+  "H": "Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py",
+  "N": "Opentrons' open pipette data (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/pipette/definitions/1/pipetteNameSpecs.json",
+  "G": "Opentrons' open pipette geometry (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/pipette/definitions/2/geometry/eight_channel",
+  "S": "maker's specification page, https://docs.opentrons.com/ot-2/system-description/specs/",
+  "R": "maker's description of the robot, https://docs.opentrons.com/ot-2/system-description/robot/",
+  "Q": "maker's quick start guide, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2%20Quick%20Start%20Guide.pdf",
+  "L": "PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py",
+  "F1": "front picture in the manual [M], page 79, figure 4.2.1; camera fitted to 22 known points of the deck and the frame, error 1.6 pixels",
+  "F2": "corner picture in the manual [M], page 79, figure 4.2.2 (door open, deck pulled out); camera fitted to 23 known edges, error 1.1 pixels",
+  "V": "own photos and films of the real machine, not public"
+ },
+ "drawn_box": {
+  "min": [
+   -0.5,
+   -6.7,
+   0
+  ],
+  "max": [
+   624.8,
+   570,
+   660
+  ],
+  "why": "hinges and black door pieces stand up to 7 mm in front of the door; the published depth is that of the housing"
+ },
+ "homing": "first both Z axes up together with the plungers, then X to the right, then Y to the back ([H])",
+ "features": [
+  {
+   "what": "width",
+   "value": 624.3,
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, outline of the metal frame; [S] says 63 cm, [Q] asks for a place of 625 mm",
+   "label": "code",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "depth",
+   "value": 570,
+   "unit": "mm",
+   "source": "[S] maker's specification page, https://docs.opentrons.com/ot-2/system-description/specs/: 57 cm; the frame alone is 565.2 in [D], the door lies in front of it",
+   "label": "published",
+   "uncertainty": "2"
+  },
+  {
+   "what": "height",
+   "value": 660,
+   "unit": "mm",
+   "source": "[S] maker's specification page, https://docs.opentrons.com/ot-2/system-description/specs/: 66 cm (the page mixes up width and height; [Q] shows which is which); it fits F1 and F2 with the feet",
+   "label": "published",
+   "uncertainty": "5"
+  },
+  {
+   "what": "frame front",
+   "value": 4.8,
+   "unit": "mm",
+   "source": "570 published minus 565.2 of the metal frame in [D]; the upper window and the door fill the difference",
+   "label": "estimate",
+   "uncertainty": "2"
+  },
+  {
+   "what": "deck height",
+   "value": 63,
+   "unit": "mm",
+   "source": "picture F1: height of the deck over the feet, checked with F2 (all edges within 3 pixels)",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "deck size",
+   "value": [
+    624.3,
+    565.2
+   ],
+   "unit": "mm",
+   "source": "[L] PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py, the same numbers as in [D] https://github.com/Opentrons/opentrons",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "slot 1 corner on the deck",
+   "value": [
+    115.65,
+    68.03
+   ],
+   "unit": "mm",
+   "source": "[L] PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py, the same as cornerOffsetFromOrigin in [D] https://github.com/Opentrons/opentrons",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "slot pitch",
+   "value": [
+    132.5,
+    90.5
+   ],
+   "unit": "mm",
+   "source": "[L] PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py and [D] https://github.com/Opentrons/opentrons",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "slot size",
+   "value": [
+    128,
+    86
+   ],
+   "unit": "mm",
+   "source": "[L] PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py and [D] https://github.com/Opentrons/opentrons",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "ridge width",
+   "value": 4.5,
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, slotRidges: every ridge stands with its inner edge on the edge of a slot",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "ridge lengths",
+   "value": [
+    113.5,
+    71.5
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, slotRidges: 7.25 mm from the corners of the slot",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "ridge height",
+   "value": 4,
+   "unit": "mm",
+   "source": "[M] page 82, figure 4.3.1, the deck seen from the front, scale from the pipette 32 mm wide, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "clip from the right end of a ridge",
+   "value": [
+    8,
+    16.5
+   ],
+   "unit": "mm",
+   "source": "picture F1: front ridge of slot 1, dark steel spring",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "clip from the front end of a ridge",
+   "value": [
+    6.5,
+    15
+   ],
+   "unit": "mm",
+   "source": "picture F2: ridges between the slots",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "deck plate thickness",
+   "value": 6,
+   "unit": "mm",
+   "source": "[M] page 82, figure 4.3.1, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "sliding deck outline",
+   "value": [
+    [
+     -44.5,
+     -65.33
+    ],
+    [
+     437.5,
+     -65.33
+    ],
+    [
+     437.5,
+     271.5
+    ],
+    [
+     265,
+     271.5
+    ],
+    [
+     265,
+     402
+    ],
+    [
+     -44.5,
+     402
+    ]
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, removableDeckOutline, from the corner of slot 1",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "deck handle",
+   "value": [
+    145,
+    -48.92,
+    248,
+    -20.92
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, removalHandle, from the corner of slot 1",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "deck screws",
+   "value": [
+    [
+     -31.5,
+     168.33
+    ],
+    [
+     424.5,
+     168.33
+    ]
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, screwHoles, from the corner of slot 1",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "trash drawn by the maker",
+   "value": [
+    267.89,
+    274.39,
+    441.11,
+    440.61
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, fixedTrash, from the corner of slot 1; PyLabRobot puts it 2.9 mm further left and in front",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "side frame width",
+   "value": 50.2,
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, metalFrame",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "side frame sheet",
+   "value": 2,
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, metalFrame",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "side frame bottom",
+   "value": 16,
+   "unit": "mm",
+   "source": "picture F1: lower edge of the black frame",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "side frame corner radius",
+   "value": 36,
+   "unit": "mm",
+   "source": "picture F2: upper back corner of the right side; the cover screws stand 32 mm from both edges",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "side window",
+   "value": [
+    58.9,
+    515.9,
+    73,
+    607
+   ],
+   "unit": "mm",
+   "source": "y: [D] https://github.com/Opentrons/opentrons, ends of the metal strips; z: picture F2: edges of the right side window",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "side window corner radius",
+   "value": 14,
+   "unit": "mm",
+   "source": "picture F2: right side window",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "side cover screws",
+   "value": [
+    36,
+    528.5,
+    51,
+    627
+   ],
+   "unit": "mm",
+   "source": "picture F2: four small screws on the right side: y front, y back, z low, z high",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "corner post outline",
+   "value": [
+    [
+     2.5,
+     2
+    ],
+    [
+     2.5,
+     53.55
+    ],
+    [
+     5.5,
+     53.55
+    ],
+    [
+     5.5,
+     41.05
+    ],
+    [
+     10.5,
+     41.05
+    ],
+    [
+     12.75,
+     40.36
+    ],
+    [
+     35.95,
+     24.56
+    ],
+    [
+     37.7,
+     21.25
+    ],
+    [
+     37.7,
+     2
+    ]
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, metalFrame: x from the outside, y from the front of the frame",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "front strip lower edge",
+   "value": 604.6,
+   "unit": "mm",
+   "source": "picture F1: lower edge of the aluminium at the top",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "aluminium crest",
+   "value": 655,
+   "unit": "mm",
+   "source": "picture F1: the aluminium lies a little lower than the black frame",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "aluminium bottom",
+   "value": 18,
+   "unit": "mm",
+   "source": "picture F1: lower edge of the aluminium at the front",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "roof window",
+   "value": [
+    62,
+    508
+   ],
+   "unit": "mm",
+   "source": "picture F2: front and back edge of the clear roof",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "window",
+   "value": [
+    52.5,
+    571.8,
+    362,
+    623
+   ],
+   "unit": "mm",
+   "source": "picture F1: upper front window: x left, x right, z of the hinge line, z top",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "window thickness",
+   "value": 4.6,
+   "unit": "mm",
+   "source": "picture F2: double line at the edge of the open door",
+   "label": "estimate",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "window screws",
+   "value": [
+    62.5,
+    561.6,
+    613.3
+   ],
+   "unit": "mm",
+   "source": "picture F1: left, right, height",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "hinge line height",
+   "value": 361,
+   "unit": "mm",
+   "source": "picture F1: line between window and door, and F2: 361.5 to 363",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "hinge x",
+   "value": [
+    56,
+    100
+   ],
+   "unit": "mm",
+   "source": "picture F1: left hinge; the right one is its mirror image",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "hinge z",
+   "value": [
+    344,
+    380
+   ],
+   "unit": "mm",
+   "source": "picture F1: left hinge",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door bottom",
+   "value": 64,
+   "unit": "mm",
+   "source": "picture F1: lower edge of the black corner pieces of the door",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door corner piece",
+   "value": [
+    52.4,
+    94,
+    64,
+    88.5
+   ],
+   "unit": "mm",
+   "source": "picture F1: left black piece; F2 shows both on the open door",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "door handle notch",
+   "value": [
+    [
+     263.5,
+     64
+    ],
+    [
+     276.5,
+     90.5
+    ],
+    [
+     349,
+     90.5
+    ],
+    [
+     366,
+     64
+    ]
+   ],
+   "unit": "mm",
+   "source": "picture F1: cut in the lower edge, and F2: on the open door 250 to 356 mm",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "door stop",
+   "value": [
+    37.7,
+    70.65,
+    2.75,
+    22.75
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, doorStops; F1 and [V] show the black pieces on the deck",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "door stop height",
+   "value": 24,
+   "unit": "mm",
+   "source": "[V] own photos and films of the real machine, not public; F1: 24.7 with the door closed",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "button",
+   "value": [
+    25,
+    583,
+    25
+   ],
+   "unit": "mm",
+   "source": "picture F1: x, z, outer diameter of the button with the blue ring",
+   "label": "measured",
+   "uncertainty": "1"
+  },
+  {
+   "what": "print opentrons",
+   "value": [
+    68,
+    186,
+    633.9,
+    12.5
+   ],
+   "unit": "mm",
+   "source": "picture F1: maker's word on the top strip: left, right, foot, height of the tall letters",
+   "label": "measured",
+   "uncertainty": "2"
+  },
+  {
+   "what": "gantry shelf",
+   "value": [
+    39.3,
+    476,
+    491
+   ],
+   "unit": "mm",
+   "source": "picture F1: right side: inner edge from the outside of the frame, lower and upper edge of its lip",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "gantry upper rail",
+   "value": [
+    558,
+    582
+   ],
+   "unit": "mm",
+   "source": "picture F1: and F2: rail along both sides, lower and upper edge",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "side panel",
+   "value": [
+    478,
+    640
+   ],
+   "unit": "mm",
+   "source": "picture F2: aluminium panel behind the upper part of the side window, lower edge",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "beam face",
+   "value": [
+    43.4,
+    582.2,
+    497,
+    575
+   ],
+   "unit": "mm",
+   "source": "picture F1: x left, x right, z low, z high of the aluminium face; F2 gives the same at the same depth",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "beam face behind the nozzles",
+   "value": 46.5,
+   "unit": "mm",
+   "source": "picture F1: and F2: the only depth at which both pictures agree, 300 (plus or minus 8) with the nozzles at 257; the pipette body needs 43.7",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "beam depth",
+   "value": 62,
+   "unit": "mm",
+   "source": "F1 shows a lower lip about 30 mm deep, [M] page 94, picture from behind, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "X motor",
+   "value": [
+    59,
+    117,
+    577,
+    604
+   ],
+   "unit": "mm",
+   "source": "picture F1: motor on the beam, x and z",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "drive shaft height",
+   "value": 583,
+   "unit": "mm",
+   "source": "picture F1: long shaft over the beam",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "carriage cover width",
+   "value": 128,
+   "unit": "mm",
+   "source": "picture F1: 125 to 130, F2: 124 to 127",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "carriage cover bottom",
+   "value": 314,
+   "unit": "mm",
+   "source": "picture F1: nearly the same for every depth",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "what": "carriage cover top",
+   "value": 647,
+   "unit": "mm",
+   "source": "picture F2: seen through the roof",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "carriage cover front before the nozzles",
+   "value": 46,
+   "unit": "mm",
+   "source": "picture F2: front of the cover at y 211, middle of the eight nozzles at 256 to 257",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "carriage cover depth",
+   "value": 80,
+   "unit": "mm",
+   "source": "picture F2: side of the cover",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "carriage logo ring",
+   "value": [
+    374,
+    37.3,
+    26.8
+   ],
+   "unit": "mm",
+   "source": "picture F1: height of the middle, outer and inner radius",
+   "label": "measured",
+   "uncertainty": "1.5"
+  },
+  {
+   "what": "left mount from right mount",
+   "value": -34,
+   "unit": "mm",
+   "source": "[L] PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py; [C] https://github.com/Opentrons/opentrons DEFAULT_MOUNT_OFFSET; F1 gives 33.7",
+   "label": "code",
+   "uncertainty": "0.2"
+  },
+  {
+   "what": "travel x of the right mount",
+   "value": [
+    0,
+    418
+   ],
+   "unit": "mm",
+   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position of the X axis is 418; the left mount then just reaches column 12 of slot 3. PyLabRobot's extents say 446.75, there the cover would stand in the side frame",
+   "label": "code",
+   "uncertainty": "5"
+  },
+  {
+   "what": "travel y of the middle of the nozzles",
+   "value": [
+    0,
+    353
+   ],
+   "unit": "mm",
+   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position of the Y axis is 353; PyLabRobot's extents say 347.5",
+   "label": "code",
+   "uncertainty": "5"
+  },
+  {
+   "what": "P20 nozzle heights",
+   "value": [
+    23.5,
+    176.02
+   ],
+   "unit": "mm",
+   "source": "[M] pages 82 and 83, lowest and highest place of the nozzles over the deck, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "published",
+   "uncertainty": "5"
+  },
+  {
+   "what": "P300 nozzle heights",
+   "value": [
+    39.92,
+    192.44
+   ],
+   "unit": "mm",
+   "source": "[M] pages 82 and 83, lowest and highest place of the nozzles over the deck, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "published",
+   "uncertainty": "5"
+  },
+  {
+   "what": "mount travel",
+   "value": 152.52,
+   "unit": "mm",
+   "source": "[M] pages 82 and 83: highest minus lowest place, the same for both pipettes, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "P20 height",
+   "value": 338.25,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "P300 height",
+   "value": 321.83,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "pipette stem height",
+   "value": 171.45,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "pipette stem depth",
+   "value": 44.5,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "pipette body",
+   "value": [
+    32,
+    87.31
+   ],
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14; [G] Opentrons' open pipette geometry (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/pipette/definitions/2/geometry/eight_channel says 32 x 86.3",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "nozzle pitch",
+   "value": 9,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+   "label": "published",
+   "uncertainty": "0"
+  },
+  {
+   "what": "nozzles from the face",
+   "value": 16,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14",
+   "label": "published",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "housing thickness",
+   "value": 25.5,
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14, view from below, scale from 32 mm",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "P20 housing bottom and seam",
+   "value": [
+    12,
+    58.9
+   ],
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14, over the end of the nozzles, scale from 338.25 mm",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "P300 housing bottom and seam",
+   "value": [
+    10.9,
+    43
+   ],
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14, over the end of the nozzles, scale from 321.83 mm",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "pipette label",
+   "value": [
+    36.5,
+    26.5,
+    55.3
+   ],
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14: width, height, its middle under the upper edge of the housing",
+   "label": "measured",
+   "uncertainty": "0.5"
+  },
+  {
+   "what": "P20 nozzle radii",
+   "value": [
+    1.15,
+    2.1
+   ],
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14, lower and upper end of the cone",
+   "label": "measured",
+   "uncertainty": "0.3"
+  },
+  {
+   "what": "P300 nozzle radii",
+   "value": [
+    2.3,
+    2.8
+   ],
+   "unit": "mm",
+   "source": "[W] maker's white paper on GEN2 pipettes, https://insights.opentrons.com/hubfs/Products/Pipettes/GEN2%20Pipette%20White%20Paper.pdf, technical drawing on page 14, lower and upper end of the cone",
+   "label": "measured",
+   "uncertainty": "0.3"
+  },
+  {
+   "what": "mount cover bottom over the P20 nozzles",
+   "value": 94,
+   "unit": "mm",
+   "source": "[V] own photos and films of the real machine, not public: the black cover ends 82 mm over the lower edge of the housing",
+   "label": "estimate",
+   "uncertainty": "10"
+  },
+  {
+   "what": "mount cover thickness",
+   "value": 15,
+   "unit": "mm",
+   "source": "[M] page 80, picture of the carriage with one pipette, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf, 18 mm wide beside a pipette of 32.34 mm, 3 of them hidden",
+   "label": "estimate",
+   "uncertainty": "3"
+  },
+  {
+   "what": "ejector travel",
+   "value": 12,
+   "unit": "mm",
+   "source": "from 12.6 mm over the end of the nozzles to 0.6: a 20 uL tip sits 8.25 mm on the nozzle and must come off, Opentrons' open pipette geometry (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/pipette/definitions/2/geometry/eight_channel",
+   "label": "estimate",
+   "uncertainty": "4"
+  },
+  {
+   "what": "plunger travel",
+   "value": 28,
+   "unit": "mm",
+   "source": "plunger positions top 19.5 and bottom -8.5 of the P20 8-channel GEN2, https://github.com/Opentrons/opentrons shared-data general/eight_channel/p20/2_1.json",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "speeds",
+   "value": {
+    "x": 600,
+    "y": 400,
+    "z": 125,
+    "plunger": 40
+   },
+   "unit": "mm/s",
+   "source": "[C] Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "accelerations",
+   "value": {
+    "x": 3000,
+    "y": 2000,
+    "z": 1500,
+    "plunger": 200
+   },
+   "unit": "mm/s2",
+   "source": "[C] Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "feet",
+   "value": [
+    [
+     25,
+     60
+    ],
+    [
+     25,
+     515
+    ],
+    [
+     599.3,
+     60
+    ],
+    [
+     599.3,
+     515
+    ]
+   ],
+   "unit": "mm",
+   "source": "picture F1: the front ones; the back ones are a guess. Height 16, radius 14",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "electronics box",
+   "value": [
+    50,
+    262,
+    461
+   ],
+   "unit": "mm",
+   "source": "picture F1: left edge and lower edge inside; right edge from the back view, [M] page 94, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "label": "measured",
+   "uncertainty": "15"
+  }
+ ],
+ "parts": [
+  {
+   "name": "door",
+   "glb": "door.glb",
+   "at": [
+    52.4,
+    -6.7,
+    64.0
+   ],
+   "size": [
+    519.5,
+    11.4,
+    300.3
+   ]
+  },
+  {
+   "name": "beam",
+   "glb": "beam.glb",
+   "at": [
+    31.0,
+    472.33,
+    497.0
+   ],
+   "size": [
+    562.3,
+    68.0,
+    122.0
+   ]
+  },
+  {
+   "name": "cable",
+   "glb": "cable.glb",
+   "at": [
+    23.0,
+    208.0,
+    496.0
+   ],
+   "size": [
+    9.0,
+    116.0,
+    48.0
+   ]
+  },
+  {
+   "name": "carriage",
+   "glb": "carriage.glb",
+   "at": [
+    452.65,
+    379.38,
+    314.0
+   ],
+   "size": [
+    128.0,
+    132.95,
+    333.0
+   ],
+   "on": "beam"
+  },
+  {
+   "name": "mount_left",
+   "glb": "mount_left.glb",
+   "at": [
+    465.05,
+    379.33,
+    333.02
+   ],
+   "size": [
+    18.4,
+    72.5,
+    238.25
+   ],
+   "on": "carriage"
+  },
+  {
+   "name": "mount_right",
+   "glb": "mount_right.glb",
+   "at": [
+    549.85,
+    379.33,
+    333.02
+   ],
+   "size": [
+    18.4,
+    72.5,
+    238.25
+   ],
+   "on": "carriage"
+  },
+  {
+   "name": "lights",
+   "colours": {
+    "white": "lights.glb"
+   },
+   "at": [
+    29.1,
+    68.3,
+    467.6
+   ],
+   "size": [
+    566.1,
+    438.2,
+    0.5
+   ],
+   "hide_by": [
+    0,
+    0,
+    6
+   ]
+  },
+  {
+   "name": "button_light",
+   "colours": {
+    "blue": "button_light.glb"
+   },
+   "at": [
+    15.65,
+    2.65,
+    573.65
+   ],
+   "size": [
+    18.7,
+    0.4,
+    18.7
+   ],
+   "hide_by": [
+    0,
+    3,
+    0
+   ]
+  }
+ ],
+ "motions": [
+  {
+   "part": "door",
+   "kind": "turn",
+   "axis": "-x",
+   "pivot": [
+    312.15,
+    -3.4,
+    361
+   ],
+   "from": 0,
+   "to": 180,
+   "unit": "deg",
+   "seconds": 1.0,
+   "source": "picture F2: the open door hangs flat in front of the upper window; [V] shows the same. By hand, the time is a guess",
+   "label": "measured",
+   "uncertainty": "3"
+  },
+  {
+   "part": "beam",
+   "kind": "slide",
+   "axis": "y",
+   "from": 68.03,
+   "to": 421.03,
+   "drawn_at": 421.03,
+   "rest": 421.03,
+   "unit": "mm",
+   "seconds": 1.1,
+   "source": "value = y of the middle of the eight nozzles on the deck; [C] Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py: 400 mm/s, 2000 mm/s2",
+   "label": "code"
+  },
+  {
+   "part": "cable",
+   "kind": "slide",
+   "axis": "y",
+   "from": 0,
+   "to": 176.5,
+   "drawn_at": 176.5,
+   "rest": 176.5,
+   "unit": "mm",
+   "seconds": 1.1,
+   "source": "[V] own photos and films of the real machine, not public: flat cable in a loop, its bend goes half the way of the beam",
+   "label": "estimate"
+  },
+  {
+   "part": "carriage",
+   "kind": "slide",
+   "axis": "x",
+   "from": 115.65,
+   "to": 533.65,
+   "drawn_at": 533.65,
+   "rest": 533.65,
+   "unit": "mm",
+   "seconds": 0.9,
+   "source": "value = x of the nozzles on the right mount on the deck; [C] Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py: 600 mm/s, 3000 mm/s2",
+   "label": "code"
+  },
+  {
+   "part": "mount_left",
+   "kind": "slide",
+   "axis": "z",
+   "from": 0,
+   "to": 152.52,
+   "drawn_at": 152.52,
+   "rest": 152.52,
+   "unit": "mm",
+   "seconds": 1.3,
+   "source": "value = height over the lowest place; way: [M] pages 82 and 83, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf; [C]: 125 mm/s, 1500 mm/s2",
+   "label": "published"
+  },
+  {
+   "part": "mount_right",
+   "kind": "slide",
+   "axis": "z",
+   "from": 0,
+   "to": 152.52,
+   "drawn_at": 152.52,
+   "rest": 152.52,
+   "unit": "mm",
+   "seconds": 1.3,
+   "source": "value = height over the lowest place; way: [M] pages 82 and 83, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf; [C]: 125 mm/s, 1500 mm/s2",
+   "label": "published"
+  }
+ ],
+ "pipettes": {
+  "p20_multi_gen2": {
+   "label": "P20 GEN2",
+   "glb": "p20_multi_gen2.glb",
+   "ejector": "p20_multi_gen2_ejector.glb",
+   "plunger": "p20_multi_gen2_plunger.glb",
+   "lowest": 23.5,
+   "highest": 176.02,
+   "height": 338.25,
+   "boxes": {
+    "body": [
+     [
+      -16.45,
+      -75.15,
+      0.0
+     ],
+     [
+      16.55,
+      12.15,
+      338.25
+     ]
+    ],
+    "ejector": [
+     [
+      -6.2,
+      -71.46,
+      12.6
+     ],
+     [
+      12.7,
+      8.45,
+      25.2
+     ]
+    ],
+    "plunger": [
+     [
+      -7.0,
+      -67.5,
+      52.0
+     ],
+     [
+      7.0,
+      4.5,
+      135.0
+     ]
+    ]
+   },
+   "note": "drawn for the left mount with the end of the back nozzle at 0, 0, 0; on the right mount it is turned by 180 degrees about the middle of the nozzles"
+  },
+  "p300_multi_gen2": {
+   "label": "P300 GEN2",
+   "glb": "p300_multi_gen2.glb",
+   "ejector": "p300_multi_gen2_ejector.glb",
+   "plunger": "p300_multi_gen2_plunger.glb",
+   "lowest": 39.92,
+   "highest": 192.44,
+   "height": 321.83,
+   "boxes": {
+    "body": [
+     [
+      -16.45,
+      -75.15,
+      0.0
+     ],
+     [
+      16.55,
+      12.15,
+      321.83
+     ]
+    ],
+    "ejector": [
+     [
+      -6.2,
+      -71.46,
+      11.5
+     ],
+     [
+      12.7,
+      8.45,
+      24.1
+     ]
+    ],
+    "plunger": [
+     [
+      -7.0,
+      -67.5,
+      50.9
+     ],
+     [
+      7.0,
+      4.5,
+      133.9
+     ]
+    ]
+   },
+   "note": "drawn for the left mount with the end of the back nozzle at 0, 0, 0; on the right mount it is turned by 180 degrees about the middle of the nozzles"
+  }
+ },
+ "probes": []
+}
