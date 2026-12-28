@@ -26,7 +26,7 @@
  "drawn_box": {
   "min": [
    -0.5,
-   -6.7,
+   -8.5,
    0
   ],
   "max": [
@@ -34,7 +34,7 @@
    570,
    660
   ],
-  "why": "hinges and black door pieces stand up to 7 mm in front of the door; the published depth is that of the housing"
+  "why": "hinges and black door pieces stand up to 9 mm in front of the door; the published depth is that of the housing"
  },
  "homing": "first both Z axes up together with the plungers, then X to the right, then Y to the back ([H])",
  "features": [
@@ -243,6 +243,106 @@
    "uncertainty": "0.1"
   },
   {
+   "what": "engraved numbers",
+   "value": [
+    [
+     "1",
+     54.24,
+     73.89,
+     29.69,
+     60.05
+    ],
+    [
+     "2",
+     186.8,
+     207.51,
+     29.69,
+     60.49
+    ],
+    [
+     "3",
+     319.88,
+     340.29,
+     29.25,
+     60.05
+    ],
+    [
+     "4",
+     52.59,
+     75.54,
+     120.69,
+     151.05
+    ],
+    [
+     "5",
+     186.74,
+     207.06,
+     120.25,
+     151.05
+    ],
+    [
+     "6",
+     318.95,
+     341.0,
+     120.25,
+     151.05
+    ],
+    [
+     "7",
+     53.8,
+     74.2,
+     211.69,
+     242.05
+    ],
+    [
+     "8",
+     185.64,
+     208.27,
+     211.25,
+     242.49
+    ],
+    [
+     "9",
+     318.95,
+     341.0,
+     211.69,
+     242.49
+    ],
+    [
+     "1",
+     41.37,
+     61.01,
+     302.69,
+     333.05
+    ],
+    [
+     "0",
+     65.78,
+     87.97,
+     302.25,
+     333.49
+    ],
+    [
+     "1",
+     173.0,
+     192.64,
+     302.69,
+     333.05
+    ],
+    [
+     "1",
+     200.13,
+     219.77,
+     302.69,
+     333.05
+    ]
+   ],
+   "unit": "mm",
+   "source": "[D] Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json, slotNumbers: digit, left, right, front, back from the corner of slot 1. The shape of the digits is only similar",
+   "label": "code",
+   "uncertainty": "0.2"
+  },
+  {
    "what": "trash drawn by the maker",
    "value": [
     267.89,
@@ -273,7 +373,7 @@
   },
   {
    "what": "side frame bottom",
-   "value": 16,
+   "value": 13,
    "unit": "mm",
    "source": "picture F1: lower edge of the black frame",
    "label": "measured",
@@ -299,6 +399,20 @@
    "source": "y: [D] https://github.com/Opentrons/opentrons, ends of the metal strips; z: picture F2: edges of the right side window",
    "label": "measured",
    "uncertainty": "3"
+  },
+  {
+   "what": "side window cable cut",
+   "value": [
+    85,
+    128,
+    441,
+    473,
+    105
+   ],
+   "unit": "mm",
+   "source": "picture F2: cut in the lower edge of both side windows, y of its four corners and its height; the left and the right one differ by 20 mm in the measurement",
+   "label": "measured",
+   "uncertainty": "12"
   },
   {
    "what": "side window corner radius",
@@ -384,7 +498,7 @@
   },
   {
    "what": "aluminium bottom",
-   "value": 18,
+   "value": 15,
    "unit": "mm",
    "source": "picture F1: lower edge of the aluminium at the front",
    "label": "measured",
@@ -525,10 +639,10 @@
   },
   {
    "what": "door stop height",
-   "value": 24,
+   "value": 18,
    "unit": "mm",
-   "source": "[V] own photos and films of the real machine, not public; F1: 24.7 with the door closed",
-   "label": "estimate",
+   "source": "[V] own photos and films of the real machine, not public: a camera fitted to 8 points of the deck gives 14 to 19",
+   "label": "measured",
    "uncertainty": "3"
   },
   {
@@ -571,11 +685,11 @@
   {
    "what": "gantry upper rail",
    "value": [
-    558,
-    582
+    552,
+    562
    ],
    "unit": "mm",
-   "source": "picture F1: and F2: rail along both sides, lower and upper edge",
+   "source": "picture F1: and F2: rail along both sides, bright ledge along both sides, lower and upper edge; the same in [V]",
    "label": "measured",
    "uncertainty": "5"
   },
@@ -674,21 +788,20 @@
   },
   {
    "what": "carriage cover depth",
-   "value": 80,
+   "value": 74,
    "unit": "mm",
-   "source": "picture F2: side of the cover",
+   "source": "picture F2: side of the cover, 74 to 80; [V]: 70",
    "label": "measured",
-   "uncertainty": "8"
+   "uncertainty": "6"
   },
   {
-   "what": "carriage logo ring",
+   "what": "place of the maker's sign",
    "value": [
     374,
-    37.3,
-    26.8
+    74.6
    ],
    "unit": "mm",
-   "source": "picture F1: height of the middle, outer and inner radius",
+   "source": "picture F1: height of the middle and width of the round sign on the cover; we print the name there and not the sign",
    "label": "measured",
    "uncertainty": "1.5"
   },
@@ -703,11 +816,11 @@
   {
    "what": "travel x of the right mount",
    "value": [
-    0,
+    5.5,
     418
    ],
    "unit": "mm",
-   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position of the X axis is 418; the left mount then just reaches column 12 of slot 3. PyLabRobot's extents say 446.75, there the cover would stand in the side frame",
+   "source": "The low end is where the cover meets the shelf on the left in the model, 0.9 mm before it touches; [H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position of the X axis is 418; the left mount then just reaches column 12 of slot 3. PyLabRobot's extents say 446.75, there the cover would stand in the side frame",
    "label": "code",
    "uncertainty": "5"
   },
@@ -877,11 +990,30 @@
   },
   {
    "what": "mount cover bottom over the P20 nozzles",
-   "value": 94,
+   "value": 92,
    "unit": "mm",
-   "source": "[V] own photos and films of the real machine, not public: the black cover ends 82 mm over the lower edge of the housing",
-   "label": "estimate",
-   "uncertainty": "10"
+   "source": "[V] own photos and films of the real machine, not public: 91 and 94 in two pictures",
+   "label": "measured",
+   "uncertainty": "6"
+  },
+  {
+   "what": "mount flat cable over its lower end",
+   "value": 102,
+   "unit": "mm",
+   "source": "[V] own photos and films of the real machine, not public: middle of the round loop, 194 over the ends of the nozzles",
+   "label": "measured",
+   "uncertainty": "8"
+  },
+  {
+   "what": "pipette plate",
+   "value": [
+    20,
+    41
+   ],
+   "unit": "mm",
+   "source": "[V] own photos and films of the real machine, not public: lower edge and step of the aluminium plate over the ends of the nozzles, on the P300",
+   "label": "measured",
+   "uncertainty": "2"
   },
   {
    "what": "mount cover thickness",
@@ -954,7 +1086,7 @@
     ]
    ],
    "unit": "mm",
-   "source": "picture F1: the front ones; the back ones are a guess. Height 16, radius 14",
+   "source": "picture F1: the front ones; the back ones are a guess. Height 13, radius 14",
    "label": "estimate",
    "uncertainty": "15"
   },
@@ -962,11 +1094,11 @@
    "what": "electronics box",
    "value": [
     50,
-    262,
-    461
+    250,
+    459
    ],
    "unit": "mm",
-   "source": "picture F1: left edge and lower edge inside; right edge from the back view, [M] page 94, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
+   "source": "picture F1: left edge and lower edge inside; right edge and lower edge also in [V]: 250 and 456",
    "label": "measured",
    "uncertainty": "15"
   }
@@ -977,12 +1109,12 @@
    "glb": "door.glb",
    "at": [
     52.4,
-    -6.7,
+    -8.5,
     64.0
    ],
    "size": [
     519.5,
-    11.4,
+    13.2,
     300.3
    ]
   },
@@ -990,12 +1122,12 @@
    "name": "beam",
    "glb": "beam.glb",
    "at": [
-    31.0,
+    23.4,
     472.33,
     497.0
    ],
    "size": [
-    562.3,
+    577.5,
     68.0,
     122.0
    ]
@@ -1004,14 +1136,14 @@
    "name": "cable",
    "glb": "cable.glb",
    "at": [
-    23.0,
-    208.0,
-    496.0
+    20.5,
+    240.0,
+    493.2
    ],
    "size": [
-    9.0,
-    116.0,
-    48.0
+    13.0,
+    228.0,
+    44.0
    ]
   },
   {
@@ -1019,12 +1151,12 @@
    "glb": "carriage.glb",
    "at": [
     452.65,
-    379.38,
+    379.58,
     314.0
    ],
    "size": [
     128.0,
-    132.95,
+    111.25,
     333.0
    ],
    "on": "beam"
@@ -1033,14 +1165,14 @@
    "name": "mount_left",
    "glb": "mount_left.glb",
    "at": [
-    465.05,
-    379.33,
-    333.02
+    459.15,
+    399.33,
+    331.02
    ],
    "size": [
-    18.4,
-    72.5,
-    238.25
+    24.3,
+    54.5,
+    240.25
    ],
    "on": "carriage"
   },
@@ -1049,13 +1181,13 @@
    "glb": "mount_right.glb",
    "at": [
     549.85,
-    379.33,
-    333.02
+    399.33,
+    331.02
    ],
    "size": [
-    18.4,
-    72.5,
-    238.25
+    24.3,
+    54.5,
+    240.25
    ],
    "on": "carriage"
   },
@@ -1065,19 +1197,19 @@
     "white": "lights.glb"
    },
    "at": [
-    29.1,
+    32.29,
     68.3,
-    467.6
+    467.7
    ],
    "size": [
-    566.1,
+    559.72,
     438.2,
-    0.5
+    5.31
    ],
    "hide_by": [
     0,
     0,
-    6
+    3.6
    ]
   },
   {
@@ -1109,7 +1241,7 @@
    "axis": "-x",
    "pivot": [
     312.15,
-    -3.4,
+    -5.2,
     361
    ],
    "from": 0,
@@ -1150,7 +1282,7 @@
    "part": "carriage",
    "kind": "slide",
    "axis": "x",
-   "from": 115.65,
+   "from": 121.15,
    "to": 533.65,
    "drawn_at": 533.65,
    "rest": 533.65,
@@ -1222,13 +1354,13 @@
     ],
     "plunger": [
      [
-      -7.0,
-      -67.5,
-      52.0
+      -4.2,
+      -66.5,
+      58.0
      ],
      [
-      7.0,
-      4.5,
+      8.8,
+      3.5,
       135.0
      ]
     ]
@@ -1270,13 +1402,13 @@
     ],
     "plunger": [
      [
-      -7.0,
-      -67.5,
-      50.9
+      -4.2,
+      -66.5,
+      56.9
      ],
      [
-      7.0,
-      4.5,
+      8.8,
+      3.5,
       133.9
      ]
     ]
@@ -1284,5 +1416,466 @@
    "note": "drawn for the left mount with the end of the back nozzle at 0, 0, 0; on the right mount it is turned by 180 degrees about the middle of the nozzles"
   }
  },
- "probes": []
+ "probes": [
+  {
+   "what": "deck height",
+   "glb": "body.glb",
+   "from": [
+    150,
+    125,
+    200
+   ],
+   "towards": "-z",
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 1",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    122.83,
+    65
+   ],
+   "towards": "-x",
+   "value": 115.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 1",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    94.83,
+    65
+   ],
+   "towards": "-y",
+   "value": 72.83,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 2",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    122.83,
+    65
+   ],
+   "towards": "-x",
+   "value": 248.15,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 2",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    94.83,
+    65
+   ],
+   "towards": "-y",
+   "value": 72.83,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 3",
+   "glb": "body.glb",
+   "from": [
+    402.65,
+    122.83,
+    65
+   ],
+   "towards": "-x",
+   "value": 380.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 3",
+   "glb": "body.glb",
+   "from": [
+    402.65,
+    94.83,
+    65
+   ],
+   "towards": "-y",
+   "value": 72.83,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 4",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    213.33,
+    65
+   ],
+   "towards": "-x",
+   "value": 115.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 4",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    185.33,
+    65
+   ],
+   "towards": "-y",
+   "value": 163.33,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 5",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    213.33,
+    65
+   ],
+   "towards": "-x",
+   "value": 248.15,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 5",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    185.33,
+    65
+   ],
+   "towards": "-y",
+   "value": 163.33,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 6",
+   "glb": "body.glb",
+   "from": [
+    402.65,
+    213.33,
+    65
+   ],
+   "towards": "-x",
+   "value": 380.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 6",
+   "glb": "body.glb",
+   "from": [
+    402.65,
+    185.33,
+    65
+   ],
+   "towards": "-y",
+   "value": 163.33,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 7",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    303.83,
+    65
+   ],
+   "towards": "-x",
+   "value": 115.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 7",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    275.83,
+    65
+   ],
+   "towards": "-y",
+   "value": 253.83,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 8",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    303.83,
+    65
+   ],
+   "towards": "-x",
+   "value": 248.15,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 8",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    275.83,
+    65
+   ],
+   "towards": "-y",
+   "value": 253.83,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 9",
+   "glb": "body.glb",
+   "from": [
+    402.65,
+    303.83,
+    65
+   ],
+   "towards": "-x",
+   "value": 380.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 9",
+   "glb": "body.glb",
+   "from": [
+    402.65,
+    275.83,
+    65
+   ],
+   "towards": "-y",
+   "value": 253.83,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 10",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    394.33,
+    65
+   ],
+   "towards": "-x",
+   "value": 115.65,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 10",
+   "glb": "body.glb",
+   "from": [
+    137.65,
+    366.33,
+    65
+   ],
+   "towards": "-y",
+   "value": 344.33,
+   "within": 0.1
+  },
+  {
+   "what": "left edge of slot 11",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    394.33,
+    65
+   ],
+   "towards": "-x",
+   "value": 248.15,
+   "within": 0.1
+  },
+  {
+   "what": "front edge of slot 11",
+   "glb": "body.glb",
+   "from": [
+    270.15,
+    366.33,
+    65
+   ],
+   "towards": "-y",
+   "value": 344.33,
+   "within": 0.1
+  },
+  {
+   "what": "height",
+   "glb": "body.glb",
+   "from": [
+    25,
+    285,
+    700
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "side frame bottom",
+   "glb": "body.glb",
+   "from": [
+    25,
+    285,
+    -5
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "front strip lower edge",
+   "glb": "body.glb",
+   "from": [
+    200,
+    6.2,
+    500
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "side window",
+   "glb": "body.glb",
+   "from": [
+    1,
+    285,
+    300
+   ],
+   "towards": "-z",
+   "index": 2
+  },
+  {
+   "what": "side window",
+   "glb": "body.glb",
+   "from": [
+    1,
+    285,
+    300
+   ],
+   "towards": "-y",
+   "index": 0
+  },
+  {
+   "what": "side window",
+   "glb": "body.glb",
+   "from": [
+    1,
+    285,
+    300
+   ],
+   "towards": "y",
+   "index": 1
+  },
+  {
+   "what": "side window",
+   "glb": "body.glb",
+   "from": [
+    1,
+    285,
+    300
+   ],
+   "towards": "z",
+   "index": 3
+  },
+  {
+   "what": "door stop height",
+   "glb": "body.glb",
+   "from": [
+    45,
+    16,
+    150
+   ],
+   "towards": "-z",
+   "add": 63
+  },
+  {
+   "what": "carriage cover bottom",
+   "glb": "carriage.glb",
+   "from": [
+    516.65,
+    380.6,
+    200
+   ],
+   "towards": "z"
+  },
+  {
+   "what": "beam face",
+   "glb": "beam.glb",
+   "from": [
+    300,
+    473.3,
+    400
+   ],
+   "towards": "z",
+   "index": 2
+  },
+  {
+   "what": "beam face",
+   "glb": "beam.glb",
+   "from": [
+    300,
+    473.3,
+    700
+   ],
+   "towards": "-z",
+   "index": 3
+  },
+  {
+   "what": "P20 height",
+   "glb": "p20_multi_gen2.glb",
+   "from": [
+    16.5,
+    43.7,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "end of the back nozzle of p20_multi_gen2",
+   "glb": "p20_multi_gen2.glb",
+   "from": [
+    16.5,
+    75.16,
+    -5
+   ],
+   "towards": "z",
+   "value": 0,
+   "within": 0.1
+  },
+  {
+   "what": "end of the front nozzle of p20_multi_gen2",
+   "glb": "p20_multi_gen2.glb",
+   "from": [
+    16.5,
+    12.16,
+    -5
+   ],
+   "towards": "z",
+   "value": 0,
+   "within": 0.1
+  },
+  {
+   "what": "P300 height",
+   "glb": "p300_multi_gen2.glb",
+   "from": [
+    16.5,
+    43.7,
+    400
+   ],
+   "towards": "-z"
+  },
+  {
+   "what": "end of the back nozzle of p300_multi_gen2",
+   "glb": "p300_multi_gen2.glb",
+   "from": [
+    16.5,
+    75.16,
+    -5
+   ],
+   "towards": "z",
+   "value": 0,
+   "within": 0.1
+  },
+  {
+   "what": "end of the front nozzle of p300_multi_gen2",
+   "glb": "p300_multi_gen2.glb",
+   "from": [
+    16.5,
+    12.16,
+    -5
+   ],
+   "towards": "z",
+   "value": 0,
+   "within": 0.1
+  }
+ ]
 }
