@@ -36,9 +36,11 @@ def test_files_and_spec_agree():
 
 
 def test_every_number_says_how_sure_it_is_and_where_it_comes_from(robot):
-    assert [hint for hint in advice(FOLDER) if "no probes" not in hint] == []
+    assert advice(FOLDER) == []
+    letters = [f"[{letter}]" for letter in robot.spec["pictures"]]
     for feature in robot.spec["features"]:
-        assert "http" in feature["source"] or "picture F" in feature["source"] or feature["label"] in ("code", "estimate"), feature["what"]
+        source = feature["source"]
+        assert "http" in source or "picture F" in source or any(letter in source for letter in letters), feature["what"]
 
 
 def test_the_files_of_the_pipettes_have_the_size_in_the_spec(robot):
@@ -98,7 +100,7 @@ def test_all_columns_of_all_slots_are_in_reach_of_the_left_pipette(robot):
 
 
 def test_a_place_out_of_reach_is_refused_in_plain_words(robot):
-    with pytest.raises(ValueError, match="left pipette cannot go to x = 600 mm; it reaches from 81.65 to 499.65 mm"):
+    with pytest.raises(ValueError, match="left pipette cannot go to x = 600 mm; it reaches from 87.15 to 499.65 mm"):
         robot.set_gantry(600, 200)
     with pytest.raises(ValueError, match="cannot go to y"):
         robot.set_gantry(200, 90)

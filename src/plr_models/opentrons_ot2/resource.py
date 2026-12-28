@@ -119,6 +119,9 @@ class OT2Model(Machine):
         done = super().assign_child_resource(resource, location=location, reassign=reassign)
         if resource.category == "deck":
             self.deck = resource
+            for slot in resource.children:                              # the machine draws the slots; the viewer's grey sheets would flicker on them
+                if getattr(slot, "mesh", None) is None:
+                    slot.mesh = mesh(NOTHING)
         return done
 
     def _hang(self, mount: str, kind: str) -> OT2Pipette:
