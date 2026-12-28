@@ -17,6 +17,7 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 | `rows.js`, `room.js` | A view of one row of machines, without the other; which thing stands where in the room |
 | `follow.js`, `chase.js`, `mark.js` | The camera goes along with a plate or the arm; its soft movement; the colour of the plate that is followed |
 | `side_panel.js` | The Facility Tree starts closed |
+| `surface.js` | What the picture is drawn into: samples, soft edges, the small axes in the corner |
 | `glass.js`, `solid.js`, `edges.js`, `edges_worker.js` | See-through: housings and racks as glass with their edges, and the rule for what stays solid |
 
 ## Decisions
@@ -55,6 +56,8 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   hole in the machine. For a machine from the menu and for the place of a collision it is the whole picture. The camera need not jump to look for a free
   side, and the mouse goes through the window, too. Shadows stay whole. The plate is seen 92 to 93 % of the time now (31 and 48 % before); the rest is
   inside closed machines.
+- **A lab with one machine** (`one_machine`, `near`, and `eye` in `View` and `Follow`) is looked at from places where a person could stand, and nothing is
+  cut open. Following stays near enough that nothing gets in between. Small tips and tubes stay models, and the camera does not go under the deck.
 - **A pipetting robot is shown from inside** (`LookInto` in `look.py`): its tips, its plates and the channels above them, and not its hood.
 - **After a reload** the page shows the same view and follows the same thing again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
@@ -96,6 +99,10 @@ Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an int
 
   The cause is the graphics chip, and not our program, which rests half of the time. From near, machines fill the picture, and each of its points must
   be lit. With one plain colour for all, or with 0.6 of the points, the same view has 60.
+- **The page had four samples for each point, and the small axes were a second whole picture.** Both are gone (`surface.js`), and nobody sees a difference.
+- **Quick edges.** With one machine and while something moves, one sample for each point is taken, and the edges are made soft afterwards. A picture that
+  stands still has all four samples. With this the OT-2 lab has 60 frames per second at 1920 x 1080 on the integrated chip; before, 38 to 52. In the large
+  room thin racks would look torn, so it keeps its four samples.
 - The material with the window is worn only where the line from the eye to the thing comes near a piece of the model (`mayBeCut` in `cut.js`), and not by
   the whole room and all racks.
 - The shadow costs about 6 ms of the graphics chip. For the reflections, the two weak lights and the floor no cost could be measured.
