@@ -67,8 +67,6 @@ class Lab:
     async def run(self) -> None:
         """Raises what the protocol raises, or CollisionAhead."""
         await self.robot.setup(skip_home=True)              # the protocol homes by itself, as the real one does
-        for pipette in self.robot.pipettes:
-            pipette.empty_nozzle_clearance = -1000          # TODO goes when 33-ot2-protocol does it itself
         try:
             with self._as_steps():
                 await self.protocol.run(self.robot, self.deck, self.choices, self.comments.append)

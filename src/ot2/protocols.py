@@ -34,8 +34,9 @@ class Gel:
     about = "8-tube strips are mixed with loading buffer and loaded into agarose gels, with DNA ladders beside them"
     pipettes = {"left": "p20_multi_gen2"}
     short = {"num_PCR_strips": "strips", "Loading_Buffer": "loading-buffer", "sample_volume": "volume"}      # shorter names on the command line
-    # Our choice. Samples are clear in reality; here they are a light blue, so that one sees where they are.
-    liquids = {"sample": Liquid("PCR sample", (0.45, 0.72, 0.95)), "buffer": Liquid("Loading buffer", (0.42, 0.12, 0.62), 4),
+    # The buffer is blue as in the owner's timelapse. The others are our choice: a sample is clear and a ladder is blue in reality, and then nobody
+    # would see which is which.
+    liquids = {"sample": Liquid("PCR sample", (0.45, 0.72, 0.95)), "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4),
                "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2), "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2)}
 
     def __init__(self):
@@ -127,7 +128,7 @@ THINGS = [(r"PCR_strip_LB", "the loading buffer strip"), (r"PCR_strip_(\d+)", "s
 
 SENTENCES = [("PCR_strip_LB", "A strip of 8 tubes, 0.2 mL each. The robot fills it first, so that all 8 tips can take loading buffer at once."),
              ("PCR_strip", "A strip of 8 tubes, 0.2 mL each, with one PCR sample in each."),
-             ("eppendorf_LB", "A 1.5 mL tube. Loading buffer is heavy and coloured, so that a sample sinks into its well."),
+             ("eppendorf_LB", "A 1.5 mL tube. Loading buffer is heavy and blue, so that a sample sinks into its well."),
              ("eppendorf", "A 1.5 mL tube with pieces of DNA of known length. In the gel they are the ruler beside the samples."),
              ("gel", "A slot in the agarose gel. A sample sinks into it, and the current pulls its DNA through the gel.")]
 
