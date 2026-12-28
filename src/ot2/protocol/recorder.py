@@ -8,6 +8,7 @@ Nothing goes over a network. PyLabRobot talks to a real OT-2 in the same request
 Places are where the end of the back tip goes (at the trash: the middle of the pipette), in mm from the front left corner of slot 1.
 """
 
+import asyncio
 import itertools
 
 from pylabrobot.opentrons import OT2
@@ -41,6 +42,7 @@ class Recorder:
 
     async def request(self, method: str, path: str, data: dict | None = None) -> dict:
         self.requests.append((method, path, data))
+        await asyncio.sleep(0)                  # a real robot takes its time; here at least other tasks get their turn
         if path == "/health":
             return {"name": "recorder", "robot_model": "OT-2 Standard", "api_version": "8.8.2"}
         if path == "/pipettes":
@@ -128,9 +130,9 @@ def refused(kind: str, why: str) -> dict:
     return {"status": "failed", "error": {"errorType": kind, "detail": why}}
 
 
-async def recorded_ot2(deck: OTDeck, on_step=None) -> tuple[OT2, Recorder]:
+async def recorded_ot2(deck: OTDeck, on_step=None, **pipette) -> tuple[OT2, Recorder]:
     """A PyLabRobot OT2, set up, with the recorder in place of the robot."""
-    recorder = Recorder(deck, on_step=on_step)
+    recorder = Recorder(deck, on_step=on_step, **pipette)
     robot = OT2("recorder", deck=deck, io=recorder, command_poll_interval=0)
     await robot.setup(skip_home=True)
     return robot, recorder

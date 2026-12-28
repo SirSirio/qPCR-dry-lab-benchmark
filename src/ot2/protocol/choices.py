@@ -5,9 +5,11 @@ from dataclasses import dataclass, field, fields
 LB_EXTRA_VOLUME = 0.01      # µL, a trace more loading buffer in the tip than it gives (fixed in the original)
 AIR_GAP_GEL = 1.0           # µL of air above the liquid, in all tips that load a sample into the gel
 TIP_HOLDS = 20.0            # µL, liquid and air together
+ROUNDING = 1e-9             # µL, what a computer loses when it adds 0.1 and 0.2
 STRIPS_ON_DECK = 12         # the original knows the places of 12 strips, although it lets one choose up to 18
 STRIPS_ON_GEL_1 = 6
 SIDES = ("left", "right")
+SINGLE_TIP_ROWS = "HGFEDCBA"    # single tips are taken from the front to the back: so the nozzles without a tip never stand over a tip
 
 
 def choice(default, says, lowest=None, highest=None):
@@ -53,11 +55,47 @@ class Choices:
         return self.sample_volume / 5.0
 
     @property
+    def mix_volume(self) -> float:
+        """µL that go up and down to mix a sample with loading buffer."""
+        return self.sample_volume * 0.6
+
+    @property
+    def single_tips_needed(self) -> int:
+        """One for the loading buffer and one for each ladder lane."""
+        return self.Loading_Buffer + len(self.ladders(1)) + len(self.ladders(2))
+
+    @property
+    def strips(self) -> range:
+        """The numbers of the strips that are really loaded."""
+        return range(1, min(self.num_PCR_strips, STRIPS_ON_DECK) + 1)
+
+    @property
     def lb_total_per_well(self) -> float:
         """µL that each well of the loading buffer strip needs for all samples, and 2 µL more."""
         return (self.lb_volume + LB_EXTRA_VOLUME) * self.num_PCR_strips + 2.0
 
+    def lb_transfers(self) -> list[tuple[int, float]]:
+        """How the loading buffer strip is filled: (well, µL), one after the other with the same tip. What does not fit into the tip goes in parts."""
+        most_at_once, transfers = TIP_HOLDS - LB_EXTRA_VOLUME, []
+        for well in range(8):
+            remaining = self.lb_total_per_well
+            while remaining > 0:
+                volume = min(remaining, most_at_once)
+                transfers.append((well, volume))
+                remaining -= volume
+        return transfers
+
+    def lb_stops_at(self) -> int | None:
+        """The well (1 to 8) at which the tip is too full. A trace stays in it after each transfer, and the traces add up."""
+        in_the_tip = 0.0
+        for well, volume in self.lb_transfers():
+            in_the_tip += LB_EXTRA_VOLUME
+            if in_the_tip + volume > TIP_HOLDS + ROUNDING:
+                return well + 1
+        return None
+
     def wants_ladder(self, ladder: int, gel: int, side: str) -> bool:
+        """The switch of one lane, for example `ladder_1_left`, or `ladder_1_left_gel2`."""
         return getattr(self, f"ladder_{ladder}_{side}" + ("_gel2" if gel == 2 else ""))
 
     def both_ladders(self, gel: int) -> list[str]:
@@ -66,7 +104,8 @@ class Choices:
 
     def ladders(self, gel: int) -> list[tuple[int, str]]:
         """(ladder, side) for one gel, in the order of loading."""
-        return [(ladder, side) for side in SIDES for ladder in (1, 2) if getattr(self, f"use_ladder_{ladder}") and self.wants_ladder(ladder, gel, side)]
+        used = [ladder for ladder, use in ((1, self.use_ladder_1), (2, self.use_ladder_2)) if use]
+        return [(ladder, side) for side in SIDES for ladder in used if self.wants_ladder(ladder, gel, side)]
 
     def warnings(self) -> list[str]:
         """What will go wrong or surprise with these choices. The original says nothing of it beforehand, and ours changes nothing: it only tells."""
@@ -74,19 +113,20 @@ class Choices:
         for gel in (1, 2):
             for side in self.both_ladders(gel):
                 found.append(f"Both ladders are chosen for the {side} lane of gel {gel}: the run will stop when it comes to the ladders.")
-        singles = len(self.ladders(1)) + len(self.ladders(2)) + self.Loading_Buffer
-        if singles > self.single_lane_remaining_tips:
-            found.append(f"The run needs {singles} single tips and only {self.single_lane_remaining_tips} are left: the run will stop half way.")
-        if self.Loading_Buffer and self.lb_total_per_well > TIP_HOLDS - LB_EXTRA_VOLUME:
-            found.append(f"{self.lb_total_per_well:.2f} µL of loading buffer per well need more than one filling of the tip: the run will stop "
-                         "at the first or second well, because a little stays in the tip each time and the next filling does not fit.")
+        if self.single_tips_needed > self.single_lane_remaining_tips:
+            found.append(f"The run needs {self.single_tips_needed} single tips and only {self.single_lane_remaining_tips} are left: "
+                         "the run will stop when the next one is needed.")
+        if self.Loading_Buffer and (well := self.lb_stops_at()):
+            found.append(f"Each well of the loading buffer strip needs {self.lb_total_per_well:.2f} µL. A little stays in the tip each time, so at well "
+                         f"{well} of 8 the next filling does not fit into the tip: the run will stop there.")
         in_the_tip = self.sample_volume + AIR_GAP_GEL + (LB_EXTRA_VOLUME if self.Loading_Buffer else 0)
-        if in_the_tip > TIP_HOLDS + 1e-6:
+        if in_the_tip > TIP_HOLDS + ROUNDING:
             found.append(f"Air gap and sample are {in_the_tip:g} µL and a tip holds {TIP_HOLDS:g}: the run will stop at the first strip.")
         if self.num_PCR_strips > STRIPS_ON_DECK:
             found.append(f"{self.num_PCR_strips} strips are chosen, but only {STRIPS_ON_DECK} have a place on the deck: the others are not loaded.")
         if self.num_PCR_strips <= STRIPS_ON_GEL_1 and self.ladders(2):
             found.append("No sample goes to gel 2, but ladders for gel 2 are switched on: they are loaded there, also if no gel stands there.")
         if self.Loading_Buffer and self.lb_volume < 1:
-            found.append(f"{self.lb_volume:g} µL of loading buffer per sample is less than the 1 µL for which the pipette is made: it will not be exact.")
+            found.append(f"{self.lb_volume:g} µL of loading buffer per sample is less than the 1 µL for which the pipette is made"
+                         + (f", and so is the mixing with {self.mix_volume:g} µL" if self.mix_volume < 1 else "") + ": it will not be exact.")
         return found

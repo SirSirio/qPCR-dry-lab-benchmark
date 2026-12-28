@@ -49,9 +49,12 @@ def step(command, way):
     if kind == "aspirateInPlace":
         return ["aspirate", params.volume, params.flowRate]
     if kind == "dispenseInPlace":
+        # None means "the usual push after the last drop". For this pipette the usual push is 0, so None and 0 are the same. For others they are not.
         assert params.pushOut in (None, 0)
         return ["dispense", params.volume, params.flowRate]
-    assert kind in ("comment", "loadLabware", "loadPipette"), kind
+    if kind == "comment":
+        return ["say", params.message]
+    assert kind in ("loadLabware", "loadPipette"), kind
     return None
 
 
@@ -64,20 +67,17 @@ async def record(source, choices):
     way = iter(kept)
     steps = [s for s in (step(c, way) for c in done) if s]
     errors = [e.detail for e in analysis.state_summary.errors]
-    comments = [c.params.message for c in analysis.commands if c.commandType == "comment"]
-    return steps, errors, comments
+    return steps, errors
 
 
 async def main(original, names):
     source = await ProtocolReader().read_saved(files=[pathlib.Path(original)], directory=None)
     for name in names or CASES:
-        steps, errors, comments = await record(source, CASES[name])
+        steps, errors = await record(source, CASES[name])
         write(OUT / f"{name}.txt", steps, {"choices": CASES[name], "stops_with": errors[0] if errors else None})
         print(f"{name:32} {len(steps):4} steps  {errors[0][:110] if errors else ''}")
-        if "-v" in sys.argv:
-            print("\n".join(comments))
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    asyncio.run(main(sys.argv[1], [a for a in sys.argv[2:] if a != "-v"]))
+    asyncio.run(main(sys.argv[1], sys.argv[2:]))
