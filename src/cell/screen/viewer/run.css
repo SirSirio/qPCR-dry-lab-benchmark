@@ -103,6 +103,15 @@
 .lab-commands li { color: var(--lab-text-3); }
 .lab-commands li[data-status="done"] { color: var(--lab-text); }
 .lab-commands li[data-status="running"] { font-weight: 600; color: var(--lab-accent); }
+.lab-commands ul { margin: 4px 0 0; padding-left: 16px; line-height: 1.5; color: var(--lab-text-3); overflow-wrap: anywhere; }
+.lab-light { color: var(--lab-text-2); }
+.lab-tips { margin: 0; padding: 7px 12px; border-top: 1px solid var(--lab-border); background: var(--lab-card); font-size: 12px; line-height: 1.4; }
+.lab-tips[hidden], .lab-table[hidden] { display: none; }
+.lab-table { flex: 0 1 auto; max-height: 45%; overflow-y: auto; border-bottom: 1px solid var(--lab-border); background: var(--lab-card); font-size: 12px; }
+.lab-table > summary { padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lab-table table { width: 100%; padding: 0 8px 8px 12px; border-spacing: 0; }
+.lab-table td { padding: 2px 6px 2px 0; vertical-align: top; }
+.lab-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lab-doing { font-size: 11px; color: var(--lab-text-2); }
 .lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }
 .lab-hint kbd { padding: 0 4px; border: 1px solid var(--lab-border-2); border-bottom-width: 2px; border-radius: 3px; background: var(--lab-card); font-family: var(--lab-mono); }

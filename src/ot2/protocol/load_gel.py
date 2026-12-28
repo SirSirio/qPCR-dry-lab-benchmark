@@ -31,6 +31,7 @@ GEL_FLOW_RATE = 1.0             # µL/s: so slowly the sample sinks into the wel
 LIFT_MM, LIFT_SPEED = 10, 5     # mm and mm/s: so slowly the tip leaves the gel, or it would pull the sample along
 MIX_HEIGHT = 1.0                # mm above the bottom of the tube
 MIX_CYCLES = 3
+OVERLAP_FOR_CHECK = 3.29        # mm that a nozzle goes into a tip, as PyLabRobot's own rack of these tips has it. The robot counts with 8.25
 
 
 async def main(robot: OT2, deck: OTDeck, choices: Choices = Choices(), say=print) -> None:
@@ -97,6 +98,10 @@ class Tips:
         self.singles = spots[used:]
         self.single_rack = places.tips_aux
 
+        for rack in (places.tips_main, places.tips_aux):        # only for PyLabRobot's rough check of a pick-up, see OVERLAP_FOR_CHECK
+            for spot in rack.get_all_items():
+                if spot.has_tip():
+                    spot.get_tip().fitting_depth = OVERLAP_FOR_CHECK
         set_tip_tracking(True)                          # PyLabRobot must remember which tips are gone, or they seem to be in the way later
         for name in spots[:used]:                       # and it must know which ones were taken before this run
             spot = self.single_rack.get_item(name)

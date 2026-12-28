@@ -9,6 +9,7 @@ No real robot is reached from here, whatever the choices are: see robot.py.
 """
 
 import argparse
+import difflib
 import json
 import os
 import signal
@@ -39,8 +40,8 @@ def main(arguments: list[str] | None = None) -> int:
     except (ValueError, TypeError) as error:
         print(error, file=sys.stderr)
         return 2
-    for warning in getattr(choices, "warnings", list)():
-        print(f"Note: {warning}")
+    for note in protocol.notes(choices):
+        print(f"Note: {note}")
     before = signal.signal(signal.SIGINT, only_once)
     try:
         while (code := run(wanted, choices)) == AGAIN:
@@ -56,8 +57,10 @@ def main(arguments: list[str] | None = None) -> int:
 
 def run(wanted: argparse.Namespace, choices) -> int:
     """In a process of its own, so that "Run again" reads the files as they are then."""
+    print("The protocol is tried out once, without waiting ..." + " Then your browser opens." * wanted.viewer, flush=True)
     folder = new_folder(RUNS, wanted.protocol)
-    told = {"protocol": wanted.protocol, "choices": vars(choices), "viewer": wanted.viewer, "speed": wanted.speed, "folder": str(folder)}
+    told = {"protocol": wanted.protocol, "choices": vars(choices), "viewer": wanted.viewer, "speed": wanted.speed, "folder": str(folder),
+            "details": wanted.details}
     with Supervisor(folder) as processes:
         code = processes.run_child("ot2", "src.ot2.run", secret=told)
         if processes.ended_silently:
@@ -69,8 +72,23 @@ def run(wanted: argparse.Namespace, choices) -> int:
     return code
 
 
+class Parser(argparse.ArgumentParser):
+    """`known`: all options of all protocols. For a typing mistake it says what one may have meant."""
+
+    def __init__(self, *arguments, **more):
+        super().__init__(*arguments, **more)
+        self.known: list[str] = []
+
+    def error(self, message: str):
+        typed = [word for word in message.split() if word.startswith("--")] if "unrecognized" in message else []
+        for word in typed:
+            if near := difflib.get_close_matches(word, self.known, 1, 0.5):
+                message += f"\nDid you mean {near[0]}?"
+        super().error(message)
+
+
 def read_arguments(arguments: list[str] | None, protocols: dict) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="python -m src.ot2", description="An Opentrons OT-2 as a digital model.")
+    parser = Parser(prog="python -m src.ot2", description="An Opentrons OT-2 as a digital model.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="show the protocols")
     run_it = commands.add_parser("run", help="run a protocol").add_subparsers(dest="protocol", required=True, metavar="PROTOCOL")
@@ -78,8 +96,11 @@ def read_arguments(arguments: list[str] | None, protocols: dict) -> argparse.Nam
         one = run_it.add_parser(name, help=protocol.about)
         one.add_argument("--viewer", action="store_true", help="show it in PyLabRobot's 3D viewer, with Play and a list of the steps")
         one.add_argument("--speed", type=speed, default=AUTO,
-                         help=f"{SLOWEST} to {FASTEST} times real time, or {AUTO} (normal): moves a little quicker than in reality, waiting much quicker")
+                         help=f"{SLOWEST} to {FASTEST} times real time, or {AUTO} (normal): moves a little quicker than in reality, "
+                              "waiting much quicker")
+        one.add_argument("--details", action="store_true", help="print the light touches, too, with their numbers")
         protocol.options(one.add_argument_group("choices of the protocol"))
+        parser.known += list(one._option_string_actions)
     return parser.parse_args(arguments)
 
 

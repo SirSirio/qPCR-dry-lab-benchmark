@@ -81,6 +81,10 @@ Functions that have another name than in the original:
 To stay in the well after a stroke (slow lift out of the gel, mixing), to stop at a place, to draw air over the deck, and volumes under 1 µL.
 `pipetting.py` makes these of PyLabRobot's inner commands. Nothing of `pylabrobot.legacy` is used.
 
+How deep a nozzle goes into a tip has two numbers: 3.29 mm in Opentrons' file of the rack, which PyLabRobot's own rack has, and 8.25 mm in the file of the
+pipette, with which the robot counts. The protocol gives the racks 3.29, for PyLabRobot's rough check of a pick-up: with 8.25 it refuses the front tips
+of column 12, although the way is free there by 9 mm. The robot goes to the same places with both (`test_it_runs_on_the_printed_parts`).
+
 Its check of the nozzles without a tip stays on, except at the Eppendorf tubes. There an empty nozzle comes down to about 39 mm while the rim of the
 next tube is at about 47 mm, by the shapes of the parts (see "Before a real robot").
 

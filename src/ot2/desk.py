@@ -17,13 +17,17 @@ class OwnSteps(Steps):
 
     def __init__(self, lab, planned=(), commands=(), note: str = "", ending: str = ""):
         super().__init__(lab, list(planned), note, ending)
-        self.words = {}                                 # name of a step -> what it is called, see protocols.py
         self.commands = {step.id: list(some) for step, some in zip(self.all, commands)}
         self.at: dict[int, int] = {}                    # step -> the number of the command that runs
+        self.touches: dict[int, list[dict]] = {}          # step -> light touches: no warning, only for who asks. text, numbers
 
     def describe(self, name: str, arguments: dict, file: str, line: int) -> Planned:
-        text = arguments["text"]
-        return Planned(f"{name}(...)", text, name, (text,), file, line, "")
+        text, source = arguments["text"], arguments["source"]
+        return Planned(source, text, name, (text,), file, line, source)
+
+    def touched(self, id: int | None, text: str, numbers: list[str]) -> None:
+        if id is not None:
+            self.touches.setdefault(id, []).append({"text": text, "numbers": numbers})
 
     def command(self, id: int | None, text: str) -> None:
         """The robot begins this small command."""
@@ -41,7 +45,8 @@ class OwnSteps(Steps):
         return some[k] if 0 <= k < len(some) else ""
 
     def as_data(self) -> list[dict]:
-        return [{**step, "commands": self.commands.get(step["id"], []), "at": self.at.get(step["id"], -1)} for step in super().as_data()]
+        return [{**step, "commands": self.commands.get(step["id"], []), "at": self.at.get(step["id"], -1), "notes": self.touches.get(step["id"], [])}
+                for step in super().as_data()]
 
 
 class LabOfSteps:
@@ -70,15 +75,17 @@ class Desk:
         self.viewer_url = ""
         self.last_state: dict = {}                      # for the info window, which this lab fills by itself
         self.run, self.message = "waiting", ""
+        self.table: list[dict] = []                     # what is where, at the end
+        self.in_the_tips = lambda: ""
         self.started = asyncio.Event()
-        self._loop = asyncio.get_running_loop()
+        self.loop = asyncio.get_running_loop()
 
-    def over(self, run: str, message: str) -> None:
-        self.run, self.message = run, message
+    def over(self, run: str, message: str, table: list[dict]) -> None:
+        self.run, self.message, self.table = run, message, table
 
     def short_state(self) -> dict:
         return {"run": self.run, "message": self.message, "paused": self.clock.paused, "speed": self.clock.speed, "time": self.clock.time,
-                "doing": self.steps.doing()}
+                "doing": self.steps.doing(), "tips": self.in_the_tips(), "table": self.table}
 
     def order_from_a_thread(self, order: dict) -> str:
         """Why it was not done, or nothing."""
@@ -88,7 +95,7 @@ class Desk:
             except (ValueError, KeyError) as error:
                 return str(error)
         try:
-            return asyncio.run_coroutine_threadsafe(obey(), self._loop).result(SILENT_AFTER)
+            return asyncio.run_coroutine_threadsafe(obey(), self.loop).result(SILENT_AFTER)
         except concurrent.futures.TimeoutError:
             return "the program does not answer just now"
 

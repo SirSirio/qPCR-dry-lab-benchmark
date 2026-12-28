@@ -1,7 +1,8 @@
 """The triangles of our 3D models, for the check of the ways (clearance.py).
 
 The models are packed ("Draco"), so that the page loads them quickly, and Python cannot unpack that. So the triangles of each model lie beside this
-file once more, unpacked, with a name made from the model's content. When a model has changed:
+file once more, unpacked, with a name made from the model's content. Beside them is what the check needs of a model, because that takes seconds to
+work out: its upper and its lower side as maps of heights (heights.py). When a model has changed:
 
     .venv-cell\\Scripts\\python -m src.ot2.shapes          # needs Node.js. PyLabRobot itself brings the unpacker (vendor/draco)
 
@@ -24,6 +25,9 @@ KINDS = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<
 WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 PACKED = "KHR_draco_mesh_compression"
 
+SQUARE, FINE, EMPTY = 0.25, 100, -2 ** 31       # mm of one square; steps in a mm of height; no surface there
+SIDES = {True: "upper", False: "lower"}
+
 unknown: set[str] = set()           # models that count as their box, for the message to people
 
 
@@ -40,6 +44,37 @@ def triangles(path: str) -> np.ndarray:
             return saved["points"][saved["faces"]].astype(float)
     unknown.add(pathlib.Path(path).name)
     return _boxes(scene)
+
+
+def kept_side(path: str, up: bool) -> np.ndarray | None:
+    """One point for each square of the upper or the lower side, in mm; None if it was not kept."""
+    kept = kept_at(pathlib.Path(path).read_bytes())
+    if not kept.is_file():
+        return None
+    with np.load(kept) as saved:
+        name = SIDES[up]
+        if name not in saved:
+            return None
+        heights, corner = saved[name], saved[f"{name}_corner"]
+    i, j = np.nonzero(heights != EMPTY)
+    return np.stack(((i + corner[0]) * SQUARE, (j + corner[1]) * SQUARE, heights[i, j] / FINE), axis=1)
+
+
+def keep_sides(path: str) -> None:
+    """Work both sides out and add them to the triangles that are kept already."""
+    from ..heights import GRID, work_out
+    assert GRID == SQUARE
+    kept = kept_at(pathlib.Path(path).read_bytes())
+    with np.load(kept) as saved:
+        all_of_it = dict(saved)
+    for up, name in SIDES.items():
+        points = work_out(path, up)
+        squares = np.round(points[:, :2] / SQUARE).astype(np.int32)
+        corner = squares.min(axis=0) if len(squares) else np.zeros(2, np.int32)
+        heights = np.full(squares.max(axis=0) - corner + 1 if len(squares) else (0, 0), EMPTY, np.int32)
+        heights[tuple((squares - corner).T)] = np.round(points[:, 2] * FINE)
+        all_of_it |= {name: heights, f"{name}_corner": corner}
+    np.savez_compressed(kept, **all_of_it)
 
 
 def kept_at(data: bytes) -> pathlib.Path:

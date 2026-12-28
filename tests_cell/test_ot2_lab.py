@@ -214,3 +214,17 @@ def test_no_network_is_used(lab, monkeypatch):
         await lab.robot.setup()
         await lab.robot.left_pipette.pick_up_tips(lab.deck.slots[9]["A1:H1"])
     asyncio.run(go())
+
+
+def test_what_is_in_the_tips_in_words(lab):
+    from src.ot2.report import in_the_tips
+    assert in_the_tips(lab) == "No tips on the pipette"
+
+    async def work(pipette, run):
+        await pipette.pick_up_tips(lab.deck.slots[9]["A1:H1"])
+    use(lab, work)
+    assert in_the_tips(lab) == "8 tips, empty"
+    for tip in lab.machine.pipettes["left"].tips.values():
+        lab.world.of(tip).draw({AIR: 1})
+        lab.world.of(tip).draw({"sample": 4.5, "buffer": 0.5})
+    assert in_the_tips(lab) == "8 tips, in each: 5 \u00b5L PCR sample + Loading buffer, and 1 \u00b5L of air"

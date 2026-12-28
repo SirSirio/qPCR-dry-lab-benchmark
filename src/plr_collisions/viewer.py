@@ -36,6 +36,7 @@ class CollisionView(Front):
         super().__init__(viewer, [Addon("collisions", STATIC, {"findings.json": self.as_data})], port)
         self.found, self.say = [], say
         self.step_of: Callable[[Finding], Optional[int]] = lambda finding: None
+        self.numbers_of: Callable[[Finding], List[str]] = lambda finding: []        # lines that a report may show folded, if its text has none
 
     def add(self, addon: Addon) -> None:
         self.addons.append(addon)
@@ -43,7 +44,7 @@ class CollisionView(Front):
     def as_data(self) -> List[dict]:
         """What the page asks for, again and again."""
         return [{"kind": finding.kind, "text": self.say(finding), "part": finding.part, "thing": finding.thing, "at": finding.at,
-                 "step": self.step_of(finding), "mover": self.mover, "boxes": [_box(box) for box in finding.boxes]} for finding in list(self.found)]
+                 "step": self.step_of(finding), "mover": self.mover, "numbers": self.numbers_of(finding), "boxes": [_box(box) for box in finding.boxes]} for finding in list(self.found)]
 
 
 def _box(box: Box) -> dict:

@@ -4,7 +4,7 @@ import pathlib
 
 from src.ot2.protocols import PROTOCOLS
 
-from . import HERE, is_packed, kept_at, unpack
+from . import HERE, is_packed, keep_sides, kept_at, kept_side, unpack
 
 
 def models_of_the_lab() -> list[pathlib.Path]:
@@ -13,7 +13,7 @@ def models_of_the_lab() -> list[pathlib.Path]:
     found = set()
     for kind in PROTOCOLS.values():
         protocol = kind()
-        deck = protocol.deck(protocol.Choices(), true=True)
+        deck = protocol.deck(protocol.Choices(num_PCR_strips=12))
         model = model_with(deck, protocol.pipettes)
         things = [*deck.get_all_children(), *(thing for mount in protocol.pipettes for thing in (model.mounts[mount], model.pipette(mount), model.pipette(mount).ejector))]
         found |= {pathlib.Path(mesh["path"]) for thing in things if (mesh := getattr(thing, "mesh", None))}
@@ -27,6 +27,8 @@ if __name__ == "__main__":
         needed.add(kept)
         if not kept.is_file():
             print(f"{path.name} -> {unpack(path).name}")
+        if kept_side(str(path), up=True) is None:
+            keep_sides(str(path))
     for old in set(HERE.glob("*.npz")) - needed:
         old.unlink()
         print(f"{old.name} was of an older model: deleted")

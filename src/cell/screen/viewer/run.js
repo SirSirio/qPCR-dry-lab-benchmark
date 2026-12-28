@@ -41,6 +41,8 @@ const WORDS = {
   time_title: "Lab time counts from the moment when the machines are switched on. They need some seconds until your experiment can begin.",
   list_title: "Your file was tried out once, without the machines, to make this list.",
   hint: "Click a machine: what it is, and what it does now.",
+  trouble: "Will fail, see below",
+  light: "Done, light touch", // a step with `notes`: something that is worth a look, and no warning
 };
 const say = (key) => run?.words?.[key] ?? WORDS[key];
 const GONE = "This run is over, and its program has ended.";
@@ -83,7 +85,9 @@ const panel = made(`
     <div class="lab-head"><h2 id="lab-workflow-title">Workflow</h2><span id="lab-progress" class="lab-sub lab-mono"></span></div>
     <div id="lab-message" class="lab-message" role="alert" hidden></div>
     <p id="lab-note" class="lab-note" hidden></p>
+    <details id="lab-table" class="lab-table" open hidden><summary>What is where now</summary><div></div></details>
     <ol id="lab-steps" class="lab-steps"></ol>
+    <p id="lab-tips" class="lab-tips" hidden></p>
     <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br><span id="lab-hint-click"></span><br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
   </aside>`);
 const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
@@ -106,7 +110,7 @@ let run = null;
 let shown = ""; // the list as it is drawn
 let told = ""; // the message as it is drawn
 let selected = null; // the id of a step
-const unfolded = new Set(); // the ids of steps whose small commands are open
+const unfolded = new Set(); // the keys of what is open, see `foldable`
 let current = -1; // the place of the step that runs, or comes next, or was the last one
 
 // src/plr_look is not ready to draw yet: whoever presses Play now would miss the beginning.
@@ -194,8 +198,8 @@ function drawMessage() {
 }
 
 function statusOf(s) {
-  if (s.trouble && s.status === "waiting") return ["Will fail, see below", TRIANGLE, "warning"];
-  const [word, icon] = STATUS[s.status];
+  if (s.trouble && s.status === "waiting") return [say("trouble"), TRIANGLE, "warning"];
+  const [word, icon] = s.status === "done" && s.notes?.length ? [say("light"), STATUS.done[1]] : STATUS[s.status];
   return [s.target ? "Stops before this step" : s.blocked ? "Waits for its turn" : s.next ? "Comes next" : word, icon, s.target ? "target" : s.status];
 }
 
@@ -224,6 +228,9 @@ function drawList(moved) {
 // A remark about a place in the room: src/plr_collisions knows where that is.
 const canLook = (text) => window.plrCollisions?.has(text) ?? false;
 
+/** Something that stays folded until somebody opens it. `key`: so it is known after the list was drawn anew. */
+const foldable = (key, title, inside) => `<details class="lab-commands" data-fold="${key}"${unfolded.has(key) ? " open" : ""}><summary>${esc(title)}</summary>${inside}</details>`;
+
 function details(s) {
   const facts = [];
   if (s.line) facts.push([`${s.file.split(/[\\/]/).pop()}, line ${s.line}`, s.source]);
@@ -237,11 +244,15 @@ function details(s) {
     return `<p class="lab-remark">${esc(text)}</p><button class="lab-btn" type="button" data-key="look" data-look="${esc(text)}">Look at it</button>`;
   });
   if (s.trouble && s.status === "waiting") problems.push(`<p class="lab-problem">${esc(s.trouble)}</p>`);
+  (s.notes ?? []).forEach(({ text, numbers }, k) => {
+    const look = canLook(text) ? `<button class="lab-btn" type="button" data-key="look-${k}" data-look="${esc(text)}">Look at it</button>` : "";
+    problems.push(`<p class="lab-light">${esc(text)}</p>${look}${foldable(`${s.id}/${k}`, "Numbers", `<ul>${numbers.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>`)}`);
+  });
   // Of a lab whose steps consist of many small commands: they stay folded, until somebody opens them.
   const small = s.commands?.length
-    ? `<details class="lab-commands" data-step="${s.id}"${unfolded.has(s.id) ? " open" : ""}><summary>${s.commands.length} small commands</summary><ol>${s.commands
+    ? foldable(`${s.id}`, `${s.commands.length} small command${s.commands.length === 1 ? "" : "s"}`, `<ol>${s.commands
         .map((text, k) => `<li data-status="${k < s.at || s.end !== null ? "done" : k === s.at && s.status === "running" ? "running" : "waiting"}">${esc(text)}</li>`)
-        .join("")}</ol></details>`
+        .join("")}</ol>`)
     : "";
   const live = !["finished", "failed", "gone", "again", "silent"].includes(run.run);
   const button = !live || s.status !== "waiting" || s.next ? "" : s.target
@@ -250,8 +261,30 @@ function details(s) {
   return `<div class="lab-details"><dl>${facts.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>${problems.join("")}${small}${button}</div>`;
 }
 
+/** For a lab that tells what is where at the end: `table`, rows of thing, count, volume and what. And what is in the tips of a pipette now. */
+let tabled = "";
+function drawLiquids() {
+  $("lab-tips").hidden = !run.tips;
+  if ($("lab-tips").textContent !== (run.tips ?? "")) $("lab-tips").textContent = run.tips ?? "";
+  const text = JSON.stringify(run.table ?? []);
+  if (text === tabled) return;
+  tabled = text;
+  $("lab-table").hidden = !run.table?.length;
+  const rows = (some) => some.map((row) => `<tr><td>${esc(row.thing)}</td><td>${row.count} \u00d7 ${esc(row.volume)} \u00b5L</td><td>${esc(row.what)}</td></tr>`).join("");
+  $("lab-table").lastElementChild.innerHTML = `<table>${rows(run.table ?? [])}</table>`;
+}
+
+let wasOver = null; // for whoever wants to show something at the end: only when it ends before our eyes
+function tellTheEnd() {
+  const over = OVER.includes(run.run);
+  if (over && wasOver === false) window.dispatchEvent(new CustomEvent("lab-run-over", { detail: { run: run.run } }));
+  wasOver = over;
+}
+
 function draw(now) {
   run = now;
+  drawLiquids();
+  tellTheEnd();
   const moved = [drawBar(), drawMessage()].some(Boolean);
   const places = run.steps.flatMap((s) => s.problems.map(canLook));
   const text = JSON.stringify([places, run.steps, run.note, run.ending, run.run, current, selected]);
@@ -325,7 +358,7 @@ list.addEventListener("click", (event) => {
 });
 
 list.addEventListener("toggle", ({ target }) => {
-  if (target.dataset.step) unfolded[target.open ? "add" : "delete"](Number(target.dataset.step));
+  if (target.dataset.fold) unfolded[target.open ? "add" : "delete"](target.dataset.fold);
 }, true); // it does not bubble
 
 // The collision report has a button for this.

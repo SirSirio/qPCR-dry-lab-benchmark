@@ -17,7 +17,7 @@ from src.ot2.protocols import Gel
 from tests_cell.conftest import ROOT
 
 LIMIT = 90      # real seconds
-FINE = ("done", "warning")      # with a remark, for example that a tip has touched the wall of its tube
+FINE = ("done",)        # a light touch is no warning
 
 
 @pytest.fixture(scope="module")
@@ -48,7 +48,7 @@ def test_what_is_where_at_the_end(whole):
         assert vessel.volume == pytest.approx(5.01, abs=0.02)
         assert vessel.liquids["buffer"] / vessel.volume == pytest.approx(1 / 11, abs=0.01), "1 uL of buffer in 10 uL of sample"
     assert sum("ladder" in name for name in gel) == 2
-    assert not whole.lab.remarks
+    assert not whole.wrong
     assert len([child for child in world.trash.children]) == 1 + 4 + 6 * 8, "every tip that was used"
     left = sum(spot.tip is not None for rack in world.racks for spot in rack.get_all_items())
     assert left == 2 * 96 - (1 + 4 + 6 * 8)
@@ -59,7 +59,9 @@ def test_without_buffer_and_with_fewer_strips():
     protocol = Gel()
     done = asyncio.run(rehearse(protocol, protocol.Choices(num_PCR_strips=2, Loading_Buffer=False, use_ladder_1=False)))
     assert [step.text for step in done.steps][1:] == ["Load strip 1 into gel 1, left row", "Load strip 2 into gel 1, left row"]
-    assert not done.lab.world.deck.has_resource("PCR_strip_3") and done.lab.deck.has_resource("PCR_strip_3"), "what nobody uses is not shown"
+    assert not done.lab.world.deck.has_resource("PCR_strip_3") and done.lab.world.deck.has_resource("PCR_strip_2"), "what nobody uses is not shown"
+    without = protocol.Choices(ladder_1_left_gel2=False, ladder_1_right_gel2=False)
+    assert protocol.deck(without).slots[1] is None and protocol.deck(protocol.Choices()).slots[1] is not None
 
 
 def test_the_choices_of_the_command_line():
@@ -67,8 +69,25 @@ def test_the_choices_of_the_command_line():
     wanted = read_arguments(["run", "gel", "--strips", "3", "--no-loading-buffer", "--volume", "4", "--viewer"], {"gel": protocol})
     choices = protocol.choose(wanted)
     assert (choices.num_PCR_strips, choices.Loading_Buffer, choices.sample_volume) == (3, False, 4.0) and wanted.viewer and wanted.speed == "auto"
-    with pytest.raises(ValueError, match="from 1 to 18"):
+    with pytest.raises(ValueError, match="^--strips must be from 1 to 18, not 30"):
         protocol.choose(read_arguments(["run", "gel", "--strips", "30"], {"gel": protocol}))
+    with pytest.raises(ValueError, match="^--volume must be"):
+        protocol.choose(read_arguments(["run", "gel", "--volume", "30"], {"gel": protocol}))
+
+
+def test_a_typing_mistake_gets_a_hint(capsys):
+    with pytest.raises(SystemExit):
+        read_arguments(["run", "gel", "--stripes", "3"], {"gel": Gel()})
+    assert "Did you mean --strips?" in capsys.readouterr().err
+
+
+def test_the_notes_before_the_run_use_the_words_that_one_types():
+    protocol = Gel()
+    [note] = protocol.notes(protocol.Choices())
+    assert note == ("Gel 2 gets ladders and no sample, as in your original with up to 6 strips. "
+                    "Without them: --no-ladder-1-left-gel2 --no-ladder-1-right-gel2")
+    notes = protocol.notes(protocol.Choices(num_PCR_strips=12, sample_volume=10.0))
+    assert notes[-1] == "With 10 \u00b5L per sample take at most 8 strips." and protocol.Choices(num_PCR_strips=8, sample_volume=10.0).lb_stops_at() is None
 
 
 class Panel:
@@ -128,7 +147,11 @@ def test_the_run_panel(panel):
     ladders = [name for name, _ in panel.ask("liquids/now.json") if name.startswith("gel")]
     assert sorted(ladders) == ["gel1_left_ladder", "gel1_right_ladder", "gel2_left_ladder", "gel2_right_ladder"]
     about = panel.ask("run/about.json")
+    assert state["tips"] == "No tips on the pipette" and about["bench"]["title"] == "Bench"
     assert about["gel1_left_ladder"]["facts"] == [["Holds", "5.00 \u00b5L DNA ladder 1"]] and about["ot2"]["title"] == "Opentrons OT-2"
     assert panel.send(type="speed", value=1000) != "" and panel.send(type="speed", value=50) == "" and panel.send(type="resume") == ""
     state = panel.until("finished")
+    rows = {row["thing"]: row for row in state["table"]}
+    assert rows["gel 1, left row, ladder well"] == {"thing": "gel 1, left row, ladder well", "count": 1, "volume": "5", "what": "DNA ladder 1", "gel": True}
+    assert rows["gel 1, left row, lane 1"]["count"] == 8 and [row["gel"] for row in state["table"]] == sorted((row["gel"] for row in state["table"]), reverse=True)
     assert all(step["status"] in FINE for step in state["steps"]) and panel.send(type="step") != ""

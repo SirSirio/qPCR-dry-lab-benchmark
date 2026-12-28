@@ -8,6 +8,7 @@ class Words:
 
     def __init__(self, world, thing):
         self.world, self.thing = world, thing
+        self.goal = lambda: ""              # what the program calls the place that it goes to, if it says so
 
     def _at(self, machine, mount: str, goal=None) -> tuple[list[str], bool]:
         """What the tips stand in, or over; and whether they are in it."""
@@ -27,6 +28,8 @@ class Words:
         how = f" slowly ({slowly:g} mm/s)" if slowly else ""
         if abs(goal[0] - now[0]) + abs(goal[1] - now[1]) < 0.01:
             return f"Lift{how}" if goal[2] > now[2] else f"Go down{how}"
+        if goal_name := self.goal():
+            return f"Go to {goal_name}{how}"
         if not names:
             return f"Go to a free place in the air{how}"
         return f"Go {'to' if inside else 'over'} {' and '.join(names)}{how}"

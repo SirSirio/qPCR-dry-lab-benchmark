@@ -12,17 +12,19 @@ import math
 import random
 from dataclasses import dataclass
 
-from pylabrobot.resources import Container, Coordinate, Resource, Tip, TipRack, TipSpot, Trash, Well
+from pylabrobot.resources import Container, Coordinate, Resource, Tip, TipRack, TipSpot, Trash
 from pylabrobot.resources.opentrons import OTDeck
 from pylabrobot.visualizer3D.facility import Facility
 
 from src.plr_models.common.parts import NOTHING, mesh
 
+from .insides import Inside, inside_of, is_round
 from .liquids import Layers, Vessel
 
 ROOM = (2400, 1700, 2300)       # mm: only the space around the machine
 NEAR_TIP = 2.0                  # mm: so far a nozzle may be beside the middle of a tip and still take it. The real limit is not published: estimate
 TIP_END = 0.45                  # mm: half the width of the end of a tip. A tip that is partly over a well still gives into it
+CLING = 0.3                     # mm: so far over the level the end of a tip still draws: the liquid clings to it. Estimate
 UNDER_BOTTOM = 3.0              # mm: a tip end that is so far under the bottom of a tube still counts as in it. The check of collisions says the rest
 TRASH_FLOOR, TRASH_WALL = 6, 14     # mm above the deck, and from the outside of the box: so near to its wall a tip may lie
 
@@ -36,12 +38,31 @@ class Place:
     half: tuple[float, float]
     bottom: float
     top: float
+    inside: Inside
 
     def is_under(self, x: float, y: float) -> bool:
         return abs(x - self.x) <= self.half[0] + TIP_END and abs(y - self.y) <= self.half[1] + TIP_END
 
     def holds(self, x: float, y: float, z: float) -> bool:
         return self.is_under(x, y) and self.bottom - UNDER_BOTTOM <= z <= self.top
+
+    @property
+    def holds_most(self) -> float:
+        """What fits in. PyLabRobot's `max_volume` of a gel well is larger, because more can be put in: it runs over the gel."""
+        return getattr(self.resource, "nominal_volume", None) or self.resource.max_volume
+
+    @property
+    def is_slot(self) -> bool:
+        """A well in a gel, and no tube."""
+        return not is_round(self.resource)
+
+    def in_reach(self, volume: float, z: float) -> float:
+        """How much of so much liquid a tip can draw whose end stays at this height: down to there the level falls, and then air comes."""
+        return max(volume - self.inside.volume_to(z - CLING - self.bottom), 0)
+
+    def over_the_liquid(self, volume: float, z: float) -> float:
+        """mm from the level to the end of the tip. Below 0 it is in the liquid."""
+        return z - self.bottom - self.inside.height_of(volume)
 
     def aside(self, x: float, y: float) -> float:
         """mm from its middle, seen from above."""
@@ -95,7 +116,7 @@ class World:
         except NotImplementedError:                 # nobody said how thick its bottom is
             pass
         top = container.get_location_wrt(self.deck, "c", "c", "t")
-        return Place(container, low.x, low.y, (container.get_size_x() / 2, container.get_size_y() / 2), low.z, top.z)
+        return Place(container, low.x, low.y, (container.get_size_x() / 2, container.get_size_y() / 2), low.z, top.z, Inside(inside_of(container)))
 
     def under(self, x: float, y: float, z: float) -> Place | None:
         """The tube or well in which this point lies."""
@@ -172,7 +193,3 @@ def _all(resource: Resource):
     yield resource
     for child in resource.children:
         yield from _all(child)
-
-
-def is_round(container: Container) -> bool:
-    return not (isinstance(container, Well) and container.cross_section_type.value == "rectangle")

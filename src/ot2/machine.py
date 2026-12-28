@@ -17,11 +17,14 @@ from dataclasses import dataclass, field
 from pylabrobot.resources import Coordinate, Tip
 
 from . import speeds
+from .beliefs import Beliefs, tips
 from .liquids import AIR
 from .speeds import Straight
 
 PITCH = 9.0             # mm between two nozzles, from the back to the front
 FALL_LEAST = 0.05       # s
+NOTICED = 0.05          # uL of air instead of liquid: less is not worth a word
+SPILL = 0.5             # uL that stand over the rim before they run over. Estimate
 
 
 class Refused(RuntimeError):
@@ -50,8 +53,9 @@ class Pipette:
 
 
 class Machine:
-    def __init__(self, world, clock, pipettes: dict[str, str], watch=None):
-        """`pipettes`: mount -> name, as they hang in the model."""
+    def __init__(self, world, clock, pipettes: dict[str, str], beliefs: Beliefs, watch=None):
+        """`pipettes`: mount -> name, those that the program can use. `beliefs`: what the program thinks is under the tips."""
+        self.beliefs = beliefs
         self.world, self.clock, self.model, self.watch = world, clock, world.model, watch
         self.pipettes = {mount: Pipette(mount, name) for mount, name in pipettes.items()}
         self.homed = False
@@ -225,39 +229,56 @@ class Machine:
         there = self._held(pipette)
         if there + volume > speeds.MOST_VOLUME + 1e-6:
             raise Refused("InvalidAspirateVolumeError", f"cannot draw {volume:g} uL: {there:g} uL are in the tip, and it holds {speeds.MOST_VOLUME:g}")
-        jobs = [(tip, self._place_of(pipette, k)) for k, tip in pipette.tips.items()]
-        for tip, place in jobs:
-            if place and self.world.vessels[place.resource.name].volume < volume - 1e-6:
-                self.remark(f"{place.resource.name} has only {self.world.vessels[place.resource.name].volume:.2f} uL, so the tip drew air, too")
+        jobs = [(tip, self._place_of(pipette, k), self._end_of(pipette, tip)) for k, tip in pipette.tips.items()]
+        meant = self.beliefs.meant()
+        air = {id(tip): 0.0 for tip, *_ in jobs}
+        over = {id(tip): place.over_the_liquid(self._vessel(place).volume, end) for tip, place, end in jobs if place}
+        if wrong := self.beliefs.wrong_place(True, [place and place.resource.name for _, place, _ in jobs]):
+            self.remark(wrong)
 
         def part(more: float) -> None:
-            for tip, place in jobs:
-                vessel = self.world.vessels[place.resource.name] if place else None
-                self.world.of(tip).draw(vessel.take(more) if vessel else {AIR: more})
+            for tip, place, end in jobs:
+                vessel = self._vessel(place) if place else None
+                liquid = min(more, place.in_reach(vessel.volume, end)) if vessel else 0.0
+                mixture = vessel.take(liquid) if liquid > 0 else {}
+                mixture[AIR] = mixture.get(AIR, 0) + more - liquid
+                air[id(tip)] += mixture[AIR]
+                self.world.of(tip).draw(mixture)
         await self._pump(pipette, volume, flow, part, +1, jobs)
+        short = {tip: drawn for tip, drawn in air.items() if drawn > NOTICED}
+        if meant and short:
+            their, are = ("its end is", "it") if len(short) == 1 else ("their ends are", "them")
+            high = [over[tip] for tip in short if tip in over]
+            why = f"no tube is under {are}" if not high else f"{their} {max(high):.1f} mm over the liquid" if max(high) > 0 else "there is not so much in it"
+            self.remark(f"{tips(len(short))} drew {max(short.values()):.3g} \u00b5L of air instead of liquid from {self.beliefs.called(meant)}: {why}")
 
-    async def push(self, mount: str, volume: float, flow: float, more: float = 0) -> None:
-        """`more`: uL that the plunger goes beyond, to push the last drop out."""
+    async def push(self, mount: str, volume: float, flow: float, more: float = 0, compare: bool = True) -> None:
+        """`more`: uL that the plunger goes beyond, to push the last drop out. `compare`: with what the program means."""
         pipette = self._liquid(mount)
         there = self._held(pipette)
         if volume > there + 1e-6:
             raise Refused("InvalidDispenseVolumeError", f"cannot give {volume:g} uL: there are only {there:g} uL in the tip")
-        jobs = [(tip, self._place_of(pipette, k)) for k, tip in pipette.tips.items()]
-        lost = set()
+        jobs = [(tip, self._place_of(pipette, k), self._end_of(pipette, tip)) for k, tip in pipette.tips.items()]
+        lost, meant = set(), self.beliefs.meant()
+        if compare and (wrong := self.beliefs.wrong_place(False, [place and place.resource.name for _, place, _ in jobs])):
+            self.remark(wrong)
 
         def part(less: float) -> None:
-            for tip, place in jobs:
+            for tip, place, _ in jobs:
                 for mixture in self.world.of(tip).push(less):
                     if place:
-                        self.world.vessels[place.resource.name].add(mixture)
+                        self._vessel(place).add(mixture)
                     elif sum(volume for liquid, volume in mixture.items() if liquid != AIR) > 0:
                         lost.add(tip.name)
         await self._pump(pipette, volume, flow, part, -1, jobs)
         if lost:
-            self.remark(f"{len(lost)} tips gave their liquid beside every tube and well")
-        for _, place in jobs:
-            if place and self.world.vessels[place.resource.name].volume > place.resource.max_volume + 0.01:
-                self.remark(f"{place.resource.name} holds {place.resource.max_volume:g} uL and got {self.world.vessels[place.resource.name].volume:.1f}")
+            into = f"The program gives into {self.beliefs.called(meant)}, but there" if meant else "There"
+            self.remark(f"{into} is no tube and no well under the tips: the liquid of {tips(len(lost))} is lost")
+        full = [(place, self._vessel(place).volume) for _, place, _ in jobs if place and self._vessel(place).volume > place.holds_most + SPILL]
+        if full:
+            place, volume = max(full, key=lambda one: one[1])
+            self.remark(f"A well of {self.beliefs.called([place.resource.name])} holds {place.holds_most:.0f} \u00b5L and has got {volume:.3g} \u00b5L: "
+                        f"the rest runs over the {'gel' if place.is_slot else 'rim'}")
         if more:
             await self._plunge(pipette, pipette.plunger - more / speeds.UL_PER_MM, flow / speeds.UL_PER_MM)
             pipette.ready = False
@@ -265,7 +286,7 @@ class Machine:
     async def blow_out(self, mount: str, flow: float) -> None:
         pipette = self._liquid(mount)
         if there := self._held(pipette):
-            await self.push(mount, there, flow)
+            await self.push(mount, there, flow, compare=False)
         await self._plunge(pipette, speeds.PLUNGER_BLOWOUT, flow / speeds.UL_PER_MM)
         pipette.ready = False
 
@@ -293,10 +314,15 @@ class Machine:
         """uL of liquid and air, the same in all tips: there is one plunger motor."""
         return max((pipette.plunger - speeds.PLUNGER_BOTTOM) * speeds.UL_PER_MM, 0)
 
+    @staticmethod
+    def _end_of(pipette: Pipette, tip: Tip) -> float:
+        return pipette.z + speeds.TIP_OVERLAP - tip.get_size_z()
+
     def _place_of(self, pipette: Pipette, k: int):
-        tip = pipette.tips[k]
-        end = pipette.z + speeds.TIP_OVERLAP - tip.get_size_z()
-        return self.world.under(self.x, self.y - PITCH * k, end)
+        return self.world.under(self.x, self.y - PITCH * k, self._end_of(pipette, pipette.tips[k]))
+
+    def _vessel(self, place):
+        return self.world.vessels[place.resource.name]
 
     async def _pump(self, pipette: Pipette, volume: float, flow: float, part, sign: int, jobs: list) -> None:
         begin, done = pipette.plunger, [0.0]
@@ -310,10 +336,10 @@ class Machine:
             self.vessels_changed()
         await self.clock.work(volume / flow, show, quick=True)
         part(volume - done[0])
-        for tip, place in jobs:
+        for tip, place, _ in jobs:
             tip.tracker.set_volume(round(self.world.of(tip).liquid, 6))
             if place:
-                place.resource.tracker.set_volume(round(self.world.vessels[place.resource.name].volume, 6))
+                place.resource.tracker.set_volume(round(self._vessel(place).volume, 6))
 
     async def _plunge(self, pipette: Pipette, to: float, speed: float) -> None:
         begin = pipette.plunger
