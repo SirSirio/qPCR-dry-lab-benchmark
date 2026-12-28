@@ -46,8 +46,9 @@ def say(text: str = "") -> None:
 
 
 def print_plan(done: Rehearsal, details: bool = False) -> None:
-    say(f"\n{len(done.steps)} steps, {clock_text(done.seconds)} minutes on the robot:")
-    for number, (step, commands) in enumerate(zip(done.steps, done.commands), 1):
+    first = done.lab.protocol.first_step
+    say(f"\n{len(done.steps) - 1 + first} steps, {clock_text(done.seconds)} minutes on the robot:")
+    for number, (step, commands) in enumerate(zip(done.steps, done.commands), first):
         say(f"{number:3}  {step.text}  ({len(commands)} small command{'s' * (len(commands) != 1)})")
     for text in dict.fromkeys(said["text"] for said in done.collisions):
         say(f"COLLISION: {text}")
@@ -122,6 +123,7 @@ class Show:
         lab.steps = OwnSteps(LabOfSteps(self.clock), done.steps, done.commands, ending=ending)
         lab.say = say
         self.desk = Desk(self.clock, lab.steps)
+        self.desk.first = self.protocol.first_step
         self.desk.in_the_tips = lambda: report.in_the_tips(lab)
         return lab
 

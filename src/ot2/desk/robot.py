@@ -1,13 +1,13 @@
 """The process with the robot in it: one gel run in the 3D lab, for the page that prepares it.
 
-It starts before somebody needs it and warms up: Python reads its files, and the shapes of the last deck are worked out. "go" tries the run out in no
-time, and only if nothing is wrong it opens the 3D lab. There the run begins by itself, when a browser shows the picture.
+It starts before somebody needs it, so that Python has read its files. "try" tries a run out ahead, while the person still looks at the page. "go"
+tries it out, too, if that was not done, and only if nothing is wrong it opens the 3D lab. There the run begins by itself, when a browser shows the picture.
 
 Every question gets the same answer, see `as_data`. The questions have a token, as other programs of this computer could ask, too.
 """
 
 import asyncio
-import dataclasses
+import json
 import sys
 import traceback
 
@@ -22,7 +22,9 @@ class Robot:
         self._state, self._text = "none", ""
         self._show = self._done = None              # the 3D lab, and what the trial run has found
         self._run: asyncio.Task | None = None
-        self._warm = asyncio.create_task(asyncio.to_thread(_warm_up))
+        self._ready = asyncio.create_task(asyncio.to_thread(_read_files))
+        self._trial: Trial | None = None
+        self._ahead: asyncio.Task | None = None
 
     async def handle(self, message: dict, session: dict) -> dict:
         if message.pop("token", None) != self._token:
@@ -30,6 +32,10 @@ class Robot:
         if message["op"] == "go" and self._run is None:
             self._state, self._text = "starting", "The robot gets ready."
             self._run = asyncio.create_task(self._go(message["choices"]))
+        elif message["op"] == "try" and self._run is None:
+            if self._ahead:
+                self._ahead.cancel()
+            self._ahead = asyncio.create_task(self._try(message["choices"]))
         elif message["op"] == "stop":
             await self.stop()
         return self.as_data()
@@ -44,7 +50,8 @@ class Robot:
         step = begun[-1] if begun else 0            # step 0 of the lab is "Switch on", which is no step of the plan
         state = "ready" if desk.run == "waiting" else "paused" if desk.run == "running" and clock.paused else desk.run
         text = {"ready": READY_TEXT, "finished": desk.message or "Done. The gels are loaded.", "failed": desk.message}.get(state) or steps[step].text
-        return told | {"state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": max(0.0, self._done.seconds - clock.time)}
+        left = max(0.0, self._done.seconds - clock.time)
+        return told | {"state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left}
 
     async def stop(self) -> None:
         """At once. The page in the browser keeps its last picture."""
@@ -58,9 +65,23 @@ class Robot:
         where = f"in step {now['step']} of {steps}" if now["step"] else "before its first step"
         self._state, self._text = "none", f"The run was stopped {where}. Its samples and tips are as the robot left them: used tips count as used."
 
+    async def _try(self, told: dict) -> "Trial":
+        """The trial run with these choices and with the tips as they are now. One that was done already counts, and one that is of no use any more
+        ends: two at once are not possible, as each takes the protocol over."""
+        await self._ready
+        trial = Trial(told, self._tips_file)
+        if self._trial and self._trial.key == trial.key:
+            trial = self._trial
+        else:
+            before, self._trial = self._trial, trial
+            trial.begin(after=before)
+        await asyncio.shield(trial.task)
+        return trial
+
     async def _go(self, choices: dict) -> None:
+        if self._ahead:
+            self._ahead.cancel()
         try:
-            await self._warm
             await self._try_and_show(choices)
         except Exception as error:
             traceback.print_exc()
@@ -68,14 +89,10 @@ class Robot:
 
     async def _try_and_show(self, told: dict) -> None:
         from ..clock import AUTO
-        from ..gels.in_lab import Gels
-        from ..gels.tips import Tips
-        from ..lab import rehearse
-        protocol = Gels(Tips.load(self._tips_file))
-        choices = protocol.Choices(**told)
         self._text = "The robot tries the run out in no time, to see whether it would touch something."
-        # in a thread, so that this process goes on answering
-        done = self._done = await asyncio.to_thread(lambda: asyncio.run(rehearse(protocol, choices, like=_warm_up.lab)))
+        trial = await self._try(told)
+        protocol, choices, done = trial.protocol, trial.choices, trial.task.result()
+        self._done = done
         if found := [said["text"] for said in done.collisions] or [done.broken][:bool(done.broken)] or [f"{text}." for text in done.wrong]:
             self._state = "failed"
             self._text = f"The robot has not begun. It tried the run out, and something goes wrong: {found[0]}"
@@ -105,17 +122,47 @@ def _gel_run(protocol, choices, speed):
     return GelRun(protocol, choices, speed, None, details=False)
 
 
-def _warm_up() -> None:
-    """All that takes long and does not depend on the choices."""
-    from .. import run                              # noqa: F401  and with it the viewer
-    from ..gels.in_lab import Gels
-    from ..lab import rehearse
-    protocol = Gels()
-    done = asyncio.run(rehearse(protocol, dataclasses.replace(protocol.Choices(), strips=12)))
-    _warm_up.lab = done.lab                         # with the shapes of all things that can stand on the deck
+class Trial:
+    """One run in no time, in a thread, so that this process goes on answering."""
+
+    def __init__(self, told: dict, tips_file: str):
+        from ..gels.in_lab import Gels
+        from ..gels.tips import Tips
+        tips = Tips.load(tips_file)
+        self.key = json.dumps([told, tips.gone(10), tips.gone(11)], sort_keys=True)
+        self.protocol = Gels(tips)
+        self.choices = self.protocol.Choices(**told)
+        self._clock = _clock()
+        self.task: asyncio.Task | None = None
+
+    def begin(self, after: "Trial | None") -> None:
+        self.task = asyncio.create_task(self._work(after))
+
+    async def _work(self, after: "Trial | None"):
+        from ..lab import rehearse
+        like = None
+        if after:
+            after._clock.enough = True
+            before, = await asyncio.gather(after.task, return_exceptions=True)
+            like = getattr(before, "lab", None)         # the shapes that both have need not be worked out again
+        return await asyncio.to_thread(lambda: asyncio.run(rehearse(self.protocol, self.choices, like=like, clock=self._clock)))
 
 
-_warm_up.lab = None
+def _clock():
+    from ..clock import NoClock
+
+    class Breakable(NoClock):
+        enough = False
+
+        async def work(self, *arguments, **more) -> None:
+            if self.enough:
+                raise RuntimeError("nobody needs this trial run any more")
+            await super().work(*arguments, **more)
+    return Breakable()
+
+
+def _read_files() -> None:
+    from .. import run                              # noqa: F401  and with it PyLabRobot, the viewer and the protocol
 
 
 async def main(told: dict) -> None:

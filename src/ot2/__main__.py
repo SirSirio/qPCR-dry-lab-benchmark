@@ -1,4 +1,4 @@
-"""The Opentrons OT-2 as a digital model. Without more words it opens the page on which one prepares a gel run (desk/). With words it shows a protocol:
+"""The Opentrons OT-2 as a digital model. Without more words it opens the page that prepares a gel run (desk/). With words it shows a protocol:
 
     python -m src.ot2
     python -m src.ot2 list

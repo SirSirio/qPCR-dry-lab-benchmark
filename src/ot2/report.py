@@ -15,7 +15,7 @@ def table(lab) -> list[dict]:
     rows: dict[str, list] = {}
     for name, vessel in lab.world.vessels.items():
         if vessel.volume >= SEEN:
-            rows.setdefault(lab.protocol.thing(name), []).append(vessel)
+            rows.setdefault(lab.protocol.in_table(name), []).append(vessel)
     found = []
     for thing, vessels in rows.items():
         volumes = [vessel.volume for vessel in vessels]

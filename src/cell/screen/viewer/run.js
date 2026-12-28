@@ -47,7 +47,7 @@ const WORDS = {
   leave_title: "Stop this run?",
   leave_text: "The robot stops where it is, and this run cannot go on later.",
   leave_no: "No, go on",
-  leave_yes: "Stop and start a new one",
+  leave_yes: "Stop this run",
   light: "Done, light touch", // a step with `notes`: something that is worth a look, and no warning
 };
 const say = (key) => run?.words?.[key] ?? WORDS[key];
@@ -144,6 +144,9 @@ function place() {
   return [begun, "Step"];
 }
 
+// The first step in the list has the number 1, or another one: 0, if it only gets the machine ready (`first` in the state).
+const numberOf = (k) => k + (run.first ?? 1);
+
 // Lab time against real time. A jump over a sleep is no speed: then it begins to count again.
 let times = [];
 function drawRealSpeed(going) {
@@ -178,7 +181,7 @@ function drawBar() {
   const [at, word] = place();
   const now = run.steps[at];
   const others = run.steps.filter((s) => s.status === "running").length - 1;
-  $("lab-current-label").textContent = now ? `${word} ${at + 1} of ${run.steps.length}${others > 0 ? ` (and ${others} more)` : ""}` : "Step";
+  $("lab-current-label").textContent = now ? `${word} ${numberOf(at)} of ${numberOf(run.steps.length - 1)}${others > 0 ? ` (and ${others} more)` : ""}` : "Step";
   $("lab-current").textContent = $("lab-current").title = now ? now.text : "Not started";
   $("lab-doing").hidden = !run.doing;
   $("lab-doing").textContent = $("lab-doing").title = run.doing ?? "";
@@ -187,10 +190,10 @@ function drawBar() {
   $("lab-hint-click").textContent = say("hint");
   $("lab-state").dataset.state = run.run;
   const target = going ? run.steps.findIndex((s) => s.target) : -1;
-  $("lab-state").lastElementChild.textContent = preparing() ? "Preparing" : target >= 0 ? `To step ${target + 1}` : (STATE[run.run] ?? run.run);
+  $("lab-state").lastElementChild.textContent = preparing() ? "Preparing" : target >= 0 ? `To step ${numberOf(target)}` : (STATE[run.run] ?? run.run);
   if (at !== current) {
     current = at;
-    if (now) announcer.textContent = `${word} ${at + 1}: ${now.text}`;
+    if (now) announcer.textContent = `${word} ${numberOf(at)}: ${now.text}`;
     return true;
   }
   return false;
@@ -229,13 +232,13 @@ function drawList(moved) {
       // Of a step that has not come, only the circle is seen. The word is there for people who cannot see it.
       const quiet = word === "Waiting" ? ' class="lab-sr-only"' : "";
       return `<li${quiet ? ' class="lab-quiet"' : ""}><button class="lab-step" type="button" data-key="step-${s.id}" data-id="${s.id}" aria-expanded="${s.id === selected}"${k === current ? ' aria-current="step"' : ""}>
-        <span class="lab-num">${k + 1}</span><span class="lab-label">${esc(s.text)}</span>
+        <span class="lab-num">${numberOf(k)}</span><span class="lab-label">${esc(s.text)}</span>
         <span class="lab-status" data-status="${look}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><span${quiet}>${word}</span></span></button>${s.id === selected ? details(s) : ""}</li>`;
     })
     .join("");
   if (run.ending) list.insertAdjacentHTML("beforeend", `<li class="lab-note">${esc(run.ending)}</li>`);
-  const over = run.steps.filter((s) => s.status === "done" || s.status === "warning").length;
-  $("lab-progress").textContent = `${over} of ${run.steps.length} done`;
+  const over = run.steps.filter((s, k) => numberOf(k) > 0 && (s.status === "done" || s.status === "warning")).length;
+  $("lab-progress").textContent = `${over} of ${numberOf(run.steps.length - 1)} done`;
   $("lab-progress").title = run.note ? "" : say("list_title");
   $("lab-note").hidden = !run.note;
   $("lab-note").textContent = run.note;

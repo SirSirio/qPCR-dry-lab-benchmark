@@ -9,6 +9,7 @@ import itertools
 import json
 import pathlib
 import threading
+import time
 from dataclasses import dataclass, field
 
 from ..gels.plan import Choices, make_plan, read_choices
@@ -18,6 +19,7 @@ from .runs import Gone, RobotProcess
 SLOTS = {str(slot): slot for slot in (STRIP_TIPS, SINGLE_TIPS)}
 LOOK = 0.25             # real seconds between two questions to the robot
 LIVE = ("starting", "ready", "running", "paused")
+TO_THE_PICTURE, TRIAL_FOR_A_STRIP = 6, 0.5          # real seconds from Start, about, on the owner's laptop
 
 
 class Refused(Exception):
@@ -38,10 +40,15 @@ class Run:
     step: int = 0
     of: int = 0
     seconds_left: float | None = None       # of the robot's time
+    plan: dict | None = None        # what this run does, also when the tips and the choices on the page have changed since
+    ended: str | None = None        # 2026-12-29T10:42
+    begins_at: float = 0.0          # when the 3D picture will be there, about: `time.monotonic()`
     number: int = field(default_factory=itertools.count(1).__next__)
 
     def as_data(self) -> dict:
-        return dict(vars(self))
+        """`starts_in`: seconds until the 3D picture is there, about."""
+        told = dict(vars(self))
+        return told | {"starts_in": max(1, round(told.pop("begins_at") - time.monotonic())) if self.state == "starting" else None}
 
 
 class Desk:
@@ -57,6 +64,8 @@ class Desk:
         self._last = self._read_last()
         self._closed = threading.Event()
         self._next = self._get_one_ready()
+        self._tried = None                                  # what the robot that waits has tried out, see `_now`
+        threading.Thread(target=self._try_ahead, daemon=True, name="trial runs").start()
 
     # ---- the plan
 
@@ -107,7 +116,9 @@ class Desk:
             self._write_last()
             self._racks_before.clear()
             before, self._robot = self._robot, None
-            run = self._run = Run("starting", "The robot gets ready.", plan["choices"], of=len(plan["steps"]))
+            tried = self._tried == self._now()
+            wait = TO_THE_PICTURE + (0 if tried else TRIAL_FOR_A_STRIP * plan["choices"]["strips"])
+            run = self._run = Run("starting", "The robot gets ready.", plan["choices"], of=len(plan["steps"]), plan=plan, begins_at=time.monotonic() + wait)
         threading.Thread(target=self._go, args=(run, before), daemon=True, name="gel run").start()
         return {"ok": True, "run": run.as_data()}
 
@@ -173,17 +184,40 @@ class Desk:
 
     def _take(self, run: Run, told: dict) -> None:
         """What the robot said last. Nobody reads a half of it: the page gets a copy, and one that is a moment old does no harm."""
-        before = run.state
+        over = told["state"] != run.state and told["state"] in ("finished", "failed", "none")
+        if over:
+            run.ended = clock_now()                         # first, so that nobody sees an end without its time
         run.text, run.viewer, run.step, run.seconds_left, run.state = (told[name] for name in ("text", "viewer", "step", "seconds_left", "state"))
-        if run.state != before and run.state in ("finished", "failed", "none"):
+        if over:
             self.say(run.text)
 
     def _broken(self, run: Run, text: str) -> None:
         if not self._closed.is_set():
-            run.text, run.viewer, run.state = f"{text} The tips that it has taken count as used.", None, "failed"
+            run.text, run.viewer, run.ended, run.state = f"{text} The tips that it has taken count as used.", None, clock_now(), "failed"
             self.say(run.text)
 
     # ---- robots that wait
+
+    def _try_ahead(self) -> None:
+        """The robot that waits tries out what the page shows, as soon as nobody has changed it for a moment. So it is done when Start is pressed."""
+        before = None
+        while not self._closed.wait(LOOK):
+            future = self._next
+            if self._run.state in LIVE or not future.done() or future.exception():
+                continue
+            robot = future.result()
+            try:
+                now = self._now()
+                if now == before != self._tried and make_plan(self._last, self._tips()).ready:
+                    robot.ask("try", choices=vars(self._last))
+                    self._tried = now
+                before = now
+            except (Refused, Gone, RuntimeError):
+                pass                                        # Start will meet the same trouble, and say it
+
+    def _now(self) -> tuple:
+        """What a trial run depends on."""
+        return self._next, self._last, *(tuple(self._tips().gone(slot)) for slot in SLOTS.values())
 
     def _get_one_ready(self) -> concurrent.futures.Future:
         """Not with a ThreadPoolExecutor: Python would wait for it at the end."""
@@ -240,6 +274,10 @@ class Desk:
     def _write_last(self) -> None:
         self.folder.mkdir(parents=True, exist_ok=True)
         (self.folder / "last.json").write_text(json.dumps(vars(self._last)), encoding="utf-8")
+
+
+def clock_now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M")
 
 
 def as_words(choices: dict) -> dict[str, str]:

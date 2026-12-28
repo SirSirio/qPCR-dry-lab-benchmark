@@ -33,7 +33,7 @@ class RobotProcess:
             raise
 
     def ask(self, op: str, **more) -> dict:
-        """How the run goes, see `Robot.as_data` there. `op`: go, how, stop."""
+        """How the run goes, see `Robot.as_data` there. `op`: try, go, how, stop."""
         with self._lock:
             try:
                 self._socket.sendall(json.dumps({"op": op, "token": self._token, **more}).encode() + b"\n")

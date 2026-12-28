@@ -167,6 +167,8 @@ def test_the_one_command_works_from_any_folder(tmp_path):
         """As the owner types it, in PowerShell."""
         return subprocess.run(["powershell", "-NoProfile", "-Command", f"& '{ROOT / 'gel.cmd'}' {choices}; exit $LASTEXITCODE"], cwd=tmp_path,
                               capture_output=True, text=True, timeout=60)
-    assert "--strips" in start("--help").stdout
-    wrong = start("--stripes 3")
+    assert "--strips" in start("original --help").stdout
+    wrong = start("original --stripes 3")
     assert wrong.returncode == 2 and "Did you mean --strips?" in wrong.stderr, "what one types behind it goes to the protocol"
+    old_habit = start("--strips 3")
+    assert old_habit.returncode == 2 and "gel.cmd original --strips" in old_habit.stderr, "without words it opens a page, and that has the choices"

@@ -80,6 +80,7 @@ class Desk:
         self.started = asyncio.Event()
         self.loop = asyncio.get_running_loop()
         self.home = ""                                  # the address of the page that prepares a run, if there is one: "New gel run" goes there
+        self.first = 1                                  # number of the first step in the list
         self.begins = False                             # somebody has pressed Start already: the run begins as soon as its picture is there
         self.leave = None                               # a coroutine function that ends the run at once, for who goes back to that page
 
@@ -88,7 +89,8 @@ class Desk:
 
     def short_state(self) -> dict:
         return {"run": self.run, "message": self.message, "paused": self.clock.paused, "speed": self.clock.speed, "time": self.clock.time,
-                "doing": self.steps.doing(), "tips": self.in_the_tips(), "table": self.table, "home": self.home, "begins": self.begins}
+                "doing": self.steps.doing(), "tips": self.in_the_tips(), "table": self.table, "home": self.home, "begins": self.begins,
+                "first": self.first}
 
     def order_from_a_thread(self, order: dict) -> str:
         """Why it was not done, or nothing."""

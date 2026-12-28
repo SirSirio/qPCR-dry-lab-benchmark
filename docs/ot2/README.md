@@ -14,16 +14,28 @@ Open Windows PowerShell in the main folder of the repository (`27. PCR Agent Lab
 .claude\worktrees\30-ot2-lab\gel.cmd
 ```
 
-The program first tries the protocol out once, without waiting. After six to eight seconds PyLabRobot's 3D viewer opens in your browser. Press **Play**.
-What the protocol prints comes in the terminal while the robot works. **Ctrl-C** in the terminal ends the program.
+A page opens in your browser: **Prepare a gel run**.
 
-Choices of the protocol stand behind it:
+1. Choose: how many strips, how much, with loading buffer or not, which ladders. The page shows which sample goes into which well.
+2. Put on the deck what the list says. The page knows which tips were used in the runs before. After you have put in a new rack, press **New rack is in**.
+3. Press **Start**. The robot first tries the run out in no time. If it would touch something, or draw air, the page says so and nothing starts. Otherwise the
+   3D lab opens in the same tab after about six seconds, and the robot begins by itself.
+4. **New gel run** in the 3D lab leads back to the page. In the middle of a run it asks first; then that run is over, and the tips that it took stay used.
+
+You can close the browser: the run goes on, and the address in the terminal leads back to it. **Ctrl-C** in the terminal ends the program and the run.
+This is the better protocol (`src/ot2/gels`): the samples lie in the gel in the order of the numbers on your racks.
+
+**Your original**, copied faithfully, with **Play** and without the page. Choices of the protocol stand behind it:
 
 ```powershell
-.claude\worktrees\30-ot2-lab\gel.cmd --strips 12
-.claude\worktrees\30-ot2-lab\gel.cmd --strips 3 --no-loading-buffer
-.claude\worktrees\30-ot2-lab\gel.cmd --help                    # all choices
+.claude\worktrees\30-ot2-lab\gel.cmd original
+.claude\worktrees\30-ot2-lab\gel.cmd original --strips 12
+.claude\worktrees\30-ot2-lab\gel.cmd original --strips 3 --no-loading-buffer
+.claude\worktrees\30-ot2-lab\gel.cmd original --help                    # all choices
 ```
+
+It first tries the protocol out, too. After six to eight seconds PyLabRobot's 3D viewer opens in your browser. Press **Play**. What the protocol prints
+comes in the terminal while the robot works.
 
 Without a picture, only text: steps, collisions, and what is where at the end. For this go into the folder of the lab first:
 
@@ -31,6 +43,7 @@ Without a picture, only text: steps, collisions, and what is where at the end. F
 cd .claude\worktrees\30-ot2-lab
 ..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel
 ..\..\..\.venv-cell\Scripts\python -m src.ot2 run gel --details    # the same, with the numbers of all light touches
+..\..\..\.venv-cell\Scripts\python -m src.ot2 run gels --strips 6   # the better protocol
 cd ..\..\..
 ```
 
@@ -103,9 +116,11 @@ middle of its tube.
 
 ## For whoever changes something
 
-- `src/ot2/`: `lab.py` puts all together, `run.py` shows it, `gel.py` tells the lab what it must know about the protocol. `machine.py` is the robot's body,
-  `robot.py` its network answers, `world.py` the true deck, `beliefs.py` what the program thinks. `clearance.py` is the check, with the shapes from `heights.py`
-  and the sentences from `remarks.py`. `report.py` is what is where, `show.py` the picture. The run panel, the look and the reports are those of the other
-  lab (`src/cell/screen`, `src/plr_look`, `src/plr_collisions`).
+- `src/ot2/`: `lab.py` puts all together, `run.py` shows it. `gel.py` and `gels/in_lab.py` tell the lab what it must know about the two protocols.
+  `machine.py` is the robot's body, `robot.py` its network answers, `world.py` the true deck, `beliefs.py` what the program thinks. `clearance.py` is the
+  check, with the shapes from `heights.py` and the sentences from `remarks.py`. `report.py` is what is where, `show.py` the picture, `panel.py` what the
+  buttons in the 3D lab do. The run panel, the look and the reports are those of the other lab (`src/cell/screen`, `src/plr_look`, `src/plr_collisions`).
+- `src/ot2/desk/`: the page that prepares a run, and its server. `src/ot2/gels/`: the better protocol, its plan and the memory of the tips.
+  What is remembered stands in `runs/ot2`: `tips.json` and `last.json`.
 - After a 3D model has changed: `..\..\..\.venv-cell\Scripts\python -m src.ot2.shapes` (needs Node.js), so that the check knows the new shape. A test reminds you.
 - Tests: `..\..\..\.venv-cell\Scripts\python -m pytest tests_cell\test_ot2_lab.py` (also `_run`, `_clearance` and `_wrong_places`).

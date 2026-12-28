@@ -32,6 +32,7 @@ class Gel:
     name = "gel"
     title = "Load PCR samples into gels"
     about = "8-tube strips are mixed with loading buffer and loaded into agarose gels, with DNA ladders beside them"
+    first_step = 1                                  # number of the first step in the list
     pipettes = {"left": "p20_multi_gen2"}
     also_there = {"right": "p300_multi_gen2"}       # hangs on the real robot, and the protocol does not use it: only in the picture
     short = {"num_PCR_strips": "strips", "Loading_Buffer": "loading-buffer", "sample_volume": "volume"}      # shorter names on the command line
@@ -129,6 +130,14 @@ class Gel:
             if found := re.match(pattern, name):
                 return text.format(*(part.replace("_", " ") for part in found.groups()))
         return name.replace("_", " ")
+
+    def one(self, name: str) -> str:
+        """The same for a single tube or well, for the window about it."""
+        return self.thing(name)
+
+    def in_table(self, name: str) -> str:
+        """The same for the table at the end: what has the same name there stands in one row."""
+        return self.thing(name)
 
     def what_is(self, name: str) -> str:
         """One sentence about it, for the info window."""

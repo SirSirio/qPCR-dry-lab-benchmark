@@ -1,5 +1,6 @@
 """From Start on the page to the end of the run in the 3D lab, and back: with the real program and its real processes, without a browser."""
 
+import asyncio
 import ctypes
 import json
 import os
@@ -13,6 +14,9 @@ import urllib.request
 
 import pytest
 
+from src.ot2.desk.robot import Robot
+from src.ot2.gels import table
+from src.ot2.gels.plan import Choices
 from src.ot2.gels.tips import Tips
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -95,6 +99,8 @@ def test_two_runs_one_after_the_other(program, tmp_path):
     assert state["begins"] and state["home"] == f"{program.url}/?key={program.key}" and state["words"]["home"] == "New gel run"
     assert [step["text"] for step in state["steps"][1:]] == [step["text"] for step in plan["steps"]], "the 3D lab does what the page has shown"
     there = json.loads(urllib.request.urlopen(f"{lab}/run/about.json", timeout=10).read())
+    titles = [one["title"] for one in there.values()]
+    assert "Gel 1, line 1, well 2: sample 2" in titles and "Strip 2, sample 16" in titles, "a click on a tube or a well says whose it is"
     assert ["Tips left", "88 of 96"] in there["tiprack_20_main"]["facts"], "the used tips are not in the picture"
     assert program.tips().gone(11) == [], "the trial run takes no real tips"
     program.ask("run/order", {"type": "speed", "value": 200}, url=lab)
@@ -102,7 +108,7 @@ def test_two_runs_one_after_the_other(program, tmp_path):
     run = program.until("finished")
     assert run["step"] == run["of"] == len(plan["steps"]) and run["seconds_left"] == 0 and is_there(lab)
     rows = {row["thing"]: row for row in program.ask("run/state.json", url=lab)["table"]}
-    assert (rows["gel 1, line 1"]["count"], rows["gel 1, line 1"]["volume"]) == (16, "6")
+    assert (rows["gel 1, line 1, samples"]["count"], rows["gel 1, line 1, samples"]["volume"]) == (16, "6")
     for slot, names in plan["tips"].items():
         assert set(program.tips().gone(int(slot))) == {*names["used"], *names["now"]}
     second = program.start(**choices)
@@ -126,6 +132,23 @@ def test_a_run_that_is_left_in_the_middle(program):
     assert run["state"] == "none" and "stopped in step 1" in run["text"], "who comes back sees it at once"
     assert program.tips().gone(11) == ["H12"] and program.tips().gone(10) == []
     assert program.start(strips=2)
+
+
+def test_what_the_trial_run_finds_comes_before_anything_opens(tmp_path, monkeypatch):
+    monkeypatch.setattr(table, "GEL_HEIGHT", table.GEL_HEIGHT - 6)
+
+    async def go() -> dict:
+        robot = Robot({"token": "t", "tips": str(tmp_path / "tips.json"), "home": ""})
+        with pytest.raises(PermissionError):
+            await robot.handle({"op": "how", "token": "x"}, {})
+        said = await robot.handle({"op": "go", "token": "t", "choices": vars(Choices(strips=2))}, {})
+        while said["state"] == "starting":
+            await asyncio.sleep(0.05)
+            said = await robot.handle({"op": "how", "token": "t"}, {})
+        return said
+    said = asyncio.run(go())
+    assert said["state"] == "failed" and said["viewer"] is None and "has not begun" in said["text"] and "into gel 1" in said["text"], said
+    assert not (tmp_path / "tips.json").exists()
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="consoles and jobs of Windows")

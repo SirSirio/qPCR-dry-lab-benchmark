@@ -3,7 +3,7 @@
     GET  /?key=...              the page. Its key comes back as a cookie, so the page itself never has to think of it
     GET  /page/NAME             a file of the page
     GET  /plan?strips=6&...     the plan of a run as JSON (gels/plan.py, `Plan.to_json`). Without choices: for the last ones
-    GET  /run.json              how the run goes: {"state", "text", "viewer", "step", "of", "seconds_left", "choices"}
+    GET  /run.json              how the run goes: {"state", "text", "viewer", "step", "of", "seconds_left", "starts_in", "ended", "choices", "plan"}
     POST /start {choices}       -> {"ok": true}, or 409 {"error", "field"}
     POST /stop                  the run ends where it is -> as /run.json
     POST /new_rack {"slot": "10"}, /old_rack {"slot": "10"}     -> the plan with the tips as they are now
@@ -14,7 +14,6 @@ What cannot be done: 400 or 409 with {"error": plain words, "field": the choice 
 import http.cookies
 import http.server
 import json
-import mimetypes
 import pathlib
 import secrets
 import threading
@@ -27,7 +26,8 @@ HERE = pathlib.Path(__file__).parent
 PAGE, STUB = HERE / "page", HERE / "stub.html"          # the stub stands in for a page that is not there
 OWN_NAMES = {"127.0.0.1", "localhost"}
 LONGEST_ORDER, READ_AT_MOST = 10_000, 65_536            # bytes
-KINDS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json"}
+KINDS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
+         ".woff2": "font/woff2"}                        # not from Windows: its list sometimes says text/plain, and then a browser refuses modules
 NO_KEY = "This page needs its whole address, with the key at its end, as it stands in the terminal."
 
 
@@ -141,14 +141,14 @@ def _handler(web: Web) -> type:
         def file(self, file: pathlib.Path, more: dict | None = None) -> None:
             if not file.is_file():
                 return self.answer(404)
-            self.answer(200, file.read_bytes(), KINDS.get(file.suffix) or mimetypes.guess_type(file.name)[0], more)
+            self.answer(200, file.read_bytes(), KINDS[file.suffix], more)
 
         def answer(self, status: int, body: bytes = b"", kind: str = "text/plain", more: dict | None = None) -> None:
             self.send_response(status)
-            text = kind.startswith("text/") or kind == "application/json"
-            for name, value in {"Content-Type": f"{kind}; charset=utf-8" if text else kind, "Content-Length": str(len(body)), "Cache-Control": "no-store",
-                                "X-Frame-Options": "DENY", "Content-Security-Policy": "frame-ancestors 'none'", "Referrer-Policy": "no-referrer",
-                                **(more or {})}.items():
+            letters = "; charset=utf-8" if kind.startswith("text/") or kind == "application/json" else ""
+            always = {"Cache-Control": "no-store", "X-Frame-Options": "DENY", "Content-Security-Policy": "frame-ancestors 'none'",
+                      "Referrer-Policy": "no-referrer"}
+            for name, value in {"Content-Type": kind + letters, "Content-Length": str(len(body)), **always, **(more or {})}.items():
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(body)

@@ -96,7 +96,8 @@ def about(lab) -> dict[str, dict]:
     for place in world.places:
         name = place.resource.name
         inside = world.vessels[name].liquids
-        told[name] = {"title": protocol.thing(name)[0].upper() + protocol.thing(name)[1:], "product": "", "now": "", "lines": [],
+        title = protocol.one(name)
+        told[name] = {"title": title[0].upper() + title[1:], "product": "", "now": "", "lines": [],
                       "about": protocol.what_is(name), "facts": [["Holds", _mixture(inside, protocol)]]}
     for rack in world.racks:
         left = sum(spot.tip is not None for spot in rack.get_all_items())

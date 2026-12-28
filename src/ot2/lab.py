@@ -149,9 +149,10 @@ class Rehearsal:
         return list(first.values())
 
 
-async def rehearse(protocol, choices, check: bool = True, like: Lab | None = None) -> Rehearsal:
-    """The whole protocol in no time, in a lab of its own. A collision does not end it: so all of them are found. `like`: see Lab."""
-    lab = Lab(protocol, choices, NoClock(), check, like)
+async def rehearse(protocol, choices, check: bool = True, like: Lab | None = None, clock: NoClock | None = None) -> Rehearsal:
+    """The whole protocol in no time, in a lab of its own. A collision does not end it: so all of them are found. `like`: see Lab.
+    `clock`: one that can end it early."""
+    lab = Lab(protocol, choices, clock or NoClock(), check, like)
     if lab.watch:
         lab.watch.stop_at_collision = False
     broken = ""

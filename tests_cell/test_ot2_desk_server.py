@@ -114,7 +114,7 @@ def going(desk, page):
 def test_the_page_and_its_files(page):
     assert page.open() == "<h1>Prepare</h1>" and "HttpOnly" in page.headers["Set-Cookie"] and "SameSite=Strict" in page.headers["Set-Cookie"]
     assert page.get("/page/draw.js") == (200, "draw()") and page.headers["Content-Type"].startswith("text/javascript")
-    assert page.get("/page/../desk.json")[0] == page.get("/page/%2e%2e/tips.json")[0] == page.get("/page/nothing.js")[0] == page.get("/other")[0] == 404
+    assert [page.get(path)[0] for path in ("/page/../desk.json", "/page/%2e%2e/tips.json", "/page/nothing.js", "/other")] == [404] * 4
 
 
 def test_only_the_page_of_this_program_may_ask(page):
@@ -165,9 +165,11 @@ def test_a_broken_memory_of_the_tips_can_be_repaired_from_the_page(desk, page):
 # ---- the run
 
 def test_start_goes_on_to_the_robot_and_back(desk, page):
-    status, told = page.post("/start", choices={"strips": 3, "in_tube": 10, "to_load": 6, "buffer": "mix", "ladders": {"1-1": "none", "1-2": "ladder_2"}})
+    choices = {"strips": 3, "in_tube": 10, "to_load": 6, "buffer": "mix", "ladders": {"1-1": "none", "1-2": "ladder_2"}}
+    status, told = page.post("/start", choices=choices)
     assert status == 200 and told["ok"] and told["run"]["state"] == "starting"
     run, robot = page.until("starting"), desk.robots[0]
+    assert run["starts_in"] >= 1 and run["ended"] is None and run["plan"]["choices"]["ladders"]["1-2"] == "ladder_2"
     assert run["of"] == len(page.get("/plan")[1]["steps"]) and run["viewer"] is None
     end = time.monotonic() + 5
     while "go" not in dict(robot.asked):
@@ -181,7 +183,10 @@ def test_start_goes_on_to_the_robot_and_back(desk, page):
     assert page.post("/start", strips=2) == (409, {"error": "A run goes on already.", "field": None})
     assert page.post("/new_rack", slot="10")[0] == 409, "the robot takes its tips from it"
     robot.now("finished", "Done. The gels are loaded.", step=4)
-    assert page.until("finished")["viewer"] == "http://there" and not robot.ended, "one can still look at the gels"
+    run = page.until("finished")
+    assert run["viewer"] == "http://there" and not robot.ended, "one can still look at the gels"
+    assert page.get("/plan?strips=5")[1]["choices"]["strips"] == 5 and page.get("/run.json")[1]["plan"]["choices"]["strips"] == 3, "for the gel map"
+    assert run["ended"].startswith("20")
     assert page.post("/start", strips=2)[0] == 200
     end = time.monotonic() + 5
     while not robot.ended:
@@ -235,3 +240,15 @@ def test_the_last_choices_are_remembered(desk, page, tmp_path):
     again = Desk(tmp_path, Paper)
     assert again.plan()["choices"]["strips"] == 6, "a file that nobody can read is no reason to stop"
     again.close()
+
+
+def test_what_the_page_shows_is_tried_out_ahead(desk, page):
+    page.get("/plan?strips=4")
+    end = time.monotonic() + 5
+    while not [more for op, more in desk.robots[0].asked if op == "try" and more["choices"]["strips"] == 4]:
+        assert time.monotonic() < end, "so Start need not wait for it"
+        time.sleep(0.02)
+    tried = len(desk.robots[0].asked)
+    page.get("/plan?strips=1")
+    time.sleep(0.8)
+    assert len(desk.robots[0].asked) == tried, "nothing is tried again, and nothing that cannot run"

@@ -10,7 +10,9 @@ from src.plr_models.gel_parts import build_deck
 
 from ..gel import Gel
 from .load import take_out_used_tips
-from .plan import LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, Choices, Plan, make_plan
+from .plan import (LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, Choices, Plan, gels_for, make_plan, number_of, place_of,
+                   samples_of)
+from .table import from_the_back, wells_of
 from .tips import Tips
 
 
@@ -20,6 +22,7 @@ class Gels(Gel):
     name = "gels"
     title = "Load samples into gels, in the order of the numbers on the racks"
     about = "2 to 12 strips of 8 samples, with or without loading buffer and ladders. The better one of the two"
+    first_step = 0                                      # switching the robot on, which is no step of the plan
     known = []                                          # no contact is excused here
     Choices = Choices
     short = {"in_tube": "in-tube", "to_load": "to-load"}
@@ -27,6 +30,7 @@ class Gels(Gel):
     def __init__(self, tips: Tips | None = None):
         self.module = importlib.import_module("src.ot2.gels.load")
         self.tips, self.remember = tips or Tips(), False
+        self._ones: dict[str, str] = {}                 # name of a tube or well -> which sample is in it, in words
 
     def plan(self, choices: Choices) -> Plan:
         return make_plan(choices, self.tips)
@@ -75,7 +79,18 @@ class Gels(Gel):
             tube = deck.get_resource(name)
             tube.tracker.set_volume(volume) if volume else tube.unassign()
         take_out_used_tips(deck, self.tips)
+        self._name_each(deck, plan)
         return deck
+
+    def _name_each(self, deck: OTDeck, plan: Plan) -> None:
+        loaded = {place_of(sample) for strip in range(1, plan.choices.strips + 1) for sample in samples_of(strip)}
+        for strip in range(1, plan.choices.strips + 1):
+            tubes = reversed(from_the_back(deck.get_resource(f"PCR_strip_{strip}"), deck))
+            self._ones |= {tube.name: f"strip {strip}, sample {sample}" for tube, sample in zip(tubes, samples_of(strip))}
+        for gel, line in LINES[:2 * gels_for(plan.choices.strips)]:
+            for number, well in enumerate(wells_of(deck, gel, line)[:-1], 1):
+                sample = f"sample {number_of(gel, line, number)}" if (gel, line, number) in loaded else "for no sample in this run"
+                self._ones[well.name] = f"gel {gel}, line {line}, well {number}: {sample}"
 
     def thing(self, name: str) -> str:
         found = re.match(r"gel(\d)_(left|right)_(ladder)?", name)
@@ -83,6 +98,18 @@ class Gels(Gel):
             return super().thing(name)
         gel, side, ladder = found.groups()
         return f"gel {gel}, line {1 if side == 'left' else 2}" + (", the ladder well" if ladder else "")
+
+    def one(self, name: str) -> str:
+        return self._ones.get(name) or self.thing(name)
+
+    def in_table(self, name: str) -> str:
+        thing = self.thing(name)
+        return f"{thing}, samples" if re.fullmatch(r"gel \d, line \d", thing) else thing.replace(", the ladder", ", ladder")
+
+    def what_is(self, name: str) -> str:
+        if re.fullmatch(r"gel\d", name):
+            return "Agarose gel with two lines of 24 wells, number 1 at the front, and behind each line a well for a ladder."
+        return super().what_is(name)
 
     # ---- the run
 
