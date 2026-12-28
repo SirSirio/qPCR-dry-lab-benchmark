@@ -1,0 +1,420 @@
+{
+ "name": "Parts on the deck of an OT-2 that loads agarose gels",
+ "variant": "The owner's own printed parts (PLA), with 0.2 mL strips, 1.5 mL tubes, an Embi Tec RunOne MultiCaster (turquoise) and Opentrons 20 uL filter tips",
+ "note": "Every number is in mm in the frame of its own part: origin left, front, bottom. Places on the deck count from the front left corner of a slot.",
+ "features": [
+  {
+   "what": "rack size",
+   "value": [
+    31.93,
+    85.43,
+    25.0
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: 2x PCR Strip Rack",
+   "label": "measured",
+   "uncertainty": 0.02
+  },
+  {
+   "what": "rack holes, front one of each strip",
+   "value": [
+    [
+     6.46,
+     8.97
+    ],
+    [
+     15.46,
+     13.47
+    ]
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: 2x PCR Strip Rack; 8 holes 9 apart, 7.0 wide, from z = 5 up",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "buffer rack size",
+   "value": [
+    31.93,
+    85.43,
+    32.5
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Eppendorf + PCR Strip Holder V2.1",
+   "label": "measured",
+   "uncertainty": 0.02
+  },
+  {
+   "what": "buffer rack hole, front one of the strip",
+   "value": [
+    6.46,
+    8.97
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Eppendorf + PCR Strip Holder V2.1",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "buffer rack tubes, x",
+   "value": 20.95,
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Eppendorf + PCR Strip Holder V2.1",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "buffer rack tubes, from the back",
+   "value": [
+    70.72,
+    42.72,
+    14.72
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Eppendorf + PCR Strip Holder V2.1",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "buffer rack tube floor",
+   "value": 2.6,
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Eppendorf + PCR Strip Holder V2.1; the hole is 10.95 wide down to 6.1 and 5.8 wide below",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "rack holder size",
+   "value": [
+    127.76,
+    85.48,
+    8.35
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Plate adapter for 2x PCR strip rack; floor 3.5, blocks up to 8.35",
+   "label": "measured",
+   "uncertainty": 0.02
+  },
+  {
+   "what": "racks apart",
+   "value": 31.94,
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Plate adapter: middles of the blocks at 31.94, 63.88 and 95.82",
+   "label": "measured",
+   "uncertainty": 0.03
+  },
+  {
+   "what": "first rack on the holder",
+   "value": [
+    0.0,
+    0.025,
+    5.85
+   ],
+   "unit": "mm",
+   "source": "The notches under a rack are 2.5 high and the blocks end at 8.35, so a rack stands on the blocks and not on the floor. The dark gap under the racks is seen in the owner's timelapse (9 s)",
+   "label": "measured",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "PCR tube height",
+   "value": 20.7,
+   "unit": "mm",
+   "source": "Thermo Fisher, OEM PCR plastics guide, page 10: 0.2 mL strip tubes, height 20.7, pitch 9",
+   "label": "published",
+   "uncertainty": 0.2
+  },
+  {
+   "what": "PCR tube floor",
+   "value": 0.35,
+   "unit": "mm",
+   "source": "thin wall of a 0.2 mL tube; the maker of the owner's strips is not known",
+   "label": "estimate",
+   "uncertainty": 0.15
+  },
+  {
+   "what": "PCR tube, inside",
+   "value": [
+    [
+     0.7,
+     0.0
+    ],
+    [
+     1.15,
+     0.35
+    ],
+    [
+     2.6,
+     10.5
+    ],
+    [
+     2.72,
+     20.35
+    ]
+   ],
+   "unit": "mm",
+   "source": "radius and height above the floor: fits the 7.0 hole, holds 0.3 mL to the brim as such tubes do",
+   "label": "estimate",
+   "uncertainty": 0.2
+  },
+  {
+   "what": "PCR strip width",
+   "value": 8.0,
+   "unit": "mm",
+   "source": "owner's timelapse: the rims nearly touch at 9 apart, and are wider than the 7.0 hole",
+   "label": "estimate",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "PCR strip length",
+   "value": 71.0,
+   "unit": "mm",
+   "source": "7 x 9 and one rim",
+   "label": "estimate",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "strip stands in the rack at",
+   "value": 5.5,
+   "unit": "mm",
+   "source": "The rim (1.2 thick) lies on the rack at 25.0 and the tube is 20.7 long: 25.0 + 1.2 - 20.7. The floor of the hole is at 5.0",
+   "label": "estimate",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "1.5 mL tube height",
+   "value": 38.9,
+   "unit": "mm",
+   "source": "PyLabRobot, eppendorf_tube_1500uL_Vb: measured, without the lid",
+   "label": "code",
+   "uncertainty": 0.7
+  },
+  {
+   "what": "1.5 mL tube floor",
+   "value": 1.3,
+   "unit": "mm",
+   "source": "PyLabRobot, eppendorf_tube_1500uL_Vb. Its Thermo tube says 0.1, so the brand matters",
+   "label": "code",
+   "uncertainty": 1.2
+  },
+  {
+   "what": "1.5 mL tube, inside",
+   "value": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     1.6,
+     0.8
+    ],
+    [
+     4.35,
+     17.0
+    ],
+    [
+     4.7,
+     35.0
+    ],
+    [
+     4.9,
+     37.6
+    ]
+   ],
+   "unit": "mm",
+   "source": "radius and height above the floor: 1.5 mL at 33, as in PyLabRobot's table for the Thermo tube",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "gel adapter size",
+   "value": [
+    127.76,
+    128.55,
+    8.65
+   ],
+   "unit": "mm",
+   "source": "the owner's own 3D file for the printer: Multicaster Opentrons Adapter v2; plate up to 6.5, corner cubes 5 x 5 x 2.15",
+   "label": "measured",
+   "uncertainty": 0.02
+  },
+  {
+   "what": "casting stand size",
+   "value": [
+    127.0,
+    128.0,
+    27.0
+   ],
+   "unit": "mm",
+   "source": "owner's timelapse, frame at 3.5 s: camera fitted to the printed parts, whose sizes are known",
+   "label": "measured",
+   "uncertainty": 1.5
+  },
+  {
+   "what": "casting stand on the adapter",
+   "value": [
+    0.38,
+    0.275,
+    6.5
+   ],
+   "unit": "mm",
+   "source": "stands on the plate; the four cubes go into its corners",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "gel tray size",
+   "value": [
+    116.0,
+    119.0,
+    18.0
+   ],
+   "unit": "mm",
+   "source": "Embi Tec MultiCaster, turquoise: tray 116 x 119 (Avantor 700-4212), 116 x 118 (Dutscher catalogue page 152); height: photo",
+   "label": "published",
+   "uncertainty": 1.0
+  },
+  {
+   "what": "gel tray in the stand",
+   "value": [
+    5.5,
+    4.5,
+    2.5
+   ],
+   "unit": "mm",
+   "source": "in the middle; floor of the stand from the owner's 3D file of a sister stand",
+   "label": "estimate",
+   "uncertainty": 1.0
+  },
+  {
+   "what": "gel size",
+   "value": [
+    115.0,
+    113.0,
+    6.5
+   ],
+   "unit": "mm",
+   "source": "Avantor 700-4212: gel 115 x 119, 6.5 thick for the stated well volumes; between the walls of the tray 113",
+   "label": "published",
+   "uncertainty": 1.0
+  },
+  {
+   "what": "gel in the tray",
+   "value": [
+    0.5,
+    3.0,
+    3.0
+   ],
+   "unit": "mm",
+   "source": "floor and walls of the tray 3.0: owner's 3D file of a sister tray (floor 3.0, walls 2.5)",
+   "label": "estimate",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "gel well",
+   "value": [
+    1.0,
+    3.0,
+    5.5
+   ],
+   "unit": "mm",
+   "source": "comb 1 mm thick (Dutscher page 152); teeth 3 wide and 4.5 apart: owner's 3D file of the comb; 1 mm of gel under the teeth",
+   "label": "estimate",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "front tooth of the comb in the gel",
+   "value": 2.5,
+   "unit": "mm",
+   "source": "25 teeth 4.5 apart, in the middle of the tray",
+   "label": "estimate",
+   "uncertainty": 0.7
+  },
+  {
+   "what": "combs in the gel, x",
+   "value": [
+    2.87,
+    59.87
+   ],
+   "unit": "mm",
+   "source": "notches 1 and 5 of the casting stand; owner's timelapse, frame at 3.5 s: camera fitted to the printed parts, whose sizes are known",
+   "label": "estimate",
+   "uncertainty": 1.0
+  },
+  {
+   "what": "tip rack size",
+   "value": [
+    127.76,
+    85.48,
+    64.69
+   ],
+   "unit": "mm",
+   "source": "Opentrons shared-data, opentrons_96_filtertiprack_20ul version 1",
+   "label": "published"
+  },
+  {
+   "what": "tip A1 in the rack",
+   "value": [
+    14.36,
+    74.26,
+    25.49
+   ],
+   "unit": "mm",
+   "source": "Opentrons shared-data, opentrons_96_filtertiprack_20ul version 1: middle of the tip and its lower end",
+   "label": "published"
+  },
+  {
+   "what": "tip length",
+   "value": 39.2,
+   "unit": "mm",
+   "source": "Opentrons shared-data, opentrons_96_filtertiprack_20ul version 1",
+   "label": "published"
+  },
+  {
+   "what": "tip diameter",
+   "value": 3.27,
+   "unit": "mm",
+   "source": "Opentrons shared-data, opentrons_96_filtertiprack_20ul version 1",
+   "label": "published"
+  },
+  {
+   "what": "tip overlap",
+   "value": 3.29,
+   "unit": "mm",
+   "source": "Opentrons shared-data, opentrons_96_filtertiprack_20ul version 1: how far the nozzle goes into the tip",
+   "label": "published"
+  },
+  {
+   "what": "tip end diameter",
+   "value": 0.9,
+   "unit": "mm",
+   "source": "outside, at the lower end of a 10 to 20 uL tip",
+   "label": "estimate",
+   "uncertainty": 0.2
+  },
+  {
+   "what": "tip, inside",
+   "value": [
+    [
+     0.22,
+     0.0
+    ],
+    [
+     0.35,
+     3.0
+    ],
+    [
+     1.2,
+     24.0
+    ],
+    [
+     1.3,
+     39.0
+    ]
+   ],
+   "unit": "mm",
+   "source": "radius and height: 20 uL reach the filter",
+   "label": "estimate",
+   "uncertainty": 0.2
+  }
+ ]
+}
