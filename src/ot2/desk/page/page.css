@@ -135,7 +135,7 @@ fieldset .says { margin-top: 10px; }
 #map-side h2 { font-size: 18px; }
 #done { color: var(--soft); }
 .ready #done { color: var(--good); font-weight: 600; }
-#deck-map { display: block; width: 100%; max-height: 41cqh; }
+#deck-map { display: block; width: 100%; max-height: 38cqh; }
 body[data-gels="2"] #deck-map { max-height: 27cqh; }
 body[data-gels="2"] #things label { min-height: 36px; padding-block: 2px; }
 #key { display: flex; gap: 16px; margin-top: 7px; color: var(--soft); font-size: 13px; }
@@ -157,6 +157,7 @@ body[data-gels="2"] #things label { min-height: 36px; padding-block: 2px; }
 .slot-number i { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
 .next .slot-number { background: var(--main); color: var(--on-main); box-shadow: none; }
 .what { line-height: 1.25; }
+#things li:not(.next) small { display: none; }
 .what small { display: block; color: var(--soft); font-size: 13px; }
 .amount { font-weight: 600; white-space: nowrap; text-align: right; }
 .on .what, .on .amount { color: var(--soft); font-weight: 400; }

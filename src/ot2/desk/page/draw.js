@@ -6,7 +6,7 @@ export const STAND = { width: 127.76, depth: 128.3 };
 const AGAR = { x: 4.38, y: 6.65, width: 119, depth: 115 };
 const LINE_X = [9.25, 66.25], FIRST_WELL = 10.95, WELL_PITCH = 4.5, LADDER_WELL = 118.22;
 export const BUFFER_RACK_X = 3 * RACK.apart;
-const TUBES = { buffer: [22.4, 15], ladder_1: [22.4, 41], ladder_2: [22.4, 67] };
+const TUBES = { buffer: [20.95, 70.72], ladder_1: [20.95, 42.72], ladder_2: [20.95, 14.72] };
 const SLOT = { width: 127.76, depth: 85.48, right: 132.5, back: 90.5 };
 export const DECK = { width: 2 * SLOT.right + SLOT.width, depth: 3 * SLOT.back + SLOT.depth };
 
