@@ -53,6 +53,8 @@ class World:
         self.racks = [thing for thing in _all(deck) if isinstance(thing, TipRack)]
         for rack in self.racks:
             _stand_up(rack)
+        for thing in _all(deck):
+            _without_picture(thing)
         self._spots = [(spot, *self._stands(spot)) for rack in self.racks for spot in rack.get_all_items()]
         self.tips: dict[int, Layers] = {}           # id of a tip -> what is in it
         self._fallen = itertools.count()
@@ -130,6 +132,16 @@ class World:
         lie = TRASH_FLOOR + 3 + min(count * 0.16, 45)              # the pile grows. A tip is 5 mm thick, and there is much air between them
         aside = Coordinate(self._chance.uniform(-14, 14), self._chance.uniform(-12, 12), 0)
         return at, Coordinate(at.x + aside.x, at.y + aside.y, lie), self._chance.choice((-1, 1)) * self._chance.uniform(78, 96)
+
+
+def _without_picture(thing: Resource) -> None:
+    """The printed parts of src/plr_models draw their liquids as things of the tree. The viewer would build its whole scene anew for each new level;
+    here a script of the page draws them (static/liquids.js), so they can rise and fall softly."""
+    if hasattr(thing, "show") and hasattr(thing, "PROFILE") or hasattr(thing, "set_contents"):
+        thing.show = lambda layers: None
+        for child in list(thing.children):
+            if child.category == "liquid":
+                child.unassign()
 
 
 def _stand_up(rack: TipRack) -> None:

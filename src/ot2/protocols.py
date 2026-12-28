@@ -14,7 +14,9 @@ from dataclasses import dataclass
 from pylabrobot.resources import Container
 from pylabrobot.resources.opentrons import OTDeck
 
-GEL_ROWS = {"left": "left row", "right": "right row"}
+from src.plr_models.gel_parts import build_deck
+
+SPARE = 5           # uL more than the run takes, in each tube: our choice
 
 
 @dataclass(frozen=True)
@@ -57,12 +59,21 @@ class Gel:
 
     # ---- the table
 
-    def deck(self, choices) -> OTDeck:
-        """The deck with everything on it, filled as the operator does it."""
-        from src.ot2.protocol.places import Places
-        deck = build_deck()
-        fill = importlib.import_module("src.ot2.protocol.plain_deck").fill
-        fill(Places(deck), choices)
+    def deck(self, choices, true: bool = False) -> OTDeck:
+        """The deck with everything on it, filled as the operator does it. `true`: the one that is shown. The strips that nobody uses stand only on
+        the other one, because the protocol asks for the places of all twelve."""
+        deck = build_deck(OTDeck())
+        used = range(1, min(choices.num_PCR_strips, 12) + 1)
+        for number in range(1, 13):
+            strip = deck.get_resource(f"PCR_strip_{number}")
+            for tube in strip.get_all_items():
+                tube.tracker.set_volume(choices.sample_volume + SPARE if number in used else 0)
+            if true and number not in used:
+                strip.unassign()
+        for tube, least in (("eppendorf_LB", 8 * choices.lb_total_per_well), ("eppendorf_ladder_1", 4 * choices.sample_volume),
+                            ("eppendorf_ladder_2", 4 * choices.sample_volume)):
+            tracker = deck.get_resource(tube).tracker
+            tracker.set_volume(max(tracker.volume, least + SPARE))
         return deck
 
     def contents(self, deck: OTDeck) -> dict[str, dict[str, float]]:
@@ -80,7 +91,7 @@ class Gel:
         """What people call a tube, a well or a part on the deck."""
         for pattern, text in THINGS:
             if found := re.match(pattern, name):
-                return text.format(*found.groups())
+                return text.format(*(part.replace("_", " ") for part in found.groups()))
         return name.replace("_", " ")
 
     def what_is(self, name: str) -> str:
@@ -110,7 +121,9 @@ class Gel:
 THINGS = [(r"PCR_strip_LB", "the loading buffer strip"), (r"PCR_strip_(\d+)", "strip {0}"), (r"eppendorf_LB", "the tube of loading buffer"),
           (r"eppendorf_ladder_(\d)", "the tube of ladder {0}"), (r"gel(\d)_(left|right)_ladder", "gel {0}, {1} row, ladder well"),
           (r"gel(\d)_(left|right)_lane(\d)_(front|back)", "gel {0}, {1} row, lane {2} {3} half"), (r"gel(\d)_(left|right)_lane(\d)", "gel {0}, {1} row, lane {2}"),
-          (r"tips_main", "the tip rack in slot 10"), (r"tips_aux", "the tip rack in slot 11")]
+          (r"tiprack_20_main", "the tip rack in slot 10"), (r"tiprack_20_aux", "the tip rack in slot 11"),
+          (r"(rack_\d|buffer_rack|rack_holder_\d)", "the {0}"), (r"gel(\d)_adapter", "the adapter of gel {0}"), (r"gel(\d)_casting_stand", "the casting stand of gel {0}"),
+          (r"gel(\d)_tray", "the tray of gel {0}"), (r"gel(\d)$", "gel {0}")]
 
 SENTENCES = [("PCR_strip_LB", "A strip of 8 tubes, 0.2 mL each. The robot fills it first, so that all 8 tips can take loading buffer at once."),
              ("PCR_strip", "A strip of 8 tubes, 0.2 mL each, with one PCR sample in each."),
@@ -119,17 +132,6 @@ SENTENCES = [("PCR_strip_LB", "A strip of 8 tubes, 0.2 mL each. The robot fills 
              ("gel", "A slot in the agarose gel. A sample sinks into it, and the current pulls its DNA through the gel.")]
 
 PROTOCOLS = {"gel": Gel}
-
-
-def build_deck() -> OTDeck:
-    """The owner's printed parts and the tips on PyLabRobot's deck."""
-    try:
-        from src.plr_models.gel_parts import build_deck as real
-    except ImportError:
-        from src.ot2.protocol.plain_deck import plain_deck
-        return plain_deck()
-    deck = OTDeck()
-    return real(deck) or deck
 
 
 def words_of_call(function, words, arguments: tuple, more: dict) -> str:

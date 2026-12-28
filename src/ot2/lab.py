@@ -33,7 +33,7 @@ class Lab:
         set_tip_tracking(True)
         set_volume_tracking(True)
         self.deck = protocol.deck(choices)                  # what the program believes
-        truth = protocol.deck(choices)
+        truth = protocol.deck(choices, true=True)
         self.world = World(model_with(truth, protocol.pipettes), truth, protocol.contents(truth))
         self.watch = Clearance(self.world, protocol.thing) if check else None
         self.machine = Machine(self.world, clock, protocol.pipettes, self.watch)
@@ -65,6 +65,8 @@ class Lab:
     async def run(self) -> None:
         """Raises what the protocol raises, or CollisionAhead."""
         await self.robot.setup(skip_home=True)              # the protocol homes by itself, as the real one does
+        for pipette in self.robot.pipettes:                 # PyLabRobot takes an open tube for a solid block, and an empty nozzle really goes into
+            pipette.empty_nozzle_clearance = -1000          # the mouth of the next tube here. Our own check (clearance.py) knows the hole
         try:
             with self._as_steps():
                 await self.protocol.run(self.robot, self.deck, self.choices, self.comments.append)

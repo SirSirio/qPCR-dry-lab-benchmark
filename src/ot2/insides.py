@@ -1,7 +1,7 @@
 """The shape of the inside of tubes, wells and tips, for the liquids in the picture: half the width at some heights, in mm.
 
-They only decide how high a volume stands in the picture. The protocol does not use them. A thing may bring its own: `inside`, the same data in its
-own frame. Without it, one of these is taken by its size.
+They only decide how high a volume stands in the picture. The protocol does not use them. A thing may bring its own, as `PROFILE`, a list of
+(radius, height). Without it, one of these is taken by its size.
 """
 
 from pylabrobot.resources import Container, Tip
@@ -17,10 +17,9 @@ EPPENDORF = ((0.0, 1.0), (1.2, 1.8), (17.5, 4.6), (37.0, 5.0))
 
 def inside_of(thing: Container | Tip) -> dict:
     """{"kind": "round" or "box", "at": the middle, "profile": [[height, half width in x, half width in y], ...]}"""
-    own = getattr(thing, "inside", None)
-    if own:
-        return own
     middle = [thing.get_size_x() / 2, thing.get_size_y() / 2]
+    if own := getattr(thing, "PROFILE", None):          # src/plr_models/gel_parts: (radius, height) from the floor up
+        return _round(middle, 0 if isinstance(thing, Tip) else thing._material_z_thickness or 0, [(z, r) for r, z in own])
     if isinstance(thing, Tip):
         return _round(middle, 0, TIP)
     floor = thing._material_z_thickness or 0
