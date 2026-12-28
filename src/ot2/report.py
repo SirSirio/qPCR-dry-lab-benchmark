@@ -42,6 +42,6 @@ def in_the_tips(lab) -> str:
         return f"{many}, empty"
     each = ", in each" if len(tips) > 1 else ""
     if whole < 0.005:
-        return f"{many}{each}: {air:.2g} \u00b5L of air"
+        return f"{many}{each}: {amount(air)} \u00b5L of air"
     what = " + ".join(lab.protocol.liquids[liquid].short for liquid, volume in sorted(mixture.items(), key=lambda pair: -pair[1]) if volume > 0.005)
-    return f"{many}{each}: {whole:.3g} \u00b5L {what or 'liquid'}" + (f", and {air:.2g} \u00b5L of air" if air > 0.005 else "")
+    return f"{many}{each}: {amount(whole)} \u00b5L {what or 'liquid'}" + (f", and {amount(air)} \u00b5L of air" if air > 0.005 else "")

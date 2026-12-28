@@ -107,7 +107,7 @@
 .lab-light { color: var(--lab-text-2); }
 .lab-tips { margin: 0; padding: 7px 12px; border-top: 1px solid var(--lab-border); background: var(--lab-card); font-size: 12px; line-height: 1.4; }
 .lab-tips[hidden], .lab-table[hidden] { display: none; }
-.lab-table { flex: 0 1 auto; max-height: 45%; overflow-y: auto; border-bottom: 1px solid var(--lab-border); background: var(--lab-card); font-size: 12px; }
+.lab-table { flex: 0 0 auto; max-height: 45%; overflow-y: auto; border-bottom: 1px solid var(--lab-border); background: var(--lab-card); font-size: 12px; }
 .lab-table > summary { padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .lab-table table { width: 100%; padding: 0 8px 8px 12px; border-spacing: 0; }
 .lab-table td { padding: 2px 6px 2px 0; vertical-align: top; }
