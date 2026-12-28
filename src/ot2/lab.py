@@ -134,6 +134,10 @@ async def rehearse(protocol, choices) -> Rehearsal:
     for plan, step in zip(done, lab.steps.all):
         if step.status == "failed":
             plan.trouble = broken
+    hit = next((said for said in lab.watch.told if said["kind"] == "collision"), None) if lab.watch else None
+    if hit and not broken:                                  # the run itself will stop there
+        number = next(k for k, step in enumerate(lab.steps.all) if step.id == hit["step"])
+        done[number].trouble = broken = f"Collision: {hit['text']}"
     return Rehearsal(done, [lab.steps.commands.get(step.id, []) for step in lab.steps.all], lab.clock.time, broken,
                      list(lab.watch.told) if lab.watch else [], lab.comments, lab)
 

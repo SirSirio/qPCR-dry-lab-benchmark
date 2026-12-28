@@ -64,7 +64,7 @@ async def quick(protocol, choices) -> int:
     """Without a picture."""
     done = await rehearse(protocol, choices)
     print_plan(done)
-    if done.broken:
+    if done.broken and not done.broken.startswith("Collision"):
         print(f"\nThe protocol stopped: {done.broken}")
     print_end(done.lab)
     return COLLISION if any(said["kind"] == "collision" for said in done.findings) else REFUSED if done.broken else DONE
@@ -84,7 +84,7 @@ class Show:
         done = await rehearse(self.protocol, self.choices)
         print_plan(done)
         lab = self.lab = Lab(self.protocol, self.choices, self.clock, like=done.lab)
-        ending = f"The protocol was tried out before the run, and it stopped here: {done.broken}" if done.broken else ""
+        ending = f"The protocol was tried out before the run. It will stop, because: {done.broken}" if done.broken else ""
         lab.steps = OwnSteps(LabOfSteps(self.clock), done.steps, done.commands, ending=ending)
         self.desk = Desk(self.clock, lab.steps)
         viewer = await self.open_viewer(lab)
@@ -113,6 +113,8 @@ class Show:
             traceback.print_exc()
             code, message = REFUSED, f"The protocol stopped: {error}"
         lab.steps.finish()
+        if message:
+            lab.steps.message = ""                          # "step 7 never came" would hide the reason
         for comment in lab.comments:
             print(comment)
         if message:

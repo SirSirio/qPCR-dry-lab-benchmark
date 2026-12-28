@@ -120,9 +120,9 @@ def test_the_protocol_of_the_owner_hits_nothing():
     protocol = Gel()
     for choices in (protocol.Choices(num_PCR_strips=12), protocol.Choices(num_PCR_strips=12, Loading_Buffer=False, use_ladder_2=True)):
         done = asyncio.run(rehearse(protocol, choices))
-        assert not done.broken
         hits = [said["text"] for said in done.findings if said["kind"] == "collision"]
         assert not hits, "\n".join(hits)
+        assert not done.broken
         assert done.lab.watch.checks > 200
 
 
