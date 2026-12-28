@@ -2,7 +2,7 @@
 
     python -m tests_cell.ot2_page_server 8731       # then open http://127.0.0.1:8731/
 
-It answers as the real one (src/ot2/desk) does. What the page needs and the plan does not say yet is added in `wished`.
+It answers as the real one (src/ot2/desk) does.
 """
 
 import json
@@ -13,7 +13,7 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from src.ot2.gels import plan as planning
+from src.ot2.gels.plan import Choices, make_plan
 from src.ot2.gels.tips import Tips
 
 PAGE = pathlib.Path(__file__).resolve().parents[1] / "src" / "ot2" / "desk" / "page"
@@ -39,10 +39,8 @@ class Desk:
                 float(said[name])
             except ValueError:
                 raise Wrong(name, "Write a number here.") from None
-        keys = list(getattr(planning, "LINES")) if not hasattr(planning, "read_choices") else LINES
-        choices = planning.Choices(int(float(said["strips"])), float(said["in_tube"]), float(said["to_load"]), said["buffer"],
-                                   dict(zip(keys, said["ladders"].split(","))))
-        return wished(planning.make_plan(choices, self.tips).to_json())
+        choices = Choices(int(float(said["strips"])), float(said["in_tube"]), float(said["to_load"]), said["buffer"], dict(zip(LINES, said["ladders"].split(","))))
+        return make_plan(choices, self.tips).to_json()
 
     def start(self) -> None:
         plan = self.plan({})
@@ -54,81 +52,6 @@ class Wrong(Exception):
     def __init__(self, field: str, text: str):
         super().__init__(text)
         self.field = field
-
-
-def wished(plan: dict) -> dict:
-    """The wishes of the page (30-ot2/page-wishes.md), as far as the plan does not fulfil them yet."""
-    strips, wells = plan["choices"]["strips"], plan["wells"]
-    if not wells:
-        return plan
-    gels = max(well["gel"] for well in wells)
-    if "strips" not in plan:
-        plan["strips"] = [{"strip": strip, "there": strip <= strips, "gel": 1 + (strip - 1) // 6, "slot": 7 + (strip - 1) // 6, "rack": (strip - 1) % 6 // 2 + 1,
-                           "side": "left" if strip % 2 else "right", "numbers": planning.samples_of(strip)} for strip in range(1, 6 * gels + 1)]
-    for well in wells:
-        well.setdefault("number", planning.number_of(well["gel"], well["line"], well["well"]))
-        well.setdefault("tube", planning.samples_of(well["strip"]).index(well["sample"]) + 1 if well["sample"] else None)
-    for ladder in plan["ladders"]:
-        ladder.setdefault("possible", any(w["sample"] for w in wells if (w["gel"], w["line"]) == (ladder["gel"], ladder["line"])))
-        ladder.setdefault("choice", plan["choices"]["ladders"].get(f"{ladder['gel']}-{ladder['line']}", "none"))
-    for slot, tips in plan["tips"].items():
-        columns, now, gone = slot == "10", len(tips["now"]), set(tips["used"])
-        free = sum(not any(row + str(c) in gone for row in "ABCDEFGH") for c in range(1, 13)) if columns else 96 - len(gone)
-        tips.setdefault("needed", now // 8 if columns else now)
-        tips.setdefault("free", free)
-        tips.setdefault("unit", "columns" if columns else "tips")
-    for message in plan["messages"]:
-        if message["field"] == "tips":
-            message.setdefault("slot", 10 if "slot 10" in message["text"] else 11)
-    seconds = plan["seconds"] - sum(step["seconds"] for step in plan["steps"])
-    for step in plan["steps"]:
-        step.setdefault("starts", round(seconds, 1))
-        seconds += step["seconds"]
-        step.setdefault("short", short(step))
-        step.setdefault("why", why(step))
-    plan.setdefault("limits", {"strips": [2, 12], "in_tube": [1, 95], "to_load": [1, 19]})
-    plan.setdefault("title", f"{8 * strips} samples on {'one gel' if gels == 1 else 'two gels'}")
-    if not all("id" in thing for thing in plan["deck"]):
-        plan["deck"] = deck(plan, gels)
-    return plan
-
-
-def short(step: dict) -> str:
-    if step["kind"] == "buffer":
-        return "Loading buffer into the buffer strip"
-    if step["kind"] == "ladder":
-        return "{} into gel {}, line {}".format(step["ladder"].replace("_", " ").capitalize(), *step["line_of_ladder"])
-    half = f", {step['half']} half," if step["half"] else ""
-    return f"Strip {step['strip']}{half} into gel {step['wells'][0][0]}, line {step['wells'][0][1]}"
-
-
-def why(step: dict) -> str:
-    if step["kind"] == "half":
-        return "4 tips take the last places of this line." if step["half"] == "front" else "The other 4 tips begin the next line."
-    if step["kind"] == "strip":
-        return "The tips stand twice as far apart as the wells, so this strip takes every second well." if step["strip"] % 2 else "This strip fills the gaps."
-    return "One tip fills the 8 tubes, one after the other." if step["kind"] == "buffer" else "One tip, into the narrow well at the end of the line."
-
-
-def deck(plan: dict, gels: int) -> list[dict]:
-    found = [{"id": f"gel_{gel}", "kind": "gel", "what": f"Gel {gel}", "amount": "wells empty", "slot": gel} for gel in range(1, gels + 1)]
-    there = [strip for strip in plan["strips"] if strip["there"]]
-    for left in there[::2]:
-        number, both, first = left["strip"], len(there) > left["strip"], left["numbers"][0]
-        what = f"Samples {first} to {first + 15}" if both else f"Samples {first} to {first + 14}, odd numbers"
-        found.append({"id": f"strips_{number}", "kind": "strips", "what": what, "amount": f"strips {number}, {number + 1}" if both else f"strip {number}",
-                      "slot": left["slot"], "strips": [number, number + 1][:1 + both],
-                      **({"note": f"The rack says {first - 48} to {first - 33}"} if first > 48 else {})})
-    for thing in plan["deck"]:
-        for word, name in (("Buffer strip", "buffer_strip"), ("loading buffer", "buffer"), ("ladder 1", "ladder_1"), ("ladder 2", "ladder_2")):
-            if word in thing["what"]:
-                found.append({"id": name, "kind": name.split("_")[0] if "ladder" in name else name, "what": thing["what"].replace("Tube of ", "").capitalize(),
-                              "amount": thing["amount"].replace("at least ", "") + (" or more" if "at least" in thing["amount"] else ""), "slot": 7})
-    for slot, name in (("10", "Tips for the strips"), ("11", "Single tips")):
-        if needed := plan["tips"][slot]["needed"]:
-            unit = plan["tips"][slot]["unit"]
-            found.append({"id": f"tips_{slot}", "kind": "tips", "what": name, "amount": f"{needed} {unit if needed > 1 else unit[:-1]}", "slot": int(slot)})
-    return found
 
 
 def handler(desk: Desk):
@@ -196,6 +119,7 @@ def handler(desk: Desk):
 def serve(desk: Desk, port: int = 0) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer(("127.0.0.1", port), handler(desk))
     server.daemon_threads = True
+    server.handle_error = lambda *_: None               # a browser that leaves in the middle
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 

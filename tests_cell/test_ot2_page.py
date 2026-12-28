@@ -1,6 +1,8 @@
 """The page that prepares a gel run (src/ot2/desk/page), in a real headless Chrome, with the real plan and a pretended run (ot2_page_server.py)."""
 
 import asyncio
+import base64
+import json
 import re
 import threading
 
@@ -105,6 +107,20 @@ def test_every_well_stands_where_the_plan_says(page, desk):
     assert places[24][1] > places[0][1] + 100
 
 
+def test_the_parts_are_drawn_where_they_are_measured(page):
+    spec = json.loads((PAGE.parents[2] / "plr_models" / "gel_parts" / "spec.json").read_text(encoding="utf-8"))
+    said = {one["what"]: one["value"] for one in (spec if isinstance(spec, list) else next(v for v in spec.values() if isinstance(v, list)))}
+    ask = lambda words: page.ask(f"import('/page/draw.js').then((d) => {words})")
+    left, right = said["rack holes, front one of each strip"]
+    assert ask("[d.RACK.left, d.RACK.right]") == [left, right]
+    x, (buffer, ladder_1, ladder_2) = said["buffer rack tubes, x"], said["buffer rack tubes, from the back"]
+    assert ask("['buffer', 'ladder_1', 'ladder_2'].map(d.bigTubeAt)") == [[x, buffer], [x, ladder_1], [x, ladder_2]]
+    gel = [a + b for a, b in zip(said["gel tray in the stand"][:2], said["gel in the tray"][:2])]
+    first = [gel[0] + said["combs in the gel, x"][0], gel[1] + said["front tooth of the comb in the gel"]]
+    assert ask("d.wellAt(1, 1)") == pytest.approx(first, abs=0.05)
+    assert ask("d.ladderAt(2)") == pytest.approx([gel[0] + said["combs in the gel, x"][1], first[1] + 23 * 4.5 + said["ladder tooth behind the last one"]], abs=0.05)
+
+
 def test_strips_are_chosen_by_button_and_the_deck_follows(page):
     page.click("[data-field=strips] [data-by='1']")
     page.until("document.body.dataset.gels === '2'")
@@ -176,9 +192,9 @@ def test_the_order_plays_and_can_be_paused(page):
 
 def test_the_next_thing_for_the_deck_moves_on(page):
     following = "document.querySelector('#things .next')?.dataset.thing"
-    assert page.ask(following) == "gel_1" == page.ask("document.querySelector('.slot-frame').dataset.frame")
+    assert page.ask(following) == "tips_10" == page.ask("document.querySelector('.slot-frame').dataset.frame")
     page.click("#things input")
-    assert page.ask(following) == "strips_1"
+    assert page.ask(following) == "tips_11"
     page.ask("document.querySelectorAll('#things input').forEach((e, i) => i && document.querySelectorAll('#things input')[i].click())")
     assert page.ask("document.getElementById('done').textContent") == "All there" and page.ask(following) is None
 
@@ -216,7 +232,7 @@ def test_a_run_that_cannot_begin_says_why(page, desk):
     assert "would touch the rack" in page.ask("document.getElementById('run-body').textContent")
 
 
-def test_the_map_has_every_sample_and_becomes_a_picture(page, desk):
+def test_the_map_has_every_sample_and_becomes_a_picture(page, desk, tmp_path):
     desk.choices["strips"] = "9"
     page.open(desk.server)
     page.click("#map-button")
@@ -224,6 +240,15 @@ def test_the_map_has_every_sample_and_becomes_a_picture(page, desk):
     assert [n for n in range(1, 97) if str(n) in words] == [*range(1, 65), *range(65, 80, 2)] and words.count("empty") == 24
     page.click("#save")
     page.until("document.getElementById('save').textContent === 'Saved'")
+    page.do(page.chrome.call("Emulation.setEmulatedMedia", {"media": "print"}))
+    try:
+        tops = page.ask("[...document.querySelectorAll('#sheets svg')].map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.height]; })")
+        assert tops[0][:2] == [0, 0] and tops[1][1] == pytest.approx(tops[0][2], abs=1)
+    finally:
+        page.do(page.chrome.call("Emulation.setEmulatedMedia", {"media": ""}))
+    paper = base64.b64decode(page.do(page.chrome.call("Page.printToPDF", {"preferCSSPageSize": True}))["data"])
+    assert len(re.findall(rb"/Type\s*/Page\b", paper)) == 2          # one sheet for each gel, and nothing else of the page
+    open(tmp_path / "map.pdf", "wb").write(paper)
 
 
 def test_a_program_that_is_gone_is_said_and_found_again(page, desk):
