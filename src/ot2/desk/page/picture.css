@@ -1,0 +1,92 @@
+/* What is drawn: the racks, the gel, the tips. Six strips = three racks, blue, green and brown, each with a dark and a light strip:
+   told apart also by people who see red and green alike (least distance 8 in OKLab for protan and deutan), and every sample has its number. */
+:root {
+  --s1: #174a8b; --s2: #3f87cc; --s3: #11695a; --s4: #2f8f76; --s5: #7a3b1f; --s6: #bb7d37; --ladder: #3a4654; --buffer: #26327a;
+  --rack-1: #f7c6d2; --rack-2: #f1afc0; --slope: #e99cb1; --engraved: #7a2743; --hole: #c26683; --plastic: #ffffffa8; --lip: #ffffffd0;
+  --stand-1: #2ba4cd; --stand-2: #0f7da4; --stand-edge: #8fdcf5; --stand-floor: #0b6a8d; --agar-1: #eef9fe; --agar-2: #d3ebf6; --agar-3: #b9dcec; --agar-side: #7fb9d2; --agar-edge: #ffffff; --pit: #8ab8cc; --pit-line: #5d93ab;
+  --number: #12283a; --no-number: #557f95; --running: #4d8199; --shadow: #2b4a63;
+  --slot: #d9e0e8; --slot-name: #a4b1bf; --tip-rack: #28313b; --tip-free: #b5c0cc; --tip-now: #58a6f5; --trash: #3b454f;
+}
+[data-theme="dark"] {
+  --s1: #5c96e6; --s2: #a6cbf4; --s3: #35a386; --s4: #8edac2; --s5: #cd8450; --s6: #efc592; --ladder: #c2ced9; --buffer: #8b9af0;
+  --rack-1: #75374b; --rack-2: #642d40; --slope: #552435; --engraved: #f5c4d2; --hole: #3a1623; --plastic: #ffffff26; --lip: #ffffff55;
+  --stand-1: #14708f; --stand-2: #0b526d; --stand-edge: #3f9dbd; --stand-floor: #083f54; --agar-1: #27495a; --agar-2: #1c3b4b; --agar-3: #14303f; --agar-side: #0b202b; --agar-edge: #6fa3b8; --pit: #0f2530; --pit-line: #5c8ca0;
+  --number: #e2f0f7; --no-number: #7fa3b3; --running: #7db0c5; --shadow: #000;
+  --slot: #1b252f; --slot-name: #465666; --tip-rack: #0a0f14; --tip-free: #7d8a97; --trash: #0a0f14;
+}
+.s1 { --dye: var(--s1); } .s2 { --dye: var(--s2); } .s3 { --dye: var(--s3); } .s4 { --dye: var(--s4); } .s5 { --dye: var(--s5); } .s6 { --dye: var(--s6); }
+:where(stop:not([stop-color])) { stop-color: var(--dye); }
+.agar-1 { stop-color: var(--agar-1); } .agar-2 { stop-color: var(--agar-2); } .agar-3 { stop-color: var(--agar-3); } .stand-1 { stop-color: var(--stand-1); } .stand-2 { stop-color: var(--stand-2); } .rack-1 { stop-color: var(--rack-1); } .rack-2 { stop-color: var(--rack-2); }
+.shadow { flood-color: var(--shadow); flood-opacity: .28; }
+#picture text, #deck-map text { font-weight: 600; text-anchor: middle; user-select: none; }
+#picture .end { text-anchor: end; }
+
+/* racks and tubes */
+.slope { fill: var(--slope); } .engraved { fill: var(--engraved); } .hole { fill: var(--hole); opacity: .5; }
+.plastic { fill: var(--plastic); opacity: 0; transition: opacity .25s; }
+.tube { opacity: 0; transition: opacity .25s; outline: none; }
+.there > .plastic, .there > .tube { opacity: 1; }
+.rim { fill: var(--lip); } .liquid { fill: var(--dye); } .liquid.buffer { fill: var(--buffer); } .liquid.ladder_1, .liquid.ladder_2 { fill: var(--ladder); } .eye { fill: var(--lip); }
+.in-tube { fill: #fff; pointer-events: none; }
+.s2 .in-tube, .s4 .in-tube, .s6 .in-tube { fill: #0c1a28; }
+[data-theme="dark"] .in-tube { fill: #0c1a28; }
+#picture .big-tube:not(.there) .engraved { opacity: .6; font-weight: 400; }
+#picture .strip:not(.there) { cursor: pointer; } #picture .strip:not(.there):hover .plastic { opacity: .6; }
+
+/* the gel */
+.stand-edge { fill: none; stroke: var(--stand-edge); stroke-width: .35; opacity: .8; } .stand-floor { fill: var(--stand-floor); }
+.agar-side { fill: var(--agar-side); } .agar-edge { fill: none; stroke: var(--agar-edge); stroke-width: .4; opacity: .85; }
+#picture .on-stand { fill: #f2fbff; text-anchor: start; } #picture .on-stand.end { text-anchor: end; }
+.running { fill: none; stroke: var(--running); stroke-width: .5; stroke-linecap: round; stroke-linejoin: round; } #picture .running text { fill: var(--running); stroke: none; text-anchor: start; font-weight: 400; }
+.pit { fill: var(--pit); stroke: var(--pit-line); stroke-width: .18; }
+.dye { fill: var(--dye); opacity: 0; transition: opacity .3s; } .smear { opacity: 0; transition: opacity .7s; }
+.hand { fill: transparent; } .well { outline: none; }
+#picture .label { fill: var(--no-number); font-weight: 400; opacity: .75; transition: fill .3s, opacity .3s; pointer-events: none; }
+.well.there .dye, .well.there .smear, .ladder-well.ladder_1 .dye, .ladder-well.ladder_2 .dye { opacity: 1; }
+#picture .well.there .label { fill: var(--number); font-weight: 650; opacity: 1; }
+.rung { display: none; } .ladder_1 .rung, .ladder_2 .rung { display: inline; }
+.ladder-well { --dye: var(--ladder); } .ladder-well.ladder_1 .rung { fill: var(--ladder); } .ladder-well.ladder_2 .rung { fill: none; stroke: var(--ladder); stroke-width: .28; }
+.well.coming .dye, .well.coming .smear { opacity: 0; } #picture .well.coming .label { opacity: .4; }
+.drop { fill: var(--dye); pointer-events: none; }
+.arrives { animation: arrives .5s cubic-bezier(.2, .7, .3, 1); } @keyframes arrives { from { opacity: 0; transform: translateX(14px); } }
+
+/* the choice at the ladder well */
+.at-well { position: absolute; transform: translateY(-50%); display: flex; align-items: center; color: var(--ink); font-size: clamp(13px, var(--h) / 66, 19px); }
+.at-well b { margin-right: .5em; font-weight: 600; color: var(--number); }
+.at-well label { position: relative; display: grid; place-items: center; min-width: 2.1em; height: 44px; cursor: pointer; }
+.at-well input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.at-well span { display: grid; place-items: center; width: 100%; height: 1.85em; font-weight: 600; background: color-mix(in srgb, var(--agar-1) 82%, transparent); color: var(--number); box-shadow: 0 0 0 1px var(--pit-line); transition: background-color .15s; }
+.at-well label:first-of-type span { border-radius: 12px 0 0 12px; } .at-well label:last-of-type span { border-radius: 0 12px 12px 0; }
+.at-well label:hover span { background: var(--agar-1); } .at-well input:checked + span { background: var(--ladder); color: var(--agar-1); } .at-well input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 2px; z-index: 1; }
+@media (max-width: 1440px) { .at-well b { display: none; } }
+@media (pointer: coarse) { .at-well label { min-width: 38px; } }
+.ordered .at-well { visibility: hidden; }
+
+/* pointing */
+.pointing .there .tube, .pointing .well.there { opacity: .32; } .pointing .hot.tube, .pointing .hot.well { opacity: 1; }
+.hot .rim { fill: var(--ink); } .hot .smear { opacity: 1 !important; } .hot .pit { stroke: var(--ink); stroke-width: .7; }
+#link { fill: none; stroke: var(--ink); stroke-width: .6; stroke-linecap: round; pointer-events: none; }
+
+/* the order of loading */
+.playing .well:not(.in) .dye, .playing .well:not(.in) .smear, .playing .ladder-well:not(.in) .dye { opacity: 0; } #picture.playing .well:not(.in) .label { opacity: .38; font-weight: 400; } .playing .ladder-well:not(.in) .rung { opacity: .15; }
+.playing .tube.out .liquid { opacity: .22; } .playing .tube.out .in-tube { fill: var(--engraved); } .playing [data-buffer]:not(.in) .liquid { opacity: 0; }
+#pipette { pointer-events: none; }
+.bar { fill: #1d2b39; fill-opacity: .26; stroke: #1d2b39; stroke-width: .4; } .tip-end { fill: var(--dye); stroke: #fff; stroke-width: 1; } .tip-end.buffer { fill: var(--buffer); } .tip-end.ladder_1, .tip-end.ladder_2 { fill: var(--ladder); }
+.no-tip { fill: none; stroke: #1d2b39; stroke-width: .4; stroke-dasharray: .9 .7; }
+.ruler { opacity: 0; transition: opacity .2s; } .measured .ruler { opacity: 1; } .ruler path { fill: none; stroke: var(--number); stroke-width: .4; } #picture .ruler text { fill: var(--number); text-anchor: start; }
+[data-theme="dark"] .bar { fill: #fff; fill-opacity: .2; stroke: #dfe9f2; } [data-theme="dark"] .no-tip { stroke: #dfe9f2; }
+
+/* one tube from the side */
+.glass { fill: var(--field); } .outline { fill: none; stroke: var(--soft); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .glint { fill: #fff; opacity: .28; }
+.sample { fill: color-mix(in srgb, var(--s2) 55%, var(--sheet)); } #tube .buffer { fill: var(--buffer); } #tube rect { transition: y .3s, height .3s; }
+.takes path { fill: none; stroke: var(--ink); stroke-width: 2; } .takes text { fill: var(--ink); font-size: 17px; text-anchor: start; } .takes .unit { font-size: 12px; font-weight: 400; } .takes.wrong path { stroke: var(--stop); } .takes.wrong text { fill: var(--stop); }
+
+/* the deck, small */
+.slot { fill: var(--slot); } .slot-name { fill: var(--slot-name); } .trash { fill: var(--trash); } #deck-map .trash-name { fill: #b9c4cf; font-weight: 400; }
+.tip-rack { fill: var(--tip-rack); } .tip.free { fill: var(--tip-free); } .tip.now { fill: var(--tip-now); } .tip.used { fill: none; stroke: #75828f; stroke-width: 1; }
+.thing { opacity: .38; transition: opacity .35s; } .thing.on { opacity: 1; }
+.badge circle { fill: var(--sheet); } .badge text { fill: var(--ink); }
+.slot-frame { fill: none; stroke: var(--main); stroke-width: 4; } [data-theme="dark"] .badge circle { fill: var(--sheet); } .badge text { fill: var(--ink); }
+.slot-frame { stroke: #6fa8f2; }
+[data-theme="dark"] .gel > path[fill*="shine"] { opacity: .16; }
+.playing .running { opacity: 0; }
