@@ -5,6 +5,7 @@ import * as THREE from "three";
 
 import * as drawn from "/drawn.js";
 import { view, renderer, viewportEl } from "/renderer.js";
+import { drawQuick } from "./surface.js";
 import { invalidate, qualityNow } from "/frame.js";
 import { world } from "/world.js";
 
@@ -17,8 +18,11 @@ const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
 const AT_CAMERA = 1.2;
 const SHADOW_PIXELS = 2048;
 const STILL_MS = 500;
-const TOO_SLOW_MS = 19.5;
-const POINTS = [0.85, 0.75, 0.65]; // of one pixel of the page, for a slow computer on the viewer's three steps of quality
+// While something moves on a slow computer: `points` for one pixel of the page, step by step; `slow`: ms for a frame from which on it goes a step down,
+// after so many frames `patience`, but by itself only `alone` steps, and further with the viewer's own steps of quality.
+const FULL_EDGES = { quick: false, points: [0.85, 0.75, 0.65], slow: 19.5, patience: 180, alone: 1 };
+// One sample for each point and softened edges, see surface.js: 60 frames per second. In a large room with racks thin lines would look torn.
+const QUICK_EDGES = { quick: true, points: [1, 0.85, 0.75, 0.65], slow: 18, patience: 90, alone: 4 };
 const SHADOW_EVERY_MS = [120, 200, 400]; // while something moves, for the three steps of quality of the viewer
 
 /** A white room with large lamps, made in code. Up is z, as in the lab. */
@@ -41,7 +45,7 @@ function studio() {
   return room;
 }
 
-export function makeLight() {
+export function makeLight({ one_machine = false } = {}) {
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps colours as they are, and only bends what is nearly white
   renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
@@ -74,7 +78,7 @@ export function makeLight() {
   view.add(lamp, lamp.target, second);
 
   let known = null;
-  const points = fewerPoints();
+  const points = fewerPoints(one_machine ? QUICK_EDGES : FULL_EDGES);
   let state = "";
   let last = 0;
   const light = () => {
@@ -99,42 +103,47 @@ export function makeLight() {
 }
 
 /**
- * How many points are drawn is what costs a small graphics chip most. So while something moves, a computer that does not reach some 50 frames
- * per second draws fewer; and as soon as nothing moves, the picture is drawn once with all points. The viewer's own lower steps of quality,
- * for still slower computers, changed on a normal screen nothing but the reflections, which stay here. They take away points now, too.
+ * How many points are drawn, and with how many samples, is what costs a small graphics chip most. So while something moves, a computer that does not
+ * reach some 50 frames per second draws less; and as soon as nothing moves, the picture is drawn once with all points and samples. The viewer's own lower steps of quality, for still slower computers, changed on a normal screen nothing but
+ * the reflections, which stay here. They take away points now, too.
  */
-function fewerPoints() {
+function fewerPoints(rule) {
   const all = renderer.getPixelRatio();
-  let step = all; // so many are drawn while something moves
+  let steps = 0; // so many steps down
+  let drawn = "";
   let last = 0; // when the last frame was drawn
   let still = false; // the picture that stands there has all points
-  let slow = false;
   let between = 0; // ms between two frames, on average
   let counted = 0;
-  const draw = (points) => {
+  const draw = (points, quick) => {
+    if (drawn === `${points} ${quick}` && renderer.getPixelRatio() === points) return; // the viewer changes it, too
+    drawn = `${points} ${quick}`;
+    drawQuick(quick);
     renderer.setPixelRatio(points);
     renderer.setSize(viewportEl.clientWidth || 1, viewportEl.clientHeight || 1);
   };
   setInterval(() => {
-    if (still || step === all || performance.now() - last < STILL_MS) return;
+    if (still || drawn === `${all} false` || performance.now() - last < STILL_MS) return;
     still = true;
     last = Infinity; // the next frame is this one, and not a movement
-    draw(all);
+    draw(all, false);
     invalidate();
   }, STILL_MS / 2);
   return () => {
     const now = performance.now();
     const moves = last !== Infinity;
     if (moves && now - last < 100) {
-      between += (now - last - between) / Math.min(++counted, 60);
-      slow ||= counted > 180 && between > TOO_SLOW_MS;
+      between += (Math.min(now - last, 40) - between) / Math.min(++counted, 60); // a single long one says nothing
+      if (counted > rule.patience && between > rule.slow && steps < rule.alone) {
+        steps = Math.min(steps + (between > 1.5 * rule.slow ? 2 : 1), rule.alone);
+        [between, counted] = [0, 0];
+      }
     }
     last = now;
-    const wanted = qualityNow() > 0 ? POINTS[qualityNow()] : slow ? all * POINTS[0] : all;
-    if (wanted === step && !(still && moves)) return;
-    step = wanted;
+    const down = qualityNow() > 0 ? Math.max(steps, qualityNow() + 1) : steps;
+    if (still && !moves) return;
     still = false;
-    draw(step);
+    draw(down ? all * rule.points[down - 1] : all, rule.quick && down > 0);
   };
 }
 

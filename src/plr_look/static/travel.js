@@ -26,13 +26,26 @@ export function distanceFor(box, direction) {
   return distance;
 }
 
-export function show(box, direction, gently) {
+/** Goes where the viewer's own rule for a box would stand. */
+export const show = (box, direction, gently) => go(() => renderer.frameBox(box, direction), gently);
+
+const FULL = 1.3; // so much wider than high is a picture in which the places of `stand` were chosen. In a narrower one the camera goes back
+
+/** Goes to a place in the room, `eye`, and looks at `at`. */
+export const stand = (eye, at, gently) => go(() => {
+  const away = eye.clone().sub(at);
+  renderer.frameBox(new THREE.Box3(at.clone(), at.clone()).expandByScalar(away.length() / 5), away); // it also sets how near and how far one sees
+  renderer.camera.position.copy(at).add(away.multiplyScalar(Math.max(1, FULL / renderer.camera.aspect)));
+  renderer.camera.lookAt(at);
+}, gently);
+
+function go(put, gently) {
   const { camera: before, controls } = renderer;
   const from = { place: before.position.clone(), target: controls.target.clone() };
   const wasFlat = renderer.projection === "orthographic";
   glide = null;
   renderer.setProjection("perspective");
-  renderer.frameBox(box, direction);
+  put();
   invalidate();
   if (!gently || wasFlat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const { camera } = renderer;

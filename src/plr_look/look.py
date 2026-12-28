@@ -33,6 +33,9 @@ CLICK = "if (performance.now() - panelOpenedAt > PANEL_GUARD_MS) clearSelection(
 ONE_CLICK = f"if (window.plrLook?.click) window.plrLook.click(event, pick, select, clearSelection);\n  else {CLICK}"
 TWICE = "if (selected === hit.index && infoPanel?.isConnected) {"
 TWICE_STAYS = "if (selected === hit.index && infoPanel?.isConnected && !window.plrLook?.click) {"
+# The page needs no samples of its own: the picture that comes onto it has soft edges already, see static/surface.js.
+SAMPLES = "antialias: true,"
+ONE_SAMPLE = "antialias: false,"
 Point = Tuple[float, float, float]
 
 
@@ -40,12 +43,17 @@ Point = Tuple[float, float, float]
 class View:
     """A `box` (two corners in mm), or everything. `from_` is the direction in which the camera stands. `open_`: what is more than so many mm
     nearer to the camera than the middle of the box is cut open: a roof, a bridge over a deck. `whole`: a resource that is never cut, with all that
-    stands in it."""
+    stands in it.
+
+    With `eye` and `at` it is a place where a person could stand: the camera is at `eye` and looks at `at` (mm in the room; it sees 30 degrees up
+    and down). Then nothing is cut open."""
     name: str
     box: Optional[Tuple[Point, Point]] = None
     from_: Point = (-0.45, -1, 0.7)
     open_: Optional[float] = None
     whole: Optional[str] = None
+    eye: Optional[Point] = None
+    at: Optional[Point] = None
 
 
 @dataclass(frozen=True)
@@ -60,15 +68,20 @@ class Row:
 @dataclass(frozen=True)
 class Follow:
     """Something besides plates and arms that the camera can go along with: the resource `name`, for example a pipette. It appears as "Follow
-    LABEL" in the menu. `around`: mm that are shown around it; `below`: the camera looks at a point so many mm under its middle. `from_`: where the camera stands when it must go nearer. The camera goes along
-    sideways; up and down only when the thing would leave the picture: a pipette goes up and down all the time. What stands before it is cut open,
-    but not `whole`: names of resources that the thing is a part of, or that it works at."""
+    LABEL" in the menu. `around`: mm that are shown around it; `below`: the camera looks at a point so many mm under its middle. `from_`: where the
+    camera stands when it must go nearer. The camera goes along sideways; up and down only when the thing would leave the picture: a pipette goes up
+    and down all the time. What stands before it is cut open, but not `whole`: names of resources that the thing is a part of, or that it works at.
+
+    With `eye` the camera begins so many mm (x, y, z) beside the thing, near enough that nothing stands between them. Then nothing is cut open and
+    nothing becomes glass. `also`: things whose info window has the button "Follow", too."""
     name: str
     label: str
     around: float = 300
     below: float = 0
     from_: Point = (-0.5, -1, 0.5)
     whole: Sequence[str] = ()
+    eye: Optional[Point] = None
+    also: Sequence[str] = ()
 
 
 @dataclass(frozen=True)
@@ -86,7 +99,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 follow_from: Point = (0.55, 0.1, 1),
                 look_into: Optional[Dict[str, LookInto]] = None,
                 more: Sequence[View] = (), rows: Sequence[Row] = (), spare: Sequence[str] = (),
-                places: Sequence[View] = (), follow: Sequence[Follow] = ()) -> Addon:
+                places: Sequence[View] = (), follow: Sequence[Follow] = (), near: Optional[Point] = None, one_machine: bool = False) -> Addon:
     """The page begins with the view `start`. All machines of the tree are in a menu beside it.
 
     `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
@@ -97,11 +110,15 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     `more`, `rows`: each of them gets a button beside the one for `start`.
     `places`: views that stand in the menu, for a lab with one large machine: the menu then has them in place of the machines. What stands before
     the box of such a view is cut open. `follow`: what the camera can follow besides plates and arms.
+    `near`: how far the camera stands from the place of a collision or a remark (mm: x, y, z). Without it, it looks for a free side from farther
+    away, and cuts open what is in between.
+    `one_machine`: a small lab, in which one looks at small things. Tips and tubes stay models also from far away, the camera does not go below what
+    it looks at, and the menu has no entry for programmers.
     The camera can follow each plate that is in the menu. `spare`: beginnings of names of plates that are not, such as a pile of new ones.
     """
     def sent(view: View) -> dict:
         """What the page gets. The two that few views have are left out when they are not used."""
-        more = {name: value for name, value in (("open", view.open_), ("whole", view.whole)) if value is not None}
+        more = {name: value for name, value in (("open", view.open_), ("whole", view.whole), ("eye", view.eye), ("at", view.at)) if value is not None}
         return {"name": view.name, "box": view.box, "from": view.from_, **more}
     views = [sent(view) for view in (start, *more)]
     settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "spare": list(spare),
@@ -112,8 +129,13 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     if places:
         settings["places"] = [sent(view) for view in places]
     if follow:
-        settings["follow"] = [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name], "below": one.below} for one in follow]
-    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
+        settings["follow"] = [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name],
+                               "below": one.below, "eye": one.eye, "also": list(one.also)} for one in follow]
+    if near:
+        settings["near"] = near
+    if one_machine:
+        settings["one_machine"] = True
+    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/renderer.js": (SAMPLES, ONE_SAMPLE), "/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.
@@ -127,5 +149,6 @@ LANDMARKS: Dict[str, List[str]] = {
     "/live.js": ['kind: "moves"', "hiddenNames.add(name)"],
     "/marks.js": ["floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
+    "/vendor/ViewHelper.js": ["const dim = 128;", "renderer.render( this, orthoCamera );"],
     "/tree.js": ['sidepanel.classList.toggle("collapsed", showing)'],
-    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}
+    "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "this._frameBufferTarget=null", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

@@ -9,6 +9,8 @@ const ASK_MS = 500;
 const LARGE = 400; // mm: a larger thing is not covered by its mark
 const PIECE = 120; // mm around the place: what is filled of a large thing
 const SMALL_PIECE = 45;
+const DOT = 6;
+const TINY = 0.3; // so much of these two in a lab in which one looks from near: there a whole tube is 10 mm wide
 const AROUND = 350; // mm shown around the place
 const AROUND_REMARK = 260;
 const REMARK_MS = 12000;
@@ -64,8 +66,9 @@ function markCollision({ boxes, at }) {
 
 /** What was no collision: the two small pieces that came near, and a dot between them. */
 function markRemark({ boxes, at }) {
-  boxes.forEach((box, k) => mark(near(box, at, SMALL_PIECE), k ? THING : PART, 0.25));
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(6, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false }));
+  const size = window.plrLook?.near ? TINY : 1;
+  boxes.forEach((box, k) => mark(near(box, at, SMALL_PIECE * size), k ? THING : PART, 0.25));
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(DOT * size, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false }));
   dot.position.set(...at);
   dot.renderOrder = 1e9 + 1;
   marks.add(dot);
@@ -95,6 +98,7 @@ function lookAt(finding, around) {
   const from = new THREE.Vector3(1, -0.35, 0.7);
   const shown = box.clone().expandByScalar(around);
   window.plrLook?.stopFollowing();
+  if (window.plrLook?.near) return window.plrLook.stand(new THREE.Vector3(...window.plrLook.near).add(place), place, true); // a lab with small things: no cut
   const free = window.plrLook?.seen(box, from, shown) ?? from; // src/plr_look, if it is there: machines are solid, and would hide the place
   // What stands before the place goes out of the whole picture, but not the arm and the thing themselves.
   window.plrLook?.openFor({ middle: () => place, radius: around * 4, keep: around * 0.8 });
@@ -144,6 +148,11 @@ function show() {
   element("h2", collisions.length ? `Collision: the ${collisions[0].mover ?? "arm"} has stopped` : "Remarks: no collision", panel);
   for (const finding of listed) {
     element("p", finding.text, panel);
+    if (finding.numbers?.length) {
+      const more = element("details", "", panel);
+      element("summary", "Numbers", more);
+      for (const line of finding.numbers) element("p", line, more);
+    }
     if (collisions.length) {
       markCollision(finding);
       const legend = element("p", "", panel, "legend");
@@ -156,6 +165,7 @@ function show() {
     if (finding.step !== null && window.showStep)
       element("button", "Show its step", panel).addEventListener("click", () => window.showStep(finding.step));
   }
+  if (collisions.length && window.plrLook?.near) lookAt(collisions[0], AROUND);
   element("button", "Hide", panel).addEventListener("click", () => {
     panel.remove();
     if (collisions.length) clearMarks();

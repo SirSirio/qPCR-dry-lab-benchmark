@@ -1,4 +1,4 @@
-"""The bench under the robot: a white top on a grey frame, as in a usual laboratory. Its size is our choice; nothing depends on it."""
+"""The bench under the robot: a grey top on a dark frame, as in a usual laboratory. Its size is our choice; nothing depends on it."""
 
 import json
 import pathlib
@@ -12,7 +12,7 @@ from src.plr_models.common.parts import mesh
 
 SIZE = (1500.0, 800.0, 900.0)       # mm
 TOP, LEG, ASIDE = 38.0, 45.0, 60.0  # thickness of the top, width of a leg, legs from the edge
-WHITE, GREY = (0.86, 0.87, 0.87), (0.36, 0.38, 0.41)
+WHITE, GREY = (0.44, 0.455, 0.47), (0.36, 0.38, 0.41)
 
 
 class Bench(Resource):
@@ -22,7 +22,7 @@ class Bench(Resource):
 
 
 def _file() -> pathlib.Path:
-    path = pathlib.Path(tempfile.gettempdir()) / "ot2-lab-bench-1.glb"
+    path = pathlib.Path(tempfile.gettempdir()) / "ot2-lab-bench-3.glb"
     if not path.is_file():
         new = path.with_suffix(".new")
         new.write_bytes(_glb())

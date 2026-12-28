@@ -16,7 +16,7 @@ from pylabrobot.visualizer3D import Viewer3D
 from src.cell.screen.lab_look import lab_look
 from src.plr_collisions.front import Front
 from src.plr_look import LookInto, Row, View, better_look
-from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, PICK_SOLID, STATIC, TWICE_STAYS
+from src.plr_look.look import HITS_BY_SIGHT, LANDMARKS, ONE_CLICK, ONE_SAMPLE, PICK_SOLID, STATIC, TWICE_STAYS
 from tests_cell.test_machines_stand import make
 
 IMPORT = re.compile(r'^import (?:\* as \w+|\{([^}]*)\}) from "(/[^"]+|\./[^"]+)";', re.MULTILINE)
@@ -59,7 +59,7 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
         for text in texts:
             assert text in page, (path, text)
     tools = await get(front, "/tools.js")
-    assert PICK_SOLID in tools and HITS_BY_SIGHT in tools
+    assert PICK_SOLID in tools and HITS_BY_SIGHT in tools and ONE_SAMPLE in await get(front, "/renderer.js")
     imported = 0
     for script in STATIC.glob("*.js"):
         for names, path in IMPORT.findall(script.read_text(encoding="utf-8")):

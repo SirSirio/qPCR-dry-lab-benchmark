@@ -53,7 +53,7 @@ function draw() {
 function followButton(part) {
   const look = window.plrLook;
   if (!look?.canFollow?.(part)) return null;
-  const now = look.followed() === part;
+  const now = look.followed(part) === part;
   const button = make("button", "lab-btn lab-follow", now ? "Stop following" : "Follow");
   button.type = "button";
   button.addEventListener("click", () => {

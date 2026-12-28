@@ -35,10 +35,11 @@ ROW = MOVES["beam"]["drawn_at"] + FRONT                             # y of the m
 bt.start()
 BLACK = bt.paint("frame_black", (0.021, 0.021, 0.022), roughness=0.55, shine=0.45)
 POST = bt.paint("post_black", (0.012, 0.012, 0.0125), roughness=0.6, shine=0.3)
-SATIN = bt.paint("satin_aluminium", (0.56, 0.565, 0.575), metallic=0.85, roughness=0.34)      # deck, cover, beam, strips: it gets the grain
+# Warm grey, not white: in the photos of the real machine the deck has 126 to 181 of 255. Metal shows the bright ceiling, so its own colour must be darker.
+SATIN = bt.paint("satin_aluminium", bt.from_hex("#a3a19c"), metallic=0.85, roughness=0.34)     # deck, cover, beam, strips: it gets the grain
 ALU = DECKALU = COVER = SATIN
-RIDGE = bt.paint("ridge_aluminium", (0.80, 0.805, 0.81), metallic=0.8, roughness=0.26)
-PLATE = bt.paint("plate_aluminium", (0.62, 0.625, 0.635), metallic=0.85, roughness=0.36)     # small pieces, without grain
+RIDGE = bt.paint("ridge_aluminium", (0.62, 0.61, 0.59), metallic=0.8, roughness=0.26)
+PLATE = bt.paint("plate_aluminium", (0.46, 0.455, 0.44), metallic=0.85, roughness=0.36)     # small pieces, without grain
 STEEL = bt.paint("bright_steel", (0.62, 0.63, 0.64), metallic=0.8, roughness=0.28)          # not wholly metal: on a slow computer the viewer takes the
 DARK = bt.paint("black_steel", (0.10, 0.10, 0.105), metallic=0.6, roughness=0.42)          # reflections away, and pure metal turns black
 SHADE = bt.paint("inner_aluminium", (0.36, 0.363, 0.37), metallic=0.9, roughness=0.5)
@@ -47,7 +48,7 @@ GAP = bt.paint("spring_gap", (0.02, 0.02, 0.02), roughness=0.5)
 PIPETTE = bt.paint("pipette_black", (0.016, 0.016, 0.017), roughness=0.5, shine=0.4)
 PIPETTE2 = bt.paint("pipette_label", (0.026, 0.026, 0.027), roughness=0.35, shine=0.5)
 NOZZLE = bt.paint("nozzle_black", (0.010, 0.010, 0.011), roughness=0.35, shine=0.6)
-CLEAR = bt.paint("polycarbonate", (0.62, 0.66, 0.68), roughness=0.06, opacity=0.045)
+CLEAR = bt.paint("polycarbonate", (0.16, 0.175, 0.18), roughness=0.06, opacity=0.045)
 EDGE = bt.paint("polycarbonate_edge", (0.60, 0.68, 0.71), roughness=0.2, opacity=0.40)
 RIBBON = bt.paint("ribbon_cable", (0.66, 0.665, 0.67), roughness=0.55)
 HOLDER = bt.paint("clear_holder", (0.72, 0.76, 0.78), roughness=0.15, opacity=0.38)
@@ -136,7 +137,7 @@ def film(name, corners, shine):
              "extensionsUsed": ["KHR_materials_unlit"],
              "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}, "indices": 3, "material": 0}]}],
              "materials": [{"name": "light on metal", "alphaMode": "BLEND", "doubleSided": True, "extensions": {"KHR_materials_unlit": {}},
-                            "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.89], "baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 1}}],
+                            "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 0.4], "baseColorTexture": {"index": 0}, "metallicFactor": 0, "roughnessFactor": 1}}],
              "textures": [{"source": 0, "sampler": 0}], "images": [{"mimeType": "image/png", "bufferView": 4}],
              "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 33071, "wrapT": 33071}],
              "accessors": [{"bufferView": 0, "componentType": 5126, "count": 4, "type": "VEC3", "min": points.min(axis=0).tolist(), "max": points.max(axis=0).tolist()},
@@ -556,10 +557,8 @@ label += [bt.box("line", (0.5 + (i * 7 % 3) * 0.4, 0.2, 9), (lx - 14.5 + i * 1.7
 body.append(bt.join("label", label))
 back_pane = bt.box("back pane", (W - 2 * wide + 8, 3, 610 - DECK), (wide - 4, DEEP - 5.4, DECK), material=CLEAR)
 bt.cut(back_pane, bt.box("away", (e1 - e0 + 20, 20, 300), (e0 - 20, DEEP - 15, ez + 6)))
-hole_x, hole_z, hole = v["hole in the back pane"]
-bt.cut(back_pane, bt.cylinder("hole", hole / 2, 20, (hole_x, DEEP - 15, hole_z), "y", sides=32))
+# The real pane has a hole for cables ("hole in the back pane" in spec.json). It is not drawn: one hardly sees the pane, so its edge hung in the air as a bright ring.
 glass.append(back_pane)
-body.append(bt.tube("edge of the hole", hole / 2 + 0.7, hole / 2 - 0.5, 3.6, (hole_x, DEEP - 5.7, hole_z), "y", sides=32, material=RIDGE))
 for z, size in ((205, (0.8, 13, 26)), (149, (0.8, 14, 14))):        # power switch and network on the left side, near the back
     body.append(bt.box("connector", size, (-0.35, 535 - size[1] / 2, z), 0.3, material="dark_grey" if z > 200 else "light_grey"))
 body.append(bt.box("rocker", (0.9, 9, 20), (-0.45, 530.5, 208), 0.4, material=POST))
