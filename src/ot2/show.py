@@ -50,13 +50,11 @@ PLACES = (("Gel 1", (1,), (300, -190, 215), (175, 135, 20)),
           ("Trash", (12,), (320, 130, 420), (437, 375, 15)))
 BESIDE_THE_TIPS = (125, -300, 125)          # from the end of the tips to the camera: it stands inside the frame
 BESIDE_A_CONTACT = (120, -230, 170)
-NEVER_USED = "p300_multi_gen2"              # hangs on the other mount of the owner's robot, in every picture of the film
 
 
 def look(lab) -> Addon:
     """`lab`: see run.py."""
     model, deck = lab.world.model, lab.world.deck
-    hang_the_other_pipette(model)
     zero = deck.get_absolute_location()
 
     def place(name: str, eye: tuple, at: tuple) -> View:
@@ -71,14 +69,6 @@ def look(lab) -> Addon:
 
 def _moved(zero, point: tuple) -> tuple:
     return tuple(round(a + b, 1) for a, b in zip((zero.x, zero.y, zero.z), point))
-
-
-def hang_the_other_pipette(model) -> None:
-    """It takes no part in the protocol, but it belongs into the picture. It waits at the top of its mount."""
-    for mount, pipette in model.pipettes.items():
-        if pipette is None:
-            model.pipettes[mount] = model._hang(mount, NEVER_USED)
-            model.set_mount_z(mount, model.pipettes[mount].highest)
 
 
 # ---- what a click says
@@ -133,7 +123,6 @@ IN_GEL = (0.25, 0.3, 0.6)           # so much of its red, green and blue a sampl
 
 
 def liquids(lab) -> Addon:
-    hang_the_other_pipette(lab.world.model)
     shapes, of, gels = {}, {}, {}
     tip = next((spot.tip for rack in lab.world.racks for spot in rack.get_all_items() if spot.tip), None)
     if tip:
