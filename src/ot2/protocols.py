@@ -17,6 +17,7 @@ from pylabrobot.resources.opentrons import OTDeck
 from src.plr_collisions.check import Allowed
 from src.plr_models.gel_parts import build_deck
 
+PLR_OVERLAP = 3.29  # mm that a nozzle goes into a tip, in Opentrons' file of the rack. Its file of the pipette says 8.25, and the robot uses that
 SPARE = 5           # uL more than the run takes, in each tube: our choice
 
 
@@ -81,6 +82,12 @@ class Gel:
                 strip.unassign()
         if true and len(used) <= 6 and not choices.ladders(2):
             deck.slots[1].unassign()
+        if not true:
+            # What PyLabRobot's own rack says, 3.29 mm. With the true 8.25 its rough check of a pick-up (10 mm of air around the nozzles) refuses the
+            # front half of column 12: "footprint overlaps eppendorf_LB". The real way is free there by 4 mm, as our own check finds with 8.25
+            for rack in (deck.slots[9], deck.slots[10]):
+                for spot in rack.get_all_items():
+                    spot.tip.fitting_depth = PLR_OVERLAP
         for tube, least in (("eppendorf_LB", 8 * choices.lb_total_per_well), ("eppendorf_ladder_1", 4 * choices.sample_volume),
                             ("eppendorf_ladder_2", 4 * choices.sample_volume)):
             tracker = deck.get_resource(tube).tracker

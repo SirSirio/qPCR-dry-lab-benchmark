@@ -57,7 +57,7 @@ remark"). Your real robot did all this, so either it really touches there and gi
 | What | Numbers | Why |
 |---|---|---|
 | The tips touch the walls of the strips | up to 1.7 mm beside the middle of the tube, more from rack to rack | the x of the strips in the protocol is a grid of 31.35 mm, and the printed racks stand 31.94 mm apart. The tip slides down the cone to the middle |
-| Tips end below the drawn floor of the tubes | 0.3 to 1.6 mm | the thickness of the plastic is an estimate, or the tip really presses on the floor |
+| Tips end below the drawn floor of the tubes | up to 1.6 mm | the thickness of the plastic is an estimate, or the tip really presses on the floor |
 | Front nozzles at the buffer tube | nozzle 8 passes the rim of the ladder 2 tube, nozzle 5 that of ladder 1 | they hang 7 and 8 mm beside the middle of those tubes; the rim is drawn 6.4 mm wide to each side. **Worth a look at the real robot** |
 | Housing and ejector on the open lids of the tubes | less than 2 mm | a lid gives way |
 | Single tips | nothing | they hang on the back nozzle. On the front one the housing would stand in the tip rack of slot 10 (a test shows it) |
