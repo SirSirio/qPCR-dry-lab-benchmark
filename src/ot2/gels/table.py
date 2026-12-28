@@ -11,8 +11,7 @@ from pylabrobot.resources import Container, Coordinate, Resource
 from pylabrobot.resources.opentrons import OTDeck
 
 from ..protocol.places import PITCH, Place
-from .plan import STRIPS_ON_A_GEL, WELLS_IN_A_LINE, Plan
-from .tips import SINGLE_TIPS, STRIP_TIPS
+from .plan import STRIPS_ON_A_GEL, WELLS_IN_A_LINE
 
 # ---- slots 7 and 8: three racks with two strips each, side by side; in slot 7 a fourth one with the buffer strip and three tubes
 RACKS_APART = 31.94
@@ -21,14 +20,13 @@ STRIP_HEIGHTS = (10.75, 11.35, 11.45)                       # z in the first, se
 BUFFER_STRIP = (3 * RACKS_APART + 6.46, 72.00, 11.20)
 TUBES_X = 3 * RACKS_APART + 20.95
 TUBES_Y = {"eppendorf_LB": 70.75, "eppendorf_ladder_1": 42.75, "eppendorf_ladder_2": 14.75}
-LADDER_HEIGHT = 10.0                                        # 1.8 mm over the floor: lower, the pipette would press on the open lid of the tube
+LADDER_HEIGHT = 10.5                                        # 2 mm over the floor: lower, the pipette would press on the open lids of the tubes
 
 # With one tip on the back nozzle the other nozzles hang in front of it, 31 mm higher than the end of the tip. The rims of the 1.5 mL tubes are 47 mm
 # high. So over the tube of buffer the tip stays high: it draws from the upper part of the liquid, and no nozzle touches the ladder tubes in front.
+# The original goes down to the floor there, and by the shapes the front nozzle then comes down on the rim of the tube of ladder 2.
+# In front of ladder 1 there is only the tube of ladder 2: one nozzle goes into its opening, the others pass beside it. So the tip can go deep.
 BUFFER_HEIGHT = 17.50
-# Ladder 1 has only the tube of ladder 2 in front of it, and only if both are used. Then the tip goes 1 mm nearer to the front, and a little higher:
-# one nozzle goes into the opening of that tube, and the next one passes in front of its rim.
-BESIDE_LADDER_2 = Coordinate(y=-1.0, z=1.30)
 
 # ---- slots 1 and 2: a gel with two lines of 24 wells, 4.5 mm apart, number 1 at the front, and behind each line a well for the ladder
 LINES_X = {1: 9.25, 2: 66.25}
@@ -40,8 +38,8 @@ GEL_HEIGHT = 16.4                                           # in the well, 2 mm 
 class Table:
     """The deck of one run. `table.strip(3, "front")`, `table.wells(1, 2, [7, 5, 3, 1])`, `table.buffer_tube`, ..."""
 
-    def __init__(self, deck: OTDeck, plan: Plan):
-        self.deck, self.plan = deck, plan
+    def __init__(self, deck: OTDeck):
+        self.deck = deck
 
     def rack(self, slot: int):
         return self.deck.slots[slot - 1]
@@ -62,11 +60,7 @@ class Table:
 
     def ladder_tube(self, ladder: str) -> Place:
         name = f"eppendorf_{ladder}"
-        place = self._place(name, 7, TUBES_X, TUBES_Y[name], LADDER_HEIGHT)
-        both = {step.ladder for step in self.plan.steps} >= {"ladder_1", "ladder_2"}
-        if ladder == "ladder_1" and both:
-            place = Place(place.name, place.point + BESIDE_LADDER_2, place.wells)
-        return place
+        return self._place(name, 7, TUBES_X, TUBES_Y[name], LADDER_HEIGHT)
 
     def wells(self, gel: int, line: int, numbers: list[int]) -> Place:
         """`numbers`: the wells for the tips, from the back to the front."""
