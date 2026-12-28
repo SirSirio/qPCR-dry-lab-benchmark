@@ -119,7 +119,8 @@ class Desk:
             before, self._robot = self._robot, None
             tried = self._tried == self._now()
             wait = TO_THE_PICTURE + (0 if tried else TRIAL_FOR_A_STRIP * plan["choices"]["strips"])
-            run = self._run = Run("starting", "The robot gets ready.", plan["choices"], of=len(plan["steps"]), plan=plan, begins_at=time.monotonic() + wait)
+            run = self._run = Run("starting", "The robot gets ready.", plan["choices"], of=len(plan["steps"]), plan=plan,
+                                  begins_at=time.monotonic() + wait)
         threading.Thread(target=self._go, args=(run, before), daemon=True, name="gel run").start()
         return {"ok": True, "run": run.as_data()}
 

@@ -13,7 +13,7 @@ def models_of_the_lab() -> list[pathlib.Path]:
     found = set()
     for kind in PROTOCOLS.values():
         protocol = kind()
-        deck = protocol.deck(protocol.Choices(num_PCR_strips=12))
+        deck = protocol.deck(protocol.everything())
         model = model_with(deck, protocol.pipettes)
         things = [*deck.get_all_children()]
         for mount in protocol.pipettes:

@@ -1,7 +1,8 @@
 """The process with the robot in it: one gel run in the 3D lab, for the page that prepares it.
 
 It starts before somebody needs it, so that Python has read its files. "try" tries a run out ahead, while the person still looks at the page. "go"
-tries it out, too, if that was not done, and only if nothing is wrong it opens the 3D lab. There the run begins by itself, when a browser shows the picture.
+tries it out, too, if that was not done, and only if nothing is wrong it opens the 3D lab. There the run begins by itself, when a browser shows the
+picture.
 
 Every question gets the same answer, see `as_data`. The questions have a token, as other programs of this computer could ask, too.
 """

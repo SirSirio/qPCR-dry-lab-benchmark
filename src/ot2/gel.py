@@ -97,6 +97,10 @@ class Gel:
 
     # ---- the table
 
+    def everything(self):
+        """Choices with which all things stand on the deck."""
+        return self.Choices(num_PCR_strips=MOST_STRIPS)
+
     def deck(self, choices) -> OTDeck:
         """The deck with everything that the choices need, filled as the operator does it."""
         deck = build_deck(OTDeck())

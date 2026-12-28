@@ -62,6 +62,9 @@ class Gels(Gel):
 
     # ---- the table
 
+    def everything(self) -> Choices:
+        return Choices(strips=MOST_STRIPS, ladders=dict(zip(Choices().ladders, ("ladder_1", "ladder_2") * 2)))
+
     def deck(self, choices: Choices) -> OTDeck:
         """Only what the plan asks for, and as much liquid as it asks for."""
         plan = self.plan(choices)
