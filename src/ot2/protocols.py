@@ -84,7 +84,7 @@ class Gel:
             deck.slots[1].unassign()
         if not true:
             # What PyLabRobot's own rack says, 3.29 mm. With the true 8.25 its rough check of a pick-up (10 mm of air around the nozzles) refuses the
-            # front half of column 12: "footprint overlaps eppendorf_LB". The real way is free there by 4 mm, as our own check finds with 8.25
+            # front half of column 12: "footprint overlaps eppendorf_LB". The way is free there by 9 mm: the nozzles end at 56.4, the tube at 47.4
             for rack in (deck.slots[9], deck.slots[10]):
                 for spot in rack.get_all_items():
                     spot.tip.fitting_depth = PLR_OVERLAP
