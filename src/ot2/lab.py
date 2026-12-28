@@ -8,7 +8,6 @@
 
 import contextlib
 import functools
-import linecache
 from dataclasses import dataclass, field
 
 from pylabrobot.opentrons import OT2
@@ -117,7 +116,7 @@ class Lab:
         async def step(*arguments, **more):
             if STEP.get() is not None:                      # a step in a step is only a part of it
                 return await function(*arguments, **more)
-            source = linecache.getline(file, line).strip() if file else ""
+            source = f"{function.__name__}(...)" if file else ""
 
             async def call(text, source):
                 try:
@@ -142,7 +141,12 @@ class Rehearsal:
 
     @property
     def collisions(self) -> list[dict]:
-        return [said for said in self.findings if said["kind"] == "collision"]
+        """One for each thing that is hit in a step: the way out of it again is no news."""
+        first = {}
+        for said in self.findings:
+            if said["kind"] == "collision":
+                first.setdefault((said["step"], said["touches"][0].family, said["thing"]), said)
+        return list(first.values())
 
 
 async def rehearse(protocol, choices, check: bool = True) -> Rehearsal:

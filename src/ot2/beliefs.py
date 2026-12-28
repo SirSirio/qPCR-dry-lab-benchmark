@@ -13,10 +13,11 @@ class Beliefs:
 
     def __init__(self, deck: Resource, thing):
         self.thing = thing
-        self._tubes = [one for one in deck.get_all_children() if isinstance(one, Container) and not isinstance(one, Trash) and hasattr(one, "tracker")]
+        self._tubes = [one for one in deck.get_all_children()
+                       if isinstance(one, Container) and not isinstance(one, Trash) and hasattr(one, "tracker")]
 
     def meant(self) -> list[str]:
-        """The names of the tubes that the program pumps from or into just now, those of a strip from the back to the front. None: it means the air."""
+        """The names of the tubes that the program pumps from or into just now, those of a strip from the back to the front. None: the air."""
         return [tube.name for tube in self._tubes if abs(tube.tracker.pending_volume - tube.tracker.volume) > 1e-9]
 
     def called(self, names: list[str]) -> str:

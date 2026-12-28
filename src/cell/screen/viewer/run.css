@@ -111,6 +111,7 @@
 .lab-table > summary { padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
 .lab-table table { width: 100%; padding: 0 8px 8px 12px; border-spacing: 0; }
 .lab-table td { padding: 2px 6px 2px 0; vertical-align: top; }
+.lab-table th { padding: 6px 0 2px; text-align: left; font-weight: 600; }
 .lab-table td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lab-doing { font-size: 11px; color: var(--lab-text-2); }
 .lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }

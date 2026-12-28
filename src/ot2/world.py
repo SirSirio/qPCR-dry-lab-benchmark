@@ -77,7 +77,8 @@ class World:
         for flat in (deck, *deck.children):             # PyLabRobot draws them as blue sheets in the metal of the real deck
             if flat.get_size_z() < 1:
                 flat.mesh = mesh(NOTHING)
-        self.places = [place for thing in _all(deck) if isinstance(thing, Container) and not isinstance(thing, Trash) if (place := self._place(thing))]
+        vessels = [thing for thing in _all(deck) if isinstance(thing, Container) and not isinstance(thing, Trash)]
+        self.places = [place for thing in vessels if (place := self._place(thing))]
         by_name = {place.resource.name: place.resource for place in self.places}
         if unknown := contents.keys() - by_name.keys():
             raise ValueError(f"there is nothing on the deck with the name {', '.join(sorted(unknown))}")
@@ -145,7 +146,8 @@ class World:
         return None
 
     def empty_spot(self, x: float, y: float) -> TipSpot | None:
-        return next((spot for spot, at_x, at_y, _ in self._spots if not spot.children and abs(at_x - x) <= NEAR_TIP and abs(at_y - y) <= NEAR_TIP), None)
+        return next((spot for spot, at_x, at_y, _ in self._spots
+                     if not spot.children and abs(at_x - x) <= NEAR_TIP and abs(at_y - y) <= NEAR_TIP), None)
 
     def of(self, tip: Tip) -> Layers:
         return self.tips.setdefault(id(tip), Layers())
@@ -165,7 +167,7 @@ class World:
         count = next(self._fallen)
         lie = TRASH_FLOOR + 3 + min(count * 0.16, 45)              # the pile grows. A tip is 5 mm thick, and there is much air between them
         long, (x, y) = tip.get_size_z(), (at.x + self._chance.uniform(-14, 14), at.y + self._chance.uniform(-12, 12))
-        lean = self._chance.uniform(78, 96) * (1 if y > trash.get_size_y() / 2 else -1)     # its upper end falls towards the middle, so it lies inside
+        lean = self._chance.uniform(78, 96) * (1 if y > trash.get_size_y() / 2 else -1)     # its upper end falls towards the middle: it lies inside
         least, most = TRASH_WALL + (0 if lean < 0 else long), trash.get_size_y() - TRASH_WALL - (long if lean < 0 else 0)
         x = min(max(x, TRASH_WALL), trash.get_size_x() - TRASH_WALL)
         return at, Coordinate(x, min(max(y, least), most), lie), lean
@@ -183,7 +185,7 @@ def _without_picture(thing: Resource) -> None:
 
 def _stand_up(rack: TipRack) -> None:
     """PyLabRobot hangs the tips of an Opentrons rack 39 mm too low, so they would stand out of the underside of the deck: it takes the lower end of
-    a tip's place for the place of its collar. Its own driver counts from the lower end, too, and is right. A rack that has it right stays as it is."""
+    a tip's place for the place of its collar. Its own driver counts from the lower end, too, and is right. A rack that has it right stays."""
     for spot in rack.get_all_items():
         if (tip := spot.tip) and tip.location.z + tip.get_size_z() < 1:
             tip.location += Coordinate(0, 0, tip.get_size_z())

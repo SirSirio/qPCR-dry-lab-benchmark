@@ -37,7 +37,7 @@ class CollisionAhead(RuntimeError):
 class Clearance:
     def __init__(self, world, name=lambda name: name, like: "Clearance | None" = None, known: list[Allowed] = ()):
         """`name`: name of a resource -> what people call it. `like`: the check of another world with the same shapes, which are then not worked out
-        again. `known`: contacts that the real robot has, too, or that nobody could settle yet; `why` is said with the numbers. Names as in a report."""
+        again. `known`: contacts that the real robot has, too, or that nobody could settle yet; `why` is said with the numbers."""
         self.world, self.name, self.known = world, name, list(known)
         self.surface = like.surface if like else Surface(world.deck, name)
         self.findings: list[Finding] = []
@@ -199,11 +199,12 @@ class Clearance:
         mine = Box(first.part, place[0], place[1], place[2] + max(first.gap, 0) + 15, (size, size, 30.0))
         theirs = Box(first.thing, place[0], place[1], place[2] - 6, (16.0, 16.0, 12.0))
         deep = max(0.0, -first.gap)
-        self.findings.append(Finding(kind, first.part, first.thing, place, depth=deep, gap=max(0.0, first.gap), when=first.share, stop=stop, boxes=(mine, theirs)))
+        self.findings.append(Finding(kind, first.part, first.thing, place, depth=deep, gap=max(0.0, first.gap), when=first.share, stop=stop,
+                                     boxes=(mine, theirs)))
         numbers = remarks.number_lines(touches, f"place: x {x - zero.x:.1f}, y {y - zero.y:.1f}, height {z:.1f} mm, from the corner of slot 1",
                                        f"lab time: {clock_text(self.time())}")
-        said = {"kind": kind, "part": first.part, "thing": first.thing, "gap": round(first.gap, 2), "step": self.step(), "text": text, "numbers": numbers,
-                "touches": touches}
+        said = {"kind": kind, "part": first.part, "thing": first.thing, "gap": round(first.gap, 2), "step": self.step(), "text": text,
+                "numbers": numbers, "touches": touches}
         self.told.append(said)
         self.tell(said)
 

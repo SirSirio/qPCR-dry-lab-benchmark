@@ -121,7 +121,8 @@ class Machine:
 
     async def go(self, mount: str, to: tuple[float, float, float], speed: float | None = None, lowest: float | None = None, direct: bool = False,
                  taking=()) -> None:
-        """`lowest`: the travel height is at least so high. `direct`: in one straight line, without going up first. `taking`: the spots of the tips it goes to."""
+        """`lowest`: the travel height is at least so high. `direct`: in one straight line, without going up first. `taking`: the spots of the tips it
+        goes to."""
         pipette = self._moves(mount)
         for x, y, z in self.way(mount, to, lowest, direct):
             await self._to(pipette, x, y + PITCH * pipette.nozzle, z + pipette.tip_length, speed, taking=taking)
@@ -186,7 +187,7 @@ class Machine:
         """The tip leaves its rack and hangs on the nozzle."""
         tip = spot.tip
         self.model.shaft(pipette.mount, k).mount_tip(tip)
-        # PyLabRobot hangs it by the tip's own number, 3.3 mm. The robot counts with the pipette's, and the calibrated places of the protocol agree with that
+        # PyLabRobot hangs it by the tip's own number, 3.3 mm. The robot counts with the pipette's, and so do the calibrated places of the protocol
         tip.location += Coordinate(0, 0, speeds.TIP_OVERLAP - tip.fitting_depth)
         return tip
 
@@ -228,7 +229,8 @@ class Machine:
             raise Refused("PipetteNotReadyToAspirateError", "the plunger is not at its lower stop, so it cannot draw")
         there = self._held(pipette)
         if there + volume > speeds.MOST_VOLUME + 1e-6:
-            raise Refused("InvalidAspirateVolumeError", f"cannot draw {volume:g} uL: {there:g} uL are in the tip, and it holds {speeds.MOST_VOLUME:g}")
+            raise Refused("InvalidAspirateVolumeError",
+                          f"cannot draw {volume:g} uL: {there:g} uL are in the tip, and it holds {speeds.MOST_VOLUME:g}")
         jobs = [(tip, self._place_of(pipette, k), self._end_of(pipette, tip)) for k, tip in pipette.tips.items()]
         meant = self.beliefs.meant()
         air = {id(tip): 0.0 for tip, *_ in jobs}
@@ -249,8 +251,13 @@ class Machine:
         if meant and short:
             their, are = ("its end is", "it") if len(short) == 1 else ("their ends are", "them")
             high = [over[tip] for tip in short if tip in over]
-            why = f"no tube is under {are}" if not high else f"{their} {max(high):.1f} mm over the liquid" if max(high) > 0 else "there is not so much in it"
-            self.remark(f"{tips(len(short))} drew {max(short.values()):.3g} \u00b5L of air instead of liquid from {self.beliefs.called(meant)}: {why}")
+            why = "there is not so much in it"
+            if not high:
+                why = f"no tube is under {are}"
+            elif max(high) > 0:
+                why = f"{their} {max(high):.1f} mm over the liquid"
+            amount = f"{max(short.values()):.3g} \u00b5L of air instead of liquid"
+            self.remark(f"{tips(len(short))} drew {amount} from {self.beliefs.called(meant)}: {why}")
 
     async def push(self, mount: str, volume: float, flow: float, more: float = 0, compare: bool = True) -> None:
         """`more`: uL that the plunger goes beyond, to push the last drop out. `compare`: with what the program means."""
@@ -277,8 +284,8 @@ class Machine:
         full = [(place, self._vessel(place).volume) for _, place, _ in jobs if place and self._vessel(place).volume > place.holds_most + SPILL]
         if full:
             place, volume = max(full, key=lambda one: one[1])
-            self.remark(f"A well of {self.beliefs.called([place.resource.name])} holds {place.holds_most:.0f} \u00b5L and has got {volume:.3g} \u00b5L: "
-                        f"the rest runs over the {'gel' if place.is_slot else 'rim'}")
+            well = f"A well of {self.beliefs.called([place.resource.name])} holds {place.holds_most:.0f} \u00b5L"
+            self.remark(f"{well} and has got {volume:.3g} \u00b5L: the rest runs over the {'gel' if place.is_slot else 'rim'}")
         if more:
             await self._plunge(pipette, pipette.plunger - more / speeds.UL_PER_MM, flow / speeds.UL_PER_MM)
             pipette.ready = False
@@ -361,7 +368,8 @@ class Machine:
         lows, highs = zip(reach["x"], reach["y"], (self.bottom[pipette.mount], self.top[pipette.mount]))
         for axis, value, low, high in zip("xyz", (x, y, z), lows, highs):
             if not low - 0.01 <= value <= high + 0.01:
-                raise Refused("MoveOutOfBoundsError", f"the nozzles cannot go to {axis} = {value:.1f} mm on the deck, only from {low:.1f} to {high:.1f}")
+                raise Refused("MoveOutOfBoundsError",
+                              f"the nozzles cannot go to {axis} = {value:.1f} mm on the deck, only from {low:.1f} to {high:.1f}")
 
     async def _to(self, pipette: Pipette, x: float, y: float, z: float, speed: float | None, look: bool = True, taking=()) -> None:
         """One straight move of the nozzles. Only the mount that works goes down; the other one waits at the top."""

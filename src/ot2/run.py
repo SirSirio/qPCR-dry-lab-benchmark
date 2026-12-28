@@ -32,9 +32,11 @@ from .protocols import PROTOCOLS
 DONE, REFUSED, MISTAKE, COLLISION, WRONG, AGAIN, STOPPED = 0, 1, 2, 3, 4, 75, 130
 ONCE_MORE = "OT2_LAB_ONCE_MORE"             # environment variable: the page of the run before is still open
 # The label under the mouse, for people. PyLabRobot writes the name in the program, the class and the model.
-LABEL = ": [world.names[hit.index], model.type, model.model, liquid(model, stateOf.get(hit.index))]"
-LABEL_FOR_PEOPLE = ": window.ot2Label?.(world.names[hit.index]) ?? [world.names[hit.index], model.type, model.model, liquid(model, stateOf.get(hit.index))]"
-LABELS = Addon("words", show.STATIC, changes={"/tools.js": (LABEL, LABEL_FOR_PEOPLE)})
+LABEL = "[world.names[hit.index], model.type, model.model, liquid(model, stateOf.get(hit.index))]"
+LABEL_FOR_PEOPLE = f"window.ot2Label?.(world.names[hit.index]) ?? {LABEL}"
+LABELS = Addon("words", show.STATIC, changes={"/tools.js": (f": {LABEL}", f": {LABEL_FOR_PEOPLE}")})
+# What the panel says at a step where something goes wrong; the other words are those of show.py.
+WORDS = {"trouble": "Something goes wrong here, a click tells more", "warning": "Done, but something went wrong"}
 
 
 def say(text: str = "") -> None:
@@ -59,7 +61,8 @@ def print_plan(done: Rehearsal, details: bool = False) -> None:
                 say(f"      {line}")
     elif light:
         steps = len({said["step"] for said in light})
-        say(f"{steps} of {len(done.steps)} steps touch something lightly, as the real robot does, too: a click on a step tells more, or --details here.")
+        say(f"{steps} of {len(done.steps)} steps touch something lightly, as the real robot does, too: a click on a step tells more, "
+            "or --details here.")
 
 
 def print_end(lab: Lab) -> None:
@@ -102,7 +105,7 @@ class Show:
             say("Press Play there.\n")
             await self.desk.started.wait()
             code, message = await self.perform(lab)
-            self.over = True
+            self.over, lab.steps.ending = True, ""          # what the rehearsal foretold has been seen now
             self.desk.over("finished" if code in (DONE, WRONG) else "failed", message, report.table(lab))
             say("The page stays open. Ctrl-C ends the program.")
             waits = [asyncio.create_task(event.wait()) for event in (self.again, self.stop)]
@@ -128,8 +131,8 @@ class Show:
             say(message)
         elif lab.wrong:
             code = WRONG
-            many = len(lab.wrong)
-            message = f"The robot did everything, but {'one thing' if many == 1 else f'{many} things'} went wrong:\n" + "\n".join(f"{text}." for text in lab.wrong)
+            many = "one thing" if len(lab.wrong) == 1 else f"{len(lab.wrong)} things"
+            message = f"The robot did everything, but {many} went wrong:\n" + "\n".join(f"{text}." for text in lab.wrong)
             say(message)
         print_end(lab)
         return code, message
@@ -138,9 +141,10 @@ class Show:
         viewer = CollisionView(SteadyViewer(lab.world.room(Bench()), fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
         if lab.watch:
             viewer.found, of = lab.watch.findings, lab.watch.of
-            viewer.say, viewer.step_of, viewer.numbers_of = (lambda one: of(one)["text"]), (lambda one: of(one)["step"]), (lambda one: of(one)["numbers"])
+            viewer.say, viewer.step_of = (lambda one: of(one)["text"]), (lambda one: of(one)["step"])
+            viewer.numbers_of = lambda one: of(one)["numbers"]
         viewer.mover = "pipette"
-        viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=show.WORDS))
+        viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=WORDS | show.WORDS))
         for addon in (show.GLIDE, LABELS, show.liquids(lab), show.look(lab)):
             viewer.add(addon)
         with contextlib.redirect_stdout(io.StringIO()):     # it prints its address; we do that

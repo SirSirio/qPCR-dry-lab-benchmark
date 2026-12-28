@@ -47,7 +47,8 @@ def test_a_lane_that_is_the_next_one(run):
 def test_a_tip_over_the_liquid_draws_air(run):
     done = run("PCR_strip_1", z=7, Loading_Buffer=False)
     world = done.lab.world
-    assert len(done.wrong) == 1 and "8 tips drew 5 \u00b5L of air instead of liquid from strip 1" in done.wrong[0] and "over the liquid" in done.wrong[0]
+    assert len(done.wrong) == 1 and "over the liquid" in done.wrong[0]
+    assert "8 tips drew 5 \u00b5L of air instead of liquid from strip 1" in done.wrong[0]
     lane = [vessel.volume for name, vessel in world.vessels.items() if name.startswith("gel1_left_lane1")]
     assert lane == [0] * 8, "the gel gets nothing"
 
@@ -96,6 +97,7 @@ def test_a_collision_names_what_the_program_wanted(run):
     assert hit["text"].startswith("The tips on nozzles 1 to 8 would go ") and hit["text"].endswith("on the way to strip 1.")
     assert "strip rack 1" in hit["text"] and "Go to strip 1" in done.commands[-1] and any("height" in line for line in hit["numbers"])
     assert done.steps[-1].trouble == hit["text"]
+    assert [one["text"] for one in done.collisions] == [hit["text"]], "the way out of it again is no second collision"
 
 
 def test_the_tip_racks_place_is_shown_in_the_words_of_the_step(run):

@@ -66,10 +66,12 @@ def boxes_as_glb(parts: list) -> bytes:
                     normals += [normal] * 6
         points = np.array(points, "<f4") / 1000
         at = add(points, 5126, "VEC3", min=points.min(axis=0).tolist(), max=points.max(axis=0).tolist())
-        primitives.append({"attributes": {"POSITION": at, "NORMAL": add(np.array(normals, "<f4"), 5126, "VEC3")}, "material": len(materials)})
-        materials.append({"pbrMetallicRoughness": {"baseColorFactor": [*(c ** 2.2 for c in colour), 1], "metallicFactor": 0, "roughnessFactor": rough}})
-    text = json.dumps({"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}], "meshes": [{"primitives": primitives}],
-                       "materials": materials, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(binary)}]}).encode()
+        lights = add(np.array(normals, "<f4"), 5126, "VEC3")
+        primitives.append({"attributes": {"POSITION": at, "NORMAL": lights}, "material": len(materials)})
+        linear = [*(c ** 2.2 for c in colour), 1]
+        materials.append({"pbrMetallicRoughness": {"baseColorFactor": linear, "metallicFactor": 0, "roughnessFactor": rough}})
+    text = json.dumps({"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+                       "meshes": [{"primitives": primitives}], "materials": materials, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(binary)}]}).encode()
     text += b" " * (-len(text) % 4)
     return (struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(binary)) + struct.pack("<I4s", len(text), b"JSON") + text
             + struct.pack("<I4s", len(binary), b"BIN\0") + binary)

@@ -125,7 +125,8 @@ def test_the_way_goes_up_across_and_down(lab):
     async def work(pipette, run):
         await pipette.pick_up_tips(lab.deck.slots[9]["A1:H1"])
         await run.move_to(pipette.pipette_id, Coordinate(100, 100, 50), force_direct=False)
-        return lab.machine.way("left", (400, 200, 20)), lab.machine.way("left", (400, 200, 20), lowest=120), lab.machine.way("left", (400, 200, 20), direct=True)
+        to = (400, 200, 20)
+        return lab.machine.way("left", to), lab.machine.way("left", to, lowest=120), lab.machine.way("left", to, direct=True)
     arc, high, direct = use(lab, work)
     assert [corner[2] for corner in arc] == [92, 92, 20], "10 mm over the trash, the highest thing that the robot knows"
     assert arc[0][:2] != arc[1][:2] == (400, 200)
@@ -227,4 +228,4 @@ def test_what_is_in_the_tips_in_words(lab):
     for tip in lab.machine.pipettes["left"].tips.values():
         lab.world.of(tip).draw({AIR: 1})
         lab.world.of(tip).draw({"sample": 4.5, "buffer": 0.5})
-    assert in_the_tips(lab) == "8 tips, in each: 5 \u00b5L PCR sample + Loading buffer, and 1 \u00b5L of air"
+    assert in_the_tips(lab) == "8 tips, in each: 5 \u00b5L sample + buffer, and 1 \u00b5L of air"

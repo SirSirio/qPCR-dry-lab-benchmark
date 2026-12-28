@@ -17,7 +17,7 @@ const STATUS = {
   waiting: ["Waiting", CIRCLE],
   running: ["Running", `${CIRCLE}<path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>`],
   done: ["Done", `<circle cx="12" cy="12" r="9" fill="currentColor"/>${mark("M8 12.5l3 3 5-6")}`],
-  warning: ["Done, with a remark", TRIANGLE],
+  warning: ["", TRIANGLE], // its word is one of WORDS
   failed: ["Failed", `<circle cx="12" cy="12" r="9" fill="currentColor"/>${mark("M9 9l6 6M15 9l-6 6")}`],
   stopped: ["Stopped", '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5h7v7h-7z" fill="currentColor"/>'],
   not_run: ["Not run", '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>'],
@@ -42,6 +42,7 @@ const WORDS = {
   list_title: "Your file was tried out once, without the machines, to make this list.",
   hint: "Click a machine: what it is, and what it does now.",
   trouble: "Will fail, see below",
+  warning: "Done, with a remark",
   light: "Done, light touch", // a step with `notes`: something that is worth a look, and no warning
 };
 const say = (key) => run?.words?.[key] ?? WORDS[key];
@@ -200,7 +201,7 @@ function drawMessage() {
 function statusOf(s) {
   if (s.trouble && s.status === "waiting") return [say("trouble"), TRIANGLE, "warning"];
   const [word, icon] = s.status === "done" && s.notes?.length ? [say("light"), STATUS.done[1]] : STATUS[s.status];
-  return [s.target ? "Stops before this step" : s.blocked ? "Waits for its turn" : s.next ? "Comes next" : word, icon, s.target ? "target" : s.status];
+  return [s.target ? "Stops before this step" : s.blocked ? "Waits for its turn" : s.next ? "Comes next" : word || say("warning"), icon, s.target ? "target" : s.status];
 }
 
 function drawList(moved) {
@@ -270,8 +271,14 @@ function drawLiquids() {
   if (text === tabled) return;
   tabled = text;
   $("lab-table").hidden = !run.table?.length;
-  const rows = (some) => some.map((row) => `<tr><td>${esc(row.thing)}</td><td>${row.count} \u00d7 ${esc(row.volume)} \u00b5L</td><td>${esc(row.what)}</td></tr>`).join("");
-  $("lab-table").lastElementChild.innerHTML = `<table>${rows(run.table ?? [])}</table>`;
+  let group = ""; // "gel 1, left row, lane 1" and "gel 1, left row, lane 2" get one heading: "gel 1, left row"
+  const rows = (run.table ?? []).map(({ thing, count, volume, what }) => {
+    const [, before, name] = /^(.*?, .*?), (.*)$/.exec(thing) ?? [null, "", thing];
+    const heading = before && before !== group ? `<tr><th colspan="3">${esc(before)}</th></tr>` : "";
+    group = before;
+    return `${heading}<tr><td>${esc(name)}</td><td>${count} \u00d7 ${esc(volume)} \u00b5L</td><td>${esc(what)}</td></tr>`;
+  });
+  $("lab-table").lastElementChild.innerHTML = `<table>${rows.join("")}</table>`;
 }
 
 let wasOver = null; // for whoever wants to show something at the end: only when it ends before our eyes

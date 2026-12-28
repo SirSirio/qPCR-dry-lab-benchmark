@@ -41,7 +41,8 @@ class Words:
             return "Go to the tips"
         slot = self.world.deck.get_slot(spots[0].parent)
         column = spots[0].get_identifier()[1:]
-        rows = "" if len(spots) == 8 else f", row{'s' * (len(spots) > 1)} {spots[0].get_identifier()[0]}" + f" to {spots[-1].get_identifier()[0]}" * (len(spots) > 1)
+        first, last = spots[0].get_identifier()[0], spots[-1].get_identifier()[0]
+        rows = "" if len(spots) == 8 else f", row {first}" if len(spots) == 1 else f", rows {first} to {last}"
         return f"Take {len(spots)} tip{'s' * (len(spots) != 1)} from slot {slot}, column {column}{rows}"
 
     def draw(self, machine, mount: str, volume: float) -> str:
@@ -51,4 +52,4 @@ class Words:
     def give(self, machine, mount: str, volume: float, flow: float) -> str:
         names, inside = self._at(machine, mount)
         slowly = " slowly" if flow < 3 else ""
-        return f"Give {volume:.3g} \u00b5L{slowly} into {' and '.join(names)}" if names and inside else f"Give {volume:.3g} \u00b5L{slowly} into the air"
+        return f"Give {volume:.3g} \u00b5L{slowly} into {' and '.join(names) if names and inside else 'the air'}"

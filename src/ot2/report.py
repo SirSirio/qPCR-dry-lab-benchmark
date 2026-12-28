@@ -15,12 +15,12 @@ def table(lab) -> list[dict]:
         even = max(volumes) - min(volumes) < 0.01
         what = dict.fromkeys(liquid for vessel in vessels for liquid in sorted(vessel.liquids, key=vessel.liquids.get, reverse=True))
         found.append({"thing": thing, "count": len(vessels), "volume": f"{min(volumes):.4g}" if even else f"{min(volumes):.4g} to {max(volumes):.4g}",
-                      "what": " + ".join(lab.protocol.liquids[liquid].name for liquid in what), "gel": thing.startswith("gel")})
+                      "what": " + ".join(lab.protocol.liquids[liquid].short for liquid in what), "gel": thing.startswith("gel")})
     return sorted(found, key=lambda row: not row["gel"])
 
 
 def in_the_tips(lab) -> str:
-    """8 tips, in each: 5 uL PCR sample + Loading buffer, and 1 uL of air above it"""
+    """8 tips, in each: 5 uL sample + buffer, and 1 uL of air"""
     tips = [tip for pipette in lab.machine.pipettes.values() for tip in list(pipette.tips.values())]
     if not tips:
         return "No tips on the pipette"
@@ -38,5 +38,5 @@ def in_the_tips(lab) -> str:
     each = ", in each" if len(tips) > 1 else ""
     if whole < 0.005:
         return f"{many}{each}: {air:.2g} \u00b5L of air"
-    what = " + ".join(lab.protocol.liquids[liquid].name for liquid, volume in sorted(mixture.items(), key=lambda pair: -pair[1]) if volume > 0.005)
+    what = " + ".join(lab.protocol.liquids[liquid].short for liquid, volume in sorted(mixture.items(), key=lambda pair: -pair[1]) if volume > 0.005)
     return f"{many}{each}: {whole:.3g} \u00b5L {what or 'liquid'}" + (f", and {air:.2g} \u00b5L of air" if air > 0.005 else "")

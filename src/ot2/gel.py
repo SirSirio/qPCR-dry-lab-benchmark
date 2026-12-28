@@ -25,6 +25,7 @@ class Liquid:
     name: str
     colour: tuple[float, float, float]
     strong: float = 1.0         # a dye colours more than its share
+    short: str = ""             # for a table
 
 
 class Gel:
@@ -36,12 +37,14 @@ class Gel:
     short = {"num_PCR_strips": "strips", "Loading_Buffer": "loading-buffer", "sample_volume": "volume"}      # shorter names on the command line
     # The buffer is blue as in the owner's timelapse. The others are our choice: a sample is clear and a ladder is blue in reality, and then
     # nobody would see which is which.
-    liquids = {"sample": Liquid("PCR sample", (0.35, 0.68, 0.98)), "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4),
-               "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2), "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2)}
+    liquids = {"sample": Liquid("PCR sample", (0.35, 0.68, 0.98), 1, "sample"),
+               "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4, "buffer"),
+               "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2, "ladder 1"),
+               "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2, "ladder 2")}
 
     # Contacts that the drawings cannot settle. The real robot did these steps, so nothing stops there. `nearest`: mm, seen from above
-    known = [Allowed(f"the tube of ladder {n}", frozenset({"nozzle 5", "nozzle 8"}), 8.5, why="hangs 7 or 8 mm beside the middle of that tube, whose rim "
-                     "is drawn 6.4 mm wide: about 1 mm too much. Worth a look at the real robot") for n in (1, 2)]
+    known = [Allowed(f"the tube of ladder {n}", frozenset({"nozzle 5", "nozzle 8"}), 8.5, why="hangs 7 or 8 mm beside the middle of that tube, "
+                     "whose rim is drawn 6.4 mm wide: about 1 mm too much. Worth a look at the real robot") for n in (1, 2)]
     known += [Allowed(f"the tube of {tube}", frozenset({"the pipette", "the ejector of the pipette"}), 2, why="presses on its open lid by less than "
                       "2 mm. A lid hangs on a soft hinge and gives way") for tube in ("loading buffer", "ladder 1", "ladder 2")]
 
@@ -202,7 +205,8 @@ SENTENCES = [
     ("eppendorf", "A 1.5 mL tube with pieces of DNA of known length. In the gel they are the ruler beside the samples."),
     ("buffer_rack", "Your printed holder for the strip with loading buffer and three 1.5 mL tubes: buffer at the back, then ladder 1 and ladder 2."),
     ("rack_holder", "Your printed plate: it is clamped in a slot of the deck, and four racks stand on its blocks."),
-    ("rack_", "Your printed rack for two strips. The right strip stands 4.5 mm further back, so in the gel its samples come between those of the left one."),
+    ("rack_", "Your printed rack for two strips. The right strip stands 4.5 mm further back, so in the gel its samples come between those of "
+              "the left one."),
     *((f"gel{gel}_{part}", text) for gel in (1, 2) for part, text in (
         ("adapter", "Your printed plate that holds the casting stand of the gel in a slot of the deck."),
         ("casting_stand", "The casting stand of the RunOne system. Its grooves hold the combs that make the wells."),

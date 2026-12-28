@@ -15,7 +15,9 @@ def models_of_the_lab() -> list[pathlib.Path]:
         protocol = kind()
         deck = protocol.deck(protocol.Choices(num_PCR_strips=12))
         model = model_with(deck, protocol.pipettes)
-        things = [*deck.get_all_children(), *(thing for mount in protocol.pipettes for thing in (model.mounts[mount], model.pipette(mount), model.pipette(mount).ejector))]
+        things = [*deck.get_all_children()]
+        for mount in protocol.pipettes:
+            things += [model.mounts[mount], model.pipette(mount), model.pipette(mount).ejector]
         found |= {pathlib.Path(mesh["path"]) for thing in things if (mesh := getattr(thing, "mesh", None))}
     return sorted(path for path in found if path.name != "nothing.glb" and is_packed(path))
 

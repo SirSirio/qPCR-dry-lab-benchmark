@@ -10,7 +10,7 @@ import time
 
 SLOWEST, FASTEST = 1, 200
 AUTO = "auto"
-LOOK, WAIT = 1.5, 5         # with "auto": times real time, while something moves over the deck, and while only the plunger works or something is done once more
+LOOK, WAIT = 1.5, 5         # with "auto": times real time, while something moves over the deck, and while only the plunger works or repeats
 HICCUP = 0.25               # real seconds: after a pause of the computer that is longer than this, nothing jumps
 PICTURE = 1 / 45            # real seconds from one position to the next. The page draws the way between two of them
 

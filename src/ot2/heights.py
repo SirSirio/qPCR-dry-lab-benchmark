@@ -179,7 +179,8 @@ class Surface:
 
     def _part(self, thing: Resource) -> tuple[slice, slice, float, float]:
         low, high = thing.get_location_wrt(self.deck), thing.get_location_wrt(self.deck, "r", "b", "t")
-        return slice(math.ceil(low.x / GRID), math.floor(high.x / GRID) + 1), slice(math.ceil(low.y / GRID), math.floor(high.y / GRID) + 1), low.z, high.z
+        across, along = (slice(math.ceil(a / GRID), math.floor(b / GRID) + 1) for a, b in ((low.x, high.x), (low.y, high.y)))
+        return across, along, low.z, high.z
 
     def _block(self, thing: Resource) -> None:
         a, b, _, top = self._part(thing)

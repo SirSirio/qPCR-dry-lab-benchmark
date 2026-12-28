@@ -34,7 +34,7 @@ KNOWN = {
     "home_rest": Known(1.5, "s", "estimate: each axis leaves its switch and touches it once more, slowly"),
     "between": Known(0.02, "s", "estimate: the motor board answers between two moves"),
     # ---- ways
-    "arc_margin": Known(10, "mm", "opentrons, waypoints: DEFAULT_GENERAL_ARC_Z_MARGIN above the highest thing, or above the height that is asked for"),
+    "arc_margin": Known(10, "mm", "opentrons, waypoints: DEFAULT_GENERAL_ARC_Z_MARGIN above the highest thing or the height that is asked for"),
     "retract_margin": Known(2, "mm", "opentrons, defaults: Z_RETRACT_DISTANCE, so far below its home a mount may travel"),
     # ---- the pipette P20 8-Channel GEN2
     "press_speed": Known(10, "mm/s", "opentrons, p20: pickUpTipConfigurations"),

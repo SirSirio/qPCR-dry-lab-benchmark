@@ -40,7 +40,7 @@ class RobotServer:
         self._definitions: dict[str, dict] = {}
         self._labware: dict[str, tuple[dict, Coordinate]] = {}
         self.failure: BaseException | None = None   # why the first command failed
-        self._zero = machine.world.deck.slot_locations[0]           # the robot counts from the corner of slot 1, PyLabRobot's deck from its own corner
+        self._zero = machine.world.deck.slot_locations[0]           # the robot counts from the corner of slot 1, not of the deck
 
     # ---- the connection
 
@@ -224,7 +224,8 @@ class RobotServer:
         await self.machine.go(mount, goal)
         await self.machine.eject(mount)
 
-    async def go_to_trash(self, pipetteId, addressableAreaName="fixedTrash", offset=None, alternateDropLocation=False, ignoreTipConfiguration=True, **_):
+    async def go_to_trash(self, pipetteId, addressableAreaName="fixedTrash", offset=None, alternateDropLocation=False,
+                          ignoreTipConfiguration=True, **_):
         """The middle of the eight nozzles goes over the middle of the trash."""
         if addressableAreaName != "fixedTrash":
             raise Refused("AddressableAreaDoesNotExistError", f"an OT-2 has no {addressableAreaName}")

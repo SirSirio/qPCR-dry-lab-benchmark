@@ -165,7 +165,10 @@ require(path.join(vendor, "draco_wasm_wrapper.js"))({ wasmBinary }).then((draco)
     decoder.GetAttributeFloatForAllPoints(mesh, decoder.GetAttributeByUniqueId(mesh, id), points);
     const [xyz, faces] = [new Float32Array(points.size()), new Uint32Array(3 * mesh.num_faces())];
     for (let k = 0; k < xyz.length; k++) xyz[k] = points.GetValue(k);
-    for (let k = 0; k < mesh.num_faces(); k++) { decoder.GetFaceFromMesh(mesh, k, face); for (let n = 0; n < 3; n++) faces[3 * k + n] = face.GetValue(n); }
+    for (let k = 0; k < mesh.num_faces(); k++) {
+      decoder.GetFaceFromMesh(mesh, k, face);
+      for (let n = 0; n < 3; n++) faces[3 * k + n] = face.GetValue(n);
+    }
     fs.writeFileSync(to + ".xyz", Buffer.from(xyz.buffer)); fs.writeFileSync(to + ".faces", Buffer.from(faces.buffer));
   }
 });

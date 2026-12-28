@@ -87,14 +87,16 @@ def test_the_notes_before_the_run_use_the_words_that_one_types():
     assert note == ("Gel 2 gets ladders and no sample, as in your original with up to 6 strips. "
                     "Without them: --no-ladder-1-left-gel2 --no-ladder-1-right-gel2")
     notes = protocol.notes(protocol.Choices(num_PCR_strips=12, sample_volume=10.0))
-    assert notes[-1] == "With 10 \u00b5L per sample take at most 8 strips." and protocol.Choices(num_PCR_strips=8, sample_volume=10.0).lb_stops_at() is None
+    assert notes[-1] == "With 10 \u00b5L per sample take at most 8 strips."
+    assert protocol.Choices(num_PCR_strips=8, sample_volume=10.0).lb_stops_at() is None
 
 
 class Panel:
     """What the page asks and sends."""
 
     def __init__(self):
-        self.process = subprocess.Popen([sys.executable, "-u", "-m", "src.ot2", "run", "gel", "--viewer", "--strips", "1", "--no-loading-buffer", "--speed", "200"],
+        self.process = subprocess.Popen([sys.executable, "-u", "-m", "src.ot2", "run", "gel", "--viewer", "--strips", "1", "--no-loading-buffer",
+                                         "--speed", "200"],
                                         cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
                                         env={**os.environ, "CELL_LAB_NO_BROWSER": "1", "PYTHONIOENCODING": "utf-8"},
                                         creationflags=subprocess.CREATE_NO_WINDOW)
@@ -152,6 +154,8 @@ def test_the_run_panel(panel):
     assert panel.send(type="speed", value=1000) != "" and panel.send(type="speed", value=50) == "" and panel.send(type="resume") == ""
     state = panel.until("finished")
     rows = {row["thing"]: row for row in state["table"]}
-    assert rows["gel 1, left row, ladder well"] == {"thing": "gel 1, left row, ladder well", "count": 1, "volume": "5", "what": "DNA ladder 1", "gel": True}
-    assert rows["gel 1, left row, lane 1"]["count"] == 8 and [row["gel"] for row in state["table"]] == sorted((row["gel"] for row in state["table"]), reverse=True)
+    well = "gel 1, left row, ladder well"
+    assert rows[well] == {"thing": well, "count": 1, "volume": "5", "what": "ladder 1", "gel": True}
+    in_gel = [row["gel"] for row in state["table"]]
+    assert rows["gel 1, left row, lane 1"]["count"] == 8 and in_gel == sorted(in_gel, reverse=True)
     assert all(step["status"] in FINE for step in state["steps"]) and panel.send(type="step") != ""
