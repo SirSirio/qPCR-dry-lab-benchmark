@@ -64,10 +64,6 @@ async def quick(protocol, choices) -> int:
     """Without a picture."""
     done = await rehearse(protocol, choices)
     print_plan(done)
-    print("\nMoved from the drawing to the calibrated place, mm (x, y, z):")
-    for one in protocol.moved:
-        if max(map(abs, (one.x, one.y, one.z))) >= 0.1:
-            print(f"  {protocol.thing(one.name)}: {one.x:+.1f}, {one.y:+.1f}, {one.z:+.1f}")
     if done.broken and not done.broken.startswith("Collision"):
         print(f"\nThe protocol stopped: {done.broken}")
     print_end(done.lab)

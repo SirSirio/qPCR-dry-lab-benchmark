@@ -8,6 +8,7 @@ All places are mm in the frame of PyLabRobot's `OTDeck`: x to the right, y to th
 """
 
 import itertools
+import math
 import random
 from dataclasses import dataclass
 
@@ -21,6 +22,7 @@ from .liquids import Layers, Vessel
 
 ROOM = (2400, 1700, 2300)       # mm: only the space around the machine
 NEAR_TIP = 2.0                  # mm: so far a nozzle may be beside the middle of a tip and still take it. The real limit is not published: estimate
+TIP_END = 0.45                  # mm: half the width of the end of a tip. A tip that is partly over a well still gives into it
 UNDER_BOTTOM = 3.0              # mm: a tip end that is so far under the bottom of a tube still counts as in it. The check of collisions says the rest
 TRASH_FLOOR, TRASH_WALL = 6, 14     # mm above the deck, and from the outside of the box: so near to its wall a tip may lie
 
@@ -35,8 +37,15 @@ class Place:
     bottom: float
     top: float
 
+    def is_under(self, x: float, y: float) -> bool:
+        return abs(x - self.x) <= self.half[0] + TIP_END and abs(y - self.y) <= self.half[1] + TIP_END
+
     def holds(self, x: float, y: float, z: float) -> bool:
-        return abs(x - self.x) <= self.half[0] and abs(y - self.y) <= self.half[1] and self.bottom - UNDER_BOTTOM <= z <= self.top
+        return self.is_under(x, y) and self.bottom - UNDER_BOTTOM <= z <= self.top
+
+    def aside(self, x: float, y: float) -> float:
+        """mm from its middle, seen from above."""
+        return math.hypot(x - self.x, y - self.y)
 
 
 class World:
@@ -91,12 +100,12 @@ class World:
     def under(self, x: float, y: float, z: float) -> Place | None:
         """The tube or well in which this point lies."""
         found = [place for place in self.places if place.holds(x, y, z)]
-        return min(found, key=lambda place: abs(place.x - x) + abs(place.y - y), default=None)
+        return min(found, key=lambda place: place.aside(x, y), default=None)
 
     def below(self, x: float, y: float) -> Place | None:
         """The same, from any height: over which tube is it?"""
-        found = [place for place in self.places if abs(x - place.x) <= place.half[0] and abs(y - place.y) <= place.half[1]]
-        return max(found, key=lambda place: place.top, default=None)
+        found = [place for place in self.places if place.is_under(x, y)]
+        return min(found, key=lambda place: place.aside(x, y), default=None)
 
     def spots(self) -> list[tuple[TipSpot, float, float, float]]:
         """Every tip that stands in a rack: its spot, the middle, and the height of its upper end."""

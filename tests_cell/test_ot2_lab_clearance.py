@@ -38,6 +38,9 @@ def test_the_unpacked_shapes_belong_to_the_models_as_they_are():
     assert not old, "these models have changed: run  python -m src.ot2.shapes"
 
 
+SQUARE = np.array([[(-1.4, -1.4, 0), (-1.4, 1.4, 0), (1.4, 1.4, 0)], [(-1.4, -1.4, 0), (1.4, 1.4, 0), (1.4, -1.4, 0)]], float)     # looks down
+
+
 class Small:
     """One nozzle with a tip of 20 mm, a block of 30 mm with a hole down to 10 mm, and a wall."""
 
@@ -52,10 +55,10 @@ class Small:
         holder = Resource("facility", 1000, 1000, 1000)
         holder.location = Coordinate.zero()
         holder.assign_child_resource(deck, Coordinate.zero())
-        monkeypatch.setattr(clearance, "model_parts", lambda model, mount: [("the pipette", _disc(2, 0)[:, None].repeat(3, axis=1))])
-        self.watch = Clearance(types.SimpleNamespace(deck=deck, spots=lambda: []))
+        monkeypatch.setattr(clearance, "model_parts", lambda model, mount: [("the pipette", SQUARE)])
+        self.watch = Clearance(types.SimpleNamespace(deck=deck, spots=lambda: [], below=lambda x, y: None))
         tip = types.SimpleNamespace(model="short", get_size_z=lambda: 20.0, parent=None)
-        self.pipette = types.SimpleNamespace(mount="left", tips={0: tip}, channels=1)
+        self.pipette = types.SimpleNamespace(mount="left", tips={0: tip}, channels=1, tip_length=20 - 8.25)
         zero = deck.slot_locations[0]
         self.hole = zero.x + 20, zero.y + 20
         monkeypatch.setattr(clearance, "cone", lambda length: np.concatenate([_disc(1, z) for z in np.arange(-length, 0, 1)]))
@@ -126,7 +129,35 @@ def test_the_protocol_of_the_owner_hits_nothing():
         assert done.lab.watch.checks > 200
 
 
-@pytest.mark.parametrize("name, away, hit", [("PCR_strip_1", (4.0, 0, 0), "the tip on nozzle"), ("gel1_left_lane1", (0, 0, -9.0), "the tip on nozzle")])
+def test_a_tip_beside_the_middle_of_its_tube_is_said_and_stops_nothing():
+    """The x of the strips in the protocol is a calculated grid, up to 1.7 mm beside the real racks. The tip slides down the wall of the tube."""
+    from src.ot2.lab import rehearse
+    protocol = Gel()
+    done = asyncio.run(rehearse(protocol, protocol.Choices(Loading_Buffer=False, use_ladder_1=False)))
+    said = {finding["thing"]: finding["text"] for finding in done.findings}
+    assert "slides down the wall of its tube: it goes in 1.6 mm beside the middle" in said["strip 6"]
+    assert said["strip 5"].startswith("the tips on nozzles 1 to 8 touch strip 5") and not done.broken
+
+
+def test_single_tips_hang_on_the_back_nozzle_for_a_reason():
+    """At the tubes of slot 7: with the back nozzle in the tube, the pipette is free of the tip rack behind. With the front one it would stand in it."""
+    protocol = Gel()
+    lab = Lab(protocol, protocol.Choices(), NoClock())
+
+    async def go():
+        await lab.robot.setup()
+        await lab.robot.left_pipette.pick_up_tips(lab.deck.slots[10]["H12:H12"])
+    asyncio.run(go())
+    pipette, zero = lab.machine.pipettes["left"], lab.deck.slot_locations[0]
+    x, y, low = zero.x + 115.03, zero.y + 181 + 70.75, 8.2 + pipette.tip_length
+    lab.watch.look(lab.machine, pipette, Straight((x, y, 150), (x, y, low)))
+    assert not any("slot 10" in said["thing"] for said in lab.watch.told)
+    with pytest.raises(CollisionAhead):
+        lab.watch.look(lab.machine, pipette, Straight((x, y + 63, 150), (x, y + 63, low)))
+    assert any("slot 10" in said["thing"] and said["kind"] == "collision" for said in lab.watch.told)
+
+
+@pytest.mark.parametrize("name, away, hit", [("PCR_strip_1", (4.0, 0, 0), "the tips on nozzle"), ("gel1_left_lane1", (0, 0, -9.0), "the tips on nozzle")])
 def test_a_wrong_place_is_found(name, away, hit):
     """A strip that stands 4 mm to the side, and a gel that stands 9 mm higher than the program believes."""
     protocol = Gel()

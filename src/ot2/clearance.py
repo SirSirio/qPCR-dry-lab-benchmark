@@ -21,11 +21,13 @@ from src.plr_collisions.boxes import Box
 from src.plr_collisions.check import Allowed, Finding
 
 from .shapes import triangles
+from .world import TIP_END
 
 GRID = 0.25             # mm
 STEP = 0.5              # mm of one step of the way
 TOUCH = 0.5             # mm: so deep two things may overlap, from above or from the side, and still only touch. A calibration is not more exact
 MARGIN = 2.0            # mm: a nozzle without a tip that comes nearer than this is "very close": PyLabRobot's own number, `empty_nozzle_clearance`
+PRESS = 2.0             # mm: so far under the drawn floor of a tube a tip may end. The thickness of the plastic is an estimate
 HOLE = 3.2              # mm: half the width of the hole in a tip rack
 NOZZLE_LONG = 11.0      # mm: what is higher belongs to the housing
 FAR_UP = 1e6
@@ -279,6 +281,7 @@ class Clearance:
         self.surface = like.surface if like else Surface(world.deck, name)
         self.findings: list[Finding] = []
         self.told: list[dict] = []
+        self._said: set[tuple] = set()          # what was said already: the same eight times would hide the rest
         self.step = lambda: None                # the number of the step that runs
         self.during = lambda: ""                # what the robot does just now, in words
         self.time = lambda: 0.0
@@ -338,17 +341,45 @@ class Clearance:
             for gap, part, thing, at in self._gaps(tool, x, y, z, taking):
                 if (part, thing) not in nearest or gap < nearest[part, thing][0]:
                     nearest[part, thing] = gap, at, share, (x, y, z)
+        together: dict[tuple, list] = {}            # what happens to eight tips at once is said once
         for (part, thing), (gap, at, share, where) in sorted(nearest.items(), key=lambda pair: pair[1][0]):
-            is_tip = part.startswith("the tip")
-            if gap < -TOUCH and not any((one, other) == (part, thing) and gap < -TOUCH for gap, one, other, _ in self._gaps(tool.core, *where, taking)):
-                if not is_tip:
-                    self._found(machine, pipette, move, "touches", part, thing, at, 0.0, share, where)
-            elif gap < -TOUCH and (rule := next((rule for rule in self.known if rule.fits(part, thing) and -gap <= rule.nearest), None)):
-                self._found(machine, pipette, move, "touches", part, thing, at, 0.0, share, where, f". {rule.why}")
-            elif gap < -TOUCH:
-                self._found(machine, pipette, move, "collision", part, thing, at, gap, share, where)
-            elif not is_tip and gap < MARGIN:
-                self._found(machine, pipette, move, "touches" if gap <= 0.05 else "very close", part, thing, at, gap, share, where)
+            if judged := self._judge(tool, part, thing, gap, where, taking, pipette):
+                kind, why = judged
+                together.setdefault((kind, _family(part), thing), []).append((part, gap, at, share, why))
+        for (kind, family, thing), those in sorted(together.items(), key=lambda pair: pair[0][0] != "collision"):
+            self._found(move, kind, family, thing, those)
+
+    def _judge(self, tool: Tool, part: str, thing: str, gap: float, where, taking, pipette) -> tuple[str, str] | None:
+        """What kind of finding it is, and why it is no collision, if there is something to explain. None: nothing to say."""
+        is_tip = _family(part) == TIPS
+        if gap >= -TOUCH:
+            return None if is_tip or gap >= MARGIN else ("touches" if gap <= 0.05 else "very close", "")
+        if not any((one, other) == (part, thing) and deep < -TOUCH for deep, one, other, _ in self._gaps(tool.core, *where, taking)):
+            return None if is_tip else ("touches", "")
+        if is_tip and (why := self._gives_way(part, thing, where, pipette)):
+            return "touches", why
+        if rule := next((rule for rule in self.known if rule.fits(part, thing) and -gap <= rule.nearest), None):
+            return "touches", rule.why
+        return "collision", ""
+
+    def _gives_way(self, part: str, thing: str, where, pipette) -> str:
+        """A thin tip that goes into its own tube beside the middle slides down the cone and bends; it can also press on the floor a little. And agarose
+        is soft. In reality the robot goes on, so this does; but it is said, with the numbers. Empty if it is a real contact."""
+        k = int(part.rsplit(" ", 1)[1]) - 1
+        x, y, z = where[0], where[1] - 9.0 * k, where[2] - pipette.tip_length
+        place = self.world.below(x, y)
+        if place is None:
+            return ""
+        own, aside, low = self.name(place.resource.name), place.aside(x, y), place.bottom - z
+        is_tube = place.half[0] > 2
+        if is_tube and own == thing and aside + TIP_END <= place.half[0] and low <= PRESS:
+            floor = f"ends {low:.1f} mm lower than the floor of the tube is drawn"
+            if aside < 0.3:
+                return f"The tip presses on the floor: it {floor}"
+            return f"The tip slides down the wall of its tube: it goes in {aside:.1f} mm beside the middle" + (f", and {floor}" if low > 0.3 else "")
+        if not is_tube and thing.startswith("gel ") and low <= 0:
+            return f"Agarose is soft: the tip goes into it at the edge of its well, {abs(x - place.x):.1f} mm in x and {abs(y - place.y):.1f} mm in y beside the middle"
+        return ""
 
     def _gaps(self, tool: Tool, x: float, y: float, z: float, taking) -> list[tuple]:
         """For the things under the pipette: how much air there is, or, below 0, how deep they would meet."""
@@ -391,20 +422,23 @@ class Clearance:
 
     # ---- the report
 
-    def _found(self, machine, pipette, move, kind, part, thing, at, gap, share, where, why: str = "") -> None:
-        corner = self.world.deck.get_absolute_location()
+    def _found(self, move, kind: str, family: str, thing: str, those: list[tuple]) -> None:
+        """`those`: (part, gap, at, share, why) for each part of one family, the worst first."""
+        _, gap, at, share, why = those[0]
+        part, many = _in_words(family, [one[0] for one in those]), len(those) > 1
+        corner, zero = self.world.deck.get_absolute_location(), self.world.deck.slot_locations[0]
         place = (corner.x + at[0], corner.y + at[1], corner.z + at[2])
-        size = 9.0 if part.startswith("the tip") else 14.0
+        size = 9.0 if family == TIPS else 14.0
         mine = Box(part, place[0], place[1], place[2] + max(gap, 0) + 15, (size, size, 30.0))
         theirs = Box(thing, place[0], place[1], place[2] - 6, (16.0, 16.0, 12.0))
         stop = 1.0 if kind != "collision" else max(0.0, share - (MARGIN + abs(gap)) / max(move.length, 1e-6))
         finding = Finding(kind, part, thing, place, depth=max(0.0, -gap), gap=max(0.0, gap), when=float(share), stop=stop, boxes=(mine, theirs))
-        spot = f"at x {at[0] - self.world.deck.slot_locations[0].x:.1f}, y {at[1] - self.world.deck.slot_locations[0].y:.1f}, height {at[2]:.1f} mm"
-        what = {"collision": f"{part} would go {-gap:.1f} mm into {thing}", "touches": f"{part} touches {thing}",
-                "very close": f"{part} comes very close to {thing}: {gap:.1f} mm"}[kind]
-        text = f"{what} {spot}, at lab time {clock_text(self.time())}, while: {self.during()}{why}"
-        known = next((k for k, one in enumerate(self.findings) if (one.part, one.thing, one.kind) == (part, thing, kind)), None)
-        if known is None:
+        what = {"collision": f"{part} would go {-gap:.1f} mm into {thing}", "touches": f"{part} touch{'' if many else 'es'} {thing}",
+                "very close": f"{part} come{'' if many else 's'} very close to {thing}: {gap:.1f} mm"}[kind]
+        text = (f"{what}, at x {at[0] - zero.x:.1f}, y {at[1] - zero.y:.1f}, height {at[2]:.1f} mm, at lab time {clock_text(self.time())}, "
+                f"while: {self.during()}" + (f". {why}" if why else ""))
+        if (family, thing, kind) not in self._said:
+            self._said.add((family, thing, kind))
             said = {"t": round(self.time(), 1), "kind": kind, "part": part, "thing": thing, "gap": round(gap, 2), "step": self.step(), "text": text}
             self.findings.append(finding)
             self.told.append(said)
@@ -417,6 +451,23 @@ class Clearance:
 
     def step_of(self, finding: Finding) -> int | None:
         return self.told[self.findings.index(finding)]["step"]
+
+
+TIPS, NOZZLES = "the tip on nozzle", "nozzle"
+
+
+def _family(part: str) -> str:
+    return next((family for family in (TIPS, NOZZLES) if part.startswith(family + " ")), part)
+
+
+def _in_words(family: str, parts: list[str]) -> str:
+    """the tip on nozzle 3; the tips on nozzles 1 to 8; nozzles 2, 5 and 8"""
+    if len(parts) == 1:
+        return parts[0]
+    numbers = sorted(int(part.rsplit(" ", 1)[1]) for part in parts)
+    row = numbers == list(range(numbers[0], numbers[-1] + 1)) and len(numbers) > 2
+    listed = f"{numbers[0]} to {numbers[-1]}" if row else ", ".join(map(str, numbers[:-1])) + f" and {numbers[-1]}"
+    return f"the tips on nozzles {listed}" if family == TIPS else f"nozzles {listed}"
 
 
 def clock_text(seconds: float) -> str:

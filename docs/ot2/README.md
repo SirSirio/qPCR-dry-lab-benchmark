@@ -49,6 +49,22 @@ The choices are those of your original, with the same limits. Three have shorter
 | What the robot refuses | drawing more than 20 µL, giving more than is there, no tip, places out of reach, not homed: with Opentrons' names for the errors |
 | Collisions | the drawn shapes themselves are compared, along each whole way, before it begins: nozzles with and without tips, pipette and ejector against all that stands on the deck. The pipette stops before a contact, and the page says what, where and at which step |
 
+## What the check says about your protocol
+
+**No collision that stops it**, with 6 and with 12 strips, with and without loading buffer. But some things touch. They are remarks at their step ("Done, with a
+remark"). Your real robot did all this, so either it really touches there and gives way, or a drawing is not exact:
+
+| What | Numbers | Why |
+|---|---|---|
+| The tips touch the walls of the strips | up to 1.7 mm beside the middle of the tube, more from rack to rack | the x of the strips in the protocol is a grid of 31.35 mm, and the printed racks stand 31.94 mm apart. The tip slides down the cone to the middle |
+| Tips end below the drawn floor of the tubes | 0.3 to 1.6 mm | the thickness of the plastic is an estimate, or the tip really presses on the floor |
+| Front nozzles at the buffer tube | nozzle 8 passes the rim of the ladder 2 tube, nozzle 5 that of ladder 1 | they hang 7 and 8 mm beside the middle of those tubes; the rim is drawn 6.4 mm wide to each side. **Worth a look at the real robot** |
+| Housing and ejector on the open lids of the tubes | less than 2 mm | a lid gives way |
+| Single tips | nothing | they hang on the back nozzle. On the front one the housing would stand in the tip rack of slot 10 (a test shows it) |
+
+The parts stand where your drawings have them. They are not moved to the points of the protocol, so in the picture a tip can stand a little beside the
+middle of its tube.
+
 **Not real:**
 - How full your tubes are at the start: 5 µL more than the protocol takes, and at least 300 µL of buffer and 100 µL of each ladder.
 - Colours: the buffer is blue as in your film. Samples and ladders have colours of our choice, or nobody would see which is which.

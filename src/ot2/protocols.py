@@ -17,9 +17,6 @@ from pylabrobot.resources.opentrons import OTDeck
 from src.plr_collisions.check import Allowed
 from src.plr_models.gel_parts import build_deck
 
-from .protocol.places import Places
-from .settle import settle
-
 SPARE = 5           # uL more than the run takes, in each tube: our choice
 
 
@@ -43,12 +40,14 @@ class Gel:
     liquids = {"sample": Liquid("PCR sample", (0.35, 0.68, 0.98)), "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4),
                "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2), "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2)}
 
-    # `nearest`: mm that it may look deep from above
-    known = [Allowed("the tube of ladder 2", frozenset({"nozzle 8"}), 7, why="The front nozzle stands 7 mm beside the middle of that tube, whose rim is "
-                     "drawn 6.4 mm wide to each side: about 1 mm too much. The real robot does this step, so the tube gives way there, or its rim is smaller")]
+    # What the drawings cannot settle. The real robot did these steps, so nothing stops there; but it is said in each run. `nearest`: mm from above
+    known = [Allowed(f"the tube of {tube}", frozenset(parts), deep, why=why) for tubes, parts, deep, why in (
+        (("ladder 1", "ladder 2"), ("nozzle 5", "nozzle 8"), 8.5, "While the back nozzle works in one tube, an empty one passes the rim of the next tube, "
+         "7 or 8 mm from its middle; the rim is drawn 6.4 mm wide to each side. On the real robot this went well: the tube is smaller, or it gives way"),
+        (("loading buffer", "ladder 1", "ladder 2"), ("the pipette", "the ejector of the pipette"), 2, "It presses on the open lid of the tube, by "
+         "less than 2 mm. A lid hangs on a soft hinge and gives way")) for tube in tubes]
 
     def __init__(self):
-        self.moved: list = []           # how far the drawn parts were moved to their calibrated places, see settle.py
         self.module = importlib.import_module("src.ot2.protocol.load_gel")
         self.Choices = importlib.import_module("src.ot2.protocol").Choices
 
@@ -70,11 +69,9 @@ class Gel:
     # ---- the table
 
     def deck(self, choices, true: bool = False) -> OTDeck:
-        """The deck with everything on it, filled as the operator does it. `true`: the one that is shown. The strips that nobody uses stand only on
-        the other one, because the protocol asks for the places of all twelve."""
+        """The deck with everything on it, filled as the operator does it. `true`: the one that is shown. The strips and the gel that nobody uses stand
+        only on the other one, because the protocol asks for the places of all twelve."""
         deck = build_deck(OTDeck())
-        if true:
-            self.moved = settle(deck, Places(deck).all, BODIES)
         used = range(1, min(choices.num_PCR_strips, 12) + 1)
         for number in range(1, 13):
             strip = deck.get_resource(f"PCR_strip_{number}")
@@ -82,6 +79,8 @@ class Gel:
                 tube.tracker.set_volume(choices.sample_volume + SPARE if number in used else 0)
             if true and number not in used:
                 strip.unassign()
+        if true and len(used) <= 6 and not choices.ladders(2):
+            deck.slots[1].unassign()
         for tube, least in (("eppendorf_LB", 8 * choices.lb_total_per_well), ("eppendorf_ladder_1", 4 * choices.sample_volume),
                             ("eppendorf_ladder_2", 4 * choices.sample_volume)):
             tracker = deck.get_resource(tube).tracker
@@ -151,12 +150,6 @@ SENTENCES += [(f"gel{gel}_{part}", text) for gel in (1, 2) for part, text in (
     ("tray", "The clear tray in which the gel is cast. It goes with the gel into the electrophoresis chamber."))]
 SENTENCES += [("gel1_", WELL := "A slot in the agarose gel. A sample sinks into it, and the current pulls its DNA through the gel."), ("gel2_", WELL),
               ("gel", "Agarose gel with two rows of wells. Three strips and one ladder go into each row.")]
-
-LANES = ("lane1", "lane2", "lane3_front", "lane3_back", "ladder")
-# What is one piece on the deck: a rack with two strips, the holder with buffer and ladders, a gel in its casting stand.
-BODIES = {f"rack_{k + 1}": (f"PCR_strip_{2 * k + 1}", f"PCR_strip_{2 * k + 2}") for k in range(6)}
-BODIES |= {"buffer_rack": ("PCR_strip_LB", "eppendorf_LB", "eppendorf_ladder_1", "eppendorf_ladder_2")}
-BODIES |= {f"gel{gel}_casting_stand": tuple(f"gel{gel}_{side}_{lane}" for side in ("left", "right") for lane in LANES) for gel in (1, 2)}
 
 PROTOCOLS = {"gel": Gel}
 
