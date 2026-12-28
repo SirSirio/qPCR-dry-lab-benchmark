@@ -940,6 +940,7 @@ def check():
 
 def pictures():
     """Previews of our own model: closed at home, at work with the door open, the pipettes, from behind."""
+    tree.nodes.remove(node)                                         # the empty stand-in for the grain would make the metal black here
     folder = HERE / "preview"
     folder.mkdir(exist_ok=True)
 
