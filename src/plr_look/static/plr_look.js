@@ -3,11 +3,13 @@
 // own rules for a frame and before the frame is drawn; no file of PyLabRobot is changed. What it uses of them: LANDMARKS in look.py.
 
 import { firstPicture, hold } from "./prepare.js";
+import { makeAxes, prepareSurface } from "./surface.js";
 
 // The page first finds out how it can draw. If we loaded its modules before that, it would draw in the wrong way.
 while (!window.plrViewer) await new Promise((done) => setTimeout(done, 5));
 const picture = await import("/renderer.js");
 hold(picture);
+prepareSurface(picture);
 const frames = await import("/frame.js");
 const drawn = await import("/drawn.js");
 let light;
@@ -28,7 +30,7 @@ try {
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
   light = makeLight();
-  const parts = [makeMerged(), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
+  const parts = [makeMerged(), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light, makeAxes(picture)]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come

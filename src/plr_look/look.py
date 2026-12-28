@@ -33,6 +33,9 @@ CLICK = "if (performance.now() - panelOpenedAt > PANEL_GUARD_MS) clearSelection(
 ONE_CLICK = f"if (window.plrLook?.click) window.plrLook.click(event, pick, select, clearSelection);\n  else {CLICK}"
 TWICE = "if (selected === hit.index && infoPanel?.isConnected) {"
 TWICE_STAYS = "if (selected === hit.index && infoPanel?.isConnected && !window.plrLook?.click) {"
+# The page needs no samples of its own: the picture that comes onto it has soft edges already, see static/surface.js.
+SAMPLES = "antialias: true,"
+ONE_SAMPLE = "antialias: false,"
 Point = Tuple[float, float, float]
 
 
@@ -113,7 +116,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
         settings["places"] = [sent(view) for view in places]
     if follow:
         settings["follow"] = [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_, "whole": [*one.whole, one.name], "below": one.below} for one in follow]
-    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
+    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/renderer.js": (SAMPLES, ONE_SAMPLE), "/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.
