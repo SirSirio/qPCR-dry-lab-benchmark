@@ -22,8 +22,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from .desk import Desk, Refused, as_words
 
-HERE = pathlib.Path(__file__).parent
-PAGE, STUB = HERE / "page", HERE / "stub.html"          # the stub stands in for a page that is not there
+PAGE = pathlib.Path(__file__).parent / "page"
 OWN_NAMES = {"127.0.0.1", "localhost"}
 LONGEST_ORDER, READ_AT_MOST = 10_000, 65_536            # bytes
 KINDS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
@@ -70,8 +69,7 @@ def _handler(web: Web) -> type:
             if not self.may_ask(words.pop("key", None)):
                 return
             if path in ("/", "/index.html"):
-                file = web.page / "index.html"
-                self.file(file if file.is_file() else STUB, {"Set-Cookie": f"{self.cookie}={web.key}; HttpOnly; SameSite=Strict; Path=/"})
+                self.file(web.page / "index.html", {"Set-Cookie": f"{self.cookie}={web.key}; HttpOnly; SameSite=Strict; Path=/"})
             elif path == "/run.json":
                 self.data(web.desk.run)
             elif path == "/plan":

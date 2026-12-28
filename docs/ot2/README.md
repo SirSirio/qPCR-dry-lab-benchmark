@@ -17,7 +17,7 @@ Open Windows PowerShell in the main folder of the repository (`27. PCR Agent Lab
 A page opens in your browser: **Prepare a gel run**.
 
 1. Choose: how many strips, how much, with loading buffer or not, which ladders. The page shows which sample goes into which well.
-2. Put on the deck what the list says. The page knows which tips were used in the runs before. After you have put in a new rack, press **New rack is in**.
+2. Put on the deck what the list says. The page knows which tips were used in the runs before. After you have put in a new rack, press **New rack**.
 3. Press **Start**. The robot first tries the run out in no time. If it would touch something, or draw air, the page says so and nothing starts. Otherwise the
    3D lab opens in the same tab after about six seconds, and the robot begins by itself.
 4. **New gel run** in the 3D lab leads back to the page. In the middle of a run it asks first; then that run is over, and the tips that it took stay used.

@@ -126,13 +126,6 @@ def test_only_the_page_of_this_program_may_ask(page):
     assert page.get("/run.json")[1]["state"] == "none"
 
 
-def test_a_page_without_files_has_a_stand_in(desk, tmp_path):
-    web = Web(tmp_path / "nothing")
-    web.serve(desk)
-    assert "stand-in" in Page(web).open()
-    web.close()
-
-
 # ---- the plan
 
 def test_the_plan_is_that_of_the_protocol(page):
