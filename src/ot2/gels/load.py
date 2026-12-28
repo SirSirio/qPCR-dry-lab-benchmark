@@ -22,7 +22,7 @@ from ..protocol.places import Place
 from .plan import AIR, INTO_THE_GEL, MIX_CYCLES, Plan, Step
 from .setup_check import check_setup
 from .table import Table
-from .tips import Tips
+from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
 LIFT_MM, LIFT_SPEED = 10, 5     # mm, mm/s: so slowly the tips leave the gel, or they would pull the sample along
 
@@ -41,7 +41,7 @@ async def main(robot: OT2, deck: OTDeck, plan: Plan, tips: Tips, say: Callable[[
     set_tip_tracking(True)                              # PyLabRobot must remember, too, which tips are gone
     take_out_used_tips(deck, tips)
     check_setup(robot, deck, plan)
-    work = Work(Pipetting(robot.left_pipette), Table(deck, plan), plan, tips)
+    work = Work(Pipetting(robot.left_pipette), Table(deck), plan, tips)
 
     await robot.home()
     for step in plan.steps:
@@ -112,7 +112,7 @@ async def into_the_gel(work: Work, volume: float, wells: Place) -> None:
 
 def take_out_used_tips(deck: OTDeck, tips: Tips) -> None:
     """The racks on PyLabRobot's deck are full at first. The spots of the tips that were used before are empty."""
-    for slot in (10, 11):
+    for slot in (STRIP_TIPS, SINGLE_TIPS):
         rack = deck.slots[slot - 1]
         for name in tips.gone(slot) if rack is not None else ():
             spot = rack.get_item(name)

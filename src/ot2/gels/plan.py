@@ -15,7 +15,7 @@ one, number 1 at the front. A gel has two lines of 24 wells: line 1 takes the sa
 """
 
 import math
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 
 from .tips import SINGLE_TIPS, STRIP_TIPS, NextTips, NoTips, Tips
 
@@ -65,6 +65,7 @@ class Message:
     level: str                                  # "stop": the run does not begin. "warning": it does
     field: str                                  # the choice that it is about, or "tips"
     text: str
+    slot: int | None = None                     # of the rack, if it is about tips
 
 
 @dataclass(frozen=True)
@@ -151,57 +152,10 @@ class Plan:
         mixing = BUFFER_WAYS + 2 * (self.buffer_per_tube + MIX_CYCLES * self.to_mix) / FLOW if self.buffer_per_tube else 0
         return SAMPLE_WAYS + (AIR + load) / FLOW + load / INTO_THE_GEL + mixing
 
-    # ---- for the page
-
     def to_json(self) -> dict:
-        """What the page draws. `order` of a well and `n` of a step are the same number. A step for a ladder has no `wells`, but `line_of_ladder`."""
-        choices, filled = self.choices, {(step.gel, step.line, well): step for step in self.steps if step.strip for well in step.wells}
-        wells = []
-        for gel in range(1, gels_for(choices.strips) + 1):
-            for line in (1, 2):
-                for well in range(1, WELLS_IN_A_LINE + 1):
-                    step = filled.get((gel, line, well))
-                    wells.append({"gel": gel, "line": line, "well": well, "sample": number_of(gel, line, well) if step else None,
-                                  "strip": step.strip if step else None, "order": step.n if step else None})
-        ladder_at = {(step.gel, step.line): step.ladder for step in self.steps if step.kind == "ladder"}
-        return {
-            "choices": asdict(choices),
-            "wells": wells,
-            "ladders": [{"gel": gel, "line": line, "ladder": ladder_at.get((gel, line))} for gel in range(1, gels_for(choices.strips) + 1) for line in (1, 2)],
-            "steps": [{"n": step.n, "text": step.text, "kind": step.kind, "strip": step.strip, "half": step.half,
-                       "wells": [[step.gel, step.line, well] for well in step.wells], "tips": [[str(step.slot), name] for name in step.tips],
-                       "seconds": round(step.seconds, 1), "ladder": step.ladder,
-                       "line_of_ladder": [step.gel, step.line] if step.kind == "ladder" else None} for step in self.steps],
-            "volumes": {"buffer_per_tube": round(self.buffer_per_tube, 2), "mixture": round(self.mixture, 2),
-                        "left_in_tube": round(max(self.mixture - choices.to_load, 0), 2), "to_load": choices.to_load, "ladder": round(self.ladder_volume, 2)},
-            "tips": {str(slot): {"used": self.tips_gone[slot], "now": [name for step in self.steps if step.slot == slot for name in step.tips]}
-                     for slot in (STRIP_TIPS, SINGLE_TIPS)},
-            "deck": self.deck(),
-            "seconds": round(self.seconds),
-            "messages": [asdict(message) for message in self.messages],
-            "ready": self.ready}
-
-    def deck(self) -> list[dict]:
-        """What the person puts on the deck before Start."""
-        choices, found = self.choices, []
-
-        def put(slot: int, what: str, amount: str) -> None:
-            found.append({"what": what, "amount": amount, "slot": slot})
-        for gel in range(1, gels_for(choices.strips) + 1):
-            put(gel, f"Gel {gel}", "the wells empty")
-        for strip in range(1, choices.strips + 1):
-            first, last = samples_of(strip)[0], samples_of(strip)[-1]
-            text = f"Strip {strip}: samples {first}, {first + 2} ... {last}"
-            if strip > STRIPS_ON_A_GEL:                                 # the same three racks are printed for both slots
-                text += f" (on the rack: {first - 48}, {first - 46} ... {last - 48})"
-            put(7 if strip <= STRIPS_ON_A_GEL else 8, text, f"{choices.in_tube:g} µL in each tube")
-        if choices.buffer == "mix":
-            put(7, "Buffer strip", "8 empty tubes")
-            put(7, "Tube of loading buffer (6x)", f"at least {math.ceil(self.buffer_needed / 10) * 10} µL")
-        for ladder, name in LADDER_NAMES.items():
-            if any(step.ladder == ladder for step in self.steps):
-                put(7, f"Tube of {name}", f"at least {math.ceil(self.ladder_needed(ladder) / 5) * 5} µL")
-        return found
+        """The same for the page."""
+        from .for_page import to_json
+        return to_json(self)
 
 
 # ---- which sample goes where
@@ -353,14 +307,14 @@ def most_in_tube(choices: Choices) -> float:
     if choices.buffer != "mix":
         return TUBE_HOLDS
     in_strip = min(TUBE_HOLDS, (BUFFER_TUBE_HOLDS - LEFT_IN_BUFFER_TUBE) / 8) - SPARE_IN_BUFFER_STRIP
-    return float(math.floor(5 * min(MOST_TO_LOAD, in_strip / choices.strips)))
+    return float(math.floor(5 * min(MOST_TO_LOAD, in_strip / max(choices.strips, 1))))
 
 
 def message_about_tips(slot: int, steps: list[Step], tips: Tips) -> Message:
     needed = sum(len(step.tips) for step in steps if step.slot == slot)
-    left = 96 - len(tips.gone(slot))
     if slot == STRIP_TIPS:
-        text = f"This run needs {needed // 8} full columns of tips, and the rack in slot {slot} has too few left ({left} tips)."
+        left = tips.columns_left(sum(step.kind == "half" for step in steps))
+        text = f"This run needs {needed // 8} full columns of tips, and the rack in slot {slot} has {left} left."
     else:
-        text = f"This run needs {needed} single tip{'s' * (needed > 1)}, and the rack in slot {slot} has {left} left."
-    return Message("stop", "tips", f"{text} Put a new rack into slot {slot} and press \"New rack\".")
+        text = f"This run needs {needed} single tip{'s' * (needed > 1)}, and the rack in slot {slot} has {96 - len(tips.gone(slot))} left."
+    return Message("stop", "tips", f"{text} Put a new rack into slot {slot} and press \"New rack\".", slot)

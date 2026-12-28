@@ -31,8 +31,8 @@ def picture(plan: Plan) -> str:
 async def show(gels: Gels, choices) -> None:
     plan = gels.plan(choices)
     print(f"In the gel, from the front to the back:\n{picture(plan)}\n\nOn the deck:")
-    for thing in plan.deck():
-        print(f"  slot {thing['slot']}: {thing['what']}, {thing['amount']}")
+    for thing in plan.to_json()["deck"]:
+        print(f"  slot {thing['slot']:2}: {thing['what']}, {thing['amount']}" + f"  ({thing['note']})" * bool(thing["note"]))
     print("\nThe steps:")
     for step in plan.steps:
         tips = step.tips[0] if len(step.tips) == 1 else f"{step.tips[0]} to {step.tips[-1]}"

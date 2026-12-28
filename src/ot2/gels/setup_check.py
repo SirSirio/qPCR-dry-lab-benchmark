@@ -16,7 +16,7 @@ def check_setup(robot: OT2, deck: OTDeck, plan: Plan) -> None:
     problems = [message.text for message in plan.messages if message.level == "stop"]
     problems = problems or pipette_problems(robot) + deck_problems(robot, deck, plan)
     if not problems and does_volume_tracking():         # otherwise PyLabRobot does not know what is in a tube
-        problems = liquid_problems(Table(deck, plan), plan)
+        problems = liquid_problems(Table(deck), plan)
     if problems:
         raise NotReady("The run cannot begin:\n" + "\n".join(f"- {problem}" for problem in problems))
 
