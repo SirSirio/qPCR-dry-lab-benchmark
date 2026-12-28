@@ -12,7 +12,11 @@
 All places are in the frame of PyLabRobot's `OTDeck`: x to the right, y to the back, z = 0 on the deck, zero at the front left
 corner of the DECK. (Opentrons' own coordinates start at slot 1: 115.65 further right, 68.03 further back.)
 
-Nothing here takes time, and nothing checks collisions. A place that the real robot cannot reach raises a ValueError.
+Nothing here takes time, and nothing checks collisions. A place that the real robot cannot reach raises a ValueError; only a height above the
+top is taken as the top, see `set_mount_z`. Speeds, also for homing, and the places of the plunger motor stand in `robot.numbers`.
+
+**One motor moves plunger and ejector.** On the real pipette the shaft goes from "top" to "bottom" for liquids, a little further to blow out, and
+only from there on it pushes the ejector down. So an ejector never moves while the plunger is up: call `set_plunger(mount, 1)` before `set_ejector`.
 """
 
 import pathlib
@@ -94,9 +98,11 @@ class OT2Model(Machine):
         self.door: TurningPart = self.parts["door"]
         self.beam: SlidingPart = self.parts["beam"]
         self.carriage: SlidingPart = self.parts["carriage"]
-        self.cable: SlidingPart = self.parts["cable"]
+        self.cable: SlidingPart = self.parts["cable"]                   # the bend of the flat cable, and the piece between it and the beam
+        self.cable_middle: SlidingPart = self.parts["cable_middle"]
         self.mounts: Dict[str, SlidingPart] = {mount: self.parts[f"mount_{mount}"] for mount in MOUNTS}
-        self.lights: Lamp = self.parts["lights"]
+        self.lights: Lamp = self.parts["lights"]                        # the strips; the others are their shine on the metal
+        self.shine: List[Lamp] = [self.parts[name] for name in ("deck_light", "beam_light", "cover_light")]
         self.button_light: Lamp = self.parts["button_light"]
         self.button_light.show("blue")
         self.pipettes: Dict[str, Optional[OT2Pipette]] = {}
@@ -193,7 +199,12 @@ class OT2Model(Machine):
         self._check(mount, "y", y, "its back nozzle reaches")
         self.carriage.set_value(min(max(x - self._shift(mount), self.carriage.start), self.carriage.end))
         self.beam.set_value(min(max(y - self._half_row, self.beam.start), self.beam.end))
-        self.cable.move_to(self.beam.fraction)                          # the bend of the flat cable goes half as far
+        self._cable_follows()
+
+    def _cable_follows(self) -> None:
+        """The bend of the flat cable goes half as far as the beam, the piece between them about three quarters."""
+        for piece in (self.cable, self.cable_middle):
+            piece.move_to(self.beam.fraction)
 
     @property
     def gantry(self) -> Coordinate:
@@ -207,9 +218,14 @@ class OT2Model(Machine):
         return Coordinate(self.carriage.value + self._shift(mount), self.beam.value + self._half_row, z)
 
     def set_mount_z(self, mount: str, z: float) -> None:
-        """Move one mount up or down until the ends of its nozzles are z mm over the deck. A tip reaches lower by its own length."""
+        """Move one mount up or down until the ends of its nozzles are z mm over the deck. A tip reaches lower by its own length.
+
+        A z above the highest place moves the mount to the top and is no error: a program for the real robot may ask for a travel height or a home
+        height that differs by some mm from the maker's drawing (176.02 mm for the P20, 192.44 for the P300, each plus or minus 5). Below the lowest
+        place a ValueError says so.
+        """
         pipette = self.pipette(mount)
-        self._check(mount, "z", z, "its nozzles go")
+        self._check(mount, "z", min(z, pipette.highest), "its nozzles go")
         way = self.mounts[mount]
         way.set_value(min(max(z - pipette.lowest, way.start), way.end))
 
@@ -220,16 +236,23 @@ class OT2Model(Machine):
             if self.pipettes[mount]:
                 self.set_plunger(mount, 0)
                 self.set_ejector(mount, 0)
-        for part in (self.carriage, self.beam, self.cable):
+        for part in (self.carriage, self.beam):
             part.move_to(1)
+        self._cable_follows()
 
     # ------------------------------------------------------------------ pipettes
     def set_plunger(self, mount: str, fraction: float) -> None:
-        """0 = the plunger is up, as after the robot has taken in the full volume or after homing; 1 = pressed to the bottom."""
+        """0 = the plunger is up ("top" of the motor), as after taking in the full volume; 1 = at the bottom, where a dispense ends.
+
+        For blowing out, the real motor goes 4.5 mm further. That is not shown: the plunger is inside of the pipette.
+        """
         self.pipette(mount).plunger.move_to(fraction)
 
     def set_ejector(self, mount: str, fraction: float) -> None:
-        """0 = at rest, 1 = down: the plate around the nozzles has pushed the tips off. Who calls this takes the tips off the shafts."""
+        """0 = at rest, 1 = down: the plate around the nozzles has pushed the tips off. Who calls this takes the tips off the shafts.
+
+        The motor of the plunger does this at the end of its way, below the blow-out place (`numbers["plunger positions of the P20"]`).
+        """
         self.pipette(mount).ejector.move_to(fraction)
 
     def shaft(self, mount: str, channel: int) -> TipMountingShaft:
@@ -244,5 +267,6 @@ class OT2Model(Machine):
         self.door.move_to(fraction)
 
     def set_lights(self, on: bool) -> None:
-        """The two light strips under the rails."""
-        self.lights.show("white" if on else None)
+        """The light strips under the side rails and behind the front strip, and their shine on deck, beam and cover."""
+        for lamp in (self.lights, *self.shine):
+            lamp.show("white" if on else None)
