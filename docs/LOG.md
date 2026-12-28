@@ -1442,3 +1442,7 @@ the pipetting from near. Known and open: following the plate is less smooth in a
 **The owner's first look, and what came of it, 9:20.** The owner likes the lab, but had to zoom and turn all the time to follow what moves. Now there are the views Top, Front wall and Back wall (a wall view hides the machines of the other side), a chosen plate
 or the arm can be followed (the plate is violet, angle and zoom stay as one has set them), and See-through turns housings, racks and shelves into thin glass while the arm, the plates and the moving parts stay solid. Five kinds of glass were tried: with
 plain glass the insides add up to fog; only the nearest surface with its edges can be read. The Facility Tree starts closed. Following from near runs at 32 to 41 pictures a second (45 to 59 for the whole lab): the graphics chip is the limit.
+
+**Also on that day.** The exercise page of the learning chat (`my_experiments/player.py`, not in this repository) got a repair of its movement: channels that work together now move together, up, across with the arm, straight down, and returned tips go back into
+their holes. Part of the fault was PyLabRobot's: its simulator lets a returned tip go 52 mm too high. The owner decided that the two chats stay separate: the full lab here, one machine at a time there. Plan 15 is finished; what is left, and the
+questions for the owner, stand at its end.

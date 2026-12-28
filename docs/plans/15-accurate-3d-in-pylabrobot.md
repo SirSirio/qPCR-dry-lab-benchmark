@@ -1,6 +1,6 @@
 # Plan 15: the lab in PyLabRobot's own 3D viewer, with accurate machines and collision reports
 
-Started on 2026-12-26, in progress. (The faults, called "plan 15" in older notes, get the next free number.)
+Started on 2026-12-26. **Built and approved by the owner on 2026-12-27**; what is left is at the end. (The faults, called "plan 15" in older notes, get the next free number.)
 
 ## Goal, in the owner's words
 
@@ -35,6 +35,7 @@ State on 2026-12-27, 9:20: **the complete lab is in `13-cell-workcell`.** All 13
 - People cannot open the doors of the Cytomats and of the freezer: 60 and 130 mm to the wall, about 490 are needed.
 - Two ways of the arm at the middle turning place hit the plate that stands there. They are taken out on the collision branch.
 - PyLabRobot's viewer: a page that is opened or reloaded after a plate has moved can stay empty. A possible first, small contribution.
+- PyLabRobot's simulated STAR lets returned tips go 52 mm above the rack (`simulator.py`, `_record_tip_command`: for a drop it adds the length of the tip). Our lab goes down to the right height by itself. Another candidate for a contribution.
 
 The Hamilton STARlet and the PF400 arm come from PyLabRobot itself.
 
@@ -51,6 +52,14 @@ The Hamilton STARlet and the PF400 arm come from PyLabRobot itself.
 | Every result of a builder is a first draft: a critic, then a second full pass, a third if there is time | owner |
 | Direction: machines in 3D and collision reports together, as a better simulation environment that can stand in for a physical lab. A contribution to PyLabRobot is wanted | owner |
 
+## Decided on 2026-12-27
+
+| Decision | By |
+|---|---|
+| Views Top, Front wall, Back wall; follow a chosen plate or the arm, the camera keeps the owner's angle and zoom; see-through for housings, racks and shelves while the arm, the plates and moving parts stay solid; the Facility Tree starts closed | owner |
+| See-through as built: thin glass with fine edges, racks almost gone, doors and lids as darker glass | owner, from pictures |
+| Two chats side by side. This plan and the full lab in one; in the other the exercise page (`my_experiments/player.py`), one machine at a time. Work goes from one to the other only if the owner says so | owner |
+
 Open: does PyLabRobot's viewer replace our own page? In which form and size to contribute? Each post there still needs the owner's yes.
 
 ## Rules for the models
@@ -61,11 +70,20 @@ Open: does PyLabRobot's viewer replace our own page? In which form and size to c
 - Each model is compared with at least three real photos. Moving parts are separate PyLabRobot resources, because the viewer moves only those.
 - Format: metres, Z up, origin at the left front bottom corner; see `docs/equipment/deep-dive/integration-3d.md` §2.
 
-## Next steps
+## What is left
 
-1. Check each model with the owner: preview pictures and a list of the guesses.
-2. Put the models into the simulated lab (`--simulated --viewer`), so that gates, trays and rotors move at the right moment.
-3. Collision check with the new shapes, first boxes, later finer shapes.
-4. Decide with the owner: does PyLabRobot's viewer replace our own page? Should it also show the version with the mock servers?
-5. Then faults and recovery, with the notes in `13-cell-workcell-state.md`.
-6. Prepare the contribution to PyLabRobot: first look at what exists there (pull requests 1470 and 1484), then a proposal for the owner.
+**Questions for the owner, none answered yet**
+
+1. May the first small repair be posted to PyLabRobot (the viewer's page that stays empty after a reload)? The text is ready. No answer means no. The owner's e-mail address must be hidden on GitHub first.
+2. A licence for this repository (advice: MIT), and may the 3D models be given away? Needed before any model is offered to PyLabRobot.
+3. Does PyLabRobot's viewer replace our own older page for good? Should it also show the version with the mock servers?
+4. For a real build: more room for the doors of the Cytomats and the freezer, for people at the waste bin (138 to 176 mm now), and `robot.in` about 80 mm further back.
+
+**Known and open in the lab**
+
+- Machines never fail with `--simulated`, and after a collision the run is over. That is the next plan: faults and recovery, with the notes in `13-cell-workcell-state.md`.
+- The collision check does not know the eight channels, nor the pipetting robot's gripper inside the robot. Tips never run out.
+- The program does not plan which way round a plate lands on the pipetting robot; it only gives a remark if the plate stands turned.
+- The cold store has 42 slots in reality, the lab uses 32. The freezer may be twice as slow as our film (12 s).
+- Following from near runs at 32 to 41 pictures a second. Small rail numbers on the robot's deck are sometimes half drawn. A forgotten `await` is explained clearly only after Play.
+- Backs and insides that no public picture shows are guesses; each model says so in its `NOTES.md`.

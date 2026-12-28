@@ -1,6 +1,6 @@
 # Handoff — where the project stands
 
-## Now (2026-12-26) — two projects; read this block first
+## Now (2026-12-28) — two projects; read this block first
 
 - **Active: the cell workcell**, a digital model of a multi-machine lab. **Look at it first:** `.venv-cell\Scripts\python -m src.cell run tour --simulated --viewer`
   (PowerShell, main folder): the whole lab in PyLabRobot's own 3D viewer, with accurate machines that move, collision reports and a list of steps (plan 15). The older version with one mock server
@@ -10,7 +10,7 @@
 - Sirio's order: lab running first, with different experiments; then faults and the hidden mode; then an AI that runs the lab.
   **Two things go on side by side, each in its own chat:**
   1. **Learning:** the owner works through `docs/cell/first-experiment.md`. The main goal of the whole project is to learn PyLabRobot. That chat changes no code of the lab.
-  2. **Building:** plan 15 is built and in its last polishing. After it: faults and recovery, and a first contribution to PyLabRobot.
+  2. **Building:** plan 15 is built, and the owner likes it. What is left, with the questions for the owner, is at the end of plan 15. Next: faults and recovery, and a first contribution to PyLabRobot.
 - To look at: `docs/lab-view.html` (3D room, two versions) and `docs/layout-lesson.html` (rules for placing machines).
 - **Paused: the qPCR benchmark**, exactly as described in the next block. Plan 12 is on
   branch `12-levels`, not merged into `main`.
