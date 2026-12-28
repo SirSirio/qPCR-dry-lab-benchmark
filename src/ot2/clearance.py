@@ -10,10 +10,7 @@ What this cannot see: something that reaches under a roof, and how far a tip is 
 The findings are those of src/plr_collisions, so the report and the red and orange boxes in the viewer are the same.
 """
 
-import json
 import math
-import pathlib
-import struct
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -22,10 +19,13 @@ from pylabrobot.resources import Container, Resource, TipRack, TipSpot, Trash
 from src.plr_collisions.boxes import Box
 from src.plr_collisions.check import Finding
 
+from .shapes import triangles
+
 GRID = 0.25             # mm
 STEP = 0.5              # mm of one step of the way
 TOUCH = 0.5             # mm: so deep two things may overlap and still only touch. A calibration is not more exact
 MARGIN = 2.0            # mm: a nozzle without a tip that comes nearer than this is "very close": PyLabRobot's own number, `empty_nozzle_clearance`
+NOZZLE_LONG = 11.0      # mm: what is higher belongs to the housing
 FAR_UP, NOTHING = 1e6, -1e6
 
 
@@ -38,54 +38,6 @@ class CollisionAhead(RuntimeError):
 
 
 # ---- shapes
-
-def triangles(path) -> np.ndarray:
-    """All triangles of a GLB in mm, n x 3 x 3, as it is drawn: z up, metres."""
-    data = pathlib.Path(path).read_bytes()
-    length, = struct.unpack("<I", data[12:16])
-    scene, binary = json.loads(data[20:20 + length]), data[20 + length + 8:]
-    kinds = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
-    wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
-
-    def read(index: int) -> np.ndarray:
-        accessor = scene["accessors"][index]
-        view = scene["bufferViews"][accessor["bufferView"]]
-        kind, count = np.dtype(kinds[accessor["componentType"]]), wide[accessor["type"]]
-        begin, stride = view.get("byteOffset", 0) + accessor.get("byteOffset", 0), view.get("byteStride") or kind.itemsize * count
-        raw = np.frombuffer(binary, "u1", offset=begin, count=stride * (accessor["count"] - 1) + kind.itemsize * count)
-        rows = np.lib.stride_tricks.as_strided(raw, (accessor["count"], kind.itemsize * count), (stride, 1))
-        return np.ascontiguousarray(rows).view(kind).reshape(accessor["count"], count)
-    found = []
-
-    def walk(index: int, above: np.ndarray) -> None:
-        node = scene["nodes"][index]
-        here = above @ _matrix(node)
-        for piece in scene["meshes"][node["mesh"]]["primitives"] if "mesh" in node else ():
-            if piece.get("mode", 4) != 4:
-                continue
-            points = read(piece["attributes"]["POSITION"]).astype(float)
-            points = (points @ here[:3, :3].T + here[:3, 3]) * 1000
-            order = read(piece["indices"]).reshape(-1) if "indices" in piece else np.arange(len(points))
-            found.append(points[order.astype(int)].reshape(-1, 3, 3))
-        for child in node.get("children", ()):
-            walk(child, here)
-    for root in scene["scenes"][scene.get("scene", 0)].get("nodes", ()):
-        walk(root, np.eye(4))
-    return np.concatenate(found) if found else np.zeros((0, 3, 3))
-
-
-def _matrix(node: dict) -> np.ndarray:
-    if "matrix" in node:
-        return np.array(node["matrix"], float).reshape(4, 4).T
-    x, y, z, w = node.get("rotation", (0, 0, 0, 1))
-    turn = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-    whole = np.eye(4)
-    whole[:3, :3] = turn * np.array(node.get("scale", (1, 1, 1)))
-    whole[:3, 3] = node.get("translation", (0, 0, 0))
-    return whole
-
 
 def points_on(shape: np.ndarray, apart: float) -> np.ndarray:
     """Points on all triangles, nowhere farther than `apart` from each other."""
@@ -115,8 +67,7 @@ def shape_of(resource: Resource, root: Resource) -> np.ndarray | None:
         return None
     path = str(mesh["path"])
     if path not in _meshes:
-        scale = {"m": 1.0, "cm": 0.01, "mm": 0.001}[mesh.get("units", "mm")]
-        found = triangles(path) * scale
+        found = triangles(path) * {"m": 1000.0, "cm": 10.0, "mm": 1.0}[mesh.get("units", "mm")]
         if mesh.get("up", "Y") == "Y":
             found = np.stack((found[..., 0], -found[..., 2], found[..., 1]), axis=-1)
         _meshes[path] = found
@@ -153,16 +104,16 @@ def _squares(points: np.ndarray, x: float, y: float, shape: tuple[int, int]) -> 
 class Surface:
     """All that stands on the deck, from above. Tips in racks are extra, because they go."""
 
-    def __init__(self, deck: Resource, name=lambda name: name, leave_out=()):
+    def __init__(self, deck: Resource, name=lambda name: name):
         self.deck, self.name = deck, name
         wide, deep = int(deck.get_size_x() / GRID) + 1, int(deck.get_size_y() / GRID) + 1
         self.map = Picture(0.0, 0.0, np.full((wide, deep), 0.0, np.float32), np.zeros((wide, deep), np.int16), ["the deck"])
-        self._draw(deck, {id(one) for one in leave_out})
+        self._draw(deck)
         self.top = float(self.map.height.max())
 
-    def _draw(self, resource: Resource, leave_out: set[int]) -> None:
+    def _draw(self, resource: Resource) -> None:
         for child in resource.children:
-            if id(child) in leave_out or isinstance(child, TipSpot):
+            if isinstance(child, TipSpot):
                 continue
             shape = shape_of(child, self.deck)
             if shape is not None:
@@ -173,7 +124,7 @@ class Surface:
                 self._trash(child)
             elif min(child.get_size_x(), child.get_size_y(), child.get_size_z()) > 0.2 and (child.category != "resource_holder"):
                 self._block(child)
-            self._draw(child, leave_out)
+            self._draw(child)
 
     def _add(self, points: np.ndarray, name: str) -> None:
         i, j, z = _squares(points, 0, 0, self.map.height.shape)
@@ -243,9 +194,10 @@ class Tool:
 class Clearance:
     """`names`: name of a resource -> what people call it."""
 
-    def __init__(self, world, name=lambda name: name):
+    def __init__(self, world, name=lambda name: name, like: "Clearance | None" = None):
+        """`like`: the check of another world with the same shapes, which are then not worked out again."""
         self.world, self.name = world, name
-        self.surface = Surface(world.deck, name, leave_out=[tip for spot, *_ in world.spots() for tip in [spot.tip]])
+        self.surface = like.surface if like else Surface(world.deck, name)
         self.findings: list[Finding] = []
         self.told: list[dict] = []
         self.step = lambda: None                # the number of the step that runs
@@ -254,16 +206,16 @@ class Clearance:
         self.tell = lambda said: None
         self.stop_at_collision = True
         self.checks = 0
-        self._bodies: dict[str, list] = {}
-        self._tools: dict[tuple, Tool] = {}
-        self._tip_shapes: dict[str, np.ndarray] = {}
+        self._bodies: dict[str, list] = like._bodies if like else {}
+        self._tools: dict[tuple, Tool] = like._tools if like else {}
+        self._tip_shapes: dict[str, np.ndarray] = like._tip_shapes if like else {}
 
     # ---- what moves
 
     def _body(self, model, pipette) -> list[tuple[str, np.ndarray]]:
         """The pipette as it is drawn, with its nozzles, seen from the back nozzle."""
         if pipette.mount not in self._bodies:
-            self._bodies[pipette.mount] = [(name, points_on(shape, GRID)) for name, shape in model_parts(model, pipette.mount)]
+            self._bodies[pipette.mount] = [part for name, shape in model_parts(model, pipette.mount) for part in with_nozzles(name, points_on(shape, GRID), pipette.channels)]
         return self._bodies[pipette.mount]
 
     def _tip(self, tip) -> np.ndarray:
@@ -396,8 +348,24 @@ def cone(length: float) -> np.ndarray:
     return np.concatenate(found)
 
 
+def with_nozzles(name: str, points: np.ndarray, channels: int) -> list[tuple[str, np.ndarray]]:
+    """The nozzles are drawn in one piece with the pipette. In the report each has its own name."""
+    if name != "the pipette":
+        return [(name, points)]
+    k = np.round(-points[:, 1] / 9.0).astype(int)
+    is_nozzle = (points[:, 2] < NOZZLE_LONG) & (np.hypot(points[:, 0], points[:, 1] + 9.0 * k) < 3) & (k >= 0) & (k < channels)
+    return [(name, points[~is_nozzle]), *((f"nozzle {n + 1}", points[is_nozzle & (k == n)]) for n in range(channels))]
+
+
 def model_parts(model, mount: str) -> list[tuple[str, np.ndarray]]:
-    """The drawn parts of the pipette on this mount: name, and its triangles seen from the lower end of the nozzle at the back."""
-    if hasattr(model, "clearance_parts"):
-        return model.clearance_parts(mount)
-    raise NotImplementedError
+    """The drawn parts of the pipette on this mount: name, and its triangles seen from the lower end of the nozzle at the back. The carriage above it
+    is not looked at: its cover ends 25 cm over the deck, higher than anything that stands there."""
+    end, corner = model.nozzle(mount), model.deck_place
+    zero = np.array([end.x + corner.x, end.y + corner.y, end.z + corner.z])
+    pipette = model.pipette(mount)
+    found = []
+    for thing, name in ((pipette, "the pipette"), (pipette.ejector, "the ejector of the pipette"), (model.mounts[mount], "the mount of the pipette")):
+        shape = shape_of(thing, model)
+        if shape is not None:
+            found.append((name, shape - zero))
+    return found

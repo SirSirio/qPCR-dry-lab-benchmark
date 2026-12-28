@@ -1,0 +1,133 @@
+"""The gel protocol in the lab: the list of steps, what is where at the end, and the run panel with a real process, without a browser."""
+
+import asyncio
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+
+import pytest
+
+from src.ot2.__main__ import read_arguments
+from src.ot2.lab import rehearse
+from src.ot2.protocols import Gel
+from tests_cell.conftest import ROOT
+
+LIMIT = 90      # real seconds
+
+
+@pytest.fixture(scope="module")
+def whole():
+    """The run that the owner makes: 6 strips with loading buffer."""
+    protocol = Gel()
+    return asyncio.run(rehearse(protocol, protocol.Choices()))
+
+
+def test_the_steps_have_the_owners_words(whole):
+    assert not whole.broken
+    texts = [step.text for step in whole.steps]
+    assert texts[:3] == ["Switch on: the robot finds its zero", "Fill the loading buffer strip", "Load ladder 1 into gel 1, left row"]
+    assert texts[6] == "Mix strip 1 with buffer, load it into gel 1, left row" and len(texts) == 12
+    assert texts[-1] == "Mix strip 6 with buffer, load it into gel 1, right row, front half and back half"
+    commands = whole.commands[6]
+    assert commands[0] == "Take 8 tips from slot 10, column 1" and commands[2] == "Draw 1 \u00b5L of air"
+    assert "Draw 5 \u00b5L from strip 1" in commands and "Give 6 \u00b5L slowly into gel 1, left row, lane 1" in commands
+    assert "Lift slowly (5 mm/s)" in commands and commands[-1] == "Push off 8 tips"
+
+
+def test_what_is_where_at_the_end(whole):
+    world = whole.lab.world
+    gel = {name: vessel for name, vessel in world.vessels.items() if name.startswith("gel1") and vessel.volume > 0}
+    assert len(gel) == 48 + 2, "six strips and two ladders"
+    samples = [vessel for name, vessel in gel.items() if "ladder" not in name]
+    for vessel in samples:
+        assert vessel.volume == pytest.approx(5.01, abs=0.02)
+        assert vessel.liquids["buffer"] / vessel.volume == pytest.approx(1 / 11, abs=0.01), "1 uL of buffer in 10 uL of sample"
+    assert sum("ladder" in name for name in gel) == 2
+    assert not whole.lab.remarks
+    assert len([child for child in world.trash.children]) == 1 + 4 + 6 * 8, "every tip that was used"
+    left = sum(spot.tip is not None for rack in world.racks for spot in rack.get_all_items())
+    assert left == 2 * 96 - (1 + 4 + 6 * 8)
+    assert 4 * 60 < whole.seconds < 10 * 60
+
+
+def test_without_buffer_and_with_fewer_strips():
+    protocol = Gel()
+    done = asyncio.run(rehearse(protocol, protocol.Choices(num_PCR_strips=2, Loading_Buffer=False, use_ladder_1=False)))
+    assert [step.text for step in done.steps][1:] == ["Load strip 1 into gel 1, left row", "Load strip 2 into gel 1, left row"]
+    assert not done.lab.world.deck.has_resource("PCR_strip_3") and done.lab.deck.has_resource("PCR_strip_3"), "what nobody uses is not shown"
+
+
+def test_the_choices_of_the_command_line():
+    protocol = Gel()
+    wanted = read_arguments(["run", "gel", "--strips", "3", "--no-loading-buffer", "--volume", "4", "--viewer"], {"gel": protocol})
+    choices = protocol.choose(wanted)
+    assert (choices.num_PCR_strips, choices.Loading_Buffer, choices.sample_volume) == (3, False, 4.0) and wanted.viewer and wanted.speed == "auto"
+    with pytest.raises(ValueError, match="from 1 to 18"):
+        protocol.choose(read_arguments(["run", "gel", "--strips", "30"], {"gel": protocol}))
+
+
+class Panel:
+    """What the page asks and sends."""
+
+    def __init__(self):
+        self.process = subprocess.Popen([sys.executable, "-u", "-m", "src.ot2", "run", "gel", "--viewer", "--strips", "1", "--no-loading-buffer", "--speed", "200"],
+                                        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+                                        env={**os.environ, "CELL_LAB_NO_BROWSER": "1", "PYTHONIOENCODING": "utf-8"},
+                                        creationflags=subprocess.CREATE_NO_WINDOW)
+        self.said = []
+        while not any(line.startswith("Press Play") for line in self.said):
+            line = self.process.stdout.readline()
+            assert line, "".join(self.said)
+            self.said.append(line)
+        self.address = next(found[1] for line in self.said if (found := re.search(r"viewer is at (\S+?)/#", line)))
+
+    def ask(self, what: str):
+        with urllib.request.urlopen(f"{self.address}/{what}", timeout=20) as answer:
+            return json.loads(answer.read())
+
+    def send(self, **order) -> str:
+        request = urllib.request.Request(f"{self.address}/run/order", json.dumps(order).encode(), {"Origin": self.address})
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            return json.loads(answer.read())["problem"]
+
+    def until(self, run: str, done: int = 0) -> dict:
+        """`done`: so many steps are done, too."""
+        end = time.monotonic() + LIMIT
+        while (state := self.ask("run/state.json"))["run"] != run or sum(step["status"] == "done" for step in state["steps"]) < done:
+            assert time.monotonic() < end and state["run"] != "failed", state["message"]
+            time.sleep(0.05)
+        return state
+
+
+@pytest.fixture
+def panel():
+    one = Panel()
+    yield one
+    subprocess.run(["taskkill", "/PID", str(one.process.pid), "/T", "/F"], capture_output=True)
+    one.process.wait()
+    one.process.stdout.close()
+
+
+def test_the_run_panel(panel):
+    state = panel.until("waiting")
+    assert [step["status"] for step in state["steps"]] == ["waiting"] * 6 and state["steps"][5]["text"] == "Load strip 1 into gel 1, left row"
+    assert state["steps"][5]["commands"][0] == "Take 8 tips from slot 10, column 1" and "real robot" in state["words"]["time_title"]
+    assert panel.send(type="step") == ""
+    state = panel.until("paused")
+    assert [step["status"] for step in state["steps"]][:2] == ["done", "waiting"]
+    time.sleep(0.3)
+    assert panel.ask("run/state.json")["time"] == state["time"], "the robot stands still"
+    assert panel.send(type="run_to", step=state["steps"][5]["id"]) == ""
+    state = panel.until("paused", done=5)
+    assert "only a later step" in panel.send(type="run_to", step=state["steps"][0]["id"])
+    ladders = [name for name, _ in panel.ask("liquids/now.json") if name.startswith("gel")]
+    assert sorted(ladders) == ["gel1_left_ladder", "gel1_right_ladder", "gel2_left_ladder", "gel2_right_ladder"]
+    about = panel.ask("run/about.json")
+    assert about["gel1_left_ladder"]["facts"] == [["Holds", "5.00 \u00b5L DNA ladder 1"]] and about["ot2"]["title"] == "Opentrons OT-2"
+    assert panel.send(type="speed", value=1000) != "" and panel.send(type="speed", value=50) == "" and panel.send(type="resume") == ""
+    state = panel.until("finished")
+    assert [step["status"] for step in state["steps"]] == ["done"] * 6 and panel.send(type="step") != ""

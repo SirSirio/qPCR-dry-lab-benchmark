@@ -30,6 +30,8 @@ class CollisionView(Front):
     """`say` makes the text of a finding; normally it is the finding's own. `step_of` may give the number of a step in a list that another
     addition shows: then the report has a button for it. `add` more additions before `start`."""
 
+    mover = "arm"               # what stops before a collision, for the title of the report
+
     def __init__(self, viewer: Viewer3D, port: int = 0, say: Callable[[Finding], str] = str):
         super().__init__(viewer, [Addon("collisions", STATIC, {"findings.json": self.as_data})], port)
         self.found, self.say = [], say
@@ -41,7 +43,7 @@ class CollisionView(Front):
     def as_data(self) -> List[dict]:
         """What the page asks for, again and again."""
         return [{"kind": finding.kind, "text": self.say(finding), "part": finding.part, "thing": finding.thing, "at": finding.at,
-                 "step": self.step_of(finding), "boxes": [_box(box) for box in finding.boxes]} for finding in list(self.found)]
+                 "step": self.step_of(finding), "mover": self.mover, "boxes": [_box(box) for box in finding.boxes]} for finding in list(self.found)]
 
 
 def _box(box: Box) -> dict:

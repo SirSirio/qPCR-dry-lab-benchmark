@@ -37,7 +37,6 @@ KNOWN = {
     "arc_margin": Known(10, "mm", "opentrons, waypoints: DEFAULT_GENERAL_ARC_Z_MARGIN above the highest thing, or above the height that is asked for"),
     "retract_margin": Known(2, "mm", "opentrons, defaults: Z_RETRACT_DISTANCE, so far below its home a mount may travel"),
     # ---- the pipette P20 8-Channel GEN2
-    "home_height": Known(237.4, "mm", "opentrons: the home of the mounts, 218 (driver: HOMED_POSITION), and the nozzles 19.4 above it (p20: nozzleOffset)"),
     "press_speed": Known(10, "mm/s", "opentrons, p20: pickUpTipConfigurations"),
     "press_way": Known(11, "mm", "opentrons, p20: pickUpTipConfigurations. The motor stalls when the tip sits, so the nozzle does not go so far"),
     "tip_overlap": Known(8.25, "mm", "opentrons, p20: tipOverlaps, so far a nozzle goes into a tip"),

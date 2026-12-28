@@ -38,16 +38,22 @@ def box_of(things: list[Resource], more: float = 0, above: float = 0) -> tuple:
     return tuple(v - more for v in low), tuple(v + more + (above if k == 2 else 0) for k, v in enumerate(high))
 
 
+def wider(box: tuple, front: float, back: float) -> tuple:
+    """The buttons lie over the lower edge of the picture."""
+    (x, y, z), high = box
+    return (x, y - front, z), (high[0], high[1] + back, high[2])
+
+
 def look(lab) -> Addon:
     """`lab`: see run.py."""
     model, deck = lab.world.model, lab.world.deck
     machine = box_of([model])
     slots = [holder for holder in deck.children]
     front = View("Front", box=machine, from_=(0, -1, 0.12))
-    top = View("Deck from above", box=box_of(slots), from_=(0, -0.05, 1))
+    top = View("Deck from above", box=wider(box_of(slots), front=70, back=10), from_=(0, -0.05, 1), open_=95)
     places = [View(name, box=box_of([lab.world.deck.children[slot - 1].resource for slot in some if deck.children[slot - 1].resource], 8, above), from_=from_)
               for name, some, above, from_ in PLACES if any(deck.children[slot - 1].resource for slot in some)]
-    follow = [Follow(lab.world.model.shaft(mount, 3).name, "the pipette", 150, (-0.75, -1, 0.42)) for mount in lab.machine.pipettes]
+    follow = [Follow(lab.world.model.shaft(mount, 3).name, "the pipette", 85, 38, (-0.75, -1, 0.42), whole=lab.world.model.mounts[mount].name) for mount in lab.machine.pipettes]
     return better_look(View("Whole machine", box=machine, from_=(-0.55, -1, 0.42)), names={}, more=[front, top], places=places, follow=follow,
                        furniture=("bench",))
 

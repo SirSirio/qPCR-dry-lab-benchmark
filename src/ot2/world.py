@@ -15,9 +15,10 @@ from pylabrobot.resources import Container, Coordinate, Resource, Tip, TipRack, 
 from pylabrobot.resources.opentrons import OTDeck
 from pylabrobot.visualizer3D.facility import Facility
 
+from src.plr_models.common.parts import NOTHING, mesh
+
 from .liquids import Layers, Vessel
 
-BENCH = 900                     # mm: how high the top of the bench is
 ROOM = (2400, 1700, 2300)       # mm: only the space around the machine
 NEAR_TIP = 2.0                  # mm: so far a nozzle may be beside the middle of a tip and still take it. The real limit is not published: estimate
 UNDER_BOTTOM = 3.0              # mm: a tip end that is so far under the bottom of a tube still counts as in it. The check of collisions says the rest
@@ -43,6 +44,9 @@ class World:
 
     def __init__(self, model: Resource, deck: OTDeck, contents: dict[str, dict[str, float]]):
         self.model, self.deck = model, deck
+        for flat in (deck, *deck.children):             # PyLabRobot draws them as blue sheets in the metal of the real deck
+            if flat.get_size_z() < 1:
+                flat.mesh = mesh(NOTHING)
         self.places = [place for thing in _all(deck) if isinstance(thing, Container) and not isinstance(thing, Trash) if (place := self._place(thing))]
         by_name = {place.resource.name: place.resource for place in self.places}
         if unknown := contents.keys() - by_name.keys():

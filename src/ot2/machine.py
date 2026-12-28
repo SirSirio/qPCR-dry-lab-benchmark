@@ -55,13 +55,15 @@ class Machine:
         self.world, self.clock, self.model, self.watch = world, clock, world.model, watch
         self.pipettes = {mount: Pipette(mount, name) for mount, name in pipettes.items()}
         self.homed = False
+        self.top = {mount: self.model.reach(mount)["z"][1] for mount in pipettes}       # the end of the nozzles at home, from the maker's manual
+        self.bottom = {mount: self.model.reach(mount)["z"][0] for mount in pipettes}
         self.busy_with = None                   # what `say` said last
         self.say = lambda text: None
         self.remark = lambda text: None         # something went another way than the program believes
         self.vessels_changed = lambda: None     # for the picture of the liquids
-        self.x, self.y = 200.0, 200.0           # the back nozzle of the first pipette: switched off, it stands anywhere
+        self.x, self.y = 300.0, 300.0           # the back nozzle of the first pipette: switched off, it stands anywhere
         for pipette in self.pipettes.values():
-            pipette.z = 200.0
+            pipette.z = self.top[pipette.mount] - 30
         self._show()
 
     # ---- the picture
@@ -72,9 +74,9 @@ class Machine:
             self.model.set_mount_z(pipette.mount, pipette.z)
 
     def _show_plunger(self, pipette: Pipette) -> None:
-        """Up is 1, the lower stop is 0. Under the stop the plunger pushes the ejector."""
+        """0 is up, 1 is the lower stop. Under the stop the plunger pushes the ejector."""
         way = speeds.PLUNGER_TOP - speeds.PLUNGER_BOTTOM
-        self.model.set_plunger(pipette.mount, min(max((pipette.plunger - speeds.PLUNGER_BOTTOM) / way, 0), 1))
+        self.model.set_plunger(pipette.mount, min(max((speeds.PLUNGER_TOP - pipette.plunger) / way, 0), 1))
         push = (speeds.PLUNGER_BLOWOUT - pipette.plunger) / (speeds.PLUNGER_BLOWOUT - speeds.PLUNGER_DROP)
         self.model.set_ejector(pipette.mount, min(max(push, 0), 1))
 
@@ -90,14 +92,14 @@ class Machine:
 
     def highest(self, mount: str) -> float:
         """So high the end of the tip can be."""
-        return speeds.HOME_HEIGHT - speeds.RETRACT_MARGIN - self.pipettes[mount].tip_length
+        return self.top[mount] - speeds.RETRACT_MARGIN - self.pipettes[mount].tip_length
 
     # ---- commands
 
     async def home(self) -> None:
         self.say("Home: up, then to the right, then to the back")
         for pipette in self.pipettes.values():
-            await self._to(pipette, self.x, self.y, speeds.HOME_HEIGHT, speeds.Z_HOME_SPEED, look=False)
+            await self._to(pipette, self.x, self.y, self.top[pipette.mount], speeds.Z_HOME_SPEED, look=False)
             await self._plunger_home(pipette)
         await self.clock.work(speeds.HOME_REST)
         far_x, far_y = self.model_home()
@@ -109,10 +111,9 @@ class Machine:
         self.homed = True
 
     def model_home(self) -> tuple[float, float]:
-        """Where the gantry stands at its switches: 418 and 353 mm for the right mount (Opentrons, driver: HOMED_POSITION), the left one 34 mm beside it."""
-        zero = self.world.deck.slot_locations[0]
-        left = -34.0 if "left" in self.pipettes else 0.0
-        return zero.x + 418.0 + left, zero.y + 353.0 + 31.5     # 353 is the middle of the eight nozzles
+        """Where the back nozzle stands when the gantry is at its switches, to the right and at the back."""
+        reach = self.model.reach()
+        return reach["x"][1], reach["y"][1]
 
     async def go(self, mount: str, to: tuple[float, float, float], speed: float | None = None, lowest: float | None = None, direct: bool = False,
                  taking=()) -> None:
@@ -167,7 +168,7 @@ class Machine:
             self.remark("There was no tip under the nozzles. The robot has no sensor for that, so it goes on")
         pipette.tip_length = length - speeds.TIP_OVERLAP
         pipette.ready = True
-        await self._to(pipette, self.x, self.y, speeds.HOME_HEIGHT, None)       # Opentrons: `retract` after a pick-up goes to the switch
+        await self._to(pipette, self.x, self.y, self.top[mount], None)       # Opentrons: `retract` after a pick-up goes to the switch
 
     def tips_under(self, pipette: Pipette, x: float, y: float, z: float) -> dict:
         """The tips that the nozzles go into when the back one is pressed down from here: nozzle -> spot."""
@@ -180,10 +181,9 @@ class Machine:
     def _hang(self, pipette: Pipette, k: int, spot) -> Tip:
         """The tip leaves its rack and hangs on the nozzle."""
         tip = spot.tip
-        shaft = self.model.shaft(pipette.mount, k)
-        tip.unassign()
-        shaft.assign_child_resource(tip, Coordinate(shaft.get_size_x() / 2 - tip.get_size_x() / 2, shaft.get_size_y() / 2 - tip.get_size_y() / 2,
-                                                    speeds.TIP_OVERLAP - tip.get_size_z()))
+        self.model.shaft(pipette.mount, k).mount_tip(tip)
+        # PyLabRobot hangs it by the tip's own number, 3.3 mm. The robot counts with the pipette's, and the calibrated places of the protocol agree with that
+        tip.location += Coordinate(0, 0, speeds.TIP_OVERLAP - tip.fitting_depth)
         return tip
 
     async def eject(self, mount: str) -> None:
@@ -330,8 +330,16 @@ class Machine:
         await self._plunge(pipette, speeds.PLUNGER_TOP, speeds.PLUNGER_HOME_SPEED)
         await self._plunge(pipette, speeds.PLUNGER_BOTTOM, speeds.PLUNGER_HOME_SPEED)
 
+    def _check_reach(self, pipette: Pipette, x: float, y: float, z: float) -> None:
+        reach = self.model.reach()
+        lows, highs = zip(reach["x"], reach["y"], (self.bottom[pipette.mount], self.top[pipette.mount]))
+        for axis, value, low, high in zip("xyz", (x, y, z), lows, highs):
+            if not low - 0.01 <= value <= high + 0.01:
+                raise Refused("MoveOutOfBoundsError", f"the nozzles cannot go to {axis} = {value:.1f} mm on the deck, only from {low:.1f} to {high:.1f}")
+
     async def _to(self, pipette: Pipette, x: float, y: float, z: float, speed: float | None, look: bool = True, taking=()) -> None:
         """One straight move of the nozzles. Only the mount that works goes down; the other one waits at the top."""
+        self._check_reach(pipette, x, y, z)
         move = Straight((self.x, self.y, pipette.z), (x, y, z), speed)
         if not move.seconds:
             return

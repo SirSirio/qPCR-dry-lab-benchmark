@@ -110,8 +110,8 @@ function windowForPlate(at) {
 }
 
 /** Any other thing that moves, for example a pipette. It stays whole, with all that hangs on it. */
-function windowForThing(index, at, around) {
-  const isInIt = (part) => part >= 0 && (part === index() || isInIt(world.parentOf[part]));
+function windowForThing(whole, at, around) {
+  const isInIt = (part) => part >= 0 && (world.names[part] === whole || isInIt(world.parentOf[part]));
   return { middle: at, radius: around * 0.7, keep: around * 0.3, isWhole: isInIt };
 }
 
@@ -133,9 +133,9 @@ function besideTheArm(arm, hand) {
 }
 
 /** `name`: a plate, an arm, or WHICHEVER. `direction`: where the camera shall stand when it must go nearer. `other`: another thing than these,
- * with `around`, the mm that are shown around it. */
+ * see Follow in look.py. */
 export function startFollowing(name, direction, furniture, other) {
-  if (other) return followThing(name, direction, furniture, other.around);
+  if (other) return followThing(name, direction, furniture, other);
   const index = () => world.indexOfName.get(name);
   const isArm = name !== WHICHEVER && !isPlate(index());
   const see = name === WHICHEVER ? () => places.get(last) ?? null : isArm ? () => (index() === undefined ? null : handOf(index())) : () => places.get(name) ?? null;
@@ -148,12 +148,12 @@ export function startFollowing(name, direction, furniture, other) {
   invalidate();
 }
 
-function followThing(name, direction, furniture, around) {
+function followThing(name, direction, furniture, { around, whole, below }) {
   const index = () => world.indexOfName.get(name);
-  const see = () => (index() === undefined ? null : middleOf(index()));
+  const see = () => (index() === undefined ? null : middleOf(index()).sub(new THREE.Vector3(0, 0, below)));
   if (!follow) clearSight();
   follow = { name, see, furniture, direction, begins: true, around, thing: true, plate: null, at: besideTheThing };
-  openFor(windowForThing(index, see, around));
+  openFor(windowForThing(whole, see, around));
   arrive();
   changed();
   invalidate();

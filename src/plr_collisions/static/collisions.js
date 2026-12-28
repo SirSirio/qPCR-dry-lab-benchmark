@@ -141,7 +141,7 @@ function show() {
   panel.id = "collisions";
   panel.setAttribute("role", "status");
   panel.classList.toggle("close-only", !collisions.length);
-  element("h2", collisions.length ? "Collision: the arm has stopped" : "Remarks: no collision", panel);
+  element("h2", collisions.length ? `Collision: the ${collisions[0].mover ?? "arm"} has stopped` : "Remarks: no collision", panel);
   for (const finding of listed) {
     element("p", finding.text, panel);
     if (collisions.length) {

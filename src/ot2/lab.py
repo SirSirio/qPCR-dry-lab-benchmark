@@ -14,6 +14,7 @@ from pylabrobot.opentrons import OT2
 from pylabrobot.resources import set_tip_tracking, set_volume_tracking
 
 from src.cell.workflow.steps import STEP, Planned
+from src.plr_models.opentrons_ot2 import OT2Model
 
 from .clearance import Clearance, CollisionAhead
 from .clock import NoClock
@@ -28,14 +29,15 @@ HOME = "Switch on: the robot finds its zero"
 
 
 class Lab:
-    def __init__(self, protocol, choices, clock, check: bool = True):
+    def __init__(self, protocol, choices, clock, check: bool = True, like: "Lab | None" = None):
+        """`like`: a lab with the same things on its deck. What was worked out there about their shapes is used again."""
         self.protocol, self.choices, self.clock = protocol, choices, clock
         set_tip_tracking(True)
         set_volume_tracking(True)
         self.deck = protocol.deck(choices)                  # what the program believes
         truth = protocol.deck(choices, true=True)
         self.world = World(model_with(truth, protocol.pipettes), truth, protocol.contents(truth))
-        self.watch = Clearance(self.world, protocol.thing) if check else None
+        self.watch = Clearance(self.world, protocol.thing, like.watch if like else None) if check else None
         self.machine = Machine(self.world, clock, protocol.pipettes, self.watch)
         self.server = RobotServer(self.machine, Words(self.world, protocol.thing))
         self.robot = OT2("simulated", deck=self.deck, io=self.server, command_poll_interval=0)
@@ -65,8 +67,8 @@ class Lab:
     async def run(self) -> None:
         """Raises what the protocol raises, or CollisionAhead."""
         await self.robot.setup(skip_home=True)              # the protocol homes by itself, as the real one does
-        for pipette in self.robot.pipettes:                 # PyLabRobot takes an open tube for a solid block, and an empty nozzle really goes into
-            pipette.empty_nozzle_clearance = -1000          # the mouth of the next tube here. Our own check (clearance.py) knows the hole
+        for pipette in self.robot.pipettes:
+            pipette.empty_nozzle_clearance = -1000          # TODO goes when 33-ot2-protocol does it itself
         try:
             with self._as_steps():
                 await self.protocol.run(self.robot, self.deck, self.choices, self.comments.append)
@@ -139,10 +141,7 @@ async def rehearse(protocol, choices) -> Rehearsal:
 
 
 def model_with(deck, pipettes: dict[str, str]):
-    """The machine around the deck."""
-    wanted = {"left": None, "right": None, **pipettes}
-    try:
-        from src.plr_models.opentrons_ot2.ot2_model import OT2Model
-    except ImportError:
-        from .plain_machine import PlainOT2 as OT2Model
-    return OT2Model(deck, **wanted)
+    """The machine around the deck, with these pipettes and the lights on."""
+    model = OT2Model(deck, left=pipettes.get("left"), right=pipettes.get("right"))
+    model.set_lights(True)
+    return model

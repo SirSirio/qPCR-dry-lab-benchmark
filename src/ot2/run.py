@@ -17,8 +17,6 @@ import time
 import traceback
 from urllib.parse import urlsplit
 
-from pylabrobot.resources import Resource
-
 from src.cell.net import read_secret
 from src.cell.screen.run_panel import run_panel
 from src.cell.screen.server import open_in_browser
@@ -26,12 +24,12 @@ from src.plr_collisions.front import SteadyViewer
 from src.plr_collisions.viewer import CollisionView
 
 from . import show
+from .bench import Bench
 from .clearance import CollisionAhead, clock_text
-from .clock import AUTO, Clock, NoClock
+from .clock import Clock
 from .desk import Desk, LabOfSteps, OwnSteps
 from .lab import Lab, Rehearsal, rehearse
 from .protocols import PROTOCOLS
-from .world import BENCH
 
 DONE, REFUSED, MISTAKE, COLLISION, AGAIN, STOPPED = 0, 1, 2, 3, 75, 130
 ONCE_MORE = "OT2_LAB_ONCE_MORE"             # environment variable: the page of the run before is still open
@@ -85,7 +83,7 @@ class Show:
     async def run(self) -> int:
         done = await rehearse(self.protocol, self.choices)
         print_plan(done)
-        lab = self.lab = Lab(self.protocol, self.choices, self.clock)
+        lab = self.lab = Lab(self.protocol, self.choices, self.clock, like=done.lab)
         ending = f"The protocol was tried out before the run, and it stopped here: {done.broken}" if done.broken else ""
         lab.steps = OwnSteps(LabOfSteps(self.clock), done.steps, done.commands, ending=ending)
         self.desk = Desk(self.clock, lab.steps)
@@ -123,11 +121,11 @@ class Show:
         return code, message
 
     async def open_viewer(self, lab: Lab) -> CollisionView:
-        bench = Resource("bench", 1500, 800, BENCH, category="bench")
-        tree = lab.world.room(bench)
+        tree = lab.world.room(Bench())
         viewer = CollisionView(SteadyViewer(tree, fs_port=_free_port(), ws_port=_free_port(), open_browser=False))
         if lab.watch:
             viewer.found, viewer.say, viewer.step_of = lab.watch.findings, lab.watch.text, lab.watch.step_of
+        viewer.mover = "pipette"
         viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=show.WORDS))
         viewer.add(show.GLIDE)
         viewer.add(show.liquids(lab))
