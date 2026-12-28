@@ -61,7 +61,7 @@ def print_plan(done: Rehearsal, details: bool = False) -> None:
                 say(f"      {line}")
     elif light:
         steps = len({said["step"] for said in light})
-        say(f"{steps} of {len(done.steps)} steps touch something lightly, as the real robot does, too: a click on a step tells more, "
+        say(f"{steps} of {len(done.steps)} steps touch something lightly, by our drawings: a click on a step tells more, "
             "or --details here.")
 
 

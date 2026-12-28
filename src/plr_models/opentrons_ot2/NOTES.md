@@ -59,6 +59,7 @@ model lies on the stills too.
   from random numbers: 256 x 256 points for 72 mm, one picture for colour, roughness and metal. All pictures in all files: 87 kB.
 - Its colour is a warm grey, #a3a19c, and not white: in the photos of the real machine the deck has 126 to 181 of 255, and metal shows the bright ceiling besides.
   The clear panes are nearly without colour, or they lie over the picture like fog.
+- The floors of the milled numbers are darker than on the real deck. Else one could not read them from the front.
 - The hole in the back pane is not drawn: one hardly sees the pane, and the edge of the hole hung in the air as a bright ring.
 - The viewer has no lamps in a machine. "Lights on" therefore also shows thin bright films 0.35 mm before deck, beam and cover; off, they hide in the metal.
 

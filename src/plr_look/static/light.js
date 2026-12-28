@@ -11,6 +11,7 @@ import { world } from "/world.js";
 
 const EXPOSURE = 1.0;
 const SURROUNDINGS = 0.52; // the light from all sides
+const DIM = 0.5; // a metal deck seen from above mirrors the ceiling, and would be white
 const LAMP = 2.6;
 const LAMP_FROM = new THREE.Vector3(-0.75, -0.5, 1.35); // over the left shoulder of somebody who stands in front of the room
 const FROM_BEHIND = 0.9; // for the sides that the lamp does not reach
@@ -25,8 +26,8 @@ const FULL_EDGES = { quick: false, points: [0.85, 0.75, 0.65], slow: 19.5, patie
 const QUICK_EDGES = { quick: true, points: [1, 0.85, 0.75, 0.65], slow: 18, patience: 90, alone: 4 };
 const SHADOW_EVERY_MS = [120, 200, 400]; // while something moves, for the three steps of quality of the viewer
 
-/** A white room with large lamps, made in code. Up is z, as in the lab. */
-function studio() {
+/** A white room with large lamps, made in code. Up is z, as in the lab. `above`: how bright the lamps under the ceiling are. */
+function studio(above) {
   const room = new THREE.Scene();
   const add = (geometry, brightness, [x, y, z], [w, d, h]) => {
     const wall = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(brightness), side: THREE.DoubleSide }));
@@ -37,8 +38,8 @@ function studio() {
   const box = new THREE.BoxGeometry();
   add(box, 0.9, [0, 0, 2], [20, 20, 10]); // the walls
   add(box, 0.6, [0, 0, -2.9], [19.8, 19.8, 0.1]); // the floor throws less back
-  add(box, 4, [-2, -2, 6.8], [9, 5, 0.1]); // the large lamp above
-  add(box, 3, [5, 4, 6.8], [5, 5, 0.1]);
+  add(box, 4 * above, [-2, -2, 6.8], [9, 5, 0.1]); // the large lamp above
+  add(box, 3 * above, [5, 4, 6.8], [5, 5, 0.1]);
   add(box, 3.2, [-9.8, -1, 2.5], [0.1, 6, 5]); // a tall one on the left: the bright line on steel and glass
   add(box, 1.8, [3, -9.8, 2], [5, 0.1, 5]);
   add(box, 1.5, [9.8, 3, 2], [0.1, 4, 5]);
@@ -52,7 +53,7 @@ export function makeLight({ one_machine = false } = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const maker = new THREE.PMREMGenerator(renderer);
-  const room = studio();
+  const room = studio(one_machine ? DIM : 1);
   view.userData.roomEnvironment = maker.fromScene(room, 0.03).texture; // here the viewer looks when it changes its quality
   if (view.environment) view.environment = view.userData.roomEnvironment;
   view.environmentIntensity = SURROUNDINGS;

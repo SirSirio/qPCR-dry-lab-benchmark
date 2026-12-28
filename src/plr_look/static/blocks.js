@@ -17,6 +17,7 @@ import { modelOf, sizeOf, world } from "/world.js";
 const BLOCK = 0xe6e9ec; // a machine that waits for its model
 const FRAME = 0xb4bcc3; // racks, shelves, tables: thinner than SLIM
 const SLIM = 60; // mm
+const WHOLE_MACHINE = 400; // mm
 const NAMED_FROM = 150; // mm: a thing that is smaller to any side gets no name
 const LOOK_INTO = 0.3; // how solid a selected block with something inside it is
 const INK = "#5b6670";
@@ -82,6 +83,8 @@ function prepare(entry) {
 export function keepModels() {
   for (const { meshes } of drawn.modelMeshes) for (const mesh of meshes) mesh.visible = true;
   for (const root of drawn.meshRoots) root.visible = drawn.isVisible(root.userData.index);
+  // The viewer draws a box around what is clicked, or lies under the mouse. Around the machine itself that would be long lines across every picture.
+  for (const box of [panel.selectionBox, panel.hoverBox]) if (box.visible && box.matrix.getMaxScaleOnAxis() > WHOLE_MACHINE) box.visible = false;
   for (const entry of drawn.meshes) if (entry.modelDrawn && entry.standsIn) [entry.standsIn, entry.mesh.material.visible] = [false, false];
 }
 
