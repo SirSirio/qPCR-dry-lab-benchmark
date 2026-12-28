@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/BufferGeometryUtils.js";
+import { putShadows } from "./shadows.js";
 
 const ASK_MS = 100;
 const SOFT_SECONDS = 0.09; // so softly a level follows what the program said
@@ -16,12 +17,24 @@ const { beforeDraw, invalidate, whileMoving } = await import("/frame.js");
 const { isVisible } = await import("/drawn.js");
 const { world } = await import("/world.js");
 
-const { shapes, of, things } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape
+const { shapes, of, gels, stands, things } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape; gels: a well in a gel -> how high the gel is there
 window.ot2Things = new Set(things);
+putShadows(stands, view);
 
 const held = new Map(); // name -> { layers: [[uL, colour or null]], mesh, drawn }
 // Drawn after the plastic around it, which would make it pale: so one sees the thin column in a tip. What is opaque still hides it.
 const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.92, depthWrite: true });
+// A gel is clear, but it is drawn solid, because clear things in clear things are sorted wrongly. So what is in its wells is drawn as if it lay just
+// over the gel: each point comes nearer to the eye, on its own line of sight, until it is out of the gel. It stays at the same place in the picture, the
+// gel does not hide it, and a tip or a wall in front of it still does.
+const inGel = new THREE.MeshBasicNodeMaterial({ vertexColors: true, transparent: true, depthWrite: true });
+{
+  const { attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, positionLocal, vec4 } = THREE.TSL;
+  const way = cameraPosition.sub(positionLocal);
+  const out = attribute("under", "float").div(way.z.max(1)).clamp(0, 0.2); // of the way to the eye
+  inGel.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(positionLocal.add(way.mul(out)), 1));
+}
+const OVER = 0.6; // mm
 const ORDER = 50; // after all plastic, and before the glass of see-through (100, see src/plr_look/static/glass.js)
 
 /** How wide the inside is at a height, and how high so many uL stand in it. A profile is a list of [height, half width in x, in y] in mm. */
@@ -147,25 +160,38 @@ function glide(delta) {
 // What is in tubes and wells stands still. A hundred things to draw would cost more than all the rest, so they are one.
 let stale = false;
 let standing = null; // its mesh
+let inWells = null; // the same for the wells of the gels
 let drawnFor = null; // the scene that it was made for
 function putTogether() {
   if (!stale && drawnFor === world) return;
   stale = false;
   drawnFor = world;
-  const shapes = [];
+  const [inTubes, inGels] = [[], []];
   for (const [name, { shape }] of held) {
     const index = world.indexOfName.get(name);
-    if (shape && index !== undefined && isVisible(index) && shape.index.count) shapes.push(shape.clone().applyMatrix4(world.matrices[index]));
+    if (!shape || index === undefined || !isVisible(index) || !shape.index.count) continue;
+    const there = shape.clone().applyMatrix4(world.matrices[index]);
+    if (name in gels) {
+      const { array, count } = there.attributes.position;
+      there.setAttribute("under", new THREE.Float32BufferAttribute(Array.from({ length: count }, (_, k) => gels[name] + OVER - array[3 * k + 2]), 1));
+    }
+    (name in gels ? inGels : inTubes).push(there);
   }
-  standing ??= made();
-  standing.geometry.dispose();
-  standing.geometry = shapes.length ? mergeGeometries(shapes) : new THREE.BufferGeometry();
-  standing.visible = shapes.length > 0;
+  standing = drawn(standing, inTubes, material);
+  inWells = drawn(inWells, inGels, inGel);
+}
+
+function drawn(mesh, shapes, look) {
+  mesh ??= made(look);
+  mesh.geometry.dispose();
+  mesh.geometry = shapes.length ? mergeGeometries(shapes) : new THREE.BufferGeometry();
+  mesh.visible = shapes.length > 0;
+  return mesh;
 }
 whileMoving(glide);
 
-function made() {
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+function made(look = material) {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), look);
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = ORDER;
   mesh.frustumCulled = false;
@@ -187,13 +213,17 @@ beforeDraw(() => {
 });
 
 let last = "";
+let seen = null; // the last wish for a view. The first answer is old news: the owner may have looked elsewhere since
 for (;;) {
   if (!document.hidden) {
     try {
       const text = await (await fetch("/liquids/now.json")).text();
       if (text !== last) {
         last = text;
-        news = JSON.parse(text);
+        const { levels, view } = JSON.parse(text);
+        news = levels;
+        if (seen !== null && view && view[0] !== seen) window.plrLook.go(view[1]);
+        seen = view?.[0] ?? 0;
         invalidate();
       }
     } catch {

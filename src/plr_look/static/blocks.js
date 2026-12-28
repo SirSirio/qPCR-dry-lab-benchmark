@@ -78,6 +78,13 @@ function prepare(entry) {
   mesh.geometry = shapeFor(sizeOf(model));
 }
 
+/** Before each frame. The viewer draws a small box for a model that is small in the picture. In front of one machine that made white bars of all tips. */
+export function keepModels() {
+  for (const { meshes } of drawn.modelMeshes) for (const mesh of meshes) mesh.visible = true;
+  for (const root of drawn.meshRoots) root.visible = drawn.isVisible(root.userData.index);
+  for (const entry of drawn.meshes) if (entry.modelDrawn && entry.standsIn) [entry.standsIn, entry.mesh.material.visible] = [false, false];
+}
+
 /** The viewer sets these again at every change between the views, so they are looked at before each frame. */
 function keep(entry) {
   const { edges, mesh, overlays, look, shutIn } = entry;

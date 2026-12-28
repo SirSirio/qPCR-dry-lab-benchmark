@@ -21,7 +21,7 @@ try {
   const { makeMerged } = await import("./merge.js");
   const { click } = await import("./click.js");
   const { hitsBySight } = await import("./pick.js");
-  const { isBare, makeBlocks, stopsClick } = await import("./blocks.js");
+  const { isBare, keepModels, makeBlocks, stopsClick } = await import("./blocks.js");
   const { makeViews } = await import("./views.js");
   const { followCamera } = await import("./window.js");
   const { keepSidePanel } = await import("./side_panel.js");
@@ -30,7 +30,7 @@ try {
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
   light = makeLight();
-  const parts = [makeMerged(), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light, makeAxes(picture)]; // in this order: the light looks at what is solid
+  const parts = [makeMerged(), makeSeeThrough(settings), followCamera, ...(settings.one_machine ? [keepModels] : []), makeBlocks(settings), makeFloor(), light, makeAxes(picture)]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come

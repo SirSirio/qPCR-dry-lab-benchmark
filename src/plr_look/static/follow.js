@@ -11,7 +11,7 @@ import { comeSoftly, inTheWall, pixelsWide, shiftToSee } from "./chase.js";
 import { markOn } from "./mark.js";
 import { isOnRail, middleOf, partsOf, rails, ridersOf } from "./room.js";
 import { alongRow } from "./rows.js";
-import { distanceFor, isTravelling, show, stay } from "./travel.js";
+import { distanceFor, isTravelling, show, stand, stay } from "./travel.js";
 import { openFor, shut } from "./window.js";
 
 const PLATE_AROUND = 440; // mm shown around the plate, when we begin to follow it
@@ -27,6 +27,7 @@ const BEHIND_SECONDS = 0.45; // so softly the camera comes after it
 const IN_A_MACHINE = 300; // mm: so far a plate may move in a machine before the camera goes after it. A rotor and a tray must not make the picture sway
 const HANDS_OFF_MS = 1500; // after the owner has moved the view aside, the camera waits
 const HAND_IN = 0.5; // the camera goes with the carriage of the arm, as long as the hand is in this part of the picture
+const NEAR_BY = 0.3; // the same for a small thing seen from near: its tips would hang at the upper edge while it travels
 const ALWAYS_IN = 0.8;
 
 /** Not a name in the tree: whichever plate moves. */
@@ -120,7 +121,7 @@ function besideTheThing(point) {
   const { camera, controls } = renderer;
   const place = point.clone().setZ(controls.target.z);
   const eye = camera.position.clone().sub(controls.target).add(place);
-  return place.add(shiftToSee(point, eye, camera, HAND_IN));
+  return place.add(shiftToSee(point, eye, camera, follow.eye ? NEAR_BY : HAND_IN));
 }
 
 /** The links of an arm turn to and fro, so the camera does not go after the hand itself, but along the rail with the arm. Only when that would
@@ -148,12 +149,13 @@ export function startFollowing(name, direction, furniture, other) {
   invalidate();
 }
 
-function followThing(name, direction, furniture, { around, whole, below }) {
+function followThing(name, direction, furniture, { around, whole, below, eye }) {
   const index = () => world.indexOfName.get(name);
   const see = () => (index() === undefined ? null : middleOf(index()).sub(new THREE.Vector3(0, 0, below)));
-  if (!follow) clearSight();
-  follow = { name, see, furniture, direction, begins: true, around, thing: true, plate: null, at: besideTheThing };
-  openFor(windowForThing(whole, see, around));
+  if (!follow && !eye) clearSight();
+  follow = { name, see, furniture, direction, begins: true, around, thing: true, plate: null, at: besideTheThing, eye: eye && new THREE.Vector3(...eye) };
+  if (eye) shut();
+  else openFor(windowForThing(whole, see, around));
   arrive();
   changed();
   invalidate();
@@ -256,6 +258,10 @@ function isInMachine() {
 
 /** Once, in the beginning: the owner need not zoom. What is near enough stays as it is, and in the view of one row the direction stays. */
 function comeNear(point) {
+  if (follow.eye) {
+    stand(point.clone().add(follow.eye), point, true);
+    return true;
+  }
   const { camera, controls, viewportEl } = renderer;
   const away = camera.position.clone().sub(controls.target);
   const row = alongRow();

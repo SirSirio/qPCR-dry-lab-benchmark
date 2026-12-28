@@ -12,11 +12,12 @@ import { armsIn, followed, hasMoved, isPlate, markFollowed, onFollow, startFollo
 import { machines, whole } from "./room.js";
 import { hidden, keepRow, showAll, showRow } from "./rows.js";
 import { freeSight } from "./sight.js";
-import { show } from "./travel.js";
+import { show, stand } from "./travel.js";
 import { openFor } from "./window.js";
 
 const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
 const WHOLE_PICTURE = 4;
+const LEVEL = THREE.MathUtils.degToRad(88); // from above: so deep the camera may go beside one machine, and not under its deck
 const FRONT = [-0.35, -1, 0.4]; // PyLabRobot: the front of a resource is its side y = 0
 
 // In front of a name in the menu. No resource has such names.
@@ -25,11 +26,12 @@ const NUMBERS = "\t";
 const CHOSEN = "plr-look-view"; // what is chosen, for the page after a reload
 
 export async function makeViews(settings) {
-  const { views, names, sides, furniture, follow_from, look_into, rows, spare, places = [], follow: others = [] } = settings;
+  const { views, names, sides, furniture, follow_from, look_into, rows, spare, places = [], follow: others = [], near, one_machine = false } = settings;
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
   renderer.camera.updateProjectionMatrix();
+  if (one_machine) renderer.controls.maxPolarAngle = LEVEL;
   window.plrViewer.halos(false); // the rings around the pipetting channels; PyLabRobot's button on the left shows them
   const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
   const [start] = views;
@@ -45,8 +47,9 @@ export async function makeViews(settings) {
     note.hidden = true;
     for (const button of buttons.values()) button.removeAttribute("aria-pressed");
   };
-  const lookFrom = ({ box, from, open = null, whole }, gently = true) => {
+  const lookFrom = ({ box, from, open = null, whole, eye, at }, gently = true) => {
     leave();
+    if (eye) return stand(new THREE.Vector3(...eye), new THREE.Vector3(...at), gently);
     if (box && open !== null) openBefore(new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])), new THREE.Vector3(...from), open, false, whole);
     show(box ? new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])) : drawn.worldBox(0), new THREE.Vector3(...from), gently);
   };
@@ -63,13 +66,17 @@ export async function makeViews(settings) {
     lookAt(world.indexOfName.get(name), sides[name], look_into[name], seen);
   };
   /** A place in the menu: what stands before it is cut open. */
-  const lookAtPlace = ({ box: [low, high], from, open, whole }) => {
+  const lookAtPlace = (place) => {
+    if (place.eye) return lookFrom(place);
     leave();
+    const { box: [low, high], from, open, whole } = place;
     const [box, direction] = [new THREE.Box3(new THREE.Vector3(...low), new THREE.Vector3(...high)), new THREE.Vector3(...from)];
     openBefore(box, direction, open ?? undefined, true, whole);
     show(box, direction, true);
   };
   const lookHow = new Map([...views.map((view) => [view.name, () => lookFrom(view)]), ...places.map((place) => [place.name, () => lookAtPlace(place)]), ...rows.map((row) => [row.name, () => lookAtRow(row)])]);
+
+  const thingOf = (name) => others.find((one) => one.name === name || one.also?.includes(name));
 
   // ---- what the owner chooses: the name of a view or of a machine, or FOLLOW and the name of what the camera shall follow
 
@@ -77,8 +84,8 @@ export async function makeViews(settings) {
     if (choice.startsWith(FOLLOW)) {
       const name = choice.slice(FOLLOW.length);
       sessionStorage.setItem(CHOSEN, JSON.stringify([...chosen().filter((one) => lookHow.has(one)), choice])); // in the view that is there
-      const other = others.find((one) => one.name === name);
-      return startFollowing(name, new THREE.Vector3(...(other?.from ?? follow_from)), furniture, other);
+      const other = thingOf(name);
+      return startFollowing(other?.name ?? name, new THREE.Vector3(...(other?.from ?? follow_from)), furniture, other);
     }
     sessionStorage.setItem(CHOSEN, JSON.stringify([choice]));
     (lookHow.get(choice) ?? (() => lookAtMachine(choice)))();
@@ -115,7 +122,7 @@ export async function makeViews(settings) {
   const isSpare = (name) => spare.some((beginning) => name.startsWith(beginning));
   const canFollow = (name) => {
     const index = world.indexOfName.get(name);
-    return index !== undefined && (others.some((one) => one.name === name) || (isPlate(index) && !isSpare(name)) || armsIn(furniture).includes(index));
+    return index !== undefined && (thingOf(name) || (isPlate(index) && !isSpare(name)) || armsIn(furniture).includes(index));
   };
   const entries = (indices, value = "") => indices.map((index) => [readable(world.names[index], names), value + world.names[index]])
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
@@ -124,20 +131,22 @@ export async function makeViews(settings) {
     const plates = world.names.flatMap((name, index) => (isPlate(index) && canFollow(name) ? [index] : []));
     const follows = [
       ...others.filter(({ name }) => world.indexOfName.has(name)).map(({ name, label }) => [`Follow ${label}`, FOLLOW + name]),
-      ...(places.length && !plates.length ? [] : [[hasMoved() || followed() !== WHICHEVER ? "Follow the plate" : "Follow the plate (from its first move)", FOLLOW + WHICHEVER]]), // so nobody wonders why nothing happens before Play
+      ...((places.length && !plates.length) || one_machine ? [] : [[hasMoved() || followed() !== WHICHEVER ? "Follow the plate" : "Follow the plate (from its first move)", FOLLOW + WHICHEVER]]), // so nobody wonders why nothing happens before Play
       ...entries(arms, FOLLOW).map(([text, value]) => [arms.length > 1 ? `Follow ${text}` : "Follow the arm", value]),
       ...entries(plates, FOLLOW).map(([text, value]) => [`Follow ${text}`, value]),
     ];
     const options = (list) => list.map(([text, value]) => new Option(text, value));
     const line = () => document.createElement("hr");
-    menu.replaceChildren(new Option("Go to or follow \u2026", ""), ...options(follows), line(), ...options(places.length ? places.map(({ name }) => [name, name]) : entries(machines(furniture))), line(), new Option("Numbers for developers", NUMBERS));
+    menu.replaceChildren(new Option("Go to or follow \u2026", ""), ...options(follows), line(), ...options(places.length ? places.map(({ name }) => [name, name]) : entries(machines(furniture))), ...(one_machine ? [] : [line(), new Option("Numbers for developers", NUMBERS)]));
     menu.value = followed() === null ? "" : FOLLOW + followed();
   };
   onFollow(() => world && fill());
 
   // For other additions to the page. `follow` takes the name of a plate or of the arm, and null to let it go; `followed` tells it.
   const follow = (name) => (name === null ? letGo() : choose(FOLLOW + name));
-  window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden, canFollow, follow, followed };
+  // `go` takes the name of a view, `stand` a place in the room. `near`: see look.py.
+  const followedAs = (name) => (followed() !== null && thingOf(name)?.name === followed() ? name : followed());
+  window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden, canFollow, follow, followed: followedAs, go: choose, stand, near };
 
   const bar = document.createElement("div");
   bar.id = "plr-look-views";

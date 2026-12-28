@@ -1,13 +1,13 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "body.glb": "581aeb6734d2eab244193fbf32e3f93f9fd888b6be26c4fc9d4652e32ff97e47",
-  "carriage.glb": "ec7d200db20c45d37fb3bb92dbe22244675cf6f416820035ebb61f95c14695db",
-  "beam.glb": "7405f1868e9634354e0283dc1926fa81b6606c4953d3ed7818e8f47d77a2361a",
-  "p20_multi_gen2.glb": "7b8a83089473163e42f8b3e17653f36ea3fe135424441d41293fa371cc0a44ea",
-  "p300_multi_gen2.glb": "06dbafcad197e2ac5c73ab2d5cd63ba611f173cbdf6d2b11925a27f29efc5b59",
-  "mount_left.glb": "c829cd60192b854c77cf482840d83722eaf192020a6ad1d5a15c0833d673acc6",
-  "mount_right.glb": "3a35b616432573df0021345ebc99bf1a5a2a94c210fc7b8d35b4bb95049f6e28"
+  "body.glb": "cc6fe6e682f06a4db7c107ab306446185ec697e81c8ab61fce3a13f1b0c7e2e3",
+  "carriage.glb": "d1e662830502078bae361b7152ee4c27612c9e1891b1a0dd8dce338d8eab4ead",
+  "beam.glb": "ff93b9f041845bad3250f68730b48decdcf7315e3ca72ed109c4989429181359",
+  "p20_multi_gen2.glb": "29d211a347226da6954e5ab99954bebccff8f1ce3d7e1f144eac362e44962091",
+  "p300_multi_gen2.glb": "1b3963af4d79dee1eb65134d34283152b3371cb40bc087c926d81d2fbfa68fc5",
+  "mount_left.glb": "df9fd321d75296f83d5679e40f83980d8a03a7f99cdbed9c9153436f8fcc42cd",
+  "mount_right.glb": "314b3180e3086943b00e82e1aa3fa5a5ff5022238955a4e19674a595c71df402"
  },
  "probes": [
   {
@@ -33,7 +33,7 @@
    ],
    "towards": "-x",
    "hit": [
-    115.65,
+    115.67,
     122.83,
     65.0
    ]
@@ -89,7 +89,7 @@
    ],
    "towards": "-x",
    "hit": [
-    380.63,
+    380.66,
     122.83,
     65.0
    ]
@@ -117,7 +117,7 @@
    ],
    "towards": "-x",
    "hit": [
-    115.65,
+    115.67,
     213.33,
     65.0
    ]
@@ -132,7 +132,7 @@
    "towards": "-y",
    "hit": [
     137.65,
-    163.32,
+    163.33,
     65.0
    ]
   },
@@ -160,7 +160,7 @@
    "towards": "-y",
    "hit": [
     270.15,
-    163.32,
+    163.33,
     65.0
    ]
   },
@@ -173,7 +173,7 @@
    ],
    "towards": "-x",
    "hit": [
-    380.63,
+    380.66,
     213.33,
     65.0
    ]
@@ -188,7 +188,7 @@
    "towards": "-y",
    "hit": [
     402.65,
-    163.32,
+    163.33,
     65.0
    ]
   },
@@ -201,7 +201,7 @@
    ],
    "towards": "-x",
    "hit": [
-    115.65,
+    115.67,
     303.83,
     65.0
    ]
@@ -216,7 +216,7 @@
    "towards": "-y",
    "hit": [
     137.65,
-    253.84,
+    253.82,
     65.0
    ]
   },
@@ -244,7 +244,7 @@
    "towards": "-y",
    "hit": [
     270.15,
-    253.84,
+    253.82,
     65.0
    ]
   },
@@ -257,7 +257,7 @@
    ],
    "towards": "-x",
    "hit": [
-    380.63,
+    380.66,
     303.83,
     65.0
    ]
@@ -272,7 +272,7 @@
    "towards": "-y",
    "hit": [
     402.65,
-    253.84,
+    253.82,
     65.0
    ]
   },
@@ -285,7 +285,7 @@
    ],
    "towards": "-x",
    "hit": [
-    115.65,
+    115.67,
     394.33,
     65.0
    ]
@@ -300,7 +300,7 @@
    "towards": "-y",
    "hit": [
     137.65,
-    344.32,
+    344.34,
     65.0
    ]
   },
@@ -328,7 +328,7 @@
    "towards": "-y",
    "hit": [
     270.15,
-    344.32,
+    344.34,
     65.0
    ]
   },
