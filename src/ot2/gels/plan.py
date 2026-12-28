@@ -15,7 +15,7 @@ one, number 1 at the front. A gel has two lines of 24 wells: line 1 takes the sa
 """
 
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 from .tips import SINGLE_TIPS, STRIP_TIPS, NextTips, NoTips, Tips
 
@@ -38,8 +38,14 @@ SPARE_IN_BUFFER_STRIP = 2.0     # in each tube of the buffer strip, more than th
 TUBE_HOLDS = 200.0              # a tube of a strip
 BUFFER_TUBE_HOLDS = 1400.0
 MIX_SHARE, MOST_TO_MIX = 0.6, 18.0      # so much of the mixture goes up and down
-LEFT_IN_BUFFER_TUBE = 110.0     # below the place where the tip draws, see NOTES.md
-LEFT_IN_LADDER_TUBE = 20.0
+LEFT_IN_BUFFER_TUBE = 160.0     # below the place where the tip draws: it stays high in that tube, see table.py
+LEFT_IN_LADDER_TUBE = 30.0
+MIX_CYCLES = 5
+
+# ---- times, in seconds. The plunger's speeds are the real ones; the ways between were measured in the 3D lab, which moves as fast as a real OT-2
+FLOW, INTO_THE_GEL = 7.6, 1.0           # µL/s, and so slowly into the gel, or the sample would swirl out of its well
+HOMING, TAKE_AND_THROW, ONE_TRANSFER = 10.6, 9.9, 3.4       # the ways for one tip, and for one portion of buffer
+LADDER_WAYS, SAMPLE_WAYS, BUFFER_WAYS = 15.3, 16.4, 2.1     # the last one: the ways that mixing with buffer adds
 
 
 @dataclass(frozen=True)
@@ -48,7 +54,10 @@ class Choices:
     in_tube: float = 10.0                       # µL in each tube when the person puts the strips on the deck
     to_load: float = 6.0                        # µL into each well of the gel, sample and buffer together
     buffer: str = "mix"                         # "mix": the robot adds loading buffer. "in_samples": it is in the tubes already
-    ladders: dict[tuple[int, int], str] = field(default_factory=lambda: dict.fromkeys(LINES, "ladder_1"))     # (gel, line) -> which
+    ladders: dict[str, str] = field(default_factory=lambda: {f"{gel}-{line}": "ladder_1" for gel, line in LINES})    # "gel-line" -> which
+
+    def ladder(self, gel: int, line: int) -> str:
+        return self.ladders.get(f"{gel}-{line}", "none")
 
 
 @dataclass(frozen=True)
@@ -80,7 +89,11 @@ class Plan:
     steps: list[Step]
     messages: list[Message]
     tips_gone: dict[int, list[str]]             # before the run
-    seconds: float = 0.0
+
+    @property
+    def seconds(self) -> float:
+        """How long the robot needs, about."""
+        return HOMING + sum(step.seconds for step in self.steps) if self.steps else 0.0
 
     @property
     def ready(self) -> bool:
@@ -114,8 +127,12 @@ class Plan:
     @property
     def buffer_portions(self) -> list[float]:
         """One tube of the buffer strip is filled in equal portions that fit into the tip."""
-        count = math.ceil(self.in_buffer_strip / BUFFER_PORTION)
+        count = self.portions
         return [self.in_buffer_strip / count] * count
+
+    @property
+    def portions(self) -> int:
+        return math.ceil(self.in_buffer_strip / BUFFER_PORTION)
 
     @property
     def buffer_needed(self) -> float:
@@ -125,10 +142,19 @@ class Plan:
     def ladder_needed(self, ladder: str) -> float:
         return sum(step.ladder == ladder for step in self.steps) * self.ladder_volume + LEFT_IN_LADDER_TUBE
 
+    def seconds_for(self, kind: str) -> float:
+        load = self.choices.to_load
+        if kind == "buffer":
+            return TAKE_AND_THROW + 8 * (self.portions * ONE_TRANSFER + 2 * self.in_buffer_strip / FLOW)
+        if kind == "ladder":
+            return LADDER_WAYS + self.ladder_volume / FLOW + self.ladder_volume / INTO_THE_GEL
+        mixing = BUFFER_WAYS + 2 * (self.buffer_per_tube + MIX_CYCLES * self.to_mix) / FLOW if self.buffer_per_tube else 0
+        return SAMPLE_WAYS + (AIR + load) / FLOW + load / INTO_THE_GEL + mixing
+
     # ---- for the page
 
     def to_json(self) -> dict:
-        """See .superpowers/sdd/30-ot2/design-gel-page.md. More than there: a step has `ladder` and `line_of_ladder`, messages about tips have `slot`."""
+        """What the page draws. `order` of a well and `n` of a step are the same number. A step for a ladder has no `wells`, but `line_of_ladder`."""
         choices, filled = self.choices, {(step.gel, step.line, well): step for step in self.steps if step.strip for well in step.wells}
         wells = []
         for gel in range(1, gels_for(choices.strips) + 1):
@@ -139,7 +165,7 @@ class Plan:
                                   "strip": step.strip if step else None, "order": step.n if step else None})
         ladder_at = {(step.gel, step.line): step.ladder for step in self.steps if step.kind == "ladder"}
         return {
-            "choices": {**asdict(choices), "ladders": {f"{gel}-{line}": ladder for (gel, line), ladder in choices.ladders.items()}},
+            "choices": asdict(choices),
             "wells": wells,
             "ladders": [{"gel": gel, "line": line, "ladder": ladder_at.get((gel, line))} for gel in range(1, gels_for(choices.strips) + 1) for line in (1, 2)],
             "steps": [{"n": step.n, "text": step.text, "kind": step.kind, "strip": step.strip, "half": step.half,
@@ -164,8 +190,11 @@ class Plan:
         for gel in range(1, gels_for(choices.strips) + 1):
             put(gel, f"Gel {gel}", "the wells empty")
         for strip in range(1, choices.strips + 1):
-            first = samples_of(strip)[0]
-            put(7 if strip <= STRIPS_ON_A_GEL else 8, f"Strip {strip}: samples {first}, {first + 2} ... {first + 14}", f"{choices.in_tube:g} µL in each tube")
+            first, last = samples_of(strip)[0], samples_of(strip)[-1]
+            text = f"Strip {strip}: samples {first}, {first + 2} ... {last}"
+            if strip > STRIPS_ON_A_GEL:                                 # the same three racks are printed for both slots
+                text += f" (on the rack: {first - 48}, {first - 46} ... {last - 48})"
+            put(7 if strip <= STRIPS_ON_A_GEL else 8, text, f"{choices.in_tube:g} µL in each tube")
         if choices.buffer == "mix":
             put(7, "Buffer strip", "8 empty tubes")
             put(7, "Tube of loading buffer (6x)", f"at least {math.ceil(self.buffer_needed / 10) * 10} µL")
@@ -209,7 +238,33 @@ def loads_of(strips: int) -> list[tuple[int, str | None]]:
 
 # ---- the plan
 
+def read_choices(words: dict[str, str]) -> Choices:
+    """From texts, as a page or a command line has them: strips, in_tube, to_load, buffer; ladders="ladder_1,none" for the lines 1-1, 1-2, 2-1, 2-2
+    in this order, or one by one ladder_1_1 to ladder_2_2 (gel, line). What is not there is as normal. What is no number becomes 0, and make_plan
+    says then what is wrong with it."""
+    names = {"strips", "in_tube", "to_load", "buffer", "ladders"} | {f"ladder_{gel}_{line}" for gel, line in LINES}
+    if unknown := words.keys() - names:
+        raise ValueError(f"there is no choice {', '.join(sorted(unknown))}")
+    normal, ladders = Choices(), {}
+    if words.get("ladders"):
+        ladders = dict(zip((f"{gel}-{line}" for gel, line in LINES), words["ladders"].split(",")))
+    ladders |= {f"{gel}-{line}": words[name] for gel, line in LINES if (name := f"ladder_{gel}_{line}") in words}
+    strips = number(words.get("strips", normal.strips))
+    return Choices(int(strips) if strips == int(strips) else 0, number(words.get("in_tube", normal.in_tube)), number(words.get("to_load", normal.to_load)),
+                   words.get("buffer", normal.buffer), normal.ladders | ladders)
+
+
+def number(text) -> float:
+    try:
+        value = float(str(text).replace(",", "."))
+    except ValueError:
+        return 0.0
+    return value if math.isfinite(value) and value > 0 else 0.0
+
+
 def make_plan(choices: Choices, tips: Tips) -> Plan:
+    """Always a plan, also if something is wrong with the choices: then it is not `ready`, and `messages` says why."""
+    choices = replace(choices, strips=choices.strips if type(choices.strips) is int else 0, in_tube=number(choices.in_tube), to_load=number(choices.to_load))
     messages = messages_about(choices)
     steps = []
     if not any(message.field in ("strips", "ladders", "buffer") for message in messages):       # otherwise there is nothing to draw
@@ -218,20 +273,20 @@ def make_plan(choices: Choices, tips: Tips) -> Plan:
         except NoTips as error:
             steps = steps_for(choices, NextTips(Tips()))            # so the page can still show where everything goes
             messages.append(message_about_tips(error.slot, steps, tips))
-    return Plan(choices, steps, messages, {slot: tips.gone(slot) for slot in (STRIP_TIPS, SINGLE_TIPS)}, sum(step.seconds for step in steps))
+    return Plan(choices, steps, messages, {slot: tips.gone(slot) for slot in (STRIP_TIPS, SINGLE_TIPS)})
 
 
 def steps_for(choices: Choices, tips: NextTips) -> list[Step]:
     steps, plan = [], Plan(choices, [], [], {})                     # for its volumes
 
     def add(kind: str, text: str, slot: int, names: list[str], **more) -> None:
-        steps.append(Step(len(steps) + 1, kind, text, names, slot, **more))
+        steps.append(Step(len(steps) + 1, kind, text, names, slot, seconds=plan.seconds_for(kind), **more))
     if choices.buffer == "mix":
         add("buffer", f"Fill the buffer strip: {plan.in_buffer_strip:g} µL of loading buffer into each of its 8 tubes", SINGLE_TIPS, tips.single())
     loads = loads_of(choices.strips)
     lines = [line for line in LINES if any(place_of(sample)[:2] == line for strip, half in loads for sample in half_of(strip, half))]
     for gel, line in lines:
-        if (ladder := choices.ladders.get((gel, line), "none")) != "none":
+        if (ladder := choices.ladder(gel, line)) != "none":
             add("ladder", f"Load {plan.ladder_volume:g} µL of {LADDER_NAMES[ladder]} beside line {line} of gel {gel}", SINGLE_TIPS, tips.single(),
                 gel=gel, line=line, ladder=ladder)
     for strip, half in loads:
@@ -261,7 +316,7 @@ def messages_about(choices: Choices) -> list[Message]:
 
     def warn(name: str, text: str) -> None:
         found.append(Message("warning", name, text))
-    if type(choices.strips) is not int or not FEWEST_STRIPS <= choices.strips <= MOST_STRIPS:
+    if not FEWEST_STRIPS <= choices.strips <= MOST_STRIPS:
         stop("strips", f"Choose {FEWEST_STRIPS} to {MOST_STRIPS} full strips.")
         return found
     if choices.buffer not in ("mix", "in_samples"):
@@ -283,7 +338,10 @@ def messages_about(choices: Choices) -> list[Message]:
     elif choices.to_load > plan.mixture + 1e-9:
         inside = f"{choices.in_tube:g} µL of sample and {plan.buffer_per_tube:g} µL of buffer" if plan.buffer_per_tube else f"{choices.in_tube:g} µL"
         stop("to_load", f"In each tube there are only {inside}. Load {plan.mixture:g} µL or less, or put more into the tubes.")
-    elif choices.to_load > WELL_HOLDS:
+    elif choices.to_load > plan.mixture - LEAST:
+        warn("to_load", f"Only {plan.mixture - choices.to_load:.2g} µL would stay in each tube. A tip may then draw air instead of the last drop."
+             if plan.mixture - choices.to_load > 1e-9 else "Nothing would stay in the tubes. A tip may then draw air instead of the last drop.")
+    if MOST_TO_LOAD >= choices.to_load > WELL_HOLDS and choices.to_load <= plan.mixture + 1e-9:
         warn("to_load", f"A well of the gel holds about {WELL_HOLDS:g} µL. The rest may run over into the next wells.")
     if choices.buffer == "mix" and plan.buffer_per_tube < LEAST:
         warn("in_tube", f"Each tube gets only {plan.buffer_per_tube:g} µL of buffer. Below {LEAST:g} µL the pipette is not exact: "
