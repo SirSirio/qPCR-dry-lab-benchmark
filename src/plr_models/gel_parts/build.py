@@ -21,7 +21,7 @@ import blender_tools as bt  # noqa: E402
 
 V = bt.load_spec(HERE)["values"]
 ENGRAVED = json.loads((HERE / "engraving.json").read_text(encoding="utf-8"))
-PLASTIC = {"pink": "#f5547c", "green": "#045c31"}       # both seen in the owner's timelapse, colours corrected by its white label
+PLASTIC = {"pink": "#f5547c", "green": "#005d38"}       # both seen in the owner's timelapse, colours corrected by its white label
 MADE = {}
 PROUD = 0.03       # mm that a printed or engraved line stands over its surface, so that the two do not flicker
 DARK = 14          # steps of blue between the gel and the dark bands beside its wells
@@ -30,7 +30,7 @@ DARK = 14          # steps of blue between the gel and the dark bands beside its
 def colours():
     for name, code in PLASTIC.items():
         bt.paint(name, bt.from_hex(code), roughness=0.55, shine=0.6)
-        for part, keep in (("print", 0.34), ("hole", 0.30), ("deep", 0.06)):        # an engraved number; the wall of a hole; its floor. The viewer has no
+        for part, keep in (("print", 0.34), ("hole", 0.42), ("deep", 0.12)):        # an engraved number; the wall of a hole; its floor. The viewer has no
             bt.paint(f"{name}_{part}", [c * keep for c in bt.from_hex(code)], roughness=0.85, shine=0.1)       # shadow in a hole
     bt.paint("gap", (0.022, 0.003, 0.007), roughness=1.0, shine=0.0)
     bt.paint("turquoise", bt.from_hex("#0e93b8"), roughness=0.35, shine=0.8)
@@ -38,7 +38,7 @@ def colours():
     # Few kinds of see-through: things of one kind are drawn together, and each new one costs time
     bt.paint("clear_plastic", (0.50, 0.52, 0.52), roughness=0.2, opacity=0.20)
     bt.paint("clear_rim", (0.42, 0.43, 0.42), roughness=0.25, opacity=0.50, shine=0.7)
-    bt.paint("milky", (0.43, 0.41, 0.39), roughness=0.5, opacity=0.74, shine=0.5)
+    bt.paint("milky", (0.38, 0.36, 0.345), roughness=0.5, opacity=0.68, shine=0.5)
     bt.paint("tray_plastic", (0.72, 0.82, 0.84), roughness=0.08, opacity=0.06)
     bt.paint("tray_edge", (0.42, 0.62, 0.64), roughness=0.15, opacity=0.60)
     # The gel is clear in truth. Several clear things one behind the other are sorted wrongly by the viewer, so it has the colour that one sees:

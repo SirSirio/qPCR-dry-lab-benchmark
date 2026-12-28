@@ -1,20 +1,20 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "rack_01_16_pink.glb": "c7ab8e34dfe585b0c8455a688af37cc9a3536a7b4c7b6c48505a3afbaca3305f",
-  "rack_33_48_pink.glb": "19c1abd53b2368e9c2c73f7c308ee180fcc9ca02659a5f2256649cd3410d4859",
-  "rack_17_32_pink.glb": "56b3f6a535ab92015afe40f6177fc9b9d9e9df5c9d0ae8c137f3e3f1b6eadcd7",
-  "buffer_rack_pink.glb": "66b8ceed7b97ab174e7fe5ad28accdc74cb6e660b303542d34d98669748b6f86",
+  "rack_01_16_pink.glb": "7adbec0bca8e1b143d7ed0cc697eb73c9c3ca306718efc6ee4c671b600388b45",
+  "rack_33_48_pink.glb": "0c60b8c60a66e8ef16bcb301a1218249314a0cd9db61e9cd18865dd4cf8161a6",
+  "rack_17_32_pink.glb": "7354d0d7b416c53c6838c5ea0de3f310d6e64b31c846921a868b2880a599d5c8",
+  "buffer_rack_pink.glb": "b9047508cacf5c223cb187a58fb0e357a6cb69e455a8e8bf146f22f9640ed1b3",
   "rack_holder_pink.glb": "4cb659c894c4d6fffe95b7302b8f710ba5443590b24ff1a2273f6deb3b53e235",
   "gel_adapter_pink.glb": "a0fad367b8407a459461edd6e51431aca0ba183d54640b86ae3405a0683e5791",
-  "gel_adapter_green.glb": "3168e9c1542a502fe45bda872674479e7c41f7f62161be23b9a14a764d5e183a",
+  "gel_adapter_green.glb": "def6f4cf76f5991c57f9d0a1858a8ad84205c13fcc1d5ad064e74ee378646529",
   "casting_stand.glb": "3a25df451fe4c3794d9e016f116142690b993f45d91290ecd14b34cd41635b21",
   "gel_tray.glb": "8d3923d947f3988744144353c1561b200e5776958f25e5b25f863d8d87daca8a",
   "gel.glb": "fac855b2a3b00b9edc09ea924f1aa1517f30d4f9bbc23dba2625b27efbdc31c6",
   "tip.glb": "3a62d3cadbc7fca750c7f121392a16f7d2711ba4f3d337a6207b4bb171388f80",
   "tip_rack.glb": "b6258901b507206874433200deedc75cfef188636332e4e09d60fb999d121c76",
-  "pcr_strip_left.glb": "6e25fe8e6eed642dd4b1996540fc135eb0c015021f4fb82a7643c0f4314a6363",
-  "micro_tube.glb": "3eaf72abbec805ad559d18d70151d7c2b6f8b8dd20a213c464bd6c8e41b17bed",
+  "pcr_strip_left.glb": "6b1b424c09a90970b013b54590745d402a97be7d5fab3c9ea5acf756d203e0fa",
+  "micro_tube.glb": "34638f577f7422e9e49a14aa3db0349109c351424c8d64c85b63d9790f8d8aac",
   "trash.glb": "7e743507d8388953d9831414d0450164f91feb108c2da197f0c9326d772dc535"
  },
  "probes": [
