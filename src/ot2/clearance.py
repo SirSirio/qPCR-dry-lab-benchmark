@@ -10,6 +10,7 @@ What this cannot see: something that reaches under a roof, and how far a tip is 
 The findings are those of src/plr_collisions, so the report and the red and orange boxes in the viewer are the same.
 """
 
+import copy
 import math
 from dataclasses import dataclass, field
 
@@ -23,8 +24,9 @@ from .shapes import triangles
 
 GRID = 0.25             # mm
 STEP = 0.5              # mm of one step of the way
-TOUCH = 0.5             # mm: so deep two things may overlap and still only touch. A calibration is not more exact
+TOUCH = 0.5             # mm: so deep two things may overlap, from above or from the side, and still only touch. A calibration is not more exact
 MARGIN = 2.0            # mm: a nozzle without a tip that comes nearer than this is "very close": PyLabRobot's own number, `empty_nozzle_clearance`
+HOLE = 3.2              # mm: half the width of the hole in a tip rack
 NOZZLE_LONG = 11.0      # mm: what is higher belongs to the housing
 FAR_UP, NOTHING = 1e6, -1e6
 
@@ -109,6 +111,8 @@ class Surface:
         wide, deep = int(deck.get_size_x() / GRID) + 1, int(deck.get_size_y() / GRID) + 1
         self.map = Picture(0.0, 0.0, np.full((wide, deep), 0.0, np.float32), np.zeros((wide, deep), np.int16), ["the deck"])
         self._draw(deck)
+        for rack in (thing for thing in deck.get_all_children() if isinstance(thing, TipRack)):
+            self._holes(rack)
         self.top = float(self.map.height.max())
 
     def _draw(self, resource: Resource) -> None:
@@ -166,6 +170,16 @@ class Surface:
         self.map.height[a, b] = low + (thing._material_z_thickness or 0)
         self.map.who[a, b] = self._number(thing.name)
 
+    def _holes(self, rack: TipRack) -> None:
+        """Whatever the drawing of a rack says: where a tip stands there is a hole for it, with some air around."""
+        height, squares = self.map.height, np.arange(-int(HOLE / GRID), int(HOLE / GRID) + 1)
+        a, b = np.meshgrid(squares, squares, indexing="ij")
+        around = np.hypot(a, b) * GRID <= HOLE
+        for spot in rack.get_all_items():
+            at = spot.get_location_wrt(self.deck, "c", "c", "b")
+            i, j = int(round(at.x / GRID)) + a[around], int(round(at.y / GRID)) + b[around]
+            height[i, j] = np.minimum(height[i, j], at.z - 1)
+
     def _trash(self, thing: Trash) -> None:
         a, b, _, top = self._part(thing)
         self.map.height[a, b] = np.maximum(self.map.height[a, b], top)
@@ -173,9 +187,36 @@ class Surface:
 
 
 class Tool:
-    """What moves, from below; the place 0, 0, 0 is the lower end of the nozzle at the back."""
+    """What moves, from below; the place 0, 0, 0 is the lower end of the nozzle at the back.
 
-    def __init__(self, points: list[tuple[str, np.ndarray]]):
+    `core` is the same, half a millimetre thinner on every side. Seen from above, a wall that is met by 0.1 mm looks as deep as one that is met by
+    3 mm. So a contact counts as a collision only if the core meets it, too. `axes`: points that stay in the core, however thin the thing is there:
+    the end of a tip.
+    """
+
+    def __init__(self, points: list[tuple[str, np.ndarray]], axes: list[tuple[int, float, float, float]] = ()):
+        self._draw(points)
+        self.core = copy.copy(self)
+        self.core.map = self._thinner(axes)
+
+    def _thinner(self, axes) -> Picture:
+        """Each square gets the highest height around it: so an edge moves inwards. A square belongs to one part, and only that part counts."""
+        reach = int(TOUCH / GRID)
+        old, wide = self.map, np.pad(self.map.height, reach, constant_values=np.inf)
+        who = np.pad(self.map.who, reach)
+        height, owner = old.height.copy(), old.who.copy()
+        a, b = old.height.shape
+        for p in range(-reach, reach + 1):
+            for q in range(-reach, reach + 1):
+                if math.hypot(p, q) <= reach + 0.01:
+                    there = wide[reach + p:reach + p + a, reach + q:reach + q + b]
+                    np.maximum(height, there, out=height, where=(who[reach + p:reach + p + a, reach + q:reach + q + b] == owner) | np.isinf(there))
+        for number, x, y, z in axes:
+            i, j = int(round((x - old.x) / GRID)), int(round((y - old.y) / GRID))
+            height[i, j], owner[i, j] = z, number
+        return Picture(old.x, old.y, height, owner, old.names)
+
+    def _draw(self, points: list[tuple[str, np.ndarray]]) -> None:
         every = np.concatenate([some for _, some in points])
         low, high = np.floor(every[:, :2].min(axis=0) / GRID) * GRID, every[:, :2].max(axis=0)
         shape = tuple(int(round(n)) + 2 for n in (high - low) / GRID)
@@ -235,10 +276,11 @@ class Clearance:
         key = (pipette.mount, *sorted(pipette.tips))
         if key not in self._tools:
             from . import speeds
-            parts = list(self._body(machine.model, pipette))
+            parts, axes = list(self._body(machine.model, pipette)), []
             for k, tip in pipette.tips.items():
+                axes.append((len(parts), 0.0, -9.0 * k, speeds.TIP_OVERLAP - tip.get_size_z()))
                 parts.append((f"the tip on nozzle {k + 1}", self._tip(tip) + np.array([0, -9.0 * k, speeds.TIP_OVERLAP])))
-            self._tools[key] = Tool(parts)
+            self._tools[key] = Tool(parts, axes)
         return self._tools[key]
 
     # ---- the way
@@ -260,7 +302,10 @@ class Clearance:
                     nearest[part, thing] = gap, at, share, (x, y, z)
         for (part, thing), (gap, at, share, where) in sorted(nearest.items(), key=lambda pair: pair[1][0]):
             is_tip = part.startswith("the tip")
-            if gap < -TOUCH:
+            if gap < -TOUCH and not any((one, other) == (part, thing) and gap < -TOUCH for gap, one, other, _ in self._gaps(tool.core, *where, taking)):
+                if not is_tip:
+                    self._found(machine, pipette, move, "touches", part, thing, at, 0.0, share, where)
+            elif gap < -TOUCH:
                 self._found(machine, pipette, move, "collision", part, thing, at, gap, share, where)
             elif not is_tip and gap < MARGIN:
                 self._found(machine, pipette, move, "touches" if gap <= 0.05 else "very close", part, thing, at, gap, share, where)

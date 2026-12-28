@@ -16,6 +16,9 @@ from pylabrobot.resources.opentrons import OTDeck
 
 from src.plr_models.gel_parts import build_deck
 
+from .protocol.places import Places
+from .settle import settle
+
 SPARE = 5           # uL more than the run takes, in each tube: our choice
 
 
@@ -40,6 +43,7 @@ class Gel:
                "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2), "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2)}
 
     def __init__(self):
+        self.moved: list = []           # how far the drawn parts were moved to their calibrated places, see settle.py
         self.module = importlib.import_module("src.ot2.protocol.load_gel")
         self.Choices = importlib.import_module("src.ot2.protocol").Choices
 
@@ -64,6 +68,8 @@ class Gel:
         """The deck with everything on it, filled as the operator does it. `true`: the one that is shown. The strips that nobody uses stand only on
         the other one, because the protocol asks for the places of all twelve."""
         deck = build_deck(OTDeck())
+        if true:
+            self.moved = settle(deck, Places(deck).all, BODIES)
         used = range(1, min(choices.num_PCR_strips, 12) + 1)
         for number in range(1, 13):
             strip = deck.get_resource(f"PCR_strip_{number}")
@@ -131,6 +137,12 @@ SENTENCES = [("PCR_strip_LB", "A strip of 8 tubes, 0.2 mL each. The robot fills 
              ("eppendorf_LB", "A 1.5 mL tube. Loading buffer is heavy and blue, so that a sample sinks into its well."),
              ("eppendorf", "A 1.5 mL tube with pieces of DNA of known length. In the gel they are the ruler beside the samples."),
              ("gel", "A slot in the agarose gel. A sample sinks into it, and the current pulls its DNA through the gel.")]
+
+LANES = ("lane1", "lane2", "lane3_front", "lane3_back", "ladder")
+# What is one piece on the deck: a rack with two strips, the holder with buffer and ladders, a gel in its casting stand.
+BODIES = {f"rack_{k + 1}": (f"PCR_strip_{2 * k + 1}", f"PCR_strip_{2 * k + 2}") for k in range(6)}
+BODIES |= {"buffer_rack": ("PCR_strip_LB", "eppendorf_LB", "eppendorf_ladder_1", "eppendorf_ladder_2")}
+BODIES |= {f"gel{gel}_casting_stand": tuple(f"gel{gel}_{side}_{lane}" for side in ("left", "right") for lane in LANES) for gel in (1, 2)}
 
 PROTOCOLS = {"gel": Gel}
 
