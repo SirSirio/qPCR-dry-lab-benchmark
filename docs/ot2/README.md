@@ -69,6 +69,7 @@ middle of its tube.
 - How full your tubes are at the start: 5 µL more than the protocol takes, and at least 300 µL of buffer and 100 µL of each ladder.
 - Colours: the buffer is blue as in your film. Samples and ladders have colours of our choice, or nobody would see which is which.
 - Mixing is perfect at once, and nothing drips, sticks or sinks. A gel well shows how much is in it, not whether it would swim out.
+- The door is open the whole time, as in your film. The simulated robot does not mind; a real one can be told to refuse that.
 - The collision check looks from above. It does not see how near a tip is to the side wall of a tube, and nothing under a roof. The bridge with the
   pipette against the frame is not checked, only whether the place is in reach.
 - A contact of up to 0.5 mm counts as touching: a calibration is not more exact.

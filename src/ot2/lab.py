@@ -39,7 +39,7 @@ class Lab:
         self.world = World(model_with(truth, protocol.pipettes), truth, protocol.contents(truth))
         self.watch = Clearance(self.world, protocol.thing, like.watch if like else None, protocol.known) if check else None
         self.machine = Machine(self.world, clock, protocol.pipettes, self.watch)
-        self.server = RobotServer(self.machine, Words(self.world, protocol.thing))
+        self.server = RobotServer(self.machine, Words(self.world, protocol.thing), door_closed=False)
         self.robot = OT2("simulated", deck=self.deck, io=self.server, command_poll_interval=0)
         self.steps = OwnSteps(LabOfSteps(clock))
         self.comments: list[str] = []                       # what the protocol says
@@ -145,7 +145,8 @@ async def rehearse(protocol, choices) -> Rehearsal:
 
 
 def model_with(deck, pipettes: dict[str, str]):
-    """The machine around the deck, with these pipettes and the lights on."""
+    """The machine around the deck, with these pipettes, the lights on and the door open."""
     model = OT2Model(deck, left=pipettes.get("left"), right=pipettes.get("right"))
     model.set_lights(True)
+    model.set_door(1)           # as in the owner's timelapse. And one sees better what happens on the deck
     return model

@@ -53,7 +53,7 @@ def look(lab) -> Addon:
     top = View("Deck from above", box=wider(box_of(slots), front=70, back=10), from_=(0, -0.05, 1), open_=95, whole=deck.name)
     places = [View(name, box=box_of([lab.world.deck.children[slot - 1].resource for slot in some if deck.children[slot - 1].resource], 8, above), from_=from_, whole=deck.name)
               for name, some, above, from_ in PLACES if any(deck.children[slot - 1].resource for slot in some)]
-    follow = [Follow(lab.world.model.shaft(mount, 3).name, "the pipette", 85, 38, (-0.75, -1, 0.42), whole=(lab.world.model.mounts[mount].name, deck.name)) for mount in lab.machine.pipettes]
+    follow = [Follow(lab.world.model.shaft(mount, 3).name, "the pipette", 85, 38, (0.62, -1, 0.42), whole=(lab.world.model.mounts[mount].name, deck.name)) for mount in lab.machine.pipettes]
     return better_look(View("Whole machine", box=machine, from_=(-0.55, -1, 0.42)), names={}, more=[front, top], places=places, follow=follow,
                        furniture=("bench",))
 

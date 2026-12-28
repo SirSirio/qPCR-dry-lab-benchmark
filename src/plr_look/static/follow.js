@@ -262,7 +262,8 @@ function comeNear(point) {
   const direction = row ? away : follow.direction;
   const box = new THREE.Box3(point.clone(), point.clone()).expandByScalar(follow.around);
   const wide = pixelsWide(PLATE_WIDE, away.length(), camera, viewportEl.clientHeight);
-  const isNear = away.length() < distanceFor(box, direction) * 1.05 || (!follow.thing && wide > (row ? TINY : (WIDE_ENOUGH * PLATE_AROUND) / follow.around));
+  const isNear = !follow.thing && (away.length() < distanceFor(box, direction) * 1.05 || wide > (row ? TINY : (WIDE_ENOUGH * PLATE_AROUND) / follow.around));
+  // Another thing, such as a pipette, works under a bridge: from any other side the camera could begin inside of something.
   if (isNear && (follow.name !== WHICHEVER || row)) return false;
   show(box, direction, true);
   return true;

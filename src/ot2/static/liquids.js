@@ -3,6 +3,7 @@
 // comes once, from shapes.json. It also tells the panel which things have something to say when they are clicked, see PICK_THING in show.py.
 
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/BufferGeometryUtils.js";
 
 const ASK_MS = 100;
 const SOFT_SECONDS = 0.09; // so softly a level follows what the program said
@@ -118,9 +119,16 @@ function glide(delta) {
     });
     if (!changed) continue;
     moving = true;
-    one.mesh?.geometry.dispose();
+    const shape = build(shapeOf(name), one.layers);
+    if (name in of) {
+      one.shape?.dispose();
+      one.shape = shape;
+      stale = true;
+      continue;
+    }
     one.mesh ??= made();
-    one.mesh.geometry = build(shapeOf(name), one.layers);
+    one.mesh.geometry.dispose();
+    one.mesh.geometry = shape;
   }
   for (const [name, one] of held) {
     if (there.has(name)) continue;
@@ -128,10 +136,31 @@ function glide(delta) {
       view.remove(one.mesh);
       one.mesh.geometry.dispose();
     }
+    one.shape?.dispose();
+    stale ||= !!one.shape;
     held.delete(name);
     moving = true;
   }
   return moving;
+}
+
+// What is in tubes and wells stands still. A hundred things to draw would cost more than all the rest, so they are one.
+let stale = false;
+let standing = null; // its mesh
+let drawnFor = null; // the scene that it was made for
+function putTogether() {
+  if (!stale && drawnFor === world) return;
+  stale = false;
+  drawnFor = world;
+  const shapes = [];
+  for (const [name, { shape }] of held) {
+    const index = world.indexOfName.get(name);
+    if (shape && index !== undefined && isVisible(index) && shape.index.count) shapes.push(shape.clone().applyMatrix4(world.matrices[index]));
+  }
+  standing ??= made();
+  standing.geometry.dispose();
+  standing.geometry = shapes.length ? mergeGeometries(shapes) : new THREE.BufferGeometry();
+  standing.visible = shapes.length > 0;
 }
 whileMoving(glide);
 
@@ -146,6 +175,7 @@ function made() {
 
 /** They are no children of the things: the viewer builds its scene anew now and then. */
 beforeDraw(() => {
+  if (world) putTogether();
   for (const [name, { mesh }] of held) {
     const index = world?.indexOfName.get(name);
     if (!mesh) continue;
