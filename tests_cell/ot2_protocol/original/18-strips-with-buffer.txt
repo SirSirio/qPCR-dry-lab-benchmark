@@ -1,0 +1,12 @@
+{"choices": {"num_PCR_strips": 18, "Loading_Buffer": true}, "stops_with": "ProtocolCommandFailedError [line 522]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): InvalidAspirateVolumeError: Cannot aspirate 20.0 µL when only 19.979999999999997 is available in the tip."}
+home
+pick_up 245.86 282.76 64.69
+move 115.03 251.75 8.2 400 74.69
+aspirate 20.0 7.6
+move 100.55 253.0 11.2 400 74.69
+dispense 19.99 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 0.2 7.6
+move 100.55 253.0 11.2 400 74.69
+dispense 0.19 7.6
+move 115.03 251.75 8.2 400 74.69

@@ -1,0 +1,2 @@
+{"choices": {"num_PCR_strips": 2, "single_lane_remaining_tips": 0}, "stops_with": "RuntimeError [line 389]: No single-channel tips left in configured single lane."}
+home

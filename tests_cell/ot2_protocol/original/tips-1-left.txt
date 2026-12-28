@@ -1,0 +1,37 @@
+{"choices": {"num_PCR_strips": 2, "single_lane_remaining_tips": 1}, "stops_with": "RuntimeError [line 389]: No single-channel tips left in configured single lane."}
+home
+pick_up 245.86 345.76 64.69
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 253.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 244.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 235.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 226.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 217.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 208.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 199.0 11.2 400 74.69
+dispense 4.02 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 4.03 7.6
+move 100.55 190.0 11.2 400 74.69
+dispense 4.02 7.6
+trash 363.895 351.5 82.0 400 82.0
+drop
