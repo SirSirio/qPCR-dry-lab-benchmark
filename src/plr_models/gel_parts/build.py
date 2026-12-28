@@ -21,33 +21,41 @@ import blender_tools as bt  # noqa: E402
 
 V = bt.load_spec(HERE)["values"]
 ENGRAVED = json.loads((HERE / "engraving.json").read_text(encoding="utf-8"))
-PLASTIC = {"pink": "#f5547c", "green": "#078448"}       # both seen in the owner's timelapse, colours corrected by its white label
+PLASTIC = {"pink": "#f5547c", "green": "#045c31"}       # both seen in the owner's timelapse, colours corrected by its white label
 MADE = {}
-BANDS = (0.80, 0.72, 0.56, 0.38, 0.22, 0.09)      # how dark the gel is beside a row of wells, from the wells to the right
+PROUD = 0.03       # mm that a printed or engraved line stands over its surface, so that the two do not flicker
+DARK = 14          # steps of blue between the gel and the dark bands beside its wells
 
 
 def colours():
     for name, code in PLASTIC.items():
         bt.paint(name, bt.from_hex(code), roughness=0.55, shine=0.6)
-        bt.paint(f"{name}_deep", [c * 0.42 for c in bt.from_hex(code)], roughness=0.8, shine=0.2)     # the floor of an engraving, a hole
+        for part, keep in (("print", 0.34), ("hole", 0.30), ("deep", 0.06)):        # an engraved number; the wall of a hole; its floor. The viewer has no
+            bt.paint(f"{name}_{part}", [c * keep for c in bt.from_hex(code)], roughness=0.85, shine=0.1)       # shadow in a hole
+    bt.paint("gap", (0.022, 0.003, 0.007), roughness=1.0, shine=0.0)
     bt.paint("turquoise", bt.from_hex("#0e93b8"), roughness=0.35, shine=0.8)
     bt.paint("turquoise_floor", bt.from_hex("#0b7aa3"), roughness=0.5, shine=0.3)
-    bt.paint("clear_plastic", (0.62, 0.64, 0.64), roughness=0.25, opacity=0.27)
-    bt.paint("clear_edge", (0.60, 0.62, 0.61), roughness=0.3, opacity=0.42)
-    bt.paint("tray_plastic", (0.72, 0.82, 0.84), roughness=0.08, opacity=0.16)
-    bt.paint("tray_edge", (0.02, 0.17, 0.20), roughness=0.15, opacity=0.60)
+    # Few kinds of see-through: things of one kind are drawn together, and each new one costs time
+    bt.paint("clear_plastic", (0.50, 0.52, 0.52), roughness=0.2, opacity=0.20)
+    bt.paint("clear_rim", (0.42, 0.43, 0.42), roughness=0.25, opacity=0.50, shine=0.7)
+    bt.paint("milky", (0.43, 0.41, 0.39), roughness=0.5, opacity=0.74, shine=0.5)
+    bt.paint("tray_plastic", (0.72, 0.82, 0.84), roughness=0.08, opacity=0.06)
+    bt.paint("tray_edge", (0.42, 0.62, 0.64), roughness=0.15, opacity=0.60)
     # The gel is clear in truth. Several clear things one behind the other are sorted wrongly by the viewer, so it has the colour that one sees:
     # the blue stand through 6 mm of gel. The bands beside the wells are darker, step by step.
     seen, dark = bt.from_hex("#3f8299"), bt.from_hex("#0b4a96")
     bt.paint("agarose", seen, roughness=0.18, shine=0.7)
-    for step, part in enumerate(BANDS):
-        bt.paint(f"agarose_{step}", [g + (d - g) * part for g, d in zip(seen, dark)], roughness=0.25, shine=0.4)
+    for step in range(1, DARK + 1):
+        bt.paint(f"agarose_{step}", [g + (d - g) * step / DARK for g, d in zip(seen, dark)], roughness=0.25, shine=0.4)
     bt.paint("agarose_slit", bt.from_hex("#5aa9c0"), roughness=0.5, shine=0.2)
-    bt.paint("tip_plastic", (0.62, 0.64, 0.65), roughness=0.3, opacity=0.55)
-    bt.paint("filter", (0.78, 0.78, 0.76), roughness=0.9)
+    bt.paint("filter", (0.30, 0.31, 0.31), roughness=0.9, shine=0.2)
     bt.paint("rack_black", (0.010, 0.010, 0.011), roughness=0.42, shine=0.35)
     bt.paint("hole_black", (0.002, 0.002, 0.002), roughness=0.9, shine=0.0)
     bt.paint("bin_black", (0.008, 0.008, 0.009), roughness=0.30, shine=0.5)
+    for step in range(5):                                                       # brushed sheet: stripes of nearly the same grey
+        grey = 0.45 + 0.016 * step
+        bt.paint(f"brushed_{step}", (grey, grey, grey * 0.985), metallic=0.40, roughness=0.36)      # all metal is black in PyLabRobot's plain viewer
+    bt.paint("brushed_edge", (0.70, 0.70, 0.69), metallic=0.35, roughness=0.35)
 
 
 def save(name, things, origin=(0, 0, 0)):
@@ -60,8 +68,31 @@ def two_colours(name, make):
 
 
 # ------------------------------------------------------------------------------------------------ printed parts
-def rounded(name, size, at, r, colour):
-    return bt.box(name, size, at, radius=r, segments=2, material=colour)
+def raw(name, points, faces, material, facing=None):
+    """A shape from corners and faces. `facing`: a direction; all faces look that way."""
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata([tuple(p) for p in points], [], faces)
+    mesh.update()
+    if facing is not None:
+        for face in mesh.polygons:
+            if face.normal.dot(Vector(facing)) < 0:
+                face.flip()
+        mesh.update()
+    thing = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(thing)
+    return bt.set_material(thing, material)
+
+
+def turned(name, profile, at, sides, material, phase=0.0):
+    """An open skin from (radius, height) pairs, seen from the left of its way: no lids, nothing that nobody sees."""
+    points, faces = [], []
+    for r, z in profile:
+        points += [(at[0] + r * math.cos(phase + 2 * math.pi * k / sides), at[1] + r * math.sin(phase + 2 * math.pi * k / sides), at[2] + z) for k in range(sides)]
+    for j in range(len(profile) - 1):
+        for k in range(sides):
+            a, b = j * sides + k, j * sides + (k + 1) % sides
+            faces.append((a, b, b + sides, a + sides))
+    return raw(name, points, faces, material)
 
 
 def rack_holder(colour):
@@ -90,92 +121,77 @@ def rack_body(size, colour, slope):
     return bt.soften(body, 0.5, 2, 30)
 
 
-def hole(x, y, colour, radius, floor, top, rim=0.5, sides=16):
-    """A round hole with a soft rim, and a darker floor."""
-    return bt.revolve("hole", [(0, floor), (radius, floor), (radius, top - rim), (radius + rim * 0.3, top - rim * 0.3), (radius + rim, top),
-                               (radius + rim, top + 1), (0, top + 1)], (x, y, 0), sides=sides, material=colour)
+def hole(x, y, colour, radius, floor, top, sides=14):
+    """A cutter for a round hole that gets darker downwards: the viewer has no shadow in there. Its soft rim, 0.5, is left out: the tube covers it."""
+    cutter = bt.revolve("hole", [(0, floor), (radius, floor), (radius, top + 1), (0, top + 1)], (x, y, 0), sides=sides, material=f"{colour}_hole")
+    cutter.data.materials.append(bt.material(f"{colour}_deep"))
+    for face in cutter.data.polygons:
+        face.material_index = int(face.center.z < floor + 0.01)
+    return cutter
 
 
-def letters(name, depth, place, colour):
-    """Prisms in the outline of the engraved letters. `place` puts (a, b, height above the surface) into the part."""
+def letters(name, place, out, colour):
+    """The engraved letters as flat dark faces on the surface. As cuts they were 40 000 triangles on this deck, and nobody sees the difference."""
     pieces = []
-    for number, (outline, *inner) in enumerate(ENGRAVED[name]):
+    for outline, *inner in ENGRAVED[name]:
         curve = bpy.data.curves.new("letter", "CURVE")
-        curve.dimensions, curve.fill_mode, curve.extrude = "2D", "BOTH", (depth + 0.6) / 2
+        curve.dimensions, curve.fill_mode = "2D", "FRONT"
         for ring in (outline, *inner):
             line = curve.splines.new("POLY")
             line.points.add(len(ring) - 1)
             for point, (a, b) in zip(line.points, ring):
                 point.co = (a, b, 0, 1)
             line.use_cyclic_u = True
-        piece = bt._from_curve("letter", curve, colour)
-        for vertex in piece.data.vertices:
-            a, b, h = vertex.co
-            vertex.co = place(a, b, h + (0.6 - depth) / 2)
-        clean = bmesh.new()
-        clean.from_mesh(piece.data)
-        bmesh.ops.remove_doubles(clean, verts=clean.verts, dist=1e-3)
-        bmesh.ops.recalc_face_normals(clean, faces=clean.faces)
-        clean.to_mesh(piece.data)
-        clean.free()
-        pieces.append(piece)
+        flat = bt._from_curve("letter", curve, colour)
+        faces = [f for f in flat.data.polygons if abs(f.normal.z) > 0.9]
+        pieces.append(raw("letter", [place(v.co.x, v.co.y, PROUD) for v in flat.data.vertices], [tuple(f.vertices) for f in faces], colour, out))
+        bt.delete(flat)
     return bt.join("letters", pieces)
 
 
-def groove(path, width=0.5, deep=0.25, up=(0, 0, 1), closed=False):
-    """A V-shaped cutter along a line that lies on a surface; `up` looks out of the surface."""
-    up = Vector(up).normalized()
-    points = [Vector(p) for p in path]
-    rings = []
-    count = len(points)
-    for i, p in enumerate(points):
-        before = points[i - 1] if i or closed else p
-        after = points[(i + 1) % count] if i < count - 1 or closed else p
-        aside = (after - before).normalized().cross(up)
-        rings.append([p - up * deep, p + aside * width + up * (deep * 1.0), p - aside * width + up * (deep * 1.0)])
-
-    def make(b):
-        made = [[b.verts.new(v) for v in ring] for ring in rings]
-        for i in range(count if closed else count - 1):
-            one, two = made[i], made[(i + 1) % count]
-            for k in range(3):
-                b.faces.new((one[k], two[k], two[(k + 1) % 3], one[(k + 1) % 3]))
-        if not closed:
-            b.faces.new(made[0])
-            b.faces.new(made[-1])
-    return bt._object("groove", make, "white_steel")
+def line(start, end, out, colour, width=0.5):
+    """A groove as a flat dark face."""
+    start, end = Vector(start), Vector(end)
+    aside = (end - start).normalized().cross(Vector(out)) * width / 2
+    return raw("line", [start + aside, end + aside, end - aside, start - aside], [(0, 1, 2, 3)], colour, out)
 
 
 def strip_rack(numbers, colour):
     size, z = V["rack size"], V["rack size"][2]
     body = rack_body(size, colour, slope=True)
-    deep = f"{colour}_deep"
+    ink = f"{colour}_print"
     radius, floor = V["rack hole"]
     strips = V["rack holes, front one of each strip"]
     holes = [hole(x, y + 9 * k, colour, radius, floor, z) for x, y in strips for k in range(8)]
-    bt.cut(body, bt.join("holes", holes), inside=colour)
+    bt.cut(body, bt.join("holes", holes))
+    whole(body, size)
     out, up = Vector((2, 0, 1)).normalized(), Vector((-1, 0, 2)).normalized()       # of the slope, which is 2 high for 1 wide
-    foot = Vector((size[0], 0, V["rack slope"][2]))
-    zero = out * foot.dot(out)                                                      # on the slope, where "way up" is 0
+    zero = out * Vector((size[0], 0, V["rack slope"][2])).dot(out)                  # on the slope, where "way up" is 0
 
-    def slope(a, b, h=0.0):
+    def slope(a, b, h=PROUD):
         return Vector((0, a, 0)) + zero + up * b + out * h
 
-    rings, down, flat = [], [], []
-    ring, r = V["rack number rings"], V["rack number ring radius"]
-    edge = Vector((size[0] - (z - V["rack slope"][2]) / 2, 0, z))
-    for (x, front), high in zip(strips, ring):
+    marks, r = [], V["rack number ring radius"]
+    edge = Vector((size[0] - (z - V["rack slope"][2]) / V["rack slope"][1], 0, z))
+    for (x, front), high in zip(strips, V["rack number rings"]):
         for k in range(8):
             y = front + 9 * k
-            around = [slope(y + r * math.cos(t), high + r * math.sin(t)) for t in (2 * math.pi * (i + 0.37) / 16 for i in range(16))]
-            rings.append(groove(around, up=out, closed=True))
-            down.append(groove([slope(y, high + r - 0.05), slope(y, (edge - zero).dot(up) + 0.3)], up=out))
-            flat.append(groove([(x + radius - 0.4, y, z), (edge.x + 0.1, y, z)]))
-    for lines in (rings, down, flat):                   # one after the other: they touch
-        bt.cut(body, bt.join("lines", lines), inside=deep)
-    bt.cut(body, letters(f"rack_{numbers}", 0.5, slope, deep), inside=deep)
-    whole(body, size)
-    return [body, *floors([(x, y + 9 * k) for x, y in strips for k in range(8)], radius, floor, deep)]
+            ring = [slope(y + q * math.cos(t), high + q * math.sin(t)) for q in (r - 0.25, r + 0.25) for t in (2 * math.pi * i / 14 for i in range(14))]
+            marks.append(raw("ring", ring, [(i, (i + 1) % 14, 14 + (i + 1) % 14, 14 + i) for i in range(14)], ink, out))
+            marks.append(line(slope(y, high + r), slope(y, (edge - zero).dot(up) - 0.35), out, ink))
+            marks.append(line((x + radius, y, z + PROUD), (edge.x - 0.35, y, z + PROUD), (0, 0, 1), ink))
+    return [body, *marks, letters(f"rack_{numbers}", slope, out, ink), gap(size)]
+
+
+def gap(size):
+    """The rack stands on the blocks of the plate adapter, and under it stays a gap of 2.35. It is dark in there, but the viewer has no shadow: so a
+    dark wall stands behind the gap. It belongs to the rack, and reaches 2.3 below it."""
+    x, y, _ = size
+    back, low = 1.7, V["rack holder floor"] - V["first rack on the holder"][2] + 0.04
+    corners = [(back, back), (x - back, back), (x - back, y - back), (back, y - back)]
+    points = [(a, b, c) for c in (low, 0.3) for a, b in corners]
+    under = [(a, b, -0.02) for a, b in ((0.6, 5.1), (x - 0.6, 5.1), (x - 0.6, y - 5.1), (0.6, y - 5.1))]
+    return bt.join("gap", [raw("gap", points, [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)], "gap"), raw("under", under, [(3, 2, 1, 0)], "gap")])
 
 
 def whole(body, size):
@@ -183,11 +199,6 @@ def whole(body, size):
     low, high = bt.bounds(body)
     if max(abs(h - l - s) for l, h, s in zip(low, high, size)) > 0.1:
         raise ValueError(f"a cut went wrong: {low} to {high}, not {size}")
-
-
-def floors(places, radius, z, colour):
-    """Dark discs just above the floor of the holes: the viewer has no shadow in a hole."""
-    return [disc("floor", radius - 0.05, (x, y, z + 0.02), 12, colour) for x, y in places]
 
 
 def disc(name, radius, at, sides, material):
@@ -201,26 +212,25 @@ def disc(name, radius, at, sides, material):
 
 def buffer_rack(colour):
     size, z = V["buffer rack size"], V["rack size"][2]
-    deep = f"{colour}_deep"
     body = rack_body(size, colour, slope=False)
     radius, floor = V["rack hole"]
     x, front = V["buffer rack hole, front one of the strip"]
     collar, bore, narrow = V["buffer rack collar"]
     tube_x, high = V["buffer rack tubes, x"], size[2]
     for y in V["buffer rack tubes, from the back"]:
-        ring = bt.revolve("collar", [(0, z - 1), (collar + 0.5, z - 1), (collar + 0.5, z), (collar + 0.15, z + 0.15), (collar, z + 0.5),
-                                     (collar, high - 0.5), (collar - 0.15, high - 0.15), (collar - 0.5, high), (0, high)], (tube_x, y, 0),
-                          sides=40, material=colour)
+        ring = bt.revolve("collar", [(0, z - 1), (collar + 0.5, z - 1), (collar + 0.5, z), (collar, z + 0.5),
+                                     (collar, high - 0.5), (collar - 0.5, high), (0, high)], (tube_x, y, 0),
+                          sides=28, material=colour)
         bt.fuse(body, ring)
-    bt.cut(body, bt.join("holes", [hole(x, front + 9 * k, colour, radius, floor, z) for k in range(8)]), inside=colour)
+    bt.cut(body, bt.join("holes", [hole(x, front + 9 * k, colour, radius, floor, z) for k in range(8)]))
     seat, step = V["buffer rack tube floor"], V["buffer rack tube step"]
     bt.cut(body, bt.join("bores", [bt.revolve("bore", [(0, seat), (narrow, seat), (narrow, step), (bore, step), (bore, high - 0.5),
-                                                       (bore + 0.15, high - 0.15), (bore + 0.5, high), (bore + 0.5, high + 1), (0, high + 1)],
-                                              (tube_x, y, 0), sides=32, material=colour) for y in V["buffer rack tubes, from the back"]]),
-           inside=colour)
+                                                       (bore + 0.5, high), (bore + 0.5, high + 1), (0, high + 1)],
+                                              (tube_x, y, 0), sides=24, material=colour) for y in V["buffer rack tubes, from the back"]]),
+           inside=f"{colour}_hole")
     whole(body, size)
-    bt.cut(body, letters("buffer_rack", 0.5, lambda a, b, h: Vector((a, b, z + h)), deep), inside=deep)
-    return [body, *floors([(x, front + 9 * k) for k in range(8)], radius, floor, deep)]
+    words = letters("buffer_rack", lambda a, b, h: Vector((a, b, z + h)), (0, 0, 1), f"{colour}_print")
+    return [body, words, gap(size)]
 
 
 def gel_adapter(colour):
@@ -256,17 +266,20 @@ def casting_stand():
     bt.fuse(body, *corners)
     bt.soften(body, 0.45, 1, 50)
     wide, deep, foot = V["casting stand groove"]
-    cuts = []
+    cuts, seats = [], []
     for number in range(8):
         at = V["casting stand grooves, x"] + number * V["casting stand grooves apart"]
         for wall_at in (-1, y - deep):
             cuts.append(bt.box("groove", (wide, deep + 1, z), (at - wide / 2, wall_at, foot), material="turquoise"))
-        for wall_at in (front - 1.2, y - front - 0.2) if left + 2 < at < right - 2 else ():
-            cuts.append(bt.cylinder("lip", 1.6, 1.4, (at, wall_at, low + 0.75), axis="y", sides=12, material="turquoise"))
-    bt.cut(body, bt.join("grooves", cuts), inside="turquoise")
+        crest = low if left < at < right else shoulder
+        for wall_at in (-1, y - 0.6 * front):               # the bar of the comb lies in here
+            seats.append(bt.box("seat", (wide + 0.5, 0.6 * front + 1, 5), (at - wide / 2 - 0.25, wall_at, crest - 1.1), material="turquoise"))
+    for some in (cuts, seats):                              # one after the other: they touch
+        bt.cut(body, bt.join("grooves", some), inside="turquoise")
     notch = V["gel adapter cube"][0] + 0.9
     bt.cut(body, bt.join("corners", [bt.box("notch", (notch + 1, notch + 1, 3.3), (a, b, -1)) for a in (-1, x - notch) for b in (-1, y - notch)]),
            inside="turquoise")
+    whole(body, (x, y, z))
     inside = bt.box("floor", (x - 2 * side - 0.1, y - 2 * front - 0.1, 0.05), (side + 0.05, front + 0.05, floor), material="turquoise_floor")
     return [body, inside]
 
@@ -274,29 +287,53 @@ def casting_stand():
 def gel_tray():
     x, y, z = V["gel tray size"]
     floor, wall = V["gel in the tray"][2], V["gel in the tray"][1] - 0.02
-    base = bt.box("base", (x, y, floor), radius=0.3, segments=1, material="tray_plastic")
-    walls = [bt.box("wall", (x, wall, z - floor - 0.5), (0, at, floor), material="tray_plastic") for at in (0, y - wall)]
-    rims = [bt.box("rim", (x, wall, 0.5), (0, at, z - 0.5), radius=0.2, segments=1, material="tray_edge") for at in (0, y - wall)]
-    return [base, *walls, *rims]
+    r = 3.5                                                 # the upper corners of the two walls are round
+    outline = [(0, 0), (x, 0), *[(x - r + r * math.cos(t), z - floor - r + r * math.sin(t)) for t in (math.pi / 8 * k for k in range(5))],
+               *[(r - r * math.sin(t), z - floor - r + r * math.cos(t)) for t in (math.pi / 8 * k for k in range(5))]]
+    base = bt.box("base", (x, y, floor), material="tray_plastic")
+    walls = [bt.extrude("wall", outline, wall, (0, at, floor), "y", material="tray_plastic") for at in (0, y - wall)]
+    edges = []
+    for at in (0, y - wall):                                # the light collects in the edges
+        rim = [(a, at + b, floor + c) for a, c in outline[1:] + outline[:1] for b in (0, wall)]
+        edges.append(raw("edge", rim, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(len(outline) - 1)], "tray_edge"))
+    for at in (0.0, x):
+        edges.append(raw("edge", [(at, 0, 0), (at, y, 0), (at, y, floor), (at, 0, floor)], [(0, 1, 2, 3)], "tray_edge", (at - 1, 0, 0)))
+    return [base, *walls, *edges]
 
 
 def gel():
     x, y, z = V["gel size"]
     wide, long, deep = V["gel well"]
-    body = bt.box("gel", (x, y, z - 0.02), (0, 0, 0.02), radius=0.4, segments=1, material="agarose")
-    front, slits, bands = V["front tooth of the comb in the gel"], [], []
-    for middle in V["combs in the gel, x"]:
-        for k in range(25):
-            slits.append(bt.box("slit", (wide, long, deep + 1), (middle - wide / 2, front + 4.5 * k - long / 2, z - deep)))
-        # Beside a comb the gel climbs up a little. There it mirrors no light, and one sees down to the blue floor: the dark bands in the photos.
-        width, start = V["dark band beside the wells"] / len(BANDS), middle + wide / 2
-        for step in range(len(BANDS)):
-            bands.append(sheet("band", (width, y - 1), (start + step * width, 0.5, z + 0.01), f"agarose_{step}"))
-        for k in range(24):                             # between two teeth
-            bands.append(sheet("band", (wide, 4.5 - long), (middle - wide / 2, front + 4.5 * k + long / 2, z + 0.01), "agarose_0"))
-    bands.append(sheet("band", (V["combs in the gel, x"][0] - wide / 2 - 0.5, y - 1), (0.5, 0.5, z + 0.01), "agarose_0"))
+    ladder = V["ladder well"][1]
+    body = bt.box("gel", (x, y, z), material="agarose")
+    front, band = V["front tooth of the comb in the gel"], V["dark band beside the wells"]
+    teeth = [(front + 4.5 * k, long) for k in range(24)]
+    teeth.append((teeth[-1][0] + V["ladder tooth behind the last one"], ladder))
+    slits, dark = [], []
+    ends = (0.0, 1.1, 2.4, 4.0, 6.0)                        # so soft the bands end at the front and the back
+    rows = [*ends, *[y - e for e in reversed(ends)]]
+
+    def shade(low, high, strong):
+        for a, b in zip(rows, rows[1:]):
+            middle = min((a + b) / 2, y - (a + b) / 2)
+            step = round(DARK * strong * min(1, 0.15 + middle / 5.5))
+            if step:
+                dark.append(sheet("band", (high - low, b - a), (low, a, z + 0.01), f"agarose_{step}"))
+    # Beside a comb the gel climbs up a little. There it mirrors no light, and one sees down to the blue floor: the dark bands in the photos.
+    first, second = V["combs in the gel, x"]
+    shade(0, first - wide / 2, 0.80)
+    for middle in (first, second):
+        for y0, length in teeth:
+            slits.append(bt.box("slit", (wide, length, deep + 1), (middle - wide / 2, y0 - length / 2, z - deep)))
+        for k in range(12):
+            shade(middle + wide / 2 + band * k / 12, middle + wide / 2 + band * (k + 1) / 12, 0.80 * (1 - (k + 0.5) / 12) ** 1.4)
+        if middle == second:
+            for k in range(3):                              # a short soft edge on the other side, too
+                shade(middle - wide / 2 - 0.9 + 0.3 * k, middle - wide / 2 - 0.6 + 0.3 * k, 0.15 + 0.17 * k)
+        for (one, a), (two, b) in zip(teeth, teeth[1:]):
+            dark.append(sheet("band", (wide, two - b / 2 - one - a / 2), (middle - wide / 2, one + a / 2, z + 0.01), f"agarose_{round(DARK * 0.7)}"))
     bt.cut(body, bt.join("slits", slits), inside="agarose_slit")
-    return [body, *bands]
+    return [body, *dark]
 
 
 def sheet(name, size, at, material):
@@ -307,46 +344,77 @@ def sheet(name, size, at, material):
 
 
 # ------------------------------------------------------------------------------------------------ strips and tubes
-def shell(name, inside, wall, bottom, height, rim, at, sides, material="clear_plastic"):
-    """A thin round vessel: `inside` = (radius, height) from its floor up, `rim` = (radius, thickness) of its upper edge."""
-    outer = [(0, 0), (inside[0][0] * 0.8, 0), *[(r + wall, h + bottom * 0.6) for r, h in inside[2:-1]], (inside[-1][0] + wall, height - rim[1])]
-    edge = [(rim[0], height - rim[1]), (rim[0], height), (inside[-1][0], height)]
-    hollow = [(r, h + bottom) for r, h in reversed(inside[:-1])]
-    return [bt.revolve(name, [*outer, *edge, *hollow, (0, bottom)], at, sides=sides, material=material)]
+def pcr_tube(at, alone=False):
+    """One tube. In a strip it is only its inner wall and its rim: the outer wall stands in a hole of the rack, and nobody ever sees it."""
+    height, inside, floor = V["PCR tube height"], V["PCR tube, inside"], V["PCR tube floor"]
+    (_, _), (r1, h1), (r2, h2), (r3, h3) = inside
+    skin = [turned("inside", [(r3, h3 + floor), (r2, h2 + floor), (r1, h1 + floor), (0.02, floor)], at, 12, "clear_plastic")]
+    if alone:
+        return [*skin, turned("outside", [(r1, 0), (r2 + 0.25, h2 + floor), (r3 + 0.25, height - V["PCR strip rim"])], at, 12, "clear_plastic")]
+    r = r3 + 0.6
+    return [*skin, turned("rim", [(r, height - V["PCR strip rim"]), (r, height), (r3, height)], at, 14, "clear_rim")]
 
 
 def pcr_strip(caps):
-    size, length = V["PCR strip width"], V["PCR strip length"]
-    height, inside = V["PCR tube height"], V["PCR tube, inside"]
-    web, lean = V["PCR strip rim"], V["PCR caps lean"][caps]
-    side = -1 if caps == "left" else 1
-    middle, things = size / 2, []
-    for k in range(8):
-        y = length / 2 + (k - 3.5) * 9
-        things += shell("tube", inside, 0.25, V["PCR tube floor"], height, (inside[-1][0] + 0.55, web), (middle, y, 0), 12)
-        if k < 7:
-            things.append(bt.box("web", (2.2, 3.0, 0.8), (middle - 1.1, y + 3.0, height - web), material="clear_plastic"))
-        cap = bt.revolve("cap", [(0, 0), (3.45, 0.1), (3.45, 1.0), (2.7, 1.0), (2.5, 2.9), (2.2, 0.9), (0, 0.9)], sides=12, material="clear_edge")
-        hinge = bt.box("hinge", (5.4, 2.4, 0.45), (-8.4, -1.2, 0.1), material="clear_plastic")
-        pair = bt.join("cap", [cap, hinge])
-        reach = V["PCR caps reach"]
-        bt.move(pair, (reach - 3.1, 0, 0))                              # the hinge is the origin now, the cap to the right
-        bt.turn(pair, -lean, "y")
-        bt.move(pair, (3.1, 0, height - 0.55))
-        if side < 0:
-            bt.scale(pair, (-1, 1, 1))
-        things.append(bt.move(pair, (middle, y, 0)))
-    tab = bt.box("tab", (4.5, 1.2, 0.8), (middle - 2.25, 0.05, height - web), material="clear_plastic")
-    return [bt.join("strip", [*things, tab])]
+    """8 tubes and, on one side of them, their caps: one milky ribbon with 8 round bumps, on 8 short broad hinges."""
+    size, length, height = V["PCR strip width"], V["PCR strip length"], V["PCR tube height"]
+    side, lean = (-1 if caps == "left" else 1), V["PCR caps lean"][caps]
+    middle, places = size / 2, [length / 2 + (k - 3.5) * 9 for k in range(8)]
+    things = [piece for y in places for piece in pcr_tube((middle, y, 0))]
+    top = height - 0.25
+    for y in places[:-1]:
+        things.append(sheet("web", (3.0, 3.4), (middle - 1.5, y + 2.8, top), "clear_rim"))
+    # The ribbon is drawn lying flat, with the hinge at x = 0, and then turned about the hinge.
+    hinge = V["PCR tube, inside"][-1][0] + 0.6
+    centre, r = V["PCR caps reach"] - hinge, 4.45
+    outer, inner = [], []
+    for y in places:
+        outer += [(centre + r * math.cos(t), y + r * math.sin(t)) for t in (math.pi * (k / 7 - 0.5) * 0.93 for k in range(8))]
+        inner += [(1.5, y - 3.1), (0, y - 2.7), (0, y + 2.7), (1.5, y + 3.1)]
+    last = places[-1]
+    tab = [(centre + 1.5, last + 7.2), (centre - 1.5, last + 7.2)]             # the little handle at the back end
+    outline = [*outer, *tab, (1.5, last + 4.3), *reversed(inner), (1.5, places[0] - 4.3)]
+    count, thick = len(outline), 0.9
+    points = [(a, b, h) for h in (0, thick) for a, b in outline]
+    ribbon = [raw("ribbon", points, [tuple(range(count, 2 * count))], "milky", (0, 0, 1)),
+              raw("edge", points, [(k, (k + 1) % count, count + (k + 1) % count, count + k) for k in range(count)], "milky")]
+    for y in places:                                                            # the plug of each cap looks up when the cap is open
+        ribbon.append(turned("plug", [(2.75, thick), (2.6, 2.7), (1.9, 1.3)], (centre, y, 0), 12, "milky"))
+    ribbon = bt.join("caps", ribbon)
+    bt.turn(ribbon, -lean, "y")
+    bt.move(ribbon, (hinge, 0, height - 0.9))
+    if side < 0:
+        bt.scale(ribbon, (-1, 1, 1))
+    things.append(bt.move(ribbon, (middle, 0, 0)))
+    tail = sheet("tab", (4.5, 1.2), (middle - 2.25, 0.05, top), "clear_rim")
+    return [bt.join("strip", [*things, tail])]
+
+
+def strip_wedge():
+    """Two tubes cut off a strip. The owner has stuck them between the gel adapter and the edge of the slot, plate upright, tubes to the front."""
+    wide, thick, tall = V["wedge plate"]
+    plate = bt.box("plate", (wide, thick, tall), material="clear_rim")
+    tubes = []
+    for x in (wide / 2 - 4.5, wide / 2 + 4.5):
+        tube = bt.join("tube", pcr_tube((0, 0, -V["PCR tube height"]), alone=True))      # its upper edge at 0, hanging down
+        bt.turn(tube, -90 + V["wedge tubes lean"], "x")
+        tubes.append(bt.move(tube, (x, 0, tall / 2)))
+        tubes.append(bt.move(bt.turn(turned("rim", [(3.3, 0), (3.3, 0.5), (2.72, 0.5)], (0, 0, 0), 16, "clear_rim"), -90, "x"), (x, thick, tall / 2)))
+    whole_ = bt.join("wedge", [plate, *tubes])
+    low, _ = bt.bounds(whole_)
+    return [bt.move(whole_, (0, -low[1], -low[2]))]
 
 
 def micro_tube():
-    inside, height = V["1.5 mL tube, inside"], V["1.5 mL tube height"]
+    inside, height, floor = V["1.5 mL tube, inside"], V["1.5 mL tube height"], V["1.5 mL tube floor"]
     middle = inside[-1][0]
-    body = shell("tube", inside, 0.75, V["1.5 mL tube floor"], height, (6.4, 1.6), (0, 0, 0), 28)
-    lid = bt.revolve("lid", [(0, 0), (6.2, 0), (6.4, 0.3), (6.4, 1.5), (4.9, 1.5), (4.75, 5.0), (4.0, 5.0), (3.9, 1.3), (0, 1.3)], sides=28, material="clear_edge")
-    hinge = bt.box("hinge", (6.5, 5.0, 0.6), (-11.0, -2.5, 0.4), material="clear_edge")
-    lid = bt.join("lid", [lid, hinge])
+    r = 6.4
+    body = [turned("outside", [(1.3, 0), (inside[2][0] + 0.75, inside[2][1] + floor), (middle + 0.75, height - 1.6)], (0, 0, 0), 24, "clear_plastic"),
+            turned("inside", [(q, h + floor) for q, h in reversed(inside)] + [(0.02, floor)], (0, 0, 0), 24, "clear_plastic"),
+            turned("rim", [(middle + 0.75, height - 1.6), (r, height - 1.5), (r, height), (middle, height)], (0, 0, 0), 24, "clear_rim")]
+    lid = [turned("lid", [(0.02, 0), (r - 0.2, 0), (r, 0.3), (r, 1.5), (4.9, 1.5), (4.75, 5.0), (4.0, 5.0), (3.9, 1.3), (0.02, 1.3)], (0, 0, 0), 24, "milky"),
+           bt.box("hinge", (6.0, 5.0, 0.6), (-10.8, -2.5, 0.4), material="milky")]
+    lid = bt.join("lid", lid)
     reach, azimuth, lean = V["1.5 mL tube, open lid"]
     bt.move(lid, (reach, 0, 0))
     bt.turn(lid, -lean, "y", (6, 0, 0))
@@ -358,11 +426,12 @@ def micro_tube():
 # ------------------------------------------------------------------------------------------------ tips, tip rack, trash
 def tip():
     middle, z = V["tip collar"] / 2, V["tip length"]
-    end = V["tip end diameter"] / 2
-    body = bt.revolve("tip", [(end, 0), (1.62, z - 12.5), (2.4, z - 10.4), (middle, z), (1.75, z), (1.5, z - 10.5), (0, z - 10.5)],
-                      (middle, middle, 0), sides=10, material="tip_plastic")
-    plug = bt.revolve("filter", [(1.4, z - 14.5), (1.48, z - 10.6), (0, z - 10.6)], (middle, middle, 0), sides=6, material="filter")
-    return [body, plug]
+    end, at = V["tip end diameter"] / 2, (middle, middle, 0)
+    return [turned("cone", [(end, 0), (1.62, z - 12.5), (2.4, z - 10.4)], at, 8, "clear_plastic"),
+            turned("collar", [(2.4, z - 10.4), (middle, z)], at, 12, "clear_plastic"),
+            turned("rim", [(middle, z), (1.75, z)], at, 12, "clear_rim"),
+            turned("bore", [(1.75, z), (1.5, z - 10.5)], at, 8, "clear_plastic"),
+            disc("filter", 1.5, (middle, middle, z - 10.6), 6, "filter")]
 
 
 def tip_rack():
@@ -383,18 +452,18 @@ def tip_rack():
     for column in range(12):
         for row in range(8):
             at = (x0 + 9 * column, y0 - 9 * row, plate - 0.3)
-            rims.append(bt.revolve("rim", [(4.2, 0), (4.05, collar - plate + 0.3), (3.15, collar - plate + 0.3), (3.0, 0)], at, sides=10, material="rack_black"))
-            rims.append(disc("hole", 3.05, (at[0], at[1], plate + 0.02), 10, "hole_black"))
-    rims = bt.join("rims", rims)
-    faces = bmesh.new()
-    faces.from_mesh(rims.data)
-    bmesh.ops.delete(faces, geom=[f for f in faces.faces if f.calc_center_median().z < plate - 0.25], context="FACES_ONLY")   # nobody sees them from below
-    faces.to_mesh(rims.data)
-    faces.free()
+            rims.append(turned("rim", [(4.2, 0), (4.05, collar - plate + 0.3), (3.15, collar - plate + 0.3)], at, 14, "rack_black"))
+            rims.append(disc("hole", 3.16, (at[0], at[1], collar - 0.06), 14, "hole_black"))
     print_ = [bt.panel("label", 44, 6.0, (x * 0.62, waist * 0.62, low * 0.62), "-y", thick=0.15, corner=0.8, edge=0, material="print_white"),
               bt.text("20 µL Filter Tip Rack", 2.4, (x * 0.62, waist * 0.62 - 0.2, low * 0.62), "-y", thick=0.1, detail=0, font="Inter.woff2"),
               bt.text("opentrons", 2.5, (x * 0.22, waist * 0.62 - 0.05, low * 0.62), "-y", thick=0.1, material="print_white", detail=0, font="Inter.woff2")]
-    return [base, lip, top, rims, *print_]
+    for words in print_:                                    # flat print: only what looks to the front
+        faces = bmesh.new()
+        faces.from_mesh(words.data)
+        bmesh.ops.delete(faces, geom=[f for f in faces.faces if f.normal.y > -0.9], context="FACES_ONLY")
+        faces.to_mesh(words.data)
+        faces.free()
+    return [base, lip, top, *rims, *print_]
 
 
 def trash():
@@ -405,14 +474,26 @@ def trash():
 
     def corner(e):
         return [(e, y - e), (e, b + e - over), (a + e - over, b + e - over), (a + e - over, e), (x - e, e), (x - e, y - e)]
-    body = bt.extrude("body", corner(over), z - rim, material="aluminium")
+    body = bt.extrude("body", corner(over), z - rim, material="brushed_1")
     bt.soften(body, 1.2, 2, 50)
     bt.cut(body, bt.extrude("inside", corner(over + 1.5), z, (0, 0, 2)), inside="dark_metal")
     lid = bt.plate("lid", (x, y, rim), (0, 0, z - rim), 12, 1.5, "z", 5, "bin_black")
     bt.cut(lid, bt.extrude("opening", corner(over + 4), rim + 4, (0, 0, z - rim - 2)), inside="bin_black")
     liner = bt.extrude("liner", corner(over + 3.9), z - 6, (0, 0, 4), material="hole_black")
     bt.cut(liner, bt.extrude("hollow", corner(over + 5), z, (0, 0, 6)), inside="hole_black")
-    return [body, lid, liner]
+    stripes, outer = [], corner(over)
+    for (ax, ay), (bx, by) in zip(outer, outer[1:] + outer[:1]):
+        way, count = Vector((bx - ax, by - ay, 0)), max(3, round(math.dist((ax, ay), (bx, by)) / 7))
+        aside = Vector((way.y, -way.x, 0)).normalized()
+        if aside.x > 0.5 and ax < x / 2 or aside.y > 0.5 and ay < y / 2:
+            aside = -aside
+        for k in range(count):                              # brushed from top to bottom
+            one, two = (Vector((ax, ay, 0)) + way * f + aside * 0.03 for f in (max(k / count, 1.3 / way.length), min((k + 1) / count, 1 - 1.3 / way.length)))
+            up = Vector((0, 0, z - rim - 1))
+            stripes.append(raw("stripe", [one + up * 0.02, two + up * 0.02, two + up, one + up], [(0, 1, 2, 3)], f"brushed_{(k * 7 + k * k * 3) % 5}", aside))
+    # bent sheet: a light line runs down each of its edges
+    lights = [bt.box("edge", (0.5, 0.5, z - rim - 4), (px - 0.25, py - 0.25, 2), material="brushed_edge") for px, py in corner(over)[1:5]]
+    return [body, lid, liner, *lights, *stripes]
 
 
 def main():
@@ -423,7 +504,7 @@ def main():
             **{f"rack_{n}": lambda n=n: save(f"rack_{n}_pink", strip_rack(n, "pink")) for n in ("01_16", "17_32", "33_48")},
             "casting_stand": lambda: save("casting_stand", casting_stand()), "gel_tray": lambda: save("gel_tray", gel_tray()), "gel": lambda: save("gel", gel()),
             "pcr_strip": lambda: [save(f"pcr_strip_{side}", pcr_strip(side)) for side in ("left", "right")],
-            "micro_tube": lambda: save("micro_tube", micro_tube()), "tip": lambda: save("tip", tip()), "tip_rack": lambda: save("tip_rack", tip_rack()),
+            "strip_wedge": lambda: save("strip_wedge", strip_wedge()), "micro_tube": lambda: save("micro_tube", micro_tube()), "tip": lambda: save("tip", tip()), "tip_rack": lambda: save("tip_rack", tip_rack()),
             "trash": lambda: save("trash", trash())}
     said = bt.arguments()
     only = said[said.index("--only") + 1].split(",") if "--only" in said else list(todo)

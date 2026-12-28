@@ -1,21 +1,21 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "rack_01_16_pink.glb": "87d51f0b383c46916ef9c919e6640ba82587b7e05aa1558348568e6e89627d43",
-  "rack_33_48_pink.glb": "5c414865f7d65b1f4fdbab983f7ef5b05d56d7474c53d2a4f3e569516571401f",
-  "rack_17_32_pink.glb": "2a2774609da77207bfe1b899108c5b453f21ea7f5cfeecd20644af79a0658a80",
-  "buffer_rack_pink.glb": "fef9be5642a3f73c8debc4d59aa3fa406d738ed7c8c138520d289820a1c9ee1f",
+  "rack_01_16_pink.glb": "c7ab8e34dfe585b0c8455a688af37cc9a3536a7b4c7b6c48505a3afbaca3305f",
+  "rack_33_48_pink.glb": "19c1abd53b2368e9c2c73f7c308ee180fcc9ca02659a5f2256649cd3410d4859",
+  "rack_17_32_pink.glb": "56b3f6a535ab92015afe40f6177fc9b9d9e9df5c9d0ae8c137f3e3f1b6eadcd7",
+  "buffer_rack_pink.glb": "66b8ceed7b97ab174e7fe5ad28accdc74cb6e660b303542d34d98669748b6f86",
   "rack_holder_pink.glb": "4cb659c894c4d6fffe95b7302b8f710ba5443590b24ff1a2273f6deb3b53e235",
   "gel_adapter_pink.glb": "a0fad367b8407a459461edd6e51431aca0ba183d54640b86ae3405a0683e5791",
-  "gel_adapter_green.glb": "9dcdeadd33495908e92451943653b2a4ac47538056b802559370f416db88322f",
-  "casting_stand.glb": "a68150957febd31012244654898a51a144d15034393bbea790ca724307084b70",
-  "gel_tray.glb": "e30fd1964ff706c1ccb3b45473b9c8178937a9042a26d2bb2d20cd7ca2049987",
-  "gel.glb": "12efa6a53e7af0d3a37dd16963539def8db4292a55e6f6382de0d39186d288cd",
-  "tip.glb": "ab6f0130f8c90bdf50386d54c9aff6884175ea44d793324d3c0bdef484b0da7c",
-  "tip_rack.glb": "b5dc571d53d7d1511ee6887b5d3ba518381cd27c43d26e2213f87b8a118df14a",
-  "pcr_strip_left.glb": "51df670036af072360700a56308703e41ed3f1084a3aa48a90b9a90d9156b6b1",
-  "micro_tube.glb": "ef2a623688034684783a50c469abcd5af7765fcafdffb927755ce4952ca85583",
-  "trash.glb": "4a23dd67ddd984e4b63f64eae4f70d60995d33f5074c26f0b842273f82ffea41"
+  "gel_adapter_green.glb": "3168e9c1542a502fe45bda872674479e7c41f7f62161be23b9a14a764d5e183a",
+  "casting_stand.glb": "3a25df451fe4c3794d9e016f116142690b993f45d91290ecd14b34cd41635b21",
+  "gel_tray.glb": "8d3923d947f3988744144353c1561b200e5776958f25e5b25f863d8d87daca8a",
+  "gel.glb": "fac855b2a3b00b9edc09ea924f1aa1517f30d4f9bbc23dba2625b27efbdc31c6",
+  "tip.glb": "3a62d3cadbc7fca750c7f121392a16f7d2711ba4f3d337a6207b4bb171388f80",
+  "tip_rack.glb": "b6258901b507206874433200deedc75cfef188636332e4e09d60fb999d121c76",
+  "pcr_strip_left.glb": "6e25fe8e6eed642dd4b1996540fc135eb0c015021f4fb82a7643c0f4314a6363",
+  "micro_tube.glb": "3eaf72abbec805ad559d18d70151d7c2b6f8b8dd20a213c464bd6c8e41b17bed",
+  "trash.glb": "7e743507d8388953d9831414d0450164f91feb108c2da197f0c9326d772dc535"
  },
  "probes": [
   {
@@ -43,7 +43,7 @@
    "hit": [
     6.46,
     8.97,
-    5.02
+    5.0
    ]
   },
   {
@@ -57,7 +57,7 @@
    "hit": [
     15.46,
     76.47,
-    5.02
+    5.0
    ]
   },
   {
@@ -125,7 +125,7 @@
    ],
    "towards": "x",
    "hit": [
-    26.43,
+    26.42,
     14.72,
     20.0
    ]
@@ -273,6 +273,34 @@
   {
    "glb": "gel.glb",
    "from": [
+    61.87,
+    111.57,
+    5
+   ],
+   "towards": "y",
+   "hit": [
+    61.87,
+    112.35,
+    5.0
+   ]
+  },
+  {
+   "glb": "gel.glb",
+   "from": [
+    4.87,
+    4.3,
+    20
+   ],
+   "towards": "-z",
+   "hit": [
+    4.87,
+    4.3,
+    2.7
+   ]
+  },
+  {
+   "glb": "gel.glb",
+   "from": [
     30,
     60,
     60
@@ -287,27 +315,27 @@
   {
    "glb": "gel.glb",
    "from": [
-    3.62,
-    3.5,
+    4.87,
+    4.3,
     5
    ],
    "towards": "y",
    "hit": [
-    3.62,
-    5.0,
+    4.87,
+    5.75,
     5.0
    ]
   },
   {
    "glb": "tip.glb",
    "from": [
-    0.8000000000000003,
+    0.7000000000000002,
     2.7,
     60
    ],
    "towards": "-z",
    "hit": [
-    0.8,
+    0.7,
     2.7,
     39.2
    ]
@@ -329,28 +357,28 @@
   {
    "glb": "pcr_strip_left.glb",
    "from": [
-    4.0,
-    4.0,
+    4.1,
+    4.03,
     40
    ],
    "towards": "-z",
    "hit": [
-    4.0,
-    4.0,
-    0.35
+    4.1,
+    4.03,
+    0.38
    ]
   },
   {
    "glb": "micro_tube.glb",
    "from": [
-    4.9,
-    4.9,
+    5.0,
+    4.93,
     60
    ],
    "towards": "-z",
    "hit": [
-    4.9,
-    4.9,
+    5.0,
+    4.93,
     1.3
    ]
   },

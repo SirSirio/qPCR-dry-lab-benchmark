@@ -6,10 +6,11 @@
     deck.get_resource("gel1_left_lane1")                    # 8 wells of a gel, A = the back one
     deck.get_resource("eppendorf_LB").set_contents(400, LOADING_BUFFER)
 
-All places come from the shapes: the owner's 3D files, the makers' sizes, and photos. The points that were calibrated on the real robot are in
-CALIBRATED, and `compare_with_protocol` says how far the two are apart. Nothing is moved to make them agree. mm everywhere; sources in spec.json.
+All places come from the shapes: the owner's 3D files, the makers' sizes, and photos. The points to which the owner's protocol sends the tips are in
+PROTOCOL_POINTS, and `compare_with_protocol` says how far the two are apart. No rack is moved to make them agree. mm everywhere; sources in spec.json.
 """
 
+import logging
 import math
 import pathlib
 from typing import Dict, List, Optional, Tuple
@@ -27,12 +28,15 @@ SIZE = values(load_spec(HERE))
 PITCH = 9.0                                 # mm between two tubes of a strip, and two tips of the pipette
 GEL_PITCH = PITCH / 2                       # two strips go into one row of the gel, one between the other
 ROWS = "ABCDEFGH"
+log = logging.getLogger(__name__)
 
-LOADING_BUFFER = (0.03, 0.09, 0.45)         # the blue of the wells in the owner's timelapse
-SAMPLE_WITH_BUFFER = (0.06, 0.15, 0.55)
+LOADING_BUFFER = (0.02, 0.24, 0.74)         # the blue of the gel in the owner's timelapse, as bright as it is with light behind it
+SAMPLE_WITH_BUFFER = (0.06, 0.36, 0.86)
 EMPTY_WELL = (0.35, 0.66, 0.75)             # one sees the stand under it
 SEEN_BLUE = 0.6                             # mm of blue liquid, after which two thirds of its full colour are there: a guess
-LADDER = (0.08, 0.12, 0.50)                 # ladders are sold with the same dye in them
+DEEP = 0.55                                 # so much darker is a sample in the gel than in a tip: there is no light behind it
+MOST_ON_A_WELL = 25.0                       # uL: more than a P20 can bring. PyLabRobot must not stop where the real robot would go on
+LADDER = (0.10, 0.28, 0.72)                 # ladders are sold with the same dye in them
 
 
 def _glb(resource: Resource, name: str) -> None:
@@ -173,26 +177,37 @@ def put_rack(holder: Printed, rack: Printed, place: int) -> None:
 
 # ---------------------------------------------------------------------------------------------------------------- gel
 class GelWell(Shown, Well):
-    """The slit that one tooth of the comb leaves in the gel."""
+    """The slit that one tooth of the comb leaves in the gel. The tooth for the ladder is narrower than the others.
+
+    `nominal_volume` is what fits in: 11 uL, or 6 uL for the ladder. More can be put in, as on the real robot: then it runs out over the gel. The
+    picture shows it, and the log says it.
+    """
     STEP = 0.25
 
-    def __init__(self, name: str, **more):
-        x, y, z = SIZE["gel well"]
-        own = dict(size_x=x, size_y=y, size_z=z, material_z_thickness=0, max_volume=x * y * z, bottom_type=WellBottomType.FLAT,
-                   cross_section_type=CrossSectionType.RECTANGLE, height_volume_data={0.0: 0.0, z: x * y * z})
+    def __init__(self, name: str, ladder: bool = False, **more):
+        x, y, z = SIZE["ladder well" if ladder else "gel well"]
+        own = dict(size_x=x, size_y=y, size_z=z, material_z_thickness=0, max_volume=MOST_ON_A_WELL, nominal_volume=round(x * y * z, 2),
+                   bottom_type=WellBottomType.FLAT, cross_section_type=CrossSectionType.RECTANGLE, height_volume_data={0.0: 0.0, z: x * y * z})
         super().__init__(name, **_numbers({**own, **more}))
         self.appearance = {"color": 0x1B5CA6}
         self.mesh = mesh(NOTHING)           # the slits are drawn in the gel
         self._watch()
 
+    def set_contents(self, volume, colour):
+        super().set_contents(volume, colour)
+        if volume > self.nominal_volume + 0.5:
+            log.warning("%s holds %.1f uL, and %.1f uL are in it: the rest runs out over the gel", self.name, self.nominal_volume, volume)
+
     def _shape(self, name, layers):
         """The gel is clear, so from above one sees the sample wherever it lies in the well: the more of it, the bluer. Our gel is drawn as one
-        sees it and not clear, so the colour goes up to the top of the well."""
+        sees it and not clear, so the colour goes up to the top of the well. What does not fit in lies around the well."""
         volume = sum(part for part, _ in layers)
         colour = next(colour for _, colour in reversed(layers) if colour)
         x, y, z = self.get_size_x(), self.get_size_y(), self.get_size_z()
         share = 1 - math.exp(-volume / (x * y) / SEEN_BLUE)
-        return block(name, (x, y, z - 0.1), tuple(empty + (full - empty) * share for empty, full in zip(EMPTY_WELL, colour)))
+        seen = tuple(empty + (DEEP * full - empty) * share for empty, full in zip(EMPTY_WELL, colour))
+        over = max(0, volume - self.nominal_volume)
+        return block(name, (x, y, z - 0.1), seen, spilled=0.25 * over ** 0.5 if over > 0.5 else 0)
 
     def _floor(self) -> Coordinate:
         return Coordinate.zero()
@@ -214,13 +229,14 @@ class GelLane(Plate):
         self.mesh = mesh(NOTHING)
 
 
-# Which teeth of the comb a lane takes: the back one of them, and how many. Tooth 0 is the front one, tooth 24 the ladder at the back.
+# Which of the 24 sample teeth of the comb a lane takes: the back one of them, and how many. Tooth 0 is the front one. Behind tooth 23 comes the ladder.
 LANES = {"lane1": (14, 8), "lane2": (15, 8), "lane3_front": (22, 4), "lane3_back": (23, 4)}
-LADDER_TOOTH = 24
 
 
-def gel(number: int, colour: str = "pink") -> Printed:
-    """The gel adapter with the casting stand, the clear tray and the gel on it. The lanes are called gel1_left_lane1 and so on."""
+def gel(number: int, colour: str = "pink", wedges: bool = False) -> Printed:
+    """The gel adapter with the casting stand, the clear tray and the gel on it. The lanes are called gel1_left_lane1 and so on.
+
+    `wedges`: two cut pieces of a strip hold the adapter in its slot. In the owner's timelapse gel 1 has them."""
     adapter = Printed(f"gel{number}_adapter", *SIZE["gel adapter size"], model="gel_adapter", colour=colour)
     stand = Thing(f"gel{number}_casting_stand", *SIZE["casting stand size"], model="casting_stand")
     adapter.assign_child_resource(stand, Coordinate(*SIZE["casting stand on the adapter"]))
@@ -235,7 +251,13 @@ def gel(number: int, colour: str = "pink") -> Printed:
         for lane, (back, wells) in LANES.items():
             front = first + (back - 2 * (wells - 1)) * GEL_PITCH
             agarose.assign_child_resource(GelLane(f"gel{number}_{side}_{lane}", wells), Coordinate(middle - x / 2, front - y / 2, floor))
-        agarose.assign_child_resource(GelWell(f"gel{number}_{side}_ladder"), Coordinate(middle - x / 2, first + LADDER_TOOTH * GEL_PITCH - y / 2, floor))
+        ladder = GelWell(f"gel{number}_{side}_ladder", ladder=True)
+        back = first + 23 * GEL_PITCH + SIZE["ladder tooth behind the last one"]
+        agarose.assign_child_resource(ladder, Coordinate(middle - x / 2, back - ladder.get_size_y() / 2, floor))
+    if wedges:
+        for side, (left, front) in zip(("left", "right"), SIZE["wedges on the gel adapter"]):
+            wedge = Thing(f"wedge_{side}", *SIZE["wedge"], model="strip_wedge")
+            adapter.assign_child_resource(wedge, Coordinate(left, front - wedge.get_size_y(), 0))
     return adapter
 
 
@@ -313,8 +335,10 @@ def build_deck(deck: OTDeck, strips: int = 12, gels: int = 2, tips: bool = True,
     `strips`: how many of the 12 stand there (the racks are always complete). `filled`: samples, loading buffer and ladders are in their
     tubes; without it the tubes are empty, and you fill them with `set_contents`.
     """
+    if not 0 <= strips <= 12 or not 0 <= gels <= 2:
+        raise ValueError(f"the deck has room for 0 to 12 strips and 0 to 2 gels, not for {strips} and {gels}")
     for number, colour in ((1, "pink"), (2, "green"))[:gels]:
-        deck.assign_child_at_slot(gel(number, colour), number)
+        deck.assign_child_at_slot(gel(number, colour, wedges=number == 1), number)
     for tray, (slot, colour) in enumerate(((7, "pink"), (8, "green"))):
         holder = rack_holder(f"rack_holder_{tray + 1}", colour)
         deck.assign_child_at_slot(holder, slot)
@@ -332,8 +356,8 @@ def build_deck(deck: OTDeck, strips: int = 12, gels: int = 2, tips: bool = True,
     return deck
 
 
-def fill(deck: OTDeck, sample: float = 10, buffer: float = 300, ladder: float = 100) -> None:
-    """What the operator pipettes by hand before the run, in uL. How much is a guess."""
+def fill(deck: OTDeck, sample: float = 10, buffer: float = 1000, ladder: float = 500) -> None:
+    """What the operator pipettes by hand before the run, in uL. How much is a guess; loading buffer is sold in tubes of 1 mL."""
     for thing in deck.get_all_children():
         if isinstance(thing, PcrTube) and not thing.name.startswith("PCR_strip_LB"):
             thing.set_contents(sample, CLEAR)
@@ -343,14 +367,15 @@ def fill(deck: OTDeck, sample: float = 10, buffer: float = 300, ladder: float = 
 
 
 # ---------------------------------------------------------------------------------------------------------------- the truth
-# Where the end of the (back) tip goes in the owner's protocol 013, calibrated on the real robot: slot, x, y, z from the corner of the slot.
-CALIBRATED: Dict[str, Tuple[int, float, float, float]] = {
+# Where the end of the (back) tip goes in the owner's protocol 013: slot, x, y, z from the corner of the slot. The robot ran with these numbers, but they
+# are no measurement of the racks: the x of the strips are 6.50 + n x 31.35, and the real racks stand 31.94 apart. See NOTES.md.
+PROTOCOL_POINTS: Dict[str, Tuple[int, float, float, float]] = {
     f"PCR_strip_{6 * tray + number}": (slot, x, y, z) for tray, slot in enumerate((7, 8)) for number, x, y, z in (
         (1, 6.50, 72.00, 10.75), (2, 15.00, 76.45, 10.75), (3, 37.85, 72.00, 11.35), (4, 46.82, 76.45, 11.35), (5, 69.20, 72.00, 11.45),
         (6, 77.70, 76.45, 11.45))}
-CALIBRATED |= {"PCR_strip_LB": (7, 100.55, 72.00, 11.20), "eppendorf_LB": (7, 115.03, 70.75, 8.20), "eppendorf_ladder_1": (7, 115.03, 42.75, 8.10),
+PROTOCOL_POINTS |= {"PCR_strip_LB": (7, 100.55, 72.00, 11.20), "eppendorf_LB": (7, 115.03, 70.75, 8.20), "eppendorf_ladder_1": (7, 115.03, 42.75, 8.10),
                "eppendorf_ladder_2": (7, 115.03, 14.75, 8.20)}
-CALIBRATED |= {f"gel{slot}_{side}_{lane}": (slot, x, y, 16.5 if (side, lane) == ("right", "ladder") else 16.4) for slot in (1, 2)
+PROTOCOL_POINTS |= {f"gel{slot}_{side}_{lane}": (slot, x, y, 16.5 if (side, lane) == ("right", "ladder") else 16.4) for slot in (1, 2)
                for side, x in (("left", 9.25), ("right", 66.25))
                for lane, y in (("lane1", 74.5), ("lane2", 79.0), ("lane3_front", 110.5), ("lane3_back", 115.0), ("ladder", 118.5))}
 
@@ -363,12 +388,12 @@ def containers(thing: Resource) -> list:
 
 
 def compare_with_protocol(deck: OTDeck) -> List[dict]:
-    """For every tube and well: the calibrated point minus the same point of the shapes, and whether the end of a tip there is inside.
+    """For every tube and well: the point of the protocol minus the same point of the shapes, and whether the end of a tip there is inside.
 
     `inside`: the whole round end of the tip is between the walls at its own height; below the floor, at the height of the floor.
     """
     found, end = [], SIZE["tip end diameter"] / 2
-    for name, (slot, x, y, z) in CALIBRATED.items():
+    for name, (slot, x, y, z) in PROTOCOL_POINTS.items():
         corner = deck.slot_locations[slot - 1]
         for number, well in enumerate(containers(deck.get_resource(name))):
             floor = well.get_location_wrt(deck, "c", "c", "cavity_bottom") - corner
