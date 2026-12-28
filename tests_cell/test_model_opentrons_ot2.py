@@ -92,11 +92,40 @@ def test_only_one_mount_goes_down(robot):
     assert place(robot.shaft("right", 0), robot)[2] == pytest.approx(192.44)
 
 
-def test_all_columns_of_all_slots_are_in_reach_of_the_left_pipette(robot):
+@pytest.mark.parametrize("mount", ["left", "right"])
+def test_all_columns_of_all_slots_are_in_reach(robot, mount):
     for slot in range(11):
         corner = robot.deck.slot_locations[slot]
         for column in (0, 11):
+            robot.set_gantry(corner.x + 14.38 + 9 * column, corner.y + 74.24, mount=mount)
+
+
+def box(resource):
+    low, high = resource.get_absolute_location("l", "f", "b"), resource.get_absolute_location("r", "b", "t")
+    pairs = [sorted(pair) for pair in ((low.x, high.x), (low.y, high.y), (low.z, high.z))]     # a turned pipette has its left on the right
+    return pairs
+
+
+def apart(one, two):
+    """The largest gap between two boxes along x, y or z; below 0 they overlap."""
+    return max(max(a[0] - b[1], b[0] - a[1]) for a, b in zip(box(one), box(two)))
+
+
+def test_taking_tips_and_working_beside_the_trash_touches_nothing(robot):
+    """The lowest work at each column of each slot with 20 uL tips: the housings stay beside or above the trash and over the rack."""
+    rack = opentrons_96_filtertiprack_20ul("tips")
+    robot.deck.assign_child_at_slot(rack, 10)
+    nozzle_z = rack.get_size_z() - 8.25                          # the tips end level with the rack; Opentrons: 8.25 mm of the nozzle go in
+    trash = robot.deck.get_resource("trash")
+    skirt = values(robot.spec)["P20 housing bottom and seam"][0]
+    assert nozzle_z + skirt > rack.get_size_z() - 1e-6
+    for slot in range(11):
+        corner = robot.deck.slot_locations[slot]
+        for column in range(12):
             robot.set_gantry(corner.x + 14.38 + 9 * column, corner.y + 74.24)
+            robot.set_mount_z("left", nozzle_z)
+            for thing in (robot.pipette("left"), robot.pipette("right"), *robot.mounts.values()):
+                assert apart(thing, trash) > 0, (slot + 1, column + 1, thing.name)
 
 
 def test_a_place_out_of_reach_is_refused_in_plain_words(robot):

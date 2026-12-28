@@ -194,7 +194,7 @@ deck.append(fixed)
 plate = bt.extrude("sliding deck", soft_corners(sliding, 5), thick, (0, 0, plate_z), "z", 0.5, DECKALU)
 hx0, hy0, hx1, hy1 = v["deck handle"]
 bt.cut(plate, bt.plate("handle", (hx1 - hx0, hy1 - hy0, 20), slot(hx0, hy0, -4.2), corner=14, edge=0), inside=DECKALU)
-deck.append(bt.plate("handle floor", (hx1 - hx0 - 3, hy1 - hy0 - 3, 0.3), slot(hx0 + 1.5, hy0 + 1.5, -4.3), corner=12.5, edge=0, material=RIDGE))
+deck.append(bt.plate("handle floor", (hx1 - hx0 - 3, hy1 - hy0 - 3, 0.3), slot(hx0 + 1.5, hy0 + 1.5, -4.3), corner=12.5, edge=0, material=DECKALU))
 deck.append(plate)
 for x, y in v["deck screws"]:
     deck.append(bt.cylinder("washer", 6.1, 0.5, slot(x, y, -0.2), edge=0.2, sides=24, material=RIDGE))
@@ -329,8 +329,9 @@ for i in range(4):
     body.append(bt.extrude("arrow", [(-1.6, 1), (1.6, 1), (0, -1.6)], 0.2, (x, DEEP - 40.6, ez + 6), "y", 0, PIPETTE2))
 louvres = []
 for i in range(15):
-    louvres.append(bt.turn(bt.box("vent", (3, 0.6, 26), (e0 + 40 + i * 9.5, DEEP - 2.4, ez + 60), material="dark_inside"), 35, "y", (e0 + 41 + i * 9.5, 0, ez + 73)))
+    louvres.append(bt.turn(bt.box("vent", (3, 0.6, 26), (e0 + 40 + i * 9.5, DEEP - 2.3, ez + 60), material="mid_grey"), 35, "y", (e0 + 41 + i * 9.5, 0, ez + 73)))
 body.append(bt.join("vents", louvres))
+body.append(bt.panel("type label", 42, 24, (e0 + 80, DEEP - 0.6, 624), "y", thick=0.2, material="print_white"))
 back_pane = bt.box("back pane", (W - 2 * wide + 8, 3, 610 - DECK), (wide - 4, DEEP - 5.4, DECK), material=CLEAR)
 bt.cut(back_pane, bt.box("away", (e1 - e0 + 20, 20, 300), (e0 - 20, DEEP - 15, ez + 6)))
 glass.append(back_pane)
@@ -348,6 +349,7 @@ panel_low, panel_high = v["side panel"]
 y0, y1 = FRONT + 56, DEEP - 56
 belt_z = v["drive shaft height"] + 7                                # the shaft on the beam drives both belts
 rails = [bt.box("side panel", (1.5, DEEP - FRONT - 20, panel_high - panel_low), (6.2, FRONT + 10, panel_low), material=SHADE),
+         bt.box("side panel, outside", (0.4, DEEP - FRONT - 20, panel_high - panel_low), (5.8, FRONT + 10, panel_low), material=COVER),
          bt.box("shelf", (shelf_x - 7.9, y1 - y0, 2.4), (7.9, y0, shelf_low), material=SHADE),
          bt.box("lip", (1.8, y1 - y0, shelf_high - shelf_low), (shelf_x - 1.8, y0, shelf_low), 0.4, 1, ALU),
          bt.box("ledge", (shelf_x - 9.9, y1 - y0, 2), (7.9, y0, rail_low), 0.4, 1, ALU),
@@ -647,6 +649,39 @@ def check():
         print("CHECK nothing cuts anything")
 
 
+def pictures():
+    """Previews of our own model: closed at home, at work with the door open, the pipettes, from behind."""
+    folder = HERE / "preview"
+    folder.mkdir(exist_ok=True)
+
+    def scene(x, y, left_up, right_up, door):
+        """The parts at a place. x, y = back nozzle of the left pipette in the machine; up = way of the mounts."""
+        dx, dy = x - LEFT, y - ROW - 3.5 * PITCH
+        shown = [bt.copy(done["body"]), bt.copy(done["button_light"]), bt.copy(done["lights"])]
+        shown.append(bt.turn(bt.copy(done["door"]), -door, "x", MOVES["door"]["pivot"]))
+        shown += [bt.copy(done["beam"], by=(0, dy, 0)), bt.copy(done["cable"], by=(0, dy / 2, 0)), bt.copy(done["carriage"], by=(dx, dy, 0))]
+        tools = []
+        for mount, kind, up, at_x in (("left", "p20_multi_gen2", left_up, LEFT), ("right", "p300_multi_gen2", right_up, RIGHT)):
+            shown.append(bt.copy(done[f"mount_{mount}"], by=(dx, dy, up - MOVES["mount_left"]["to"])))
+            for what in ("", "_ejector", "_plunger"):
+                thing = bt.copy(done[kind + what])
+                if mount == "right":
+                    bt.turn(thing, 180, "z", (0, CENTRE, 0))
+                tools.append(bt.move(thing, (at_x + dx, y, DECK + spec["pipettes"][kind]["lowest"] + up)))
+        return shown + tools, tools
+
+    top = MOVES["mount_left"]["to"]
+    for name, place, view, near in (("closed", (LEFT, ROW + 3.5 * PITCH, top, top, 0), (-24, 14), False),
+                                    ("working", (280, 330, 30, top, 180), (24, 12), False),
+                                    ("pipettes", (280, 330, 30, top, 180), (48, 6), True),
+                                    ("back", (280, 330, top, top, 0), (152, 20), False)):
+        shown, tools = scene(*place)
+        bt.render(folder / f"{name}.png", view, things=shown[6:] if near else shown, around=tools if near else None, width=1000, height=860)
+        bt.delete(*shown)
+
+
+if "--render" in bt.arguments():
+    pictures()
 if "--check" in bt.arguments():
     check()
 bt.measure(HERE)
