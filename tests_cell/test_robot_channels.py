@@ -169,7 +169,7 @@ async def test_in_the_lab_the_channels_move_while_the_robot_works(simulated):
         await lab.robot.take_in(plate)
 
     async def until_done(lab, look):
-        await lab.clock.set_speed(20)           # at 200, a busy computer sees only a few moments of it
+        await lab.clock.set_speed(8)            # at 20, a very busy computer saw only 30 moments of it, and none low down
         looking = asyncio.create_task(look())
         await lab.robot.pipette(column)
         looking.cancel()
