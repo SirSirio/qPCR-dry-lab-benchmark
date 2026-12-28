@@ -13,8 +13,8 @@ class Beliefs:
 
     def __init__(self, deck: Resource, thing):
         self.thing = thing
-        self._tubes = [one for one in deck.get_all_children()
-                       if isinstance(one, Container) and not isinstance(one, Trash) and hasattr(one, "tracker")]
+        tubes = [one for one in deck.get_all_children() if isinstance(one, Container) and not isinstance(one, Trash) and hasattr(one, "tracker")]
+        self._tubes = sorted(tubes, key=lambda one: -one.get_location_wrt(deck).y)      # 8 wells of a gel may belong to two lanes
 
     def meant(self) -> list[str]:
         """The names of the tubes that the program pumps from or into just now, those of a strip from the back to the front. None: the air."""

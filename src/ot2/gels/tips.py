@@ -12,8 +12,11 @@ its back (row A), and of a column the front half (E to H) before the back half (
 import json
 import os
 import pathlib
+import time
 
 ROWS = "ABCDEFGH"                       # A is at the back
+PATIENCE = 2.0                          # seconds: on Windows a file cannot be replaced or read while another program has it open
+MEMORY = pathlib.Path(__file__).resolve().parents[3] / "runs" / "ot2" / "tips.json"     # not in git
 STRIP_TIPS, SINGLE_TIPS = 10, 11      # the slots: 10 has columns for the strips, 11 single tips for buffer and ladders
 
 
@@ -32,32 +35,22 @@ class Tips:
 
     @classmethod
     def load(cls, path) -> "Tips":
-        path = pathlib.Path(path)
-        if not path.exists():
-            return cls(path=path)
-        try:
-            told = json.loads(path.read_text(encoding="utf-8"))
-            gone = {slot: {check(name) for name in told[str(slot)]} for slot in (STRIP_TIPS, SINGLE_TIPS)}
-        except (ValueError, KeyError, TypeError) as error:
-            raise ValueError(f"{path} cannot be read ({error}). Delete it and say which racks are new.") from error
-        return cls(gone, path)
+        return cls(read(pathlib.Path(path)), pathlib.Path(path))
 
     def copy(self) -> "Tips":
         """The same memory, but without the file: for a rehearsal."""
         return Tips(self._gone)
 
     def used(self, slot: int, *names: str) -> None:
-        self._gone[slot] |= {check(name) for name in names}
-        self._write()
+        names = {check(name) for name in names}
+        self._change(slot, lambda gone: gone | names)
 
     def not_used(self, slot: int, *names: str) -> None:
         """The robot has refused to take them, before it moved."""
-        self._gone[slot] -= set(names)
-        self._write()
+        self._change(slot, lambda gone: gone - set(names))
 
     def new_rack(self, slot: int) -> None:
-        self._gone[slot] = set()
-        self._write()
+        self._change(slot, lambda gone: set())
 
     def is_there(self, slot: int, name: str) -> bool:
         return check(name) not in self._gone[slot]
@@ -66,13 +59,38 @@ class Tips:
         """In reading order: A1, A2, ..., H12."""
         return sorted(self._gone[slot], key=lambda name: (name[0], int(name[1:])))
 
-    def _write(self) -> None:
+    def _change(self, slot: int, change) -> None:
         if self._path is None:
+            self._gone[slot] = change(self._gone[slot])
             return
+        self._gone = read(self._path)                       # another program (the page, the run) may have written since
+        self._gone[slot] = change(self._gone[slot])
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        new = self._path.with_suffix(".new")                # first a new file, then in one go over the old one: never half a file
+        new = self._path.with_suffix(f".{os.getpid()}.new")     # first a new file, then in one go over the old one: never half a file
         new.write_text(json.dumps({str(slot): self.gone(slot) for slot in self._gone}), encoding="utf-8")
-        os.replace(new, self._path)
+        patiently(lambda: os.replace(new, self._path))
+
+
+def patiently(do):
+    """Tries again for a while: somebody else has the file open, only for a moment."""
+    end = time.monotonic() + PATIENCE
+    while True:
+        try:
+            return do()
+        except PermissionError:
+            if time.monotonic() > end:
+                raise
+            time.sleep(0.02)
+
+
+def read(path: pathlib.Path) -> dict[int, set[str]]:
+    if not path.exists():
+        return {STRIP_TIPS: set(), SINGLE_TIPS: set()}
+    try:
+        told = json.loads(patiently(lambda: path.read_text(encoding="utf-8")))
+        return {slot: {check(name) for name in told[str(slot)]} for slot in (STRIP_TIPS, SINGLE_TIPS)}
+    except (ValueError, KeyError, TypeError) as error:
+        raise ValueError(f"The memory of the tips cannot be read ({error}). Delete {path} and put two new racks on the deck.") from error
 
 
 def check(name: str) -> str:
