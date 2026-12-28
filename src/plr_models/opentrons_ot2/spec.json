@@ -13,6 +13,7 @@
   "D": "Opentrons' open deck definition (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/deck/definitions/3/ot2_standard.json",
   "C": "Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py",
   "H": "Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py",
+  "K": "Opentrons' open robot software v6.3.1 (Apache-2.0), axis_bounds, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/hardware_control/backends/controller.py",
   "N": "Opentrons' open pipette data (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/pipette/definitions/1/pipetteNameSpecs.json",
   "G": "Opentrons' open pipette geometry (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/shared-data/pipette/definitions/2/geometry/eight_channel",
   "S": "maker's specification page, https://docs.opentrons.com/ot-2/system-description/specs/",
@@ -21,6 +22,9 @@
   "L": "PyLabRobot 1.0.0b1, pylabrobot/resources/opentrons/deck.py and ot2_geometry.py",
   "F1": "front picture in the manual [M], page 79, figure 4.2.1; camera fitted to 22 known points of the deck and the frame, error 1.6 pixels",
   "F2": "corner picture in the manual [M], page 79, figure 4.2.2 (door open, deck pulled out); camera fitted to 23 known edges, error 1.1 pixels",
+  "V1": "video, Opentrons Demo Video 2, https://www.youtube.com/watch?v=m_ifSopGU9w",
+  "V2": "video, Attaching Pipettes to the OT-2, https://www.youtube.com/watch?v=xmCItodWx2o",
+  "V3": "video of an older OT-2, https://www.youtube.com/watch?v=NwHRE3tw_dc",
   "V": "own photos and films of the real machine, not public"
  },
  "drawn_box": {
@@ -31,10 +35,10 @@
   ],
   "max": [
    624.8,
-   570,
+   589,
    660
   ],
-  "why": "hinges and black door pieces stand up to 9 mm in front of the door; the published depth is that of the housing"
+  "why": "the box of the electronics stands 19 mm out behind the frame, and hinges and black door pieces stand up to 9 mm in front of the door; the published depth is that of the housing"
  },
  "homing": "first both Z axes up together with the plungers, then X to the right, then Y to the back ([H])",
  "features": [
@@ -673,14 +677,14 @@
   {
    "what": "gantry shelf",
    "value": [
-    39.3,
+    35,
     476,
     491
    ],
    "unit": "mm",
-   "source": "picture F1: right side: inner edge from the outside of the frame, lower and upper edge of its lip",
+   "source": "picture F1: right side: inner edge from the outside of the frame, lower and upper edge of its lip. Read as 39.3; set to 35, because the gantry goes to x = 0 ([K] https://github.com/Opentrons/opentrons) and the cover must pass",
    "label": "measured",
-   "uncertainty": "4"
+   "uncertainty": "4.5"
   },
   {
    "what": "gantry upper rail",
@@ -756,9 +760,9 @@
   },
   {
    "what": "carriage cover width",
-   "value": 128,
+   "value": 126,
    "unit": "mm",
-   "source": "picture F1: 125 to 130, F2: 124 to 127",
+   "source": "picture F1: 125 to 130, F2: 124 to 127, [V]: 123",
    "label": "measured",
    "uncertainty": "3"
   },
@@ -780,7 +784,7 @@
   },
   {
    "what": "carriage cover front before the nozzles",
-   "value": 46,
+   "value": 45.3,
    "unit": "mm",
    "source": "picture F2: front of the cover at y 211, middle of the eight nozzles at 256 to 257",
    "label": "measured",
@@ -816,13 +820,13 @@
   {
    "what": "travel x of the right mount",
    "value": [
-    5.5,
+    0,
     418
    ],
    "unit": "mm",
-   "source": "The low end is where the cover meets the shelf on the left in the model, 0.9 mm before it touches; [H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position of the X axis is 418; the left mount then just reaches column 12 of slot 3. PyLabRobot's extents say 446.75, there the cover would stand in the side frame",
+   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position 418; [K] Opentrons' open robot software v6.3.1 (Apache-2.0), axis_bounds, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/hardware_control/backends/controller.py: axis_bounds goes from 0 to the home position. PyLabRobot's extents say 446.75, there the cover would stand in the side frame",
    "label": "code",
-   "uncertainty": "5"
+   "uncertainty": "1"
   },
   {
    "what": "travel y of the middle of the nozzles",
@@ -831,9 +835,9 @@
     353
    ],
    "unit": "mm",
-   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: home position of the Y axis is 353; PyLabRobot's extents say 347.5",
+   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: 353 is the HOME place, and here the model stops; the software would allow 370 (Y_BOUND_OVERRIDE in the same file). No place on this deck needs more; PyLabRobot's extents say 347.5",
    "label": "code",
-   "uncertainty": "5"
+   "uncertainty": "0 to +17 at the back"
   },
   {
    "what": "P20 nozzle heights",
@@ -861,9 +865,9 @@
    "what": "mount travel",
    "value": 152.52,
    "unit": "mm",
-   "source": "[M] pages 82 and 83: highest minus lowest place, the same for both pipettes, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf",
-   "label": "published",
-   "uncertainty": "0.1"
+   "source": "[M] pages 82 and 83: highest minus lowest place, 176.02 - 23.5 and 192.44 - 39.92, https://insights.opentrons.com/hubfs/Products/OT-2/OT-2R%20User%20Manual.pdf. Worked out, not printed; only for 8-channel pipettes, the single ones have 168.92",
+   "label": "measured",
+   "uncertainty": "7"
   },
   {
    "what": "P20 height",
@@ -997,23 +1001,24 @@
    "uncertainty": "6"
   },
   {
-   "what": "mount flat cable over its lower end",
-   "value": 102,
+   "what": "mount cover top over the P20 nozzles",
+   "value": 190,
    "unit": "mm",
-   "source": "[V] own photos and films of the real machine, not public: middle of the round loop, 194 over the ends of the nozzles",
+   "source": "[V2] video, Attaching Pipettes to the OT-2, https://www.youtube.com/watch?v=xmCItodWx2o, 5:37: black cover, over it the clear holder with its posts and the loop of the flat cable; scale from the side of the housing, 87.3 mm. [V] shows the loop at the same height",
    "label": "measured",
-   "uncertainty": "8"
+   "uncertainty": "6"
   },
   {
    "what": "pipette plate",
-   "value": [
-    20,
-    41
-   ],
+   "value": {
+    "foot": 20,
+    "p20_multi_gen2": 56,
+    "p300_multi_gen2": 41
+   },
    "unit": "mm",
-   "source": "[V] own photos and films of the real machine, not public: lower edge and step of the aluminium plate over the ends of the nozzles, on the P300",
+   "source": "[V] own photos and films of the real machine, not public and [V2] at 6:06: lower edge and step of the aluminium plate over the ends of the nozzles",
    "label": "measured",
-   "uncertainty": "2"
+   "uncertainty": "3"
   },
   {
    "what": "mount cover thickness",
@@ -1051,6 +1056,43 @@
    "source": "[C] Opentrons' open robot software (Apache-2.0), https://github.com/Opentrons/opentrons/blob/edge/api/src/opentrons/config/defaults_ot2.py",
    "label": "code",
    "uncertainty": "0"
+  },
+  {
+   "what": "homing speed",
+   "value": {
+    "x": 80,
+    "y": 80
+   },
+   "unit": "mm/s",
+   "source": "[H] Opentrons' open robot software v6.3.1 (Apache-2.0), HOMED_POSITION and HOME_SEQUENCE, https://github.com/Opentrons/opentrons/blob/v6.3.1/api/src/opentrons/drivers/smoothie_drivers/constants.py: XY_HOMING_SPEED",
+   "label": "code",
+   "uncertainty": "0"
+  },
+  {
+   "what": "plunger positions of the P20",
+   "value": {
+    "top": 19.5,
+    "bottom": -8.5,
+    "blow out": -13,
+    "drop tip": -31.6
+   },
+   "unit": "mm",
+   "source": "https://github.com/Opentrons/opentrons shared-data/pipette/definitions/2/general/eight_channel/p20/2_1.json. One motor: under the blow-out place it pushes the ejector ([M] page 80)",
+   "label": "code",
+   "uncertainty": "0.1"
+  },
+  {
+   "what": "plunger positions of the P300",
+   "value": {
+    "top": 19.5,
+    "bottom": -14.5,
+    "blow out": -19,
+    "drop tip": -33.4
+   },
+   "unit": "mm",
+   "source": "https://github.com/Opentrons/opentrons shared-data/pipette/definitions/2/general/eight_channel/p300/2_1.json",
+   "label": "code",
+   "uncertainty": "0.1"
   },
   {
    "what": "accelerations",
@@ -1091,6 +1133,59 @@
    "uncertainty": "15"
   },
   {
+   "what": "electronics box behind the frame",
+   "value": 19,
+   "unit": "mm",
+   "source": "[R] maker's description of the robot, https://docs.opentrons.com/ot-2/system-description/robot/, picture of the status lamps: the box stands out behind the side frame, scale from the cover screw",
+   "label": "measured",
+   "uncertainty": "4"
+  },
+  {
+   "what": "status lamps",
+   "value": [
+    568,
+    554,
+    539,
+    525,
+    510
+   ],
+   "unit": "mm",
+   "source": "[R] maker's description of the robot, https://docs.opentrons.com/ot-2/system-description/robot/, the same picture: heights of the five green lamps",
+   "label": "measured",
+   "uncertainty": "5"
+  },
+  {
+   "what": "hole in the back pane",
+   "value": [
+    95,
+    93,
+    23
+   ],
+   "unit": "mm",
+   "source": "[V1] video, Opentrons Demo Video 2, https://www.youtube.com/watch?v=m_ifSopGU9w 0:03 and 0:11, [V3] video of an older OT-2, https://www.youtube.com/watch?v=NwHRE3tw_dc 0:16: x, z, diameter; seen beside the left back post",
+   "label": "measured",
+   "uncertainty": "10"
+  },
+  {
+   "what": "front light strip",
+   "value": [
+    17,
+    622
+   ],
+   "unit": "mm",
+   "source": "[V1] video, Opentrons Demo Video 2, https://www.youtube.com/watch?v=m_ifSopGU9w 0:58: with the lights on the upper edge of beam and cover is the brightest line over the whole width. The strip itself is hidden behind the aluminium in all pictures",
+   "label": "estimate",
+   "uncertainty": "15"
+  },
+  {
+   "what": "middle piece of the cable",
+   "value": 0.7323,
+   "unit": "of the way of the beam",
+   "source": "worked out: with this share the three pieces of our flat cable always lie on each other",
+   "label": "estimate",
+   "uncertainty": "0.02"
+  },
+  {
    "what": "electronics box",
    "value": [
     50,
@@ -1114,7 +1209,7 @@
    ],
    "size": [
     519.5,
-    13.2,
+    20.3,
     300.3
    ]
   },
@@ -1122,41 +1217,55 @@
    "name": "beam",
    "glb": "beam.glb",
    "at": [
-    23.4,
-    472.33,
+    21.0,
+    426.33,
     497.0
    ],
    "size": [
-    577.5,
-    68.0,
-    122.0
+    579.9,
+    114.0,
+    119.0
    ]
   },
   {
    "name": "cable",
    "glb": "cable.glb",
    "at": [
-    20.5,
-    240.0,
+    21.0,
+    240.03,
     493.2
    ],
    "size": [
-    13.0,
-    228.0,
+    11.0,
+    108.0,
     44.0
+   ]
+  },
+  {
+   "name": "cable_middle",
+   "glb": "cable_middle.glb",
+   "at": [
+    21.0,
+    344.03,
+    536.35
+   ],
+   "size": [
+    11.0,
+    86.0,
+    0.8
    ]
   },
   {
    "name": "carriage",
    "glb": "carriage.glb",
    "at": [
-    452.65,
-    379.58,
+    451.9,
+    380.28,
     314.0
    ],
    "size": [
-    128.0,
-    111.25,
+    129.5,
+    110.55,
     333.0
    ],
    "on": "beam"
@@ -1165,13 +1274,13 @@
    "name": "mount_left",
    "glb": "mount_left.glb",
    "at": [
-    459.15,
-    399.33,
+    456.75,
+    402.93,
     331.02
    ],
    "size": [
-    24.3,
-    54.5,
+    26.7,
+    64.3,
     240.25
    ],
    "on": "carriage"
@@ -1181,13 +1290,78 @@
    "glb": "mount_right.glb",
    "at": [
     549.85,
-    399.33,
+    402.93,
     331.02
    ],
    "size": [
-    24.3,
-    54.5,
+    26.7,
+    64.3,
     240.25
+   ],
+   "on": "carriage"
+  },
+  {
+   "name": "deck_light",
+   "colours": {
+    "white": "deck_light.glb"
+   },
+   "at": [
+    5,
+    8.8,
+    63.35
+   ],
+   "size": [
+    614.3,
+    552.2,
+    0.1
+   ],
+   "hide_by": [
+    0,
+    0,
+    -1.5
+   ]
+  },
+  {
+   "name": "beam_light",
+   "colours": {
+    "white": "beam_light.glb"
+   },
+   "at": [
+    44.4,
+    471.98,
+    499
+   ],
+   "size": [
+    536.8,
+    0.1,
+    75.4
+   ],
+   "hide_by": [
+    0,
+    1.2,
+    0
+   ],
+   "on": "beam"
+  },
+  {
+   "name": "cover_light",
+   "colours": {
+    "white": "cover_light.glb"
+   },
+   "at": [
+    457.85,
+    380.18,
+    420
+   ],
+   "size": [
+    117.6,
+    0.1,
+    226
+   ],
+   "hide_by": [
+    0,
+    1.0,
+    0
    ],
    "on": "carriage"
   },
@@ -1197,14 +1371,14 @@
     "white": "lights.glb"
    },
    "at": [
-    32.29,
-    68.3,
+    27.99,
+    14.56,
     467.7
    ],
    "size": [
-    559.72,
-    438.2,
-    5.31
+    568.32,
+    491.94,
+    155.92
    ],
    "hide_by": [
     0,
@@ -1218,18 +1392,18 @@
     "blue": "button_light.glb"
    },
    "at": [
-    15.65,
-    2.65,
-    573.65
+    15.0,
+    2.95,
+    573.0
    ],
    "size": [
-    18.7,
+    20.0,
     0.4,
-    18.7
+    20.0
    ],
    "hide_by": [
     0,
-    3,
+    2.3,
     0
    ]
   }
@@ -1279,10 +1453,23 @@
    "label": "estimate"
   },
   {
+   "part": "cable_middle",
+   "kind": "slide",
+   "axis": "y",
+   "from": 0,
+   "to": 258.5,
+   "drawn_at": 258.5,
+   "rest": 258.5,
+   "unit": "mm",
+   "seconds": 1.1,
+   "source": "our way to draw a flat cable that gets longer and shorter: this piece lies between the bend and the beam",
+   "label": "estimate"
+  },
+  {
    "part": "carriage",
    "kind": "slide",
    "axis": "x",
-   "from": 121.15,
+   "from": 115.65,
    "to": 533.65,
    "drawn_at": 533.65,
    "rest": 533.65,
@@ -1876,6 +2063,30 @@
    "towards": "z",
    "value": 0,
    "within": 0.1
+  },
+  {
+   "what": "outer face of the left mount",
+   "glb": "mount_left.glb",
+   "from": [
+    440,
+    425.8,
+    391
+   ],
+   "towards": "x",
+   "value": 468.45,
+   "within": 0.2
+  },
+  {
+   "what": "outer face of the right mount",
+   "glb": "mount_right.glb",
+   "from": [
+    600,
+    425.8,
+    391
+   ],
+   "towards": "-x",
+   "value": 564.85,
+   "within": 0.2
   }
  ]
 }
