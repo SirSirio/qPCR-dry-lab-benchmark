@@ -95,7 +95,7 @@ def test_buffer_that_is_in_the_samples_already():
     found = plan(buffer="in_samples")
     assert not any(step.kind == "buffer" for step in found.steps)
     assert (found.buffer_per_tube, found.mixture) == (0, 10)
-    assert not any("uffer" in thing["what"] for thing in found.deck())
+    assert not any("uffer" in thing["what"] for thing in found.to_json()["deck"])
 
 
 @pytest.mark.parametrize("strips", range(2, 13))
@@ -150,7 +150,7 @@ def test_which_tips_the_normal_run_takes():
     tips = plan().to_json()["tips"]
     assert tips["10"]["now"] == [f"{row}{column}" for column in (1, 2) for row in ROWS] + [f"{row}{column}" for column in (3, 4) for row in "EFGHABCD"] + [
         f"{row}{column}" for column in (5, 6) for row in ROWS]
-    assert tips["11"] == {"used": [], "now": ["H12", "G12", "F12"]}
+    assert (tips["11"]["used"], tips["11"]["now"]) == ([], ["H12", "G12", "F12"])
 
 
 @pytest.mark.parametrize("slot, gone, says", [(10, [f"{row}{column}" for column in range(1, 8) for row in ROWS], "slot 10"),
@@ -167,13 +167,120 @@ def test_too_few_tips_stop_the_run_and_say_which_rack(slot, gone, says):
 
 def test_the_json_has_what_the_page_was_promised():
     told = json.loads(json.dumps(plan(strips=7).to_json(), allow_nan=False))
-    assert set(told) == {"choices", "wells", "ladders", "steps", "volumes", "tips", "deck", "seconds", "messages", "ready"}
-    assert set(told["wells"][0]) == {"gel", "line", "well", "sample", "strip", "order"}
+    assert {"choices", "wells", "ladders", "steps", "volumes", "tips", "deck", "seconds", "messages", "ready"} <= set(told)
+    assert {"gel", "line", "well", "sample", "strip", "order"} <= set(told["wells"][0])
     assert {"n", "text", "kind", "strip", "half", "wells", "tips", "seconds"} <= set(told["steps"][0])
     assert {step["kind"] for step in told["steps"]} == {"buffer", "ladder", "strip", "half"}
     assert told["steps"][0]["tips"] == [["11", "H12"]]
-    assert told["deck"][0] == {"what": "Gel 1", "amount": "the wells empty", "slot": 1}
-    assert {"what": "Strip 7: samples 49, 51 ... 63 (on the rack: 1, 3 ... 15)", "amount": "10 µL in each tube", "slot": 8} in told["deck"]
+
+
+def test_an_empty_well_knows_which_sample_belongs_there():
+    wells = plan(strips=3).to_json()["wells"]
+    assert [well["number"] for well in wells] == list(range(1, 49))
+    assert [well["number"] for well in wells if not well["sample"]] == [18, 20, 22, 24, 26, 28, 30, 32, *range(33, 49)]
+    tubes = {well["sample"]: well["tube"] for well in wells if well["sample"]}
+    assert (tubes[1], tubes[15], tubes[2], tubes[17], tubes[23], tubes[25], tubes[31]) == (1, 8, 1, 1, 4, 5, 8)
+    assert all(well["tube"] is None for well in wells if not well["sample"])
+
+
+def test_the_places_of_the_strips():
+    strips = plan(strips=7).to_json()["strips"]
+    assert len(strips) == 12 and [one["there"] for one in strips] == [True] * 7 + [False] * 5
+    assert strips[2] == {"strip": 3, "there": True, "gel": 1, "slot": 7, "rack": 2, "side": "left", "numbers": [17, 19, 21, 23, 25, 27, 29, 31]}
+    assert strips[11] == {"strip": 12, "there": False, "gel": 2, "slot": 8, "rack": 3, "side": "right", "numbers": [82, 84, 86, 88, 90, 92, 94, 96]}
+    assert len(plan(strips=2).to_json()["strips"]) == 6
+
+
+def test_a_ladder_that_is_chosen_where_no_sample_is():
+    found = plan(strips=2, ladders={"1-1": "none", "1-2": "ladder_2"}).to_json()["ladders"]
+    assert found == [{"gel": 1, "line": 1, "ladder": None, "choice": "none", "possible": True},
+                     {"gel": 1, "line": 2, "ladder": None, "choice": "ladder_2", "possible": False}]
+
+
+def test_how_many_tips_are_needed_and_free():
+    tips = Tips()
+    tips.used(10, "A1", "E2", "F2", "G2", "H2")         # column 1 has a front half left, column 2 a back half
+    tips.used(11, "H12")
+    told = plan(tips).to_json()["tips"]
+    assert {name: told["10"][name] for name in ("needed", "free", "unit")} == {"needed": 6, "free": 11, "unit": "columns"}
+    assert {name: told["11"][name] for name in ("needed", "free", "unit")} == {"needed": 3, "free": 95, "unit": "tips"}
+    assert plan(tips, strips=2).to_json()["tips"]["10"]["free"] == 10                                  # two whole strips cannot use the halves
+
+
+@pytest.mark.parametrize("strips", range(2, 13))
+def test_needed_and_free_say_the_same_as_ready(strips):
+    """For any rack: complete columns, columns with only a front half or a back half, and empty ones."""
+    for complete in range(0, 13):
+        for begun in range(0, 13 - complete):
+            gone = {f"{row}{column}" for column in range(complete + 1, 13) for row in ROWS}
+            gone -= {f"{row}{column}" for column in range(complete + 1, complete + begun + 1) for row in ("ABCD" if column % 2 else "EFGH")}
+            told = plan(Tips({10: gone}), strips=strips).to_json()
+            assert told["ready"] == (told["tips"]["10"]["free"] >= told["tips"]["10"]["needed"] == strips), (complete, begun)
+
+
+def test_a_message_about_tips_names_the_slot():
+    tips = Tips({11: {f"{row}{column}" for row in ROWS for column in range(1, 13)}})
+    [message] = plan(tips).to_json()["messages"]
+    assert (message["slot"], message["field"], message["level"]) == (11, "tips", "stop")
+    assert plan(to_load=50).to_json()["messages"][0]["slot"] is None
+
+
+def test_what_to_put_on_the_deck():
+    told = plan(strips=9, ladders={"1-1": "ladder_1", "2-1": "ladder_2"}).to_json()["deck"]
+    assert [(one["id"], one["kind"], one["slot"], one["what"], one["amount"]) for one in told] == [
+        ("tips_10", "tips", 10, "Tips for the strips", "9 columns"), ("tips_11", "tips", 11, "Single tips", "3 tips"),
+        ("strips_1", "strips", 7, "Samples 1 to 16", "strips 1 and 2"), ("strips_3", "strips", 7, "Samples 17 to 32", "strips 3 and 4"),
+        ("strips_5", "strips", 7, "Samples 33 to 48", "strips 5 and 6"), ("strips_7", "strips", 8, "Samples 49 to 64", "strips 7 and 8"),
+        ("strips_9", "strips", 8, "Samples 65 to 79, odd numbers only", "strip 9"),
+        ("buffer_strip", "buffer_strip", 7, "Buffer strip", "8 empty tubes"), ("buffer", "buffer", 7, "Loading buffer (6x)", "320 µL or more"),
+        ("ladder_1", "ladder", 7, "Ladder 1", "40 µL or more"), ("ladder_2", "ladder", 7, "Ladder 2", "40 µL or more"),
+        ("gel_1", "gel", 1, "Gel 1", "wells empty"), ("gel_2", "gel", 2, "Gel 2", "wells empty")]
+    notes = {one["id"]: one["note"] for one in told}
+    assert notes["strips_1"] == "10 µL in each tube" and notes["strips_9"] == "10 µL in each tube. The rack says 17 to 32"
+    alone = plan(strips=2, buffer="in_samples", ladders={}).to_json()["deck"]
+    assert [one["id"] for one in alone] == ["tips_10", "strips_1", "gel_1"]
+
+
+@pytest.mark.parametrize("choices", EVERY)
+def test_as_much_is_put_on_the_deck_as_the_run_needs(choices):
+    found = make_plan(choices, Tips())
+    amounts = {one["id"]: one["amount"] for one in found.to_json()["deck"]}
+    if choices.buffer == "mix":
+        assert found.buffer_needed <= int(amounts["buffer"].split()[0]) < found.buffer_needed + 10
+    assert found.ladder_needed("ladder_1") <= int(amounts["ladder_1"].split()[0]) < found.ladder_needed("ladder_1") + 10
+
+
+def test_the_steps_in_short_and_why():
+    steps = plan().to_json()["steps"]
+    assert [step["short"] for step in steps] == [
+        "Loading buffer into the buffer strip", "Ladder 1 into gel 1, line 1", "Ladder 1 into gel 1, line 2", "Strip 1 into gel 1, line 1", "Strip 2 into gel 1, line 1",
+        "Strip 3, front half, into gel 1, line 1", "Strip 4, front half, into gel 1, line 1", "Strip 3, back half, into gel 1, line 2",
+        "Strip 4, back half, into gel 1, line 2", "Strip 5 into gel 1, line 2", "Strip 6 into gel 1, line 2"]
+    assert "every second well" in steps[3]["why"] and steps[4]["why"] == "This strip fills the gaps." and "ends the line" in steps[5]["why"]
+    assert steps[6]["why"] == steps[8]["why"] == "This half fills the gaps." and "begins the next line" in steps[7]["why"]
+
+
+def test_when_each_step_starts():
+    told = plan().to_json()
+    assert told["steps"][0]["starts"] == 10.6
+    for step, following in zip(told["steps"], told["steps"][1:]):
+        assert following["starts"] == pytest.approx(step["starts"] + step["seconds"], abs=0.2)
+    assert told["steps"][-1]["starts"] + told["steps"][-1]["seconds"] == pytest.approx(told["seconds"], abs=0.7)
+
+
+def test_title_and_limits():
+    assert (plan(strips=2).to_json()["title"], plan(strips=8).to_json()["title"]) == ("16 samples on one gel", "64 samples on two gels")
+    assert plan().to_json()["limits"] == {"strips": [2, 12], "in_tube": [1, 95], "to_load": [1, 19]}
+    for choices in (dict(strips=12), dict(strips=12, buffer="in_samples"), dict(strips=2)):
+        most = plan(**choices).to_json()["limits"]["in_tube"][1]
+        assert plan(**choices, in_tube=most).ready and not plan(**choices, in_tube=most + 1).ready
+
+
+@pytest.mark.parametrize("strips", [0, 1, 13, 1000])
+def test_the_page_can_draw_something_also_for_nonsense(strips):
+    told = plan(strips=strips).to_json()
+    assert (told["title"], told["steps"], told["deck"], told["ready"]) == ("", [], [], False)
+    assert len(told["wells"]) in (48, 96) and not any(one["possible"] for one in told["ladders"])
 
 
 def test_choices_from_the_texts_of_a_page():

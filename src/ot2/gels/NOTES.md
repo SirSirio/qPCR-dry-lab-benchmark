@@ -48,7 +48,7 @@ column of slot 10. Half strips take the front half (E to H) of a column and then
 nothing may stand there. Single tips come from slot 11, from the front to the back, beginning at column 12.
 
 ## For the page and the lab
-`Plan.to_json()` is what the page draws. `read_choices({...})` takes the texts of the page; what is wrong comes back as a message at its field. In a step,
+`Plan.to_json()` is what the page draws (`for_page.py`). `read_choices({...})` takes the texts of the page; what is wrong comes back as a message at its field. In a step,
 `n` is the same number as `order` in a well. A step for a ladder has no `wells` but `line_of_ladder`.
 `in_lab.Gels(tips)` is the run for the 3D lab. Set `remember = True` only for the real run and not for the rehearsal: then the tips count as used.
 

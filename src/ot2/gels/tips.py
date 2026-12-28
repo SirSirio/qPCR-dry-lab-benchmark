@@ -59,6 +59,25 @@ class Tips:
         """In reading order: A1, A2, ..., H12."""
         return sorted(self._gone[slot], key=lambda name: (name[0], int(name[1:])))
 
+    def columns_left(self, halves: int = 0) -> int:
+        """Complete columns in slot 10. Two halves that earlier runs have left count as one, if the run has `halves` to load with them."""
+        complete, begun = self.columns()
+        return len(complete) + min(len(begun), halves) // 2
+
+    def columns(self) -> tuple[list[list[str]], list[list[str]]]:
+        """In slot 10: the complete columns, and what can be taken of the others: a front half, or a back half with nothing in front of it."""
+        complete, begun = [], []
+        for number in range(1, 13):
+            names = column(number)
+            back, front = ([name for name in half if self.is_there(STRIP_TIPS, name)] for half in (names[:4], names[4:]))
+            if len(back) == len(front) == 4:
+                complete.append(names)
+            elif len(front) == 4:
+                begun.append(front)
+            elif len(back) == 4 and not front:
+                begun.append(back)
+        return complete, begun
+
     def _change(self, slot: int, change) -> None:
         if self._path is None:
             self._gone[slot] = change(self._gone[slot])
@@ -107,34 +126,23 @@ class NextTips:
 
     def strip(self) -> list[str]:
         """8 tips: the next column that is complete."""
-        return self._take(STRIP_TIPS, (column(number) for number in range(1, 13)))
+        return self._take(STRIP_TIPS, self._tips.columns()[0])
 
     def half_strip(self) -> list[str]:
         """4 tips: first the rest of a column that was begun, or else the front half of a new one."""
-        begun, complete = [], []
-        for number in range(1, 13):
-            back, front = column(number)[:4], column(number)[4:]
-            if self._there(STRIP_TIPS, back + front):
-                complete.append(front)
-            elif not any(self._tips.is_there(STRIP_TIPS, name) for name in front):
-                begun.append(back)
-            else:
-                begun.append(front)
-        return self._take(STRIP_TIPS, begun + complete)
+        complete, begun = self._tips.columns()
+        return self._take(STRIP_TIPS, begun + [names[4:] for names in complete])
 
     def single(self) -> list[str]:
         """1 tip: the front one of the first column that has any, beginning at the right."""
-        return self._take(SINGLE_TIPS, ([f"{row}{number}"] for number in range(12, 0, -1) for row in reversed(ROWS)))
+        every = (f"{row}{number}" for number in range(12, 0, -1) for row in reversed(ROWS))
+        return self._take(SINGLE_TIPS, [[name] for name in every if self._tips.is_there(SINGLE_TIPS, name)])
 
-    def _there(self, slot: int, names: list[str]) -> bool:
-        return all(self._tips.is_there(slot, name) for name in names)
-
-    def _take(self, slot: int, groups) -> list[str]:
-        for names in groups:
-            if self._there(slot, names):
-                self._tips.used(slot, *names)
-                return names
-        raise NoTips(slot)
+    def _take(self, slot: int, groups: list[list[str]]) -> list[str]:
+        if not groups:
+            raise NoTips(slot)
+        self._tips.used(slot, *groups[0])
+        return groups[0]
 
 
 def column(number: int) -> list[str]:
