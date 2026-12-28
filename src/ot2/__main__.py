@@ -1,0 +1,94 @@
+"""The command that shows a protocol of the Opentrons OT-2:
+
+    python -m src.ot2 list
+    python -m src.ot2 run gel --viewer
+    python -m src.ot2 run gel --strips 3 --no-loading-buffer --viewer
+    python -m src.ot2 run gel                       # without a picture: the steps, what is where at the end, and what would collide
+
+No real robot is reached from here, whatever the choices are: see robot.py.
+"""
+
+import argparse
+import json
+import os
+import signal
+import sys
+
+from src.cell.__main__ import AGAIN, STOPPED, new_folder, only_once
+from src.cell.referee.supervisor import INTERRUPTED, ROOT, Supervisor
+
+from .clock import AUTO, FASTEST, SLOWEST, checked_speed
+from .protocols import PROTOCOLS
+
+RUNS = ROOT / "runs" / "ot2"                # not in git
+
+
+def main(arguments: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+    protocols = {name: kind() for name, kind in PROTOCOLS.items()}
+    wanted = read_arguments(arguments, protocols)
+    if wanted.command == "list":
+        for name, protocol in protocols.items():
+            print(f"{name}   {protocol.title}: {protocol.about}\n      choices: python -m src.ot2 run {name} --help")
+        return 0
+    protocol = protocols[wanted.protocol]
+    try:
+        choices = protocol.choose(wanted)
+    except (ValueError, TypeError) as error:
+        print(error, file=sys.stderr)
+        return 2
+    for warning in getattr(choices, "warnings", list)():
+        print(f"Note: {warning}")
+    before = signal.signal(signal.SIGINT, only_once)
+    try:
+        while (code := run(wanted, choices)) == AGAIN:
+            print("\nOnce more, with the protocol as it is now.\n", flush=True)
+        return code
+    except KeyboardInterrupt:
+        print(STOPPED)
+        return INTERRUPTED
+    finally:
+        if signal.getsignal(signal.SIGINT) is only_once:
+            signal.signal(signal.SIGINT, before)
+
+
+def run(wanted: argparse.Namespace, choices) -> int:
+    """In a process of its own, so that "Run again" reads the files as they are then."""
+    folder = new_folder(RUNS, wanted.protocol)
+    told = {"protocol": wanted.protocol, "choices": vars(choices), "viewer": wanted.viewer, "speed": wanted.speed, "folder": str(folder)}
+    with Supervisor(folder) as processes:
+        code = processes.run_child("ot2", "src.ot2.run", secret=told)
+        if processes.ended_silently:
+            print(STOPPED, flush=True)
+    if code == AGAIN:
+        again = json.loads((folder / "again.json").read_text(encoding="utf-8"))
+        wanted.speed = again["speed"]
+        os.environ.update({"OT2_LAB_ONCE_MORE": "1", "PLR_FRONT_PORT": str(again["port"])})     # the page stays open, and finds the next run
+    return code
+
+
+def read_arguments(arguments: list[str] | None, protocols: dict) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="python -m src.ot2", description="An Opentrons OT-2 as a digital model.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("list", help="show the protocols")
+    run_it = commands.add_parser("run", help="run a protocol").add_subparsers(dest="protocol", required=True, metavar="PROTOCOL")
+    for name, protocol in protocols.items():
+        one = run_it.add_parser(name, help=protocol.about)
+        one.add_argument("--viewer", action="store_true", help="show it in PyLabRobot's 3D viewer, with Play and a list of the steps")
+        one.add_argument("--speed", type=speed, default=AUTO,
+                         help=f"{SLOWEST} to {FASTEST} times real time, or {AUTO} (normal): moves a little quicker than in reality, waiting much quicker")
+        protocol.options(one.add_argument_group("choices of the protocol"))
+    return parser.parse_args(arguments)
+
+
+def speed(text: str) -> float | str:
+    try:
+        return checked_speed(AUTO if text == AUTO else float(text))
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"it must be a number from {SLOWEST} to {FASTEST}, or {AUTO}, not {text!r}") from None
+
+
+if __name__ == "__main__":
+    sys.exit(main())

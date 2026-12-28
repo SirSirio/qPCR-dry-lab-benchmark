@@ -109,6 +109,20 @@ function windowForPlate(at) {
   };
 }
 
+/** Any other thing that moves, for example a pipette. It stays whole, with all that hangs on it. */
+function windowForThing(index, at, around) {
+  const isInIt = (part) => part >= 0 && (part === index() || isInIt(world.parentOf[part]));
+  return { middle: at, radius: around * 0.7, keep: around * 0.3, isWhole: isInIt };
+}
+
+/** It goes up and down all the time, so the camera goes along with it only sideways, as long as it stays in the middle part of the picture. */
+function besideTheThing(point) {
+  const { camera, controls } = renderer;
+  const place = point.clone().setZ(controls.target.z);
+  const eye = camera.position.clone().sub(controls.target).add(place);
+  return place.add(shiftToSee(point, eye, camera, HAND_IN));
+}
+
 /** The links of an arm turn to and fro, so the camera does not go after the hand itself, but along the rail with the arm. Only when that would
  * bring the hand to the edge of the picture, it goes nearer to the hand. */
 function besideTheArm(arm, hand) {
@@ -118,8 +132,10 @@ function besideTheArm(arm, hand) {
   return place.add(shiftToSee(hand, eye, camera, HAND_IN));
 }
 
-/** `name`: a plate, an arm, or WHICHEVER. `direction`: where the camera shall stand when it must go nearer. */
-export function startFollowing(name, direction, furniture) {
+/** `name`: a plate, an arm, or WHICHEVER. `direction`: where the camera shall stand when it must go nearer. `other`: another thing than these,
+ * with `around`, the mm that are shown around it. */
+export function startFollowing(name, direction, furniture, other) {
+  if (other) return followThing(name, direction, furniture, other.around);
   const index = () => world.indexOfName.get(name);
   const isArm = name !== WHICHEVER && !isPlate(index());
   const see = name === WHICHEVER ? () => places.get(last) ?? null : isArm ? () => (index() === undefined ? null : handOf(index())) : () => places.get(name) ?? null;
@@ -127,6 +143,17 @@ export function startFollowing(name, direction, furniture) {
   follow = { name, see, furniture, direction, begins: true, around: isArm ? ARM_AROUND : PLATE_AROUND, plate: isArm || name === WHICHEVER ? null : name,
     at: isArm ? (hand) => besideTheArm(index(), hand) : (place) => place.clone() };
   openFor(isArm ? windowForArm(index) : windowForPlate(see));
+  arrive();
+  changed();
+  invalidate();
+}
+
+function followThing(name, direction, furniture, around) {
+  const index = () => world.indexOfName.get(name);
+  const see = () => (index() === undefined ? null : middleOf(index()));
+  if (!follow) clearSight();
+  follow = { name, see, furniture, direction, begins: true, around, thing: true, plate: null, at: besideTheThing };
+  openFor(windowForThing(index, see, around));
   arrive();
   changed();
   invalidate();
@@ -235,7 +262,7 @@ function comeNear(point) {
   const direction = row ? away : follow.direction;
   const box = new THREE.Box3(point.clone(), point.clone()).expandByScalar(follow.around);
   const wide = pixelsWide(PLATE_WIDE, away.length(), camera, viewportEl.clientHeight);
-  const isNear = away.length() < distanceFor(box, direction) * 1.05 || wide > (row ? TINY : (WIDE_ENOUGH * PLATE_AROUND) / follow.around);
+  const isNear = away.length() < distanceFor(box, direction) * 1.05 || (!follow.thing && wide > (row ? TINY : (WIDE_ENOUGH * PLATE_AROUND) / follow.around));
   if (isNear && (follow.name !== WHICHEVER || row)) return false;
   show(box, direction, true);
   return true;

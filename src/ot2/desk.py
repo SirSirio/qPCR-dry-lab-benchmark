@@ -1,0 +1,115 @@
+"""What the run panel in the viewer asks and wants: Play, Pause, Step, speed, Run to here. The panel itself is the one of src/cell/screen.
+
+The page asks from another thread; everything is done in the thread of the lab.
+"""
+
+import asyncio
+import concurrent.futures
+
+from src.cell.workflow.steps import Planned, Steps
+
+SILENT_AFTER = 2            # real seconds without an answer
+OVER = ("finished", "failed")
+
+
+class OwnSteps(Steps):
+    """The steps of a protocol, each with the small commands that the robot gets in it. `commands`: for each step of the rehearsal, its commands."""
+
+    def __init__(self, lab, planned=(), commands=(), note: str = "", ending: str = ""):
+        super().__init__(lab, list(planned), note, ending)
+        self.words = {}                                 # name of a step -> what it is called, see protocols.py
+        self.commands = {step.id: list(some) for step, some in zip(self.all, commands)}
+        self.at: dict[int, int] = {}                    # step -> the number of the command that runs
+
+    def describe(self, name: str, arguments: dict, file: str, line: int) -> Planned:
+        text = arguments["text"]
+        return Planned(f"{name}(...)", text, name, (text,), file, line, "")
+
+    def command(self, id: int | None, text: str) -> None:
+        """The robot begins this small command."""
+        if id is None:
+            return
+        k = self.at.get(id, -1) + 1
+        self.at[id] = k
+        some = self.commands.setdefault(id, [])
+        some[k:k + 1] = [text]                          # what really happens has the last word
+
+    def doing(self) -> str:
+        running = next((step for step in self.all if step.status == "running"), None)
+        some = self.commands.get(running.id, []) if running else []
+        k = self.at.get(running.id, -1) if running else -1
+        return some[k] if 0 <= k < len(some) else ""
+
+    def as_data(self) -> list[dict]:
+        return [{**step, "commands": self.commands.get(step["id"], []), "at": self.at.get(step["id"], -1)} for step in super().as_data()]
+
+
+class LabOfSteps:
+    """What `Steps` needs of a lab."""
+
+    class NoLocks:
+        @staticmethod
+        def is_waiting(task) -> bool:
+            return False                                # there is one machine, so nobody waits for another one
+
+    def __init__(self, clock):
+        self._clock, self.clock, self.locks = clock, self, self.NoLocks()
+
+    def now(self) -> float:
+        return self._clock.time
+
+    async def pause(self) -> None:
+        self._clock.pause()
+
+
+class Desk:
+    """In the place of the `PageServer` of the other lab, for `run_panel`."""
+
+    def __init__(self, clock, steps: OwnSteps):
+        self.clock, self.steps = clock, steps
+        self.viewer_url = ""
+        self.last_state: dict = {}                      # for the info window, which this lab fills by itself
+        self.run, self.message = "waiting", ""
+        self.started = asyncio.Event()
+        self._loop = asyncio.get_running_loop()
+
+    def over(self, run: str, message: str) -> None:
+        self.run, self.message = run, message
+
+    def short_state(self) -> dict:
+        return {"run": self.run, "message": self.message, "paused": self.clock.paused, "speed": self.clock.speed, "time": self.clock.time,
+                "doing": self.steps.doing()}
+
+    def order_from_a_thread(self, order: dict) -> str:
+        """Why it was not done, or nothing."""
+        async def obey() -> str:
+            try:
+                return "" if self._do(order.get("type"), order) else f"this does not fit now, the run is {self.run}"
+            except (ValueError, KeyError) as error:
+                return str(error)
+        try:
+            return asyncio.run_coroutine_threadsafe(obey(), self._loop).result(SILENT_AFTER)
+        except concurrent.futures.TimeoutError:
+            return "the program does not answer just now"
+
+    def _do(self, kind: str, order: dict) -> bool:
+        """False if it makes no sense now."""
+        if self.run in OVER or kind not in ("start", "resume", "pause", "step", "run_to", "speed"):
+            return False
+        if kind == "speed":
+            self.clock.set_speed(order["value"])
+        elif kind == "pause":
+            if self.run != "running":
+                return False
+            self.clock.pause()
+        else:
+            if kind == "step":
+                self.steps.one_step()
+            elif kind == "run_to":
+                self.steps.run_to(order["step"])
+            else:
+                self.steps.play()
+            self.run = "running"
+            self.started.set()
+            self.clock.resume()
+        return True

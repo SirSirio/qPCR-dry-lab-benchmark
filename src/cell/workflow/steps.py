@@ -155,9 +155,13 @@ class Steps:
         finally:
             step.end = self.lab.now() if step.begin is not None else None
 
-    def _arrive(self, name: str, arguments: dict, file: str, line: int) -> Step:
-        real = Planned(f"lab.{name}({_written(arguments)})", in_words(name, arguments), name,
+    def describe(self, name: str, arguments: dict, file: str, line: int) -> Planned:
+        """What the list says about a call. Another lab has other words: then a subclass has its own."""
+        return Planned(f"lab.{name}({_written(arguments)})", in_words(name, arguments), name,
                        tuple(value for value in arguments.values() if isinstance(value, str)), file, line, linecache.getline(file, line).strip())
+
+    def _arrive(self, name: str, arguments: dict, file: str, line: int) -> Step:
+        real = self.describe(name, arguments, file, line)
         step = self._find(real)
         if step:
             for key, value in vars(real).items():       # the real values. `trouble` goes, too: now we shall see

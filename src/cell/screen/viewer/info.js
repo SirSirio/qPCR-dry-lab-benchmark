@@ -42,10 +42,11 @@ function draw() {
   const fact = (key, value) => facts.append(make("dt", "", key), make("dd", "", value));
   if (it.now) fact("Now", it.now);
   if (it.plates) fact("Plates", it.plates.join(", ") || "none");
+  for (const [key, value] of it.facts ?? []) fact(key, value); // what another lab wants to say, see `about` in run_panel.py
   if (part !== name) fact("Selected part", part.replace(`${name}_`, "").replaceAll("_", " "));
   card.replaceChildren(make("h2", "", it.title), ...(it.product ? [make("p", "lab-product", it.product)] : []), make("p", "", it.about), facts);
   if (follow) card.append(follow);
-  if (it.lines.length) card.append(make("p", "lab-try", "In your experiment"), make("pre", "", it.lines.join("\n")));
+  if (it.lines.length) card.append(make("p", "lab-try", it.lines_title ?? "In your experiment"), make("pre", "", it.lines.join("\n")));
 }
 
 /** For a plate and for the arm: the camera goes along with it, see src/plr_look/static/follow.js. */

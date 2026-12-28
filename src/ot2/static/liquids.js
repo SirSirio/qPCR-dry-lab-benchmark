@@ -1,0 +1,171 @@
+// The liquids in tubes, wells and tips, with their colours and at their true height. PyLabRobot's viewer only paints a well more or less blue.
+// The program says ten times a second what is where (`levels` in show.py); in between the page lets it rise and fall. The shape of each inside
+// comes once, from shapes.json. It also tells the panel which things have something to say when they are clicked, see PICK_THING in show.py.
+
+import * as THREE from "three";
+
+const ASK_MS = 100;
+const SOFT_SECONDS = 0.09; // so softly a level follows what the program said
+const AROUND = 20; // corners of a round liquid
+const LESS = 0.94; // of the width of the inside: the liquid must not flicker with the wall
+
+while (!window.plrViewer?.resources().length) await new Promise((done) => setTimeout(done, 50));
+const { view } = await import("/renderer.js");
+const { beforeDraw, invalidate, whileMoving } = await import("/frame.js");
+const { isVisible } = await import("/drawn.js");
+const { world } = await import("/world.js");
+
+const { shapes, of, things } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape
+window.ot2Things = new Set(things);
+
+const held = new Map(); // name -> { layers: [[uL, colour or null]], mesh, drawn }
+const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0 });
+
+/** How wide the inside is at a height, and how high so many uL stand in it. A profile is a list of [height, half width in x, in y] in mm. */
+const across = (shape) => (shape.kind === "box" ? 4 : Math.PI);
+function widthAt({ profile }, z) {
+  let k = 1;
+  while (k < profile.length - 1 && profile[k][0] < z) k++;
+  const [a, b] = [profile[k - 1], profile[k]];
+  const share = THREE.MathUtils.clamp((z - a[0]) / (b[0] - a[0] || 1), 0, 1);
+  return [a[1] + (b[1] - a[1]) * share, a[2] + (b[2] - a[2]) * share];
+}
+function heightOf(shape, volume) {
+  const { profile } = shape;
+  const [low, high] = [profile[0][0], profile.at(-1)[0]];
+  let filled = 0;
+  const step = (high - low) / 60;
+  for (let z = low; z < high; z += step) {
+    const [x, y] = widthAt(shape, z + step / 2);
+    const more = across(shape) * x * y * step;
+    if (filled + more >= volume) return z + (step * (volume - filled)) / more;
+    filled += more;
+  }
+  return high;
+}
+
+function build(shape, layers) {
+  const [points, colours, faces] = [[], [], []];
+  const round = shape.kind === "box" ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : Array.from({ length: AROUND }, (_, k) => [Math.cos((2 * Math.PI * k) / AROUND), Math.sin((2 * Math.PI * k) / AROUND)]);
+  const ring = (z, colour) => {
+    const [x, y] = widthAt(shape, z);
+    const first = points.length / 3;
+    for (const [c, s] of round) {
+      points.push(shape.at[0] + c * x * LESS, shape.at[1] + s * y * LESS, z);
+      colours.push(colour.r, colour.g, colour.b);
+    }
+    return first;
+  };
+  const lid = (z, colour, up) => {
+    const first = ring(z, colour);
+    for (let k = 1; k < round.length - 1; k++) faces.push(first, first + (up ? k : k + 1), first + (up ? k + 1 : k));
+  };
+  let below = 0;
+  for (const [volume, name] of layers) {
+    const [low, high] = [heightOf(shape, below), heightOf(shape, below + volume)];
+    below += volume;
+    if (!name || high - low < 0.02) continue;
+    const colour = new THREE.Color(name);
+    lid(low, colour, false);
+    const levels = [low, ...shape.profile.map(([z]) => z).filter((z) => z > low + 0.01 && z < high - 0.01), high];
+    let before = ring(levels[0], colour);
+    for (const z of levels.slice(1)) {
+      const next = ring(z, colour);
+      round.forEach((_, k) => {
+        const l = (k + 1) % round.length;
+        faces.push(before + k, before + l, next + l, before + k, next + l, next + k);
+      });
+      before = next;
+    }
+    lid(high, colour, true);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+  geometry.setIndex(faces);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const shapeOf = (name) => shapes[of[name] ?? "tip"];
+
+/** What the program said becomes what is drawn: the same layers glide, others are taken at once. */
+let news = [];
+function glide(delta) {
+  let moving = false;
+  const share = 1 - Math.exp(-Math.min(delta, 0.1) / SOFT_SECONDS);
+  const there = new Set();
+  for (const [name, layers] of news) {
+    there.add(name);
+    const one = held.get(name) ?? { layers: [], mesh: null };
+    held.set(name, one);
+    const same = one.layers.length === layers.length && layers.every(([, colour], k) => !colour === !one.layers[k][1]);
+    let changed = !same;
+    if (!same) one.layers = layers.map((layer) => [...layer]);
+    else layers.forEach(([volume, colour], k) => {
+      const mine = one.layers[k];
+      const way = volume - mine[0];
+      if (Math.abs(way) > 0.002) {
+        mine[0] += Math.abs(way) < 0.01 ? way : way * share;
+        changed = true;
+      }
+      if (mine[1] !== colour) {
+        mine[1] = colour;
+        changed = true;
+      }
+    });
+    if (!changed) continue;
+    moving = true;
+    one.mesh?.geometry.dispose();
+    one.mesh ??= made();
+    one.mesh.geometry = build(shapeOf(name), one.layers);
+  }
+  for (const [name, one] of held) {
+    if (there.has(name)) continue;
+    if (one.mesh) {
+      view.remove(one.mesh);
+      one.mesh.geometry.dispose();
+    }
+    held.delete(name);
+    moving = true;
+  }
+  return moving;
+}
+whileMoving(glide);
+
+function made() {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+  mesh.matrixAutoUpdate = false;
+  mesh.frustumCulled = false;
+  view.add(mesh);
+  return mesh;
+}
+
+/** They are no children of the things: the viewer builds its scene anew now and then. */
+beforeDraw(() => {
+  for (const [name, { mesh }] of held) {
+    const index = world?.indexOfName.get(name);
+    if (!mesh) continue;
+    mesh.visible = index !== undefined && isVisible(index);
+    if (!mesh.visible) continue;
+    mesh.matrix.copy(world.matrices[index]);
+    mesh.matrixWorldNeedsUpdate = true;
+  }
+});
+
+let last = "";
+for (;;) {
+  if (!document.hidden) {
+    try {
+      const text = await (await fetch("/liquids/now.json")).text();
+      if (text !== last) {
+        last = text;
+        news = JSON.parse(text);
+        invalidate();
+      }
+    } catch {
+      // The program has ended. The picture stays.
+    }
+  }
+  await new Promise((done) => setTimeout(done, ASK_MS));
+}

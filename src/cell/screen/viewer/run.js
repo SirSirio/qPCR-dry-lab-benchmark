@@ -34,8 +34,15 @@ const STATE = {
   again: "Starting again",
 };
 const OVER = ["finished", "failed"];
-const SILENT =
-  "The program does not answer just now. It is busy with something in your file. Is there a time.sleep? It stops the whole lab: write await lab.sleep(...) instead.";
+// The sentences of this lab. Another lab that uses this panel sends its own ones, see `words` in run_panel.py.
+const WORDS = {
+  silent: "The program does not answer just now. It is busy with something in your file. Is there a time.sleep? It stops the whole lab: write await lab.sleep(...) instead.",
+  real_title: "So fast lab time really runs just now. The arm's program needs time for every move, so above about 5 times it cannot follow.",
+  time_title: "Lab time counts from the moment when the machines are switched on. They need some seconds until your experiment can begin.",
+  list_title: "Your file was tried out once, without the machines, to make this list.",
+  hint: "Click a machine: what it is, and what it does now.",
+};
+const say = (key) => run?.words?.[key] ?? WORDS[key];
 const GONE = "This run is over, and its program has ended.";
 const STARTS_AGAIN = "The lab starts once more. This page shows it as soon as it stands.";
 const START_MS = 90000; // so long we wait for it
@@ -62,8 +69,8 @@ const bar = made(`
     <button id="lab-step" class="lab-btn" type="button" aria-keyshortcuts="ArrowRight" title="Do one step, then stop (right arrow)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l10-7.5z"/><rect x="16.5" y="4.5" width="2.5" height="15" rx=".5"/></svg><span>Step</span></button>
     <label class="lab-speed" title="${AUTO_TITLE}"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${speedName(v)}</option>`).join("")}</select></label>
-    <span id="lab-real" class="lab-real lab-mono" title="So fast lab time really runs just now. The arm's program needs time for every move, so above about 5 times it cannot follow."></span>
-    <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span></span>
+    <span id="lab-real" class="lab-real lab-mono" ></span>
+    <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span><span id="lab-doing" class="lab-doing" hidden></span></span>
     <span class="lab-readout"><span class="lab-readout-label">Lab time</span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
     <span id="lab-state" class="lab-pill"><span class="lab-dot" aria-hidden="true"></span><span></span></span>
   </div>`);
@@ -77,7 +84,7 @@ const panel = made(`
     <div id="lab-message" class="lab-message" role="alert" hidden></div>
     <p id="lab-note" class="lab-note" hidden></p>
     <ol id="lab-steps" class="lab-steps"></ol>
-    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br>Click a machine: what it is, and what it does now.<br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
+    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br><span id="lab-hint-click"></span><br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
   </aside>`);
 const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
 document.body.classList.add("lab-panel", "lab-list-open");
@@ -99,6 +106,7 @@ let run = null;
 let shown = ""; // the list as it is drawn
 let told = ""; // the message as it is drawn
 let selected = null; // the id of a step
+const unfolded = new Set(); // the ids of steps whose small commands are open
 let current = -1; // the place of the step that runs, or comes next, or was the last one
 
 // src/plr_look is not ready to draw yet: whoever presses Play now would miss the beginning.
@@ -127,6 +135,7 @@ function drawRealSpeed(going) {
   if (!going || (last && now.lab - last.lab > (250 * (now.real - last.real + ASK_MS)) / 1000)) times = [];
   times = [...times.filter((t) => now.real - t.real < REAL_MS), now];
   const real = (1000 * (now.lab - times[0].lab)) / (now.real - times[0].real);
+  $("lab-real").title = say("real_title");
   const enough = going && now.real - times[0].real > REAL_MS / 2;
   $("lab-real").textContent = enough && (run.speed === "auto" || real < 0.8 * run.speed) ? `${run.speed === "auto" ? "" : "really "}${real < 10 ? real.toFixed(1) : Math.round(real)}\u00d7` : "";
 }
@@ -149,8 +158,11 @@ function drawBar() {
   const others = run.steps.filter((s) => s.status === "running").length - 1;
   $("lab-current-label").textContent = now ? `${word} ${at + 1} of ${run.steps.length}${others > 0 ? ` (and ${others} more)` : ""}` : "Step";
   $("lab-current").textContent = $("lab-current").title = now ? now.text : "Not started";
+  $("lab-doing").hidden = !run.doing;
+  $("lab-doing").textContent = $("lab-doing").title = run.doing ?? "";
   $("lab-time").textContent = clock(run.time ?? 0);
-  $("lab-time").title = "Lab time counts from the moment when the machines are switched on. They need some seconds until your experiment can begin.";
+  $("lab-time").title = say("time_title");
+  $("lab-hint-click").textContent = say("hint");
   $("lab-state").dataset.state = run.run;
   const target = going ? run.steps.findIndex((s) => s.target) : -1;
   $("lab-state").lastElementChild.textContent = preparing() ? "Preparing" : target >= 0 ? `To step ${target + 1}` : (STATE[run.run] ?? run.run);
@@ -164,7 +176,7 @@ function drawBar() {
 
 // Why the run ended, or stopped somewhere else than it was told. The first line is the sentence, the others help.
 function drawMessage() {
-  const text = run.run === "silent" ? SILENT : run.run === "again" ? STARTS_AGAIN : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
+  const text = run.run === "silent" ? say("silent") : run.run === "again" ? STARTS_AGAIN : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
   if (text === told) return false;
   told = text;
   message.hidden = !text;
@@ -202,7 +214,7 @@ function drawList(moved) {
   if (run.ending) list.insertAdjacentHTML("beforeend", `<li class="lab-note">${esc(run.ending)}</li>`);
   const over = run.steps.filter((s) => s.status === "done" || s.status === "warning").length;
   $("lab-progress").textContent = `${over} of ${run.steps.length} done`;
-  $("lab-progress").title = run.note ? "" : "Your file was tried out once, without the machines, to make this list.";
+  $("lab-progress").title = run.note ? "" : say("list_title");
   $("lab-note").hidden = !run.note;
   $("lab-note").textContent = run.note;
   if (key) panel.querySelector(`[data-key="${key}"]`)?.focus({ preventScroll: true });
@@ -225,11 +237,17 @@ function details(s) {
     return `<p class="lab-remark">${esc(text)}</p><button class="lab-btn" type="button" data-key="look" data-look="${esc(text)}">Look at it</button>`;
   });
   if (s.trouble && s.status === "waiting") problems.push(`<p class="lab-problem">${esc(s.trouble)}</p>`);
+  // Of a lab whose steps consist of many small commands: they stay folded, until somebody opens them.
+  const small = s.commands?.length
+    ? `<details class="lab-commands" data-step="${s.id}"${unfolded.has(s.id) ? " open" : ""}><summary>${s.commands.length} small commands</summary><ol>${s.commands
+        .map((text, k) => `<li data-status="${k < s.at || s.end !== null ? "done" : k === s.at && s.status === "running" ? "running" : "waiting"}">${esc(text)}</li>`)
+        .join("")}</ol></details>`
+    : "";
   const live = !["finished", "failed", "gone", "again", "silent"].includes(run.run);
   const button = !live || s.status !== "waiting" || s.next ? "" : s.target
     ? '<button class="lab-btn" type="button" data-key="go" data-go="resume">Do not stop here</button>'
     : `<button class="lab-btn" type="button" data-key="go" data-go="${s.id}" title="Stop before this step begins">Run to here</button>`;
-  return `<div class="lab-details"><dl>${facts.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>${problems.join("")}${button}</div>`;
+  return `<div class="lab-details"><dl>${facts.map(([name, value]) => `<dt>${esc(name)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>${problems.join("")}${small}${button}</div>`;
 }
 
 function draw(now) {
@@ -305,6 +323,10 @@ list.addEventListener("click", (event) => {
   selected = selected === id ? null : id;
   draw(run);
 });
+
+list.addEventListener("toggle", ({ target }) => {
+  if (target.dataset.step) unfolded[target.open ? "add" : "delete"](Number(target.dataset.step));
+}, true); // it does not bubble
 
 // The collision report has a button for this.
 window.showStep = (id) => {

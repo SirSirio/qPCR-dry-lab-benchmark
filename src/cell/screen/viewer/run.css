@@ -97,6 +97,13 @@
 .lab-details p { margin: 0 0 8px; font-size: 12px; overflow-wrap: anywhere; }
 .lab-problem { color: var(--lab-fail); }
 .lab-remark { color: var(--lab-warn); }
+.lab-commands { margin: 0 0 8px; font-size: 12px; }
+.lab-commands > summary { color: var(--lab-text-3); cursor: pointer; }
+.lab-commands ol { margin: 4px 0 0; padding-left: 26px; line-height: 1.5; }
+.lab-commands li { color: var(--lab-text-3); }
+.lab-commands li[data-status="done"] { color: var(--lab-text); }
+.lab-commands li[data-status="running"] { font-weight: 600; color: var(--lab-accent); }
+.lab-doing { font-size: 11px; color: var(--lab-text-2); }
 .lab-hint { margin: 0; padding: 6px 12px; border-top: 1px solid var(--lab-border); font-size: 12px; line-height: 1.5; color: var(--lab-text-3); }
 .lab-hint kbd { padding: 0 4px; border: 1px solid var(--lab-border-2); border-bottom-width: 2px; border-radius: 3px; background: var(--lab-card); font-family: var(--lab-mono); }
 

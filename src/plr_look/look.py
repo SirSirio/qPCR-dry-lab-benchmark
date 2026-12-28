@@ -54,6 +54,17 @@ class Row:
 
 
 @dataclass(frozen=True)
+class Follow:
+    """Something besides plates and arms that the camera can go along with: the resource `name`, for example a pipette. It appears as "Follow
+    LABEL" in the menu. `around`: mm that are shown around it. `from_`: where the camera stands when it must go nearer. The camera goes along
+    sideways; up and down only when the thing would leave the picture: a pipette goes up and down all the time."""
+    name: str
+    label: str
+    around: float = 300
+    from_: Point = (-0.5, -1, 0.5)
+
+
+@dataclass(frozen=True)
 class LookInto:
     """The menu shows not the machine from outside, but these `parts` of it and what moves `above` them (mm), as on the deck of a pipetting
     robot. Everything that is more than `keep` mm nearer to the camera than their middle is cut open: a hood, a rack in front."""
@@ -67,7 +78,8 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 furniture: Sequence[str] = ("stand", "rail"),
                 follow_from: Point = (0.55, 0.1, 1),
                 look_into: Optional[Dict[str, LookInto]] = None,
-                more: Sequence[View] = (), rows: Sequence[Row] = (), spare: Sequence[str] = ()) -> Addon:
+                more: Sequence[View] = (), rows: Sequence[Row] = (), spare: Sequence[str] = (),
+                places: Sequence[View] = (), follow: Sequence[Follow] = ()) -> Addon:
     """The page begins with the view `start`. All machines of the tree are in a menu beside it.
 
     `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
@@ -76,6 +88,8 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     `follow_from`: the direction of the camera when it begins to follow the plate; what stands in the way is cut open.
     `look_into`: a machine -> what to show in it.
     `more`, `rows`: each of them gets a button beside the one for `start`.
+    `places`: views that stand in the menu, for a lab with one large machine: the menu then has them in place of the machines. What stands before
+    the box of such a view is cut open. `follow`: what the camera can follow besides plates and arms.
     The camera can follow each plate that is in the menu. `spare`: beginnings of names of plates that are not, such as a pile of new ones.
     """
     views = [{"name": view.name, "box": view.box, "from": view.from_} for view in (start, *more)]
@@ -83,7 +97,9 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
-                              for name, one in (look_into or {}).items()}}
+                              for name, one in (look_into or {}).items()},
+                "places": [{"name": view.name, "box": view.box, "from": view.from_} for view in places],
+                "follow": [{"name": one.name, "label": one.label, "around": one.around, "from": one.from_} for one in follow]}
     return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 

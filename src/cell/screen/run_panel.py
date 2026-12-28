@@ -40,14 +40,18 @@ INFO_FOR_PEOPLE = INFO + """
 LOOK = Addon("look", STATIC, changes={"/tools.js": (PICK, PICK_WHOLE)})
 
 
-def run_panel(page, steps, again) -> Addon:
+def run_panel(page, steps, again, about=about, words: dict | None = None) -> Addon:
     """`page` is the PageServer of this run: it already knows how to start, pause and change the speed. `again(speed)` starts the
-    same command once more after the end, or says why not."""
+    same command once more after the end, or says why not.
+
+    For another lab than this one: `about(state)` says what the info window shows, and `words` are its own sentences in place of those in
+    run.js (WORDS there). Such a `page` needs only `short_state`, `order_from_a_thread`, `last_state` and `viewer_url`."""
     def state() -> dict:
         now = page.short_state()
         if now["run"] == "running":
             now["run"] = "paused" if now["paused"] else "stepping" if steps.stopping else "running"
-        return {**now, "steps": steps.as_data(), "note": steps.note, "ending": steps.ending, "message": steps.message or now["message"], "address": page.viewer_url}
+        return {**now, "steps": steps.as_data(), "note": steps.note, "ending": steps.ending, "message": steps.message or now["message"], "address": page.viewer_url,
+                **({"words": words} if words else {})}
 
     def order(wanted: dict) -> dict:
         return {"problem": again(page.short_state()["speed"]) if wanted.get("type") == "again" else page.order_from_a_thread(wanted)}

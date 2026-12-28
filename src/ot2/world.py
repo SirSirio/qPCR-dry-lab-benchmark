@@ -1,0 +1,150 @@
+"""The true lab: the machine, what stands on its deck, and what is in every tube, well and tip.
+
+There are two decks with the same things. The program (the protocol, with PyLabRobot's driver) keeps its own one: what it believes. This one is
+what is really there, and what the viewer shows. Only commands go from one to the other, like from a computer to a real robot. So a wrong place in
+the program really goes wrong here.
+
+All places are mm in the frame of PyLabRobot's `OTDeck`: x to the right, y to the back, z up from the deck.
+"""
+
+import itertools
+import random
+from dataclasses import dataclass
+
+from pylabrobot.resources import Container, Coordinate, Resource, Tip, TipRack, TipSpot, Trash, Well
+from pylabrobot.resources.opentrons import OTDeck
+from pylabrobot.visualizer3D.facility import Facility
+
+from .liquids import Layers, Vessel
+
+BENCH = 900                     # mm: how high the top of the bench is
+ROOM = (2400, 1700, 2300)       # mm: only the space around the machine
+NEAR_TIP = 2.0                  # mm: so far a nozzle may be beside the middle of a tip and still take it. The real limit is not published: estimate
+UNDER_BOTTOM = 3.0              # mm: a tip end that is so far under the bottom of a tube still counts as in it. The check of collisions says the rest
+TRASH_FLOOR = 6                 # mm above the deck
+
+
+@dataclass
+class Place:
+    """The inside of a tube or a well, on the deck."""
+    resource: Container
+    x: float
+    y: float
+    half: tuple[float, float]
+    bottom: float
+    top: float
+
+    def holds(self, x: float, y: float, z: float) -> bool:
+        return abs(x - self.x) <= self.half[0] and abs(y - self.y) <= self.half[1] and self.bottom - UNDER_BOTTOM <= z <= self.top
+
+
+class World:
+    """`model`: the OT-2 with `deck` in it. `contents`: name of a tube or well -> liquid -> uL, at the start."""
+
+    def __init__(self, model: Resource, deck: OTDeck, contents: dict[str, dict[str, float]]):
+        self.model, self.deck = model, deck
+        self.places = [place for thing in _all(deck) if isinstance(thing, Container) and not isinstance(thing, Trash) if (place := self._place(thing))]
+        by_name = {place.resource.name: place.resource for place in self.places}
+        if unknown := contents.keys() - by_name.keys():
+            raise ValueError(f"there is nothing on the deck with the name {', '.join(sorted(unknown))}")
+        self.vessels = {name: Vessel(**contents.get(name, {})) for name in by_name}
+        for name, resource in by_name.items():
+            resource.tracker.set_volume(self.vessels[name].volume)
+        self.racks = [thing for thing in _all(deck) if isinstance(thing, TipRack)]
+        for rack in self.racks:
+            _stand_up(rack)
+        self._spots = [(spot, *self._stands(spot)) for rack in self.racks for spot in rack.get_all_items()]
+        self.tips: dict[int, Layers] = {}           # id of a tip -> what is in it
+        self._fallen = itertools.count()
+        self._chance = random.Random(1)             # tips lie in the trash in every run in the same way
+
+    # ---- the tree that the viewer shows
+
+    def room(self, bench: Resource) -> Facility:
+        """The machine on a bench, in the middle of a small space."""
+        tree = Facility("room", *ROOM)
+        tree.assign_child_resource(bench, Coordinate((ROOM[0] - bench.get_size_x()) / 2, (ROOM[1] - bench.get_size_y()) / 2, 0))
+        x = (ROOM[0] - self.model.get_size_x()) / 2
+        y = (ROOM[1] - self.model.get_size_y()) / 2
+        tree.assign_child_resource(self.model, Coordinate(x, y, bench.get_size_z()))
+        return tree
+
+    # ---- finding things
+
+    def _place(self, container: Container) -> Place | None:
+        if not container.max_volume or not hasattr(container, "tracker"):
+            return None
+        low = container.get_location_wrt(self.deck, "c", "c", "b")
+        try:
+            low = container.get_location_wrt(self.deck, "c", "c", "cavity_bottom")
+        except NotImplementedError:                 # nobody said how thick its bottom is
+            pass
+        top = container.get_location_wrt(self.deck, "c", "c", "t")
+        return Place(container, low.x, low.y, (container.get_size_x() / 2, container.get_size_y() / 2), low.z, top.z)
+
+    def under(self, x: float, y: float, z: float) -> Place | None:
+        """The tube or well in which this point lies."""
+        found = [place for place in self.places if place.holds(x, y, z)]
+        return min(found, key=lambda place: abs(place.x - x) + abs(place.y - y), default=None)
+
+    def below(self, x: float, y: float) -> Place | None:
+        """The same, from any height: over which tube is it?"""
+        found = [place for place in self.places if abs(x - place.x) <= place.half[0] and abs(y - place.y) <= place.half[1]]
+        return max(found, key=lambda place: place.top, default=None)
+
+    def spots(self) -> list[tuple[TipSpot, float, float, float]]:
+        """Every tip that stands in a rack: its spot, the middle, and the height of its upper end."""
+        return [one for one in self._spots if one[0].children]
+
+    def _stands(self, spot: TipSpot) -> tuple[float, float, float]:
+        """Racks stand still, so this is worked out once."""
+        at = (spot.tip or spot).get_location_wrt(self.deck, "c", "c", "t" if spot.tip else "b")
+        return at.x, at.y, at.z if spot.tip else at.z + spot.make_tip().get_size_z()
+
+    def tip_at(self, x: float, y: float, z: float, reach: float) -> TipSpot | None:
+        """The tip that a nozzle at this place goes into: its upper end is at `z`, or up to `reach` mm above it."""
+        for spot, tip_x, tip_y, top in self.spots():
+            if abs(tip_x - x) <= NEAR_TIP and abs(tip_y - y) <= NEAR_TIP and -0.5 <= top - z <= reach:
+                return spot
+        return None
+
+    def empty_spot(self, x: float, y: float) -> TipSpot | None:
+        return next((spot for spot, at_x, at_y, _ in self._spots if not spot.children and abs(at_x - x) <= NEAR_TIP and abs(at_y - y) <= NEAR_TIP), None)
+
+    def of(self, tip: Tip) -> Layers:
+        return self.tips.setdefault(id(tip), Layers())
+
+    # ---- the trash
+
+    @property
+    def trash(self) -> Trash:
+        return next(thing for thing in _all(self.deck) if isinstance(thing, Trash) and not any(isinstance(child, Trash) for child in thing.children))
+
+    def throw(self, tip: Tip) -> tuple[Coordinate, Coordinate, float]:
+        """The tip hangs in the trash now, still where it was. Returns from where it falls, to where, and how far it leans then, in degrees."""
+        trash = self.trash
+        at = tip.get_absolute_location() - trash.get_absolute_location()
+        tip.unassign()
+        trash.assign_child_resource(tip, at)
+        count = next(self._fallen)
+        lie = TRASH_FLOOR + 3 + min(count * 0.16, 45)              # the pile grows. A tip is 5 mm thick, and there is much air between them
+        aside = Coordinate(self._chance.uniform(-14, 14), self._chance.uniform(-12, 12), 0)
+        return at, Coordinate(at.x + aside.x, at.y + aside.y, lie), self._chance.choice((-1, 1)) * self._chance.uniform(78, 96)
+
+
+def _stand_up(rack: TipRack) -> None:
+    """PyLabRobot hangs the tips of an Opentrons rack 39 mm too low, so they would stand out of the underside of the deck: it takes the lower end of
+    a tip's place for the place of its collar. Its own driver counts from the lower end, too, and is right. A rack that has it right stays as it is."""
+    for spot in rack.get_all_items():
+        if (tip := spot.tip) and tip.location.z + tip.get_size_z() < 1:
+            tip.location += Coordinate(0, 0, tip.get_size_z())
+
+
+def _all(resource: Resource):
+    yield resource
+    for child in resource.children:
+        yield from _all(child)
+
+
+def is_round(container: Container) -> bool:
+    return not (isinstance(container, Well) and container.cross_section_type.value == "rectangle")

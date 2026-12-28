@@ -25,7 +25,7 @@ const NUMBERS = "\t";
 const CHOSEN = "plr-look-view"; // what is chosen, for the page after a reload
 
 export async function makeViews(settings) {
-  const { views, names, sides, furniture, follow_from, look_into, rows, spare } = settings;
+  const { views, names, sides, furniture, follow_from, look_into, rows, spare, places = [], follow: others = [] } = settings;
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
@@ -61,7 +61,14 @@ export async function makeViews(settings) {
     leave();
     lookAt(world.indexOfName.get(name), sides[name], look_into[name], seen);
   };
-  const lookHow = new Map([...views.map((view) => [view.name, () => lookFrom(view)]), ...rows.map((row) => [row.name, () => lookAtRow(row)])]);
+  /** A place in the menu: what stands before it is cut open. */
+  const lookAtPlace = ({ box: [low, high], from }) => {
+    leave();
+    const [box, direction] = [new THREE.Box3(new THREE.Vector3(...low), new THREE.Vector3(...high)), new THREE.Vector3(...from)];
+    openBefore(box, direction);
+    show(box, direction, true);
+  };
+  const lookHow = new Map([...views.map((view) => [view.name, () => lookFrom(view)]), ...places.map((place) => [place.name, () => lookAtPlace(place)]), ...rows.map((row) => [row.name, () => lookAtRow(row)])]);
 
   // ---- what the owner chooses: the name of a view or of a machine, or FOLLOW and the name of what the camera shall follow
 
@@ -69,7 +76,8 @@ export async function makeViews(settings) {
     if (choice.startsWith(FOLLOW)) {
       const name = choice.slice(FOLLOW.length);
       sessionStorage.setItem(CHOSEN, JSON.stringify([...chosen().filter((one) => lookHow.has(one)), choice])); // in the view that is there
-      return startFollowing(name, new THREE.Vector3(...follow_from), furniture);
+      const other = others.find((one) => one.name === name);
+      return startFollowing(name, new THREE.Vector3(...(other?.from ?? follow_from)), furniture, other);
     }
     sessionStorage.setItem(CHOSEN, JSON.stringify([choice]));
     (lookHow.get(choice) ?? (() => lookAtMachine(choice)))();
@@ -80,6 +88,7 @@ export async function makeViews(settings) {
   };
 
   for (const name of lookHow.keys()) {
+    if (places.some((place) => place.name === name)) continue; // it stands in the menu
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = name;
@@ -105,7 +114,7 @@ export async function makeViews(settings) {
   const isSpare = (name) => spare.some((beginning) => name.startsWith(beginning));
   const canFollow = (name) => {
     const index = world.indexOfName.get(name);
-    return index !== undefined && ((isPlate(index) && !isSpare(name)) || armsIn(furniture).includes(index));
+    return index !== undefined && (others.some((one) => one.name === name) || (isPlate(index) && !isSpare(name)) || armsIn(furniture).includes(index));
   };
   const entries = (indices, value = "") => indices.map((index) => [readable(world.names[index], names), value + world.names[index]])
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
@@ -113,13 +122,14 @@ export async function makeViews(settings) {
     const arms = armsIn(furniture);
     const plates = world.names.flatMap((name, index) => (isPlate(index) && canFollow(name) ? [index] : []));
     const follows = [
-      [hasMoved() || followed() !== WHICHEVER ? "Follow the plate" : "Follow the plate (from its first move)", FOLLOW + WHICHEVER], // so nobody wonders why nothing happens before Play
+      ...others.filter(({ name }) => world.indexOfName.has(name)).map(({ name, label }) => [`Follow ${label}`, FOLLOW + name]),
+      ...(places.length && !plates.length ? [] : [[hasMoved() || followed() !== WHICHEVER ? "Follow the plate" : "Follow the plate (from its first move)", FOLLOW + WHICHEVER]]), // so nobody wonders why nothing happens before Play
       ...entries(arms, FOLLOW).map(([text, value]) => [arms.length > 1 ? `Follow ${text}` : "Follow the arm", value]),
       ...entries(plates, FOLLOW).map(([text, value]) => [`Follow ${text}`, value]),
     ];
     const options = (list) => list.map(([text, value]) => new Option(text, value));
     const line = () => document.createElement("hr");
-    menu.replaceChildren(new Option("Go to or follow \u2026", ""), ...options(follows), line(), ...options(entries(machines(furniture))), line(), new Option("Numbers for developers", NUMBERS));
+    menu.replaceChildren(new Option("Go to or follow \u2026", ""), ...options(follows), line(), ...options(places.length ? places.map(({ name }) => [name, name]) : entries(machines(furniture))), line(), new Option("Numbers for developers", NUMBERS));
     menu.value = followed() === null ? "" : FOLLOW + followed();
   };
   onFollow(() => world && fill());
