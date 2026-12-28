@@ -10,16 +10,17 @@ All places come from the shapes: the owner's 3D files, the makers' sizes, and ph
 CALIBRATED, and `compare_with_protocol` says how far the two are apart. Nothing is moved to make them agree. mm everywhere; sources in spec.json.
 """
 
+import math
 import pathlib
 from typing import Dict, List, Optional, Tuple
 
 from pylabrobot.resources import (Coordinate, CrossSectionType, Plate, Resource, Tip, TipSpot, Tube, TubeBottomType, Well, WellBottomType)
 from pylabrobot.resources.opentrons import OTDeck
-from pylabrobot.resources.tip_rack import StandingTipRack
+from pylabrobot.resources.tip_rack import StandingTipRack, resting_location
 from pylabrobot.resources.trash import Trash
 
 from ..common.parts import NOTHING, load_spec, mesh, values
-from .contents import CLEAR, Shown, block, round_column, volume_of
+from .contents import CLEAR, Shown, block, radius_at, round_column, volume_of
 
 HERE = pathlib.Path(__file__).resolve().parent
 SIZE = values(load_spec(HERE))
@@ -27,9 +28,11 @@ PITCH = 9.0                                 # mm between two tubes of a strip, a
 GEL_PITCH = PITCH / 2                       # two strips go into one row of the gel, one between the other
 ROWS = "ABCDEFGH"
 
-LOADING_BUFFER = (0.05, 0.16, 0.62)         # the blue of the wells in the owner's timelapse
-SAMPLE_WITH_BUFFER = (0.10, 0.27, 0.72)
-LADDER = (0.13, 0.22, 0.66)                 # ladders are sold with the same dye in them
+LOADING_BUFFER = (0.03, 0.09, 0.45)         # the blue of the wells in the owner's timelapse
+SAMPLE_WITH_BUFFER = (0.06, 0.15, 0.55)
+EMPTY_WELL = (0.35, 0.66, 0.75)             # one sees the stand under it
+SEEN_BLUE = 0.6                             # mm of blue liquid, after which two thirds of its full colour are there: a guess
+LADDER = (0.08, 0.12, 0.50)                 # ladders are sold with the same dye in them
 
 
 def _glb(resource: Resource, name: str) -> None:
@@ -60,6 +63,11 @@ class Thing(Resource):
 
 
 # ---------------------------------------------------------------------------------------------------------------- tubes
+def _numbers(more: dict) -> dict:
+    """What `Shown.serialize` wrote as a text is a number again."""
+    return {**more, "max_volume": float(more["max_volume"])}
+
+
 class _Tube(Shown):
     """What the round tubes have in common. PROFILE is the inside, from its floor up."""
     PROFILE: List[Tuple[float, float]] = []
@@ -80,7 +88,8 @@ class PcrTube(_Tube, Well):
         heights = {z: round(volume_of(z, self.PROFILE), 3) for z in (0, *[z for z in range(1, 20)], self.PROFILE[-1][1])}
         own = dict(size_x=width, size_y=width, size_z=SIZE["PCR tube height"], material_z_thickness=SIZE["PCR tube floor"], max_volume=200,
                    bottom_type=WellBottomType.V, height_volume_data=heights)
-        super().__init__(name, **{**own, **more})
+        super().__init__(name, **_numbers({**own, **more}))
+        self.appearance = {"color": 0xE3E8EA}
         self.mesh = mesh(NOTHING)           # the strip is one piece of plastic: drawn there
         self._watch()
 
@@ -118,7 +127,8 @@ class MicroTube(_Tube, Tube):
         heights = {z: round(volume_of(z, self.PROFILE), 3) for z in (0, *range(1, 37), self.PROFILE[-1][1])}
         own = dict(size_x=width, size_y=width, size_z=SIZE["1.5 mL tube height"], material_z_thickness=SIZE["1.5 mL tube floor"], max_volume=1500,
                    bottom_type=TubeBottomType.V, model="micro_tube", height_volume_data=heights)
-        super().__init__(name, **{**own, **more})
+        super().__init__(name, **_numbers({**own, **more}))
+        self.appearance = {"color": 0xE3E8EA}
         _glb(self, "micro_tube")
         self._watch()
 
@@ -170,15 +180,19 @@ class GelWell(Shown, Well):
         x, y, z = SIZE["gel well"]
         own = dict(size_x=x, size_y=y, size_z=z, material_z_thickness=0, max_volume=x * y * z, bottom_type=WellBottomType.FLAT,
                    cross_section_type=CrossSectionType.RECTANGLE, height_volume_data={0.0: 0.0, z: x * y * z})
-        super().__init__(name, **{**own, **more})
-        _glb(self, "gel_well")
+        super().__init__(name, **_numbers({**own, **more}))
+        self.appearance = {"color": 0x1B5CA6}
+        self.mesh = mesh(NOTHING)           # the slits are drawn in the gel
         self._watch()
 
     def _shape(self, name, layers):
+        """The gel is clear, so from above one sees the sample wherever it lies in the well: the more of it, the bluer. Our gel is drawn as one
+        sees it and not clear, so the colour goes up to the top of the well."""
         volume = sum(part for part, _ in layers)
         colour = next(colour for _, colour in reversed(layers) if colour)
         x, y, z = self.get_size_x(), self.get_size_y(), self.get_size_z()
-        return block(name, (x, y, max(min(volume / (x * y), z - 0.05), 0.1)), colour)
+        share = 1 - math.exp(-volume / (x * y) / SEEN_BLUE)
+        return block(name, (x, y, z - 0.1), tuple(empty + (full - empty) * share for empty, full in zip(EMPTY_WELL, colour)))
 
     def _floor(self) -> Coordinate:
         return Coordinate.zero()
@@ -231,9 +245,10 @@ class FilterTip20(Shown, Tip):
     PROFILE = [tuple(p) for p in SIZE["tip, inside"]]
 
     def __init__(self, name: str, **more):
-        own = dict(diameter=SIZE["tip diameter"], size_z=SIZE["tip length"], has_filter=True, maximal_volume=20, fitting_depth=SIZE["tip overlap"],
+        own = dict(diameter=SIZE["tip collar"], size_z=SIZE["tip length"], has_filter=True, maximal_volume=20, fitting_depth=SIZE["tip overlap"],
                    model="opentrons_filter_tip_20ul")
         super().__init__(name, **{**own, **more})
+        self.appearance = {"color": 0xC8CED2}
         _glb(self, "tip")
 
     def _shape(self, name, layers):
@@ -250,13 +265,9 @@ class DeepTipSpot(TipSpot):
         return Coordinate((self.get_size_x() - tip.get_size_x()) / 2, (self.get_size_y() - tip.get_size_y()) / 2, 0)
 
     def assign_child_resource(self, resource, location=None, reassign=True):
-        if isinstance(resource, Tip) and location is None:
+        if isinstance(resource, Tip) and location in (None, resting_location(self, resource)):
             location = self._rest(resource)
         super().assign_child_resource(resource, location=location, reassign=reassign)
-
-    def assign_tip(self, tip: Tip) -> None:
-        super().assign_tip(tip)
-        tip.location = self._rest(tip)
 
 
 class TipRack20(StandingTipRack):
@@ -268,7 +279,9 @@ class TipRack20(StandingTipRack):
             wide, (x0, y0, z0) = SIZE["tip diameter"], SIZE["tip A1 in the rack"]
             for column in range(12):
                 for number, row in enumerate(ROWS):
-                    spot = DeepTipSpot(f"{name}_{row}{column + 1}", wide, wide, make_tip=FilterTip20, size_z=SIZE["tip length"])
+                    spot = DeepTipSpot(f"{name}_{row}{column + 1}", wide, wide, make_tip=FilterTip20, size_z=SIZE["tip length"],
+                                       category="tip_place")          # for "tip_spot" the viewer paints a white block over the hole
+                    spot.appearance = {"color": 0x101010}
                     spot.location = Coordinate(x0 + column * PITCH - wide / 2, y0 - number * PITCH - wide / 2, z0)
                     spot.mesh = mesh(NOTHING)
                     ordered_items[f"{row}{column + 1}"] = spot
@@ -283,6 +296,8 @@ def dress_trash(deck: OTDeck) -> None:
     outer = deck.slots[11]
     if isinstance(outer, Trash):
         _glb(outer, "trash")
+        if outer.parent is not None:
+            outer.parent.mesh = mesh(NOTHING)           # the holder of slot 12 has the height of the trash, and would be drawn as a glass box
         for inner in outer.children:
             if hasattr(outer, "mesh"):
                 inner.mesh = mesh(NOTHING)
@@ -361,12 +376,7 @@ def compare_with_protocol(deck: OTDeck) -> List[dict]:
             if isinstance(well, GelWell):
                 room = min(well.get_size_x() / 2 - abs(dx), well.get_size_y() / 2 - abs(dy)) - end
             else:
-                room = _wall(well.PROFILE, max(dz, 0)) - (dx * dx + dy * dy) ** 0.5 - end
+                room = radius_at(max(dz, 0), well.PROFILE) - (dx * dx + dy * dy) ** 0.5 - end
             found.append({"place": name, "well": number + 1, "dx": round(dx, 2), "dy": round(dy, 2), "dz": round(dz, 2),
                           "room": round(room, 2), "inside": room >= 0 and dz >= 0})
     return found
-
-
-def _wall(profile, z: float) -> float:
-    from .contents import _radius
-    return _radius(z, profile)

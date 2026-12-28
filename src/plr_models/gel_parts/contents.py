@@ -20,7 +20,7 @@ from ..common.parts import mesh
 Colour = Tuple[float, float, float]         # as a colour picker shows it, 0 to 1
 FOLDER = pathlib.Path(tempfile.gettempdir()) / "plr_gel_parts"
 CLEAR = (0.80, 0.90, 0.96)                  # a sample without dye: water in a clear tube
-SIDES = 16
+SIDES = 10
 GAP = 0.04                                  # mm between the liquid and the wall, so that the two surfaces do not flicker
 
 
@@ -56,7 +56,7 @@ def _cone(r0: float, r1: float, height: float) -> float:
     return math.pi * height / 3 * (r0 * r0 + r0 * r1 + r1 * r1)
 
 
-def _radius(z: float, profile) -> float:
+def radius_at(z: float, profile) -> float:
     for (r0, z0), (r1, z1) in zip(profile, profile[1:]):
         if z <= z1:
             return r0 + (r1 - r0) * ((z - z0) / (z1 - z0) if z1 > z0 else 1)
@@ -68,6 +68,7 @@ class Contents(Resource):
 
     def __init__(self, name: str, size_x: float, size_y: float, size_z: float, category: str = "liquid", model: Optional[str] = None):
         super().__init__(name, size_x, size_y, size_z, category=category, model=model)
+        self.appearance = {"color": 0x3A6FB0}
         if model and (FOLDER / f"{model}.glb").is_file():
             self.mesh = mesh(FOLDER / f"{model}.glb")
 
@@ -81,7 +82,7 @@ def round_column(name: str, layers: Sequence[Tuple[float, Optional[Colour]]], pr
         if colour is None or high - low < 1e-3:
             continue
         levels = [low, *[z for _, z in profile if low < z < high], high]
-        pieces.append((colour, _turned([(max(_radius(z, profile) - GAP, 0.05), z) for z in levels], middle)))
+        pieces.append((colour, _turned([(max(radius_at(z, profile) - GAP, 0.05), z) for z in levels], middle)))
     return _thing(name, pieces, 2 * middle, 2 * middle, max(height_of(volume, profile), 0.1))
 
 
@@ -126,6 +127,7 @@ def _turned(outline: List[Tuple[float, float]], middle: float):
 def _thing(name: str, pieces, x: float, y: float, z: float) -> Contents:
     pieces = [([round(c * 32) / 32 for c in colour], shape) for colour, shape in pieces]     # so that equal liquids share one file
     said = json.dumps([[c, [[round(v, 3) for v in p] for p in shape[0]]] for c, shape in pieces])
+    red, green, blue = (round(255 * c) for c in pieces[-1][0]) if pieces else (255, 255, 255)
     model = "liquid_" + hashlib.sha256(said.encode()).hexdigest()[:16]
     path = FOLDER / f"{model}.glb"
     if not path.is_file():
@@ -133,7 +135,9 @@ def _thing(name: str, pieces, x: float, y: float, z: float) -> Contents:
         new = path.with_suffix(f".{id(pieces)}.new")
         new.write_bytes(_glb(pieces))
         new.replace(path)                                                                   # never half a file for a second program
-    return Contents(name, x, y, z, model=model)
+    made = Contents(name, x, y, z, model=model)
+    made.appearance = {"color": red * 65536 + green * 256 + blue}       # for the box that the viewer draws from far away
+    return made
 
 
 def _glb(pieces) -> bytes:
@@ -172,6 +176,11 @@ class Shown:
     STEP = 0.5                              # uL: smaller changes are not worth a new shape
     colour: Colour = CLEAR
     _seen: Tuple = ()
+
+    def serialize(self) -> dict:
+        """The viewer paints a white block into everything that has a number as `max_volume`, over our tube and its liquid. A text it leaves alone."""
+        data = super().serialize()
+        return {**data, "max_volume": str(data["max_volume"])} if "max_volume" in data else data
 
     def _shape(self, name: str, layers) -> Contents:
         raise NotImplementedError
