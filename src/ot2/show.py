@@ -1,6 +1,5 @@
 """How the lab looks in PyLabRobot's 3D viewer: the views, the names, what a click says, and the liquids. The look itself is src/plr_look."""
 
-import weakref
 from pathlib import Path
 
 from pylabrobot.resources import Resource, Tip
@@ -30,6 +29,7 @@ WORDS = {"silent": "The program does not answer just now.",
          "real_title": "So fast lab time really runs just now.",
          "time_title": "Lab time: how long the real robot would need for the same.",
          "list_title": "The protocol was tried out once, without waiting, to make this list.",
+         "trouble": "Something goes wrong here, see below",
          "hint": "Click a thing: what it is, and what is in it."}
 
 
@@ -43,11 +43,11 @@ BUTTONS = (("Like your film", (532, -270, 287), (192, 190, 37)),
 LOADED = "The loaded gels"
 PLACES = (("Gel 1", (1,), (300, -190, 215), (175, 135, 20)),
           ("Gel 2", (2,), (430, -190, 215), (307, 135, 20)),
-          (LOADED, (1, 2), (400, -260, 330), (243, 130, 10)),
+          (LOADED, (1, 2), (395, -215, 320), (243, 150, 10)),
           ("Samples and tubes", (7,), (330, 90, 215), (172, 285, 35)),
           ("Samples 7 to 12", (8,), (460, 90, 215), (305, 285, 35)),
           ("Tips", (10, 11), (400, 60, 330), (245, 380, 55)),
-          ("Trash", (12,), (300, 60, 330), (440, 385, 40)))
+          ("Trash", (12,), (320, 130, 420), (437, 375, 15)))
 BESIDE_THE_TIPS = (125, -300, 125)          # from the end of the tips to the camera: it stands inside the frame
 BESIDE_A_CONTACT = (120, -230, 170)
 NEVER_USED = "p300_multi_gen2"              # hangs on the other mount of the owner's robot, in every picture of the film
@@ -144,8 +144,9 @@ def liquids(lab) -> Addon:
         shapes[key], of[place.resource.name] = shape, key
         if place.resource.name.startswith("gel"):
             gels[place.resource.name] = round(place.resource.get_absolute_location(z="t").z, 2)
-    data = {"shapes": shapes, "of": of, "gels": gels, "stands": _stands(lab), "things": list(about(lab))}
-    return Addon("liquids", STATIC, {"now.json": lambda: {"levels": levels(lab), "view": _wanted.get(lab)}, "shapes.json": lambda: data})
+    data = {"shapes": shapes, "of": of, "gels": gels, "stands": _stands(lab), "things": list(about(lab)),
+            "at_the_end": LOADED if lab.world.deck.children[1].resource else "Gel 1"}
+    return Addon("liquids", STATIC, {"now.json": lambda: levels(lab), "shapes.json": lambda: data})
 
 
 def _stands(lab) -> list:
@@ -154,14 +155,6 @@ def _stands(lab) -> list:
     things = [slot.resource for slot in lab.world.deck.children if getattr(slot, "resource", None)] + [lab.world.trash]
     corners = [(thing.get_absolute_location("l", "f"), thing.get_absolute_location("r", "b")) for thing in things]
     return [[round(v, 1) for v in (low.x, low.y, high.x, high.y, height)] for low, high in corners]
-
-
-_wanted: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()       # lab -> [how often somebody asked, name of the view]
-
-
-def go_to(lab, view: str = LOADED) -> None:
-    """The camera of every open page goes to this view, once: for example to the loaded gels after the last step."""
-    _wanted[lab] = [_wanted.get(lab, [0])[0] + 1, view]
 
 
 def levels(lab) -> list:

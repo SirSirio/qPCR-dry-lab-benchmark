@@ -2,6 +2,8 @@
 // the page stands still. So nothing is drawn until all models are here and all programs are built, and the page says so.
 // While <body> has the class `plr-preparing`, other additions can hold back what needs the picture (Play in our run panel).
 
+import { drawQuick } from "./surface.js";
+
 const LONGEST_MS = 60000; // then it goes on in any case
 const NO_NEWS_MS = 10000; // a file that does not come must not stop everything
 const SMOOTH_MS = 120; // a frame that is faster shows that all is built
@@ -90,8 +92,11 @@ async function build(renderer, view, camera, drawn) {
   const before = renderer.getRenderTarget();
   const built = [];
   const { tryOut } = await import("./glass.js");
-  // Also with the window and with glass, or the picture would stand still when one of them comes for the first time.
-  for (const [cut, glass] of [[true, false], [false, true], [false, false]]) {
+  // Also with the window and with glass, and as it is drawn while something moves (see surface.js), or the picture would stand still when one of
+  // them comes for the first time.
+  const kinds = [[true, false], [false, true], [false, false]];
+  for (const [cut, glass, quick] of [...kinds.map((kind) => [...kind, true]), ...kinds]) {
+    drawQuick(!!quick);
     const undo = glass ? tryOut() : null;
     for (const { meshes } of drawn.modelMeshes) for (const mesh of meshes) wear(mesh, cut);
     renderer.setRenderTarget(renderer._getFrameBufferTarget());

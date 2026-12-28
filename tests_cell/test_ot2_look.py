@@ -70,9 +70,9 @@ def test_a_loaded_well_is_dark_and_a_ladder_keeps_its_colour(lab):
     assert colour(wells[1], ladder_1=5) == colour(tube, ladder_1=5)
 
 
-def test_the_camera_can_be_sent_to_the_gels(lab):
-    ask = show.liquids(lab).data["now.json"]
-    assert ask()["view"] is None
-    show.go_to(lab)
-    show.go_to(lab)
-    assert ask()["view"] == [2, show.LOADED]
+def test_at_the_end_one_sees_the_gels_that_are_there(lab, settings):
+    wanted = show.liquids(lab).data["shapes.json"]()["at_the_end"]
+    assert wanted == show.LOADED and wanted in [view["name"] for view in settings["places"]]
+    lab.world.deck.children[1].resource.unassign()
+    names = [view["name"] for view in show.look(lab).data["settings.json"]()["places"]]
+    assert show.liquids(lab).data["shapes.json"]()["at_the_end"] in names and show.LOADED not in names

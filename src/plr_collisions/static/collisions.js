@@ -148,6 +148,11 @@ function show() {
   element("h2", collisions.length ? `Collision: the ${collisions[0].mover ?? "arm"} has stopped` : "Remarks: no collision", panel);
   for (const finding of listed) {
     element("p", finding.text, panel);
+    if (finding.numbers?.length) {
+      const more = element("details", "", panel);
+      element("summary", "Numbers", more);
+      for (const line of finding.numbers) element("p", line, more);
+    }
     if (collisions.length) {
       markCollision(finding);
       const legend = element("p", "", panel, "legend");

@@ -17,9 +17,11 @@ const { beforeDraw, invalidate, whileMoving } = await import("/frame.js");
 const { isVisible } = await import("/drawn.js");
 const { world } = await import("/world.js");
 
-const { shapes, of, gels, stands, things } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape; gels: a well in a gel -> how high the gel is there
+const { shapes, of, gels, stands, things, at_the_end } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape; gels: a well in a gel -> how high the gel is there
 window.ot2Things = new Set(things);
 putShadows(stands, view);
+// The run was made for this: at its end one sees what is in the gels. run.js says so once, and not again after a reload.
+window.addEventListener("lab-run-over", ({ detail }) => detail.run === "finished" && window.plrLook.go(at_the_end));
 
 const held = new Map(); // name -> { layers: [[uL, colour or null]], mesh, drawn }
 // Drawn after the plastic around it, which would make it pale: so one sees the thin column in a tip. What is opaque still hides it.
@@ -213,17 +215,13 @@ beforeDraw(() => {
 });
 
 let last = "";
-let seen = null; // the last wish for a view. The first answer is old news: the owner may have looked elsewhere since
 for (;;) {
   if (!document.hidden) {
     try {
       const text = await (await fetch("/liquids/now.json")).text();
       if (text !== last) {
         last = text;
-        const { levels, view } = JSON.parse(text);
-        news = levels;
-        if (seen !== null && view && view[0] !== seen) window.plrLook.go(view[1]);
-        seen = view?.[0] ?? 0;
+        news = JSON.parse(text);
         invalidate();
       }
     } catch {
