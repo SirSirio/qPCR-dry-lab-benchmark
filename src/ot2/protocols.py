@@ -40,7 +40,7 @@ class Gel:
     short = {"num_PCR_strips": "strips", "Loading_Buffer": "loading-buffer", "sample_volume": "volume"}      # shorter names on the command line
     # The buffer is blue as in the owner's timelapse. The others are our choice: a sample is clear and a ladder is blue in reality, and then nobody
     # would see which is which.
-    liquids = {"sample": Liquid("PCR sample", (0.45, 0.72, 0.95)), "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4),
+    liquids = {"sample": Liquid("PCR sample", (0.35, 0.68, 0.98)), "buffer": Liquid("Loading buffer", (0.05, 0.16, 0.62), 4),
                "ladder_1": Liquid("DNA ladder 1", (0.95, 0.45, 0.10), 2), "ladder_2": Liquid("DNA ladder 2", (0.15, 0.62, 0.30), 2)}
 
     # `nearest`: mm that it may look deep from above
@@ -134,14 +134,23 @@ THINGS = [(r"PCR_strip_LB", "the loading buffer strip"), (r"PCR_strip_(\d+)", "s
           (r"eppendorf_ladder_(\d)", "the tube of ladder {0}"), (r"gel(\d)_(left|right)_ladder", "gel {0}, {1} row, ladder well"),
           (r"gel(\d)_(left|right)_lane(\d)_(front|back)", "gel {0}, {1} row, lane {2} {3} half"), (r"gel(\d)_(left|right)_lane(\d)", "gel {0}, {1} row, lane {2}"),
           (r"tiprack_20_main", "the tip rack in slot 10"), (r"tiprack_20_aux", "the tip rack in slot 11"),
-          (r"(rack_\d|buffer_rack|rack_holder_\d)", "the {0}"), (r"gel(\d)_adapter", "the adapter of gel {0}"), (r"gel(\d)_casting_stand", "the casting stand of gel {0}"),
+          (r"buffer_rack", "the rack for buffer and ladders"), (r"rack_(\d)", "the strip rack {0}"),
+          (r"rack_holder_(\d)", "the plate under the racks {0}"), (r"gel(\d)_adapter", "the adapter of gel {0}"), (r"gel(\d)_casting_stand", "the casting stand of gel {0}"),
           (r"gel(\d)_tray", "the tray of gel {0}"), (r"gel(\d)$", "gel {0}")]
 
 SENTENCES = [("PCR_strip_LB", "A strip of 8 tubes, 0.2 mL each. The robot fills it first, so that all 8 tips can take loading buffer at once."),
              ("PCR_strip", "A strip of 8 tubes, 0.2 mL each, with one PCR sample in each."),
              ("eppendorf_LB", "A 1.5 mL tube. Loading buffer is heavy and blue, so that a sample sinks into its well."),
              ("eppendorf", "A 1.5 mL tube with pieces of DNA of known length. In the gel they are the ruler beside the samples."),
-             ("gel", "A slot in the agarose gel. A sample sinks into it, and the current pulls its DNA through the gel.")]
+             ("buffer_rack", "Your printed holder for the strip with loading buffer and three 1.5 mL tubes: buffer at the back, then ladder 1 and ladder 2."),
+             ("rack_holder", "Your printed plate: it is clamped in a slot of the deck, and four racks stand on its blocks."),
+             ("rack_", "Your printed rack for two strips. The right strip stands 4.5 mm further back, so in the gel its samples come between those of the left one.")]
+SENTENCES += [(f"gel{gel}_{part}", text) for gel in (1, 2) for part, text in (
+    ("adapter", "Your printed plate that holds the casting stand of the gel in a slot of the deck."),
+    ("casting_stand", "The casting stand of the RunOne system. Its grooves hold the combs that make the wells."),
+    ("tray", "The clear tray in which the gel is cast. It goes with the gel into the electrophoresis chamber."))]
+SENTENCES += [("gel1_", WELL := "A slot in the agarose gel. A sample sinks into it, and the current pulls its DNA through the gel."), ("gel2_", WELL),
+              ("gel", "Agarose gel with two rows of wells. Three strips and one ladder go into each row.")]
 
 LANES = ("lane1", "lane2", "lane3_front", "lane3_back", "ladder")
 # What is one piece on the deck: a rack with two strips, the holder with buffer and ladders, a gel in its casting stand.

@@ -9,7 +9,7 @@ const SOFT_SECONDS = 0.09; // so softly a level follows what the program said
 const AROUND = 20; // corners of a round liquid
 const LESS = 0.94; // of the width of the inside: the liquid must not flicker with the wall
 
-while (!window.plrViewer?.resources().length) await new Promise((done) => setTimeout(done, 50));
+while (!window.plrViewer?.resources().length || !window.plrLook?.follow) await new Promise((done) => setTimeout(done, 50));
 const { view } = await import("/renderer.js");
 const { beforeDraw, invalidate, whileMoving } = await import("/frame.js");
 const { isVisible } = await import("/drawn.js");
@@ -19,7 +19,9 @@ const { shapes, of, things } = await (await fetch("/liquids/shapes.json")).json(
 window.ot2Things = new Set(things);
 
 const held = new Map(); // name -> { layers: [[uL, colour or null]], mesh, drawn }
-const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0 });
+// Drawn after the plastic around it, which would make it pale: so one sees the thin column in a tip. What is opaque still hides it.
+const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.92, depthWrite: true });
+const ORDER = 50; // after all plastic, and before the glass of see-through (100, see src/plr_look/static/glass.js)
 
 /** How wide the inside is at a height, and how high so many uL stand in it. A profile is a list of [height, half width in x, in y] in mm. */
 const across = (shape) => (shape.kind === "box" ? 4 : Math.PI);
@@ -136,6 +138,7 @@ whileMoving(glide);
 function made() {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
   mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = ORDER;
   mesh.frustumCulled = false;
   view.add(mesh);
   return mesh;

@@ -44,7 +44,9 @@ class Lab:
         self.steps = OwnSteps(LabOfSteps(clock))
         self.comments: list[str] = []                       # what the protocol says
         self.remarks: list[str] = []                        # what went another way than the program believes
-        self.parts_about: dict[str, dict] = {}              # name of a resource -> what a click on it says, for things that hold no liquid
+        # name of a resource -> what a click on it says, for things that hold no liquid
+        self.parts_about = {thing.name: {"title": (name := protocol.thing(thing.name))[0].upper() + name[1:], "about": protocol.what_is(thing.name)}
+                            for thing in truth.get_all_children() if protocol.what_is(thing.name)}
         self.doing = ""
         self.machine.say, self.machine.remark = self._say, self._remark
         if self.watch:

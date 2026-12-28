@@ -148,8 +148,9 @@ def test_tips_fall_into_the_trash(lab):
     assert len(fallen) == 4 and not lab2.machine.pipettes["left"].tips
     trash = lab2.world.trash
     for tip in fallen:
-        at = tip.get_absolute_location() - trash.get_absolute_location()
-        assert 0 < at.x < trash.get_size_x() and 0 < at.y < trash.get_size_y() and 0 < at.z < 20
+        for end in "bt":
+            at = tip.get_absolute_location("c", "c", end) - trash.get_absolute_location()
+            assert 5 < at.x < trash.get_size_x() - 5 and 5 < at.y < trash.get_size_y() - 5 and 0 < at.z < 25, "it lies in the box, with both ends"
 
 
 def test_a_whole_column_goes_back_into_its_rack(lab):

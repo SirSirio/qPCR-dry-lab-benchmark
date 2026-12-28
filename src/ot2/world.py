@@ -22,7 +22,7 @@ from .liquids import Layers, Vessel
 ROOM = (2400, 1700, 2300)       # mm: only the space around the machine
 NEAR_TIP = 2.0                  # mm: so far a nozzle may be beside the middle of a tip and still take it. The real limit is not published: estimate
 UNDER_BOTTOM = 3.0              # mm: a tip end that is so far under the bottom of a tube still counts as in it. The check of collisions says the rest
-TRASH_FLOOR = 6                 # mm above the deck
+TRASH_FLOOR, TRASH_WALL = 6, 14     # mm above the deck, and from the outside of the box: so near to its wall a tip may lie
 
 
 @dataclass
@@ -134,8 +134,11 @@ class World:
         trash.assign_child_resource(tip, at)
         count = next(self._fallen)
         lie = TRASH_FLOOR + 3 + min(count * 0.16, 45)              # the pile grows. A tip is 5 mm thick, and there is much air between them
-        aside = Coordinate(self._chance.uniform(-14, 14), self._chance.uniform(-12, 12), 0)
-        return at, Coordinate(at.x + aside.x, at.y + aside.y, lie), self._chance.choice((-1, 1)) * self._chance.uniform(78, 96)
+        long, (x, y) = tip.get_size_z(), (at.x + self._chance.uniform(-14, 14), at.y + self._chance.uniform(-12, 12))
+        lean = self._chance.uniform(78, 96) * (1 if y > trash.get_size_y() / 2 else -1)     # its upper end falls towards the middle, so it lies inside
+        least, most = TRASH_WALL + (0 if lean < 0 else long), trash.get_size_y() - TRASH_WALL - (long if lean < 0 else 0)
+        x = min(max(x, TRASH_WALL), trash.get_size_x() - TRASH_WALL)
+        return at, Coordinate(x, min(max(y, least), most), lie), lean
 
 
 def _without_picture(thing: Resource) -> None:

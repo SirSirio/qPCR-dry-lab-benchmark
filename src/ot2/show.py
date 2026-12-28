@@ -70,7 +70,7 @@ def about(lab) -> dict[str, dict]:
     world, machine, protocol = lab.world, lab.machine, lab.protocol
     now = lab.now()
     told = {world.model.name: {"title": "Opentrons OT-2", "product": "Pipetting robot", "now": now, "lines": [],
-                               "about": "Moves a pipette over the deck and pumps small volumes. The name of each slot is printed on its deck."}}
+                               "about": "Moves a pipette over the deck and pumps small volumes. The number of each slot stands on its deck."}}
     for mount, pipette in machine.pipettes.items():
         tips = len(pipette.tips)
         held = max((world.of(tip).volume for tip in pipette.tips.values()), default=0)
