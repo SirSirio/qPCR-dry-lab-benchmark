@@ -1,6 +1,10 @@
 {"choices": {"num_PCR_strips": 6, "use_ladder_1": false, "use_ladder_2": false}, "stops_with": null}
 home
+say ✔️ Loading Buffer (LB) will be prepared and added, with mixing + direct gel loading.
+say Starting LB preparation in PCR_strip_LB...
+say Picking single-channel tip from rack 11, well H12
 pick_up 245.86 282.76 64.69
+say Filling LB strip: 8.06 µL per well for 6 strips.
 move 115.03 251.75 8.2 400 74.69
 aspirate 8.07 7.6
 move 100.55 253.0 11.2 400 74.69
@@ -35,7 +39,10 @@ move 100.55 190.0 11.2 400 74.69
 dispense 8.06 7.6
 trash 363.895 351.5 82.0 400 82.0
 drop
+say LB strip filled. Loading ladders on both gels if requested...
+say Ladders loaded (if requested). Mixing samples with LB and loading gels...
 pick_up 14.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 1
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 100.55 253.0 11.2 400 80.0
@@ -56,6 +63,7 @@ move 9.25 74.5 26.4 5 direct
 trash 331.785 351.5 82.0 400 82.0
 drop
 pick_up 23.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 2
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 100.55 253.0 11.2 400 80.0
@@ -76,8 +84,10 @@ move 9.25 79.0 26.4 5 direct
 trash 363.895 351.5 82.0 400 82.0
 drop
 pick_up 32.36 309.76 64.69
+say Picking front-half tips from rack slot 10, E3
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
+say LB: split strip 3 front half using rack 10, column 3
 move 100.55 217.0 11.2 400 80.0
 aspirate 1.01 7.6
 move 37.85 217.0 12.35 400 74.69
@@ -96,8 +106,10 @@ move 9.25 110.5 26.4 5 direct
 trash 331.785 351.5 82.0 400 82.0
 drop
 pick_up 32.36 345.76 64.69
+say Picking back-half tips from rack slot 10, A3
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
+say LB: split strip 3 back half using rack 10, column 3
 move 100.55 253.0 11.2 400 80.0
 aspirate 1.01 7.6
 move 37.85 253.0 12.35 400 74.69
@@ -116,6 +128,7 @@ move 9.25 115.0 26.4 5 direct
 trash 363.895 351.5 82.0 400 82.0
 drop
 pick_up 41.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 4
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 100.55 253.0 11.2 400 80.0
@@ -136,6 +149,7 @@ move 66.25 74.5 26.4 5 direct
 trash 331.785 351.5 82.0 400 82.0
 drop
 pick_up 50.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 5
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 100.55 253.0 11.2 400 80.0
@@ -156,8 +170,10 @@ move 66.25 79.0 26.4 5 direct
 trash 363.895 351.5 82.0 400 82.0
 drop
 pick_up 59.36 309.76 64.69
+say Picking front-half tips from rack slot 10, E6
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
+say LB: split strip 6 front half using rack 10, column 6
 move 100.55 217.0 11.2 400 80.0
 aspirate 1.01 7.6
 move 77.7 221.45 12.45 400 74.69
@@ -176,8 +192,10 @@ move 66.25 110.5 26.4 5 direct
 trash 331.785 351.5 82.0 400 82.0
 drop
 pick_up 59.36 345.76 64.69
+say Picking back-half tips from rack slot 10, A6
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
+say LB: split strip 6 back half using rack 10, column 6
 move 100.55 253.0 11.2 400 80.0
 aspirate 1.01 7.6
 move 77.7 257.45 12.45 400 74.69
@@ -195,3 +213,4 @@ dispense 6.0 1.0
 move 66.25 115.0 26.4 5 direct
 trash 363.895 351.5 82.0 400 82.0
 drop
+say ✅ LB mixing + gel loading completed.

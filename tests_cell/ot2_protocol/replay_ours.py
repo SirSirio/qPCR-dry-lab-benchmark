@@ -74,9 +74,9 @@ async def replay(folder):
         way = iter([w for w, kind in zip(record_original.ways, moved) if kind != "pickUpTip"])
         steps = [["home"]] + [s for s in (record_original.step(c, way) for c in done if c.commandType != "savePosition") if s]
         original, _ = read(HERE / "original" / f"{name}.txt")
-        found = differences(original, steps, place=0.001)
+        found = differences(original, steps, comments=False)
         total += len(found)
-        print(f"{name:32} {len(original):4} steps, {len(found)} differences {found[:3]}")
+        print(f"{name:32} {sum(step[0] != 'say' for step in original):4} steps, {len(found)} differences {found[:3]}")
     print("differences in all:", total)
     hardware.clean_up()
 

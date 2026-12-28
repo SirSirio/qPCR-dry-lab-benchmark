@@ -1,6 +1,10 @@
 {"choices": {"num_PCR_strips": 2, "single_lane_remaining_tips": 1}, "stops_with": "RuntimeError [line 389]: No single-channel tips left in configured single lane."}
 home
+say ✔️ Loading Buffer (LB) will be prepared and added, with mixing + direct gel loading.
+say Starting LB preparation in PCR_strip_LB...
+say Picking single-channel tip from rack 11, well A12
 pick_up 245.86 345.76 64.69
+say Filling LB strip: 4.02 µL per well for 2 strips.
 move 115.03 251.75 8.2 400 74.69
 aspirate 4.03 7.6
 move 100.55 253.0 11.2 400 74.69
@@ -35,3 +39,5 @@ move 100.55 190.0 11.2 400 74.69
 dispense 4.02 7.6
 trash 363.895 351.5 82.0 400 82.0
 drop
+say LB strip filled. Loading ladders on both gels if requested...
+say Loading Ladder 1 into LEFT ladder lane on gel 1...

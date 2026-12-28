@@ -1,2 +1,4 @@
 {"choices": {"num_PCR_strips": 2, "single_lane_remaining_tips": 0}, "stops_with": "RuntimeError [line 389]: No single-channel tips left in configured single lane."}
 home
+say ✔️ Loading Buffer (LB) will be prepared and added, with mixing + direct gel loading.
+say Starting LB preparation in PCR_strip_LB...

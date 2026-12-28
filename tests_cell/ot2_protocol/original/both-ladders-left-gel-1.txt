@@ -1,6 +1,10 @@
 {"choices": {"num_PCR_strips": 1, "ladder_2_left": true}, "stops_with": "RuntimeError [line 688]: Both Ladder 1 and Ladder 2 selected for LEFT lane on gel 1. Please select only one."}
 home
+say ✔️ Loading Buffer (LB) will be prepared and added, with mixing + direct gel loading.
+say Starting LB preparation in PCR_strip_LB...
+say Picking single-channel tip from rack 11, well H12
 pick_up 245.86 282.76 64.69
+say Filling LB strip: 3.01 µL per well for 1 strips.
 move 115.03 251.75 8.2 400 74.69
 aspirate 3.02 7.6
 move 100.55 253.0 11.2 400 74.69
@@ -35,3 +39,4 @@ move 100.55 190.0 11.2 400 74.69
 dispense 3.01 7.6
 trash 363.895 351.5 82.0 400 82.0
 drop
+say LB strip filled. Loading ladders on both gels if requested...

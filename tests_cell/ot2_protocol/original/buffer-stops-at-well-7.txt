@@ -1,0 +1,32 @@
+{"choices": {"num_PCR_strips": 6, "sample_volume": 14.9}, "stops_with": "ProtocolCommandFailedError [line 522]: Error 4000 GENERAL_ERROR (ProtocolCommandFailedError): InvalidAspirateVolumeError: Cannot aspirate 19.95 µL when only 19.939999999999998 is available in the tip."}
+home
+say ✔️ Loading Buffer (LB) will be prepared and added, with mixing + direct gel loading.
+say Starting LB preparation in PCR_strip_LB...
+say Picking single-channel tip from rack 11, well H12
+pick_up 245.86 282.76 64.69
+say Filling LB strip: 19.94 µL per well for 6 strips.
+move 115.03 251.75 8.2 400 74.69
+aspirate 19.95 7.6
+move 100.55 253.0 11.2 400 74.69
+dispense 19.94 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 19.95 7.6
+move 100.55 244.0 11.2 400 74.69
+dispense 19.94 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 19.95 7.6
+move 100.55 235.0 11.2 400 74.69
+dispense 19.94 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 19.95 7.6
+move 100.55 226.0 11.2 400 74.69
+dispense 19.94 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 19.95 7.6
+move 100.55 217.0 11.2 400 74.69
+dispense 19.94 7.6
+move 115.03 251.75 8.2 400 74.69
+aspirate 19.95 7.6
+move 100.55 208.0 11.2 400 74.69
+dispense 19.94 7.6
+move 115.03 251.75 8.2 400 74.69

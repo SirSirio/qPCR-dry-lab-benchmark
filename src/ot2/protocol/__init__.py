@@ -2,5 +2,6 @@
 
 from .choices import Choices
 from .load_gel import main
+from .setup_check import NotReady
 
-__all__ = ["Choices", "main"]
+__all__ = ["Choices", "NotReady", "main"]

@@ -12,28 +12,36 @@ from dataclasses import dataclass, replace
 from pylabrobot.resources import Container, Coordinate
 from pylabrobot.resources.opentrons import OTDeck
 
+from .choices import Choices
+
 PITCH = 9.0                         # mm from one tip of the pipette to the next, and from one tube of a strip to the next
-GEL_1, GEL_2 = 1, 2                 # slots of the deck
-SAMPLES_1, SAMPLES_2 = 7, 8         # strips 1 to 6 and the tubes; strips 7 to 12
+SAMPLES_1, SAMPLES_2 = 7, 8         # slots of the deck: strips 1 to 6 and the tubes; strips 7 to 12
 TIPS_MAIN, TIPS_AUX = 10, 11
-
-STRIPS = [(6.50, 72.00, 10.75), (15.00, 76.45, 10.75),      # the second strip of each rack stands 4.45 further back,
-          (37.85, 72.00, 11.35), (46.82, 76.45, 11.35),     # so on the gel its samples come between those of the first
-          (69.20, 72.00, 11.45), (77.70, 76.45, 11.45)]
-TUBES = {"PCR_strip_LB": (100.55, 72.00, 11.2),
-         "eppendorf_LB": (115.03, 70.75, 8.20),
-         "eppendorf_ladder_1": (115.03, 70.75 - 28, 8.10),
-         "eppendorf_ladder_2": (115.03, 70.75 - 28 * 2, 8.20)}
-LEFT, RIGHT = 9.25, 9.25 + 57       # x of the two rows of wells in a gel
-LANES = {"lane1": 74.5, "lane2": 79.0, "lane3_front": 110.5, "lane3_back": 115.0, "ladder": 118.5}     # y
-GEL_Z = 16.4
-RIGHT_LADDER_Z = 16.5               # the only one that is different, on both gels
-
-POINTS = {f"PCR_strip_{n + 1 + first}": (slot, *at) for slot, first in ((SAMPLES_1, 0), (SAMPLES_2, 6)) for n, at in enumerate(STRIPS)}
-POINTS |= {name: (SAMPLES_1, *at) for name, at in TUBES.items()}
-POINTS |= {f"gel{gel}_{side}_{lane}": (slot, x, y, RIGHT_LADDER_Z if (side, lane) == ("right", "ladder") else GEL_Z)
-           for gel, slot in ((1, GEL_1), (2, GEL_2)) for side, x in (("left", LEFT), ("right", RIGHT)) for lane, y in LANES.items()}
 AIR = (SAMPLES_1, 0, 0, 80)         # far above slot 7: only air there
+POINTS = {}                         # name -> slot, x, y, z
+
+# ---- strips: x, y, z. The second strip of each rack stands 4.45 mm further back, so on the gel its samples come between those of the first.
+STRIPS = {1: (6.50, 72.00, 10.75), 2: (15.00, 76.45, 10.75),
+          3: (37.85, 72.00, 11.35), 4: (46.82, 76.45, 11.35),
+          5: (69.20, 72.00, 11.45), 6: (77.70, 76.45, 11.45)}
+for number, (x, y, z) in STRIPS.items():
+    POINTS[f"PCR_strip_{number}"] = (SAMPLES_1, x, y, z)
+    POINTS[f"PCR_strip_{number + 6}"] = (SAMPLES_2, x, y, z)        # strips 7 to 12: the same, one slot to the right
+
+# ---- loading buffer and ladders, all in slot 7
+POINTS["PCR_strip_LB"] = (SAMPLES_1, 100.55, 72.00, 11.20)
+POINTS["eppendorf_LB"] = (SAMPLES_1, 115.03, 70.75, 8.20)
+POINTS["eppendorf_ladder_1"] = (SAMPLES_1, 115.03, 42.75, 8.10)
+POINTS["eppendorf_ladder_2"] = (SAMPLES_1, 115.03, 14.75, 8.20)
+
+# ---- gels: gel 1 stands in slot 1, gel 2 in slot 2. Two rows of wells in each; a lane is every second well of a row.
+LEFT, RIGHT = 9.25, 66.25                                           # x of the rows
+LANES = {"lane1": 74.5, "lane2": 79.0, "lane3_front": 110.5, "lane3_back": 115.0, "ladder": 118.5}      # y of the back well
+for gel in (1, 2):
+    for lane, y in LANES.items():
+        POINTS[f"gel{gel}_left_{lane}"] = (gel, LEFT, y, 16.4)
+        POINTS[f"gel{gel}_right_{lane}"] = (gel, RIGHT, y, 16.4)
+    POINTS[f"gel{gel}_right_ladder"] = (gel, RIGHT, LANES["ladder"], 16.5)      # the only one with another height
 
 
 def wells_at(name: str) -> int:
@@ -61,17 +69,20 @@ class Place:
 
     def well(self, number: int) -> "Place":
         """One well for a single tip; 0 is the back one."""
-        return replace(self, name=f"{self.name}, well {number + 1}", wells=self.wells[number:number + 1], point=self.point - Coordinate(y=number * PITCH))
+        return replace(self, name=f"{self.name}, well {number + 1}", wells=(self.wells[number],), point=self.point - Coordinate(y=number * PITCH))
 
 
 class Places:
-    """The places on one deck. `places.strip(3)`, `places.gel(1, "left", "lane1")`, `places["eppendorf_LB"]`, `places.air`"""
+    """The places on one deck. `places.strip(3)`, `places.gel(1, "left", "lane1")`, `places["eppendorf_LB"]`, `places.air`
+
+    `all` has those that the deck really has. Not every run needs both gels and 12 strips: see `missing`.
+    """
 
     def __init__(self, deck: OTDeck):
         self.deck = deck
-        self.all = {name: Place(name, self._point(*at), containers(deck, name)) for name, at in POINTS.items()}
+        self.all = {name: Place(name, self._point(*at), containers(deck, name)) for name, at in POINTS.items() if deck.has_resource(name)}
         self.air = Place("air above slot 7", self._point(*AIR))
-        self.tips_main, self.tips_aux = (deck.slots[slot - 1] for slot in (TIPS_MAIN, TIPS_AUX))
+        self.tips_main, self.tips_aux = deck.slots[TIPS_MAIN - 1], deck.slots[TIPS_AUX - 1]
 
     def _point(self, slot: int, x: float, y: float, z: float) -> Coordinate:
         return self.deck.slot_locations[slot - 1] - self.deck.slot_locations[0] + Coordinate(x, y, z)
@@ -85,11 +96,38 @@ class Places:
     def gel(self, gel: int, side: str, lane: str) -> Place:
         return self.all[f"gel{gel}_{side}_{lane}"]
 
+    def lanes_of_strip(self, number: int) -> list[Place]:
+        """Where a strip goes: one lane, or for the third strip of a row the front and the back lane."""
+        return [self.gel(*lane) for lane in lanes_of_strip(number)]
+
+    def missing(self, choices: Choices) -> list[str]:
+        """What the run needs and the deck does not have."""
+        return [name for name in needed(choices) if name not in self.all]
+
     def offsets(self) -> dict[str, Coordinate]:
         """Name -> how far the calibrated point is from the bottom of the well as it is drawn."""
         corner = self.deck.slot_locations[0]
         return {name: place.point - (place.wells[0].get_location_wrt(self.deck, "c", "c", "cavity_bottom") - corner)
                 for name, place in self.all.items()}
+
+
+def lanes_of_strip(number: int) -> list[tuple[int, str, str]]:
+    """(gel, side, lane). Strips 1 to 3 go to the left row of gel 1, 4 to 6 to its right row, 7 to 9 and 10 to 12 the same on gel 2."""
+    gel = 1 if number <= 6 else 2
+    side = "left" if number in (1, 2, 3, 7, 8, 9) else "right"
+    lanes = {1: ["lane1"], 2: ["lane2"], 0: ["lane3_front", "lane3_back"]}[number % 3]
+    return [(gel, side, lane) for lane in lanes]
+
+
+def needed(choices: Choices) -> list[str]:
+    """The names of all places that a run with these choices goes to."""
+    names = ["eppendorf_LB", "PCR_strip_LB"] if choices.Loading_Buffer else []
+    for gel in (1, 2):
+        for ladder, side in choices.ladders(gel):
+            names += [f"eppendorf_ladder_{ladder}", f"gel{gel}_{side}_ladder"]
+    for number in choices.strips:
+        names += [f"PCR_strip_{number}"] + [f"gel{gel}_{side}_{lane}" for gel, side, lane in lanes_of_strip(number)]
+    return list(dict.fromkeys(names))
 
 
 def containers(deck: OTDeck, name: str) -> tuple[Container, ...]:

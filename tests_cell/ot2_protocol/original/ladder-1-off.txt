@@ -1,6 +1,10 @@
 {"choices": {"num_PCR_strips": 1, "use_ladder_1": false}, "stops_with": null}
 home
+say ✔️ Loading Buffer (LB) will be prepared and added, with mixing + direct gel loading.
+say Starting LB preparation in PCR_strip_LB...
+say Picking single-channel tip from rack 11, well H12
 pick_up 245.86 282.76 64.69
+say Filling LB strip: 3.01 µL per well for 1 strips.
 move 115.03 251.75 8.2 400 74.69
 aspirate 3.02 7.6
 move 100.55 253.0 11.2 400 74.69
@@ -35,7 +39,10 @@ move 100.55 190.0 11.2 400 74.69
 dispense 3.01 7.6
 trash 363.895 351.5 82.0 400 82.0
 drop
+say LB strip filled. Loading ladders on both gels if requested...
+say Ladders loaded (if requested). Mixing samples with LB and loading gels...
 pick_up 14.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 1
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 100.55 253.0 11.2 400 80.0
@@ -55,3 +62,4 @@ dispense 6.0 1.0
 move 9.25 74.5 26.4 5 direct
 trash 331.785 351.5 82.0 400 82.0
 drop
+say ✅ LB mixing + gel loading completed.

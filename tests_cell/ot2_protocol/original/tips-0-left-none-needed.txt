@@ -1,6 +1,9 @@
 {"choices": {"num_PCR_strips": 2, "single_lane_remaining_tips": 0, "Loading_Buffer": false, "use_ladder_1": false, "use_ladder_2": false}, "stops_with": null}
 home
+say ❌ Loading Buffer (LB) step will be skipped (direct sample → gel).
+say Loading ladders on both gels (no LB mode)...
 pick_up 14.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 1
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 6.5 253.0 10.75 400 80.0
@@ -11,6 +14,7 @@ move 9.25 74.5 26.4 5 direct
 trash 363.895 351.5 82.0 400 82.0
 drop
 pick_up 23.36 345.76 64.69
+say Picking full 8-channel tips from rack slot 10, column 2
 move 0.0 181.0 80.0 400 80.0
 aspirate 1.0 7.6
 move 15.0 257.45 10.75 400 80.0
@@ -20,3 +24,4 @@ dispense 6.0 1.0
 move 9.25 79.0 26.4 5 direct
 trash 331.785 351.5 82.0 400 82.0
 drop
+say ✅ Gel loading completed (no LB).

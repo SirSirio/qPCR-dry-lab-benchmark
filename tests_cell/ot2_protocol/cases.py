@@ -27,6 +27,12 @@ CASES = {
     "tips-0-left-none-needed": {"num_PCR_strips": 2, "single_lane_remaining_tips": 0, "Loading_Buffer": False, **NO_LADDERS},
     "single-lane-11": {"num_PCR_strips": 2, "single_lane_column": 11},
     "single-lane-1": {"num_PCR_strips": 2, "single_lane_column": 1, "single_lane_remaining_tips": 6},
+    # a trace of loading buffer stays in the tip with each well: the tip is too full only at a later one
+    "buffer-stops-at-well-6": {"num_PCR_strips": 5, "sample_volume": 17.9},
+    "buffer-stops-at-well-7": {"num_PCR_strips": 6, "sample_volume": 14.9},
+    "buffer-stops-at-well-2": {"num_PCR_strips": 7, "sample_volume": 12.8},
+    "buffer-stops-at-well-8": {"num_PCR_strips": 11, "sample_volume": 8.1},
+    "buffer-just-fits": {"num_PCR_strips": 11, "sample_volume": 8.0},
     # volumes at the ends
     "volume-1": {"num_PCR_strips": 3, "sample_volume": 1.0},
     "volume-2.5": {"num_PCR_strips": 6, "sample_volume": 2.5},
