@@ -12,6 +12,7 @@ strip fills every second well and the next strip the wells between. The third st
 back half then into the wells between.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from pylabrobot.opentrons import OT2
@@ -51,7 +52,7 @@ class Work:
     places: Places
     choices: Choices
     tips: Tips
-    say: object
+    say: Callable[[str], None]
 
 
 async def main(robot: OT2, deck: OTDeck, choices: Choices = Choices(), say=print) -> None:
@@ -77,10 +78,14 @@ async def main(robot: OT2, deck: OTDeck, choices: Choices = Choices(), say=print
 
     for number in range(1, min(choices.num_PCR_strips, STRIPS_ON_DECK) + 1):
         split = number % 3 == 0             # the third strip of each row in the gel
-        if choices.Loading_Buffer:
-            await (process_split_strip_with_lb if split else process_single_strip_with_lb)(work, number)
+        if choices.Loading_Buffer and split:
+            await process_split_strip_with_lb(work, number)
+        elif choices.Loading_Buffer:
+            await process_single_strip_with_lb(work, number)
+        elif split:
+            await load_split_strip(work, number)
         else:
-            await (load_split_strip if split else load_single_strip)(work, number)
+            await load_single_strip(work, number)
 
     say("✅ LB mixing + gel loading completed." if choices.Loading_Buffer else "✅ Gel loading completed (no LB).")
 
@@ -160,14 +165,14 @@ async def load_gel(work: Work, volume: float, lane: Place) -> None:
     await work.p20m.drop_tip()
 
 
-def lane_of(work: Work, number: int, lane: str) -> Place:
-    """Strips 1 to 3 go to the left row of gel 1, 4 to 6 to its right row, 7 to 9 and 10 to 12 the same on gel 2."""
-    row = (number - 1) // 3
-    return work.places.gel(1 + row // 2, ("left", "right")[row % 2], lane)
+def lanes_of_strip(work: Work, number: int) -> list[Place]:
+    """Where a strip goes: one lane, or for the third strip of a row the front and the back lane.
 
-
-def lanes_of_split_strip(work: Work, number: int) -> tuple[Place, Place]:
-    return lane_of(work, number, "lane3_front"), lane_of(work, number, "lane3_back")
+    Strips 1 to 3 go to the left row of gel 1, 4 to 6 to its right row, 7 to 9 and 10 to 12 the same on gel 2.
+    """
+    row, place = divmod(number - 1, 3)
+    lanes = (["lane1"], ["lane2"], ["lane3_front", "lane3_back"])[place]
+    return [work.places.gel(1 + row // 2, ("left", "right")[row % 2], lane) for lane in lanes]
 
 
 # ---- samples without loading buffer
@@ -175,16 +180,18 @@ def lanes_of_split_strip(work: Work, number: int) -> tuple[Place, Place]:
 async def load_single_strip(work: Work, number: int) -> None:
     """All 8 samples of a strip into one lane."""
     choices, strip = work.choices, work.places.strip(number)
+    [lane] = lanes_of_strip(work, number)
+
     await pick_full_column_tip(work)
     await work.p20m.aspirate(choices.sample_volume, strip)
-    await load_gel(work, choices.sample_volume + AIR_GAP_GEL, lane_of(work, number, f"lane{(number - 1) % 3 + 1}"))
+    await load_gel(work, choices.sample_volume + AIR_GAP_GEL, lane)
 
 
 async def load_split_strip(work: Work, number: int) -> None:
     """The front half of a strip into one lane, then the back half into the wells between. Both take their tips from the same column."""
     choices, strip = work.choices, work.places.strip(number)
     rack, column = work.tips.next_column()
-    front_lane, back_lane = lanes_of_split_strip(work, number)
+    front_lane, back_lane = lanes_of_strip(work, number)
 
     await pick_front_half_tip(work, rack, column)
     work.say(f"Split strip {number}: front half using {rack.name}, column {column}")
@@ -238,16 +245,16 @@ async def mix_with_lb_and_load(work: Work, lb_wells: Place, samples: Place, lane
 
 async def process_single_strip_with_lb(work: Work, number: int) -> None:
     """A whole strip: mix with loading buffer, then all 8 samples into one lane."""
+    [lane] = lanes_of_strip(work, number)
     await pick_full_column_tip(work)
-    await mix_with_lb_and_load(work, work.places["PCR_strip_LB"], work.places.strip(number),
-                               lane_of(work, number, f"lane{(number - 1) % 3 + 1}"))
+    await mix_with_lb_and_load(work, work.places["PCR_strip_LB"], work.places.strip(number), lane)
 
 
 async def process_split_strip_with_lb(work: Work, number: int) -> None:
     """The third strip of a row: the same, but the front half first and then the back half."""
     lb_strip, strip = work.places["PCR_strip_LB"], work.places.strip(number)
     rack, column = work.tips.next_column()
-    front_lane, back_lane = lanes_of_split_strip(work, number)
+    front_lane, back_lane = lanes_of_strip(work, number)
 
     await pick_front_half_tip(work, rack, column)
     work.say(f"LB: split strip {number} front half using {rack.name}, column {column}")
@@ -271,14 +278,9 @@ async def load_ladder_from(work: Work, tube: Place, lane: Place) -> None:
 
 async def load_ladders_if_requested(work: Work) -> None:
     """At each side of each gel one ladder at most."""
-    for gel, tail in ((1, ""), (2, "_gel2")):
-        wanted = {(ladder, side): getattr(work.choices, f"ladder_{ladder}_{side}{tail}") for ladder in (1, 2) for side in ("left", "right")}
-        for side in ("left", "right"):
-            if wanted[1, side] and wanted[2, side]:
-                raise RuntimeError(f"Both Ladder 1 and Ladder 2 selected for {side.upper()} lane on gel {gel}. Please select only one.")
-        for side in ("left", "right"):
-            for ladder in (1, 2):
-                if getattr(work.choices, f"use_ladder_{ladder}") and wanted[ladder, side]:
-                    work.say(f"Loading Ladder {ladder} into {side.upper()} ladder lane on gel {gel}...")
-                    await load_ladder_from(work, work.places[f"eppendorf_ladder_{ladder}"], work.places.gel(gel, side, "ladder"))
-                    break
+    for gel in (1, 2):
+        for side in work.choices.both_ladders(gel):
+            raise RuntimeError(f"Both Ladder 1 and Ladder 2 selected for {side.upper()} lane on gel {gel}. Please select only one.")
+        for ladder, side in work.choices.ladders(gel):
+            work.say(f"Loading Ladder {ladder} into {side.upper()} ladder lane on gel {gel}...")
+            await load_ladder_from(work, work.places[f"eppendorf_ladder_{ladder}"], work.places.gel(gel, side, "ladder"))

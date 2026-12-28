@@ -7,6 +7,7 @@ AIR_GAP_GEL = 1.0           # µL of air above the liquid, in all tips that load
 TIP_HOLDS = 20.0            # µL, liquid and air together
 STRIPS_ON_DECK = 12         # the original knows the places of 12 strips, although it lets one choose up to 18
 STRIPS_ON_GEL_1 = 6
+SIDES = ("left", "right")
 
 
 def choice(default, says, lowest=None, highest=None):
@@ -56,35 +57,36 @@ class Choices:
         """µL that each well of the loading buffer strip needs for all samples, and 2 µL more."""
         return (self.lb_volume + LB_EXTRA_VOLUME) * self.num_PCR_strips + 2.0
 
-    @property
-    def ladders(self) -> list[tuple[int, int, str]]:
-        """(ladder, gel, side) in the order of loading."""
-        found = []
-        for gel, tail in ((1, ""), (2, "_gel2")):
-            for side in ("left", "right"):
-                for ladder in (1, 2):
-                    if getattr(self, f"use_ladder_{ladder}") and getattr(self, f"ladder_{ladder}_{side}{tail}"):
-                        found.append((ladder, gel, side))
-                        break
-        return found
+    def wants_ladder(self, ladder: int, gel: int, side: str) -> bool:
+        return getattr(self, f"ladder_{ladder}_{side}" + ("_gel2" if gel == 2 else ""))
+
+    def both_ladders(self, gel: int) -> list[str]:
+        """The sides of a gel for which both ladders are chosen. As in the original this counts also if one of the two is not used at all."""
+        return [side for side in SIDES if self.wants_ladder(1, gel, side) and self.wants_ladder(2, gel, side)]
+
+    def ladders(self, gel: int) -> list[tuple[int, str]]:
+        """(ladder, side) for one gel, in the order of loading."""
+        return [(ladder, side) for side in SIDES for ladder in (1, 2) if getattr(self, f"use_ladder_{ladder}") and self.wants_ladder(ladder, gel, side)]
 
     def warnings(self) -> list[str]:
         """What will go wrong or surprise with these choices. The original says nothing of it beforehand, and ours changes nothing: it only tells."""
         found = []
-        strips = min(self.num_PCR_strips, STRIPS_ON_DECK)
-        if self.num_PCR_strips > STRIPS_ON_DECK:
-            found.append(f"{self.num_PCR_strips} strips are chosen, but only {STRIPS_ON_DECK} have a place on the deck: the others are not loaded.")
-        singles = len(self.ladders) + self.Loading_Buffer
+        for gel in (1, 2):
+            for side in self.both_ladders(gel):
+                found.append(f"Both ladders are chosen for the {side} lane of gel {gel}: the run will stop when it comes to the ladders.")
+        singles = len(self.ladders(1)) + len(self.ladders(2)) + self.Loading_Buffer
         if singles > self.single_lane_remaining_tips:
-            found.append(f"The run needs {singles} single tips and only {self.single_lane_remaining_tips} are left: it will stop half way.")
-        if strips <= STRIPS_ON_GEL_1 and any(gel == 2 for _, gel, _ in self.ladders):
-            found.append("No sample goes to gel 2, but the ladders for gel 2 are switched on: they are loaded there, also if no gel stands there.")
+            found.append(f"The run needs {singles} single tips and only {self.single_lane_remaining_tips} are left: the run will stop half way.")
         if self.Loading_Buffer and self.lb_total_per_well > TIP_HOLDS - LB_EXTRA_VOLUME:
             found.append(f"{self.lb_total_per_well:.2f} µL of loading buffer per well need more than one filling of the tip: the run will stop "
-                         "at the second well, because a little stays in the tip each time.")
+                         "at the first or second well, because a little stays in the tip each time and the next filling does not fit.")
         in_the_tip = self.sample_volume + AIR_GAP_GEL + (LB_EXTRA_VOLUME if self.Loading_Buffer else 0)
-        if in_the_tip > TIP_HOLDS:
+        if in_the_tip > TIP_HOLDS + 1e-6:
             found.append(f"Air gap and sample are {in_the_tip:g} µL and a tip holds {TIP_HOLDS:g}: the run will stop at the first strip.")
+        if self.num_PCR_strips > STRIPS_ON_DECK:
+            found.append(f"{self.num_PCR_strips} strips are chosen, but only {STRIPS_ON_DECK} have a place on the deck: the others are not loaded.")
+        if self.num_PCR_strips <= STRIPS_ON_GEL_1 and self.ladders(2):
+            found.append("No sample goes to gel 2, but ladders for gel 2 are switched on: they are loaded there, also if no gel stands there.")
         if self.Loading_Buffer and self.lb_volume < 1:
             found.append(f"{self.lb_volume:g} µL of loading buffer per sample is less than the 1 µL for which the pipette is made: it will not be exact.")
         return found

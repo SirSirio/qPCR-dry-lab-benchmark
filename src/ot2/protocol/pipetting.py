@@ -4,6 +4,9 @@ Taking and throwing away tips are PyLabRobot's own calls. Its `aspirate` and `di
 at once, at full speed. That would pull the tip out of the gel before the slow lift, and the mixing would leave the tube between two strokes. So
 the way and the stroke of the plunger are two steps here, as in the original, made of the commands that PyLabRobot itself uses inside
 (`move_to`, `aspirate_in_place`, `dispense_in_place` of its `OpentronsRun`). Only this file touches such inner parts.
+
+One check of PyLabRobot is lost by that: whether nozzles without a tip would hit something. It would refuse this deck: over the tube of loading
+buffer an empty nozzle dips into the open tube of ladder 1, and for that check a tube is a solid block. The points here are proven instead.
 """
 
 from pylabrobot.opentrons import OT2_8ChannelPipette
@@ -15,7 +18,6 @@ from .places import Place
 
 FLOW_RATE = 7.6                 # µL/s, the normal speed of the plunger of a P20 8-channel
 ROUNDING = 1e-6                 # µL, what a computer loses when it adds 0.1 and 0.2
-TIP_OVERLAP = 8.25              # mm that a nozzle goes into its tip, Opentrons' number for this pipette and these tips
 TRASH_SIDE = 16.055             # mm. The tips fall to the right and to the left of the middle in turn, so they do not pile up
 TRASH_DOWN = -10                # mm. PyLabRobot lets tips fall 10 mm above the trash, the original at its upper edge
 
@@ -42,7 +44,8 @@ class Pipetting:
 
     async def move_to(self, place: Place, speed: float | None = None, force_direct: bool = False) -> None:
         """Up, over, and down to the place. With `force_direct` straight there: only inside one well. `speed` in mm/s."""
-        self._keep_empty_nozzles_clear(place)
+        if place.wells and len(place.wells) != len(self.pipette.tips):
+            raise ValueError(f"{place.name} has {len(place.wells)} wells for {len(self.pipette.tips)} tips")
         await self.pipette._move_to(place.point, speed=speed, force_direct=force_direct)
         self._place = place
 
@@ -75,14 +78,3 @@ class Pipetting:
     def _trackers(self, things) -> list:
         """PyLabRobot's bookkeeping, one for each tip: how much is in a well or in a tip. Nobody keeps books of the air."""
         return [thing.tracker for thing in things] or [None] * len(self.pipette.tips)
-
-    def _keep_empty_nozzles_clear(self, place: Place) -> None:
-        """With fewer than 8 tips the other nozzles hang in front. PyLabRobot looks whether they would hit something that stands there.
-
-        It believes that a tip sits less deep on its nozzle than Opentrons says, so it would see the nozzles too high. We tell it a lower place.
-        """
-        if place.wells and len(place.wells) != len(self.pipette.tips):
-            raise ValueError(f"{place.name} has {len(place.wells)} wells for {len(self.pipette.tips)} tips")
-        tip = self.pipette.tips[0]
-        end = place.point + self.pipette.robot.deck.slot_locations[0] - Coordinate(z=TIP_OVERLAP - tip.fitting_depth)
-        self.pipette._check_empty_nozzles(end, tip, self.pipette.tip_channels, f"going to {place.name}")
