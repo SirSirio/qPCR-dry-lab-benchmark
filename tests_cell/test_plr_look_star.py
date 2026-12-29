@@ -104,7 +104,7 @@ async def test_the_first_view_shows_what_stands_on_the_deck_when_the_page_is_ope
         troughs[0] = hamilton_1_trough_60mL_Vb(name="buffer")
         star.deck.assign_child_resource(troughs, track=10)
         views = json.loads(await get(viewer.fs_port, "/plr_look/settings.json"))["views"]
-        assert [view["name"] for view in views] == ["At the deck", "Near", "Into the trough", "Whole robot", "From above"]
+        assert [view["name"] for view in views] == ["At the deck", "Near", "Into the trough", "Into the plate", "Channels and arm", "Whole robot"]
     finally:
         await viewer.stop()
 
@@ -121,6 +121,33 @@ def test_every_robot_gets_its_better_shapes_once():
     again = STARlet(simulation=True)                  # Restart on the page of an exercise reads the script again
     room.assign_child_resource(again, location=Coordinate(500, 100, 0))
     assert len(dressed) == 2 and dressed[1] is again
+
+
+async def test_a_star_that_stands_in_no_room_has_the_look_too():
+    star = STARlet(simulation=True)
+    star.deck.assign_child_resource(Trough_CAR_5R60_A00(name="troughs"), track=10)
+    viewer = show_star(a_viewer(star))
+    await viewer.start()
+    try:
+        views = json.loads(await get(viewer.fs_port, "/plr_look/settings.json"))["views"]
+        assert views[0]["name"] == "At the deck" and views[0]["box"][0][0] == pytest.approx(star.deck.location.x + star.deck.children[-1].location.x)
+    finally:
+        await viewer.stop()
+
+
+async def test_the_files_of_the_arm_can_be_read_before_the_setup():
+    """PyLabRobot makes the arm and the channels in setup(). Then the page must ask for the same addresses that it has read before."""
+    room, star = robot_in_a_room()
+    viewer = show_star(a_viewer(room))
+    await viewer.start()
+    try:
+        soon = set(json.loads(await get(viewer.fs_port, "/plr_look/settings.json"))["soon"])
+        before = {model["mesh"]["url"] for model in viewer._scene_message()["models"] if model.get("mesh")}
+        await star.setup()
+        after = {model["mesh"]["url"] for model in viewer._scene_message(rebuild=True)["models"] if model.get("mesh")}
+        assert len(after - before) > 10 and after - before <= soon
+    finally:
+        await viewer.stop()
 
 
 async def test_a_room_without_a_star_can_be_shown():

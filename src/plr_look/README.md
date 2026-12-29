@@ -5,7 +5,8 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 
 **A page with one Hamilton STAR** needs one call, `show_star(viewer)` in `plain_viewer.py`, for any `Viewer3D`, before or after its `start()`. Who
 reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look without a change. The call also gives the robot its better shapes
-(`src/plr_models/hamilton_star`, `hamilton_carriers`) and brings the script that draws the true level of the liquid.
+(`src/plr_models/hamilton_star`, `hamilton_carriers`, `vessels`) and brings the script that draws the true level of the liquid. To try it with a
+script of `my_experiments`: `star.cmd` in the main folder of the repository.
 
 | File in `static/` | What it does |
 |---|---|
@@ -22,6 +23,8 @@ reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look with
 | `follow.js`, `chase.js`, `mark.js` | The camera goes along with a plate or the arm; its soft movement; the colour of the plate that is followed |
 | `side_panel.js` | The Facility Tree starts closed |
 | `numbers.js`, `spread.js` | The numbers of the pipetting channels, and the arithmetic that keeps them apart and in order |
+| `volumes.js` | A small sign with the volume at the front of a trough |
+| `soon.js` | Reads the models of the arm and the channels before Play; PyLabRobot makes them only in `setup()` |
 | `solid_arm.js`, `hood.js`, `cut_shape.js` | For one robot: the arm is solid, and its front window is folded up |
 | `free_area.js` | The part of the picture that no panel covers; the views are placed in it |
 | `glass.js`, `solid.js`, `edges.js`, `edges_worker.js` | See-through: housings and racks as glass with their edges, and the rule for what stays solid |
@@ -63,8 +66,8 @@ reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look with
   side, and the mouse goes through the window, too. Shadows stay whole. The plate is seen 92 to 93 % of the time now (31 and 48 % before); the rest is
   inside closed machines.
 - **A pipetting robot is shown from inside** (`LookInto` in `look.py`): its tips, its plates and the channels above them, and not its hood.
-- **The numbers of the channels are one row of tags**, always in the order of the channels, with a line from each to the end of its channel; blue with a
-  tip, white without. PyLabRobot's balls are 30 pixels wide and stand 34 pixels beside their channel, by turns on the left and on the right: at 9 mm
+- **The number of a channel stands on its black tube**, while the tubes are at least 5.9 pixels apart, as in all near views. From farther away the numbers are one
+  row of tags, always in the order of the channels, with a line from each to the end of its channel; blue with a tip, white without. PyLabRobot's balls are 30 pixels wide and stand 34 pixels beside their channel, by turns on the left and on the right: at 9 mm
   between the channels they cover each other and hang over other channels, and when the channels move apart the two rows run into each other, so
   the order changes to 1 3 0 5 2 7 4 6. Our tags are part of the page and not of the scene, so nothing hides them and they stay sharp. They are placed in the
   same moment in which the picture is drawn.
@@ -73,7 +76,9 @@ reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look with
   plates. Hinge and angle are an estimate from a photo.
 - **Letters are drawn by the processor** (`pencil` in `blocks.js`). Chrome lets the graphics card draw them, and on our Intel chip pieces of the numbers of
   the rails were missing in 6 of 8 loads of the page. PyLabRobot's own page has this, too.
-- **What waits for its model is not shown** for up to 4 s, instead of a grey box that turns into a machine.
+- **Nobody looks into a vessel from above:** there is the arm, and it is not cut open. So the views "Into the trough" and "Into the plate" have their camera close
+  under the arm, before the labware, where one sees the level also while the channels work.
+- **What waits for its model is not shown** for up to 20 s, instead of a grey box that turns into a machine.
 - **After a reload** the page shows the same view and follows the same thing again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
 - **Shadows are drawn again only when something has moved**, at most 11 times a second. Turning the view does not draw them again.
@@ -120,6 +125,10 @@ Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an int
 
 - One robot on the page of an exercise, 1536 x 700, same laptop, while other programs were running: a frame every 17 ms (48 ms without this look), and 89 things
   to draw instead of 157.
+
+- **What a robot carries is sent with every picture** (`inTime` in `merge.js`). Meshes with room for 1001 places got a changed place one picture late: in 24 of
+  282 pictures at 8x the tips hung below their channels.
+- **What rides on the arm is merged, too:** 103 things to draw instead of 333 with the first true channels.
 
 ## Known limits
 

@@ -12,11 +12,10 @@ import { armsIn, followed, hasMoved, isPlate, markFollowed, onFollow, startFollo
 import { machines, whole } from "./room.js";
 import { hidden, keepRow, showAll, showRow } from "./rows.js";
 import { freeSight } from "./sight.js";
-import { show, showAgain } from "./travel.js";
+import { show, showAgain, stand } from "./travel.js";
 import { openFor } from "./window.js";
 import { watchPanels } from "./free_area.js";
 
-const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
 const WHOLE_PICTURE = 4;
 const FRONT = [-0.35, -1, 0.4]; // PyLabRobot: the front of a resource is its side y = 0
 
@@ -29,8 +28,6 @@ export async function makeViews(settings) {
   const { views, names, sides, furniture, follow_from, look_into, rows, spare, numbers } = settings;
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
-  renderer.camera.fov = OPENING;
-  renderer.camera.updateProjectionMatrix();
   window.plrViewer.halos(numbers); // PyLabRobot's button on the left switches them, see numbers.js
   const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
   const [start] = views;
@@ -46,8 +43,9 @@ export async function makeViews(settings) {
     note.hidden = true;
     for (const button of buttons.values()) button.removeAttribute("aria-pressed");
   };
-  const lookFrom = ({ box, from }, gently = true) => {
+  const lookFrom = ({ box, from, eye, at, opening }, gently = true) => {
     leave();
+    if (eye) return stand({ eye, at, opening }, gently);
     show(box ? new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])) : drawn.worldBox(0), new THREE.Vector3(...from), gently);
   };
   const lookAtRow = (row) => {

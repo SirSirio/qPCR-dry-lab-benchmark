@@ -11,22 +11,31 @@ when the page is opened, so the call may come before the robot has its carriers.
 
 import importlib
 import importlib.util
+import math
+import os
+import secrets
 import weakref
+from pathlib import Path
 from typing import Callable, List, Optional, Tuple
 
+import pylabrobot.hamilton.star.resource_model as star_parts
 from pylabrobot.hamilton.star import STARDevice
-from pylabrobot.resources import Resource
+from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.visualizer3D import Viewer3D
 
 from src.plr_collisions.front import Addon, Front
-from src.plr_models import hamilton_carriers
+from src.plr_models import hamilton_carriers, vessels
+from src.plr_models.common.parts import NOTHING
 
 from .look import View, better_look
 
 # Where somebody stands who works at the robot and looks in under the arm: two steps before its front, a little to the left, with the eyes not much
 # higher than the deck. From higher up the arm hides the channels, and straight from the front they stand behind each other.
 AT_THE_DECK = (-0.62, -1, 0.28)
-INTO = (0.3, -0.55, 1)       # along the trough and steeply down, to see how high the liquid stands
+UNDER_THE_ARM = 334.7 - 22  # mm over the deck's own corner: the underside of the arm, and room for the camera
+OPENING = 42            # degrees, for a camera so near
+# Files of PyLabRobot for what comes in setup(): the gripper, the loader and its tray.
+THEIR_PARTS = ("hamilton_star_iswap_*.glb", "iswap_*.glb", "hamilton_star_autoload_sled.glb", "hamilton_starlet_autoload_loading_tray.glb")
 ABOVE_DECK = 300        # mm over the deck that belong to the picture: the tips, and the lower half of the channels while they are up
 # The front window: in PyLabRobot's model a sheet of 14 mm that begins 324 mm above the table. Hinge and angle are an estimate from the photo of the open
 # STARlet in the maker's brochure; the true window with its frame, its lamp and its gas springs is not modelled.
@@ -66,9 +75,26 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
 
 
 def _better_shapes() -> Callable[[STARDevice], object]:
-    if importlib.util.find_spec("src.plr_models.hamilton_star") is None:
-        return hamilton_carriers.dress
-    return importlib.import_module("src.plr_models.hamilton_star").improve
+    robot = hamilton_carriers.dress
+    if importlib.util.find_spec("src.plr_models.hamilton_star") is not None:
+        robot = importlib.import_module("src.plr_models.hamilton_star").improve         # the carriers, too
+
+    def dress(star: STARDevice) -> None:
+        robot(star)
+        vessels.dress(star)
+    return dress
+
+
+def _soon(viewer: Viewer3D) -> List[str]:
+    """The addresses at which the page will ask for the shapes that come with `setup()`, so that it can read them before."""
+    ours = Path(__file__).resolve().parents[1] / "plr_models" / "hamilton_star"
+    files = [NOTHING, *ours.glob("*.glb"), *(file for name in THEIR_PARTS for file in Path(star_parts.__file__).parent.glob(name))]
+    urls = []
+    for path in sorted({os.path.realpath(file) for file in files}):
+        name = viewer._mesh_ids.setdefault(path, secrets.token_hex(8) + ".glb")         # as `_register_meshes` does it
+        viewer._mesh_files[name] = path
+        urls.append(f"mesh/{name}")
+    return urls
 
 
 def _dress_all(root: Resource, dress: Callable[[STARDevice], object]) -> None:
@@ -86,7 +112,7 @@ def _dress_all(root: Resource, dress: Callable[[STARDevice], object]) -> None:
 
 def _put_before(viewer: Viewer3D, front: List[Front]) -> None:
     look = better_look(numbers=True, menu=False, closed_panels=True, beside=PANELS, solid=True, hood=HOOD)
-    addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root)}},
+    addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root), "soon": _soon(viewer)}},
                   changes=look.changes)
     before = Front(viewer, [hamilton_carriers.vessel_liquid(), addon])
     before.open(behind=viewer.fs_port)
@@ -100,12 +126,25 @@ def views_of(root: Resource) -> List[dict]:
     if star is None:
         return [{"name": "Everything", "box": None, "from": (-0.45, -1, 0.7)}]
     work = work_box(star)
-    troughs = [thing for thing in star.deck.get_all_children() if thing.category == "trough"]
+    labware = star.deck.get_all_children()
+    into = [_under_the_arm(star, f"Into the {name}", next(thing for thing in labware if thing.category == name), steep, beside)
+            # 12 mm to the right of a trough: else the first channel stands before all the others
+            for name, steep, beside in (("trough", 58, 12), ("plate", 64, 0)) if any(thing.category == name for thing in labware)]
+    low, high = work
     return [_view(View("At the deck", work, AT_THE_DECK)),
             _view(View("Near", _near(star, work), AT_THE_DECK)),
-            *[_view(View("Into the trough", _box(trough), INTO)) for trough in troughs[:1]],
-            _view(View("Whole robot", _box(star), (-0.45, -1, 0.35))),
-            _view(View("From above", work, (0, -0.06, 1)))]
+            *into,
+            _view(View("Channels and arm", ((low[0], low[1], low[2] + 130), (high[0], low[1] + 200, low[2] + 400)), (0.45, -1, 0.02))),
+            _view(View("Whole robot", _box(star), (-0.45, -1, 0.35)))]
+
+
+def _under_the_arm(star: STARDevice, name: str, thing: Resource, steep: float, beside: float) -> dict:
+    """A camera held under the arm, before the labware and close to it. From above one sees only the arm, and it is not cut open. Here one looks into the
+    vessel also while the channels work in it. `steep`: degrees; `beside`: mm."""
+    low, high = _box(thing)
+    at = ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, high[2])
+    up = _place(star.deck).z + UNDER_THE_ARM - at[2]
+    return {"name": name, "box": None, "from": None, "at": at, "eye": (at[0] + beside, at[1] - up / math.tan(math.radians(steep)), at[2] + up), "opening": OPENING}
 
 
 def _near(star: STARDevice, work: Tuple[tuple, tuple]) -> Tuple[tuple, tuple]:
@@ -134,8 +173,14 @@ def work_box(star: STARDevice) -> Tuple[tuple, tuple]:
 
 
 def _box(thing: Resource) -> Tuple[tuple, tuple]:
-    at = thing.get_absolute_location()
+    at = _place(thing)
     return (at.x, at.y, at.z), (at.x + thing.get_absolute_size_x(), at.y + thing.get_absolute_size_y(), at.z + thing.get_absolute_size_z())
+
+
+def _place(thing: Resource) -> Coordinate:
+    """Its corner as the viewer sees it. `get_absolute_location` refuses a robot that stands in no room, because then nobody gave it a place."""
+    root = thing.get_root()
+    return (root.location or Coordinate.zero()) + (Coordinate.zero() if thing is root else thing.get_location_wrt(root))
 
 
 def _view(view: View) -> dict:

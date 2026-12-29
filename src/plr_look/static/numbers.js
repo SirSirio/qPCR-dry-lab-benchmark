@@ -24,6 +24,7 @@ const ON_THE_TUBE = 22; // mm over the lower end of the channel: on its black sl
 const TUBE = 68; // mm, the length of the sleeve
 const WIDE_ENOUGH = 5.9; // pixels from one channel to the next: from there on a number has room on its tube
 const TOO_NARROW = 5.4; // less, so that it does not change to and fro
+const TOO_NEAR = 40; // pixels: when a tube is so wide, the camera stands under the arm to look into a vessel, and only the first tubes are seen
 const EDGE = 6; // pixels to the edge of the picture
 
 const isChannel = (index) => modelOf(index).category === "pipette_channel";
@@ -69,6 +70,7 @@ export function makeNumbers() {
     if (marks.halos) marks.halos.visible = false;
     const shown = marks.showHalos;
     if (layer.hidden === shown) layer.hidden = !shown;
+    renderer.camera.updateMatrixWorld(); // else it still has the place of the picture before, and the numbers would swim when one turns the view
     if (shown) for (const row of rows) place(row);
     showVolumes(layer, shown);
   };
@@ -99,8 +101,9 @@ function place(row) {
   });
   const seen = tags.flatMap((_, k) => (at[k] ? [k] : []));
   row.print = hasRoom(tags, seen, row.print);
-  tags.forEach((tag, k) => show(tag, at[k] !== null, row.print > 0));
-  if (!seen.length) return;
+  const near = seen.some((k) => widthOf(tags[k].index) > TOO_NEAR);
+  tags.forEach((tag, k) => show(tag, at[k] !== null && !near, row.print > 0));
+  if (!seen.length || near) return;
   if (row.print) return seen.forEach((k) => print(tags[k], row.print));
 
   const [first, last] = [at[seen[0]], at[seen[seen.length - 1]]];
@@ -134,6 +137,13 @@ function hasRoom(tags, seen, before) {
   if (!low || !high || !next || !far || low.y - high.y < TUBE / 4) return 0;
   const apart = Math.min(Math.abs(next.x - low.x), Math.abs(far.x - other.x));
   return apart >= (before ? TOO_NARROW : WIDE_ENOUGH) ? apart : 0;
+}
+
+/** Pixels that a channel is wide in the picture. */
+function widthOf(index) {
+  const [sx, sy] = sizeOf(modelOf(index));
+  const [a, b, c] = [onPicture(index, 0, 0, 0), onPicture(index, sx, 0, 0), onPicture(index, 0, sy, 0)];
+  return a && b && c ? Math.max(Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(c.x - a.x, c.y - a.y)) : 0;
 }
 
 /** The number on the tube. */

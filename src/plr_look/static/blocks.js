@@ -22,7 +22,7 @@ const CHANNEL = 0x24272b; // a pipetting channel that waits for its model: the r
 const SLIM = 60; // mm
 const NAMED_FROM = 150; // mm: a thing that is smaller to any side gets no name
 const LOOK_INTO = 0.3; // how solid a selected block with something inside it is
-const WAIT_MS = 4000; // so long nothing is shown for a thing whose model is on its way; then its box, because the file may be missing
+const WAIT_MS = 20000; // so long nothing is shown for a thing whose model is on its way; then its box, because the file may be missing
 const INK = "#5b6670";
 const LETTERS = 90; // mm, the largest height of a name
 
@@ -112,7 +112,7 @@ function prepare(entry) {
   looks[entry.modelIndex] = entry.look;
   entry.since ??= performance.now();
   entry.onlyAPlace = solid && flat && !isVessel && !model.mesh?.url; // such as where tips are thrown away: there is nothing that a person could see
-  for (const part of [mesh, ...entry.overlays]) shareProgram(part);
+  for (const part of [mesh, ...entry.overlays]) shareProgram(part, model);
   if (!ground && !MOVING_PARTS.has(model.category)) cutToo(entry); // what the pipetting robot moves stays whole: it is what one looks at
   // Also for the box of a model that is still on its way, or that is too small in the picture to be drawn as a model.
   if (!known && !ground && !isVessel && model.appearance?.color === undefined) mesh.material.color.setHex(channel ? CHANNEL : Math.min(...sizeOf(model)) < SLIM ? FRAME : BLOCK);

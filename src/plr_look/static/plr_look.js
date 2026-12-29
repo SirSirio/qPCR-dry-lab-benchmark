@@ -11,6 +11,7 @@ hold(picture);
 const frames = await import("/frame.js");
 const drawn = await import("/drawn.js");
 let light;
+let soon;
 try {
   const settings = await (await fetch("/plr_look/settings.json")).json();
   const scene = await import("/world.js");
@@ -47,8 +48,9 @@ try {
     arrived = now;
   }, 250);
 
+  if (settings.soon?.length) soon = (await import("./soon.js")).loadSoon(settings.soon);
   parts.push(await makeViews(settings));
   if (settings.menu) addButton(document.getElementById("plr-look-views"));
 } finally {
-  await firstPicture(picture, drawn, frames, () => light?.again()); // also after a mistake of ours: the viewer must draw again
+  await firstPicture(picture, drawn, frames, () => light?.again(), soon); // also after a mistake of ours: the viewer must draw again
 }

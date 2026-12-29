@@ -8,6 +8,7 @@ import { meshRoots, modelMeshes, own, remember } from "/drawn.js";
 import { GLAZED_MAX_OPACITY } from "/constants.js";
 import { invalidate } from "/frame.js";
 import { renderer, view } from "/renderer.js";
+import { world } from "/world.js";
 import { notCut, withRim } from "./window.js";
 
 const { attribute, color, float, mix, normalView, positionViewDirection } = THREE.TSL;
@@ -18,12 +19,20 @@ export const SHARED_FROM = 1001;
 const ITSELF = new THREE.Matrix4();
 const shapes = new Map(); // the shapes of the old meshes -> the new one: the same file is merged once, for however many scenes
 
+// With so many places three sends a changed place to the graphics card only with the NEXT picture (it looks for changes after it has sent them). Then the tips
+// hung one picture behind their channels: 60 mm at 8x. "Dynamic" sends all places with every picture. That is 64 kB for each mesh, so only what a robot carries has it.
+const CARRIED = new Set(["tip", "plate", "well", "lid"]);
+function inTime(mesh, { category }) {
+  if (CARRIED.has(category)) mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+}
+
 /** The same for a mesh that the viewer has made: room for 1001 places, before it is drawn for the first time. */
-export function shareProgram(mesh) {
-  if (mesh.instanceMatrix.count >= SHARED_FROM) return;
+export function shareProgram(mesh, model) {
+  if (mesh.instanceMatrix.count >= SHARED_FROM) return inTime(mesh, model);
   const places = new THREE.InstancedBufferAttribute(new Float32Array(16 * SHARED_FROM), 16);
   places.array.set(mesh.instanceMatrix.array);
   mesh.instanceMatrix = places;
+  inTime(mesh, model);
 }
 
 /**
@@ -68,7 +77,7 @@ export function makeMerged({ solid = false } = {}) {
 /** What rides on something that moves (an arm, its channels, their tips) is for the viewer a copy of the file for each resource. Eight channels
  * with 16 colours were 128 things to draw. The copies share their shapes, and here also one material, which no thing that stands still has: from
  * straight above the viewer makes what rides half transparent. */
-function mergeCarried(root) {
+export function mergeCarried(root) {
   root.updateMatrixWorld(true);
   const back = root.matrixWorld.clone().invert();
   const groups = new Map();
@@ -157,6 +166,7 @@ function merge(built) {
     if (!shapes.has(key)) shapes.set(key, shapeOf(meshes));
     const mesh = first.count === 1 ? new OnlyOne(shapes.get(key), material) : new THREE.InstancedMesh(shapes.get(key), material, Math.max(first.count, SHARED_FROM));
     mesh.count = first.count;
+    if (mesh.isInstancedMesh) inTime(mesh, world.models[built.modelIndex]);
     mesh.visible = first.visible;
     Object.assign(mesh.userData, {
       at: [ITSELF], // its corners already stand where the file has them

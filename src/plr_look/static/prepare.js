@@ -23,16 +23,18 @@ export function hold({ renderer, view }) {
   renderer.render = (scene, camera) => (scene === view ? undefined : draw.call(renderer, scene, camera));
 }
 
-/** `released` is called when the drawing begins. */
-export async function firstPicture({ renderer, view, camera }, drawn, { applyQuality, invalidate, qualityNow, qualityPinned, sceneArrived }, released) {
+/** `released` is called when the drawing begins. `soon` gets what is not in the room yet, see soon.js, and gives back how to take it away again. */
+export async function firstPicture({ renderer, view, camera }, drawn, { applyQuality, invalidate, qualityNow, qualityPinned, sceneArrived }, released, soon) {
   const end = performance.now() + LONGEST_MS;
   try {
     await models(drawn, end);
+    const leave = await soon?.();
     for (let k = 0; k < 2; k++) { // our own changes to the scene are made before a frame
       invalidate();
       await frame();
     }
     await Promise.race([build(renderer, view, camera, drawn), wait(Math.max(0, end - performance.now()))]);
+    leave?.();
   } catch (error) {
     console.warn("the picture could not be prepared; it is built while it is drawn", error);
   } finally {

@@ -11,7 +11,8 @@ const SPARE = 1.04; // the box fills this part less of the picture than it could
 const X = new THREE.Vector3(1, 0, 0);
 
 let glide = null;
-let shown = null; // the last view: { box, direction, place }
+let shown = null; // the last view: { again: () => shows it once more, place }
+const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
 
 export const isTravelling = () => glide !== null;
 
@@ -30,18 +31,42 @@ export function distanceFor(box, direction) {
 }
 
 export function show(box, direction, gently) {
+  go(gently, () => show(box, direction, false), () => {
+    open(OPENING);
+    renderer.frameBox(box, direction);
+    fit(box);
+  });
+}
+
+/** The camera stands at a place of its own, such as close under the arm of a robot, where no box could put it. `opening` in degrees. */
+export function stand({ eye, at, opening }, gently) {
+  go(gently, () => stand({ eye, at, opening }, false), () => {
+    open(opening);
+    renderer.controls.target.set(...at);
+    renderer.camera.position.set(...eye);
+    aim();
+    renderer.camera.updateMatrixWorld();
+  });
+}
+
+function open(degrees) {
+  renderer.camera.fov = degrees;
+  renderer.camera.updateProjectionMatrix();
+}
+
+/** `put` places the camera; from where it is now it glides there. */
+function go(gently, again, put) {
   const { camera: before, controls } = renderer;
-  const from = { place: before.position.clone(), target: controls.target.clone() };
+  const from = { place: before.position.clone(), target: controls.target.clone(), opening: before.fov };
   const wasFlat = renderer.projection === "orthographic";
   glide = null;
   renderer.setProjection("perspective");
-  renderer.frameBox(box, direction);
-  fit(box);
-  shown = { box, direction, place: renderer.camera.position.clone() };
+  put();
+  shown = { again, place: renderer.camera.position.clone() };
   invalidate();
   if (!gently || wasFlat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const { camera } = renderer;
-  const to = { place: camera.position.clone(), target: controls.target.clone() };
+  const to = { place: camera.position.clone(), target: controls.target.clone(), opening: camera.fov };
   const [a, b] = [from, to].map(({ place, target }) => place.clone().sub(target));
   glide = { from, to, ms: GLIDE_MS * (1 + a.angleTo(b)), began: performance.now() }; // longer for a large turn
   move();
@@ -50,7 +75,7 @@ export function show(box, direction, gently) {
 /** The picture has another size now, or a panel was opened or closed: the same view again, unless somebody has moved the camera since. */
 export function showAgain() {
   if (glide || !shown || renderer.camera.position.distanceTo(shown.place) > 1) return;
-  show(shown.box, shown.direction, false);
+  shown.again();
 }
 
 const corner = new THREE.Vector3();
@@ -91,6 +116,7 @@ function move() {
   const eased = share * share * (3 - 2 * share);
   const { camera, controls } = renderer;
   controls.target.lerpVectors(from.target, to.target, eased);
+  if (from.opening && from.opening !== to.opening) open(from.opening + (to.opening - from.opening) * eased);
   const [a, b] = [from, to].map(({ place, target }) => new THREE.Spherical().setFromVector3(place.clone().sub(target).applyAxisAngle(X, -Math.PI / 2))); // its up is y
   const round = THREE.MathUtils.euclideanModulo(b.theta - a.theta + Math.PI, 2 * Math.PI) - Math.PI;
   const now = new THREE.Spherical(a.radius * (b.radius / a.radius) ** eased, a.phi + (b.phi - a.phi) * eased, a.theta + round * eased);

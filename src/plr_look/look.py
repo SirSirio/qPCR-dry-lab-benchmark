@@ -26,6 +26,8 @@ STATIC = Path(__file__).parent / "static"
 # a rack is mostly air: so the drawn shape counts, see static/pick.js. Each change is a text of PyLabRobot's tools.js, and the new one.
 HITS = "raycaster.intersectObjects(candidates, false).filter("
 HITS_BY_SIGHT = f"(window.plrLook?.hits?.(raycaster, candidates) ?? {HITS[:-len('.filter(')]}).filter("
+# The viewer keeps the files of models that it has read. Ours may lie there before their machine comes, see static/soon.js.
+READ = "const parsedByUrl = new Map();"
 PICK = "world.childrenOf[index].length === 0 ||"
 PICK_SOLID = f"window.plrLook?.stopsClick?.(index) || {PICK}"
 # PyLabRobot selects with a double click. One click is enough here, see `click` in static/click.js; a double click takes the part under the mouse.
@@ -93,7 +95,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 "numbers": numbers, "menu": menu, "closed_panels": closed_panels, "beside": list(beside), "solid": solid, "hood": hood,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
                               for name, one in (look_into or {}).items()}}
-    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
+    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/models.js": ((READ, f"export {READ}"),), "/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
 
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.
