@@ -6,7 +6,7 @@ Worth knowing: `order` of a well and `n` of a step are the same number. A step f
 import math
 from dataclasses import asdict
 
-from .plan import (FEWEST_STRIPS, HOMING, LADDER_NAMES, LEAST, MOST_STRIPS, MOST_TO_LOAD, STRIPS_ON_A_GEL, WELLS_IN_A_LINE, Plan, Step, gels_for, most_in_tube,
+from .plan import (FEWEST_STRIPS, HOMING, LADDER_NAMES, LEAST, LEFT_IN_BUFFER_TUBE, MOST_STRIPS, MOST_TO_LOAD, STRIPS_ON_A_GEL, WELLS_IN_A_LINE, Plan, Step, gels_for, most_in_tube,
                    number_of, place_of, samples_of)
 from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
@@ -102,7 +102,7 @@ def strip_tips(plan: Plan) -> dict:
 
 def single_tips(plan: Plan) -> dict:
     now = taken(plan, SINGLE_TIPS)
-    return {**now, "needed": len(now["now"]), "free": 96 - len(now["used"]), "unit": "tips"}
+    return {**now, "needed": len(now["now"]), "free": Tips(plan.tips_gone).singles_left(), "unit": "tips"}
 
 
 def taken(plan: Plan, slot: int) -> dict:
@@ -134,7 +134,7 @@ def deck(plan: Plan) -> list[dict]:
             f"strips {left} and {left + 1}" if both else f"strip {left}", note)
     if plan.buffer_per_tube:
         put("buffer_strip", "buffer_strip", 7, "Buffer strip", "8 empty tubes", "The robot fills it")
-        put("buffer", "buffer", 7, "Loading buffer (6x)", at_least(plan.buffer_needed), "In the back hole. The tip stays high in this tube, so much is left over")
+        put("buffer", "buffer", 7, "Loading buffer (6x)", at_least(plan.buffer_needed), f"In the back hole. About {LEFT_IN_BUFFER_TUBE:g} µL stay in the tube")
     for (ladder, name), hole in zip(LADDER_NAMES.items(), ("middle", "front")):
         if any(step.ladder == ladder for step in plan.steps):
             put(ladder, "ladder", 7, name.capitalize(), at_least(plan.ladder_needed(ladder)), f"In the {hole} hole")

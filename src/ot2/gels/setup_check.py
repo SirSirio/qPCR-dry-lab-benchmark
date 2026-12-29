@@ -1,7 +1,7 @@
 """Is everything ready? `main` asks this before the robot moves, so that a forgotten thing is not found half way."""
 
 from pylabrobot.opentrons import OT2
-from pylabrobot.resources import TipRack, does_volume_tracking
+from pylabrobot.resources import Coordinate, TipRack, does_volume_tracking
 from pylabrobot.resources.opentrons import OTDeck
 
 from ..protocol.places import Place
@@ -14,7 +14,8 @@ from .tips import SINGLE_TIPS, STRIP_TIPS
 def check_setup(robot: OT2, deck: OTDeck, plan: Plan) -> None:
     """Raises NotReady with one plain sentence for each thing that a person must do first."""
     problems = [message.text for message in plan.messages if message.level == "stop"]
-    problems = problems or pipette_problems(robot) + deck_problems(robot, deck, plan)
+    problems = problems or pipette_problems(robot) + tips_that_hang(robot) + deck_problems(robot, deck, plan)
+    problems = problems or pick_up_problems(robot, plan, Table(deck))
     if not problems and does_volume_tracking():         # otherwise PyLabRobot does not know what is in a tube
         problems = liquid_problems(Table(deck), plan)
     if problems:
@@ -29,13 +30,42 @@ def deck_problems(robot: OT2, deck: OTDeck, plan: Plan) -> list[str]:
         needed, rack = [name for step in plan.steps if step.slot == slot for name in step.tips], deck.slots[slot - 1]
         if not isinstance(rack, TipRack):
             problems.append(f"There is no tip rack in slot {slot}.")
-        elif gone := [name for name in needed if not rack.get_item(name).has_tip()]:
-            problems.append(f"The rack in slot {slot} has no tip at {', '.join(gone)}, but the plan takes them. Make a new plan, or put a new rack there.")
+        elif gone := [name for name in needed if not rack.get_item(name).tip]:
+            problems.append(f"The rack in slot {slot} has no tip at {', '.join(gone)}, but the plan takes them. Another run may have used them since the plan "
+                            "was made. Make a new plan, or put a new rack there.")
     names = [f"PCR_strip_{step.strip}" for step in plan.steps if step.strip] + [f"gel{step.gel}" for step in plan.steps if step.gel]
     names += [f"eppendorf_{step.ladder}" for step in plan.steps if step.ladder] + ["eppendorf_LB", "PCR_strip_LB"] * bool(plan.buffer_per_tube)
     if missing := [name for name in dict.fromkeys(names) if not deck.has_resource(name)]:
         problems.append(f"Not on the deck, but the plan needs it: {', '.join(missing)}.")
     return problems
+
+
+def tips_that_hang(robot: OT2) -> list[str]:
+    if not robot.left_pipette or not robot.left_pipette.has_tip:
+        return []
+    return ["Tips from a run that was stopped are still on the pipette. Throw them away first: `await robot.home()`, then "
+            "`await robot.left_pipette.discard_tips(allow_nonzero_volume=True)`."]
+
+
+def pick_up_problems(robot: OT2, plan: Plan, table: Table) -> list[str]:
+    """Asks PyLabRobot about every pick up of the run, one after the other, with the tips gone that are taken before. Nothing moves. At the end all tips are
+    back in their places."""
+    taken = []
+    try:
+        for step in plan.steps:
+            spots = [table.rack(step.slot).get_item(name) for name in step.tips]
+            try:
+                robot.left_pipette._check_tip_pickup(spots, spots[0].tip, Coordinate.zero(), range(len(spots)))
+            except ValueError as error:
+                return [f"PyLabRobot refuses the pick up of step {step.n}, slot {step.slot}, {step.tips[0]} to {step.tips[-1]}: {error}. Put a new rack there."]
+            for spot in spots:
+                taken.append((spot, spot.tip, spot.tip.location))
+                spot.unassign_tip()
+    finally:
+        for spot, tip, location in taken:
+            spot.assign_tip(tip)
+            tip.location = location
+    return []
 
 
 def liquid_problems(table: Table, plan: Plan) -> list[str]:

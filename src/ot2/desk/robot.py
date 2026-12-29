@@ -163,7 +163,7 @@ def first_trouble(protocol, choices, done) -> str:
     if isinstance(done.error, NotReady):
         return done.broken
     known = getattr(protocol, "is_known", lambda choices, text: False)
-    return next((f"{text}." for text in done.wrong if not done.broken and not known(choices, text)), "")
+    return next((f"{text}." for text in done.wrong if not done.broken and not protocol.is_known(choices, text)), "")
 
 
 def _gel_run(protocol, choices, speed, theme: str):

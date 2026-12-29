@@ -14,10 +14,12 @@ import urllib.request
 
 import pytest
 
-from src.ot2.desk.robot import Robot
+from src.ot2.desk.robot import Robot, first_trouble
 from src.ot2.gels import table
+from src.ot2.gels.in_lab import Gels
 from src.ot2.gels.plan import Choices
 from src.ot2.gels.tips import Tips
+from src.ot2.lab import rehearse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LIMIT = 60          # real seconds
@@ -149,6 +151,20 @@ def test_what_the_trial_run_finds_comes_before_anything_opens(tmp_path, monkeypa
     said = asyncio.run(go())
     assert said["state"] == "failed" and said["viewer"] is None and "has not begun" in said["text"] and "into gel 1" in said["text"], said
     assert not (tmp_path / "tips.json").exists()
+
+
+def test_a_well_that_runs_over_was_warned_of_and_does_not_stop_the_start():
+    """12 uL into a well: the plan warns, the person starts all the same. Anything else that the trial run finds still stops it."""
+    protocol, choices = Gels(), Choices(strips=2, in_tube=20, to_load=12)
+    assert protocol.plan(choices).ready
+    done = asyncio.run(rehearse(protocol, choices))
+    assert "the rest runs over the gel" in done.wrong[0]
+    assert first_trouble(protocol, choices, done) == ""
+    assert "runs over" in first_trouble(protocol, Choices(strips=2), done), "nobody was warned of it"
+    done.wrong.append("The liquid of 8 tips is lost")
+    assert first_trouble(protocol, choices, done) == "The liquid of 8 tips is lost."
+    done.broken = "The robot refused something"
+    assert first_trouble(protocol, choices, done) == "The robot refused something"
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="consoles and jobs of Windows")
