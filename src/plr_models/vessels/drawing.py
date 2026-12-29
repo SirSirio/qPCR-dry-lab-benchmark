@@ -23,8 +23,8 @@ def for_the_page(inside: Inside) -> dict:
 
 
 def _profile(inside: Inside) -> List[Tuple[float, float]]:
-    """(height, radius) from the lowest point to the rim. A flat floor begins with a ring of no size: that closes the liquid from below."""
-    found = [(0.0, 0.0)] + [(0.0, r) for r in [inside.pieces[0].radius(0.0)] if r > 0]
+    """(height, radius) from the lowest point to the rim."""
+    found = [(0.0, inside.pieces[0].radius(0.0))]
     for piece in inside.pieces:
         if isinstance(piece, Sphere):
             heights = [piece.low + (piece.high - piece.low) * (1 - math.cos(math.pi / 2 * k / STEPS)) for k in range(1, STEPS)]
@@ -34,21 +34,24 @@ def _profile(inside: Inside) -> List[Tuple[float, float]]:
 
 
 def _pits(inside: Inside) -> Rings:
-    """A trough with a field of small pits. An outline has one width for each y, so the pits of one row are drawn as one, in the middle of the row and
-    as wide as all of them together: the level is right, the place of the last few mL in the picture is not."""
+    """A trough with a field of small pits: each pit is a body of its own, and what stands above their ridges is one more."""
     x0, y0 = inside.middle
-    rows = len(inside.pieces[0].y_low)
-    rings = []
-    for piece in inside.pieces:
-        for height in (piece.low, piece.high):
-            xs, ys = piece.spans(height)
-            half = sum(b - a for a, b in xs) / 2
-            if len(ys) == rows:
-                line = [point for a, b in ys for point in ((a, 0.0), (a, half), (b, half), (b, 0.0))]
-            else:                                           # above the pits: the same number of points along one long side
-                (a, b), = ys
-                line = [(a, half)] * 2 + [(b, half)] * (4 * rows - 2)
-            if not rings:
-                rings.append((height, [(y0 + y, 0.0) for y, _ in line]))        # closes it from below
-            rings.append((height, [(y0 + y, half) for y, half in line]))
-    return Rings(rings, x0, inside.floor)
+    pits, above = inside.pieces[:-1], inside.pieces[-1]
+
+    def level(piece, height):                               # how much there is at this height, as one rectangle
+        half, long = (sum(b - a for a, b in spans) / 2 for spans in piece.spans(height))
+        return height, [(y0 - long, half), (y0 + long, half)]
+
+    def at(piece, height, column, row):                     # one pit, or what is above all of them
+        (a, b), (c, d) = (spans[k] for spans, k in zip(piece.spans(height), (column, row)))
+        return (a + b) / 2, (height, [(y0 + c, (b - a) / 2), (y0 + d, (b - a) / 2)])
+
+    def body(pieces, column, row):
+        found = [at(pieces[0], pieces[0].low, column, row)] + [at(piece, piece.high, column, row) for piece in pieces]
+        middles = [middle for middle, _ in found]           # the wall of the trough cuts the outer pits: so their middle wanders by 0.3 mm
+        return x0 + (min(middles) + max(middles)) / 2, [ring for _, ring in found]
+
+    columns, rows = len(pits[0].x_low), len(pits[0].y_low)
+    bodies = [body(pits, column, row) for column in range(columns) for row in range(rows)] + [body([above], 0, 0)]
+    rings = [level(piece, height) for piece in inside.pieces for height in (piece.low, piece.high)]
+    return Rings(rings, x0, inside.floor, bodies=bodies, roughness=0.3)          # as in the wells: a smooth one mirrors the lamp

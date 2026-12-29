@@ -90,8 +90,8 @@ Hamilton tip.
 
 ## In the page
 
-The liquid is drawn by `vessel_liquid()` of `hamilton_carriers`; there is no second script. In the trough plate the pits of one row are drawn as one: below 2.0 mm (6.5 mL)
-the level is right, but not the place of the liquid in the picture. `solid_pieces` has square holes as wide as the rim, so near a sloping
+The liquid is drawn by `vessel_liquid()` of `hamilton_carriers`; there is no second script. In the trough plate each of the 96 pits is a body of its own
+(those at the wall up to 0.15 mm beside their place), and what stands above their ridges is one more. `solid_pieces` has square holes as wide as the rim, so near a sloping
 wall it sees a tip too late: ask `can_stand` for that.
 
 Build: `blender --background --factory-startup --python src/plr_models/vessels/build.py -- [folder] [--render]`.
