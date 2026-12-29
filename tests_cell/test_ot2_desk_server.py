@@ -7,6 +7,7 @@ import time
 import pytest
 
 from src.ot2.desk.desk import Desk
+from src.ot2.desk.loaded import in_words, ranges
 from src.ot2.desk.runs import Gone
 from src.ot2.desk.web import Web
 from src.ot2.gels.tips import Tips
@@ -17,7 +18,8 @@ class Paper:
 
     def __init__(self, name: str):
         self.name, self.log, self.is_old, self.ended, self.asked = name, "a log", False, False, []
-        self.says = {"state": "none", "text": "", "viewer": None, "step": 0, "seconds_left": None}
+        self.says = {"state": "none", "text": "", "viewer": None, "step": 0, "seconds_left": None, "gel": None, "done": 0, "unsure": None, "details": None,
+                     "slot": None}
 
     def ask(self, op: str, **more) -> dict:
         self.asked.append((op, more))
@@ -26,7 +28,7 @@ class Paper:
         if op == "go":
             self.now("starting", "It tries the run out.")
         if op == "stop":
-            self.now("none", "The run was stopped.", viewer=None)
+            self.now("stopped", "The run was stopped.", viewer=None)
         return dict(self.says)
 
     def now(self, state: str, text: str = "", **more) -> None:
@@ -159,7 +161,7 @@ def test_a_broken_memory_of_the_tips_can_be_repaired_from_the_page(desk, page):
 
 def test_start_goes_on_to_the_robot_and_back(desk, page):
     choices = {"strips": 3, "in_tube": 10, "to_load": 6, "buffer": "mix", "ladders": {"1-1": "none", "1-2": "ladder_2"}}
-    status, told = page.post("/start", choices=choices)
+    status, told = page.post("/start", choices=choices, theme="dark")
     assert status == 200 and told["ok"] and told["run"]["state"] == "starting"
     run, robot = page.until("starting"), desk.robots[0]
     assert run["starts_in"] >= 1 and run["ended"] is None and run["plan"]["choices"]["ladders"]["1-2"] == "ladder_2"
@@ -168,7 +170,7 @@ def test_start_goes_on_to_the_robot_and_back(desk, page):
     while "go" not in dict(robot.asked):
         assert time.monotonic() < end
         time.sleep(0.01)
-    assert dict(robot.asked)["go"]["choices"]["ladders"]["1-2"] == "ladder_2"
+    assert dict(robot.asked)["go"]["choices"]["ladders"]["1-2"] == "ladder_2" and dict(robot.asked)["go"]["theme"] == "dark"
     robot.now("ready", "The 3D lab is open.", viewer="http://there", seconds_left=200)
     assert page.until("ready")["viewer"] == "http://there"
     robot.now("running", "Load strip 1", step=2)
@@ -198,15 +200,17 @@ def test_start_says_what_must_be_changed_first(desk, page):
 
 def test_what_the_trial_run_finds_is_said_and_nothing_starts(desk, page):
     robot = going(desk, page)
-    robot.now("failed", "The robot has not begun.", viewer=None)
-    assert page.until("failed")["text"] == "The robot has not begun." and page.get("/run.json")[1]["viewer"] is None
+    robot.now("failed", "The robot cannot do this run.", viewer=None, details="KeyError: 'x'", slot="10")
+    run = page.until("failed")
+    assert (run["text"], run["viewer"], run["details"], run["slot"]) == ("The robot cannot do this run.", None, "KeyError: 'x'", "10")
     going(desk, page)
 
 
 def test_stop_and_a_robot_that_dies(desk, page):
     robot = going(desk, page)
     status, run = page.post("/stop")
-    assert status == 200 and (run["state"], run["viewer"], run["text"]) == ("none", None, "The run was stopped.")
+    assert status == 200 and (run["state"], run["viewer"], run["text"]) == ("stopped", None, "The run was stopped.")
+    assert run["plan"]["choices"]["strips"] == 2 and run["ended"], "for the picture of what is loaded"
     robot = going(desk, page)
     robot.ended = True
     run = page.until("failed")
@@ -245,3 +249,40 @@ def test_what_the_page_shows_is_tried_out_ahead(desk, page):
     page.get("/plan?strips=1")
     time.sleep(0.8)
     assert len(desk.robots[0].asked) == tried, "nothing is tried again, and nothing that cannot run"
+
+
+def test_after_a_new_start_the_old_page_finds_the_program_again(desk, tmp_path):
+    first = Web(tmp_path)
+    first.serve(desk)
+    other = Web(tmp_path, before=first.url)
+    assert other.port != first.port and other.key == first.key, "the port is taken, and never shared"
+    other.close()
+    first.close()
+    again = Web(tmp_path, before=first.url)
+    assert again.url == first.url
+    again.close()
+    odd = Web(tmp_path, before="http://127.0.0.1:80/?key=short")
+    assert odd.key != "short"
+    odd.close()
+
+
+def test_a_file_that_is_held_by_another_program_changes_nothing(desk, page, monkeypatch):
+    Tips.load(desk.tips_file).used(10, "A1")
+
+    def held(self, slot):
+        raise PermissionError("in use")
+    monkeypatch.setattr(Tips, "new_rack", held)
+    status, told = page.post("/new_rack", slot="10")
+    assert status == 409 and told["field"] == "tips" and "Nothing has changed" in told["error"]
+    assert page.post("/old_rack", slot="10")[0] == 409, "there is nothing to take back"
+
+
+def test_what_is_in_the_gel_in_words():
+    assert ranges(list(range(1, 17))) == "1 to 16" and ranges([5]) == "5" and ranges([17, 19, 21, 23]) == "17 to 23, only odd numbers"
+    assert ranges([*range(1, 18), 19, 21, 23]) == "1 to 16 and 17 to 23, only odd numbers"
+    assert ranges([18, 20, 22, 24, 49, 50]) == "18 to 24, only even numbers and 49 to 50"
+    strip = {"wells": [[1, 1, n] for n in range(1, 17)], "ladders": [[1, 1], [1, 2]]}
+    half = {"wells": [[1, 1, n] for n in (17, 19, 21, 23)], "ladders": []}
+    assert in_words(strip, half, 2) == "In the gel: all ladders and samples 1 to 16. Not sure: samples 17 to 23, only odd numbers."
+    assert in_words({"wells": [], "ladders": []}, {"wells": [], "ladders": [[1, 2]]}, 2) == "Not sure: the ladder of gel 1, line 2."
+    assert in_words({"wells": [], "ladders": []}, {"wells": [], "ladders": []}, 2) == ""

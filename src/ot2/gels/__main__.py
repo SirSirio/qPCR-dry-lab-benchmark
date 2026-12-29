@@ -45,11 +45,13 @@ async def show(gels: Gels, choices) -> None:
 
 
 def run(arguments: list[str] | None = None) -> int:
-    gels = Gels(Tips.load(MEMORY))
+    gels = Gels()
     parser = argparse.ArgumentParser(prog="python -m src.ot2.gels", description="Shows the plan of a gel run and tries it out on paper.")
     gels.options(parser)
+    wanted = parser.parse_args(arguments)
     try:
-        choices = gels.choose(parser.parse_args(arguments))
+        gels.tips = Tips.load(MEMORY)
+        choices = gels.choose(wanted)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2

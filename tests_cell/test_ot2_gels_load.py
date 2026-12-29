@@ -5,15 +5,21 @@ The rule is worked out here a second time, from the numbers engraved on the rack
 
 import asyncio
 import collections
+import dataclasses
+import random
 
 import pytest
-from pylabrobot.opentrons import OT2_8ChannelPipette
+from pylabrobot.opentrons import OT2_8ChannelPipette, OpentronsError
 from pylabrobot.resources import set_tip_tracking, set_volume_tracking
+from pylabrobot.resources.errors import NoTipError
 
 from src.ot2.gels.in_lab import Gels
-from src.ot2.gels.load import main
-from src.ot2.gels.plan import Choices
+from src.ot2.gels.load import main, set_overlap_for_check, take_out_used_tips
+from src.ot2.gels.plan import Choices, make_plan
+from src.ot2.gels.setup_check import pick_up_problems
+from src.ot2.gels.table import Table
 from src.ot2.gels.tips import Tips
+from src.ot2.lab import remember_places
 from src.ot2.protocol.recorder import recorded_ot2
 from src.ot2.protocol.setup_check import NotReady
 
@@ -44,11 +50,11 @@ def well_at(x, y):
     """(gel, line, number) of a well, 25 for the ladder. The first well of a line is 11.5 mm from the front, the others 4.5 mm apart."""
     for gel, slot_x in ((1, 0), (2, SLOT_2)):
         for line, line_x in ((1, 9.25), (2, 66.25)):
-            if abs(x - slot_x - line_x) < 0.1:
-                if abs(y - 118.5) < 0.1:
+            if abs(x - slot_x - line_x) < 0.01:
+                if abs(y - 118.5) < 0.01:
                     return gel, line, 25
                 number = (y - 11.5) / 4.5 + 1
-                assert abs(number - round(number)) < 0.02 and 1 <= round(number) <= 24, (x, y)
+                assert abs(number - round(number)) < 0.002 and 1 <= round(number) <= 24, (x, y)
                 return gel, line, round(number)
     return None
 
@@ -140,7 +146,7 @@ BOTH = {"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_2", "2-2": "none"}
 
 
 @pytest.mark.parametrize("choices", [Choices(strips=n) for n in range(2, 13)] + [
-    Choices(strips=12, buffer="in_samples"), Choices(ladders=BOTH), Choices(strips=9, ladders=BOTH, in_tube=30, to_load=9.5), Choices(strips=12, in_tube=63, to_load=19),
+    Choices(strips=12, buffer="in_samples"), Choices(ladders=BOTH), Choices(strips=9, ladders=BOTH, in_tube=30, to_load=9.5), Choices(strips=12, in_tube=61, to_load=19),
     Choices(in_tube=5, to_load=6), Choices(strips=5, in_tube=2, to_load=1)], ids=lambda c: f"{c.strips}-{c.buffer}-{c.in_tube:g}-{c.to_load:g}")
 async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
     steps, plan, *_ = await run(choices)
@@ -170,6 +176,30 @@ async def test_the_tips_leave_the_gel_slowly(quick):
     for number in into:
         (_, x, y, z, *_), lift = steps[number - 1], steps[number + 1]
         assert lift == ["move", x, y, pytest.approx(z + 10), 5, "direct"]
+
+
+@pytest.mark.parametrize("buffer", ["mix", "in_samples"])
+async def test_every_move_of_the_plunger_for_one_strip(buffer, quick):
+    """1 µL of air far above, buffer, 5 times up and down in the samples, draw, slowly into the gel. The air stays in the tip."""
+    steps, plan, *_ = await run(Choices(strips=2, buffer=buffer, ladders={}))
+    begin = max(number for number, step in enumerate(steps) if step[0] == "pick_up")
+    strip, at, done = steps[begin:], None, []
+    for what, *values in strip:
+        if what == "move":
+            at = values[:3]
+        elif what in ("aspirate", "dispense"):
+            place = "air" if at[2] > 60 else tube_at(*at[:2]) if at[1] > 130 else well_at(*at[:2])
+            done.append((what, round(values[0], 6), place))
+    buffer_and_mixing = [("aspirate", 2, "buffer strip 7"), ("dispense", 2, 16)] + [("aspirate", 7.2, 16), ("dispense", 7.2, 16)] * 5
+    assert done == [("aspirate", 1, "air")] + buffer_and_mixing * (buffer == "mix") + [("aspirate", 6, 16), ("dispense", 6, (1, 1, 16))]
+    moves = [step for step in strip if step[0] == "move"]
+    assert len(moves) == (5 if buffer == "mix" else 4) + 1      # air, buffer, samples, gel, slowly up, and empty up from the trash: mixing never leaves the tube
+
+
+async def test_the_air_can_be_given_after_the_sample_for_a_try(quick, monkeypatch):
+    monkeypatch.setattr("src.ot2.gels.load.AIR_INTO_THE_GEL", 1.0)
+    steps, *_ = await run(Choices(strips=2, ladders={}))
+    assert [step[1] for step in steps if step[0] == "dispense" and step[2] == 1.0] == [7, 7]
 
 
 async def test_over_the_tube_of_buffer_the_empty_nozzles_stay_above_the_other_tubes(quick):
@@ -210,16 +240,188 @@ async def test_a_stopped_run_remembers_its_tips(quick, tmp_path):
     assert after[:8] == [f"{row}4" for row in "ABCDEFGH"] and "A3" in after         # the back half of column 3 is still good
 
 
-async def test_tips_that_pylabrobot_refuses_are_not_counted(monkeypatch):
-    def refuse(*_):
-        raise ValueError("something stands there")
-    monkeypatch.setattr(OT2_8ChannelPipette, "_check_tip_pickup", refuse)
+@pytest.mark.parametrize("refusal", [ValueError("something stands there"), RuntimeError("something hangs there"), NoTipError("nothing is there")])
+async def test_tips_that_pylabrobot_refuses_are_not_counted(monkeypatch, quick, refusal):
+    async def refuse(*_, **__):
+        raise refusal
+    monkeypatch.setattr(OT2_8ChannelPipette, "_pick_up_tips", refuse)
     gels = Gels()
     deck = gels.deck(Choices())
     robot, recorder = await recorded_ot2(deck)
-    with pytest.raises(ValueError, match="something stands there"):
+    with pytest.raises(type(refusal), match="there"):
         await main(robot, deck, gels.plan(Choices()), gels.tips, say=lambda text: None)
     assert gels.tips.gone(11) == [] and [step[0] for step in recorder.steps] == ["home"]
+
+
+async def test_tips_count_as_used_if_the_robot_itself_has_failed(monkeypatch, quick):
+    """Then nobody knows whether they hang on the pipette."""
+    async def fail(*_, **__):
+        raise OpentronsError("the motor has stalled")
+    monkeypatch.setattr(OT2_8ChannelPipette, "_pick_up_tips", fail)
+    gels = Gels()
+    deck = gels.deck(Choices())
+    robot, _ = await recorded_ot2(deck)
+    with pytest.raises(OpentronsError):
+        await main(robot, deck, gels.plan(Choices()), gels.tips, say=lambda text: None)
+    assert gels.tips.gone(11) == ["H12"]
+
+
+async def test_a_plan_with_tips_that_another_run_has_used_since_does_not_begin(quick, tmp_path):
+    choices, file = Choices(strips=2), tmp_path / "tips.json"
+    first, second = Tips.load(file), Tips.load(file)
+    old = make_plan(choices, second)
+    for tips, plan in ((first, make_plan(choices, first)), (second, old)):
+        deck = Gels().deck(choices)
+        robot, recorder = await recorded_ot2(deck)
+        if tips is second:
+            with pytest.raises(NotReady, match="no tip at H12, G12, but the plan takes them. Another run may have used them"):
+                await main(robot, deck, plan, tips, say=lambda text: None)
+            assert recorder.steps == []
+        else:
+            await main(robot, deck, plan, tips, say=lambda text: None)
+
+
+async def test_tips_that_a_stopped_run_has_left_on_the_pipette(quick):
+    choices, gels = Choices(strips=2), Gels()
+    deck, steps = gels.deck(choices), []
+
+    async def on_step(step):
+        steps.append(step)
+        if len([one for one in steps if one[0] == "dispense" and one[2] == 1.0]) == 2 and "stopped" not in steps:
+            steps.append("stopped")
+            raise asyncio.CancelledError
+    robot, _ = await recorded_ot2(deck, on_step)
+    with pytest.raises(asyncio.CancelledError):
+        await main(robot, deck, gels.plan(choices), gels.tips, say=lambda text: None)
+    before, gone = len(steps), gels.tips.gone(11)
+    with pytest.raises(NotReady, match="still on the pipette. Throw them away first") as stop:
+        await main(robot, deck, gels.plan(choices), gels.tips, say=lambda text: None)
+    assert len(steps) == before and gels.tips.gone(11) == gone
+    await robot.home()                                      # as the sentence says
+    await robot.left_pipette.discard_tips(allow_nonzero_volume=True)
+    with pytest.raises(NotReady) as stop:
+        await main(robot, deck, gels.plan(choices), gels.tips, say=lambda text: None)
+    assert "Throw them away" not in str(stop.value) and "In strip 1 there must be at least 10 µL, and 6 µL are there." in str(stop.value)
+
+
+async def test_a_memory_that_cannot_be_written_does_not_end_the_run(quick, tmp_path, monkeypatch):
+    monkeypatch.setattr("src.ot2.gels.tips.PATIENCE", 0)
+    gels, said = Gels(Tips.load(tmp_path / "tips.json")), []
+
+    def replace(*_):
+        raise PermissionError("in use")
+    monkeypatch.setattr("os.replace", replace)
+    choices = Choices(strips=2, buffer="in_samples", ladders={})
+    deck = gels.deck(choices)
+    robot, _ = await recorded_ot2(deck)
+    await main(robot, deck, gels.plan(choices), gels.tips, said.append)
+    assert said[-2] == "Done. The gels are loaded." and "These tips are used, too: slot 10: A1, A2, B1" in said[-1]
+
+
+# ---- one rack, many runs, and PyLabRobot's own checks are on
+
+def series_of_runs(columns=12):
+    """Every way to use up a rack: (2, 2, 2, ...), (3, 9), (12,) ..."""
+    yield ()
+    for strips in range(2, columns + 1):
+        for more in series_of_runs(columns - strips):
+            yield strips, *more
+
+
+class OneDeck:
+    """Everything stands on it, and it is used by all runs, as in the laboratory. New racks only when they are asked for."""
+
+    def __init__(self):
+        everything = Choices(strips=12, ladders={"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_1", "2-2": "ladder_2"})
+        self.deck, self.tips = Gels().deck(everything), Tips()
+        remember_places(self.deck)
+        self.full = {spot: spot.tip for slot in (9, 10) for spot in self.deck.slots[slot].get_all_items()}
+
+    def new_racks(self):
+        for spot, tip in self.full.items():
+            if not spot.tip:
+                spot.assign_tip(tip)
+            tip.fitting_depth = 8.25                        # as the drawn rack has it
+        self.tips = Tips()
+
+
+async def test_no_pick_up_is_refused_in_any_series_of_runs_from_one_rack():
+    """The first version stopped in the middle of the third run of 4, 4, 4: PyLabRobot refused the front half of column 12."""
+    one = OneDeck()
+    robot, _ = await recorded_ot2(one.deck)
+    table, seen = Table(one.deck), set()
+    for series in series_of_runs():
+        one.new_racks()
+        for strips in series:
+            plan = make_plan(Choices(strips=strips), one.tips)
+            assert plan.ready
+            if (state := (strips, tuple(one.tips.gone(10)))) not in seen:
+                seen.add(state)
+                take_out_used_tips(one.deck, one.tips)
+                set_overlap_for_check(one.deck)
+                assert pick_up_problems(robot, plan, table) == [], series
+            for step in plan.steps:
+                one.tips.used(step.slot, *step.tips)
+    assert len(seen) > 50
+
+
+async def test_no_single_tip_is_refused():
+    """All 96 of slot 11, one after the other."""
+    one, picks = OneDeck(), 0
+    robot, _ = await recorded_ot2(one.deck)
+    while (plan := make_plan(Choices(strips=2), one.tips)).ready:
+        plan = dataclasses.replace(plan, steps=[step for step in plan.steps if step.slot == 11])
+        take_out_used_tips(one.deck, one.tips)
+        set_overlap_for_check(one.deck)
+        assert pick_up_problems(robot, plan, Table(one.deck)) == []
+        for step in plan.steps:
+            one.tips.used(11, *step.tips)
+            picks += 1
+    assert picks == 96
+
+
+async def test_what_pylabrobot_would_refuse_is_said_before_the_robot_moves(monkeypatch):
+    monkeypatch.setattr("src.ot2.gels.load.set_overlap_for_check", lambda deck: None)
+    gone = {f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 9)}
+    steps = []
+
+    async def on_step(step):
+        steps.append(step)
+    with pytest.raises(NotReady, match=r"refuses the pick up of step 8, slot 10, E12 to H12: .*eppendorf_LB.*Put a new rack there"):
+        await run(Choices(strips=4), Tips({10: gone}), on_step=on_step)
+    assert steps == []
+
+
+@pytest.mark.parametrize("seed", range(6))
+async def test_random_runs_some_of_them_stopped_use_each_tip_once(seed):
+    """The whole run each time, with everything that PyLabRobot checks. A new rack only when the plan asks for one."""
+    set_volume_tracking(False)                              # the same tubes serve many runs here
+    chance, one, taken, whole = random.Random(seed), OneDeck(), [], 0
+    for _ in range(9):
+        choices = Choices(strips=chance.randint(2, 7), buffer=chance.choice(["mix", "in_samples"]),
+                          ladders={line: chance.choice(["none", "ladder_1", "ladder_2"]) for line in ("1-1", "1-2", "2-1", "2-2")})
+        plan = make_plan(choices, one.tips)
+        if not plan.ready:
+            assert {message.field for message in plan.messages} == {"tips"}
+            one.new_racks()
+            taken, plan = [], make_plan(choices, one.tips)
+        stop_at, picks = chance.choice([None, None, chance.randint(1, len(plan.steps))]), 0
+
+        async def on_step(step):
+            nonlocal picks
+            if step[0] == "pick_up":
+                picks += 1
+                taken.extend((round(step[1], 1), round(step[2] - 9 * k, 1)) for k in range(len(plan.steps[picks - 1].tips)))
+                if picks == stop_at:
+                    raise asyncio.CancelledError
+        robot, _ = await recorded_ot2(one.deck, on_step)
+        try:
+            await main(robot, one.deck, plan, one.tips, say=lambda text: None)
+            whole += 1
+        except asyncio.CancelledError:
+            assert stop_at
+        assert len(set(taken)) == len(taken) == len(one.tips.gone(10)) + len(one.tips.gone(11))
+    assert whole >= 3
 
 
 async def test_each_step_is_said(quick):
@@ -241,7 +443,7 @@ def less(name, volume):
     (without("PCR_strip_4"), "Not on the deck, but the plan needs it: PCR_strip_4."), (without("gel1_adapter"), "the plan needs it: gel1."),
     (without("eppendorf_LB"), "the plan needs it: eppendorf_LB."), (without("tiprack_20_main"), "no tip rack in slot 10"),
     (without("eppendorf_ladder_1"), "eppendorf_ladder_1"),
-    (less("eppendorf_LB", 200), "In the tube of loading buffer there must be at least 272 µL, and 200 µL are there."),
+    (less("eppendorf_LB", 200), "In the tube of loading buffer there must be at least 312 µL, and 200 µL are there."),
     (less("eppendorf_ladder_1", 11), "In ladder 1 there must be at least 12 µL"),
     (lambda deck: deck.get_resource("PCR_strip_2").get_item("C1").tracker.set_volume(9), "In strip 2 there must be at least 10 µL, and 9 µL are there."),
     (lambda deck: deck.get_resource("gel1_right_lane1").get_item("H1").tracker.set_volume(5), "in the wells of line 2 of gel 1 already. Put a new gel there."),

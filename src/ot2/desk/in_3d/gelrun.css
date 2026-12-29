@@ -1,0 +1,63 @@
+/* The 3D page of a gel run. The colours are those of the page that prepares it (desk/page/page.css). */
+body.gel-run {
+  --lab-text: #14212e; --lab-text-2: #33424f; --lab-text-3: #4a5a6a; --lab-panel: #f8fafc; --lab-card: #fff; --lab-border: #dbe2ea; --lab-border-2: #cfd8e1;
+  --lab-accent: #1b4a8a; --lab-select: #dce8f7; --lab-ok: #1d6a42; --lab-over: #eef2f6;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+body.gel-run[data-theme="dark"] {
+  --lab-text: #e4ebf2; --lab-text-2: #c5d0da; --lab-text-3: #a2b0be; --lab-panel: #18212a; --lab-card: #1d2731; --lab-border: #2c3945; --lab-border-2: #3a4957;
+  --lab-accent: #7fb0f0; --lab-select: #20364e; --lab-ok: #6fc596; --lab-warn: #f0c56d; --lab-fail: #ffa096; --lab-over: #263340; color-scheme: dark;
+}
+
+/* ---- PyLabRobot's own tools: behind "More" */
+body.gel-run:not(.gel-more) :is(#toolbar-left-toggle, #toolbar-right-toggle, .navbar-divider, #source-filename, #navbar-device-tools, .status-box, #toolbar-left, #toolbar, #sidepanel,
+  #zoom-controls, #scale-bar) { display: none !important; }
+
+/* ---- the bar at the top */
+.gel-run nav.navbar { height: 56px; border-bottom: 1px solid var(--lab-border-2); background: var(--lab-panel); }
+.gel-run .navbar-brand { flex: none; flex-direction: column; align-items: flex-start; gap: 1px; margin: 0 0 0 16px; width: 116px; color: var(--lab-text); font-size: 17px; font-weight: 650; line-height: 1.15; }
+.gel-run .navbar-brand small { font-size: 12px; font-weight: 500; color: var(--lab-text-3); }
+.gel-run #lab-run { flex: 1 1 auto; margin: 0 6px 0 8px; }
+.gel-run .lab-btn { border-radius: 8px; height: 34px; }
+.gel-run .lab-btn:hover:not([aria-disabled="true"]) { background: var(--lab-over); }
+.gel-run .lab-btn-primary { border-color: transparent; background: #1b4a8a; color: #f6faff; }
+.gel-run .lab-btn-primary:hover:not([aria-disabled="true"]) { background: #153c72; }
+.gel-run .lab-current { flex: 1 1 auto; margin-left: 12px; padding-left: 14px; border-left: 1px solid var(--lab-border); }
+.gel-run .lab-current .lab-readout-value { font-size: 15px; font-weight: 600; }
+.gel-run .lab-pill { background: var(--lab-over); }
+.gel-run #gel-more { margin: 0 14px 0 0; }
+.gel-run #gel-more[aria-expanded="true"] { background: var(--lab-select); }
+.gel-run .lab-speed select { border-radius: 8px; color: var(--lab-text); }
+
+/* ---- the gel map */
+#gel-map {
+  position: absolute; right: 14px; bottom: 14px; z-index: 6; width: calc(110px + var(--gels) * 106px); padding: 8px 10px 10px; border: 1px solid var(--lab-border-2); border-radius: 12px;
+  background: var(--lab-panel); color: var(--lab-text); box-shadow: 0 2px 14px rgb(15 25 40 / 18%); font-size: 12.5px;
+}
+#gel-map header { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; white-space: nowrap; }
+#gel-map header span { color: var(--lab-text-3); font-variant-numeric: tabular-nums; }
+#gel-map > div { --now: #fff; --empty: #7fa9bd; }
+.gel-run[data-theme="dark"] #gel-map > div { --now: #101820; --empty: #4f7f95; }
+.gel-run.gel-more #gel-map { bottom: 136px; }
+#gel-map button { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+#gel-map button::after { content: ""; display: inline-block; margin-left: 7px; border: 4px solid transparent; border-top-color: currentColor; transform: translateY(3px); }
+#gel-map button:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
+#gel-map.folded { width: 150px; padding-bottom: 8px; }
+#gel-map.folded button::after { border-color: transparent; border-bottom-color: currentColor; transform: translateY(-2px); }
+#gel-map.folded header { margin: 0; }
+#gel-map.folded > div { display: none; }
+@media (max-height: 520px) { #gel-map > div { display: none; } #gel-map { width: 150px; } }
+@media (max-width: 1100px) { .gel-run #plr-look-views { max-width: calc(100% - 176px - var(--gels, 1) * 160px - 60px); } }
+
+/* ---- dark: what has colours of its own */
+.gel-run[data-theme="dark"] :is(.uml-panel, .uml-panel.lab-info, #collisions, #collisions-remark, #plr-look-note, #hover-readout, .tool-panel, #sidepanel, #toolbar-left, #toolbar,
+  .toolbar-left-toggle, .toolbar-right-toggle) { background: var(--lab-panel); color: var(--lab-text); border-color: var(--lab-border-2); }
+.gel-run[data-theme="dark"] :is(#toolbar-left, #toolbar, .toolbar-left-toggle, .toolbar-right-toggle) { filter: invert(.9) hue-rotate(180deg); background: #dde1e5; }
+.gel-run[data-theme="dark"] #plr-look-views { background: var(--lab-border-2); border-color: var(--lab-border-2); }
+.gel-run[data-theme="dark"] #plr-look-views > * { background: var(--lab-panel); color: var(--lab-text); }
+.gel-run[data-theme="dark"] #plr-look-views > :is(:hover, [aria-pressed="true"]) { background: var(--lab-select); }
+.gel-run[data-theme="dark"] :is(.lab-step:hover, .lab-about pre) { background: var(--lab-over); }
+.gel-run[data-theme="dark"] .lab-note { background: #352a15; color: #f0c56d; }
+.gel-run[data-theme="dark"] #collisions button { background: var(--lab-card); color: var(--lab-text); border-color: var(--lab-border-2); }
+.gel-run[data-theme="dark"] #collisions .legend { color: var(--lab-text-3); }
+.gel-run[data-theme="dark"] #plr-look-preparing { background: #18212a; color: var(--lab-text-2); }

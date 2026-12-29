@@ -40,6 +40,7 @@ class Addon:
     folder: Path
     data: Dict[str, Callable[[], object]] = field(default_factory=dict)     # file name -> what the page gets when it asks for it
     order: Optional[Callable[[dict], object]] = None                        # gets what the page sends to "order"; its result is the answer
+    files: Dict[str, Path] = field(default_factory=dict)                    # file name -> where it lies, if not in `folder`
     # A file of PyLabRobot's page -> a text in it, and the new text; or several of such pairs.
     changes: Dict[str, Union[Tuple[str, str], Tuple[Tuple[str, str], ...]]] = field(default_factory=dict)
 
@@ -140,8 +141,8 @@ def _handler(front: Front) -> type:
             elif name in addon.data:
                 self.answer(200, json.dumps(addon.data[name]()).encode(), "application/json")
             else:
-                file = addon.folder / name
-                if file.resolve().parent == addon.folder.resolve() and file.suffix in (".js", ".css") and file.is_file():
+                file = addon.files.get(name, addon.folder / name)
+                if (name in addon.files or file.resolve().parent == addon.folder.resolve()) and file.suffix in (".js", ".css") and file.is_file():
                     self.answer(200, file.read_bytes(), mimetypes.types_map.get(file.suffix, "text/plain") + "; charset=utf-8")
                 else:
                     self.answer(404)

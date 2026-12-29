@@ -20,7 +20,7 @@ STRIP_HEIGHTS = (10.75, 11.35, 11.45)                       # z in the first, se
 BUFFER_STRIP = (3 * RACKS_APART + 6.46, 72.00, 11.20)
 TUBES_X = 3 * RACKS_APART + 20.95
 TUBES_Y = {"eppendorf_LB": 70.75, "eppendorf_ladder_1": 42.75, "eppendorf_ladder_2": 14.75}
-LADDER_HEIGHT = 10.5                                        # 2 mm over the floor: lower, the pipette would press on the open lids of the tubes
+LADDER_HEIGHT = 10.5                                        # 0.75 mm over the inside of the floor: lower, the pipette presses on open lids
 
 # With one tip on the back nozzle the other nozzles hang in front of it, 31 mm higher than the end of the tip. The rims of the 1.5 mL tubes are 47 mm
 # high. So over the tube of buffer the tip stays high: it draws from the upper part of the liquid, and no nozzle touches the ladder tubes in front.

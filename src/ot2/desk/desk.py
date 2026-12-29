@@ -19,6 +19,7 @@ from .runs import Gone, RobotProcess
 SLOTS = {str(slot): slot for slot in (STRIP_TIPS, SINGLE_TIPS)}
 LOOK = 0.25             # real seconds between two questions to the robot
 LIVE = ("starting", "ready", "running", "paused")
+OVER = ("finished", "stopped", "failed")
 TO_THE_PICTURE, TRIAL_FOR_A_STRIP = 6, 0.5          # real seconds from Start, about, on the owner's laptop
 
 
@@ -32,7 +33,7 @@ class Refused(Exception):
 
 @dataclass
 class Run:
-    """How the run goes, for the page. `state`: none, starting, ready, running, paused, finished, failed."""
+    """How the run goes, for the page. `state`: none, starting, ready, running, paused, finished, stopped, failed."""
     state: str = "none"
     text: str = ""
     choices: dict | None = None
@@ -42,6 +43,12 @@ class Run:
     seconds_left: float | None = None       # of the robot's time
     plan: dict | None = None        # what this run does, also when the tips and the choices on the page have changed since
     ended: str | None = None        # 2026-12-29T10:42
+    gel: dict | None = None         # what is in the gels for sure, and what is not sure: see loaded.py
+    done: int = 0                   # steps that are finished
+    unsure: int | None = None       # the number of the step that has begun and is not finished
+    simulated: bool = True
+    details: str | None = None      # of an error that has no words of ours: what Python said
+    slot: str | None = None         # a new tip rack in this slot would help
     begins_at: float = 0.0          # when the 3D picture will be there, about: `time.monotonic()`
     number: int = field(default_factory=itertools.count(1).__next__)
 
@@ -90,8 +97,12 @@ class Desk:
                 tips = Tips.load(self.tips_file)
                 other = next(one for one in SLOTS.values() if one != number)
                 tips.used(other, *(f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)))
-            self._racks_before[number] = tips.gone(number)
-            tips.new_rack(number)
+            before = tips.gone(number)
+            try:
+                tips.new_rack(number)
+            except PermissionError as error:
+                raise Refused(409, "Another program holds the memory of the tips just now. Nothing has changed: try it again.", "tips") from error
+            self._racks_before[number] = before
         return self.plan()
 
     def old_rack(self, slot: str) -> dict:
@@ -106,7 +117,7 @@ class Desk:
 
     # ---- the run
 
-    def start(self, words: dict[str, str]) -> dict:
+    def start(self, words: dict[str, str], theme: str = "light") -> dict:
         """Start means go. What is wrong with the choices is said here; what the trial run finds stands in `run`, a moment later."""
         with self._lock:
             self._no_run("A run goes on already.")
@@ -121,7 +132,7 @@ class Desk:
             wait = TO_THE_PICTURE + (0 if tried else TRIAL_FOR_A_STRIP * plan["choices"]["strips"])
             run = self._run = Run("starting", "The robot gets ready.", plan["choices"], of=len(plan["steps"]), plan=plan,
                                   begins_at=time.monotonic() + wait)
-        threading.Thread(target=self._go, args=(run, before), daemon=True, name="gel run").start()
+        threading.Thread(target=self._go, args=(run, before, theme), daemon=True, name="gel run").start()
         return {"ok": True, "run": run.as_data()}
 
     def stop(self) -> dict:
@@ -155,7 +166,7 @@ class Desk:
 
     # ---- in a thread of its own, one for each run
 
-    def _go(self, run: Run, before) -> None:
+    def _go(self, run: Run, before, theme: str) -> None:
         robot = None
         try:
             if before:
@@ -164,7 +175,7 @@ class Desk:
             with self._lock:
                 self._robot = robot
             self.say(f"A run begins: {run.choices['strips']} strips.")
-            self._take(run, robot.ask("go", choices=run.choices))
+            self._take(run, robot.ask("go", choices=run.choices, theme=theme))
             while run.state in LIVE and not self._closed.wait(LOOK):
                 self._take(run, robot.ask("how"))
         except Gone:
@@ -186,10 +197,11 @@ class Desk:
 
     def _take(self, run: Run, told: dict) -> None:
         """What the robot said last. Nobody reads a half of it: the page gets a copy, and one that is a moment old does no harm."""
-        over = told["state"] != run.state and told["state"] in ("finished", "failed", "none")
+        over = told["state"] != run.state and told["state"] in OVER
         if over:
             run.ended = clock_now()                         # first, so that nobody sees an end without its time
-        run.text, run.viewer, run.step, run.seconds_left, run.state = (told[name] for name in ("text", "viewer", "step", "seconds_left", "state"))
+        for name in ("text", "viewer", "step", "seconds_left", "gel", "done", "unsure", "details", "slot", "state"):      # the state last: it says that the rest is there
+            setattr(run, name, told[name])
         if over:
             self.say(run.text)
 

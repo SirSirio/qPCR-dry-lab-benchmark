@@ -40,18 +40,22 @@ const WORDS = {
   real_title: "So fast lab time really runs just now. The arm's program needs time for every move, so above about 5 times it cannot follow.",
   time_title: "Lab time counts from the moment when the machines are switched on. They need some seconds until your experiment can begin.",
   list_title: "Your file was tried out once, without the machines, to make this list.",
+  time_label: "Lab time",
+  hint_end: "Going back is not possible. Ctrl-C in the terminal ends the run.",
+  gone: "This run is over, and its program has ended.",
   hint: "Click a machine: what it is, and what it does now.",
   trouble: "Will fail, see below",
   warning: "Done, with a remark",
   home: "New run",
+  home_done: "New run", // after its end
   leave_title: "Stop this run?",
   leave_text: "The robot stops where it is, and this run cannot go on later.",
+  leave_early: "The robot stops, and this run cannot go on later.", // before the first real step
   leave_no: "No, go on",
   leave_yes: "Stop this run",
   light: "Done, light touch", // a step with `notes`: something that is worth a look, and no warning
 };
 const say = (key) => run?.words?.[key] ?? WORDS[key];
-const GONE = "This run is over, and its program has ended.";
 const STARTS_AGAIN = "The lab starts once more. This page shows it as soon as it stands.";
 const START_MS = 90000; // so long we wait for it
 const ICON_PLAY = "M7 4.5v15l12-7.5z";
@@ -79,7 +83,7 @@ const bar = made(`
     <label class="lab-speed" title="${AUTO_TITLE}"><span>Speed</span> <select id="lab-speed" aria-label="Speed, times real time">${SPEEDS.map((v) => `<option value="${v}">${speedName(v)}</option>`).join("")}</select></label>
     <span id="lab-real" class="lab-real lab-mono" ></span>
     <span class="lab-readout lab-current"><span class="lab-readout-label" id="lab-current-label">Step</span><span id="lab-current" class="lab-readout-value"></span><span id="lab-doing" class="lab-doing" hidden></span></span>
-    <span class="lab-readout"><span class="lab-readout-label">Lab time</span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
+    <span class="lab-readout"><span class="lab-readout-label" id="lab-time-label"></span><span id="lab-time" class="lab-readout-value lab-mono">0:00:00</span></span>
     <span id="lab-state" class="lab-pill"><span class="lab-dot" aria-hidden="true"></span><span></span></span>
     <button id="lab-home" class="lab-btn" type="button" hidden></button>
   </div>`);
@@ -101,7 +105,7 @@ const panel = made(`
     <details id="lab-table" class="lab-table" open hidden><summary>What is where now</summary><div></div></details>
     <ol id="lab-steps" class="lab-steps"></ol>
     <p id="lab-tips" class="lab-tips" hidden></p>
-    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br><span id="lab-hint-click"></span><br>Going back is not possible. Ctrl-C in the terminal ends the run.</p>
+    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br><span id="lab-hint-click"></span><br><span id="lab-hint-end"></span></p>
   </aside>`);
 const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
 document.body.classList.add("lab-panel", "lab-list-open");
@@ -170,7 +174,8 @@ function drawBar() {
   const home = $("lab-home");
   home.hidden = !run.home;
   home.classList.toggle("lab-btn-primary", !live); // then it is the next thing to do
-  if (home.textContent !== say("home")) home.textContent = say("home");
+  const goes = say(run.run === "finished" ? "home_done" : "home");
+  if (home.textContent !== goes) home.textContent = goes;
   play.querySelector("path").setAttribute("d", going ? ICON_PAUSE : ICON_PLAY);
   allow(play, (live || over) && !preparing());
   allow(step, live && !preparing() && run.run !== "stepping");
@@ -188,6 +193,8 @@ function drawBar() {
   $("lab-time").textContent = clock(run.time ?? 0);
   $("lab-time").title = say("time_title");
   $("lab-hint-click").textContent = say("hint");
+  $("lab-hint-end").textContent = say("hint_end");
+  $("lab-time-label").textContent = say("time_label");
   $("lab-state").dataset.state = run.run;
   const target = going ? run.steps.findIndex((s) => s.target) : -1;
   $("lab-state").lastElementChild.textContent = preparing() ? "Preparing" : target >= 0 ? `To step ${numberOf(target)}` : (STATE[run.run] ?? run.run);
@@ -201,7 +208,7 @@ function drawBar() {
 
 // Why the run ended, or stopped somewhere else than it was told. The first line is the sentence, the others help.
 function drawMessage() {
-  const text = run.run === "silent" ? say("silent") : run.run === "again" ? STARTS_AGAIN : run.run === "gone" ? [run.message, GONE].filter(Boolean).join("\n") : run.message;
+  const text = run.run === "silent" ? say("silent") : run.run === "again" ? STARTS_AGAIN : run.run === "gone" ? [run.message, say("gone")].filter(Boolean).join("\n") : run.message;
   if (text === told) return false;
   told = text;
   message.hidden = !text;
@@ -365,6 +372,7 @@ step.addEventListener("click", pressStep);
 $("lab-home").addEventListener("click", () => {
   if (play.hidden) return location.assign(run.home); // the run is over
   for (const [where, word] of [["h2", "title"], ["p", "text"], ["[value=stay]", "no"], ["[value=leave]", "yes"]]) leaving.querySelector(where).textContent = say(`leave_${word}`);
+  if (!run.steps.some((s, k) => numberOf(k) > 0 && s.begin !== null)) leaving.querySelector("p").textContent = say("leave_early");
   leaving.returnValue = "stay";
   leaving.showModal();
 });

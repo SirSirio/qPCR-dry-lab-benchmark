@@ -14,10 +14,16 @@ import urllib.request
 
 import pytest
 
-from src.ot2.desk.robot import Robot
-from src.ot2.gels import table
+from src.ot2.desk import robot as robot_module
+from src.ot2.desk.robot import Robot, first_trouble
+from src.ot2.gels import load, table
+from src.ot2.gels.in_lab import Gels, page_colours
 from src.ot2.gels.plan import Choices
 from src.ot2.gels.tips import Tips
+from src.ot2.lab import rehearse
+from src.ot2.protocol.pipetting import Pipetting
+from src.ot2.protocol.setup_check import NotReady
+from src.ot2.show import _hex
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LIMIT = 60          # real seconds
@@ -97,7 +103,7 @@ def test_two_runs_one_after_the_other(program, tmp_path):
     lab = program.start(**choices)
     state = program.ask("run/state.json", url=lab)
     assert state["begins"] and state["home"] == f"{program.url}/?key={program.key}" and state["words"]["home"] == "New gel run"
-    assert [step["text"] for step in state["steps"][1:]] == [step["text"] for step in plan["steps"]], "the 3D lab does what the page has shown"
+    assert [step["text"] for step in state["steps"][1:]] == [step["short"] for step in plan["steps"]], "the 3D lab does what the page has shown"
     there = json.loads(urllib.request.urlopen(f"{lab}/run/about.json", timeout=10).read())
     titles = [one["title"] for one in there.values()]
     assert "Gel 1, line 1, well 2: sample 2" in titles and "Strip 2, sample 16" in titles, "a click on a tube or a well says whose it is"
@@ -129,7 +135,8 @@ def test_a_run_that_is_left_in_the_middle(program):
     except (urllib.error.URLError, ConnectionError):
         pass                                                        # its process may be gone before the answer
     run = program.ask("run.json")
-    assert run["state"] == "none" and "stopped in step 1" in run["text"], "who comes back sees it at once"
+    assert run["state"] == "stopped" and "stopped in step 1" in run["text"], "who comes back sees it at once"
+    assert run["gel"]["text"] == "" and (run["done"], run["unsure"]) == (0, 1) and run["simulated"] and run["plan"]["choices"]["strips"] == 2 and run["ended"]
     assert program.tips().gone(11) == ["H12"] and program.tips().gone(10) == []
     assert program.start(strips=2)
 
@@ -149,6 +156,93 @@ def test_what_the_trial_run_finds_comes_before_anything_opens(tmp_path, monkeypa
     said = asyncio.run(go())
     assert said["state"] == "failed" and said["viewer"] is None and "has not begun" in said["text"] and "into gel 1" in said["text"], said
     assert not (tmp_path / "tips.json").exists()
+
+
+def test_a_well_that_runs_over_was_warned_of_and_does_not_stop_the_start():
+    """12 uL into a well: the plan warns, the person starts all the same. Anything else that the trial run finds still stops it."""
+    protocol, choices = Gels(), Choices(strips=2, in_tube=20, to_load=12)
+    assert protocol.plan(choices).ready
+    done = asyncio.run(rehearse(protocol, choices))
+    assert "the rest runs over the gel" in done.wrong[0]
+    assert first_trouble(protocol, choices, done) == ""
+    assert "runs over" in first_trouble(protocol, Choices(strips=2), done), "nobody was warned of it"
+    done.wrong.append("The liquid of 8 tips is lost")
+    assert first_trouble(protocol, choices, done) == "The liquid of 8 tips is lost."
+    done.broken, done.error = "KeyError: 'x'", KeyError("x")
+    assert first_trouble(protocol, choices, done) == "", "words of Python are no answer for a person: see the next test"
+    done.broken, done.error = "Put strip 2 into slot 7.", NotReady("Put strip 2 into slot 7.")
+    assert first_trouble(protocol, choices, done) == "Put strip 2 into slot 7."
+
+
+def until(robot: Robot, *states: str):
+    async def look() -> dict:
+        end = time.monotonic() + LIMIT
+        while (said := await robot.handle({"op": "how", "token": "t"}, {}))["state"] not in states:
+            assert time.monotonic() < end, said
+            await asyncio.sleep(0.05)
+        return said
+    return look()
+
+
+@pytest.mark.parametrize("column, slot", [(1, "10"), (5, None)])
+def test_an_error_without_words_of_ours_says_whether_a_new_rack_helps(tmp_path, monkeypatch, column, slot):
+    """With `column` 1 the run only works with a new rack, with 5 never."""
+    plain = Pipetting.pick_up_tip
+
+    async def pick_up_tip(pipetting, spots):
+        if spots[0].parent.name == "tiprack_20_main" and spots[0].get_identifier() != f"A{column}":
+            raise RuntimeError("Eight-channel pickup footprint overlaps resource 'eppendorf_LB'")
+        await plain(pipetting, spots)
+    monkeypatch.setattr(Pipetting, "pick_up_tip", pick_up_tip)
+    monkeypatch.setattr(load, "load_samples", one_strip_only(load.load_samples))
+    Tips.load(tmp_path / "tips.json").used(10, "A1", "B1")
+
+    async def go() -> dict:
+        robot = Robot({"token": "t", "tips": str(tmp_path / "tips.json"), "home": ""})
+        await robot.handle({"op": "go", "token": "t", "choices": vars(Choices(strips=2))}, {})
+        return await until(robot, "failed", "ready")
+    said = asyncio.run(go())
+    assert said["state"] == "failed" and "footprint" not in said["text"] and "footprint" in said["details"] and said["slot"] == slot
+    assert ("Put a new rack into slot 10." in said["text"]) == (slot == "10")
+    assert Tips.load(tmp_path / "tips.json").gone(10) == ["A1", "B1"], "it was only tried"
+
+
+def one_strip_only(plain):
+    async def load_samples(work, step) -> None:
+        if step.strip == 1:
+            await plain(work, step)
+    return load_samples
+
+
+def test_the_3d_page_of_a_gel_run(tmp_path, monkeypatch):
+    """Nobody opens it, so the robot begins by itself after a while. Its page has the title, the colours and the gel map of the page before."""
+    monkeypatch.setattr(robot_module, "ALONE", 0.3)
+
+    async def go() -> None:
+        robot = Robot({"token": "t", "tips": str(tmp_path / "tips.json"), "home": "http://127.0.0.1:1/?key=x"})
+        await robot.handle({"op": "go", "token": "t", "choices": vars(Choices(strips=2)), "theme": "dark"}, {})
+        said = await until(robot, "running")
+        lab = said["viewer"].split("/#")[0]
+
+        def get(what: str):
+            text = urllib.request.urlopen(f"{lab}/{what}", timeout=20).read().decode()
+            return json.loads(text) if what.endswith(".json") else text
+        page = await asyncio.to_thread(get, "")
+        assert "<title>Gel run, simulated</title>" in page and 'class="gel-run" data-theme="dark"' in page
+        assert (await asyncio.to_thread(get, "gelrun/plan.json"))["choices"]["strips"] == 2
+        assert "export function gel(" in await asyncio.to_thread(get, "gelrun/draw.js")
+        colours = dict((name, layers[0][1]) for name, layers in await asyncio.to_thread(get, "liquids/now.json"))
+        assert colours["PCR_strip_1_A1"] == _hex(page_colours()["s1"]) != colours["PCR_strip_2_A1"], "as on the page"
+        robot._show.clock.set_speed(200)
+        while not (await until(robot, "running"))["gel"]["sure"]["ladders"]:
+            await asyncio.sleep(0.05)
+        said = await robot.handle({"op": "stop", "token": "t"}, {})
+        assert said["state"] == "stopped" and said["viewer"] is None and said["gel"]["text"].startswith("In the gel: ")
+    asyncio.run(go())
+
+
+def test_racks_that_the_run_does_not_need_do_not_stand_there():
+    assert Gels().deck(Choices(strips=6)).slots[7] is None and Gels().deck(Choices(strips=7)).slots[7] is not None
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="consoles and jobs of Windows")

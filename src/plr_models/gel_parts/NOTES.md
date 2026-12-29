@@ -56,8 +56,8 @@ end of the tip (0.9 wide) to the wall, at its height. Slots 2 and 8 have the sam
 | strip 4 | 46.82 | 1 | 15.47 | 15.46 | +0.01 |
 | three tubes | 115.03 | 3 | 20.98 | 20.95 | +0.03 |
 
-- Numbers that are equal to the hundredth are calculated, not found by hand on the robot. The real racks stand **31.94** apart: the blocks in the drawing do, a rack
-  is 31.93 wide, and in the timelapse (2.8 s) each seam between two racks stands on the middle of its block. **Where 31.35 comes from only the owner knows.**
+- The owner has found the 31.35 by trying on the robot (2026-12-28), and it worked. The real racks stand **31.94** apart: the blocks in the drawing do, a rack
+  is 31.93 wide, and in the timelapse (2.8 s) each seam between two racks stands on the middle of its block.
 - It worked all the same: at its rim a tube is 5.4 wide, so the tip goes in, slides down the cone and bends by up to 1.5.
 - Better x for the real robot, only a proposal, to be tried there: 6.46, 15.46, 38.40, 47.40, 70.34, 79.34, 102.28, 116.77.
 - z: the points of the tubes (8.20) are lower than the outside bottom of a tube (8.45). So at least 0.25 comes from the robot or from plastic that gives way. The

@@ -135,6 +135,7 @@ class Rehearsal:
     commands: list[list[str]] = field(default_factory=list)
     seconds: float = 0.0            # how long the real robot would need
     broken: str = ""                # why the protocol would stop, or nothing
+    error: Exception | None = None  # the same as Python has it, if it was no collision
     wrong: list[str] = field(default_factory=list)          # what would go another way than the program believes, though the robot goes on
     findings: list[dict] = field(default_factory=list)      # collisions and light touches, see clearance.py
     lab: Lab | None = None
@@ -155,11 +156,11 @@ async def rehearse(protocol, choices, check: bool = True, like: Lab | None = Non
     lab = Lab(protocol, choices, clock or NoClock(), check, like)
     if lab.watch:
         lab.watch.stop_at_collision = False
-    broken = ""
+    broken, trouble = "", None
     try:
         await lab.run()
     except Exception as error:
-        broken = str(error) or type(error).__name__
+        broken, trouble = str(error) or type(error).__name__, error
     done = [Planned(**{name: getattr(step, name) for name in Planned.__dataclass_fields__}) for step in lab.steps.all]
     findings = list(lab.watch.told) if lab.watch else []
     hits = {said["step"]: said["text"] for said in reversed(findings) if said["kind"] == "collision"}
@@ -167,7 +168,7 @@ async def rehearse(protocol, choices, check: bool = True, like: Lab | None = Non
         plan.trouble = broken if step.status == "failed" else hits.get(step.id) or next(iter(step.problems), "")
     if hits and not broken:                                 # the run itself will stop there
         broken = next(iter(said["text"] for said in findings if said["kind"] == "collision"))
-    return Rehearsal(done, [lab.steps.commands.get(step.id, []) for step in lab.steps.all], lab.clock.time, broken,
+    return Rehearsal(done, [lab.steps.commands.get(step.id, []) for step in lab.steps.all], lab.clock.time, broken, trouble,
                      lab.wrong if lab.wrong_before is None else lab.wrong_before, findings, lab)
 
 
