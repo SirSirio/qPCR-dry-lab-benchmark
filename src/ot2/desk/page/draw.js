@@ -119,9 +119,9 @@ export function gel(id, x, y, number, plan, { small = false } = {}) {
     if (first) out += lanes(line, "short", rect(-0.6, -wellAt(line, first.well)[1] - 1.45, 13, 2.9, 0.6, `well-lane there ${first.ladder}`, `data-lane="${number}-${line}-start"`));
     if (one?.ladder) out += lanes(line, "short", rect(-0.6, -LADDER_WELL - 0.8, 13, 1.6, 0.5, `well-lane there ${one.ladder}`, `data-lane="${number}-${line}"`));
   }
-  for (const one of wells) {
+  for (const one of wells) {                        // small: a ladder in place of a sample is a well like the others; the map in the 3D page finds it by data-sample
     const [dx, dy] = wellAt(one.line, one.well), wx = x + dx, wy = y - dy;
-    out += `<g class="${one.ladder ? `ladder-well ${one.ladder} there" data-ladder="${one.gel}-${one.line}-start" data-instead="${one.number}` : `well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}`}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
+    out += `<g class="${one.ladder && small ? `well ${one.ladder} there" data-sample="${one.number}` : one.ladder ? `ladder-well ${one.ladder} there" data-ladder="${one.gel}-${one.line}-start" data-instead="${one.number}` : `well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}`}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
       : rect(wx - 6, wy - 2.25, 37, 4.5, 0, "hand") + hollow(id, wx, wy, 3.1) + text(wx - 1.05, wy + 1.18, 3.4, "label", one.ladder ? "L" : one.number)) + "</g>";
   }
   for (const one of ladders) {

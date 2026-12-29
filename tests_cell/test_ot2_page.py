@@ -173,6 +173,14 @@ def test_a_ladder_at_the_left_end_takes_the_place_of_the_first_sample(page, desk
     assert "Ladder 1 in place of sample 1" in words and "Ladder 1 in place of sample 25" in words
 
 
+def test_the_small_gel_keeps_what_the_map_in_the_3d_page_looks_for(page, desk):
+    desk.choices["ladders_start"] = "ladder_1,none,none,none"
+    page.open(desk.server)                          # the deck map draws it small, too
+    assert page.ask("document.querySelectorAll('#deck-map .well[data-sample]').length") == 48
+    assert page.ask("document.querySelector('#deck-map .well[data-sample=\"1\"]').classList.contains('ladder_1')")
+    assert page.ask("[...document.querySelectorAll('#deck-map .ladder-well')].map((e) => e.dataset.ladder).join()") == "1-1,1-2"
+
+
 def test_the_order_of_loading_with_ladders_at_the_left_ends(page, desk):
     desk.choices["ladders_start"] = "ladder_1,ladder_2,none,none"
     page.open(desk.server)
