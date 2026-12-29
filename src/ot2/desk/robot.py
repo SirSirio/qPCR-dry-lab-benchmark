@@ -245,7 +245,8 @@ def _read_pictures(lab) -> None:
     """Every file that the 3D page will ask for, once. The first time after the computer was switched on, a disk and a virus scanner take seconds for
     that; so it happens while the person still looks at the page."""
     from pylabrobot import visualizer3D
-    folders = [pathlib.Path(visualizer3D.__file__).parent / "static", *(pathlib.Path(__file__).parents[2] / name for name in ("plr_look", "plr_collisions"))]
+    ours = pathlib.Path(__file__).parents[2]
+    folders = [pathlib.Path(visualizer3D.__file__).parent / "static", ours / "plr_look", ours / "plr_collisions", ours / "cell" / "screen" / "viewer"]
     files = {file for folder in folders for file in folder.rglob("*") if file.suffix in (".js", ".css", ".html", ".png")}
     things = [lab.world.model, *lab.world.model.get_all_children()]
     files |= {pathlib.Path(thing.mesh["path"]) for thing in things if getattr(thing, "mesh", None)}
