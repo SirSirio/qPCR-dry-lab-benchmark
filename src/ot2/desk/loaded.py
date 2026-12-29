@@ -18,18 +18,14 @@ def in_the_gels(lab, plan) -> dict:
     for step, real in zip(plan.steps, steps):
         if real.begin is None:
             break
-        if step.kind == "ladder" and step.at == "end":
-            full = volume.get((step.gel, step.line, 0), 0) >= plan.ladder_volume - FULL
+        line, to_load = [step.gel, step.line], plan.choices.to_load
+        places = [("wells", well, to_load, [*line, well]) for well in step.wells]
+        if step.kind == "ladder":
+            places = [("ladders", 0, plan.ladder_volume, line) if step.at == "end" else ("ladders_start", 1, to_load, line)]
+        for kind, well, wanted, told in places:
+            full = volume.get((*line, well), 0) >= wanted - FULL
             if full or real.end is None or real.status in BROKEN_OFF:
-                (sure if full else unsure)["ladders"].append([step.gel, step.line])
-        ladder_first = step.wells and plan.choices.start_ladder(step.gel, step.line) != "none"
-        for well in step.wells:
-            full = volume.get((step.gel, step.line, well), 0) >= plan.choices.to_load - FULL
-            if full or real.end is None or real.status in BROKEN_OFF:
-                if well == 1 and ladder_first:
-                    (sure if full else unsure)["ladders_start"].append([step.gel, step.line])
-                else:
-                    (sure if full else unsure)["wells"].append([step.gel, step.line, well])
+                (sure if full else unsure)[kind].append(told)
     return {"sure": sure, "unsure": unsure, "text": in_words(sure, unsure, len([one for one in plan.steps if one.kind == "ladder" and one.at == "end"]))}
 
 

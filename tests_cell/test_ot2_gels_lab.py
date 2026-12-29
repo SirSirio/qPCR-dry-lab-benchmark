@@ -3,6 +3,7 @@
 import asyncio
 
 import pytest
+from pylabrobot.resources import Coordinate
 
 from src.ot2.clock import NoClock
 from src.ot2.desk.loaded import in_the_gels as in_the_gels_now
@@ -74,35 +75,42 @@ def test_what_things_are_called_with_a_ladder_at_the_left():
     gels, choices = Gels(), Choices(strips=3, ladders={}, ladders_start={"1-2": "ladder_2"})
     deck = gels.deck(choices)
     well, tube = gels.wells[1, 2, 1], deck.get_resource("PCR_strip_3").get_item("D1").name
-    assert gels.one(well) == "gel 1, line 2, well 1: ladder 2" and gels.one(tube) == "strip 3, tube 25: ladder 2 and no sample"
+    assert gels.one(well) == "gel 1, line 2, well 1: ladder 2" and gels.one(tube) == "strip 3, tube 25: not used, a ladder takes its place"
     assert gels.in_table(well) == "gel 1, line 2, ladder in well 1" and gels.in_table(gels.wells[1, 2, 3]) == "gel 1, line 2, samples"
-    assert gels.mark(tube) == "ladder_2" and gels.one(gels.wells[1, 1, 1]) == "gel 1, line 1, well 1: sample 1"
+    assert gels.mark(tube) == "" and gels.one(gels.wells[1, 1, 1]) == "gel 1, line 1, well 1: sample 1"
 
 
 def test_the_small_map_during_a_run_and_after_a_stop():
-    """Stopped while strip 1 goes into the gel, with a ladder at both ends of line 1."""
+    """With a ladder at both ends of line 1, and then stopped just while the one at the left comes."""
     gels, choices, seen = Gels(), Choices(strips=2, ladders={"1-1": "ladder_1"}, ladders_start={"1-1": "ladder_2"}), []
     lab, plan = Lab(gels, choices, NoClock(), check=False), gels.plan(choices)
     lab.say = lambda text: seen.append(in_the_gels_now(lab, plan))
     asyncio.run(lab.run())
     by_step = dict(zip([(step.kind, step.at) for step in plan.steps] + ["end"], seen))
-    assert by_step["mix", None]["sure"] == {"wells": [], "ladders": [[1, 1]], "ladders_start": []}
-    assert by_step["ladder", "start"]["text"] == "In the gel: the ladder of gel 1, line 1.", "it is only in the strip yet"
+    assert by_step["ladder", "start"]["text"] == "In the gel: the ladder of gel 1, line 1 and samples 3 to 15, only odd numbers."
     end = by_step["end"]
     assert end["sure"]["ladders_start"] == [[1, 1]] and [1, 1, 1] not in end["sure"]["wells"] and len(end["sure"]["wells"]) == 15
     assert end["text"] == ("In the gel: the ladder at the right end of gel 1, line 1, the ladder in the first well of gel 1, line 1 and samples 2 to 16.")
 
     lab = Lab(gels, choices, NoClock(), check=False)
-    strip = next(step for step in plan.steps if step.strip and step.wells)
+    ladder = next(step for step in plan.steps if step.at == "start")
 
     async def stopped():
         task = asyncio.create_task(lab.run())
-        lab.say = lambda text: setattr(lab.machine, "say", lambda command: task.cancel()) if text == strip.text else None
+        lab.say = lambda text: setattr(lab.machine, "say", lambda command: task.cancel()) if text == ladder.text else None
         with pytest.raises(asyncio.CancelledError):
             await task
     asyncio.run(stopped())
-    unsure = in_the_gels_now(lab, plan)["unsure"]
-    assert unsure["ladders_start"] == [[1, 1]] and [well for _, _, well in unsure["wells"]] == [15, 13, 11, 9, 7, 5, 3]
+    now = in_the_gels_now(lab, plan)
+    assert now["unsure"] == {"wells": [], "ladders": [], "ladders_start": [[1, 1]]} and len(now["sure"]["wells"]) == 7
+
+
+def test_deep_in_a_ladder_tube_the_nozzles_behind_would_touch_its_lid(monkeypatch):
+    """So the check sees it, and the place for the 4th nozzle in table.py is needed."""
+    monkeypatch.setattr("src.ot2.gels.table.FOR_NOZZLE_4", Coordinate(0, 0, 0))
+    done = asyncio.run(rehearse(Gels(), Choices(strips=2, ladders_start={"1-1": "ladder_1"})))
+    brushed = [touch for said in done.findings for touch in said["touches"] if touch.thing == "the tube of ladder 1"]
+    assert {touch.part for touch in brushed} >= {"nozzle 2", "nozzle 3"}
 
 
 def test_racks_that_were_used_before():
