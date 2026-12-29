@@ -88,7 +88,7 @@ class Robot:
     async def _try(self, told: dict) -> "Trial":
         """The trial run with these choices and with the tips as they are now. One that was done already counts, and one that is of no use any more
         ends: two at once are not possible, as each takes the protocol over."""
-        await self._ready
+        await asyncio.shield(self._ready)         # a trial run that is cancelled must not end the reading for all others
         trial = Trial(told, self._tips_file)
         if self._trial and self._trial.key == trial.key:
             trial = self._trial

@@ -8,6 +8,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -157,6 +158,24 @@ def test_what_the_trial_run_finds_comes_before_anything_opens(tmp_path, monkeypa
     said = asyncio.run(go())
     assert said["state"] == "failed" and said["viewer"] is None and "has not begun" in said["text"] and "into gel 1" in said["text"], said
     assert not (tmp_path / "tips.json").exists()
+
+
+def test_a_choice_changed_while_the_files_are_read_does_not_stop_the_start(tmp_path, monkeypatch):
+    """Each new choice ends the trial run before it. All of them wait for the same reading of files, and that one must go on."""
+    read = threading.Event()
+    monkeypatch.setattr(robot_module, "_read_files", lambda: read.wait(LIMIT))
+    monkeypatch.setattr(table, "GEL_HEIGHT", table.GEL_HEIGHT - 6)     # so the start ends with a word, before a 3D page opens
+
+    async def go() -> dict:
+        robot = Robot({"token": "t", "tips": str(tmp_path / "tips.json"), "home": ""})
+        for op in ("try", "try", "go"):
+            await robot.handle({"op": op, "token": "t", "choices": vars(Choices(strips=2))}, {})
+            await asyncio.sleep(0.05)
+        read.set()
+        await asyncio.wait([robot._run], timeout=LIMIT)
+        return robot.as_data()
+    said = asyncio.run(go())
+    assert said["state"] == "failed" and "has not begun" in said["text"], said
 
 
 def test_a_well_that_runs_over_was_warned_of_and_does_not_stop_the_start():
