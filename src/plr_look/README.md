@@ -87,6 +87,14 @@ script of `my_experiments`: `star.cmd` in the main folder of the repository.
   `light.js`). With the 17 samples of three.js, 6 points apart, walls that the light only grazes had slanted streaks.
 - **Nobody looks into a vessel from above:** there is the arm, and it is not cut open. So the views "Into the trough" and "Into the plate" have their camera close
   under the arm, before the labware, where one sees the level also while the channels work.
+- **The camera of one robot** (`one_robot.js`). "Channels and arm" goes along with the arm. "Into the trough" stands where one sees the liquid, and beside the trough while tips
+  are in it: they fill it, and from before it the picture was eight black tubes. It does not change twice within 3.5 s. Turned by hand, the camera slides along the closed side
+  of the housing and stays over the deck. It never looks exactly down: there PyLabRobot changes to a plan, in which the arm is glass.
+- **The arm is there before `setup()`** (`parked.py`), as at a robot that is switched off. A second robot lends it to the picture; the model of the script does not have it.
+- **How much is in a trough** stands beside it. From near the sign also says how high the liquid is and how deep the tips are in it. An empty trough says 0.00 mL.
+- **A click tells what a thing is** in plain words (`about.js`); all data of PyLabRobot are below it, folded. The small window under the mouse has the same words.
+- **The panes of the housing are tinted from afar and clear from near** (`clearFromNear` in `merge.js`): who looks in from behind had a grey veil over all.
+- **A picture of one robot that stands still is drawn with twice the points** in each direction, 1.3 s after the last movement. Thin black edges on steel were rows of dots.
 - **What waits for its model is not shown** for up to 20 s, instead of a grey box that turns into a machine.
 - **After a reload** the page shows the same view and follows the same thing again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.

@@ -21,6 +21,8 @@ const SHADOW_PIXELS = 2048;
 const FINE = 4096; // for one robot, which fills the picture
 const MOST = 0.006; // of the depth that the lamp sees: some 20 mm
 const STEP = 3; // points of the shadow picture from one sample to the next; the soft edge is about 11 mm wide for one robot
+const STILL_POINTS = 2; // a picture of one robot that stands still gets more points than the screen has: thin black edges on steel are then clean, and not a row of dots
+const LONG_STILL_MS = 1300; // so the short waits of a robot between two moves do not make the picture change to and fro
 const STILL_MS = 500;
 const TOO_SLOW_MS = 19.5;
 const POINTS = [0.85, 0.75, 0.65]; // of one pixel of the page, for a slow computer on the viewer's three steps of quality
@@ -106,7 +108,7 @@ export function makeLight({ solid = false } = {}) {
   view.add(lamp, lamp.target, second);
 
   let known = null;
-  const points = fewerPoints();
+  const points = fewerPoints(solid ? STILL_POINTS : 1);
   let state = "";
   let last = 0;
   const light = () => {
@@ -135,8 +137,9 @@ export function makeLight({ solid = false } = {}) {
  * per second draws fewer; and as soon as nothing moves, the picture is drawn once with all points. The viewer's own lower steps of quality,
  * for still slower computers, changed on a normal screen nothing but the reflections, which stay here. They take away points now, too.
  */
-function fewerPoints() {
+function fewerPoints(more) {
   const all = renderer.getPixelRatio();
+  const best = Math.max(all, Math.min(more, all * more));
   let step = all; // so many are drawn while something moves
   let last = 0; // when the last frame was drawn
   let still = false; // the picture that stands there has all points
@@ -148,10 +151,10 @@ function fewerPoints() {
     renderer.setSize(viewportEl.clientWidth || 1, viewportEl.clientHeight || 1);
   };
   setInterval(() => {
-    if (still || step === all || performance.now() - last < STILL_MS) return;
+    if (still || step === best || document.body.classList.contains("plr-preparing") || performance.now() - last < (step === all ? LONG_STILL_MS : STILL_MS)) return;
     still = true;
     last = Infinity; // the next frame is this one, and not a movement
-    draw(all);
+    draw(best);
     invalidate();
   }, STILL_MS / 2);
   return () => {

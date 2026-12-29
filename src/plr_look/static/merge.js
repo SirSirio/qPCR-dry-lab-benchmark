@@ -11,7 +11,7 @@ import { renderer, view } from "/renderer.js";
 import { world } from "/world.js";
 import { notCut, withRim } from "./window.js";
 
-const { attribute, color, float, mix, normalView, positionViewDirection } = THREE.TSL;
+const { attribute, color, float, mix, normalView, positionView, positionViewDirection, smoothstep } = THREE.TSL;
 const PLAIN = ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "alphaMap", "aoMap", "bumpMap", "displacementMap", "lightMap"];
 // Up to 1000 places three writes a program for each single mesh, with its own buffer in it. From 1001 on, all meshes share one program: with
 // 130 models that is the difference between seconds and a moment before the first picture. Only the memory is for 1001; `count` is drawn.
@@ -105,12 +105,15 @@ const PANE = /glaz|glass|acrylic/i; // names of materials
 let clearPanes = false; // see `solid` in look.py
 const isPane = ({ transparent, opacity, name }) => clearPanes && transparent && opacity <= GLAZED_MAX_OPACITY && PANE.test(name);
 
+const TINTED = /^(clear|smoked.*)$/; // the panes of a housing: what somebody sees who stands before the robot, and what would be a veil over the picture for who looks in through it
+const isTinted = ({ transparent, name }) => clearPanes && transparent && TINTED.test(name);
+
 /** What may share one mesh: "" for a mesh that must stay alone. */
 function kindOf({ material, geometry }) {
   const shiny = material.isMeshPhysicalMaterial && (material.clearcoat > 0 || material.transmission > 0 || material.sheen > 0 || material.iridescence > 0);
   if (!material.isMeshStandardMaterial || shiny || material.flatShading || material.alphaTest > 0 || PLAIN.some((map) => material[map])) return "";
   if (geometry.attributes.color || !geometry.attributes.normal || Object.keys(geometry.morphAttributes).length) return "";
-  return `${material.side} ${isPane(material) ? "pane" : material.transparent ? material.opacity : "solid"} ${material.depthWrite}`;
+  return `${material.side} ${isPane(material) ? "pane" : material.transparent ? material.opacity : "solid"} ${material.depthWrite}${isTinted(material) ? " tinted" : ""}`;
 }
 
 const materials = new Map();
@@ -125,6 +128,7 @@ function materialFor(kind, { side, transparent, opacity, depthWrite }) {
       material.emissiveNode = attribute("glow", "vec4").xyz;
       material.metalnessNode = attribute("glow", "vec4").w;
       if (kind.includes("pane")) makeClear(material);
+      if (kind.includes("tinted")) clearFromNear(material, opacity);
       return material;
     });
     cut.colorNode = withRim(plain.colorNode);
@@ -142,6 +146,12 @@ function makeClear(material) {
   Object.assign(material, { depthWrite: false, forceSinglePass: true });
   material.colorNode = color(PANE_COLOR);
   material.opacityNode = mix(float(0.035), float(0.5), flat.pow(4));
+}
+
+/** With the eye close to a pane one looks through it and not at it. */
+function clearFromNear(material, opacity) {
+  Object.assign(material, { depthWrite: false, forceSinglePass: true });
+  material.opacityNode = float(opacity).mul(mix(float(0.12), float(1), smoothstep(500, 1500, positionView.length())));
 }
 
 /** A mesh with a picture on it stays alone, and gets the window, too: else a label would hang in the air where its machine is cut open. */
