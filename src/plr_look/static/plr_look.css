@@ -22,6 +22,13 @@
   position: absolute; top: 0; left: 0; box-sizing: border-box; min-width: 18px; height: 20px; padding: 0 3px; border: 1px solid #1a4b8c; border-radius: 5px;
   background: #fff; color: #1a4b8c; font: 700 14px/18px 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; will-change: transform;
 }
+#plr-look-channels > .printed, #plr-look-channels > .printed.with-tip {
+  min-width: 0; height: auto; padding: 0; border: 0; background: none; color: #fff; line-height: 1; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000;
+}
+#plr-look-channels > output {
+  position: absolute; top: 0; left: 0; padding: 0 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.92); color: #1f3a5c; font: 600 13px/19px 'Segoe UI', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform;
+}
 #plr-look-channels > .with-tip { background: #1a4b8c; color: #fff; border-color: #fff; }
 #plr-look-channels line { stroke: #1a4b8c; stroke-width: 1.2; }
 #plr-look-channels line.under { stroke: rgba(255, 255, 255, 0.7); stroke-width: 2.8; }

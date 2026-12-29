@@ -1,0 +1,157 @@
+--- a/my_experiments/player.py
++++ b/my_experiments/player.py
+@@ -8,8 +8,8 @@
+ you can change the script, save it, and press Restart. Only for simulated robots.
+ 
+ The page and its buttons come from the twin (src/twin). New here: it takes any script, and it lets the arm
+-and the channels glide. PyLabRobot's simulator only says where they end. The speeds below are chosen to look
+-right, they are not measured. Nothing is checked for collisions on the way.
++and the channels glide. PyLabRobot's simulator only says where they end. How fast a real robot is, stands in
++src/plr_models/hamilton_star/motion.py. Nothing is checked for collisions on the way.
+ 
+ Tip tracking is on here, in plain PyLabRobot it is off: a tip that is taken leaves a hole in the rack.
+ """
+@@ -42,14 +42,15 @@
+ from pylabrobot.resources import Coordinate, set_tip_tracking, set_volume_tracking
+ from pylabrobot.visualizer3D import Facility, Viewer3D
+ 
++from src.plr_look import show_star
++from src.plr_models.hamilton_star import motion
+ from src.twin.gate import Gate, RunState, StopRun
+ from src.twin.overlay import STATIC_DIR, OverlayServer
+ from src.twin.server import TwinServer
+ from src.twin.timeline import SimClock, Timeline
+ from src.twin.workflow import RunContext, Step, StepStatus, Workflow
+ 
+-SPEED = {"x": 400.0, "y": 300.0, "z": 120.0}                      # mm/s, chosen
+-RAMP = 0.2                                                       # s to reach that speed, and to brake, chosen
++INTO_THE_TIP = 8                                                 # mm: so deep a channel goes into its tip, slowly
+ FRAME = 1 / 30                                                   # s between two pictures
+ SAME = 0.11                                                      # mm: PyLabRobot rounds places to 0.1, so less is no move
+ 
+@@ -267,6 +268,7 @@
+     def __init__(self) -> None:
+         self.moves: dict = {}                                    # id -> [part, from, to]
+         self.z_speed: dict = {}                                  # id -> mm/s, if it is not the usual one
++        self.press = 0                                           # mm at the lower end that go slowly, into a tip
+ 
+     @property
+     def parts(self) -> list:
+@@ -285,24 +287,11 @@
+ 
+     async def play(self) -> None:
+         moves = list(self.moves.values())
+-        if any(_directions(a, b)[2] for _, a, b in moves):
+-            await self._walk([(part, Coordinate(a.x, a.y, max(a.z, b.z))) for part, a, b in moves], "z")
+-            await self._walk([(part, Coordinate(b.x, b.y, max(a.z, b.z))) for part, a, b in moves], "xy")
+-        await self._walk([(part, b) for part, _, b in moves], "z")
+-
+-    async def _walk(self, ends: list, axes: str) -> None:
+-        """x, y and z have their own speeds: they start together, and each stops when it is there.
+-        Along one axis all channels start and stop together, so the longest way gives the time."""
+-        starts = [_Glide.place(part) for part, _ in ends]
+-        longest = {}                                             # axis -> (its longest way, the speed)
+-        for k in axes:
+-            ways = [(abs(getattr(b, k) - getattr(a, k)), self.z_speed.get(id(part), SPEED[k]) if k == "z" else SPEED[k])
+-                    for (part, b), a in zip(ends, starts)]
+-            longest[k] = max(ways, key=lambda way: _seconds(*way))
+-        async for gone in _Glide.time(max(_seconds(*way) for way in longest.values())):
+-            share = {k: _way_after(gone, *way) / way[0] if way[0] else 1.0 for k, way in longest.items()}
+-            for (part, b), a in zip(ends, starts):
+-                _Glide.show(part, location=Coordinate(*(getattr(a, k) + (getattr(b, k) - getattr(a, k)) * share.get(k, 0) for k in "xyz")))
++        way = motion.trip([a for _, a, _ in moves], [b for _, _, b in moves], press=self.press,
++                          speeds=[{"z": self.z_speed.get(id(part))} for part, _, _ in moves])
++        async for gone in _Glide.time(way.seconds):
++            for (part, _, _), place in zip(moves, way.at(gone)):
++                _Glide.show(part, location=Coordinate(*place))
+ 
+ 
+ class _Stay:
+@@ -324,28 +313,6 @@
+ 
+ def _directions(a, b) -> tuple:
+     return b.z - a.z > SAME, a.z - b.z > SAME, max(abs(b.x - a.x), abs(b.y - a.y)) > SAME
+-
+-
+-def _ramp(way: float, speed: float) -> float:
+-    return min(RAMP, math.sqrt(way * RAMP / speed))              # a short way ends before the full speed is reached
+-
+-
+-def _seconds(way: float, speed: float) -> float:
+-    ramp = _ramp(way, speed)
+-    return way * RAMP / (speed * ramp) + ramp if way > SAME else 0.0
+-
+-
+-def _way_after(gone: float, way: float, speed: float) -> float:
+-    """How far a motor is after some seconds: it speeds up, goes on, and brakes."""
+-    whole, ramp = _seconds(way, speed), _ramp(way, speed)
+-    if gone >= whole:
+-        return way
+-    push = speed / RAMP
+-    if gone < ramp:
+-        return push * gone ** 2 / 2
+-    if gone > whole - ramp:
+-        return way - push * (whole - gone) ** 2 / 2
+-    return push * ramp * (gone - ramp / 2)
+ 
+ 
+ class _Glide:
+@@ -474,15 +441,17 @@
+     pipettes.arm.update_location_by_reference_point(int(sent["xp"][used[-1]]) / 10)
+     for i in used:
+         pipettes.update_location_by_reference_point(i, y=int(sent["yp"][i]) / 10)
++    stays = [(motion.aspirate if command == "AS" else motion.dispense)(
++        its[volume], max(its[rate], 0.1), its["wt"], mix=(round(10 * its["mc"]), its["mv"], max(its["ms"], 0.1))) for its in numbers]
++    before, mixing, flowing, settling = (max(getattr(one, name) for one in stays) for name in ("before", "mix", "flow", "settle"))
++    _Glide.todo.append(_Stay(before))
+     ends = []
+     for i, its in zip(used, numbers):
+         deeper = -its["ip"] if its["it"] else its["ip"]          # `it`: out of the liquid instead of into it
+         ends.append(max(its["zl"] - deeper, its["zx"]) + pipettes._below_stop_disc(i))
+         pipettes.update_location_by_reference_point(i, z=ends[-1])
+ 
+-    flow = _Stay(max(its[volume] / max(its[rate], 0.1) for its in numbers), flows=True)
+-    mix = _Stay(max(10 * its["mc"] * 2 * its["mv"] / max(its["ms"], 0.1) for its in numbers))   # `mc` is a count
+-    settle = _Stay(max(its["wt"] for its in numbers))
++    mix, flow, settle = _Stay(mixing), _Stay(flowing, flows=True), _Stay(settling)
+     _Glide.todo += [mix, flow, settle] if command == "AS" else [flow, mix, settle]
+ 
+     # Out of the liquid: the distance `po` with the speed `de`. After that the simulator goes on up to `te`.
+@@ -491,6 +460,13 @@
+         pipettes.update_location_by_reference_point(i, z=max(low, min(low + its["po"], top)))
+         if isinstance(_Glide.todo[-1], _Stretch):
+             _Glide.todo[-1].z_speed[id(pipettes.resources[i])] = its["de"]
++
++
++def _hold_at_the_bottom(stay, press: float = 0) -> None:
++    """Between the way down and the way up: the time in which a robot takes a tip or lets it go."""
++    if len(_Glide.todo) > 1 and all(isinstance(item, _Stretch) for item in _Glide.todo[-2:]):
++        _Glide.todo[-2].press = press
++        _Glide.todo.insert(-1, _Stay(stay.seconds))
+ 
+ 
+ def _teach_the_simulator_to_glide() -> None:
+@@ -530,6 +506,7 @@
+     async def pick(self, *args, **sent):
+         _to_safe_height(self, sent["tip_pattern"], sent["minimum_traverse_height_start"])
+         done = await pick_up(self, *args, **sent)
++        _hold_at_the_bottom(motion.tip_on(), press=INTO_THE_TIP)
+         await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot gives the tip to the channel, then up
+         return done
+ 
+@@ -545,6 +522,7 @@
+             done = await drop(self, *args, **sent)
+         finally:
+             self.__dict__.pop("_below_stop_disc", None)
++        _hold_at_the_bottom(motion.tip_off())
+         await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot puts the tip into the hole, then up
+         return done
+ 
+@@ -637,6 +615,7 @@
+         viewer = _Glide.viewer = _Picture(room, fs_port=_free_port(), ws_port=_free_port(), open_browser=False, name=path.name)
+         with contextlib.redirect_stdout(io.StringIO()):          # it prints a second address, without our buttons
+             await viewer.start()
++        show_star(viewer)                                        # the look of the page and the true shapes
+         overlay = OverlayServer(viewer, server.url, port=_free_port(), static_dir=_page_files(Path(folder)))
+         overlay.start()
+         server.allowed_origins.update({f"http://127.0.0.1:{overlay.port}", f"http://localhost:{overlay.port}"})

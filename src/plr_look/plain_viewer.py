@@ -25,7 +25,7 @@ from .look import View, better_look
 
 # Where somebody stands who works at the robot and looks in under the arm: two steps before its front, a little to the left, with the eyes not much
 # higher than the deck. From higher up the arm hides the channels, and straight from the front they stand behind each other.
-AT_THE_DECK = (-0.53, -1, 0.26)
+AT_THE_DECK = (-0.62, -1, 0.28)
 INTO = (0.3, -0.55, 1)       # along the trough and steeply down, to see how high the liquid stands
 ABOVE_DECK = 300        # mm over the deck that belong to the picture: the tips, and the lower half of the channels while they are up
 # The front window: in PyLabRobot's model a sheet of 14 mm that begins 324 mm above the table. Hinge and angle are an estimate from the photo of the open

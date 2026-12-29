@@ -8,7 +8,7 @@ import urllib.request
 
 import pytest
 from pylabrobot.hamilton.star import STARlet
-from pylabrobot.resources import Coordinate, Resource, cor_96_wellplate_360uL_Fb
+from pylabrobot.resources import Coordinate, Resource, cor_96_wellplate_360uL_Fb, set_volume_tracking
 from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb, hamilton_plate_carrier_L5_ac
 from pylabrobot.visualizer3D import Facility, Viewer3D
 
@@ -197,15 +197,20 @@ async def test_the_window_is_cut_at_its_hinge_and_nothing_is_lost(front, tmp_pat
     assert seen["high"] == pytest.approx(2 * (100 * 140 + 10 * 140) + 100 * 10) and [seen["from"], seen["to"]] == [110, 250] and seen["sharp"]
 
 
-# What a person would read off the page: the numbers from left to right, the smallest step between two, whether each line ends at its own channel.
+# What a person would read off the page: the numbers from left to right, the smallest step between two, and how far each number (when it is printed on
+# its tube) or the end of its line (when all stand in a row) is from its own channel.
 READ = """(async () => {
   const [T, r, w] = await Promise.all(["three", "/renderer.js", "/world.js"].map((name) => import(name.startsWith("/") ? location.origin + name : name)));
   await new Promise((done) => { let n = 6; const step = () => (n-- ? requestAnimationFrame(step) : done()); step(); });
   const tags = [...document.querySelectorAll("#plr-look-channels > span")].filter((tag) => tag.style.display !== "none");
   const ends = [...document.querySelectorAll("#plr-look-channels circle")];
+  const printed = tags.map((tag) => tag.classList.contains("printed"));
   const picture = r.viewportEl.getBoundingClientRect();
   const off = tags.map((tag, k) => {
-    const at = new T.Vector3(4.5, 4.5, 0).applyMatrix4(w.world.matrices[w.world.names.findIndex((name) => name.endsWith(`pipette_channel_${tag.textContent}`))]).project(r.camera);
+    const at = new T.Vector3(4.5, 4.5, printed[k] ? 22 : 0).applyMatrix4(w.world.matrices[w.world.names.findIndex((name) => name.endsWith(`pipette_channel_${tag.textContent}`))]).project(r.camera);
+    const [x, y] = [((at.x + 1) / 2) * picture.width, ((1 - at.y) / 2) * picture.height];
+    const own = tag.getBoundingClientRect();
+    if (printed[k]) return Math.hypot(own.left + own.width / 2 - picture.left - x, own.top + own.height / 2 - picture.top - y);
     return Math.hypot(((at.x + 1) / 2) * picture.width - ends[k].getAttribute("cx"), ((1 - at.y) / 2) * picture.height - ends[k].getAttribute("cy"));
   });
   const boxes = tags.map((tag) => tag.getBoundingClientRect());
@@ -215,6 +220,8 @@ READ = """(async () => {
     apart: Math.min(...order.slice(1).map((k, n) => boxes[k].left - boxes[order[n]].right)),
     off: Math.max(...off),
     onTop: tags.every((tag, k) => boxes[k].top >= picture.top && boxes[k].left >= picture.left && boxes[k].right <= picture.right),
+    printed: printed.every(Boolean),
+    signs: [...document.querySelectorAll("#plr-look-channels > output")].filter((sign) => sign.style.display !== "none").map((sign) => sign.textContent),
     balls: (await import(location.origin + "/marks.js")).halos?.visible ?? false,
   };
 })()"""
@@ -228,6 +235,8 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
     troughs = Trough_CAR_5R60_A00(name="troughs")
     troughs[0] = hamilton_1_trough_60mL_Vb(name="buffer")
     star.deck.assign_child_resource(troughs, track=10)
+    set_volume_tracking(True)
+    troughs[0].resource.tracker.set_volume(12_340)
     await star.setup()
     viewer = show_star(a_viewer(room))
     await viewer.start()
@@ -243,7 +252,12 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
                 for channel, a, b in zip(channels, starts, ends):
                     channel.location = Coordinate(*(getattr(a, k) + (getattr(b, k) - getattr(a, k)) * step / 5 for k in "xyz"))
                 seen = await chrome.ask(READ)
-                assert seen["read"] == "01234567", (step, seen)
-                assert seen["apart"] >= 0 and seen["off"] < 0.5 and seen["onTop"] and not seen["balls"], (step, seen)
+                assert seen["read"] == "01234567" and seen["signs"] == ["12.34 mL"], (step, seen)
+                assert seen["apart"] >= (-1 if seen["printed"] else 0) and seen["off"] < 1 and seen["onTop"] and not seen["balls"], (step, seen)
+            assert seen["printed"], "over the trough each number stands on its own tube"
+            await chrome.ask("[...document.querySelectorAll('#plr-look-views button')].find((one) => one.textContent === 'Whole robot').click()")
+            await asyncio.sleep(2)
+            seen = await chrome.ask(READ)               # from far away the tubes are too thin for a number
+            assert seen["read"] == "01234567" and not seen["printed"] and seen["apart"] >= 0 and seen["off"] < 0.5, seen
     finally:
         await viewer.stop()

@@ -27,10 +27,12 @@ const INK = "#5b6670";
 const LETTERS = 90; // mm, the largest height of a name
 
 const SOLID = { transparent: false, depthWrite: true, depthTest: true, side: THREE.FrontSide };
+let solid = false; // see `solid` in look.py
 const byKind = new Map(); // a size -> its shape
 const looks = []; // for each model of the scene: "block", "bare" or "own", see `prepare`
 
 export function makeBlocks(settings) {
+  solid = settings.solid;
   let known = null;
   let names = [];
   let opened = -1; // the block that is seen through
@@ -109,6 +111,7 @@ function prepare(entry) {
   else entry.look = flat ? "bare" : "block";
   looks[entry.modelIndex] = entry.look;
   entry.since ??= performance.now();
+  entry.onlyAPlace = solid && flat && !isVessel && !model.mesh?.url; // such as where tips are thrown away: there is nothing that a person could see
   for (const part of [mesh, ...entry.overlays]) shareProgram(part);
   if (!ground && !MOVING_PARTS.has(model.category)) cutToo(entry); // what the pipetting robot moves stays whole: it is what one looks at
   // Also for the box of a model that is still on its way, or that is too small in the picture to be drawn as a model.
@@ -121,8 +124,8 @@ function prepare(entry) {
 /** The viewer sets these again at every change between the views, so they are looked at before each frame. */
 function keep(entry) {
   const { edges, mesh, overlays, look } = entry;
-  const shutIn = entry.shutIn || isWaiting(entry);
-  const lines = look === "own" && !shutIn;
+  const shutIn = entry.shutIn || entry.onlyAPlace || isWaiting(entry);
+  const lines = look === "own" && !shutIn && !solid;
   if (edges && edges.visible !== lines) edges.visible = lines;
   if (edges?.material.transparent) {
     // A see-through line of this kind makes three copy the whole picture in each frame, to mix the colours itself: some ms for one line.

@@ -4,7 +4,7 @@
 
 import * as THREE from "three";
 
-import { modelMeshes, own, remember } from "/drawn.js";
+import { meshRoots, modelMeshes, own, remember } from "/drawn.js";
 import { GLAZED_MAX_OPACITY } from "/constants.js";
 import { invalidate } from "/frame.js";
 import { renderer, view } from "/renderer.js";
@@ -57,7 +57,36 @@ export function makeMerged({ solid = false } = {}) {
       seen.add(built);
       merge(built);
     }
+    for (const root of meshRoots) {
+      if (seen.has(root)) continue;
+      seen.add(root);
+      if (!root.userData.joints?.size) mergeCarried(root); // joints move single meshes of the file
+    }
   };
+}
+
+/** What rides on something that moves (an arm, its channels, their tips) is for the viewer a copy of the file for each resource. Eight channels
+ * with 16 colours were 128 things to draw. The copies share their shapes, and here also one material, which no thing that stands still has: from
+ * straight above the viewer makes what rides half transparent. */
+function mergeCarried(root) {
+  root.updateMatrixWorld(true);
+  const back = root.matrixWorld.clone().invert();
+  const groups = new Map();
+  root.traverse((mesh) => {
+    const kind = mesh.isMesh && kindOf(mesh);
+    if (kind) groups.set(kind, [...(groups.get(kind) ?? []), mesh]);
+  });
+  for (const [kind, meshes] of groups) {
+    const { side, transparent, opacity, depthWrite } = meshes[0].material;
+    const { plain } = materialFor(`${kind} carried`, meshes[0].material);
+    const parts = meshes.map((mesh) => ({ geometry: mesh.geometry, material: mesh.material, userData: { at: [back.clone().multiply(mesh.matrixWorld)] } }));
+    const key = parts.map(({ geometry, material, userData }) => `${geometry.uuid} ${material.color.getHex()} ${userData.at[0].elements.map((x) => x.toFixed(3))}`).join();
+    if (!shapes.has(key)) shapes.set(key, shapeOf(parts));
+    const mesh = new THREE.Mesh(shapes.get(key), plain);
+    Object.assign(mesh.userData, { declaredBy: root.userData.index, lit: plain, asModelled: { ...meshes[0].userData.asModelled, transparent, opacity, depthWrite, color: 0xffffff } });
+    for (const old of meshes) old.removeFromParent();
+    root.add(mesh);
+  }
 }
 
 const PANE = /glaz|glass|acrylic/i; // names of materials
