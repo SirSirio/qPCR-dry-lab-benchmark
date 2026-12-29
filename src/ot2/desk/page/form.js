@@ -3,8 +3,8 @@ import { tubeFromTheSide, shade } from "./draw.js";
 import { minutes } from "./order.js";
 
 const $ = (id) => document.getElementById(id);
-const FIELDS = ["strips", "in_tube", "to_load", "buffer"];
-const WHERE = { strips: "the strips", in_tube: "sample volume", to_load: "volume for the wells", buffer: "the loading buffer", ladders: "the ladders", tips: "new tips are needed" };
+const FIELDS = ["strips", "in_tube", "to_load", "buffer", "ladders_start"];
+const WHERE = { strips: "the strips", in_tube: "sample volume", to_load: "volume for the wells", buffer: "the loading buffer", ladders: "the ladders", ladders_start: "the ladders at the left ends", tips: "new tips are needed" };
 let limits = { strips: [2, 12], in_tube: [1, 200], to_load: [1, 19] }, choices = null, change = () => {}, time = "", counted = [0, 0], stops = [];
 
 export const listen = (more) => { change = more; };

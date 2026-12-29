@@ -27,7 +27,7 @@ class Desk:
 
     def __init__(self):
         self.tips, self.old = Tips(USED), {}
-        self.choices = {"strips": "6", "in_tube": "10", "to_load": "6", "buffer": "mix", "ladders": ",".join(["ladder_1"] * 4)}
+        self.choices = {"strips": "6", "in_tube": "10", "to_load": "6", "buffer": "mix", "ladders": ",".join(["ladder_1"] * 4), "ladders_start": ",".join(["none"] * 4)}
         self.run = {"state": "none", "text": "", "viewer": None, "step": 0, "of": 0, "seconds_left": 0}
         self.answers, self.slow, self.asked = True, 0.0, []
 
@@ -39,7 +39,7 @@ class Desk:
                 float(said[name])
             except ValueError:
                 raise Wrong(name, "Write a number here.") from None
-        choices = Choices(int(float(said["strips"])), float(said["in_tube"]), float(said["to_load"]), said["buffer"], dict(zip(LINES, said["ladders"].split(","))))
+        choices = Choices(int(float(said["strips"])), float(said["in_tube"]), float(said["to_load"]), said["buffer"], dict(zip(LINES, said["ladders"].split(","))), dict(zip(LINES, said["ladders_start"].split(","))))
         return make_plan(choices, self.tips).to_json()
 
     def start(self) -> None:

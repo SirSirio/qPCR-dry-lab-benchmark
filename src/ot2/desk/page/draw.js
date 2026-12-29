@@ -149,7 +149,7 @@ export const slotPlate = (slot) => { const [x, y] = slotAt(slot); return rect(x,
 export const slotFrame = (slot, id) => { const [x, y] = slotAt(slot), depth = slot < 3 ? STAND.depth : SLOT.depth; return rect(x - 2.5, y - depth - 2.5, SLOT.width + 5, depth + 5, 5, "slot-frame", `data-frame="${id}"`); };
 
 /** The 8 nozzles, 9 mm apart, seen from above. The origin is the front tip; with 4 tips the 4 front nozzles are empty. */
-export function pipette(tips, name) {
+export function pipette(tips, name, first = null) {        // first: a ladder in the front tip, beside the samples
   let out = "";
   if (tips > 1) {
     const empty = 8 - tips, end = 9 * empty + 2;
@@ -159,7 +159,7 @@ export function pipette(tips, name) {
     for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip", `opacity="${empty > 2 ? 1.1 - k * 0.27 : 0.8}"`);
     out += `<g class="ruler"><path d="M35 0H37M35 -9H37M36 0V-9"/>${text(38.4, -3.3, 3.4, "", "9 mm")}</g>`;
   } else out += circle(0, 0, 5, "bar");
-  for (let k = 0; k < tips; k++) out += circle(0, -9 * k, 2.7, "tip-end " + name);
+  for (let k = 0; k < tips; k++) out += circle(0, -9 * k, 2.7, "tip-end " + (k === 0 && first || name));
   return out;
 }
 

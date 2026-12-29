@@ -61,10 +61,10 @@ export function show(next, { flow = true } = {}) {
   ladderChoices();
   for (const strip of added) flowIn(strip, added.length);
 }
-/** Under the racks, in words: which tubes stay empty, because a ladder stands in the place of their sample. */
+/** Under the racks, in words: which tubes stay empty. They must stand there: the robot puts the ladder in first. */
 function leaveEmpty(gel, s) {
   const some = plan.strips.filter((strip) => strip.gel === gel).flatMap((strip) => strip.empty ?? []);
-  return some.length ? draw.text(0.5, 13 / s, 12.5 / s, "leave-empty", `Leave ${some.length > 1 ? "tubes" : "tube"} ${some.join(" and ")} empty`) : "";
+  return some.length ? draw.text(0.5, 13 / s, 12.5 / s, "leave-empty", `${some.length > 1 ? "Tubes" : "Tube"} ${some.join(" and ")}: empty, but in the strip`) : "";
 }
 const put = (one, box) => { for (const [name, value] of Object.entries(box)) one.style[name] = `${value.toFixed(1)}px`; };
 
@@ -87,7 +87,7 @@ function ladderChoices() {
   box.innerHTML = places.map((one) => {
     const first = one.at === "start", [x, y, s] = where.ladderWell([one.gel, one.line], one.at), name = `ladder-${draw.ladderKey(one)}`, number = plan.wells.find((well) => well.gel === one.gel && well.line === one.line && well.well === 1).number;
     const long = (ladder) => first ? `${ladder} in place of sample ${number}` : `${ladder} at the end of the line`;
-    return `<div class="at-well${first ? " first" : ""}" role="radiogroup" aria-label="Gel ${one.gel}, line ${one.line}: ${first ? `well ${number}, sample or ladder` : "ladder well"}" style="left:${(x + 14 * s).toFixed(1)}px;top:${(y + (first ? 1.9 : -1.2) * s).toFixed(1)}px;--mm:${s.toFixed(2)}px">`
+    return `<div class="at-well${first ? " first" : ""}" role="radiogroup" aria-label="Gel ${one.gel}, line ${one.line}: ${first ? `well ${number}, sample or ladder` : "ladder well"}" style="left:${(x + (first ? Math.max(5, Math.min(14, 51 - 9.4 * Math.max(11.5, Math.min(18, 3.1 * s)) / s)) : 14) * s).toFixed(1)}px;top:${(y + (first ? 1.9 : -1.2) * s).toFixed(1)}px;--mm:${s.toFixed(2)}px">`
       + [["none", first ? "sample" : "no", first ? `Sample ${number} stays` : "No ladder"], ["ladder_1", "L1", long("Ladder 1")], ["ladder_2", "L2", long("Ladder 2")]].map(([value, short, long]) =>
         `<label title="${long}" class="${value}"><input type="radio" name="${name}" value="${value}" aria-label="${long}" ${one.choice === value ? "checked" : ""}><span>${short}</span></label>`).join("") + "</div>";
   }).join("");
@@ -133,7 +133,7 @@ export function point(number) {
 $("picture").addEventListener("pointerover", (event) => {
   const one = event.target.closest?.("[data-instead], .kept-empty"); if (!one) return;
   const number = +(one.dataset.instead ?? one.dataset.sample), well = plan.wells.find((some) => some.number === number);
-  if (well?.ladder) onPoint(`Well ${number} holds ${well.ladder.replace("_", " ")} in place of sample ${number}. Leave tube ${number} empty.`);
+  if (well?.ladder) onPoint(`Well ${number} holds ${well.ladder.replace("_", " ")} in place of sample ${number}. Tube ${number} stays empty, but in its strip: the robot puts the ladder in.`);
 });
 const numberOf = (event) => { const number = +(event.target.closest?.("[data-sample]")?.dataset.sample ?? 0); return samples.has(number) ? number : null; };
 $("picture").addEventListener("pointerover", (event) => point(numberOf(event)));
@@ -160,14 +160,14 @@ export function progress(done) {
   if (!done) { picture.querySelector("#pipette").innerHTML = ""; return; }
   picture.querySelectorAll(".well.there").forEach((one) => { const n = +one.dataset.sample; one.classList.toggle("in", done.wells.has(n)); one.classList.toggle("unsure", done.unsure.has(n)); });
   picture.querySelectorAll(".well-lane.there").forEach((one) => { const name = one.dataset.lane; one.classList.toggle("in", done.wells.has(+name) || done.ladders.has(name)); });
-  picture.querySelectorAll(".strip .tube").forEach((one) => one.classList.toggle("out", done.tubes.has(+one.dataset.sample)));
+  picture.querySelectorAll(".strip .tube").forEach((one) => { const n = +one.dataset.sample; one.classList.toggle("out", done.tubes.has(n)); one.classList.remove("ladder_1", "ladder_2"); if (done.inTube.has(n)) one.classList.add(done.inTube.get(n)); });
   picture.querySelectorAll(".ladder-well").forEach((one) => { one.classList.toggle("in", done.ladders.has(one.dataset.ladder)); one.classList.toggle("unsure", done.unsure.has(one.dataset.ladder)); });
   picture.querySelectorAll("[data-buffer]").forEach((one) => one.classList.toggle("in", +one.dataset.buffer <= done.buffer));
 }
-export function pipette(at, tips, name, { opacity = 1, ruler = false } = {}) {
+export function pipette(at, tips, name, { opacity = 1, ruler = false, first = null } = {}) {
   const box = $("picture").querySelector("#pipette");
   if (!at) { box.innerHTML = ""; return; }
-  const kind = `${tips}-${name}`;
-  if (box.dataset.kind !== kind || !box.firstChild) { box.innerHTML = draw.pipette(tips, name); box.dataset.kind = kind; }
+  const kind = `${tips}-${name}-${first}`;
+  if (box.dataset.kind !== kind || !box.firstChild) { box.innerHTML = draw.pipette(tips, name, first); box.dataset.kind = kind; }
   box.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)}) scale(${at[2].toFixed(3)})`); box.setAttribute("opacity", opacity.toFixed(2)); box.classList.toggle("measured", ruler);
 }

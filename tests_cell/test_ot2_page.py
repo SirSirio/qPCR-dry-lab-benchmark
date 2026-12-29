@@ -155,6 +155,38 @@ def test_the_ladder_is_chosen_at_its_well_with_the_keyboard(page, desk):
     assert page.ask("document.querySelectorAll('[name=ladder]:checked').length") == 0       # the lines differ
 
 
+def test_a_ladder_at_the_left_end_takes_the_place_of_the_first_sample(page, desk):
+    assert page.ask("[...document.querySelectorAll('.at-well.first label')].map((e) => e.textContent).join()") == "sample,L1,L2,sample,L1,L2"
+    page.click("[name=ladder-1-2-start][value=ladder_2]")
+    page.until("document.getElementById('title').textContent === '47 samples on one gel'")
+    assert desk.choices["ladders_start"] == "none,ladder_2,none,none"
+    assert page.filled() == [n for n in range(1, 49) if n != 25]
+    assert page.ask("document.querySelector('[data-ladder=\"1-2-start\"]').classList.contains('ladder_2')")
+    assert page.ask("[...document.querySelectorAll('#picture .kept-empty')].map((e) => e.dataset.sample).join()") == "25"
+    assert "Tube 25: empty, but in the strip" in page.ask("document.getElementById('picture').textContent") and "with tube 25 empty" in page.ask("document.getElementById('things').textContent")
+    page.click("[name=ladder_start][value=ladder_1]")                    # all left ends at once
+    page.until("document.getElementById('title').textContent === '46 samples on one gel'")
+    page.click(".map")
+    words = page.ask("document.getElementById('sheets').textContent")
+    assert "Ladder 1 in place of sample 1" in words and "Ladder 1 in place of sample 25" in words
+
+
+def test_the_order_of_loading_with_ladders_at_the_left_ends(page, desk):
+    desk.choices["ladders_start"] = "ladder_1,ladder_2,none,none"
+    page.open(desk.server)
+    tips = []
+    for step in desk.plan({})["steps"]:
+        page.click("#step")
+        tips.append(page.ask("document.querySelectorAll('#pipette .tip-end').length"))
+        if step["into_tube"] == 1:                                          # the ladder waits in tube 1, and is not in the gel yet
+            assert page.ask("document.querySelector('#picture .tube[data-sample=\"1\"]').classList.contains('ladder_1') && !document.querySelector('[data-ladder=\"1-1-start\"]').classList.contains('in')")
+        if step["strip"] == 1 and step["kind"] == "strip":
+            assert page.ask("document.querySelector('[data-ladder=\"1-1-start\"]').classList.contains('in') && document.querySelectorAll('#pipette .ladder_1').length === 1")
+    assert tips == [1, 1, 1, 7, 1, 8, 8, 4, 4, 3, 1, 4, 4, 8, 8]            # mixing with 7 and with 3 tips, the ladder into the empty tube, then all together
+    assert page.filled(".in") == [n for n in range(1, 49) if n not in (1, 25)]
+    assert page.ask("document.querySelectorAll('#picture .ladder-well.in').length") == 4
+
+
 def test_a_tube_and_its_well_belong_together(page):
     page.ask("document.querySelector('.tube[data-sample=\"1\"]').focus()")
     for _ in range(2):
@@ -209,7 +241,7 @@ def test_start_leads_to_the_robot(page, desk):
     page.click("#start")
     page.until("document.body.dataset.view === 'run'")
     sent = next(more for path, more in (one for one in desk.asked if isinstance(one, tuple)) if path == "/start")
-    assert sent["choices"]["strips"] == 6 and sent["choices"]["ladders"] == ["ladder_1"] * 4 and sent["theme"] == "light"
+    assert sent["choices"]["strips"] == 6 and sent["choices"]["ladders"] == ["ladder_1"] * 4 and sent["choices"]["ladders_start"] == ["none"] * 4 and sent["theme"] == "light"
     assert "gets ready" in page.ask("document.getElementById('run-title').textContent")
     desk.run["viewer"] = f"http://127.0.0.1:{desk.server.server_port}/?the-lab"
     page.until("location.search === '?the-lab'")
@@ -337,7 +369,7 @@ def test_the_line_to_start_again_stands_there_to_copy(page, desk):
 @pytest.mark.parametrize("width, height, scale", [(*OWNER, 1.25), (1280, 600, 1.5), (1366, 650, 1), (1600, 1000, 1), (1920, 950, 1), (2560, 1330, 1)])
 @pytest.mark.parametrize("strips", ["6", "12"])
 def test_everything_fits_on_the_screen(page, desk, width, height, scale, strips):
-    desk.choices["strips"] = strips
+    desk.choices |= {"strips": strips, "ladders_start": "ladder_1,ladder_2,ladder_1,none", "buffer": "in_samples"}
     desk.tips.new_rack(10)
     page.size(width, height, scale)
     page.open(desk.server)

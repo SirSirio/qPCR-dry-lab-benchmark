@@ -38,7 +38,7 @@ stop:is(.s1, .s2, .s3, .s4, .s5, .s6, .ladder_1, .ladder_2) { stop-color: var(--
 #picture .strip:not(.there) { cursor: pointer; } #picture .strip:not(.there):hover .plastic { opacity: .75; }
 body[data-view="run"] #picture .strip { cursor: default; }
 
-.tube.kept-empty .liquid, .tube.kept-empty .glint { display: none; } .tube.kept-empty .rim { stroke: var(--engraved); stroke-width: .5; stroke-dasharray: 1.3 .9; } #picture .kept-empty .in-tube { fill: var(--engraved); font-weight: 400; }
+.tube.kept-empty:not(.ladder_1, .ladder_2) :is(.liquid, .glint) { display: none; } .tube.kept-empty .rim { stroke: var(--engraved); stroke-width: .5; stroke-dasharray: 1.3 .9; } #picture .kept-empty .in-tube { fill: var(--engraved); font-weight: 400; }
 #picture .leave-empty { text-anchor: start; fill: var(--warning); }
 
 /* the stand of the gel: light from the left at the back */
@@ -61,13 +61,13 @@ body[data-view="run"] #picture .strip { cursor: default; }
 
 /* the choice at the ladder well */
 #ladders { position: absolute; inset: 0; pointer-events: none; }
-.at-well { position: absolute; transform: translateY(-50%); display: flex; align-items: center; pointer-events: auto; font-size: clamp(12.5px, calc(var(--mm) * 3.1), 18px); }
+.at-well { position: absolute; transform: translateY(-50%); display: flex; align-items: center; pointer-events: auto; font-size: clamp(11.5px, calc(var(--mm) * 3.1), 18px); }
 .at-well b { margin-right: .5em; font-weight: 600; color: var(--label); }
 .at-well label { position: relative; display: grid; place-items: center; min-width: 2.15em; height: 2.6em; cursor: pointer; }
 .at-well input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .at-well span { display: grid; place-items: center; width: 100%; height: 1.75em; font-weight: 600; line-height: 1; background: color-mix(in srgb, var(--agar-1) 88%, transparent); color: var(--label); box-shadow: 0 0 0 1px var(--agar-side); transition: background-color .15s; }
 .at-well label:first-of-type span { border-radius: 1em 0 0 1em; } .at-well label:last-of-type span { border-radius: 0 1em 1em 0; }
-.at-well.first label:first-of-type span { padding: 0 .6em 0 .7em; }
+.at-well.first label:first-of-type span { padding: 0 .5em 0 .65em; }
 .at-well label:hover span { background: var(--pick); }
 .at-well input:checked + span { background: var(--soft); color: var(--sheet); } .at-well .ladder_1 input:checked + span { background: var(--ladder_1); color: #1d1204; } .at-well .ladder_2 input:checked + span { background: var(--ladder_2); color: #fff; }
 [data-theme="dark"] .at-well .ladder_2 input:checked + span { color: #0b1604; }
