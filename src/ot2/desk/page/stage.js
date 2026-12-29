@@ -14,12 +14,12 @@ function arrange(gels) {
   const box = $("stage"), W = box.clientWidth, H = box.clientHeight, em = parseFloat(getComputedStyle(box).fontSize), head = Math.round(em * 2.3), clamp = (low, value, high) => Math.max(low, Math.min(value, high));
   const { width, depth } = draw.STAND, whole = 4 * draw.RACK.apart;
   if (gels === 1 && W >= 560 && W > H * 0.72) {
-    const foot = Math.round(em * 3.2), gap = clamp(18, W * 0.028, 40), least = clamp(250, W * 0.345, 540), side = Math.min(W - least - gap, (H - head - foot) * width / depth, 1060);
+    const foot = Math.round(em * 3.2), gap = clamp(18, W * 0.028, 40), least = clamp(270, W * (W > 1000 ? 0.31 : 0.345), 540), side = Math.min(W - least - gap, (H - head - foot) * width / depth, 1060);
     const racks = Math.min(W - gap - side, Math.max(least, side * 0.72)), left = Math.max(0, (W - racks - gap - side) / 2), s = racks / whole, big = side / width, down = head + draw.RACK.depth * s;
     return { mode: "beside", head, racks: [[left, down, s]], gels: [[left + racks + gap, head + depth * big, big]], left, right: left + racks + gap + side,
       steps: { left, top: down + em * 1.2, width: racks, height: H - down - em * 1.2 }, foot: { left: left + racks + gap, top: head + depth * big + em * 0.6, width: side } };
   }
-  const foot = Math.round(em * 5.4), ratio = 0.7, wide = gels * width + (gels - 1) * BESIDE, high = depth + BETWEEN + draw.RACK.depth * ratio;
+  const foot = Math.round(em * 3.4), ratio = 0.7, wide = gels * width + (gels - 1) * BESIDE, high = depth + BETWEEN + draw.RACK.depth * ratio;
   const s = Math.max(1.2, Math.min(W / wide, (H - head - foot) / high, 8)), left = (W - wide * s) / 2, x = (gel) => left + (gel - 1) * (width + BESIDE) * s, down = head + draw.RACK.depth * ratio * s, front = down + (BETWEEN + depth) * s;
   return { mode: "behind", head, racks: [1, 2].slice(0, gels).map((gel) => [x(gel), down, s * ratio]), gels: [1, 2].slice(0, gels).map((gel) => [x(gel), front, s]), left, right: left + wide * s,
     steps: { left, top: front + em * 0.7, width: wide * s, height: foot - em * 0.7 }, foot: null };

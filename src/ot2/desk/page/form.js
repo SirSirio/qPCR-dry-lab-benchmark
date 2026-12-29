@@ -8,7 +8,12 @@ const WHERE = { strips: "the strips", in_tube: "sample volume", to_load: "volume
 let limits = { strips: [2, 12], in_tube: [1, 200], to_load: [1, 19] }, choices = null, change = () => {}, time = "", counted = [0, 0], stops = [];
 
 export const listen = (more) => { change = more; };
-export const message = (one, more = "") => `<div class="says-${one.level}"><svg viewBox="0 0 20 20" aria-hidden="true">${one.level === "stop" ? '<circle cx="10" cy="10" r="9"/>' : '<path d="M10 1.5L19.2 18H.8Z"/>'}<path d="M10 6v5.4M10 14.3v.6" class="mark"/></svg><p>${one.text}${more}</p></div>`;
+export const message = (one, more = "") => `<div class="says-${one.level}"><svg viewBox="0 0 20 20" aria-hidden="true">${one.level === "stop" ? '<circle cx="10" cy="10" r="9"/>' : '<path d="M10 1.5L19.2 18H.8Z"/>'}<path d="M10 6v5.4M10 14.3v.6" class="mark"/></svg><div>${one.level === "warning" ? inShort(one.text) : one.text}${more}</div></div>`;
+/** A warning is short: its first sentence. The others open with "Why". */
+function inShort(text) {
+  const [, first, rest] = text.match(/^(.*?[.!?])\s+(?=[A-Z])(.*)$/s) ?? [];
+  return rest ? `<details><summary>${first} <u>Why</u></summary>${rest}</details>` : text;
+}
 
 $("picker").innerHTML = [0, 1, 2, 3, 4, 5].map((rack) => `<span class="pair">${[1, 2].map((side) => { const n = rack * 2 + side; return `<b data-strip="${n}" class="${shade(n)}"></b>`; }).join("")}</span>`).join("");
 
@@ -47,7 +52,7 @@ export function says(messages) {
   const stop = messages.filter((one) => one.level === "stop");
   for (const name of FIELDS) {
     const some = messages.filter((one) => one.field === name), box = $("says-" + name), words = (stop.length ? some.filter((one) => one.level === "stop") : some).map((one) => message(one)).join("");
-    if (box.innerHTML !== words) box.innerHTML = words;
+    if (box.words !== words) { box.innerHTML = words; box.words = words; }
     $(name)?.closest(".number")?.setAttribute("data-says", some.some((one) => one.level === "stop") ? "stop" : some.length ? "warning" : "");
     if ($(name)?.tagName === "INPUT") $(name).setAttribute("aria-invalid", some.some((one) => one.level === "stop"));
   }
