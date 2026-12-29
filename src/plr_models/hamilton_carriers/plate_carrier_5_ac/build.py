@@ -20,7 +20,9 @@ LEDGE, SEAT, HIGH, WALL = v["ledge"], v["pedestal"], v["clamp top"], v["clamp wa
 first = v["places"][0]
 SPRING = bt.paint("spring_steel", (0.62, 0.62, 0.60), metallic=0.6, roughness=0.28)
 
-upper = bt.box("upper block", (WIDE, BLOCK, TOP - SEAM), (0, 0, SEAM), radius=0.45, material=s.BLACK)
+upper = bt.box("upper block", (WIDE, BLOCK, TOP - SEAM), (0, 0, SEAM), material=s.BLACK)
+s.upright_corners(upper, WIDE, BLOCK, v["corner radius"])
+s.round_edges(upper, 0.8, 2, lambda p, way: p.z > TOP - 0.01 or p.z < SEAM + 0.01)
 
 
 def clamp():
@@ -42,18 +44,22 @@ def clamp():
 def place(y):
     (a, b), (c, d) = v["ledge in x"], v["ledge in y"]
     # flat, with a corner cut out for each clamp
-    ledge = bt.plate("ledge", (b - a, d - c, LEDGE - TOP + 0.2), (a, c + y, TOP - 0.2), corner=1, edge=0, segments=3, material=s.BLACK)
+    ledge = bt.plate("ledge", (b - a, d - c, LEDGE - TOP + 0.2), (a, c + y, TOP - 0.2), corner=1, edge=0, segments=3, material=s.SEAT)
     along_x, along_y = v["clamp legs"]
     for x0 in (-10, WIDE - along_x - 2):
         for y0 in (v["clamps in y"][0] - 10, v["clamps in y"][1] - along_y - 2):
-            bt.cut(ledge, bt.box("corner", (along_x + 12, along_y + 12, 20), (x0, y0 + y, TOP - 5), material=s.BLACK))
-    made = [bt.soften(ledge, 0.4, 1), bt.box("ledge", (124.2, 82.4, LEDGE - TOP - 0.3), (5, 10.8 + y, TOP - 0.2), radius=0.3, material=s.BLACK)]
+            bt.cut(ledge, bt.box("corner", (along_x + 12, along_y + 12, 20), (x0, y0 + y, TOP - 5), material=s.SEAT))
+    made = [bt.soften(ledge, 0.4, 1), bt.box("ledge", (124.2, 82.4, LEDGE - TOP - 0.3), (5, 10.8 + y, TOP - 0.2), radius=0.3, material=s.SEAT)]
     (a, b), (c, d) = v["pedestal in x"], v["pedestal in y"]
-    made.append(bt.plate("pedestal", (b - a, d - c, SEAT - LEDGE + 0.2), (a, c + y, LEDGE - 0.2), corner=3, edge=0.6, segments=3, material=s.RAIL))
+    pedestal = bt.plate("pedestal", (b - a, d - c, SEAT - LEDGE + 0.2), (a, c + y, LEDGE - 0.2), corner=3, edge=0, segments=5, material=s.SEAT)
+    made.append(s.round_edges(pedestal, 0.5, 2, lambda p, way: p.z > SEAT - 0.01))
+    side, *ys = v["strip places"]                           # low strips behind the ends of the clamps: there a deep skirt stands
+    made += [bt.box("strip", (side - 2.2 + 0.1, q - p, v["strips"] - LEDGE + 0.2), (x0, p + y, LEDGE - 0.2), radius=0.25, material=s.SEAT)
+             for x0 in (2.2, WIDE - side - 0.1) for p, q in (ys[:2], ys[2:])]
     x, one, two = v["side screws"]
-    made += [bt.screw((sx, sy + y, LEDGE), "z", 2.2, 0.5, material=s.SCREW) for sx in (x, WIDE - x) for sy in (one, two)]
+    made += [s.flat_screw((sx, sy + y, LEDGE), 2.2) for sx in (x, WIDE - x) for sy in (one, two)]
     x, deep = v["front screw"]
-    return made + [bt.screw((x, deep + y, LEDGE), "z", 2.0, 0.5, material=s.SCREW)]
+    return made + [s.flat_screw((x, deep + y, LEDGE), 2.0)]
 
 
 pieces = []

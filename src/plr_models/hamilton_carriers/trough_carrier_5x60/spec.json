@@ -5,6 +5,7 @@
   "body": "carrier.glb",
   "drawn_box": {"min": [0, -24.5, 0], "max": [22.5, 497.0, 104.0], "why": "the handle stands out at the front, before the place that PyLabRobot counts as the front of a carrier"},
   "sources": {
+    "B": "Photo of the back of a sister carrier, PLT_CAR_L5_DWP, labautomation.io/t/3056, post 2",
     "P": "PyLabRobot 1.0.0b1 (MIT), pylabrobot/resources/hamilton/trough_carriers.py: Trough_CAR_5R60_A00, measured with a caliper (pull request 770)",
     "F": "Picture of the carrier 53646-01 in PyLabRobot's resource library, docs/resources/library/img/hamilton/Trough_CAR_5R60_A00.jpg. Measured with a camera that was fitted to 19 points: typical error 0.9 pixels, about 0.5 to 1 mm",
     "M": "PyLabRobot (MIT), resources/hamilton/resource_model/MFX_CAR_L5_base.glb: the foot of a carrier in cross section, measured, not copied",
@@ -42,7 +43,8 @@
     {"what": "side label", "value": [2.5, 14.5, 9.5, 36.0], "unit": "mm", "source": "source F: y from 1 to 8, z from 14 to 36. Moved in, because the corner is rounded", "label": "measured", "uncertainty": 2.0},
     {"what": "barcode", "value": [483.0, 24.0, 497.0, 60.0], "unit": "mm", "source": "source F: z from 23.8 to 59.7, to y = 496.7; source T for its form", "label": "measured", "uncertainty": 2.0},
     {"what": "holes in the sill", "value": [152.0, 280.0, 300.0, 402.0], "unit": "mm", "source": "source F: four small holes in the lower beam", "label": "measured", "uncertainty": 3.0},
-    {"what": "catch at the back", "value": [488.0, 10.0, 496.0, 23.0], "unit": "mm", "source": "source F and T: a small black part with two steps below the barcode; its inner form is not known", "label": "estimate"}
+    {"what": "catch", "value": [0.25, 488.0, 22.25, 496.0, 22.0], "unit": "mm", "source": "x, y, x, y, top. Source B for its form: as wide as the foot, 22 mm high. Source F: it ends at y = 496 and below the barcode", "label": "measured", "uncertainty": 2.0},
+    {"what": "corner radius", "value": 1.6, "unit": "mm", "source": "source F: the upright corners in front are softer than an edge, 1 to 2 mm", "label": "measured", "uncertainty": 0.8}
   ],
   "motions": [],
   "probes": [
@@ -62,8 +64,7 @@
     {"what": "window to", "index": 1, "glb": "carrier.glb", "from": [11, 400, 38], "towards": "y", "within": 0.1}
   ],
   "solid": [
-    {"what": "foot", "box": [0, 0, 0, 22.5, 492, 12]},
-    {"what": "rail end", "box": [0, 488, 0, 22.5, 497, 8.5]},
+    {"what": "foot", "box": [0, 0, 0, 22.5, 488, 12]},
     {"what": "lower beam", "box": [0, 0, 12, 22.5, 488, 22.5]},
     {"what": "front post", "box": [0, 1.5, 12, 22.5, 14.5, 53]},
     {"what": "middle post", "box": [0, 231.5, 12, 22.5, 256.5, 53]},
@@ -114,9 +115,10 @@
     {"what": "round front of pocket 5", "box": [19.31, 393.9, 62, 20.8, 396.7, 104]},
     {"what": "front edges beside the label", "box": [0, 0, 12, 2.8, 1.5, 60]},
     {"what": "front edge beside the label", "box": [18.7, 0, 12, 22.5, 1.5, 60]},
-    {"what": "handle, neck", "box": [0.5, -9, 55, 22, 1.5, 71]},
+    {"what": "handle, neck", "box": [0.3, -9, 52, 22.2, 1.5, 75]},
     {"what": "handle", "box": [2.5, -20, 51, 20, -9, 62]},
     {"what": "handle, tip", "box": [4.6, -24.5, 39.5, 18, -19.5, 57]},
-    {"what": "barcode and catch", "box": [9, 483, 10, 22.5, 497, 60]}
+    {"what": "barcode", "box": [19.8, 483, 22, 22.5, 497, 60]},
+    {"what": "catch", "box": [0.25, 487, 0, 22.25, 496, 22]}
   ]
 }

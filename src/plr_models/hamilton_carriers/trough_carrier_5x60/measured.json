@@ -1,7 +1,7 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "carrier.glb": "c500c4b9c9a6ca52f5f651fcbe70cb6524483660fd5e4835c057df12b4eaeb73"
+  "carrier.glb": "e78b6a2dbb5ccb980c1779a5ac02fdc0b917229fbe8fffa1356aa258439e5192"
  },
  "probes": [
   {
@@ -28,7 +28,7 @@
    "towards": "-y",
    "hit": [
     11.0,
-    6.71,
+    6.7,
     90.0
    ]
   },
@@ -42,7 +42,7 @@
    "towards": "-y",
    "hit": [
     11.0,
-    102.71,
+    102.7,
     90.0
    ]
   },
@@ -56,7 +56,7 @@
    "towards": "-y",
    "hit": [
     11.0,
-    198.7,
+    198.69,
     90.0
    ]
   },
@@ -70,7 +70,7 @@
    "towards": "-y",
    "hit": [
     11.0,
-    294.7,
+    294.71,
     90.0
    ]
   },
@@ -84,7 +84,7 @@
    "towards": "-y",
    "hit": [
     11.0,
-    390.69,
+    390.71,
     90.0
    ]
   },
@@ -111,7 +111,7 @@
    ],
    "towards": "-x",
    "hit": [
-    1.21,
+    1.2,
     50.0,
     90.0
    ]
@@ -127,7 +127,7 @@
    "hit": [
     11.0,
     3.0,
-    103.99
+    104.0
    ]
   },
   {
@@ -155,7 +155,7 @@
    "hit": [
     11.0,
     120.0,
-    22.5
+    22.51
    ]
   },
   {
@@ -204,227 +204,675 @@
  "solid": [
   {
    "what": "foot",
-   "filled": 0.82
-  },
-  {
-   "what": "rail end",
-   "filled": 0.43
+   "box": [
+    0,
+    0,
+    0,
+    22.5,
+    488,
+    12
+   ],
+   "filled": 0.83
   },
   {
    "what": "lower beam",
+   "box": [
+    0,
+    0,
+    12,
+    22.5,
+    488,
+    22.5
+   ],
    "filled": 1.0
   },
   {
    "what": "front post",
+   "box": [
+    0,
+    1.5,
+    12,
+    22.5,
+    14.5,
+    53
+   ],
    "filled": 1.0
   },
   {
    "what": "middle post",
+   "box": [
+    0,
+    231.5,
+    12,
+    22.5,
+    256.5,
+    53
+   ],
    "filled": 1.0
   },
   {
    "what": "back post",
+   "box": [
+    0,
+    473.5,
+    12,
+    22.5,
+    488,
+    53
+   ],
    "filled": 1.0
   },
   {
    "what": "beam under the pockets",
+   "box": [
+    0,
+    0,
+    53,
+    22.5,
+    488,
+    62
+   ],
    "filled": 1.0
   },
   {
    "what": "left wall",
+   "box": [
+    0,
+    0,
+    62,
+    1.2,
+    488,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "right wall",
+   "box": [
+    20.8,
+    0,
+    62,
+    22.5,
+    488,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "seat 1",
+   "box": [
+    1.6,
+    7,
+    62,
+    20.4,
+    97,
+    63.5
+   ],
    "filled": 1.0
   },
   {
    "what": "seat 2",
+   "box": [
+    1.6,
+    103,
+    62,
+    20.4,
+    193,
+    63.5
+   ],
    "filled": 1.0
   },
   {
    "what": "seat 3",
+   "box": [
+    1.6,
+    199,
+    62,
+    20.4,
+    289,
+    63.5
+   ],
    "filled": 1.0
   },
   {
    "what": "seat 4",
+   "box": [
+    1.6,
+    295,
+    62,
+    20.4,
+    385,
+    63.5
+   ],
    "filled": 1.0
   },
   {
    "what": "seat 5",
+   "box": [
+    1.6,
+    391,
+    62,
+    20.4,
+    481,
+    63.5
+   ],
    "filled": 1.0
   },
   {
    "what": "wall 1",
+   "box": [
+    1.2,
+    0,
+    62,
+    20.8,
+    6.7,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "wall 2",
+   "box": [
+    1.2,
+    97.3,
+    62,
+    20.8,
+    102.7,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "wall 3",
+   "box": [
+    1.2,
+    193.3,
+    62,
+    20.8,
+    198.7,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "wall 4",
+   "box": [
+    1.2,
+    289.3,
+    62,
+    20.8,
+    294.7,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "wall 5",
+   "box": [
+    1.2,
+    385.3,
+    62,
+    20.8,
+    390.7,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "wall 6",
+   "box": [
+    1.2,
+    481.3,
+    62,
+    20.8,
+    488,
+    104
+   ],
    "filled": 1.0
   },
   {
    "what": "round front of pocket 1",
+   "box": [
+    1.2,
+    6.7,
+    62,
+    7.62,
+    7.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 1",
+   "box": [
+    14.38,
+    6.7,
+    62,
+    20.8,
+    7.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 1",
+   "box": [
+    1.2,
+    7.9,
+    62,
+    4.81,
+    9.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 1",
+   "box": [
+    17.19,
+    7.9,
+    62,
+    20.8,
+    9.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 1",
+   "box": [
+    1.2,
+    9.9,
+    62,
+    2.69,
+    12.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 1",
+   "box": [
+    19.31,
+    9.9,
+    62,
+    20.8,
+    12.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 2",
+   "box": [
+    1.2,
+    102.7,
+    62,
+    7.62,
+    103.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 2",
+   "box": [
+    14.38,
+    102.7,
+    62,
+    20.8,
+    103.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 2",
+   "box": [
+    1.2,
+    103.9,
+    62,
+    4.81,
+    105.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 2",
+   "box": [
+    17.19,
+    103.9,
+    62,
+    20.8,
+    105.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 2",
+   "box": [
+    1.2,
+    105.9,
+    62,
+    2.69,
+    108.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 2",
+   "box": [
+    19.31,
+    105.9,
+    62,
+    20.8,
+    108.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 3",
+   "box": [
+    1.2,
+    198.7,
+    62,
+    7.62,
+    199.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 3",
+   "box": [
+    14.38,
+    198.7,
+    62,
+    20.8,
+    199.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 3",
+   "box": [
+    1.2,
+    199.9,
+    62,
+    4.81,
+    201.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 3",
+   "box": [
+    17.19,
+    199.9,
+    62,
+    20.8,
+    201.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 3",
+   "box": [
+    1.2,
+    201.9,
+    62,
+    2.69,
+    204.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 3",
+   "box": [
+    19.31,
+    201.9,
+    62,
+    20.8,
+    204.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 4",
+   "box": [
+    1.2,
+    294.7,
+    62,
+    7.62,
+    295.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 4",
+   "box": [
+    14.38,
+    294.7,
+    62,
+    20.8,
+    295.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 4",
+   "box": [
+    1.2,
+    295.9,
+    62,
+    4.81,
+    297.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 4",
+   "box": [
+    17.19,
+    295.9,
+    62,
+    20.8,
+    297.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 4",
+   "box": [
+    1.2,
+    297.9,
+    62,
+    2.69,
+    300.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 4",
+   "box": [
+    19.31,
+    297.9,
+    62,
+    20.8,
+    300.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 5",
+   "box": [
+    1.2,
+    390.7,
+    62,
+    7.62,
+    391.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 5",
+   "box": [
+    14.38,
+    390.7,
+    62,
+    20.8,
+    391.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 5",
+   "box": [
+    1.2,
+    391.9,
+    62,
+    4.81,
+    393.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 5",
+   "box": [
+    17.19,
+    391.9,
+    62,
+    20.8,
+    393.9,
+    104
+   ],
    "filled": 0.94
   },
   {
    "what": "round front of pocket 5",
+   "box": [
+    1.2,
+    393.9,
+    62,
+    2.69,
+    396.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "round front of pocket 5",
+   "box": [
+    19.31,
+    393.9,
+    62,
+    20.8,
+    396.7,
+    104
+   ],
    "filled": 0.89
   },
   {
    "what": "front edges beside the label",
-   "filled": 1.0
+   "box": [
+    0,
+    0,
+    12,
+    2.8,
+    1.5,
+    60
+   ],
+   "filled": 0.91
   },
   {
    "what": "front edge beside the label",
-   "filled": 1.0
+   "box": [
+    18.7,
+    0,
+    12,
+    22.5,
+    1.5,
+    60
+   ],
+   "filled": 0.91
   },
   {
    "what": "handle, neck",
-   "filled": 0.58
+   "box": [
+    0.3,
+    -9,
+    52,
+    22.2,
+    1.5,
+    75
+   ],
+   "filled": 0.5
   },
   {
    "what": "handle",
+   "box": [
+    2.5,
+    -20,
+    51,
+    20,
+    -9,
+    62
+   ],
    "filled": 0.32
   },
   {
    "what": "handle, tip",
+   "box": [
+    4.6,
+    -24.5,
+    39.5,
+    18,
+    -19.5,
+    57
+   ],
    "filled": 0.58
   },
   {
-   "what": "barcode and catch",
-   "filled": 0.57
+   "what": "barcode",
+   "box": [
+    19.8,
+    483,
+    22,
+    22.5,
+    497,
+    60
+   ],
+   "filled": 0.69
+  },
+  {
+   "what": "catch",
+   "box": [
+    0.25,
+    487,
+    0,
+    22.25,
+    496,
+    22
+   ],
+   "filled": 0.67
   }
  ],
  "bare": 2.64

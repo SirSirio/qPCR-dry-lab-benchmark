@@ -1,7 +1,7 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "trough.glb": "ea19d68e6469ffe142d6f949b4ac90a9b09eeba613e759ac6a8d29876ad902e2"
+  "trough.glb": "c88f092545be97a3ecbce8561ace7a3bf7d3ce46dd5b7f313ed906d24e911910"
  },
  "probes": [
   {
@@ -29,7 +29,7 @@
    "hit": [
     9.5,
     45.3,
-    58.5
+    60.5
    ]
   },
   {
@@ -120,124 +120,700 @@
  "solid": [
   {
    "what": "left wall",
-   "filled": 0.93
+   "box": [
+    0.27,
+    9.5,
+    0,
+    1.16,
+    89.73,
+    22
+   ],
+   "filled": 0.84
   },
   {
    "what": "right wall",
-   "filled": 0.93
+   "box": [
+    17.84,
+    9.5,
+    0,
+    18.73,
+    89.73,
+    22
+   ],
+   "filled": 0.84
   },
   {
    "what": "back wall",
-   "filled": 0.92
+   "box": [
+    0.27,
+    88.84,
+    0,
+    18.73,
+    89.73,
+    22
+   ],
+   "filled": 0.82
   },
   {
    "what": "front wall",
-   "filled": 0.69
+   "box": [
+    5.85,
+    0.27,
+    0,
+    13.15,
+    1.16,
+    22
+   ],
+   "filled": 0.56
   },
   {
    "what": "round wall, left",
-   "filled": 0.73
+   "box": [
+    4.56,
+    1.16,
+    0,
+    7.39,
+    1.7,
+    22
+   ],
+   "filled": 0.65
   },
   {
    "what": "round wall, right",
-   "filled": 0.73
+   "box": [
+    11.61,
+    1.16,
+    0,
+    14.44,
+    1.7,
+    22
+   ],
+   "filled": 0.65
   },
   {
    "what": "round wall, left",
+   "box": [
+    3.25,
+    1.7,
+    0,
+    5.46,
+    2.7,
+    22
+   ],
+   "filled": 0.53
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    13.54,
+    1.7,
+    0,
+    15.75,
+    2.7,
+    22
+   ],
+   "filled": 0.53
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    1.87,
+    2.7,
+    0,
+    3.71,
+    4.3,
+    22
+   ],
+   "filled": 0.47
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    15.29,
+    2.7,
+    0,
+    17.13,
+    4.3,
+    22
+   ],
+   "filled": 0.47
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    0.8,
+    4.3,
+    0,
+    2.26,
+    6.4,
+    22
+   ],
+   "filled": 0.49
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    16.74,
+    4.3,
+    0,
+    18.2,
+    6.4,
+    22
+   ],
+   "filled": 0.49
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    0.27,
+    6.4,
+    0,
+    1.3,
+    9.5,
+    22
+   ],
    "filled": 0.64
   },
   {
    "what": "round wall, right",
+   "box": [
+    17.7,
+    6.4,
+    0,
+    18.73,
+    9.5,
+    22
+   ],
    "filled": 0.64
   },
   {
+   "what": "left wall",
+   "box": [
+    -0.02,
+    9.5,
+    22,
+    0.87,
+    90.02,
+    44
+   ],
+   "filled": 0.83
+  },
+  {
+   "what": "right wall",
+   "box": [
+    18.13,
+    9.5,
+    22,
+    19.02,
+    90.02,
+    44
+   ],
+   "filled": 0.83
+  },
+  {
+   "what": "back wall",
+   "box": [
+    -0.02,
+    89.13,
+    22,
+    19.02,
+    90.02,
+    44
+   ],
+   "filled": 0.82
+  },
+  {
+   "what": "front wall",
+   "box": [
+    5.8,
+    -0.02,
+    22,
+    13.2,
+    0.87,
+    44
+   ],
+   "filled": 0.55
+  },
+  {
    "what": "round wall, left",
-   "filled": 0.57
+   "box": [
+    4.04,
+    0.87,
+    22,
+    6.86,
+    1.7,
+    44
+   ],
+   "filled": 0.56
   },
   {
    "what": "round wall, right",
-   "filled": 0.57
+   "box": [
+    12.14,
+    0.87,
+    22,
+    14.96,
+    1.7,
+    44
+   ],
+   "filled": 0.56
   },
   {
    "what": "round wall, left",
-   "filled": 0.58
+   "box": [
+    2.84,
+    1.7,
+    22,
+    4.9,
+    2.7,
+    44
+   ],
+   "filled": 0.52
   },
   {
    "what": "round wall, right",
-   "filled": 0.58
+   "box": [
+    14.1,
+    1.7,
+    22,
+    16.16,
+    2.7,
+    44
+   ],
+   "filled": 0.52
   },
   {
    "what": "round wall, left",
-   "filled": 0.76
+   "box": [
+    1.53,
+    2.7,
+    22,
+    3.3,
+    4.3,
+    44
+   ],
+   "filled": 0.45
   },
   {
    "what": "round wall, right",
-   "filled": 0.76
+   "box": [
+    15.7,
+    2.7,
+    22,
+    17.47,
+    4.3,
+    44
+   ],
+   "filled": 0.45
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    0.5,
+    4.3,
+    22,
+    1.94,
+    6.4,
+    44
+   ],
+   "filled": 0.48
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    17.06,
+    4.3,
+    22,
+    18.5,
+    6.4,
+    44
+   ],
+   "filled": 0.48
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    -0.02,
+    6.4,
+    22,
+    1.01,
+    9.5,
+    44
+   ],
+   "filled": 0.63
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    17.99,
+    6.4,
+    22,
+    19.02,
+    9.5,
+    44
+   ],
+   "filled": 0.63
+  },
+  {
+   "what": "left wall",
+   "box": [
+    -0.3,
+    9.5,
+    44,
+    0.59,
+    90.3,
+    65.5
+   ],
+   "filled": 0.86
+  },
+  {
+   "what": "right wall",
+   "box": [
+    18.41,
+    9.5,
+    44,
+    19.3,
+    90.3,
+    65.5
+   ],
+   "filled": 0.86
+  },
+  {
+   "what": "back wall",
+   "box": [
+    -0.3,
+    89.41,
+    44,
+    19.3,
+    90.3,
+    65.5
+   ],
+   "filled": 0.85
+  },
+  {
+   "what": "front wall",
+   "box": [
+    5.74,
+    -0.3,
+    44,
+    13.26,
+    0.59,
+    65.5
+   ],
+   "filled": 0.56
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    3.57,
+    0.59,
+    44,
+    6.4,
+    1.7,
+    65.5
+   ],
+   "filled": 0.5
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    12.6,
+    0.59,
+    44,
+    15.43,
+    1.7,
+    65.5
+   ],
+   "filled": 0.5
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    2.44,
+    1.7,
+    44,
+    4.39,
+    2.7,
+    65.5
+   ],
+   "filled": 0.54
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    14.61,
+    1.7,
+    44,
+    16.56,
+    2.7,
+    65.5
+   ],
+   "filled": 0.54
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    1.19,
+    2.7,
+    44,
+    2.91,
+    4.3,
+    65.5
+   ],
+   "filled": 0.47
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    16.09,
+    2.7,
+    44,
+    17.81,
+    4.3,
+    65.5
+   ],
+   "filled": 0.47
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    0.2,
+    4.3,
+    44,
+    1.62,
+    6.4,
+    65.5
+   ],
+   "filled": 0.51
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    17.38,
+    4.3,
+    44,
+    18.8,
+    6.4,
+    65.5
+   ],
+   "filled": 0.51
+  },
+  {
+   "what": "round wall, left",
+   "box": [
+    -0.3,
+    6.4,
+    44,
+    0.73,
+    9.5,
+    65.5
+   ],
+   "filled": 0.65
+  },
+  {
+   "what": "round wall, right",
+   "box": [
+    18.27,
+    6.4,
+    44,
+    19.3,
+    9.5,
+    65.5
+   ],
+   "filled": 0.65
   },
   {
    "what": "floor, left",
+   "box": [
+    6.82,
+    9.5,
+    0.6,
+    8.76,
+    88.81,
+    3.28
+   ],
    "filled": 0.22
   },
   {
    "what": "floor, right",
+   "box": [
+    10.24,
+    9.5,
+    0.6,
+    12.18,
+    88.81,
+    3.28
+   ],
    "filled": 0.22
   },
   {
    "what": "floor, left",
+   "box": [
+    4.75,
+    9.5,
+    2.3,
+    6.68,
+    88.81,
+    4.98
+   ],
    "filled": 0.28
   },
   {
    "what": "floor, right",
+   "box": [
+    12.32,
+    9.5,
+    2.3,
+    14.25,
+    88.81,
+    4.98
+   ],
    "filled": 0.28
   },
   {
    "what": "floor, left",
+   "box": [
+    2.67,
+    9.5,
+    4,
+    4.61,
+    88.81,
+    6.68
+   ],
    "filled": 0.3
   },
   {
    "what": "floor, right",
+   "box": [
+    14.39,
+    9.5,
+    4,
+    16.33,
+    88.81,
+    6.68
+   ],
    "filled": 0.3
   },
   {
    "what": "floor, left",
-   "filled": 0.61
+   "box": [
+    0.59,
+    9.5,
+    5.7,
+    2.53,
+    88.81,
+    8.38
+   ],
+   "filled": 0.77
   },
   {
    "what": "floor, right",
-   "filled": 0.61
+   "box": [
+    16.47,
+    9.5,
+    5.7,
+    18.41,
+    88.81,
+    8.38
+   ],
+   "filled": 0.77
   },
   {
    "what": "floor, lowest line",
+   "box": [
+    7.5,
+    8,
+    0.9,
+    11.5,
+    88.81,
+    1.9
+   ],
    "filled": 0.28
   },
   {
    "what": "floor, front",
+   "box": [
+    3,
+    1.7,
+    5,
+    16,
+    5,
+    8.4
+   ],
    "filled": 0.41
   },
   {
    "what": "floor, front",
+   "box": [
+    5,
+    5,
+    2,
+    14,
+    8.5,
+    5.2
+   ],
    "filled": 0.19
   },
   {
    "what": "rib",
+   "box": [
+    1,
+    41.8,
+    5,
+    5.2,
+    44.4,
+    60.5
+   ],
    "filled": 1.0
   },
   {
    "what": "rib",
+   "box": [
+    13.8,
+    41.8,
+    5,
+    18,
+    44.4,
+    60.5
+   ],
    "filled": 1.0
   },
   {
    "what": "rib",
+   "box": [
+    1,
+    46.2,
+    5,
+    5.2,
+    48.8,
+    60.5
+   ],
    "filled": 1.0
   },
   {
    "what": "rib",
+   "box": [
+    13.8,
+    46.2,
+    5,
+    18,
+    48.8,
+    60.5
+   ],
    "filled": 1.0
   },
   {
    "what": "wall in the middle",
+   "box": [
+    0.9,
+    44.4,
+    43.5,
+    18.1,
+    46.2,
+    60.5
+   ],
    "filled": 1.0
   }
  ],
- "bare": 0.54
+ "bare": 0.83
 }

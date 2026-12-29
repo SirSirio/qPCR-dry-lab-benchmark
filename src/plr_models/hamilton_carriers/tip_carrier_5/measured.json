@@ -1,7 +1,7 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "carrier.glb": "52241c2156b7a0b52589b8881a656c4f23e2402c9d586f4285ec397cc3c71879"
+  "carrier.glb": "4c5194cac21e3da65504bee96e7a86184607c6f9c121cb80cb8c5c553c26771f"
  },
  "probes": [
   {
@@ -22,14 +22,14 @@
    "glb": "carrier.glb",
    "from": [
     28.0,
-    2.6,
+    2.4,
     130
    ],
    "towards": "-z",
    "hit": [
     28.0,
-    2.6,
-    120.94
+    2.4,
+    120.95
    ]
   },
   {
@@ -237,7 +237,7 @@
    ],
    "towards": "-x",
    "hit": [
-    22.91,
+    22.9,
     5.0,
     40.0
    ]
@@ -251,7 +251,7 @@
    ],
    "towards": "x",
    "hit": [
-    110.4,
+    110.41,
     5.0,
     40.0
    ]
@@ -280,7 +280,7 @@
    "towards": "-y",
    "hit": [
     67.0,
-    14.51,
+    14.49,
     16.0
    ]
   }
@@ -288,127 +288,387 @@
  "solid": [
   {
    "what": "left rail and wall",
+   "box": [
+    0,
+    0,
+    0,
+    9.7,
+    488,
+    60
+   ],
    "filled": 0.94
   },
   {
    "what": "left foot",
+   "box": [
+    0,
+    0,
+    0,
+    12.1,
+    488,
+    12
+   ],
    "filled": 0.89
   },
   {
    "what": "left rail",
+   "box": [
+    0,
+    0,
+    0,
+    12.1,
+    497,
+    9
+   ],
    "filled": 0.86
   },
   {
-   "what": "right rail",
-   "filled": 0.86
+   "what": "catch",
+   "box": [
+    112.2,
+    487,
+    0,
+    134.2,
+    496,
+    22
+   ],
+   "filled": 0.66
   },
   {
    "what": "right foot",
+   "box": [
+    114.5,
+    0,
+    0,
+    134.2,
+    488,
+    12
+   ],
    "filled": 0.92
   },
   {
    "what": "right wall",
-   "filled": 0.94
+   "box": [
+    124.9,
+    0,
+    0,
+    134.2,
+    488,
+    60
+   ],
+   "filled": 1.0
   },
   {
    "what": "front sill",
+   "box": [
+    9.7,
+    0,
+    12,
+    124.9,
+    14.5,
+    20.5
+   ],
    "filled": 1.0
   },
   {
-   "what": "back sill",
+   "what": "back wall under its hole",
+   "box": [
+    9.7,
+    473.5,
+    12,
+    124.9,
+    488,
+    22.5
+   ],
    "filled": 1.0
+  },
+  {
+   "what": "back wall over its hole",
+   "box": [
+    9.7,
+    473.5,
+    50,
+    124.9,
+    488,
+    60
+   ],
+   "filled": 0.98
   },
   {
    "what": "front, left of the opening",
+   "box": [
+    9.7,
+    0,
+    12,
+    22.9,
+    14.5,
+    60
+   ],
    "filled": 1.0
   },
   {
    "what": "front, right of the opening",
+   "box": [
+    110.4,
+    0,
+    12,
+    124.9,
+    14.5,
+    60
+   ],
    "filled": 1.0
   },
   {
-   "what": "back, left of the opening",
-   "filled": 0.99
+   "what": "back wall, left",
+   "box": [
+    9.7,
+    473.5,
+    12,
+    26,
+    488,
+    60
+   ],
+   "filled": 0.96
   },
   {
-   "what": "back, right of the opening",
-   "filled": 0.99
+   "what": "back wall, right",
+   "box": [
+    107.4,
+    473.5,
+    12,
+    124.9,
+    488,
+    60
+   ],
+   "filled": 1.0
   },
   {
-   "what": "barcode and catch",
-   "filled": 0.44
+   "what": "barcode",
+   "box": [
+    131.5,
+    483,
+    22,
+    134.2,
+    497,
+    59.5
+   ],
+   "filled": 0.69
   },
   {
    "what": "left side with sheet",
-   "filled": 0.94
+   "box": [
+    0,
+    0,
+    60,
+    9.7,
+    488,
+    114.95
+   ],
+   "filled": 0.96
   },
   {
    "what": "right side with sheet",
-   "filled": 0.98
+   "box": [
+    124.9,
+    0,
+    60,
+    134.2,
+    488,
+    114.95
+   ],
+   "filled": 0.94
   },
   {
    "what": "bar 0",
-   "filled": 0.98
+   "box": [
+    9.7,
+    0,
+    60,
+    124.9,
+    14.6,
+    114.95
+   ],
+   "filled": 0.95
   },
   {
    "what": "bar 1",
+   "box": [
+    9.7,
+    88.9,
+    60,
+    124.9,
+    110.6,
+    114.95
+   ],
    "filled": 1.0
   },
   {
    "what": "bar 2",
+   "box": [
+    9.7,
+    184.9,
+    60,
+    124.9,
+    206.6,
+    114.95
+   ],
    "filled": 1.0
   },
   {
    "what": "bar 3",
+   "box": [
+    9.7,
+    280.9,
+    60,
+    124.9,
+    302.6,
+    114.95
+   ],
    "filled": 1.0
   },
   {
    "what": "bar 4",
+   "box": [
+    9.7,
+    376.9,
+    60,
+    124.9,
+    398.6,
+    114.95
+   ],
    "filled": 1.0
   },
   {
    "what": "bar 5",
+   "box": [
+    9.7,
+    472.9,
+    60,
+    124.9,
+    488,
+    114.95
+   ],
    "filled": 1.0
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    25.4,
+    2,
+    114.95,
+    30.6,
+    7.2,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    108.4,
+    2,
+    114.95,
+    113.6,
+    7.2,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    2.8,
+    96.7,
+    114.95,
+    8,
+    101.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    126.2,
+    96.7,
+    114.95,
+    131.4,
+    101.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    2.8,
+    192.7,
+    114.95,
+    8,
+    197.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    126.2,
+    192.7,
+    114.95,
+    131.4,
+    197.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    2.8,
+    288.7,
+    114.95,
+    8,
+    293.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    126.2,
+    288.7,
+    114.95,
+    131.4,
+    293.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    2.8,
+    384.7,
+    114.95,
+    8,
+    389.9,
+    120.95
+   ],
+   "filled": 0.83
   },
   {
    "what": "pin",
-   "filled": 0.67
+   "box": [
+    126.2,
+    384.7,
+    114.95,
+    131.4,
+    389.9,
+    120.95
+   ],
+   "filled": 0.83
   }
  ],
  "bare": 2.64

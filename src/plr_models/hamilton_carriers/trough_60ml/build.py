@@ -28,8 +28,12 @@ SKIN = 1.0                  # the floor of the v is so thick; at its lowest line
 bt.start()
 # Natural polypropylene: milky. What lies behind it is hardly seen, only the liquid where it touches the wall: that shade is drawn by
 # ../static/hamilton_liquid.js. (Over 0.5 the viewer does not take it for window glass.)
-PP = bt.paint("natural_pp", (0.70, 0.745, 0.775), roughness=0.36, opacity=0.93)
+PP = bt.paint("natural_pp", (0.725, 0.745, 0.745), roughness=0.38, opacity=0.93)
 bt.material(PP).use_backface_culling = True         # one skin for each side of a wall is enough
+
+
+RIB = bt.paint("natural_pp_thick", (0.79, 0.775, 0.715), roughness=0.4, opacity=0.97)       # where it is thick it is warmer and lets less light through
+bt.material(RIB).use_backface_culling = True
 
 
 def loft(name, rings, material):
@@ -61,9 +65,10 @@ def ring(outline, z, at_least=0.0):
     return right + left + [(MIDDLE, outline[0][0], z)]
 
 
-def d_shape(inset, corner, steps=24):
-    """The outline from outside: a half circle at the front, two small corners at the back."""
-    r, back = MIDDLE - inset, LONG - inset
+def d_shape(inset, corner, z=0.0, steps=24):
+    """The outline from outside at the height z: a half circle at the front, two small corners at the back. The trough gets wider to its top."""
+    r = v["rim width"] / 2 - v["taper"] * (TALL - z) - inset
+    back = LONG - MIDDLE + r
     points = [(MIDDLE - r * math.cos(math.pi * k / steps), MIDDLE - r * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
     for x, turn in ((MIDDLE + r - corner, 0), (MIDDLE - r + corner, 90)):
         for k in range(5):
@@ -72,7 +77,12 @@ def d_shape(inset, corner, steps=24):
     return points
 
 
-shell = bt.extrude("trough", d_shape(0, v["back corner radius"]), TALL, material=PP)
+shell = loft("trough", [[(x, y, z) for x, y in d_shape(0, v["back corner radius"], z)] for z in (0, TALL)], PP)
+# a fine line around the foot
+line = bt.extrude("line", d_shape(-1, 1.5, v["skirt height"]), 0.5, (0, 0, v["skirt height"]), material=PP)
+line = bt.cut(line, bt.extrude("core", d_shape(0.18, v["back corner radius"], v["skirt height"]), 2, (0, 0, v["skirt height"] - 0.7), material=PP))
+shell = bt.cut(shell, line)
+
 free = inside.trough_60ml(divider=False)
 rings = [ring(free.outline(1e-3), FLOOR, at_least=0.02)] + [ring(outline, FLOOR + height) for height, outline in free.rings[2:]]
 rings.append([(x, y, TALL + 5) for x, y, _ in rings[-1]])
@@ -84,27 +94,38 @@ keep = [ring(free.outline(1e-3), FLOOR - 0.58, at_least=0.02), ring(free.outline
 keep.append([(MIDDLE + (x - MIDDLE) * 1.6, 45 + (y - 45) * 1.13, z + v["v height"] * 0.6) for x, y, z in keep[1]])
 shell = bt.cut(shell, bt.cut(hollow, loft("floor", keep, PP)))
 
-# a fine line around the foot
-line = bt.extrude("line", d_shape(-1, 1.5), 0.5, (0, 0, v["skirt height"]), material=PP)
-line = bt.cut(line, bt.extrude("core", d_shape(0.18, v["back corner radius"]), 2, (0, 0, v["skirt height"] - 0.7), material=PP))
-shell = bt.cut(shell, line)
-
 # the wall in the middle with its four ribs. Their feet stand in the rising floor
-rise = v["v height"] / (MIDDLE - v["wall at the v"])
-outer, near = MIDDLE - 0.35, v["ribs half gap"]
+rise = v["v height"] / (free.width_free(v["v height"], 25) / 2)
+outer, near = free.width_free(v["v height"], 25) / 2 + 0.3, v["ribs half gap"]
 for sign in (-1, 1):
     foot = [(MIDDLE + sign * outer, FLOOR + rise * outer - 0.5), (MIDDLE + sign * near, FLOOR + rise * near - 0.5),
             (MIDDLE + sign * near, v["divider top"]), (MIDDLE + sign * outer, v["divider top"])]
     for first, last in ((v["ribs from"], v["divider from"]), (v["divider to"], v["ribs to"])):
-        shell = bt.fuse(shell, bt.extrude("rib", foot[::sign], last - first, (0, first, 0), axis="y", material=PP))
+        shell = bt.fuse(shell, bt.extrude("rib", foot[::sign], last - first, (0, first, 0), axis="y", material=RIB))
 shell = bt.fuse(shell, bt.box("divider", (2 * outer, v["divider to"] - v["divider from"], v["divider top"] - v["divider bottom"]),
-                              (MIDDLE - outer, v["divider from"], v["divider bottom"]), material=PP))
+                              (MIDDLE - outer, v["divider from"], v["divider bottom"]), material=RIB))
 
-# raised lines on the inner side of the left wall
-at = v["marks"]
-wall = MIDDLE - free.width_free(at - FLOOR, 25) / 2
-for y, z, deep, high in ((13.5, at, 6.5, 0.7), (22.0, at, 4.5, 0.7), (28.0, at, 6.0, 0.7), (20.4, 44.5, 0.8, 12), (26.8, 44.5, 0.8, 12)):
-    shell = bt.fuse(shell, bt.box("mark", (0.55, deep, high), (wall - 0.3, y, z), material=PP))
+# raised lines on the inner side of the left wall: a frame that is open at the top, and three small signs that nobody can read
+first, last, low, high = v["marks"]
+
+
+def raised(y, z, long, tall):
+    wall = MIDDLE - free.width_free(z + tall / 2 - FLOOR, 25) / 2
+    return bt.box("mark", (0.5, long, tall), (wall - 0.25, y, z), material=PP)
+
+
+frame = [raised(y - 0.15, z, 0.3, (high - low) / 3 + 0.05) for y in (first, first + 0.85, last - 0.85, last) for z in (low + k * (high - low) / 3 for k in range(3))]
+signs = [raised(y, high - 1.6, 0.9, 1.1) for y in (last + 2.2, (first + last) / 2 - 0.5, first - 3.1)]
+for mark in frame + [raised(first - 0.15, low - 0.25, last - first + 0.3, 0.3)] + signs:
+    shell = bt.fuse(shell, mark)
+
+check = bmesh.new()                       # a cut that went wrong leaves a hole, and says nothing
+check.from_mesh(shell.data)
+bmesh.ops.remove_doubles(check, verts=check.verts, dist=1e-4)
+gaps, room = sum(len(edge.link_faces) != 2 for edge in check.edges), check.calc_volume()
+check.free()
+print("SOLID CHECK", gaps, "open edges,", round(room), "mm3 of plastic")
+assert 14000 < room < 24000, "the walls of the trough are not whole"
 
 trough = bt.export("trough", [shell], HERE / "trough.glb")
 bt.measure(HERE)
