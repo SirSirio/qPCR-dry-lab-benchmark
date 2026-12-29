@@ -1446,3 +1446,14 @@ plain glass the insides add up to fog; only the nearest surface with its edges c
 **Also on that day.** The exercise page of the learning chat (`my_experiments/player.py`, not in this repository) got a repair of its movement: channels that work together now move together, up, across with the arm, straight down, and returned tips go back into
 their holes. Part of the fault was PyLabRobot's: its simulator lets a returned tip go 52 mm too high. The owner decided that the two chats stay separate: the full lab here, one machine at a time there. Plan 15 is finished; what is left, and the
 questions for the owner, stand at its end.
+
+## 2026-12-28 and 29 — the OT-2 gel lab
+
+A second virtual lab, only an Opentrons OT-2 with the owner's printed parts (branch `30-ot2-lab`, plan 16). The owner's protocol was converted to PyLabRobot 1.0 as a
+faithful copy (56 sets of choices, no difference to Opentrons' simulator), then a better one was written beside it, with a page to prepare a run.
+
+- Surprising: the numbers on the owner's racks show an order in the gel that the original keeps only for the first 16 samples.
+- Surprising: the strip places in the original are a calculated grid of 31.35 mm, the printed racks stand 31.94 mm apart. It worked because the tip slides down the tube.
+- Wrong on our side, found by the critics: the first page after a start stayed white (depth and colour picture with different samples), a run from a used tip rack
+  stopped half way, the comb of the gel was drawn with 25 equal teeth instead of 24 and a narrow one.
+- Decided by the owner: ladders chosen for each ladder well; the work may be public. Open questions: at the end of plan 16.
