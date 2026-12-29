@@ -49,7 +49,8 @@ class Gels(Gel):
     def __init__(self, tips: Tips | None = None):
         self.module = importlib.import_module("src.ot2.gels.load")
         self.tips, self.remember = tips or Tips(), False
-        self.instead: dict[str, str] = {}               # name of a tube or well that has a ladder in the place of a sample -> which
+        self.instead: dict[str, str] = {}               # name of a well that has a ladder in the place of a sample -> which
+        self.not_used: set[str] = set()                 # names of the tubes whose sample is left out
         self._ones: dict[str, str] = {}                 # name of a tube or well -> which sample is in it, in words
         self.wells: dict[tuple[int, int, int], str] = {}        # (gel, line, well) -> its name on the deck. Well 0 is the one for the ladder
         colour = page_colours()
@@ -106,7 +107,7 @@ class Gels(Gel):
                 strip.unassign()
                 continue
             for tube, sample in zip(reversed(from_the_back(strip, deck)), samples_of(number)):
-                tube.tracker.set_volume(0 if sample in choices.empty_tubes else choices.in_tube)
+                tube.tracker.set_volume(0 if sample in choices.left_out else choices.in_tube)
         used = {step.ladder for step in plan.steps}
         for name, volume in {"eppendorf_LB": plan.buffer_needed if plan.buffer_per_tube else 0,
                              **{f"eppendorf_{ladder}": plan.ladder_needed(ladder) if ladder in used else 0 for ladder in LADDERS[1:]}}.items():
@@ -121,15 +122,15 @@ class Gels(Gel):
         return deck
 
     def _name_each(self, deck: OTDeck, plan: Plan) -> None:
-        loaded, instead = {place_of(sample) for sample in plan.choices.places_with_strips}, plan.choices.empty_tubes
-        self.instead = {}
+        loaded, instead = {place_of(sample) for sample in plan.choices.places_with_strips}, plan.choices.left_out
+        self.instead, self.not_used = {}, set()
         for strip in range(1, plan.choices.strips + 1):
             tubes = reversed(from_the_back(deck.get_resource(f"PCR_strip_{strip}"), deck))
             for tube, sample in zip(tubes, samples_of(strip)):
                 self._ones[tube.name] = f"strip {strip}, sample {sample}"
                 if sample in instead:
-                    self.instead[tube.name] = instead[sample]
-                    self._ones[tube.name] = f"strip {strip}, tube {sample}: {LADDER_NAMES[instead[sample]]} and no sample"
+                    self.not_used.add(tube.name)
+                    self._ones[tube.name] = f"strip {strip}, tube {sample}: not used, a ladder takes its place"
         for gel, line in LINES[:2 * gels_for(plan.choices.strips)]:
             *for_samples, for_ladder = wells_of(deck, gel, line)
             self.wells[gel, line, 0] = for_ladder.name
@@ -160,12 +161,12 @@ class Gels(Gel):
     def in_table(self, name: str) -> str:
         thing = self.thing(name)
         if name in self.instead:
-            return f"{thing}, ladder in well 1" if name.startswith("gel") else f"{thing}, the tube for the ladder"
+            return f"{thing}, ladder in well 1"
         return f"{thing}, samples" if re.fullmatch(r"gel \d, line \d", thing) else thing.replace(", the ladder", ", ladder")
 
     def mark(self, name: str) -> str:
         """Little is in a tube, deep in its rack. So each has a ring with the colour that the page gives it."""
-        return "" if name.startswith("gel") else self.instead.get(name) or self.liquid_in(name)
+        return "" if name.startswith("gel") or name in self.not_used else self.liquid_in(name)
 
     def what_is(self, name: str) -> str:
         if re.fullmatch(r"gel\d", name):
@@ -184,7 +185,7 @@ class Gels(Gel):
             await self.module.main(robot, deck, self.plan(choices), self.tips if self.remember else self.tips.copy(), say)
 
     def steps(self, choices) -> dict[str, object]:
-        functions = ("fill_buffer_strip", "load_ladder", "put_ladder_into_strip", "mix_samples", "load_samples")
+        functions = ("fill_buffer_strip", "load_ladder", "load_samples")
         return dict.fromkeys(functions, lambda step: short(step))
 
 

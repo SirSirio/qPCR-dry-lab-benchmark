@@ -2,22 +2,21 @@
 
 Worth knowing: `order` of a well and `n` of a step are the same number. A step for a ladder has no `wells`, but `line_of_ladder` and `at`:
     "end"       into the narrow well at the right end of the line
-    "start"     into the empty tube of the strip (`into_tube`). It comes into the gel with the strip, in the step whose `wells` have the first well
-A step "mix" has no wells either: it only mixes buffer into the samples of a strip in which such a ladder comes.
+    "start"     into the first well of the line, right after the strip that leaves it free
 """
 
 import math
 from dataclasses import asdict
 
 from .plan import (FEWEST_STRIPS, HOMING, LADDER_NAMES, LEAST, LEFT_IN_BUFFER_TUBE, MOST_STRIPS, MOST_TO_LOAD, STRIPS_ON_A_GEL, WELLS_IN_A_LINE, Plan,
-                   Step, gels_for, half_of, most_in_tube, number_of, samples_of)
+                   Step, gels_for, most_in_tube, number_of, samples_of)
 from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
 
 def to_json(plan: Plan) -> dict:
     choices, gels = plan.choices, range(1, gels_for(plan.choices.strips) + 1)
     lines = [(gel, line) for gel in gels for line in (1, 2)]
-    count, on = 8 * choices.strips - len(choices.empty_tubes), "one gel" if len(gels) == 1 else "two gels"
+    count, on = 8 * choices.strips - len(choices.left_out), "one gel" if len(gels) == 1 else "two gels"
     return {
         "title": f"{count} samples on {on}" if FEWEST_STRIPS <= choices.strips <= MOST_STRIPS else "",
         "choices": asdict(choices),
@@ -39,23 +38,25 @@ def to_json(plan: Plan) -> dict:
 # ---- the gels and the racks
 
 def place_of_strip(strip: int, plan: Plan) -> dict:
-    """`numbers`: from the front to the back. `rack`: 1 to 3, from the left. `empty`: of these the tubes that stay empty, because a ladder comes there."""
+    """`numbers`: from the front to the back. `rack`: 1 to 3, from the left. `empty`: of these the tubes that are not used, because a ladder takes the
+    well of that sample."""
     gel, in_slot = 1 + (strip - 1) // STRIPS_ON_A_GEL, (strip - 1) % STRIPS_ON_A_GEL
     return {"strip": strip, "there": strip <= plan.choices.strips, "gel": gel, "slot": 6 + gel, "rack": in_slot // 2 + 1, "side": "right" if in_slot % 2 else "left",
-            "numbers": samples_of(strip), "empty": [number for number in samples_of(strip) if number in plan.choices.empty_tubes]}
+            "numbers": samples_of(strip), "empty": [number for number in samples_of(strip) if number in plan.choices.left_out]}
 
 
 def wells(plan: Plan, lines: list[tuple[int, int]]) -> list[dict]:
     """`number`: the sample that belongs there, also if the well stays empty. `tube`: its place in the strip, 1 = front. `ladder`: it takes the place of
-    the sample, and comes in the step `order`."""
+    the sample, and comes in a step of its own, `order`."""
+    ladders = {(step.gel, step.line): step for step in plan.steps if step.at == "start"}
     filled, found = {(step.gel, step.line, well): step for step in plan.steps if step.strip for well in step.wells}, []
     for gel, line in lines:
         for well in range(1, WELLS_IN_A_LINE + 1):
             step, number = filled.get((gel, line, well)), number_of(gel, line, well)
-            ladder = plan.choices.empty_tubes.get(number) if step else None
-            sample = step if step and not ladder else None
-            found.append({"gel": gel, "line": line, "well": well, "number": number, "sample": number if sample else None, "strip": sample and sample.strip,
-                          "tube": samples_of(sample.strip).index(number) + 1 if sample else None, "ladder": ladder, "order": step and step.n})
+            ladder = ladders.get((gel, line)) if well == 1 else None
+            found.append({"gel": gel, "line": line, "well": well, "number": number, "sample": number if step else None, "strip": step and step.strip,
+                          "tube": samples_of(step.strip).index(number) + 1 if step else None, "ladder": ladder and ladder.ladder,
+                          "order": step.n if step else ladder and ladder.n})
     return found
 
 
@@ -77,7 +78,7 @@ def steps(plan: Plan) -> list[dict]:
     for step in plan.steps:
         found.append({"n": step.n, "kind": step.kind, "text": step.text, "short": short(step), "why": why(step), "strip": step.strip, "half": step.half,
                       "wells": [[step.gel, step.line, well] for well in step.wells], "tips": [[str(step.slot), name] for name in step.tips],
-                      "ladder": step.ladder, "at": step.at, "into_tube": half_of(step.strip, step.half)[0] if step.at == "start" else None, "line_of_ladder": [step.gel, step.line] if step.kind == "ladder" else None,
+                      "ladder": step.ladder, "at": step.at, "line_of_ladder": [step.gel, step.line] if step.kind == "ladder" else None,
                       "starts": round(begin, 1), "seconds": round(step.seconds, 1)})
         begin += step.seconds
     return found
@@ -86,24 +87,21 @@ def steps(plan: Plan) -> list[dict]:
 def short(step: Step) -> str:
     if step.kind == "buffer":
         return "Loading buffer into the buffer strip"
-    strip = f"Strip {step.strip}" + (f", {step.half} half" if step.half else "")
-    if step.kind == "mix":
-        return f"{strip}: mix with buffer"
     if step.at == "start":
-        return f"{LADDER_NAMES[step.ladder].capitalize()} into the empty tube {half_of(step.strip, step.half)[0]}"
-    what = LADDER_NAMES[step.ladder].capitalize() if step.ladder else strip + "," * bool(step.half)
+        return f"{LADDER_NAMES[step.ladder].capitalize()} into well {number_of(step.gel, step.line, 1)} of gel {step.gel}"
+    what = LADDER_NAMES[step.ladder].capitalize() if step.ladder else f"Strip {step.strip}" + (f", {step.half} half," if step.half else "")
     return f"{what} into gel {step.gel}, line {step.line}"
 
 
 def why(step: Step) -> str:
     if step.kind == "buffer":
         return "Later all 8 tips can take buffer from it at once."
-    if step.kind == "mix":
-        return f"With {len(step.tips)} tips: the front tube stays empty for the ladder, so no buffer comes into it."
     if step.at == "start":
-        return "One tip alone does not reach the first well of the gel. So the ladder goes there together with the strip."
+        return "Straight from its tube into the well, with the tip that stayed in the rack."
     if step.kind == "ladder":
         return "One tip, into the narrow well at the end of the line."
+    if 1 not in step.wells and samples_of(step.strip)[0 if step.half is None else 4] == number_of(step.gel, step.line, 1):
+        return f"With {len(step.tips)} tips: well {number_of(step.gel, step.line, 1)} stays free for the ladder."
     if step.strip % 2 == 0:
         return "This strip fills the gaps." if step.kind == "strip" else "This half fills the gaps."
     return {None: "The tips stand twice as far apart as the wells, so this strip takes every second well.",
@@ -120,7 +118,7 @@ def strip_tips(plan: Plan) -> dict:
 
 def single_tips(plan: Plan) -> dict:
     now = taken(plan, SINGLE_TIPS)
-    return {**now, "needed": len(now["now"]), "free": 96 - len(now["used"]), "unit": "tips"}
+    return {**now, "needed": len(now["now"]), "free": Tips(plan.tips_gone).singles_left(), "unit": "tips"}
 
 
 def taken(plan: Plan, slot: int) -> dict:
@@ -146,8 +144,8 @@ def deck(plan: Plan) -> list[dict]:
     for left in range(1, choices.strips + 1, 2):
         first, both, slot = samples_of(left)[0], left < choices.strips, 7 if left <= STRIPS_ON_A_GEL else 8
         note = f"{choices.in_tube:g} µL in each tube"
-        if empty := [number for number in choices.empty_tubes if first <= number < first + 16]:
-            note += f". Tube {empty[0]} stands there empty: the robot puts the ladder in"
+        if left_out := [number for number in choices.left_out if first <= number < first + 16]:
+            note += f". Tube {left_out[0]} is not used: the ladder takes its place"
         if slot == 8:                                                   # the same three racks are printed for both slots
             note += f". The rack says {first - 48} to {first - 33}"
         put(f"strips_{left}", "strips", slot, f"Samples {first} to {first + 15}" if both else f"Samples {first} to {first + 14}, odd numbers only",
