@@ -22,12 +22,10 @@ export function show(next) {
 /** What a pointer tells; null = nothing. */
 export function say(words) { $("line").textContent = words ?? (at?.real ? "" : quiet); }
 
-/** A run: step `n` runs (1 = the first), 0 = none yet. `done`: so many steps are finished for certain. `unsure`: a step that was broken off. */
-export function follow(n, { done = Math.max(0, n - 1), broken = null, moving = true } = {}) {
-  unsure = broken;
-  at = { i: moving ? Math.max(0, n - 1) : done, part: moving && n ? 0.64 : 0, plays: false, real: true };
-  paint();
-}
+/** A run: step `n` runs (1 = the first), 0 = none yet. */
+export function follow(n) { unsure = null; at = { i: Math.max(0, n - 1), part: n ? 0.64 : 0, plays: false, real: true }; paint(); }
+/** A run that was broken off in step `n`. `inside`: what is in the gels for certain and what is not, each with wells and ladders. */
+export function broken(n, inside) { unsure = inside; at = { i: Math.max(0, n - 1), part: 0, plays: false, real: true }; paint(); }
 export function whole(real = false) { unsure = null; at = real ? { i: plan.steps.length, part: 0, plays: false, real } : null; paint(); }
 
 const numbersOf = (step) => step.wells.map(([gel, line, well]) => plan.wells.find((one) => one.gel === gel && one.line === line && one.well === well).sample);
@@ -39,7 +37,7 @@ function paint() {
   $("play").hidden = $("step").hidden = real; $("all").hidden = !at || real;
   document.body.classList.toggle("ordered", !!at);
   [...$("list").querySelectorAll("button")].forEach((one, i) => {
-    const state = !at ? "" : i + 1 === unsure ? "unsure" : i < at.i || i === at.i && at.part >= 1 ? "done" : i === at.i && (at.part > 0 || !real) ? "now" : "later";
+    const state = !at ? "" : unsure && i === at.i && plan.steps[i].kind !== "buffer" && (unsure.unsure.wells.length || unsure.unsure.ladders.length) ? "unsure" : i < at.i || i === at.i && at.part >= 1 ? "done" : i === at.i && (at.part > 0 || !real) ? "now" : "later";
     one.className = `${one.className.split(" ")[0]} ${state}`; one.style.setProperty("--part", !at ? 1 : i < at.i ? 1 : i === at.i ? at.part : 0);
     if (state === "now") one.setAttribute("aria-current", "step"); else one.removeAttribute("aria-current");
   });
@@ -53,8 +51,10 @@ function paint() {
     if (one.kind === "ladder" && there) done.ladders.add(one.line_of_ladder.join("-"));
     if (one.kind === "buffer") done.buffer = now ? Math.floor(Math.max(0, at.part - 0.2) / 0.75 * 8 + 0.4) : 8;
   });
-  const broken = plan.steps[unsure - 1];
-  if (broken) for (const name of [...numbersOf(broken), broken.line_of_ladder?.join("-")]) { done.unsure.add(name); done.wells.delete(name); done.ladders.delete(name); }
+  if (unsure) {
+    done.wells = new Set(numbersOf(unsure.sure)); done.ladders = new Set(unsure.sure.ladders.map((one) => one.join("-")));
+    done.unsure = new Set([...numbersOf(unsure.unsure), ...unsure.unsure.ladders.map((one) => one.join("-"))]);
+  }
   stage.progress(done);
   const step = plan.steps[at.i];
   if (real) $("why").textContent = $("left").textContent = "";

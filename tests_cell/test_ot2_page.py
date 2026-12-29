@@ -209,7 +209,7 @@ def test_start_leads_to_the_robot(page, desk):
     page.click("#start")
     page.until("document.body.dataset.view === 'run'")
     sent = next(more for path, more in (one for one in desk.asked if isinstance(one, tuple)) if path == "/start")
-    assert sent["strips"] == 6 and sent["ladders"] == ["ladder_1"] * 4
+    assert sent["choices"]["strips"] == 6 and sent["choices"]["ladders"] == ["ladder_1"] * 4 and sent["theme"] == "light"
     assert "gets ready" in page.ask("document.getElementById('run-title').textContent")
     desk.run["viewer"] = f"http://127.0.0.1:{desk.server.server_port}/?the-lab"
     page.until("location.search === '?the-lab'")
@@ -251,6 +251,10 @@ def test_after_a_stop_one_sees_what_is_in_the_gel_and_what_is_not_sure(page, des
     words = page.ask("document.getElementById('run-body').textContent")
     assert "2 ladders; samples 1 to 16" in words and "samples 17 to 23, odd numbers" in words
     assert page.filled(".in") == [*range(1, 17)] and page.filled(".unsure") == [17, 19, 21, 23]
+    desk.run["gel"] = {"sure": {"wells": [[1, 1, n] for n in range(1, 18)], "ladders": [[1, 1], [1, 2]]}, "unsure": {"wells": [[1, 1, 19], [1, 1, 21], [1, 1, 23]], "ladders": []}, "text": ""}
+    page.open(desk.server)          # the program knows single wells
+    page.until("document.body.dataset.view === 'run'")
+    assert page.filled(".in") == [*range(1, 18)] and page.filled(".unsure") == [19, 21, 23]
     page.click("[data-do=map]")
     assert "broken off in step 6 of 11" in page.ask("document.getElementById('sheets').textContent")
 

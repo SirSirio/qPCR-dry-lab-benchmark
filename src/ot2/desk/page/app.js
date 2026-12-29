@@ -16,8 +16,12 @@ const nameOf = (one) => String(one.number ?? one.ended ?? one.state);
 const view = (name) => { document.body.dataset.view = name; };
 const gone = (is) => { $("gone").hidden = !is; document.body.classList.toggle("alone", is); document.querySelector("main").inert = is; };
 const simulated = () => run.simulated !== false;
-/** How far a run is that was broken off: what is in the gel for certain, and which step is not. */
-const far = () => ({ done: run.done ?? Math.max(0, run.step - 1), broken: run.unsure !== undefined ? run.unsure : run.step || null });
+/** What is in the gels for certain, and what is not: the program knows it. Without its word: all steps before the one in which the run was broken off. */
+function inside() {
+  if (run.gel) return run.gel;
+  const of = (steps) => ({ wells: steps.flatMap((step) => step.wells), ladders: steps.filter((step) => step.line_of_ladder).map((step) => step.line_of_ladder) }), steps = run.plan?.steps ?? [];
+  return { sure: of(steps.slice(0, run.done ?? Math.max(0, run.step - 1))), unsure: of(steps.slice((run.unsure ?? run.step) - 1, run.unsure ?? run.step)) };
+}
 
 // ---- the choices
 
@@ -69,10 +73,9 @@ async function look() {
 }
 function follow(before) {
   if (document.body.dataset.view !== "run" || before.state === "none") { view("run"); if (run.plan) { stage.show(run.plan, { flow: false }); order.show(run.plan); deck.show(run.plan); } }
-  runs.show(run, far());
+  runs.show(run, inside());
   if (!run.plan) return;
-  const { done, broken } = far();
-  if (run.state === "finished") order.whole(true); else if (OVER.includes(run.state)) order.follow(run.step, { done, broken: run.step ? broken : null, moving: false }); else order.follow(run.step);
+  if (run.state === "finished") order.whole(true); else if (OVER.includes(run.state)) order.broken(run.step, inside()); else order.follow(run.step);
 }
 async function begin() {
   const last = await talk.lastPlan();
@@ -84,7 +87,7 @@ function choose() { view("choose"); if (plan?.wells.length) take(plan, { flow: f
 async function start() {
   $("start").disabled = true;
   try {
-    await talk.start(choices);
+    await talk.start(choices, document.documentElement.dataset.theme);
     mine = true; deck.clear();
     await look();
   } catch (error) {

@@ -6,20 +6,22 @@ const button = (id, words, name = "") => `<button type="button" data-do="${id}" 
 const put = (html) => { if ($("run-body").dataset.html !== html) { $("run-body").innerHTML = html; $("run-body").dataset.html = html; } };
 let began = 0, shown = null, sure = 0, last = null;
 
-/** Which samples are in these steps, in words: "samples 1 to 16", "samples 17 to 23, odd numbers", "2 ladders". */
-export function inWords(plan, steps) {
-  const numbers = steps.flatMap((step) => step.wells.map(([gel, line, well]) => plan.wells.find((one) => one.gel === gel && one.line === line && one.well === well).sample)).sort((a, b) => a - b);
-  const ladders = steps.filter((step) => step.kind === "ladder").length, found = ladders ? [ladders === 1 ? "1 ladder" : `${ladders} ladders`] : [];
+/** What stands in these wells, in words: "2 ladders; samples 1 to 16", "samples 17 to 23, odd numbers". */
+export function inWords(plan, { wells, ladders }) {
+  const numbers = plan.wells.filter((one) => wells.some(([gel, line, well]) => one.gel === gel && one.line === line && one.well === well)).map((one) => one.number).sort((a, b) => a - b), parts = [];
+  const long = (k, by) => { let n = 1; while (numbers[k + n] === numbers[k] + n * by) n++; return n; };
   for (let k = 0; k < numbers.length;) {
-    const by = numbers[k + 1] - numbers[k] <= 2 ? numbers[k + 1] - numbers[k] : 1; let to = k;
-    while (numbers[to + 1] - numbers[to] === by) to++;
-    found.push(`${found.some((words) => words.startsWith("sample")) ? "" : numbers.length > 1 ? "samples " : "sample "}${numbers[k]}${to > k ? ` to ${numbers[to]}` : ""}${by === 2 ? (numbers[k] % 2 ? ", odd numbers" : ", even numbers") : ""}`); k = to + 1;
+    let one = long(k, 1); const two = long(k, 2), odd = two >= 3 && two > one;
+    if (!odd && one > 1 && long(k + one - 1, 2) >= 3) one--;              // 1 ... 16, 17, 19, 21, 23: the 17 belongs to the others
+    const n = odd ? two : one;
+    parts.push(`${numbers[k]}${n > 1 ? ` to ${numbers[k + n - 1]}` : ""}${odd ? (numbers[k] % 2 ? ", odd numbers" : ", even numbers") : ""}`); k += n;
   }
-  return found.join("; ");
+  return [ladders.length && `${ladders.length} ${ladders.length > 1 ? "ladders" : "ladder"}`, parts.length && `${numbers.length > 1 ? "samples" : "sample"} ${parts.join("; ")}`].filter(Boolean).join("; ");
 }
 
-export function show(run, { done, broken }) {
-  last = [run, { done, broken }];
+/** `inside`: what is in the gels, { sure, unsure }, each with wells and ladders. */
+export function show(run, inside) {
+  last = [run, inside];
   const { plan, state } = run, step = plan?.steps[run.step - 1], many = plan?.wells.some((well) => well.gel === 2), simulated = run.simulated !== false, gels = many ? "gels" : "gel";
   const begun = run.step > 0, over = state === "stopped" || state === "failed";
   $("run").dataset.state = state;
@@ -31,7 +33,7 @@ export function show(run, { done, broken }) {
     if (performance.now() - began > 1000 * long + 6000) $("still").textContent = "It takes a little longer this time.";
   } else if (state === "finished") put(`<p>${simulated ? "So your gel would look: every sample in its well. Nothing real was loaded." : "Every sample is in its well, as the picture shows."} The map helps you at the bench.</p>` + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", `Look at the ${gels} in 3D`) : "") + button("again", "New gel run"));
   else if (over && begun) {
-    const full = plan ? inWords(plan, plan.steps.slice(0, done)) : "", open = plan && broken ? inWords(plan, [plan.steps[broken - 1]]) : "";
+    const full = plan ? inWords(plan, inside.sure) : "", open = plan ? inWords(plan, inside.unsure) : "";
     put((state === "failed" ? `<div class="says-stop"><p>${run.text}</p></div>` : "") + `<dl><dt>In the ${gels}</dt><dd>${full || "nothing yet"}</dd>${open ? `<dt class="open">Not sure</dt><dd>${open}</dd>` : ""}</dl><p class="hint">Look at the gel before you load it again. Tips that were taken count as used.</p>`
       + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", "Look at the robot") : "") + button("again", "New gel run"));
   } else if (over) {
@@ -42,7 +44,7 @@ export function show(run, { done, broken }) {
     const really = performance.now() < sure, waits = state === "ready";
     put(waits ? "<p>It begins when the 3D view is open.</p>" + (run.viewer ? button("robot", "Open the 3D view", "main") : "") + button("stop", "Do not run", "quiet")
       : `<p class="big">${step ? step.short : "It begins now"}</p><div class="line"><i style="transform:scaleX(${run.of ? run.step / run.of : 0})"></i></div><p class="side"><span>Step ${run.step} of ${run.of}</span><b>${run.seconds_left ? minutes(run.seconds_left) + " left" : ""}</b></p>${state === "paused" ? "<p>It was paused in the 3D view, and goes on there.</p>" : ""}`
-        + (run.viewer ? button("robot", "To the robot", "main") : "") + button("stop", really ? (begun ? `Really stop? The ${gels} ${many ? "stay" : "stays"} half loaded` : "Really stop?") : "Stop the run", "quiet"));
+        + (run.viewer ? button("robot", "To the robot", "main") : "") + button("stop", really ? (inside.sure.wells.length + inside.sure.ladders.length + inside.unsure.wells.length + inside.unsure.ladders.length ? `Really stop? The ${gels} ${many ? "stay" : "stays"} half loaded` : "Really stop?") : "Stop the run", "quiet"));
   }
   const words = step && !over && state !== "finished" ? `Step ${run.step} of ${run.of}: ${step.short}` : $("run-title").textContent;
   if ($("spoken").textContent !== words) $("spoken").textContent = words;
