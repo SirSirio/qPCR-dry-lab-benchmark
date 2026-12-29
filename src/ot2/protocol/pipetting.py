@@ -42,7 +42,7 @@ class Pipetting:
 
     def check_pick_up(self, spots: list[TipSpot], nozzle: int = 1) -> None:
         """Asks PyLabRobot, and nothing moves. ValueError if another nozzle would take a tip, too, or hit something, or if the place is out of reach."""
-        self.pipette._check_tip_pickup(spots, spots[0].tip_for_pickup(), Coordinate.zero(), range(nozzle - 1, nozzle - 1 + len(spots)))
+        self.pipette._check_tip_pickup(spots, spots[0].tip, Coordinate.zero(), range(nozzle - 1, nozzle - 1 + len(spots)))
 
     async def _pick_up_in_the_middle(self, spots: list[TipSpot], nozzle: int) -> None:
         """PyLabRobot takes tips only with nozzles at one end of the pipette, because the robot itself knows no other choice. But the robot always goes where

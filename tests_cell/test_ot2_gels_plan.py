@@ -9,7 +9,7 @@ import random
 import pytest
 
 from src.ot2.gels.plan import Choices, LINES, make_plan, read_choices
-from src.ot2.gels.tips import ROWS, NextTips, NoTips, Tips
+from src.ot2.gels.tips import ROWS, Tips
 
 EVERY = [Choices(strips=strips, buffer=buffer) for strips in range(2, 13) for buffer in ("mix", "in_samples")]
 
@@ -260,51 +260,45 @@ def test_every_combination_of_ladders_at_the_left(strips):
 
 @pytest.mark.parametrize("buffer", ["mix", "in_samples"])
 def test_two_new_racks_are_enough_for_every_run(buffer):
-    """The tips for mixing come from slot 11, or 12 strips with a ladder at the left would need 13 columns of slot 10."""
-    most = 0
+    """12 strips take the 12 columns of slot 10, with ladders at the left or without."""
     for strips, *ladders in itertools.product(range(2, 13), *[("none", "ladder_1")] * 4):
         found = plan(strips=strips, buffer=buffer, ladders_start=starts(*ladders))
         assert found.ready and found.messages == []
-        most = max(most, sum(len(step.tips) for step in found.steps if step.slot == 11))
-    assert most == (1 + 4 + 2 * 8 + 2 * 4 if buffer == "mix" else 4 + 4)
+        assert sum(len(step.tips) for step in found.steps if step.slot == 10) == 8 * strips
+        assert sum(len(step.tips) for step in found.steps if step.slot == 11) == (buffer == "mix") + sum(step.at == "end" for step in found.steps)
 
 
 def test_the_steps_for_a_ladder_at_the_left():
-    """Buffer for the samples, then the ladder without buffer into the empty tube, then all into the gel together."""
-    steps = [(s.kind, s.at, s.strip, s.half, s.slot, s.tips, s.wells) for s in plan(strips=3, ladders={}, ladders_start=starts("ladder_2", "ladder_1")).steps]
-    assert steps[1:4] == [("mix", None, 1, None, 11, ["B1", "C1", "D1", "E1", "F1", "G1", "H1"], []), ("ladder", "start", 1, None, 11, ["A1"], []),
-                          ("strip", None, 1, None, 10, ["A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1"], [15, 13, 11, 9, 7, 5, 3, 1])]
-    assert steps[6:] == [("mix", None, 3, "back", 11, ["F2", "G2", "H2"], []), ("ladder", "start", 3, "back", 11, ["E2"], []),
-                         ("half", None, 3, "back", 10, ["A3", "B3", "C3", "D3"], [7, 5, 3, 1])]
-    without = [(s.kind, s.at, s.slot, s.tips) for s in plan(strips=2, buffer="in_samples", ladders={}, ladders_start=starts("ladder_2")).steps]
-    assert without[:2] == [("ladder", "start", 11, ["H12"]), ("strip", None, 10, ["A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1"])]
+    """7 tips load the strip, and right after it the tip that stayed in the column brings the ladder into the first well."""
+    steps = [(s.kind, s.at, s.strip, s.half, s.slot, s.tips, s.wells) for s in plan(strips=4, ladders={}, ladders_start=starts("ladder_2", "ladder_1")).steps]
+    assert steps == [("buffer", None, None, None, 11, ["H12"], []),
+                     ("strip", None, 1, None, 10, ["B1", "C1", "D1", "E1", "F1", "G1", "H1"], [15, 13, 11, 9, 7, 5, 3]), ("ladder", "start", None, None, 10, ["A1"], []),
+                     ("strip", None, 2, None, 10, ["A2", "B2", "C2", "D2", "E2", "F2", "G2", "H2"], [16, 14, 12, 10, 8, 6, 4, 2]),
+                     ("half", None, 3, "front", 10, ["E3", "F3", "G3", "H3"], [23, 21, 19, 17]), ("half", None, 4, "front", 10, ["E4", "F4", "G4", "H4"], [24, 22, 20, 18]),
+                     ("half", None, 3, "back", 10, ["B3", "C3", "D3"], [7, 5, 3]), ("ladder", "start", None, None, 10, ["A3"], []),
+                     ("half", None, 4, "back", 10, ["A4", "B4", "C4", "D4"], [8, 6, 4, 2])]
 
 
 def test_how_much_of_a_ladder_must_be_there():
     both = plan(ladders={"1-1": "ladder_1", "1-2": "ladder_2"}, ladders_start=starts("ladder_2", "ladder_2"), to_load=9)
-    assert (both.ladder_needed("ladder_1"), both.ladder_needed("ladder_2")) == (6 + 30, 6 + 2 * (9 + 2) + 30)
-    assert {one["id"]: one["amount"] for one in both.to_json()["deck"]}["ladder_2"] == "60 µL or more"
-    assert plan(ladders_start=starts("ladder_1"), in_tube=30, to_load=19).start_ladder_portions == [10.5, 10.5]
+    assert (both.ladder_needed("ladder_1"), both.ladder_needed("ladder_2")) == (6 + 30, 6 + 2 * 9 + 60)
+    assert {one["id"]: one["amount"] for one in both.to_json()["deck"]}["ladder_2"] == "90 µL or more"
 
 
-def test_the_empty_tube_stands_in_the_list_for_the_deck():
+def test_the_tube_that_is_not_used_stands_in_the_list_for_the_deck():
     notes = {one["id"]: one["note"] for one in plan(strips=9, ladders_start=starts("ladder_1", "none", "none", "ladder_1")).to_json()["deck"]}
-    assert "Tube 1 stands there empty" in notes["strips_1"] and "Tube 73 stands there empty" in notes["strips_9"] and "empty" not in notes["strips_3"]
+    assert "Tube 1 is not used: the ladder takes its place" in notes["strips_1"] and "Tube 73 is not used" in notes["strips_9"] and "Tube" not in notes["strips_3"]
 
 
 def test_ready_means_that_every_tip_is_there():
     """Random racks: what is ready takes only tips that are there, each once; what is not ready names the rack."""
     chance, ready = random.Random(1), 0
     for _ in range(400):
-        gone, taking = {10: set(), 11: set()}, NextTips(Tips())
-        for slot, times in ((10, chance.randint(0, 10)), (11, chance.randint(0, 24))):
-            for _ in range(times):
-                take = chance.choice([taking.strip, taking.half_strip] + [taking.single] * 3 * (slot == 11))
-                try:
-                    gone[slot] |= set(take() if take == taking.single else take(slot))
-                except NoTips:
-                    break
-        tips = Tips(gone)
+        tips = Tips()
+        for _ in range(chance.randint(0, 5)):                   # earlier runs, some of them stopped anywhere
+            before = plan(tips, strips=chance.randint(2, 6), ladders_start=starts(chance.choice(["none", "ladder_1"]), chance.choice(["none", "ladder_1"])))
+            for step in before.steps[:chance.choice([None, chance.randint(1, 12)])] if before.ready else ():
+                tips.used(step.slot, *step.tips)
         found = plan(tips, strips=chance.randint(2, 12), buffer=chance.choice(["mix", "in_samples"]),
                      ladders_start=starts(*(chance.choice(["none", "ladder_1"]) for _ in FOUR)))
         taken = [(step.slot, name) for step in found.steps for name in step.tips]
@@ -317,17 +311,9 @@ def test_ready_means_that_every_tip_is_there():
     assert 50 < ready < 380
 
 
-def test_tips_that_do_not_stand_side_by_side():
-    """24 single tips are left in slot 11, two in each column: enough of them, but not for mixing with 7."""
-    tips = Tips({11: {f"{row}{column}" for row in "CDEFGH" for column in range(1, 13)}})
-    assert plan(tips, ladders_start=starts("ladder_1"), buffer="in_samples").ready
-    [message] = [one for one in plan(tips, ladders_start=starts("ladder_1")).messages if one.level == "stop"]
-    assert message.slot == 11 and "the 24 tips that are left in slot 11 do not stand so" in message.text
-
-
 def test_how_many_tips_are_needed_and_free():
     tips = Tips()
-    tips.used(10, "A1", "E2", "F2", "G2", "H2")         # column 1 has a front half left, column 2 a back half
+    tips.used(10, "A1", "B1", "C1", "D1", "E2", "F2", "G2", "H2")         # column 1 has a front half left, column 2 a back half
     tips.used(11, "H12")
     told = plan(tips).to_json()["tips"]
     assert {name: told["10"][name] for name in ("needed", "free", "unit")} == {"needed": 6, "free": 11, "unit": "columns"}
@@ -336,13 +322,14 @@ def test_how_many_tips_are_needed_and_free():
 
 
 @pytest.mark.parametrize("strips", range(2, 13))
-def test_needed_and_free_say_the_same_as_ready(strips):
+@pytest.mark.parametrize("ladder", ["none", "ladder_1"])
+def test_needed_and_free_say_the_same_as_ready(strips, ladder):
     """For any rack: complete columns, columns with only a front half or a back half, and empty ones."""
     for complete in range(0, 13):
         for begun in range(0, 13 - complete):
             gone = {f"{row}{column}" for column in range(complete + 1, 13) for row in ROWS}
             gone -= {f"{row}{column}" for column in range(complete + 1, complete + begun + 1) for row in ("ABCD" if column % 2 else "EFGH")}
-            told = plan(Tips({10: gone}), strips=strips).to_json()
+            told = plan(Tips({10: gone}), strips=strips, ladders_start=starts(*[ladder] * 4)).to_json()
             assert told["ready"] == (told["tips"]["10"]["free"] >= told["tips"]["10"]["needed"] == strips), (complete, begun)
 
 

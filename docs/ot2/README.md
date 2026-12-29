@@ -101,7 +101,7 @@ drawing is not exact. A look at the real robot would tell:
 | Tips press on the floor of the tubes | up to 0.9 mm below the drawn floor | the thickness of the plastic is an estimate, or the tip really presses on it |
 | Front nozzles at the buffer tube | nozzle 8 passes the rim of the ladder 2 tube, nozzle 5 that of ladder 1 | they hang 7 and 8 mm beside the middle of those tubes; the rim is drawn 6.4 mm wide to each side. **Worth a look at the real robot** |
 | Housing and ejector on the open lids of the tubes | less than 2 mm | a lid gives way |
-| Single tips | nothing | they hang on the back nozzle. On the front one the housing would stand in the tip rack of slot 10 (a test shows it) |
+| Single tips | nothing | they hang on the back nozzle; for a ladder at the left end of a gel on the 4th one. On the front one the housing would stand in the tip rack of slot 10 (a test shows it) |
 
 Something else is orange or red: "Something goes wrong here" (it draws air, goes to another lane) or a collision, at which the pipette stops.
 

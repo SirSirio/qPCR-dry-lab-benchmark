@@ -103,28 +103,44 @@ def test_a_tip_that_does_not_exist():
 
 # ---- the next free ones
 
+def for_loads(gone, *kinds):
+    return NextTips(Tips({10: gone})).for_loads(list(kinds))
+
+
 def test_strips_take_the_next_complete_column():
     tips = Tips({10: set(column(1) + ["C2"] + column(4))})
-    following = NextTips(tips)
-    assert [following.strip() for _ in range(3)] == [column(3), column(5), column(6)]
+    assert NextTips(tips).for_loads(["strip"] * 3) == [column(3), column(5), column(6)]
     assert tips.gone(10) == sorted(column(1) + ["C2"] + column(4), key=lambda name: (name[0], int(name[1:])))       # nothing is taken yet
 
 
 def test_half_strips_share_a_column_the_front_half_first():
     """The empty nozzles hang in front: the back half can only be taken when nothing stands in front of it any more."""
-    following = NextTips(Tips())
-    assert [following.half_strip() for _ in range(3)] == [column(1, "EFGH"), column(1, "ABCD"), column(2, "EFGH")]
+    assert for_loads(set(), "half", "half", "half") == [column(1, "EFGH"), column(1, "ABCD"), column(2, "EFGH")]
 
 
 def test_half_columns_that_a_stopped_run_left_are_taken_first():
-    following = NextTips(Tips({10: set(column(1) + column(2, "EFGH") + column(3, "ABCD"))}))
-    assert [following.half_strip() for _ in range(3)] == [column(2, "ABCD"), column(3, "EFGH"), column(4, "EFGH")]
+    gone = set(column(1) + column(2, "EFGH") + column(3, "ABCD"))
+    assert for_loads(gone, "half", "half", "half") == [column(2, "ABCD"), column(3, "EFGH"), column(4, "EFGH")]
+
+
+def test_a_half_whose_back_tip_comes_alone_has_nothing_behind_it():
+    """The 4th nozzle takes that tip, so three nozzles reach over the spots behind it. The other halves make room for that, and no column more is used."""
+    assert for_loads(set(), "half", "half", "half and one", "half") == [column(1, "EFGH"), column(2, "EFGH"), column(1, "ABCD"), column(2, "ABCD")]
+    assert for_loads(set(), "half", "half and one") == [column(1, "EFGH"), column(1, "ABCD")]
+    assert for_loads(set(column(1, "EFGH")), "half", "half and one") == [column(2, "EFGH"), column(1, "ABCD")]
+    assert for_loads(set(column(1, "ABCD")), "half", "half and one") == [column(2, "EFGH"), column(1, "EFGH")], "a front half with nothing behind it"
+
+
+def test_what_a_run_leaves_that_was_stopped_before_its_ladder():
+    """7 tips are gone, or 3, and the one for the ladder stands there alone. Later runs leave it and are not disturbed by it."""
+    for alone in (set(column(1, "BCDEFGH")), set(column(1, "EFGH") + column(1, "BCD")), set(column(1, "ABCD") + column(1, "FGH"))):
+        assert Tips({10: alone}).columns_left(4) == 11
+        assert for_loads(alone, "strip", "half", "half and one") == [column(2), column(3, "EFGH"), column(3, "ABCD")]
 
 
 def test_a_back_half_with_something_in_front_of_it_is_never_taken():
-    following = NextTips(Tips({10: {name for number in range(2, 13) for name in column(number)} | {"E1"}}))
     with pytest.raises(NoTips) as stop:
-        following.half_strip()
+        for_loads({name for number in range(2, 13) for name in column(number)} | {"E1"}, "half")
     assert stop.value.slot == STRIP_TIPS
 
 

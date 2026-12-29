@@ -6,12 +6,11 @@ The rule is worked out here a second time, from the numbers engraved on the rack
 import asyncio
 import collections
 import dataclasses
-import itertools
 import random
 
 import pytest
 from pylabrobot.opentrons import OT2_8ChannelPipette, OpentronsError
-from pylabrobot.resources import set_tip_tracking, set_volume_tracking
+from pylabrobot.resources import Coordinate, Resource, set_tip_tracking, set_volume_tracking
 from pylabrobot.resources.errors import NoTipError
 
 from src.ot2.gels.in_lab import Gels
@@ -21,6 +20,8 @@ from src.ot2.gels.setup_check import pick_up_problems
 from src.ot2.gels.table import Table
 from src.ot2.gels.tips import Tips
 from src.ot2.lab import remember_places
+from src.ot2.protocol.pipetting import Pipetting
+from src.ot2.protocol.places import Place
 from src.ot2.protocol.recorder import recorded_ot2
 from src.ot2.protocol.setup_check import NotReady
 
@@ -42,7 +43,7 @@ def tube_at(x, y):
         if abs(x - (3 * 31.94 + 6.46)) < NEAR and abs(y - (181 + 8.97 + 9 * tube)) < NEAR:
             return f"buffer strip {tube}"
     for name, tube_y in (("buffer tube", 70.72), ("ladder_1", 42.72), ("ladder_2", 14.72)):
-        if abs(x - (3 * 31.94 + 20.95)) < NEAR and abs(y - 181 - tube_y) < 1.2:
+        if abs(x - (3 * 31.94 + 20.95)) < 0.8 and abs(y - 181 - tube_y) < 1.2:      # these are 2 mm wide where the tip ends
             return name
     return None
 
@@ -72,32 +73,37 @@ class Liquids:
             for tube in range(8):
                 number = 16 * ((strip - 1) // 2) + (1 if strip % 2 else 2) + 2 * tube
                 self.tubes[number] = {number: choices.in_tube}
-        for number, place in ((1, "1-1"), (25, "1-2"), (49, "2-1"), (73, "2-2")):
-            if number in self.tubes and choices.ladders_start.get(place, "none") != "none":
-                self.tubes[number] = {}                 # the person leaves it empty
         self.tubes |= {"buffer tube": {"buffer": 1400.0}, "ladder_1": {"ladder_1": 500.0}, "ladder_2": {"ladder_2": 500.0}}
         self.wells = collections.defaultdict(dict)
         self.most_in_a_tip = 0.0
         self.air_into_gel = 0.0
+        self.picks = []                                 # for each pick up: the nozzles that got a tip, 0 is the back one
+        # every tip where it stands in its rack: A1 of slot 10 at 14.36, 345.76, and slot 11 132.5 mm to the right
+        self.racks = {(round(slot + 14.36 + 9 * column, 2), round(345.76 - 9 * row, 2)) for slot in (0, 132.5) for column in range(12) for row in range(8)}
 
-    def follow(self, steps, tips_of_pick_ups):
-        tips, at, picks = [], None, iter(tips_of_pick_ups)
+    def follow(self, steps):
+        """`tips`: nozzle -> what is in its tip. A nozzle takes the tip that stands under it, whatever the program thinks."""
+        tips, at = {}, None
         for what, *values in steps:
             if what == "pick_up":
-                tips = [{} for _ in range(next(picks))]
+                assert not tips
+                under = {k: (round(values[0], 2), round(values[1] - 9 * k, 2)) for k in range(8)}
+                tips = {k: {} for k, place in under.items() if place in self.racks}
+                self.racks -= set(under.values())
+                self.picks.append(sorted(tips))
             elif what in ("move", "trash"):
                 at = values[:3]
             elif what == "drop":
-                tips = []
+                tips = {}
             elif what == "aspirate":
-                for k, tip in enumerate(tips):
+                for k, tip in tips.items():
                     tube = tube_at(at[0], at[1] - 9 * k) if at[2] < 40 else None
                     there = self.tubes[tube] if tube else {"air": 1e9}
                     assert at[2] > 40 or tube, f"nothing at {at}, nozzle {k + 1}"
                     move(there, tip, values[0])
                     self.most_in_a_tip = max(self.most_in_a_tip, sum(tip.values()))
             elif what == "dispense":
-                for k, tip in enumerate(tips):
+                for k, tip in tips.items():
                     place = at[0], at[1] - 9 * k
                     well = well_at(*place) if place[1] < 130 else None
                     goal = self.wells[well] if well else self.tubes[tube_at(*place)]
@@ -160,7 +166,8 @@ ONE_START = {"1-1": "none", "1-2": "ladder_2"}
 async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
     steps, plan, *_ = await run(choices)
     liquids = Liquids(choices)
-    liquids.follow(steps, [len(step.tips) for step in plan.steps])
+    liquids.follow(steps)
+    assert liquids.picks == [[3] if step.at == "start" else list(range(len(step.tips))) for step in plan.steps]
 
     samples = {}
     for (gel, line, number), found in liquids.wells.items():
@@ -171,7 +178,8 @@ async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
         sample = 48 * (gel - 1) + 24 * (line - 1) + number              # simply one after the other
         samples[sample] = found
         if number == 1 and (ladder := choices.ladders_start.get(f"{gel}-{line}", "none")) != "none":
-            assert found == {ladder: pytest.approx(choices.to_load)}, "no buffer, and nothing of a sample"
+            assert found == {ladder: pytest.approx(choices.to_load)}, "no buffer, no air, and nothing of a sample"
+            assert liquids.tubes[sample] == {sample: choices.in_tube}, "nothing goes into its tube, and nothing out of it"
             continue
         share = 1 / 6 if choices.buffer == "mix" else 0
         assert found == {sample: pytest.approx(choices.to_load * (1 - share)), **({"buffer": pytest.approx(choices.to_load * share)} if share else {})}
@@ -208,22 +216,64 @@ async def test_every_move_of_the_plunger_for_one_strip(buffer, quick):
     assert len(moves) == (5 if buffer == "mix" else 4) + 1      # air, buffer, samples, gel, slowly up, and empty up from the trash: mixing never leaves the tube
 
 
-async def test_the_plunger_for_a_strip_with_a_ladder_at_the_left(quick):
-    """7 tips mix, one tip brings the ladder into the empty tube, 8 fresh tips load all. No tip ever goes into the empty tube while it is empty."""
-    steps, plan, *_ = await run(Choices(strips=2, ladders={}, ladders_start={"1-1": "ladder_2"}))
-    at, number, done = None, -1, collections.defaultdict(list)
-    for what, *values in steps:
-        number += what == "pick_up"
-        if what == "move":
-            at = values[:3]
-        elif what in ("aspirate", "dispense") and number in (1, 2, 3):
-            tips = len(plan.steps[number].tips)
-            places = ["air" if at[2] > 60 else tube_at(at[0], at[1] - 9 * k) if at[1] > 130 else well_at(at[0], at[1] - 9 * k) for k in range(tips)]
-            done[number].append((what, round(values[0], 6), places[0], places[-1]))
-    assert done[1] == [("aspirate", 1, "air", "air"), ("aspirate", 2, "buffer strip 7", "buffer strip 1"), ("dispense", 2, 15, 3)] + [
-        ("aspirate", 7.2, 15, 3), ("dispense", 7.2, 15, 3)] * 5
-    assert done[2] == [("aspirate", 8, "ladder_2", "ladder_2"), ("dispense", 8, 1, 1)]
-    assert done[3] == [("aspirate", 1, "air", "air"), ("aspirate", 6, 15, 1), ("dispense", 6, (1, 1, 15), (1, 1, 1))]
+async def test_every_move_for_a_ladder_at_the_left(quick):
+    """7 tips do all for their strip as always. Then one tip on the 4th nozzle: the pipette is sent 27 mm further back than the tip."""
+    steps, *_ = await run(Choices(strips=2, ladders={}, ladders_start={"1-1": "ladder_2"}))
+    begin, end = [number for number, step in enumerate(steps) if step[0] == "pick_up"][2:4]
+    ladder = [step for step in steps[begin:end]]
+    kinds = [step[0] for step in ladder]
+    assert kinds == ["pick_up", "move", "aspirate", "move", "dispense", "move", "trash", "drop", "move"]
+    assert ladder[0][1:3] == [pytest.approx(14.36), pytest.approx(345.76 + 27)]
+    tube, well, lift = ladder[1], ladder[3], ladder[5]
+    assert tube_at(tube[1], tube[2] - 27) == "ladder_2" and tube[3] == pytest.approx(13.0)
+    assert well_at(well[1], well[2] - 27) == (1, 1, 1) and lift[1:] == [well[1], well[2], pytest.approx(well[3] + 10), 5, "direct"]
+    assert ladder[2][1:] == [6, 7.6] and ladder[4][1:] == [6, 1.0]
+
+
+async def test_pylabrobots_books_are_true_with_a_tip_on_the_4th_nozzle():
+    set_tip_tracking(True)
+    gels, choices = Gels(), Choices(strips=2, ladders={}, ladders_start={"1-1": "ladder_2"})
+    deck = gels.deck(choices)
+    robot, _ = await recorded_ot2(deck)
+    await robot.home()
+    pipette, p20m, rack, table = robot.left_pipette, Pipetting(robot.left_pipette), deck.slots[9], Table(deck)
+    with pytest.raises(ValueError, match="undeclared tips at .*B1"):    # the nozzles in front would take those
+        await p20m.pick_up_tip([rack.get_item("A1")], nozzle=4)
+    assert not pipette.has_tip and rack.get_item("A1").tip
+    await p20m.pick_up_tip(rack["B1:H1"])
+    await p20m.drop_tip()
+    with pytest.raises(ValueError, match="use_channels|one end"):       # what PyLabRobot says to it: that is why we have our own way
+        await pipette.pick_up_tips(rack["A1"], use_channels=[3])
+    tip = rack.get_item("A1").tip
+    await p20m.pick_up_tip([rack.get_item("A1")], nozzle=4)
+    assert (pipette.tips, pipette.tip_channels, rack.get_item("A1").tip) == ((tip,), (3,), None)
+    tube = deck.get_resource("eppendorf_ladder_2").tracker
+    before = tube.volume
+    await p20m.aspirate(6, table.ladder_tube("ladder_2", 4))
+    assert (tube.volume, tip.tracker.volume) == (before - 6, 6)
+    with pytest.raises(ValueError, match="reachable"):                  # 27 mm more to the front and the pipette would leave its travel
+        await p20m.move_to(Place("too far", table.wells(1, 1, [1]).point - Coordinate(y=8)))
+    await p20m.dispense(6, table.wells(1, 1, [1]))
+    assert table.wells(1, 1, [1]).wells[0].tracker.volume == 6 and tip.tracker.volume == 0
+    await p20m.drop_tip()
+    assert not pipette.has_tip and pipette.tip_channels == ()
+    await p20m.pick_up_tip(rack["A2:H2"])                               # and all is as always again
+    assert pipette.tip_channels == tuple(range(8))
+
+
+async def test_empty_nozzles_behind_a_single_tip_are_looked_at_too():
+    """The tip stands in the first well, and a box stands under the back nozzle."""
+    set_tip_tracking(True)
+    gels, choices = Gels(), Choices(strips=2, ladders={}, ladders_start={"1-1": "ladder_2"})
+    deck = gels.deck(choices)
+    robot, _ = await recorded_ot2(deck)
+    p20m, rack, table = Pipetting(robot.left_pipette), deck.slots[9], Table(deck)
+    take_out_used_tips(deck, Tips({10: {f"{row}1" for row in "BCDEFGH"}}))
+    await p20m.pick_up_tip([rack.get_item("A1")], nozzle=4)
+    box = Resource("box", 10, 6, 48)
+    deck.slots[0].assign_child_resource(box, Coordinate(5, 36, 0))
+    with pytest.raises(ValueError, match="nozzle 0, without a tip, would come down .* over box"):
+        await p20m.move_to(table.wells(1, 1, [1]))
 
 
 async def test_the_air_can_be_given_after_the_sample_for_a_try(quick, monkeypatch):
@@ -375,7 +425,8 @@ class OneDeck:
         self.tips = Tips()
 
 
-async def test_no_pick_up_is_refused_in_any_series_of_runs_from_one_rack():
+@pytest.mark.parametrize("ladders_start", [{}, {"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_2", "2-2": "ladder_1"}], ids=["no-start", "start"])
+async def test_no_pick_up_is_refused_in_any_series_of_runs_from_one_rack(ladders_start):
     """The first version stopped in the middle of the third run of 4, 4, 4: PyLabRobot refused the front half of column 12."""
     one = OneDeck()
     robot, _ = await recorded_ot2(one.deck)
@@ -383,7 +434,7 @@ async def test_no_pick_up_is_refused_in_any_series_of_runs_from_one_rack():
     for series in series_of_runs():
         one.new_racks()
         for strips in series:
-            plan = make_plan(Choices(strips=strips), one.tips)
+            plan = make_plan(Choices(strips=strips, ladders_start=ladders_start), one.tips)
             assert plan.ready
             if (state := (strips, tuple(one.tips.gone(10)))) not in seen:
                 seen.add(state)
@@ -408,24 +459,6 @@ async def test_no_single_tip_is_refused():
             one.tips.used(11, *step.tips)
             picks += 1
     assert picks == 96
-
-
-async def test_no_pick_up_for_mixing_is_refused_in_slot_11():
-    """7 tips, 3 tips and the one behind them, from each column of slot 11, one run after the other."""
-    one, runs = OneDeck(), 0
-    robot, _ = await recorded_ot2(one.deck)
-    for strips in itertools.cycle((9, 3, 2, 12)):
-        plan = make_plan(Choices(strips=strips, ladders_start=START), Tips({11: one.tips.gone(11)}))
-        if not plan.ready:
-            break
-        plan = dataclasses.replace(plan, steps=[step for step in plan.steps if step.slot == 11])
-        take_out_used_tips(one.deck, one.tips)
-        set_overlap_for_check(one.deck)
-        assert pick_up_problems(robot, plan, Table(one.deck)) == []
-        for step in plan.steps:
-            one.tips.used(11, *step.tips)
-        runs += 1
-    assert runs >= 4 and len(one.tips.gone(11)) > 60
 
 
 async def test_what_pylabrobot_would_refuse_is_said_before_the_robot_moves(monkeypatch):
@@ -460,7 +493,8 @@ async def test_random_runs_some_of_them_stopped_use_each_tip_once(seed):
             nonlocal picks
             if step[0] == "pick_up":
                 picks += 1
-                taken.extend((round(step[1], 1), round(step[2] - 9 * k, 1)) for k in range(len(plan.steps[picks - 1].tips)))
+                nozzles = [3] if plan.steps[picks - 1].at == "start" else range(len(plan.steps[picks - 1].tips))
+                taken.extend((round(step[1], 1), round(step[2] - 9 * k, 1)) for k in nozzles)
                 if picks == stop_at:
                     raise asyncio.CancelledError
         robot, _ = await recorded_ot2(one.deck, on_step)
@@ -507,11 +541,10 @@ async def test_what_is_missing_is_said_before_the_robot_moves(change, says):
     assert says in str(stop.value) and steps == []
 
 
-async def test_the_tube_for_a_ladder_must_be_empty():
-    def change(deck):
-        deck.get_resource("PCR_strip_3").get_item("D1").tracker.set_volume(10)
-    with pytest.raises(NotReady, match=r"The front tube for the ladder, 25 in strip 3, must be empty, and 10 µL are there\."):
-        await run(Choices(strips=3, ladders_start=ONE_START), change=change)
+@pytest.mark.parametrize("volume", [0, 10])
+async def test_the_tube_whose_sample_is_left_out_may_be_full_or_empty(volume, quick):
+    *_, deck, _ = await run(Choices(strips=3, ladders_start=ONE_START), change=lambda deck: deck.get_resource("PCR_strip_3").get_item("D1").tracker.set_volume(volume))
+    assert deck.get_resource("PCR_strip_3").get_item("D1").tracker.volume == volume
 
 
 async def test_a_plan_that_is_not_ready_does_not_begin():

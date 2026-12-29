@@ -190,10 +190,10 @@ def test_an_error_without_words_of_ours_says_whether_a_new_rack_helps(tmp_path, 
     """With `column` 1 the run only works with a new rack, with 5 never."""
     plain = Pipetting.pick_up_tip
 
-    async def pick_up_tip(pipetting, spots):
+    async def pick_up_tip(pipetting, spots, nozzle=1):
         if spots[0].parent.name == "tiprack_20_main" and spots[0].get_identifier() != f"A{column}":
             raise RuntimeError("Eight-channel pickup footprint overlaps resource 'eppendorf_LB'")
-        await plain(pipetting, spots)
+        await plain(pipetting, spots, nozzle)
     monkeypatch.setattr(Pipetting, "pick_up_tip", pick_up_tip)
     monkeypatch.setattr(load, "load_samples", one_strip_only(load.load_samples))
     Tips.load(tmp_path / "tips.json").used(10, "A1", "B1")
