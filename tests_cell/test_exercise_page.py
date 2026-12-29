@@ -9,9 +9,9 @@ from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough
 from src.plr_look import show_star
 from src.plr_models.common.check import _Chrome, find_chrome
 from src.twin.gate import Gate
-from src.twin.overlay import OverlayServer
+from src.twin.overlay import STATIC_DIR, OverlayServer
 from src.twin.server import TwinServer
-from src.twin.workflow import RunContext, Runner, Step, Workflow
+from src.twin.workflow import RunContext, Runner, Step, StepStatus, Workflow
 from tests_cell.test_plr_look_star import a_viewer, free_ports, robot_in_a_room
 
 LONG = "Give 8 x 100 uL into a_plate_with_quite_a_long_name A1 to H1 and wait until all of it is out"
@@ -22,6 +22,12 @@ BAR = """JSON.stringify({right: Math.max(...[...document.querySelectorAll('nav.n
 CARD = """JSON.stringify((() => { const card = document.getElementById('twin-card'), list = document.getElementById('twin-workflow').getBoundingClientRect(), at = card.getBoundingClientRect();
   return { hidden: card.hidden, beside: at.left >= list.right, text: card.innerText, drawer: document.getElementById('twin-drawer').getBoundingClientRect().height,
            onTop: card.contains(document.elementFromPoint(at.left + 40, at.top + 20)) }; })())"""
+
+
+def test_what_the_page_calls_a_step_that_somebody_has_stopped():
+    """Nothing has failed then. And no key ends a run: Escape closes windows."""
+    text = (STATIC_DIR / "overlay.js").read_text(encoding="utf-8")
+    assert f"{StepStatus.STOPPED.value}: [\"Stopped by you\"" in text and '"Escape"' not in text
 
 
 @pytest.mark.slow

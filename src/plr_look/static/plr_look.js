@@ -18,6 +18,8 @@ try {
   const { makeLight } = await import("./light.js");
   const { makeFloor } = await import("./floor.js");
   const { makeMerged } = await import("./merge.js");
+  const { brushSteel } = await import("./steel.js");
+  const { makeBench } = await import("./bench.js");
   const { click } = await import("./click.js");
   const { hitsBySight } = await import("./pick.js");
   const { isBare, makeBlocks, stopsClick } = await import("./blocks.js");
@@ -35,7 +37,8 @@ try {
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
   light = makeLight(settings);
-  const parts = [...(settings.solid ? [makeCamera(settings), keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light, makeNumbers()]; // in this order: the light looks at what is solid
+  const bench = settings.bench ? makeBench(settings.bench) : null;
+  const parts = [...(settings.solid ? [makeCamera(settings), keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), brushSteel, makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), ...(bench ? [bench] : []), makeFloor(bench?.height), light, makeNumbers()]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come

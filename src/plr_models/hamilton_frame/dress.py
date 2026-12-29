@@ -23,6 +23,7 @@ SHAPES = {                                  # PyLabRobot's `category` -> our fil
     "core_grippers": "gripper_holder.glb",
     "autoload_loading_tray": "tray.glb",
     "autoload_sled": "loader.glb",
+    "deck": "belt.glb",                     # what PyLabRobot draws for the deck is only what is at its front: a cover, and after `setup()` the belt of the loader
     "left_extension_housing": "left_housing.glb",
 }
 HOLDER = "hamilton_core_gripper_1000ul_5ml_on_waste"        # the older holder stands beside the block and has another shape

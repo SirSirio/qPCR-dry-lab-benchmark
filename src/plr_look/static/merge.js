@@ -82,6 +82,9 @@ export function mergeCarried(root) {
   const back = root.matrixWorld.clone().invert();
   const groups = new Map();
   root.traverse((mesh) => {
+    // From straight above, as each page begins, the viewer has already made it half transparent. Without this it would stay so in every other view.
+    const { transparent, opacity, depthWrite } = mesh.userData.asModelled ?? {};
+    if (mesh.isMesh && opacity !== undefined) Object.assign(mesh.material, { transparent, opacity, depthWrite });
     const kind = mesh.isMesh && kindOf(mesh);
     if (kind) groups.set(kind, [...(groups.get(kind) ?? []), mesh]);
   });

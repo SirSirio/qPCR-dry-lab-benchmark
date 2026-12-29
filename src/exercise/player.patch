@@ -10,7 +10,7 @@
  
  Tip tracking is on here, in plain PyLabRobot it is off: a tip that is taken leaves a hole in the rack.
  """
-@@ -40,15 +41,22 @@
+@@ -40,15 +41,23 @@
  
  import pylabrobot
  from pylabrobot.hamilton.star import STARDevice
@@ -30,12 +30,13 @@
 +from src.plr_look.findings import as_places
 +from src.plr_look.parked import Parked
 +from src.plr_look.plain_viewer import better_shapes
++from src.plr_models.hamilton_frame.waste import catch_tips
  from src.plr_models.hamilton_star import motion
 +from src.plr_models.hamilton_star.collisions import watch
  from src.twin.gate import Gate, RunState, StopRun
  from src.twin.overlay import STATIC_DIR, OverlayServer
  from src.twin.server import TwinServer
-@@ -60,7 +68,10 @@
+@@ -60,7 +69,10 @@
  SAME = 0.11                                                      # mm: PyLabRobot rounds places to 0.1, so less is no move
  
  
@@ -46,7 +47,7 @@
  
  
  def play(main) -> None:
-@@ -103,6 +114,7 @@
+@@ -103,6 +115,7 @@
  
      def __init__(self, source: str) -> None:
          self.source, self.steps = source, []
@@ -54,7 +55,7 @@
  
      def _wrap(self, node):
          if not any(isinstance(part, ast.Await) for part in ast.walk(node)):
-@@ -110,7 +122,8 @@
+@@ -110,7 +123,8 @@
          n, text = len(self.steps), ast.get_source_segment(self.source, node)
          label = " ".join(text.split()).removeprefix("await ")
          self.steps.append(Step(id=str(n), label=label, kind="line of your script",
@@ -64,7 +65,7 @@
          before, after = ast.parse(f"async def f():\n await __before__({n}, locals())\n await __after__({n})").body[0].body
          for new in (before, after):
              for part in ast.walk(new):
-@@ -118,6 +131,14 @@
+@@ -118,6 +132,14 @@
          return [before, node, after]
  
      visit_Expr = visit_Assign = visit_AnnAssign = visit_AugAssign = _wrap
@@ -79,7 +80,7 @@
  
      def visit_FunctionDef(self, node):                           # a function inside `main` is not a step
          return node
-@@ -136,7 +157,7 @@
+@@ -136,7 +158,7 @@
              raise ValueError(f"there is no `async def {name}()` in {path.name}")
          stops = _Stops(source)
          main.body = [new for old in main.body for new in _as_list(stops.visit(old))]
@@ -88,7 +89,7 @@
          self.names = {"__name__": "__player__", "__file__": str(path)}
          linecache.checkcache(str(path))
          _Script.loading = True
-@@ -160,6 +181,10 @@
+@@ -160,6 +182,10 @@
          self.path, self.name, self.room, self.ctx = path, name, room, ctx
          self.shown = asyncio.Event()                             # the robot stands in the room
          self.error, self.script = None, None
@@ -99,7 +100,7 @@
          set_tip_tracking(True)                                   # a full rack gets holes; the script can switch it off
          set_volume_tracking(False)                               # as in a new Python, whatever the last run did
          try:
-@@ -177,15 +202,13 @@
+@@ -177,15 +203,13 @@
              self.script.names.update(__before__=self._before, __after__=self._after, print=self._print)
              await self.script.main()
          except StopRun:
@@ -118,7 +119,7 @@
              self._end_step(StepStatus.FAILED)
              ctx.gate.stop()
              return self._ended(RunState.STOPPED)
-@@ -195,10 +218,17 @@
+@@ -195,10 +219,17 @@
      async def _before(self, n: int, names: dict) -> None:
          for thing in names.values():
              if isinstance(thing, STARDevice) and thing.parent is None:
@@ -139,7 +140,7 @@
          ctx.current_step.status = StepStatus.RUNNING
          ctx.emit("step_started", index=n, label=ctx.current_step.label)
  
-@@ -208,20 +238,40 @@
+@@ -208,20 +239,41 @@
          self.ctx.gate.step_finished()
  
      def _end_step(self, status: StepStatus) -> None:
@@ -180,6 +181,7 @@
 +        builtins.print("Problem:" if one.level == "error" else "Warning:", one)
 +
      def _ended(self, state: RunState) -> RunState:
++        _Glide.land()
 +        for one in self.story.told:                              # it has grown since it was told
 +            if self.in_terminal.get(one.key) != str(one):
 +                self._in_the_terminal(one)
@@ -188,7 +190,7 @@
          for step in self.workflow.steps:
              if step.status is StepStatus.WAITING:
                  step.status = StepStatus.NOT_RUN
-@@ -229,17 +279,20 @@
+@@ -229,17 +281,20 @@
          self.shown.set()
          return state
  
@@ -211,7 +213,7 @@
  
  
  def _your_part(error, path: Path):
-@@ -250,10 +303,15 @@
+@@ -250,10 +305,15 @@
      return trace
  
  
@@ -230,7 +232,7 @@
  
  
  # --- gliding ----------------------------------------------------------------------------------------
-@@ -276,18 +334,18 @@
+@@ -276,18 +336,18 @@
          # A page that is loaded while a tip hangs on a channel: PyLabRobot's kept scene names the tip before its channel,
          # and the page stays empty. So a page that is loaded gets a new scene, under the old number for the other pages.
          epoch, loaded = self._epoch, self._scene_payload is not None and not rebuild
@@ -252,23 +254,24 @@
              return super()._snapshot()
  
      async def tree_now(self) -> None:
-@@ -361,10 +419,15 @@
+@@ -361,10 +421,16 @@
      busy = 0                                                     # commands that are running, one can be inside another
      building = False                                             # setup puts the channels on the arm: that is no move
      turn = asyncio.Lock()                                        # one after the other plays
 +    behind = 0.0                                                 # s of the robot that the picture has lost, because the computer had to think
 +    stood = None                                                 # since when it thinks
 +    clock = 0.0                                                  # when the page was last told the robot's time
++    falling: list = []                                           # [the way of a tip into the bag, s that it falls already]
 +    tell = None                                                  # what the run calls before a way is shown
  
      @classmethod
      def start(cls, ctx) -> None:
          cls.ctx, cls.todo, cls.still, cls.busy, cls.building, cls.turn = ctx, [], {}, 0, False, asyncio.Lock()
-+        cls.behind, cls.stood = 0.0, None
++        cls.behind, cls.stood, cls.falling = 0.0, None, []
  
      # what PyLabRobot does
  
-@@ -417,6 +480,8 @@
+@@ -417,11 +483,16 @@
      async def play(cls, but_the_last: bool = False) -> None:
          """Show what is written down. `but_the_last`: the last stretch waits for the next `play`."""
          now, cls.todo = (cls.todo[:-1], cls.todo[-1:]) if but_the_last else (cls.todo, [])
@@ -277,7 +280,15 @@
          async with cls.turn:
              if cls.viewer is not None:
                  await cls.viewer.tree_now()
-@@ -432,16 +497,33 @@
+             for item in now:
+                 await item.play()
++            if not cls.todo:                                     # the last tips land, too
++                async for _ in cls.time(max((fall.seconds - gone for fall, gone in cls.falling), default=0)):
++                    pass
+             later = {part.name for item in cls.todo for part in item.parts}
+             for name in [name for name in cls.still if name not in later]:
+                 part, _ = cls.still.pop(name)                    # it has arrived: from now on the model is right
+@@ -432,16 +503,53 @@
      async def time(cls, seconds: float):
          """The robot's seconds, in small pieces up to the end. Pause, Stop and the speed act on every piece."""
          ctx, loop, gone = cls.ctx, asyncio.get_running_loop(), 0.0
@@ -294,6 +305,7 @@
 +            piece = min(piece + more, seconds - gone)
              gone = seconds if math.isclose(gone + piece, seconds) else gone + piece
              ctx.clock.advance(piece)
++            cls.fall_on(piece)
 +            if started - cls.clock > CLOCK and ctx.on_event is not None:
 +                cls.clock = started
 +                ctx.on_event({"type": "time"})
@@ -301,6 +313,25 @@
                  yield gone
 +        cls.stood = loop.time()
          yield seconds
++
++    @classmethod
++    def let_fall(cls, fall) -> None:
++        fall.at(0)
++        cls.falling.append([fall, 0.0])
++
++    @classmethod
++    def fall_on(cls, seconds: float) -> None:
++        for one in cls.falling:
++            one[1] += seconds
++            one[0].at(one[1])
++        cls.falling = [one for one in cls.falling if one[1] < one[0].seconds]
++
++    @classmethod
++    def land(cls) -> None:
++        """After Stop: nothing hangs in the air."""
++        for fall, _ in cls.falling:
++            fall.at(fall.seconds)
++        cls.falling = []
 +
 +    @classmethod
 +    async def unless_it_waits(cls, gate) -> None:
@@ -312,7 +343,7 @@
  
  
  def _whole(command):
-@@ -515,6 +597,25 @@
+@@ -515,6 +623,25 @@
          _Glide.todo.insert(-1, _Stay(stay.mix + stay.flow + stay.settle))
  
  
@@ -338,7 +369,16 @@
  def _teach_the_simulator_to_glide() -> None:
      """Changes PyLabRobot only in this running program, not on the disk."""
      record_x, record_yz, answer = XArm.update_location_by_reference_point, Pipettes.update_location_by_reference_point, SimulatedPipettes.answer
-@@ -593,6 +694,7 @@
+@@ -581,6 +708,8 @@
+ 
+     async def pay(self):                                         # the simulator's own waiting: `play` takes the time instead
+         pass
++
++    catch_tips(_Glide.let_fall)                                  # tips that are thrown away fall into the bag
+ 
+     for feature in (XArm, Pipettes):
+         for name, command in list(vars(feature).items()):
+@@ -593,6 +722,7 @@
      SimulatedPipettes._unchecked_fw_pick_up_tips = pick
      SimulatedPipettes._unchecked_fw_drop_tips = let_go
      STARSimulationDriver.pay_motion_time = pay
@@ -346,7 +386,7 @@
      STARSimulationDriver._create_capability_resources = build
  
  
-@@ -615,12 +717,16 @@
+@@ -615,12 +745,16 @@
  """
  
  
@@ -366,7 +406,7 @@
          (folder / file.name).write_text(text + (KEEP_SMALL_TIPS if file.name == "overlay.js" else ""), encoding="utf-8")
      return folder
  
-@@ -641,14 +747,17 @@
+@@ -641,14 +775,17 @@
          if server.ctx is not None:
              last["speed"] = server.ctx.gate.speed
          ctx.gate.speed = last["speed"]

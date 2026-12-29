@@ -12,6 +12,8 @@ script of `my_experiments`: `star.cmd` in the main folder of the repository.
 |---|---|
 | `light.js` | A studio made in code (no picture is loaded) for reflections, one lamp with soft shadows, tone mapping that keeps colours |
 | `floor.js` | Background, and a floor that fades into it. Its squares are those of the viewer's scale bar |
+| `steel.js` | Brushed steel for the surfaces that a model calls `steel_sheet`: fine lines along the tracks, and lamps drawn out across them |
+| `bench.js` | A white lab bench under the robot; the floor lies 900 mm lower. Only a picture, no resource |
 | `blocks.js` | Things without a 3D model: solid, with a soft edge and their name. Things with a model: no box, no lines |
 | `prepare.js` | Holds the picture back until all models are here and all programs of the graphics card are built |
 | `pick.js`, `click.js` | What is under the mouse, by the drawn shape; one click selects it |

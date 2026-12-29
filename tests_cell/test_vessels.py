@@ -327,3 +327,11 @@ def test_the_last_few_ml_in_the_trough_plate_lie_in_its_pits():
 @pytest.fixture(autouse=True)
 def _tracking():
     set_volume_tracking(True)
+
+
+@pytest.mark.parametrize("name", ["tip_10uL", "tip_50uL", "tip_300uL", "tip_1000uL"])
+def test_the_glossy_tips_have_the_size_of_pylabrobots(name):
+    ours, theirs = (read_glb(path) for path in (HERE / "tip_models" / f"{name}.glb", pathlib.Path(tip_creators.__file__).parent / "resource_model" / f"hamilton_{name}.glb"))
+    for one, other in zip(ours["min"] + ours["max"], theirs["min"] + theirs["max"]):
+        assert one == pytest.approx(other, abs=0.3)
+    assert ours["triangles"] < 900, "480 of them stand on a full carrier"

@@ -43,6 +43,8 @@ ABOVE_DECK = 300        # mm over the deck that belong to the picture: the tips,
 # The front window: in PyLabRobot's model a sheet of 14 mm that begins 324 mm above the table. Hinge and angle are an estimate from the photo of the open
 # STARlet in the maker's brochure. The STARlet has a window of its own that is folded up already, see src/plr_models/hamilton_frame.
 HOOD = {"models": ["STAR", "STARPlus"], "deep": [-8, 8], "above": 300, "hinge": 552, "turn": 135}
+WASTE = ((950, 420, 160), (1075, 130, 400))        # mm on the STARlet: the point that the view "Waste" looks at, and its camera
+BENCH = {"device": "device"}     # a white lab bench under what has this category, see static/bench.js
 PANELS = ("#twin-workflow", "#twin-drawer")       # they lie over the picture, so its middle is the middle of what they leave free
 
 
@@ -108,7 +110,7 @@ def better_shapes() -> Callable[[STARDevice], object]:
 def _soon(viewer: Viewer3D) -> List[str]:
     """The addresses at which the page will ask for the shapes that come with `setup()`, so that it can read them before."""
     ours = Path(__file__).resolve().parents[1] / "plr_models"
-    files = [NOTHING, *ours.glob("hamilton_star/*.glb"), *ours.glob("hamilton_frame/*.glb"), *(file for name in THEIR_PARTS for file in Path(star_parts.__file__).parent.glob(name))]
+    files = [NOTHING, *ours.glob("hamilton_star/*.glb"), *ours.glob("hamilton_frame/*.glb"), *ours.glob("vessels/tip_models/*.glb"), *(file for name in THEIR_PARTS for file in Path(star_parts.__file__).parent.glob(name))]
     urls = []
     for path in sorted({os.path.realpath(file) for file in files}):
         name = viewer._mesh_ids.setdefault(path, secrets.token_hex(8) + ".glb")         # as `_register_meshes` does it
@@ -132,7 +134,7 @@ def _dress_all(root: Resource, dress: Callable[[STARDevice], object]) -> None:
 
 def _put_before(viewer: Viewer3D, front: List[Front]) -> None:
     look = better_look(numbers=True, menu=False, closed_panels=True, beside=PANELS, solid=True, hood=HOOD)
-    addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root), **limits_of(viewer.root), "soon": _soon(viewer)}},
+    addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root), **limits_of(viewer.root), "soon": _soon(viewer), "bench": BENCH}},
                   changes=look.changes)
     before = Front(viewer, [hamilton_carriers.vessel_liquid(), addon, viewer._findings.addon()])
     before.open(behind=viewer.fs_port)
@@ -154,12 +156,19 @@ def views_of(root: Resource) -> List[dict]:
         if one["name"] == "Into the trough":
             _while_they_draw(star, one, next(thing for thing in labware if thing.category == "trough"))
     low, high = work
+    waste = [_into_the_waste(star)] if star.model == "STARlet" else []        # of the others we have not built the waste
     return [_view(View("At the deck", work, AT_THE_DECK)),
             _view(View("Near", _near(star, work), AT_THE_DECK)),
             *into,
             _with_the_arm(star),
-            *_at_the_waste(star),
+            *waste,
             _view(View("Whole robot", _box(star), (-0.45, -1, 0.35)))]
+
+
+def _into_the_waste(star: STARDevice) -> dict:
+    """From the right front corner, inside the housing and under the arm, which stands over the waste when the tips fall: the steel on which the tips slide down, and the bag in which they lie."""
+    at, eye = (_place(star) + Coordinate(*point) for point in WASTE)
+    return {"name": "Waste", "box": None, "from": None, "at": (at.x, at.y, at.z), "eye": (eye.x, eye.y, eye.z), "opening": 58}
 
 
 def _under_the_arm(star: STARDevice, name: str, thing: Resource, steep: float, beside: float) -> dict:
@@ -183,14 +192,6 @@ def _with_the_arm(star: STARDevice) -> dict:
     """Before the arm, and always along with it: x counts from its left end."""
     deck = _place(star.deck)
     return {"name": "Channels and arm", "box": None, "from": None, "along": True, "eye": (22, deck.y - 358, deck.z + 219), "at": (152, deck.y + 132, deck.z + 229), "opening": 42}
-
-
-def _at_the_waste(star: STARDevice) -> List[dict]:
-    block = next((thing for thing in star.deck.get_all_children() if thing.category == "waste_block"), None)
-    if block is None:
-        return []
-    (x, y, z), _ = _box(block)
-    return [{"name": "Waste", "box": None, "from": None, "at": (x + 21, y + 187, z + 119), "eye": (x + 169, y + 17, z + 214), "opening": 50}]
 
 
 def limits_of(root: Resource) -> dict:

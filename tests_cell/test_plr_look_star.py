@@ -9,13 +9,14 @@ import urllib.request
 import pytest
 from pylabrobot.hamilton.star import STARlet
 from pylabrobot.resources import Coordinate, Resource, cor_96_wellplate_360uL_Fb, set_volume_tracking
-from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb, hamilton_plate_carrier_L5_ac
+from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb, hamilton_96_tiprack_300uL_filter, hamilton_plate_carrier_L5_ac, hamilton_tip_carrier_L5
 from pylabrobot.visualizer3D import Facility, Viewer3D
 
 from src.plr_collisions import Box, Finding
 from src.plr_look import show_findings, show_star
 from src.plr_look.findings import named
 from src.plr_models.common.check import _Chrome, find_chrome
+from src.plr_models.hamilton_frame.waste import throw
 from src.twin.overlay import OverlayServer
 from tests_cell.test_plr_look import in_node
 
@@ -292,6 +293,57 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
             await asyncio.sleep(2)
             seen = await chrome.ask(READ)               # from far away the tubes are too thin for a number
             assert seen["read"] == "01234567" and not seen["printed"] and seen["apart"] >= 0 and seen["off"] < 0.5, seen
+    finally:
+        await viewer.stop()
+
+
+LOOKS = """(async () => {
+    const at = (path) => import(location.origin + path);
+    const [{ meshRoots, modelMeshes }, { world }, { view }] = await Promise.all(["/drawn.js", "/world.js", "/renderer.js"].map(at));
+    const tips = meshRoots.filter((root) => world.models[world.modelOf[root.userData.index]].category === "tip");
+    const held = [];
+    for (const root of tips) root.traverse((mesh) => mesh.isMesh && held.push([mesh.material.transparent, mesh.material.opacity]));
+    let bench = null, steel = 0;
+    view.traverse((mesh) => {
+        if (mesh.userData.bench) { mesh.geometry.computeBoundingBox(); bench = [mesh.geometry.boundingBox.min.z, mesh.geometry.boundingBox.max.z]; }
+        if (mesh.material?.name === "steel_sheet" && mesh.material.anisotropy > 0 && mesh.material.map) steel += 1;
+    });
+    const lying = world.names.flatMap((name, k) => (/_trash$/.test(world.names[world.parentOf[k]] ?? "") ? [[name, ...world.matrices[k].elements.slice(8, 11)]] : []));
+    return { held, bench, steel, lying };
+})()"""
+
+
+@pytest.mark.slow
+async def test_the_page_shows_steel_a_bench_solid_tips_and_the_tips_in_the_waste():
+    """The page begins with a look from straight above, where PyLabRobot makes all that hangs on the arm half transparent: it must not stay so. And a tip
+    that lies in the bag has two turns: the picture and PyLabRobot must agree on their order."""
+    if not find_chrome():
+        pytest.skip("no Chrome on this computer")
+    room, star = robot_in_a_room()
+    carrier = hamilton_tip_carrier_L5(name="racks")
+    carrier[0] = rack = hamilton_96_tiprack_300uL_filter(name="rack")
+    star.deck.assign_child_resource(carrier, track=3)
+    await star.setup()
+    viewer = show_star(a_viewer(room))
+    tips = [rack.get_item(k).get_tip() for k in range(8)]
+    for tip in tips:
+        place = tip.get_location_wrt(star)
+        tip.unassign()
+        throw(star, tip, Coordinate(916, 400 + place.y / 10, 320)).at(9)
+    await star.pipettes.pick_up_tips(rack["A2:H2"])
+    await viewer.start()
+    try:
+        async with _Chrome(1000, 600) as chrome:
+            await chrome.call("Page.enable")
+            await chrome.call("Page.navigate", {"url": viewer.url})
+            await chrome.until("window.plrLook?.seen && !document.body.classList.contains('plr-preparing')", 90)
+            seen = await chrome.ask(LOOKS)
+        assert len(seen["held"]) == 8 and all(one == [False, 1] for one in seen["held"])
+        assert seen["bench"] == pytest.approx([-900, 0], abs=1) and seen["steel"] >= 3
+        assert len(seen["lying"]) == 8
+        for name, *up in seen["lying"]:
+            tip = star.get_resource(name)
+            assert up == pytest.approx([row[2] for row in tip.get_absolute_rotation().get_rotation_matrix()], abs=1e-3), name
     finally:
         await viewer.stop()
 

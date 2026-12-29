@@ -33,8 +33,13 @@ def colours():
     bt.paint("header_white", (0.62, 0.64, 0.65), roughness=0.5)
     bt.paint("letter_silver", (0.74, 0.75, 0.76), metallic=0.4, roughness=0.3)
     bt.paint("letter_blue", (0.035, 0.09, 0.22), roughness=0.5)
-    bt.paint("clear", (0.80, 0.84, 0.86), roughness=0.08, opacity=0.13)
-    bt.paint("smoked", (0.16, 0.18, 0.20), roughness=0.08, opacity=0.38)
+    bt.paint("clear", (0.45, 0.50, 0.54), roughness=0.04, opacity=0.16)            # slightly grey, and it mirrors
+    bt.paint("smoked", (0.10, 0.115, 0.13), roughness=0.05, opacity=0.40)
+    bt.paint("smoked_case", (0.055, 0.065, 0.08), roughness=0.05, opacity=0.46)      # the case at the left is darker, see source K
+    bt.paint("belt_plate", (0.045, 0.047, 0.05), metallic=0.4, roughness=0.42, shine=0.8)
+    bt.paint("belt_sheet", (0.13, 0.135, 0.14), metallic=0.85, roughness=0.38)
+    bt.paint("pin_black", (0.09, 0.09, 0.095), metallic=0.6, roughness=0.22)
+    bt.paint("spring_steel", (0.35, 0.35, 0.36), metallic=0.95, roughness=0.3)
     bt.paint("bag", (0.78, 0.81, 0.84), roughness=0.25, opacity=0.42)
     bt.paint("label", (0.72, 0.72, 0.70), roughness=0.6)
     bt.paint("switch_green", (0.03, 0.50, 0.12), roughness=0.3, glow=0.6)
@@ -152,24 +157,33 @@ def housing():
 def window():
     """The lower half of the front window, built shut and then folded up about its hinge."""
     x0, x1 = v["header"][0], v["header"][1]
-    hinge, low, rail = v["hinge"], v["window lower edge"], v["window rail"]
+    hinge, low, rail, bar = v["hinge"], v["window lower edge"], v["window rail"], v["hinge bar"]
     high, deep = v["handle"]
     out = [box("pane", x0 + rail - 4, 0, low + 10, x1 - rail + 4, 4, hinge - 12, "smoked")]
-    out += [box("rail", a, -2, low + 6, a + rail, 9, hinge - 4, "black_paint", radius=2) for a in (x0, x1 - rail)]
-    out.append(box("top rail", x0, -2, hinge - 20, x1, 9, hinge - 4, "black_paint", radius=2))
-    grip = [(0, 0), (8, 0), (10, 6), (9, high), (-3, high), (-deep * 0.45, high - 8), (-deep + 10, 9), (-deep + 9, 2)]
+    out += [box("rail", a, -2, low + 6, a + rail, 10, hinge - 4, "black_paint", radius=2) for a in (x0, x1 - rail)]
+    out.append(box("top rail", x0, -3, hinge - bar - 4, x1, 9, hinge - 4, "black_paint", radius=2))
+    grip = [(0, 0), (9, 0), (11, 6), (10, high), (-3, high), (-deep * 0.45, high - 8), (-deep + 10, 9), (-deep + 9, 2)]
     out.append(bt.extrude("handle", [(y, low + z) for y, z in grip], x1 - x0 + 8, (x0 - 4, 0, 0), axis="x", edge=1.0, material="black_paint"))
+    # what one sees of the handle from below when it is open: a lighter strip, with its screws
+    out.append(box("strip", x0 + 90, 9.5, low + 12, x1 - 90, 11.6, low + 25, "mid_grey"))
+    out += [screw(x, 10.5, low + 19, "y", radius=3) for x in (x0 + 24, x0 + 60, x1 - 60, x1 - 24)]
     first, pitch = v["first slide block"], v["track pitch"]
-    face = lambda part: (-3 - (deep * 0.45 - 3) * part, low + high - 8 * part)          # on the sloping upper part of the handle, where the numbers are read
     for k in range(v["slide blocks"]):
         out.append(box("tick", first + pitch * k - 0.5, -deep * 0.45 - 3.6, low + 9, first + pitch * k + 0.5, -deep * 0.45 + 2, low + 21, "print_white"))
-    for x, sign in ((x0 + 60, "warning"), (x1 - 60, "warning")):
-        out.append(bt.extrude("sign", [(x - 19, low + 45), (x + 19, low + 45), (x, low + 78)], 0.6, (0, -0.8, 0), axis="y", material=sign))
-        out.append(bt.text("!", 18, (x, -0.8, low + 57), bold=0.8, detail=1))
-    out += [box("lock", x0 + rail + 14, 4, low + 32, x0 + rail + 46, 20, low + 58, "dark_metal", radius=2)]
+    for x in (x0 + 66, x1 - 66):
+        out.append(bt.extrude("sign", [(x - 19, low + 48), (x + 19, low + 48), (x, low + 81)], 0.6, (0, -0.8, 0), axis="y", material="warning"))
+        out.append(bt.text("!", 18, (x, -0.8, low + 60), bold=0.8, detail=1))
+    out += [box("lock", x0 + rail + 14, 4, low + 38, x0 + rail + 46, 20, low + 64, "dark_metal", radius=2)]
+    # three hinges: two plates, each with two bolts, the lower one goes with the window
+    for x in v["hinges"]:
+        out.append(bt.box("hinge", (54, 9, 30), (x - 27, 8.5, hinge - bar - 14), radius=2.5, material="black_paint"))
+        out += [bt.cylinder("bolt", 5.5, 6, (x + side, 17, hinge - bar + 1), "y", edge=1, sides=16, material="polished_edge") for side in (-15, 15)]
     turned = [bt.turn(thing, -v["window angle"], "x", (0, 0, hinge)) for thing in out]
-    # what stays on the post: the hinge bar with its two ends, and the gas springs
-    turned.append(bt.cylinder("hinge bar", 6, x1 - x0, (x0, 0, hinge), "x", sides=12, material="black_paint"))
+    # what stays on the post: the hinge bar with its two ends, the other half of the hinges, and the gas springs
+    turned += [box("hinge bar", x0, 3, hinge - 4, x1, 10, hinge + bar - 6, "black_paint", radius=2), bt.cylinder("axis", 5.5, x1 - x0, (x0, 0, hinge), "x", sides=12, material="black_paint")]
+    for x in v["hinges"]:
+        turned.append(bt.box("hinge", (54, 7, 26), (x - 27, -3.5, hinge + 1), radius=2.5, material="black_paint"))
+        turned += [bt.cylinder("bolt", 5.5, 5, (x + side, -3, hinge + 14), "-y", edge=1, sides=16, material="polished_edge") for side in (-15, 15)]
     for x in (x0 - 2, x1 - 16):
         turned.append(box("hinge plate", x, -4, hinge - 48, x + 18, 5, hinge + 14, "black_paint", radius=2))
     a = math.radians(v["window angle"])
@@ -199,6 +213,7 @@ def deck():
     out += [box("body", 3, front, UNDER, bx0 - 16, 779.8, low - 0.1, "black_paint"), box("body", bx1, front, UNDER, WIDE - 1, 779.8, low - 0.1, "black_paint"),
             box("body", bx0 - 16, front, UNDER, bx1, by0, low - 0.1, "black_paint"), box("body", bx0 - 16, by1, UNDER, bx1, 779.8, low - 0.1, "black_paint"),
             box("front box", 13, y0, UNDER, WIDE - 9, y1 + 0.1, top, "black_paint")]
+    out.append(box("bottom", bx0 - 17, by0 - 1, UNDER, bx1 + 1, by1 + 1, UNDER + 2, "mid_grey"))        # under the bag
     for x, y in v["feet"]:
         out += [bt.cylinder("foot", v["foot radius"], 15, (x, y, 0), edge=2, sides=24, material="rubber"), bt.cylinder("stem", 10.5, 29, (x, y, 14.5), sides=16, material="brushed_steel")]
     # duct at the back, with its niche, and the strip that the carriers stop at
@@ -263,7 +278,8 @@ def bag(x0, x1, y0, y1, top, low):
     b = bmesh.new()
     cx, cy, a, c = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
     loops, count = [], 40
-    for level, size, crease in ((top - 26, 1.012, 0.002), (top, 1.006, 0.0), (top, 0.985, 0.0), (top - 40, 0.965, 0.012), (top - 95, 0.95, 0.03), (low + 26, 0.86, 0.045), (low, 0.62, 0.05)):
+    inside = [(low + over, part, 0.012 + 0.028 * (1 - over / 181)) for over, part in v["bag shape"]]        # waste.py lays the tips into the same shape
+    for level, size, crease in [(top - 26, 1.012, 0.002), (top, 1.006, 0.0), (top, 0.985, 0.0), *inside[-2::-1]]:
         loop = []
         for k in range(count):
             t = 2 * math.pi * k / count
@@ -355,8 +371,28 @@ def left_housing():
         out.append(bt.move(ring, (0, 0, z)) if z else bt.move(bt.scale(ring, (1, 1, -1), (0, 0, bar / 2)), (0, 0, 0)))
     for y in (0, deep - bar):
         out.append(box("post", 0, y, bar - 1, bar, y + bar, tall - bar + 1, "satin_silver", radius=9, edges="z"))
-    out += [box("side", 6, bar, bar, 10, deep - bar, tall - bar, "clear"), box("front", bar, 6, bar, wide, 10, tall - bar, "clear"), box("back", bar, deep - 10, bar, wide, deep - 6, tall - bar, "clear"),
-            box("roof", bar, bar, tall - 12, wide, deep - bar, tall - 8, "clear")]
+    out += [box("side", 6, bar, bar, 10, deep - bar, tall - bar, "smoked_case"), box("front", bar, 6, bar, wide, 10, tall - bar, "smoked_case"), box("back", bar, deep - 10, bar, wide, deep - 6, tall - bar, "smoked_case"),
+            box("roof", bar, bar, tall - 12, wide, deep - bar, tall - 8, "smoked_case")]
+    return out
+
+
+def belt():
+    """The belt of the loader, in the frame of the deck: dark plates, black pins that lead the carriers, a spring beside each, bright screws."""
+    x0, x1, y0, y1, top = v["belt"]
+    first, a, b, radius = v["belt pins"]
+    out = [box("belt front", x0, y0, top - 4, x1, -6, top, "belt_plate", radius=0.8), box("belt", x0, -5.6, top - 4, x1, y1, top - 0.4, "belt_sheet")]
+    seam = first + 22.5 * 4.5
+    out += [box("seam", seam + 22.5 * 5 * k - 0.4, y0 + 0.6, top - 1, seam + 22.5 * 5 * k + 0.4, -6.4, top + 0.12, "dark_inside") for k in range(6)]
+    for k in range(v["slide blocks"]):
+        x = first + 22.5 * k
+        profile = [(0, 0), (radius * 0.55, 0.7), (radius * 0.9, 2.2), (radius, 4.5), (radius, b - a - 4.5), (radius * 0.9, b - a - 2.2), (radius * 0.55, b - a - 0.7), (0, b - a)]
+        out.append(bt.revolve("pin", profile, (x, a, top + 3.6), "y", sides=12, material="pin_black"))
+        out.append(box("foot", x - 1.6, a + 5, top - 0.5, x + 1.6, b - 5, top + 2, "pin_black"))
+        if k < v["slide blocks"] - 1:
+            out.append(bt.extrude("spring", [(a + 8, top), (a + 16, top + 3.6), (a + 20, top + 1.6), (a + 24, top + 3.2), (a + 23.4, top + 3.8), (a + 20, top + 2.4), (a + 16, top + 4.4), (a + 7.4, top + 0.7)], 5, (x + 8, 0, 0), axis="x", material="spring_steel"))
+            if k % 2:
+                out.append(bt.cylinder("screw", 2.9, 0.5, (x + 10.5, a + 1.5, top - 0.2), "z", sides=12, material="polished_edge"))
+    out += [screw(x, y, top - 0.3, "z", radius=3) for x in (x0 + 14, 40, 830, 990) for y in (30, 70)]
     return out
 
 
@@ -373,13 +409,14 @@ holder = finished("gripper_holder", gripper_holder())
 loading = finished("tray", tray())
 beside = finished("left_housing", left_housing())
 sled = finished("loader", loader())
+band = finished("belt", belt())
 bt.measure(HERE)
 
 if "--render" in bt.arguments():
-    for thing, place in ((holder, "core_grippers"), (loading, "autoload_loading_tray"), (beside, "left_extension_housing"), (sled, "autoload_sled")):
+    for thing, place in ((holder, "core_grippers"), (loading, "autoload_loading_tray"), (beside, "left_extension_housing"), (sled, "autoload_sled"), (band, "deck")):
         bt.move(thing, PLACES[place])
-    everything = [whole, block, holder, loading, beside, sled]
+    everything = [whole, block, holder, loading, beside, sled, band]
     bt.render(HERE / "preview" / "front.png", (-22, 14), everything, lens=60, width=1100, height=850)
     bt.render(HERE / "preview" / "back.png", (150, 20), everything, lens=60)
     bt.render(HERE / "preview" / "waste_block.png", (-60, 32), [block, holder], lens=60)
-    bt.render(HERE / "preview" / "deck.png", (-14, 30), [whole, block, holder, loading, sled], around=[(120, -200, 80), (1100, 700, 320)], lens=60)
+    bt.render(HERE / "preview" / "deck.png", (-14, 30), [whole, block, holder, loading, sled, band], around=[(120, -200, 80), (1100, 700, 320)], lens=60)
