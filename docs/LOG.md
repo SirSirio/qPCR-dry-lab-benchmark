@@ -1457,3 +1457,5 @@ faithful copy (56 sets of choices, no difference to Opentrons' simulator), then 
 - Wrong on our side, found by the critics: the first page after a start stayed white (depth and colour picture with different samples), a run from a used tip rack
   stopped half way, the comb of the gel was drawn with 25 equal teeth instead of 24 and a narrow one.
 - Decided by the owner: ladders chosen for each ladder well; the work may be public. Open questions: at the end of plan 16.
+- Later the same day: the ladder at the left goes straight from its tube into the gel, on the 4th nozzle, and no longer through the empty tube of the strip. Wrong on our side before: we had
+  said that no single tip reaches that well while it can also reach the ladder tube. And Start could wait for ever if a choice was changed right after the page was opened: repaired.

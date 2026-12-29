@@ -3,7 +3,7 @@
 A virtual lab with one machine, the Opentrons OT-2, and your printed parts on its deck. The protocol is your own one, written in PyLabRobot
 (`src/ot2/protocol`, with notes in `NOTES.md` there). No real robot is connected, and none can be reached from here.
 
-This lab is private. It lives in a folder of its own inside the repository, `.claude\worktrees\30-ot2-lab`, and is not pushed.
+This lab lives on its own branch, `30-ot2-lab`, in a folder of its own inside the repository, `.claude\worktrees\30-ot2-lab`. It is not merged into the main lab yet.
 
 ## Start
 
