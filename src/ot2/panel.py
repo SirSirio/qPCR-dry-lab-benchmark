@@ -5,6 +5,7 @@ The page asks from another thread; everything is done in the thread of the lab.
 
 import asyncio
 import concurrent.futures
+import time
 
 from src.cell.workflow.steps import Planned, Steps
 
@@ -81,6 +82,7 @@ class Desk:
         self.loop = asyncio.get_running_loop()
         self.home = ""                                  # the address of the page that prepares a run, if there is one: "New gel run" goes there
         self.first = 1                                  # number of the first step in the list
+        self.asked = 0.0                                # when a page has asked last how it goes: `time.monotonic()`
         self.begins = False                             # somebody has pressed Start already: the run begins as soon as its picture is there
         self.leave = None                               # a coroutine function that ends the run at once, for who goes back to that page
 
@@ -88,6 +90,7 @@ class Desk:
         self.run, self.message, self.table = run, message, table
 
     def short_state(self) -> dict:
+        self.asked = time.monotonic()
         return {"run": self.run, "message": self.message, "paused": self.clock.paused, "speed": self.clock.speed, "time": self.clock.time,
                 "doing": self.steps.doing(), "tips": self.in_the_tips(), "table": self.table, "home": self.home, "begins": self.begins,
                 "first": self.first}
@@ -106,6 +109,11 @@ class Desk:
             return asyncio.run_coroutine_threadsafe(obey(), self.loop).result(SILENT_AFTER)
         except concurrent.futures.TimeoutError:
             return "the program does not answer just now"
+
+    def begin(self) -> None:
+        """As if somebody had pressed Play."""
+        if self.run == "waiting":
+            self._do("start", {})
 
     def _do(self, kind: str, order: dict) -> bool:
         """False if it makes no sense now."""

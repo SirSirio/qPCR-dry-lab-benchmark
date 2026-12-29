@@ -20,9 +20,10 @@ def table(lab) -> list[dict]:
     for thing, vessels in rows.items():
         volumes = [vessel.volume for vessel in vessels]
         least, most = amount(min(volumes)), amount(max(volumes))
-        what = dict.fromkeys(liquid for vessel in vessels for liquid in sorted(vessel.liquids, key=vessel.liquids.get, reverse=True))
+        what = dict.fromkeys(lab.protocol.liquids[liquid].short for vessel in vessels
+                             for liquid in sorted(vessel.liquids, key=vessel.liquids.get, reverse=True))
         found.append({"thing": thing, "count": len(vessels), "volume": least if least == most else f"{least} to {most}",
-                      "what": " + ".join(lab.protocol.liquids[liquid].short for liquid in what), "gel": thing.startswith("gel")})
+                      "what": " + ".join(what), "gel": thing.startswith("gel")})
     return sorted(found, key=lambda row: not row["gel"])
 
 

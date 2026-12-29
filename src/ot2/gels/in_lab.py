@@ -2,18 +2,36 @@
 
 import argparse
 import importlib
+import pathlib
 import re
 
 from pylabrobot.resources.opentrons import OTDeck
 
 from src.plr_models.gel_parts import build_deck
 
-from ..gel import Gel
+from ..gel import Gel, Liquid
+from .for_page import short
 from .load import take_out_used_tips
 from .plan import (LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, Choices, Plan, gels_for, make_plan, number_of, place_of,
                    samples_of)
 from .table import from_the_back, wells_of
 from .tips import Tips
+
+
+PAGE_COLOURS = pathlib.Path(__file__).parents[1] / "desk" / "page" / "picture.css"
+ELSE = {"ladder-1": "#e0701a", "ladder-2": "#1f8f4e"}           # as long as the page has no colours of its own for them
+
+
+def page_colours() -> dict[str, tuple[float, float, float]]:
+    """The colours of the page that prepares the run: s1 to s6 for the strips, buffer, ladder-1, ladder-2. There is one place where they are chosen."""
+    block = PAGE_COLOURS.read_text(encoding="utf-8").split(":root", 1)[1].split("}", 1)[0]
+    found = ELSE | dict(re.findall(r"--(s[1-6]|buffer|ladder-[12]):\s*(#[0-9a-fA-F]{6})\b", block))
+    return {name: tuple(int(value[k:k + 2], 16) / 255 for k in (1, 3, 5)) for name, value in found.items()}
+
+
+def colour_number(strip: int) -> int:
+    """Six colours: strip 7 has that of strip 1, and lies in the other gel."""
+    return (strip - 1) % STRIPS_ON_A_GEL + 1
 
 
 class Gels(Gel):
@@ -22,6 +40,8 @@ class Gels(Gel):
     name = "gels"
     title = "Load samples into gels, in the order of the numbers on the racks"
     about = "2 to 12 strips of 8 samples, with or without loading buffer and ladders. The better one of the two"
+    places_called = {"Samples and tubes": "Samples 1 to 48", "Samples 7 to 12": "Samples 49 to 96"}
+    in_gel = (0.82, 0.82, 0.82)                         # a little darker than in the tube, so each lane is seen on the blue gel
     first_step = 0                                      # switching the robot on, which is no step of the plan
     known = []                                          # no contact is excused here
     Choices = Choices
@@ -31,6 +51,12 @@ class Gels(Gel):
         self.module = importlib.import_module("src.ot2.gels.load")
         self.tips, self.remember = tips or Tips(), False
         self._ones: dict[str, str] = {}                 # name of a tube or well -> which sample is in it, in words
+        self.wells: dict[tuple[int, int, int], str] = {}        # (gel, line, well) -> its name on the deck. Well 0 is the one for the ladder
+        colour = page_colours()
+        self.liquids = {f"sample_{n}": Liquid("PCR sample", colour[f"s{n}"], 1, "sample") for n in range(1, STRIPS_ON_A_GEL + 1)}
+        self.liquids |= {"buffer": Liquid("Loading buffer", colour["buffer"], 0.6, "buffer"),      # weak, or it would hide whose sample it is
+                         "ladder_1": Liquid("DNA ladder 1", colour["ladder-1"], 2, "ladder 1"),
+                         "ladder_2": Liquid("DNA ladder 2", colour["ladder-2"], 2, "ladder 2")}
 
     def plan(self, choices: Choices) -> Plan:
         return make_plan(choices, self.tips)
@@ -81,6 +107,8 @@ class Gels(Gel):
                              **{f"eppendorf_{ladder}": plan.ladder_needed(ladder) if ladder in used else 0 for ladder in LADDERS[1:]}}.items():
             tube = deck.get_resource(name)
             tube.tracker.set_volume(volume) if volume else tube.unassign()
+        if choices.strips <= STRIPS_ON_A_GEL:
+            deck.slots[7].unassign()                    # the racks in slot 8, all empty
         take_out_used_tips(deck, self.tips)
         self._name_each(deck, plan)
         return deck
@@ -91,9 +119,17 @@ class Gels(Gel):
             tubes = reversed(from_the_back(deck.get_resource(f"PCR_strip_{strip}"), deck))
             self._ones |= {tube.name: f"strip {strip}, sample {sample}" for tube, sample in zip(tubes, samples_of(strip))}
         for gel, line in LINES[:2 * gels_for(plan.choices.strips)]:
-            for number, well in enumerate(wells_of(deck, gel, line)[:-1], 1):
+            *for_samples, for_ladder = wells_of(deck, gel, line)
+            self.wells[gel, line, 0] = for_ladder.name
+            for number, well in enumerate(for_samples, 1):
+                self.wells[gel, line, number] = well.name
                 sample = f"sample {number_of(gel, line, number)}" if (gel, line, number) in loaded else "for no sample in this run"
                 self._ones[well.name] = f"gel {gel}, line {line}, well {number}: {sample}"
+
+    @staticmethod
+    def liquid_in(name: str) -> str:
+        found = re.match(r"PCR_strip_(\d+)", name)
+        return f"sample_{colour_number(int(found[1]))}" if found else Gel.liquid_in(name)
 
     def thing(self, name: str) -> str:
         found = re.match(r"gel(\d)_(left|right)_(ladder)?", name)
@@ -121,6 +157,6 @@ class Gels(Gel):
             await self.module.main(robot, deck, self.plan(choices), self.tips if self.remember else self.tips.copy(), say)
 
     def steps(self, choices) -> dict[str, object]:
-        return dict.fromkeys(("fill_buffer_strip", "load_ladder", "load_samples"), lambda step: step.text)
+        return dict.fromkeys(("fill_buffer_strip", "load_ladder", "load_samples"), lambda step: short(step))
 
 

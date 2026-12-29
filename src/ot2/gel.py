@@ -32,7 +32,9 @@ class Gel:
     name = "gel"
     title = "Load PCR samples into gels"
     about = "8-tube strips are mixed with loading buffer and loaded into agarose gels, with DNA ladders beside them"
+    in_gel = (0.25, 0.3, 0.6)                       # so much of its red, green and blue a sample shows in a well: the darkest thing in the picture
     first_step = 1                                  # number of the first step in the list
+    places_called: dict[str, str] = {}              # name of a place in show.py -> what this protocol calls it
     pipettes = {"left": "p20_multi_gen2"}
     also_there = {"right": "p300_multi_gen2"}       # hangs on the real robot, and the protocol does not use it: only in the picture
     short = {"num_PCR_strips": "strips", "Loading_Buffer": "loading-buffer", "sample_volume": "volume"}      # shorter names on the command line

@@ -62,7 +62,8 @@ def look(lab) -> Addon:
         return View(name, eye=_moved(zero, eye), at=_moved(zero, at))
     corners = model.get_absolute_location(), model.get_absolute_location("r", "b", "t")
     whole = View("Whole machine", box=tuple((corner.x, corner.y, corner.z) for corner in corners), from_=(-0.55, -1, 0.42))
-    places = [place(name, eye, at) for name, slots, eye, at in PLACES if all(deck.children[slot - 1].resource for slot in slots)]
+    called = lab.protocol.places_called
+    places = [place(called.get(name, name), eye, at) for name, slots, eye, at in PLACES if all(deck.children[slot - 1].resource for slot in slots)]
     follow = [Follow(model.shaft(mount, 3).name, "the pipette", below=38, eye=BESIDE_THE_TIPS, also=_parts(model.mounts[mount], model),
                      alone=BESIDE_ONE_TIP, hands=[model.shaft(mount, k).name for k in range(8)]) for mount in lab.machine.pipettes]
     return better_look(place(*START), names={}, more=[*(place(*one) for one in BUTTONS), whole], places=places, follow=follow, furniture=("bench",),
@@ -122,9 +123,6 @@ def _mixture(liquids: dict[str, float], protocol) -> str:
 
 # ---- the liquids
 
-IN_GEL = (0.25, 0.3, 0.6)           # so much of its red, green and blue a sample shows in a gel well
-
-
 def liquids(lab) -> Addon:
     shapes, of, gels = {}, {}, {}
     tip = next((spot.tip for rack in lab.world.racks for spot in rack.get_all_items() if spot.tip), None)
@@ -155,10 +153,10 @@ def levels(lab) -> list:
     colours, strong = {name: one.colour for name, one in known.items()}, {name: one.strong for name, one in known.items()}
 
     def colour_of(name: str, liquids: dict) -> str:
-        """In a gel a sample is the darkest thing in the picture, as in the film: the dye lies on the dark ground of its slot. A ladder keeps its own colour."""
+        """In a gel a sample is darker, as in the film: the dye lies on the dark ground of its slot. A ladder keeps its own colour."""
         colour = blend(liquids, colours, strong)
         in_gel = name.startswith("gel") and not any(liquid.startswith("ladder") for liquid in liquids)
-        return _hex([part * dark for part, dark in zip(colour, IN_GEL)] if in_gel else colour)
+        return _hex([part * dark for part, dark in zip(colour, lab.protocol.in_gel)] if in_gel else colour)
     found = [[name, [[round(vessel.volume, 3), colour_of(name, vessel.liquids)]]] for name, vessel in list(world.vessels.items()) if vessel.volume > 0.01]
     for pipette in lab.machine.pipettes.values():
         for tip in list(pipette.tips.values()):

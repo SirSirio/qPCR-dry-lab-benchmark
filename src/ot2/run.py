@@ -36,8 +36,7 @@ LABEL = "[world.names[hit.index], model.type, model.model, liquid(model, stateOf
 LABEL_FOR_PEOPLE = f"window.ot2Label?.(world.names[hit.index]) ?? {LABEL}"
 LABELS = Addon("words", show.STATIC, changes={"/tools.js": (f": {LABEL}", f": {LABEL_FOR_PEOPLE}")})
 # What the panel says at a step where something goes wrong; the other words are those of show.py.
-WORDS = {"trouble": "Something goes wrong here, a click tells more", "warning": "Done, but something went wrong",
-         "home": "New gel run", "leave_text": "The robot stops where it is, and this run cannot go on later. The tips that it has used stay used."}
+WORDS = {"trouble": "Something goes wrong here, a click tells more", "warning": "Done, but something went wrong"}
 
 
 def say(text: str = "") -> None:
@@ -85,6 +84,12 @@ async def quick(protocol, choices, details: bool) -> int:
 
 class Show:
     """The lab in the viewer, with the run panel."""
+
+    words: dict[str, str] = {}          # other sentences for the panel
+
+    def more(self, lab: Lab) -> list[Addon]:
+        """What else shall be on the page."""
+        return []
 
     def __init__(self, protocol, choices, speed, folder: pathlib.Path, details: bool):
         self.protocol, self.choices, self.folder, self.details = protocol, choices, folder, details
@@ -159,8 +164,8 @@ class Show:
             viewer.say, viewer.step_of = (lambda one: of(one)["text"]), (lambda one: of(one)["step"])
             viewer.numbers_of = lambda one: of(one)["numbers"]
         viewer.mover = "pipette"
-        viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=show.WORDS | WORDS))
-        for addon in (show.GLIDE, LABELS, show.liquids(lab), show.look(lab)):
+        viewer.add(run_panel(self.desk, lab.steps, self.run_again, about=lambda state: show.about(lab), words=show.WORDS | WORDS | self.words))
+        for addon in (show.GLIDE, LABELS, show.liquids(lab), show.look(lab), *self.more(lab)):
             viewer.add(addon)
         with contextlib.redirect_stdout(io.StringIO()):     # it prints its address; we do that
             await viewer.start()

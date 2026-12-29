@@ -10,10 +10,14 @@ Every question gets the same answer, see `as_data`. The questions have a token, 
 import asyncio
 import json
 import sys
+import time
 import traceback
 
 from src.cell.net import read_secret, serve_json
 
+from .loaded import in_the_gels
+
+ALONE = 10          # real seconds: if no page has asked for so long, nobody looks
 READY_TEXT = "The 3D lab is open. The robot begins as soon as it is seen."
 
 
@@ -21,6 +25,8 @@ class Robot:
     def __init__(self, told: dict):
         self._token, self._tips_file, self._home = told["token"], told["tips"], told["home"]
         self._state, self._text = "none", ""
+        self._more: dict = {}                       # what a run that did not begin says beside its text: details, slot
+        self._left: dict | None = None              # how a run that was stopped looked last
         self._show = self._done = None              # the 3D lab, and what the trial run has found
         self._run: asyncio.Task | None = None
         self._ready = asyncio.create_task(asyncio.to_thread(_read_files))
@@ -32,7 +38,7 @@ class Robot:
             raise PermissionError("wrong token")
         if message["op"] == "go" and self._run is None:
             self._state, self._text = "starting", "The robot gets ready."
-            self._run = asyncio.create_task(self._go(message["choices"]))
+            self._run = asyncio.create_task(self._go(message["choices"], message.get("theme", "light")))
         elif message["op"] == "try" and self._run is None:
             if self._ahead:
                 self._ahead.cancel()
@@ -42,8 +48,12 @@ class Robot:
         return self.as_data()
 
     def as_data(self) -> dict:
-        """`step`: the number of the step in the plan. `seconds_left`: of the robot's time."""
-        told = {"state": self._state, "text": self._text, "viewer": None, "step": 0, "seconds_left": self._done and self._done.seconds}
+        """`step`: the number of the step in the plan. `seconds_left`: of the robot's time. `gel`: see loaded.py. `details`: the words of Python, if they
+        are all that is known. `slot`: where a new tip rack would help."""
+        told = {"state": self._state, "text": self._text, "viewer": None, "step": 0, "seconds_left": self._done and self._done.seconds, "gel": None,
+                "details": None, "slot": None, **self._more}
+        if self._left:
+            return self._left
         if self._show is None or self._state != "open":
             return told
         desk, clock, steps = self._show.desk, self._show.clock, self._show.lab.steps.all
@@ -52,7 +62,8 @@ class Robot:
         state = "ready" if desk.run == "waiting" else "paused" if desk.run == "running" and clock.paused else desk.run
         text = {"ready": READY_TEXT, "finished": desk.message or "Done. The gels are loaded.", "failed": desk.message}.get(state) or steps[step].text
         left = max(0.0, self._done.seconds - clock.time)
-        return told | {"state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left}
+        return told | {"state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left,
+                       "gel": in_the_gels(self._show.lab, self._show.plan)}
 
     async def stop(self) -> None:
         """At once. The page in the browser keeps its last picture."""
@@ -61,10 +72,11 @@ class Robot:
         now = self.as_data()
         self._run.cancel()
         await asyncio.gather(self._run, return_exceptions=True)
-        self._show = None
         steps = len(self._done.steps) - 1 if self._done else 0
         where = f"in step {now['step']} of {steps}" if now["step"] else "before its first step"
-        self._state, self._text = "none", f"The run was stopped {where}. Its samples and tips are as the robot left them: used tips count as used."
+        text = f"The run was stopped {where}. The tips that it had taken count as used."
+        self._left = now | {"state": "stopped", "text": text, "viewer": None}
+        self._show = None
 
     async def _try(self, told: dict) -> "Trial":
         """The trial run with these choices and with the tips as they are now. One that was done already counts, and one that is of no use any more
@@ -79,45 +91,95 @@ class Robot:
         await asyncio.shield(trial.task)
         return trial
 
-    async def _go(self, choices: dict) -> None:
+    async def _go(self, choices: dict, theme: str) -> None:
         if self._ahead:
             self._ahead.cancel()
         try:
-            await self._try_and_show(choices)
+            await self._try_and_show(choices, theme)
         except Exception as error:
             traceback.print_exc()
-            self._show, self._state, self._text = None, "failed", f"The run could not begin: {error}"
+            self._show, self._state, self._text = None, "failed", "The run could not begin. This is a mistake in the program, not in your choices."
+            self._more = {"details": f"{type(error).__name__}: {error}"}
 
-    async def _try_and_show(self, told: dict) -> None:
+    async def _try_and_show(self, told: dict, theme: str) -> None:
         from ..clock import AUTO
         self._text = "The robot tries the run out in no time, to see whether it would touch something."
         trial = await self._try(told)
         protocol, choices, done = trial.protocol, trial.choices, trial.task.result()
         self._done = done
-        if found := [said["text"] for said in done.collisions] or [done.broken][:bool(done.broken)] or [f"{text}." for text in done.wrong]:
+        if text := first_trouble(protocol, choices, done):
+            self._state, self._text = "failed", f"The robot has not begun. It tried the run out, and something goes wrong: {text}"
+            return
+        if done.broken:
+            self._text = "Something does not work. The robot looks for the reason."
+            await self._explain(trial)
             self._state = "failed"
-            self._text = f"The robot has not begun. It tried the run out, and something goes wrong: {found[0]}"
             return
         self._text = "The table is set in the 3D lab."
         await asyncio.sleep(0)
         protocol.remember = True                    # from here on, a tip that is picked up is written into the file
-        show = _gel_run(protocol, choices, AUTO)
+        show = _gel_run(protocol, choices, AUTO, theme)
         lab = show.set_table(done)
         show.desk.home, show.desk.begins, show.desk.leave = self._home, True, self.stop
         viewer = await show.open_viewer(lab)
         try:
             self._show, self._state = show, "open"
-            await show.desk.started.wait()
+            await self._until_somebody_looks(show)
             await show.perform(lab)
             await asyncio.Event().wait()            # the picture stays, until our starter ends this process
         finally:
             await viewer.stop()
 
+    async def _until_somebody_looks(self, show) -> None:
+        """The page in the browser presses Play by itself when it has a picture. If there is no page, the robot does not wait for ever."""
+        nobody = time.monotonic()
+        while not show.desk.started.is_set():
+            if time.monotonic() - max(nobody, show.desk.asked) > ALONE:
+                show.desk.begin()
+            await asyncio.sleep(0.1)
 
-def _gel_run(protocol, choices, speed):
+    async def _explain(self, trial: "Trial") -> None:
+        """An error that has no words of ours. The same run with a new rack shows whether the tips are the reason."""
+        self._more = {"details": trial.task.result().broken}
+        self._text = "The robot cannot do this run. This is a mistake in the program, not in your choices."
+        for slot in (10, 11):
+            if not trial.protocol.tips.gone(slot):
+                continue
+            fresh = Trial(trial.told, self._tips_file, new_rack=slot)
+            fresh.begin(after=self._trial)
+            self._trial = fresh
+            if not (await fresh.task).broken:
+                self._more["slot"] = str(slot)
+                self._text = f"The robot cannot do this run with the tips that are left. Put a new rack into slot {slot}."
+                return
+
+
+def first_trouble(protocol, choices, done) -> str:
+    """Why the run must not begin, in words that a person understands, or nothing. What the plan has warned of is no reason: the person has read it
+    and pressed Start."""
+    from ..protocol.setup_check import NotReady
+    if done.collisions:
+        return done.collisions[0]["text"]
+    if isinstance(done.error, NotReady):
+        return done.broken
+    known = getattr(protocol, "is_known", lambda choices, text: False)
+    return next((f"{text}." for text in done.wrong if not done.broken and not known(choices, text)), "")
+
+
+def _gel_run(protocol, choices, speed, theme: str):
     from ..run import Show
+    from . import in_3d
 
     class GelRun(Show):
+        words = in_3d.WORDS
+
+        def __init__(self, *arguments, **more):
+            super().__init__(*arguments, **more)
+            self.plan = protocol.plan(choices)      # before the run takes tips
+
+        def more(self, lab) -> list:
+            return [in_3d.dress(lab, self.plan, theme)]
+
         def run_again(self, speed) -> str:
             return "each run needs new tips and new samples: press New gel run"
     return GelRun(protocol, choices, speed, None, details=False)
@@ -126,10 +188,14 @@ def _gel_run(protocol, choices, speed):
 class Trial:
     """One run in no time, in a thread, so that this process goes on answering."""
 
-    def __init__(self, told: dict, tips_file: str):
+    def __init__(self, told: dict, tips_file: str, new_rack: int | None = None):
         from ..gels.in_lab import Gels
         from ..gels.tips import Tips
         tips = Tips.load(tips_file)
+        if new_rack:                                # only here: the file stays as it is
+            tips = tips.copy()
+            tips.new_rack(new_rack)
+        self.told = told
         self.key = json.dumps([told, tips.gone(10), tips.gone(11)], sort_keys=True)
         self.protocol = Gels(tips)
         self.choices = self.protocol.Choices(**told)
