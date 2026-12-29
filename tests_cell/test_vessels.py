@@ -228,10 +228,10 @@ def test_the_middle_of_the_trough_plate_is_a_ridge():
 
 
 def test_tips_in_the_trough_of_hamilton():
-    """In the exercise the ends stand 3 mm over the floor. The walls are 7.3 mm apart there, the tip is 0.9 wide."""
+    """In the exercise the ends stand 3 mm over the floor. The walls are 7.33 mm apart there, the tip is 0.9 wide."""
     trough, tip = hamilton_1_trough_60mL_Vb("buffer"), a_tip("tip_300uL_filter")
     there = can_stand(tip, trough, 3.0, y=-20)
-    assert there and there.beside == pytest.approx(7.29 / 2 - 0.45, abs=0.02)
+    assert there and there.beside == pytest.approx(7.33 / 2 - 0.45, abs=0.01)
     assert not can_stand(tip, trough, 3.0, y=0)                                   # the wall in the middle stands there
     assert not can_stand(tip, trough, 3.0, x=4, y=-20)
 
@@ -309,6 +309,19 @@ def test_the_drawn_liquid_is_as_much_as_there_is(make, tmp_path):
         assert seen["height"] == pytest.approx(inside.height(volume), abs=0.01)
         assert seen["top"] == pytest.approx(inside.floor + seen["height"], abs=0.001)
         assert seen["room"] == pytest.approx(volume, rel=0.04, abs=0.6)           # it keeps 0.04 mm away from the walls
+
+
+def test_the_last_few_ml_in_the_trough_plate_lie_in_its_pits():
+    """The middles of the pits as the maker has them: 9 mm apart, in a trough whose middle is a ridge."""
+    page = for_the_page(inside_of(well_of(TROUGH)))
+    pits = page["bodies"][:-1]
+    assert len(pits) == 96
+    for k, pit in enumerate(pits):
+        column, row = divmod(k, 8)
+        bottom = pit["rings"][0][1]
+        assert pit["middle"] == pytest.approx(54 + (column - 5.5) * 9, abs=0.16)
+        assert (bottom[0][0] + bottom[-1][0]) / 2 == pytest.approx(36 + (row - 3.5) * 9, abs=0.001)
+        assert 2 * bottom[0][1] == pytest.approx(1.93, abs=0.001)
 
 
 @pytest.fixture(autouse=True)
