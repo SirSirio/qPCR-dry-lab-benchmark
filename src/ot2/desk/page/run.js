@@ -29,12 +29,12 @@ export function show(run, inside) {
     stopped: begun ? `Stopped in step ${run.step} of ${run.of}` : "The run was stopped", failed: begun ? `Broken off in step ${run.step} of ${run.of}` : "The run did not begin" }[state];
   if (state === "starting") {
     const long = Math.max(2, Math.round(run.starts_in ?? 7));
-    if (shown !== run.number + state) { began = performance.now(); put(`<p class="big">${long} seconds, about.</p><div class="line" style="--long:${long}s"><i></i></div><p>Then this page turns into the 3D view, and the run begins by itself.</p><p class="hint" id="still"></p>`); }
+    if (shown !== run.number + state) { began = performance.now(); put(`<p class="big">About ${long} seconds.</p><div class="line" style="--long:${long}s"><i></i></div><p>Then this page turns into the 3D view, and the run begins by itself.</p><p class="hint" id="still"></p>`); }
     if (performance.now() - began > 1000 * long + 6000) $("still").textContent = "It takes a little longer this time.";
   } else if (state === "finished") put(`<p>${simulated ? "So your gel would look: every sample in its well. Nothing real was loaded." : "Every sample is in its well, as the picture shows."} The map helps you at the bench.</p>` + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", `Look at the ${gels} in 3D`) : "") + button("again", "New gel run"));
   else if (over && begun) {
     const full = plan ? inWords(plan, inside.sure) : "", open = plan ? inWords(plan, inside.unsure) : "";
-    put((state === "failed" ? `<div class="says-stop"><p>${run.text}</p></div>` : "") + `<dl><dt>In the ${gels}</dt><dd>${full || "nothing yet"}</dd>${open ? `<dt class="open">Not sure</dt><dd>${open}</dd>` : ""}</dl><p class="hint">Look at the gel before you load it again. Tips that were taken count as used.</p>`
+    put((state === "failed" ? `<div class="says-stop"><p>${run.text}</p></div>` : "") + `${full || open ? `<dl>${full ? `<dt>In the ${gels}</dt><dd>${full}</dd>` : ""}${open ? `<dt class="open">Not sure</dt><dd>${open}</dd>` : ""}</dl><p class="hint">Look at the ${gels} before you load again. Tips that were taken count as used.</p>` : `<p>Nothing is in the ${gels} yet. Tips that were taken count as used.</p>`}`
       + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", "Look at the robot") : "") + button("again", "New gel run"));
   } else if (over) {
     const slot = run.slot;
