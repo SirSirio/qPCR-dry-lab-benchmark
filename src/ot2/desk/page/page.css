@@ -155,7 +155,7 @@ body[data-view="run"] #said { display: none; }
 #list button { display: flex; align-items: center; width: 100%; border: 0; background: none; text-align: left; font-weight: 400; }
 #list .buffer { --dye: var(--buffer); }
 #list i { flex: none; position: relative; border-radius: 3px; background: var(--dye); overflow: hidden; }
-[data-mode="beside"] #list { flex: 0 1 auto; display: grid; grid-auto-rows: minmax(18.5px, 31px); overflow: hidden auto; margin: 0 -6px; }
+[data-mode="beside"] #list { flex: 0 1 auto; display: grid; grid-auto-rows: minmax(17px, 31px); overflow: hidden auto; margin: 0 -6px; }
 [data-mode="beside"] #list li { display: grid; }
 [data-mode="beside"] #list button { gap: 10px; min-height: 0; padding: 0 6px; border-radius: 6px; }
 [data-mode="beside"] #list button:hover { background: var(--pick); }

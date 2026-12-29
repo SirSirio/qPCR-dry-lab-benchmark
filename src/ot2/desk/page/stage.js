@@ -130,13 +130,13 @@ export function point(number) {
   over.insertAdjacentHTML("beforeend", `<path id="link" d="M${a[0] + way[0] * 4.2 * a[2]} ${a[1] + way[1] * 4.2 * a[2]}L${b[0] - way[0] * 6 * b[2]} ${b[1] - way[1] * 6 * b[2]}"/>`);
   onPoint(tell(number, well) + ".");
 }
+const numberOf = (event) => { const number = +(event.target.closest?.("[data-sample]")?.dataset.sample ?? 0); return samples.has(number) ? number : null; };
+$("picture").addEventListener("pointerover", (event) => point(numberOf(event)));
 $("picture").addEventListener("pointerover", (event) => {
   const one = event.target.closest?.("[data-instead], .kept-empty"); if (!one) return;
   const number = +(one.dataset.instead ?? one.dataset.sample), well = plan.wells.find((some) => some.number === number);
   if (well?.ladder) onPoint(`Well ${number} holds ${well.ladder.replace("_", " ")} in place of sample ${number}. Tube ${number} stays empty, but in its strip: the robot puts the ladder in.`);
 });
-const numberOf = (event) => { const number = +(event.target.closest?.("[data-sample]")?.dataset.sample ?? 0); return samples.has(number) ? number : null; };
-$("picture").addEventListener("pointerover", (event) => point(numberOf(event)));
 $("picture").addEventListener("pointerleave", () => point(null));
 $("picture").addEventListener("focusin", (event) => point(numberOf(event)));
 $("picture").addEventListener("focusout", () => point(null));

@@ -164,6 +164,8 @@ def test_a_ladder_at_the_left_end_takes_the_place_of_the_first_sample(page, desk
     assert page.ask("document.querySelector('[data-ladder=\"1-2-start\"]').classList.contains('ladder_2')")
     assert page.ask("[...document.querySelectorAll('#picture .kept-empty')].map((e) => e.dataset.sample).join()") == "25"
     assert "Tube 25: empty, but in the strip" in page.ask("document.getElementById('picture').textContent") and "with tube 25 empty" in page.ask("document.getElementById('things').textContent")
+    page.ask("document.querySelector('[data-instead=\"25\"] .hand').dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))")
+    assert "in place of sample 25" in page.ask("document.getElementById('line').textContent")
     page.click("[name=ladder_start][value=ladder_1]")                    # all left ends at once
     page.until("document.getElementById('title').textContent === '46 samples on one gel'")
     page.click(".map")
