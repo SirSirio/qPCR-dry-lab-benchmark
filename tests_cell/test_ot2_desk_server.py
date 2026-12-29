@@ -134,7 +134,10 @@ def test_only_the_page_of_this_program_may_ask(page):
 def test_the_plan_is_that_of_the_protocol(page):
     status, plan = page.get("/plan?strips=7&in_tube=20&to_load=8&buffer=in_samples&ladders=ladder_1,none,ladder_2,none")
     assert status == 200 and plan["ready"] and plan["choices"]["strips"] == 7 and plan["volumes"]["buffer_per_tube"] == 0
-    assert [one["ladder"] for one in plan["ladders"]] == ["ladder_1", None, "ladder_2", None]
+    assert [one["ladder"] for one in plan["ladders"] if one["at"] == "end"] == ["ladder_1", None, "ladder_2", None]
+    status, plan = page.get("/plan?strips=3&ladders_start=none,ladder_2,none,none")
+    assert status == 200 and [one["ladder"] for one in plan["ladders"] if one["at"] == "start"] == [None, "ladder_2"]
+    assert plan["title"] == "23 samples on one gel" and plan["wells"][24]["ladder"] == "ladder_2"
     assert page.get("/plan")[1]["choices"] == plan["choices"], "without choices: the last ones"
     status, plan = page.get("/plan?strips=1")
     assert status == 200 and not plan["ready"] and plan["messages"][0]["field"] == "strips"
@@ -161,7 +164,8 @@ def test_a_broken_memory_of_the_tips_can_be_repaired_from_the_page(desk, page):
 # ---- the run
 
 def test_start_goes_on_to_the_robot_and_back(desk, page):
-    choices = {"strips": 3, "in_tube": 10, "to_load": 6, "buffer": "mix", "ladders": {"1-1": "none", "1-2": "ladder_2"}}
+    choices = {"strips": 3, "in_tube": 10, "to_load": 6, "buffer": "mix", "ladders": {"1-1": "none", "1-2": "ladder_2"},
+               "ladders_start": {"1-1": "ladder_1"}}
     status, told = page.post("/start", choices=choices, theme="dark")
     assert status == 200 and told["ok"] and told["run"]["state"] == "starting"
     run, robot = page.until("starting"), desk.robots[0]
@@ -172,6 +176,7 @@ def test_start_goes_on_to_the_robot_and_back(desk, page):
         assert time.monotonic() < end
         time.sleep(0.01)
     assert dict(robot.asked)["go"]["choices"]["ladders"]["1-2"] == "ladder_2" and dict(robot.asked)["go"]["theme"] == "dark"
+    assert dict(robot.asked)["go"]["choices"]["ladders_start"]["1-1"] == "ladder_1"
     robot.now("ready", "The 3D lab is open.", viewer="http://there", seconds_left=200)
     assert page.until("ready")["viewer"] == "http://there"
     robot.now("running", "Load strip 1", step=2)
@@ -263,6 +268,17 @@ def test_the_last_choices_are_remembered(desk, page, tmp_path):
     again = Desk(tmp_path, Paper)
     assert again.plan()["choices"]["strips"] == 2
     again.close()
+    (tmp_path / "last.json").write_text(json.dumps({"strips": 7, "in_tube": 12.0, "to_load": 6.0, "buffer": "mix", "ladders": {"1-1": "none"}}))
+    again = Desk(tmp_path, Paper)
+    chosen = again.plan()["choices"]
+    assert chosen["strips"] == 7 and chosen["ladders"]["1-1"] == "none", "a file from before there were ladders at the left"
+    assert set(chosen["ladders_start"].values()) == {"none"}
+    again.plan({"strips": "3", "ladders_start": "ladder_1,ladder_2"})
+    again._write_last()
+    again.close()
+    again = Desk(tmp_path, Paper)
+    assert again.plan()["choices"]["ladders_start"] == {"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "none", "2-2": "none"}
+    again.close()
     (tmp_path / "last.json").write_text('{"strips": "x", "other": 1}', encoding="utf-8")
     again = Desk(tmp_path, Paper)
     assert again.plan()["choices"]["strips"] == 6, "a file that nobody can read is no reason to stop"
@@ -311,8 +327,11 @@ def test_what_is_in_the_gel_in_words():
     assert ranges(list(range(1, 17))) == "1 to 16" and ranges([5]) == "5" and ranges([17, 19, 21, 23]) == "17 to 23, only odd numbers"
     assert ranges([*range(1, 18), 19, 21, 23]) == "1 to 16 and 17 to 23, only odd numbers"
     assert ranges([18, 20, 22, 24, 49, 50]) == "18 to 24, only even numbers and 49 to 50"
-    strip = {"wells": [[1, 1, n] for n in range(1, 17)], "ladders": [[1, 1], [1, 2]]}
-    half = {"wells": [[1, 1, n] for n in (17, 19, 21, 23)], "ladders": []}
+    strip = {"wells": [[1, 1, n] for n in range(1, 17)], "ladders": [[1, 1], [1, 2]], "ladders_start": []}
+    half = {"wells": [[1, 1, n] for n in (17, 19, 21, 23)], "ladders": [], "ladders_start": []}
     assert in_words(strip, half, 2) == "In the gel: all ladders and samples 1 to 16. Not sure: samples 17 to 23, only odd numbers."
-    assert in_words({"wells": [], "ladders": []}, {"wells": [], "ladders": [[1, 2]]}, 2) == "Not sure: the ladder of gel 1, line 2."
-    assert in_words({"wells": [], "ladders": []}, {"wells": [], "ladders": []}, 2) == ""
+    nothing = {"wells": [], "ladders": [], "ladders_start": []}
+    assert in_words(nothing, nothing | {"ladders": [[1, 2]]}, 2) == "Not sure: the ladder of gel 1, line 2."
+    assert in_words(nothing | {"ladders_start": [[1, 1], [1, 2]]}, nothing, 0) == (
+        "In the gel: the ladder in the first well of gel 1, line 1 and of gel 1, line 2.")
+    assert in_words(nothing, nothing, 2) == ""

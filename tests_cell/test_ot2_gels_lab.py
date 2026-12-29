@@ -4,14 +4,17 @@ import asyncio
 
 import pytest
 
+from src.ot2.clock import NoClock
+from src.ot2.desk.loaded import in_the_gels as in_the_gels_now
 from src.ot2.gels.for_page import short
 from src.ot2.gels.in_lab import Gels
 from src.ot2.gels.plan import Choices
 from src.ot2.gels.table import wells_of
 from src.ot2.gels.tips import Tips
-from src.ot2.lab import rehearse
+from src.ot2.lab import Lab, rehearse
 
 BOTH = {"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_2", "2-2": "ladder_1"}
+START = {"1-1": "ladder_2", "1-2": "ladder_2", "2-1": "none", "2-2": "ladder_1"}
 
 
 def try_out(choices, tips=None):
@@ -35,16 +38,19 @@ def in_the_gels(done) -> dict[tuple, dict]:
             for number, well in enumerate(wells_of(deck, gel, line), 1) if vessels[well.name].volume}
 
 
-@pytest.mark.parametrize("choices", [Choices(ladders=BOTH), Choices(strips=12), Choices(strips=3, in_tube=5, to_load=6)],
-                         ids=["6-two-ladders", "12", "3-all-of-a-tube"])
+@pytest.mark.parametrize("choices", [Choices(ladders=BOTH), Choices(strips=12), Choices(strips=3, in_tube=5, to_load=6),
+                                     Choices(strips=9, ladders=BOTH, ladders_start=START)],
+                         ids=["6-two-ladders", "12", "3-all-of-a-tube", "9-ladders-at-both-ends"])
 def test_nothing_is_touched_and_the_gels_hold_what_the_plan_says(choices):
     done, plan = try_out(choices)
     found = in_the_gels(done)
-    expected = {(well["gel"], well["line"], well["well"]) for well in plan.to_json()["wells"] if well["sample"]}
+    expected = {(well["gel"], well["line"], well["well"]) for well in plan.to_json()["wells"] if well["sample"] or well["ladder"]}
     assert {place for place in found if place[2] < 25} == expected
     for (gel, line, number), liquids in found.items():
         if number == 25:
             assert liquids == {choices.ladder(gel, line): pytest.approx(plan.ladder_volume)}
+        elif number == 1 and choices.start_ladder(gel, line) != "none":
+            assert liquids == {choices.start_ladder(gel, line): pytest.approx(choices.to_load)}
         else:
             kinds = {"sample" if liquid.startswith("sample") else liquid: volume for liquid, volume in liquids.items()}
             assert kinds == {"sample": pytest.approx(choices.to_load * 5 / 6), "buffer": pytest.approx(choices.to_load / 6)}
@@ -55,6 +61,48 @@ def test_nothing_is_touched_and_the_gels_hold_what_the_plan_says(choices):
 @pytest.mark.parametrize("strips", range(2, 13))
 def test_every_number_of_strips(strips, buffer):
     try_out(Choices(strips=strips, buffer=buffer, ladders=BOTH if strips % 2 else Choices().ladders))
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("buffer", ["mix", "in_samples"])
+@pytest.mark.parametrize("strips", range(2, 13))
+def test_every_number_of_strips_with_ladders_at_the_left(strips, buffer):
+    try_out(Choices(strips=strips, buffer=buffer, ladders=BOTH, ladders_start=dict.fromkeys(BOTH, "ladder_1" if strips % 2 else "ladder_2")))
+
+
+def test_what_things_are_called_with_a_ladder_at_the_left():
+    gels, choices = Gels(), Choices(strips=3, ladders={}, ladders_start={"1-2": "ladder_2"})
+    deck = gels.deck(choices)
+    well, tube = gels.wells[1, 2, 1], deck.get_resource("PCR_strip_3").get_item("D1").name
+    assert gels.one(well) == "gel 1, line 2, well 1: ladder 2" and gels.one(tube) == "strip 3, tube 25: ladder 2 and no sample"
+    assert gels.in_table(well) == "gel 1, line 2, ladder in well 1" and gels.in_table(gels.wells[1, 2, 3]) == "gel 1, line 2, samples"
+    assert gels.mark(tube) == "ladder_2" and gels.one(gels.wells[1, 1, 1]) == "gel 1, line 1, well 1: sample 1"
+
+
+def test_the_small_map_during_a_run_and_after_a_stop():
+    """Stopped while strip 1 goes into the gel, with a ladder at both ends of line 1."""
+    gels, choices, seen = Gels(), Choices(strips=2, ladders={"1-1": "ladder_1"}, ladders_start={"1-1": "ladder_2"}), []
+    lab, plan = Lab(gels, choices, NoClock(), check=False), gels.plan(choices)
+    lab.say = lambda text: seen.append(in_the_gels_now(lab, plan))
+    asyncio.run(lab.run())
+    by_step = dict(zip([(step.kind, step.at) for step in plan.steps] + ["end"], seen))
+    assert by_step["mix", None]["sure"] == {"wells": [], "ladders": [[1, 1]], "ladders_start": []}
+    assert by_step["ladder", "start"]["text"] == "In the gel: the ladder of gel 1, line 1.", "it is only in the strip yet"
+    end = by_step["end"]
+    assert end["sure"]["ladders_start"] == [[1, 1]] and [1, 1, 1] not in end["sure"]["wells"] and len(end["sure"]["wells"]) == 15
+    assert end["text"] == ("In the gel: the ladder at the right end of gel 1, line 1, the ladder in the first well of gel 1, line 1 and samples 2 to 16.")
+
+    lab = Lab(gels, choices, NoClock(), check=False)
+    strip = next(step for step in plan.steps if step.strip and step.wells)
+
+    async def stopped():
+        task = asyncio.create_task(lab.run())
+        lab.say = lambda text: setattr(lab.machine, "say", lambda command: task.cancel()) if text == strip.text else None
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    asyncio.run(stopped())
+    unsure = in_the_gels_now(lab, plan)["unsure"]
+    assert unsure["ladders_start"] == [[1, 1]] and [well for _, _, well in unsure["wells"]] == [15, 13, 11, 9, 7, 5, 3]
 
 
 def test_racks_that_were_used_before():
