@@ -7,6 +7,10 @@ What happens is worked out before, in plan.py: which sample goes where, how much
     strip       8 tips: loading buffer into the 8 tubes, mix, and with the same tips into 8 wells of the gel
     half        the same with 4 tips, for half a strip
 
+A ladder at the left end of a line takes the place of the first sample. A single tip does not reach that well of the gel, so there are two steps before
+the strip: "mix" brings buffer to the samples with 7 tips (3 for a half strip), and "ladder" fills the empty front tube of the strip. Then all go
+into the gel together.
+
 `await` stands before everything that the robot does: go on only when it is done.
 
 `robot`, `deck`, the racks and wells are PyLabRobot's own. But `p20m` is a small layer of ours, ../protocol/pipetting.py: `p20m.aspirate(5, place)` goes
@@ -56,8 +60,12 @@ async def main(robot: OT2, deck: OTDeck, plan: Plan, tips: Tips, say: Callable[[
             say(step.text)
             if step.kind == "buffer":
                 await fill_buffer_strip(work, step)
+            elif step.kind == "ladder" and step.at == "start":
+                await put_ladder_into_strip(work, step)
             elif step.kind == "ladder":
                 await load_ladder(work, step)
+            elif step.kind == "mix":
+                await mix_samples(work, step)
             else:
                 await load_samples(work, step)
         say("Done. The gels are loaded.")
@@ -86,17 +94,31 @@ async def load_ladder(work: Work, step: Step) -> None:
     await work.p20m.drop_tip()
 
 
+async def put_ladder_into_strip(work: Work, step: Step) -> None:
+    """Into the front tube, which the person has left empty."""
+    await take_tips(work, step)
+    for portion in work.plan.start_ladder_portions:
+        await work.p20m.aspirate(portion, work.table.ladder_tube(step.ladder))
+        await work.p20m.dispense(portion, work.table.front_tube(step.strip, step.half))
+    await work.p20m.drop_tip()
+
+
+async def mix_samples(work: Work, step: Step) -> None:
+    """All tubes of a strip, or of half of one, but not the front one: a ladder comes there, and it gets no buffer."""
+    samples = work.table.strip(step.strip, step.half, without_front=True)
+    await take_tips(work, step)
+    await work.p20m.aspirate(AIR, work.table.air_over(samples))
+    await mix_with_buffer(work, work.table.buffer_strip(step.half, without_front=True), samples)
+    await work.p20m.drop_tip()
+
+
 async def load_samples(work: Work, step: Step) -> None:
     """A whole strip, or half of one."""
     p20m, plan, samples = work.p20m, work.plan, work.table.strip(step.strip, step.half)
     await take_tips(work, step)
     await p20m.aspirate(AIR, work.table.air_over(samples))              # it stays above the liquid, and in the tip until the end
-    if plan.buffer_per_tube:
-        await p20m.aspirate(plan.buffer_per_tube, work.table.buffer_strip(step.half))
-        await p20m.dispense(plan.buffer_per_tube, samples)
-        for _ in range(MIX_CYCLES):                                     # at the bottom: there the heavy buffer lies
-            await p20m.aspirate(plan.to_mix, samples)
-            await p20m.dispense(plan.to_mix, samples)
+    if plan.buffer_per_tube and not step.mixed_before:
+        await mix_with_buffer(work, work.table.buffer_strip(step.half), samples)
     await p20m.aspirate(plan.choices.to_load, samples)
     await into_the_gel(work, plan.choices.to_load + AIR_INTO_THE_GEL, work.table.wells(step.gel, step.line, step.wells))
     await p20m.drop_tip()
@@ -115,6 +137,15 @@ async def take_tips(work: Work, step: Step) -> None:
     except (ValueError, RuntimeError, NoTipError):      # PyLabRobot has refused before it asked the robot: the tips are still there
         work.tips.not_used(step.slot, *step.tips)
         raise
+
+
+async def mix_with_buffer(work: Work, buffer: Place, samples: Place) -> None:
+    p20m, plan = work.p20m, work.plan
+    await p20m.aspirate(plan.buffer_per_tube, buffer)
+    await p20m.dispense(plan.buffer_per_tube, samples)
+    for _ in range(MIX_CYCLES):                                         # at the bottom: there the heavy buffer lies
+        await p20m.aspirate(plan.to_mix, samples)
+        await p20m.dispense(plan.to_mix, samples)
 
 
 async def into_the_gel(work: Work, volume: float, wells: Place) -> None:

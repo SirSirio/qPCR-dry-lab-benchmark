@@ -1,11 +1,15 @@
 """The plan of a gel run: which sample goes where, how much of everything, which tips, and what is refused. By rules and hand written expectations."""
 
+import hashlib
+import itertools
 import json
+import pathlib
+import random
 
 import pytest
 
 from src.ot2.gels.plan import Choices, LINES, make_plan, read_choices
-from src.ot2.gels.tips import ROWS, Tips
+from src.ot2.gels.tips import ROWS, NextTips, NoTips, Tips
 
 EVERY = [Choices(strips=strips, buffer=buffer) for strips in range(2, 13) for buffer in ("mix", "in_samples")]
 
@@ -62,7 +66,7 @@ def test_no_well_is_filled_twice_and_the_steps_know_the_same_as_the_wells(choice
 def test_ladders_only_beside_samples(strips, lines):
     found = plan(strips=strips)
     assert [(step.gel, step.line) for step in found.steps if step.kind == "ladder"] == lines
-    assert {(one["gel"], one["line"]): one["ladder"] for one in found.to_json()["ladders"]} == {
+    assert {(one["gel"], one["line"]): one["ladder"] for one in found.to_json()["ladders"] if one["at"] == "end"} == {
         line: "ladder_1" if line in lines else None for line in LINES[:2 if strips <= 6 else 4]}
 
 
@@ -80,7 +84,7 @@ def test_a_ladder_well_takes_at_most_6():
 
 def test_volumes_of_the_normal_choices():
     found = plan()
-    assert found.to_json()["volumes"] == {"buffer_per_tube": 2, "mixture": 12, "left_in_tube": 6, "to_load": 6, "ladder": 6}
+    assert found.to_json()["volumes"] == {"buffer_per_tube": 2, "mixture": 12, "left_in_tube": 6, "to_load": 6, "ladder": 6, "ladder_start": 6}
     assert (found.in_buffer_strip, found.buffer_portions, found.buffer_needed) == (14, [14], 8 * 14 + 200)
     assert found.to_mix == pytest.approx(7.2)
 
@@ -123,7 +127,8 @@ def test_every_portion_of_buffer_fits_into_the_tip(strips):
     (dict(in_tube=96), "in_tube", "at most 95"), (dict(in_tube=70, strips=12), "in_tube", "at most 61"),
     (dict(to_load=0.5), "to_load", "at least 1"), (dict(to_load=12.1), "to_load", "Load 12 µL or less"),
     (dict(to_load=10.5, buffer="in_samples"), "to_load", "Load 10 µL or less"), (dict(to_load=19.5, in_tube=50), "to_load", "19 µL or less"),
-    (dict(buffer="maybe"), "buffer", "Choose"), (dict(ladders={"1-1": "ladder_3"}), "ladders", "ladder 1, ladder 2 or none")])
+    (dict(buffer="maybe"), "buffer", "Choose"), (dict(ladders={"1-1": "ladder_3"}), "ladders", "ladder 1, ladder 2 or none"),
+    (dict(ladders_start={"1-1": "both"}), "ladders_start", "ladder 1, ladder 2, or none")])
 def test_what_stops(choices, field, says):
     found = plan(**choices)
     assert not found.ready and not found.to_json()["ready"]
@@ -196,15 +201,128 @@ def test_an_empty_well_knows_which_sample_belongs_there():
 def test_the_places_of_the_strips():
     strips = plan(strips=7).to_json()["strips"]
     assert len(strips) == 12 and [one["there"] for one in strips] == [True] * 7 + [False] * 5
-    assert strips[2] == {"strip": 3, "there": True, "gel": 1, "slot": 7, "rack": 2, "side": "left", "numbers": [17, 19, 21, 23, 25, 27, 29, 31]}
-    assert strips[11] == {"strip": 12, "there": False, "gel": 2, "slot": 8, "rack": 3, "side": "right", "numbers": [82, 84, 86, 88, 90, 92, 94, 96]}
+    assert strips[2] == {"strip": 3, "there": True, "gel": 1, "slot": 7, "rack": 2, "side": "left", "numbers": [17, 19, 21, 23, 25, 27, 29, 31], "empty": []}
+    assert strips[11] == {"strip": 12, "there": False, "gel": 2, "slot": 8, "rack": 3, "side": "right", "numbers": [82, 84, 86, 88, 90, 92, 94, 96], "empty": []}
     assert len(plan(strips=2).to_json()["strips"]) == 6
 
 
 def test_a_ladder_that_is_chosen_where_no_sample_is():
     found = plan(strips=2, ladders={"1-1": "none", "1-2": "ladder_2"}).to_json()["ladders"]
-    assert found == [{"gel": 1, "line": 1, "ladder": None, "choice": "none", "possible": True},
-                     {"gel": 1, "line": 2, "ladder": None, "choice": "ladder_2", "possible": False}]
+    assert found[:2] == [{"gel": 1, "line": 1, "at": "end", "ladder": None, "choice": "none", "possible": True},
+                         {"gel": 1, "line": 2, "at": "end", "ladder": None, "choice": "ladder_2", "possible": False}]
+
+
+# ---- a ladder at the left end, in the place of a sample
+
+FOUR = ("1-1", "1-2", "2-1", "2-2")
+
+
+def starts(*ladders) -> dict[str, str]:
+    return dict(zip(FOUR, ladders))
+
+
+def test_without_ladders_at_the_left_every_step_is_as_it_was_before_they_could_be_chosen():
+    """ot2_gels_steps_before.json: kind, text, tips, wells and seconds of each step, as a hash, written down with the plan of 53f4b3b."""
+    used = Tips({10: {"E1", "F1", "G1", "H1", "A2", "B2", "C2", "D2"}, 11: {"H12", "G12"}})
+    before, count = json.loads(pathlib.Path(__file__).with_name("ot2_gels_steps_before.json").read_text(encoding="utf-8")), 0
+    for strips, buffer in itertools.product(range(2, 13), ("mix", "in_samples")):
+        for ladders in (Choices().ladders, {}, {"1-1": "ladder_2", "1-2": "ladder_1", "2-2": "ladder_2"}):
+            for tips in (Tips(), used):
+                steps = [[s.kind, s.text, s.tips, s.slot, s.wells, round(s.seconds, 3)] for s in plan(tips, strips=strips, buffer=buffer, ladders=ladders).steps]
+                assert hashlib.sha256(json.dumps(steps).encode()).hexdigest()[:16] == before[f"{strips} {buffer} {len(ladders)} {len(tips.gone(10))}"]
+                count += 1
+    assert count == len(before) == 132
+
+
+@pytest.mark.parametrize("strips", [2, 3, 6, 7, 8, 9, 12])
+def test_every_combination_of_ladders_at_the_left(strips):
+    """3 x 3 x 3 x 3 of them. Each ladder takes one sample away, but only where a strip stands."""
+    for ladders in itertools.product(("none", "ladder_1", "ladder_2"), repeat=4):
+        told = plan(strips=strips, ladders_start=starts(*ladders)).to_json()
+        assert told["ready"]
+        stands = {"1-1": True, "1-2": strips >= 3, "2-1": strips >= 7, "2-2": strips >= 9}
+        real = {place: ladder for place, ladder in starts(*ladders).items() if stands[place] and ladder != "none"}
+        first = {f"{well['gel']}-{well['line']}": well for well in told["wells"] if well["well"] == 1}
+        assert {place: well["ladder"] for place, well in first.items() if well["ladder"]} == real
+        for well in told["wells"]:
+            place = f"{well['gel']}-{well['line']}"
+            if well["well"] == 1 and place in real:
+                assert (well["sample"], well["strip"], well["tube"]) == (None, None, None) and well["order"]
+            else:
+                assert well["ladder"] is None and well["sample"] in (None, well["number"])
+        samples = 8 * strips - len(real)
+        assert sum(well["sample"] is not None for well in told["wells"]) == samples and told["title"].startswith(f"{samples} samples on ")
+        assert [number for strip in told["strips"] for number in strip["empty"]] == [{"1-1": 1, "1-2": 25, "2-1": 49, "2-2": 73}[place] for place in FOUR if place in real]
+        assert {f"{one['gel']}-{one['line']}": one["ladder"] for one in told["ladders"] if one["at"] == "start" and one["ladder"]} == real
+        assert [one["possible"] for one in told["ladders"] if one["at"] == "start"] == list(stands.values())[:len(told["ladders"]) // 2]
+        assert told["tips"]["10"]["needed"] == strips
+
+
+@pytest.mark.parametrize("buffer", ["mix", "in_samples"])
+def test_two_new_racks_are_enough_for_every_run(buffer):
+    """The tips for mixing come from slot 11, or 12 strips with a ladder at the left would need 13 columns of slot 10."""
+    most = 0
+    for strips, *ladders in itertools.product(range(2, 13), *[("none", "ladder_1")] * 4):
+        found = plan(strips=strips, buffer=buffer, ladders_start=starts(*ladders))
+        assert found.ready and found.messages == []
+        most = max(most, sum(len(step.tips) for step in found.steps if step.slot == 11))
+    assert most == (1 + 4 + 2 * 8 + 2 * 4 if buffer == "mix" else 4 + 4)
+
+
+def test_the_steps_for_a_ladder_at_the_left():
+    """Buffer for the samples, then the ladder without buffer into the empty tube, then all into the gel together."""
+    steps = [(s.kind, s.at, s.strip, s.half, s.slot, s.tips, s.wells) for s in plan(strips=3, ladders={}, ladders_start=starts("ladder_2", "ladder_1")).steps]
+    assert steps[1:4] == [("mix", None, 1, None, 11, ["B1", "C1", "D1", "E1", "F1", "G1", "H1"], []), ("ladder", "start", 1, None, 11, ["A1"], []),
+                          ("strip", None, 1, None, 10, ["A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1"], [15, 13, 11, 9, 7, 5, 3, 1])]
+    assert steps[6:] == [("mix", None, 3, "back", 11, ["F2", "G2", "H2"], []), ("ladder", "start", 3, "back", 11, ["E2"], []),
+                         ("half", None, 3, "back", 10, ["A3", "B3", "C3", "D3"], [7, 5, 3, 1])]
+    without = [(s.kind, s.at, s.slot, s.tips) for s in plan(strips=2, buffer="in_samples", ladders={}, ladders_start=starts("ladder_2")).steps]
+    assert without[:2] == [("ladder", "start", 11, ["H12"]), ("strip", None, 10, ["A1", "B1", "C1", "D1", "E1", "F1", "G1", "H1"])]
+
+
+def test_how_much_of_a_ladder_must_be_there():
+    both = plan(ladders={"1-1": "ladder_1", "1-2": "ladder_2"}, ladders_start=starts("ladder_2", "ladder_2"), to_load=9)
+    assert (both.ladder_needed("ladder_1"), both.ladder_needed("ladder_2")) == (6 + 30, 6 + 2 * (9 + 2) + 30)
+    assert {one["id"]: one["amount"] for one in both.to_json()["deck"]}["ladder_2"] == "60 µL or more"
+    assert plan(ladders_start=starts("ladder_1"), in_tube=30, to_load=19).start_ladder_portions == [10.5, 10.5]
+
+
+def test_the_empty_tube_stands_in_the_list_for_the_deck():
+    notes = {one["id"]: one["note"] for one in plan(strips=9, ladders_start=starts("ladder_1", "none", "none", "ladder_1")).to_json()["deck"]}
+    assert "Tube 1 stands there empty" in notes["strips_1"] and "Tube 73 stands there empty" in notes["strips_9"] and "empty" not in notes["strips_3"]
+
+
+def test_ready_means_that_every_tip_is_there():
+    """Random racks: what is ready takes only tips that are there, each once; what is not ready names the rack."""
+    chance, ready = random.Random(1), 0
+    for _ in range(400):
+        gone, taking = {10: set(), 11: set()}, NextTips(Tips())
+        for slot, times in ((10, chance.randint(0, 10)), (11, chance.randint(0, 24))):
+            for _ in range(times):
+                take = chance.choice([taking.strip, taking.half_strip] + [taking.single] * 3 * (slot == 11))
+                try:
+                    gone[slot] |= set(take() if take == taking.single else take(slot))
+                except NoTips:
+                    break
+        tips = Tips(gone)
+        found = plan(tips, strips=chance.randint(2, 12), buffer=chance.choice(["mix", "in_samples"]),
+                     ladders_start=starts(*(chance.choice(["none", "ladder_1"]) for _ in FOUR)))
+        taken = [(step.slot, name) for step in found.steps for name in step.tips]
+        assert len(set(taken)) == len(taken)
+        if found.ready:
+            ready += 1
+            assert all(tips.is_there(slot, name) for slot, name in taken)
+        else:
+            assert {message.slot for message in found.messages if message.level == "stop"} <= {10, 11}
+    assert 50 < ready < 380
+
+
+def test_tips_that_do_not_stand_side_by_side():
+    """24 single tips are left in slot 11, two in each column: enough of them, but not for mixing with 7."""
+    tips = Tips({11: {f"{row}{column}" for row in "CDEFGH" for column in range(1, 13)}})
+    assert plan(tips, ladders_start=starts("ladder_1"), buffer="in_samples").ready
+    [message] = [one for one in plan(tips, ladders_start=starts("ladder_1")).messages if one.level == "stop"]
+    assert message.slot == 11 and "the 24 tips that are left in slot 11 do not stand so" in message.text
 
 
 def test_how_many_tips_are_needed_and_free():
@@ -311,5 +429,9 @@ def test_choices_from_the_texts_of_a_page():
     assert read_choices({"ladders": "ladder_2,none"}).ladders == {"1-1": "ladder_2", "1-2": "none", "2-1": "ladder_1", "2-2": "ladder_1"}
     assert read_choices({"ladders": "none,none,ladder_1,ladder_2"}).ladders == {"1-1": "none", "1-2": "none", "2-1": "ladder_1", "2-2": "ladder_2"}
     assert list(texts(make_plan(read_choices({"ladders": "none,x"}), Tips()), "stop")) == ["ladders"]
+    assert read_choices({"strips": "3"}).ladders_start == dict.fromkeys(FOUR, "none")
+    assert read_choices({"ladders_start": "none,ladder_2,none,none"}).ladders_start == starts("none", "ladder_2", "none", "none")
+    assert read_choices({"ladder_start_2_1": "ladder_1"}).ladders_start == starts("none", "none", "ladder_1", "none")
+    assert list(texts(make_plan(read_choices({"ladders_start": "x"}), Tips()), "stop")) == ["ladders_start"]
     with pytest.raises(ValueError, match="no choice stripes"):
         read_choices({"stripes": "3"})

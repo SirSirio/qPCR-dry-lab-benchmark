@@ -63,14 +63,17 @@ box.querySelector("button").addEventListener("click", () => fold(!box.classList.
 fold(sessionStorage.getItem(FOLDED) === "yes");
 
 const wellsOf = (some) => new Set(some.wells.map(([gel, line, well]) => 48 * (gel - 1) + 24 * (line - 1) + well));
+const firstOf = (some) => new Set(some.ladders_start.map(([gel, line]) => 48 * (gel - 1) + 24 * (line - 1) + 1)); // a ladder in the place of a sample
 const laddersOf = (some) => new Set(some.ladders.map((one) => one.join("-")));
 let last = "";
 function draw({ sure, unsure }) {
   const [full, now] = [wellsOf(sure), wellsOf(unsure)];
+  const [first, comingFirst] = [firstOf(sure), firstOf(unsure)];
   const [ladders, coming] = [laddersOf(sure), laddersOf(unsure)];
-  for (const one of inside.querySelectorAll(".well.there")) {
-    one.classList.toggle("in", full.has(+one.dataset.sample));
-    one.classList.toggle("now", now.has(+one.dataset.sample));
+  for (const one of inside.querySelectorAll(".well")) {
+    const number = +one.dataset.sample;
+    one.classList.toggle("in", full.has(number) || first.has(number));
+    one.classList.toggle("now", now.has(number) || comingFirst.has(number));
   }
   for (const one of inside.querySelectorAll(".ladder-well")) {
     one.classList.toggle("in", ladders.has(one.dataset.ladder));

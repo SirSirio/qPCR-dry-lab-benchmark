@@ -44,15 +44,21 @@ class Table:
     def rack(self, slot: int):
         return self.deck.slots[slot - 1]
 
-    def strip(self, number: int, half: str | None = None) -> Place:
+    def strip(self, number: int, half: str | None = None, without_front: bool = False) -> Place:
+        """`without_front`: for 7 tips, or 3. The front tube is empty for a ladder, and the front nozzle hangs over it without a tip."""
         in_slot = (number - 1) % STRIPS_ON_A_GEL                                   # 0 to 5: the same places in both slots
         rack, right = divmod(in_slot, 2)
         x, y = RIGHT_STRIP if right else LEFT_STRIP
         slot = 7 if number <= STRIPS_ON_A_GEL else 8
-        return half_of(self._place(f"PCR_strip_{number}", slot, x + rack * RACKS_APART, y, STRIP_HEIGHTS[rack]), half)
+        return half_of(self._place(f"PCR_strip_{number}", slot, x + rack * RACKS_APART, y, STRIP_HEIGHTS[rack]), half, without_front)
 
-    def buffer_strip(self, half: str | None = None) -> Place:
-        return half_of(self._place("PCR_strip_LB", 7, *BUFFER_STRIP), half)
+    def front_tube(self, number: int, half: str | None = None) -> Place:
+        """The one for a ladder, for a single tip."""
+        place = self.strip(number, half)
+        return place.well(len(place.wells) - 1)
+
+    def buffer_strip(self, half: str | None = None, without_front: bool = False) -> Place:
+        return half_of(self._place("PCR_strip_LB", 7, *BUFFER_STRIP), half, without_front)
 
     @property
     def buffer_tube(self) -> Place:
@@ -83,8 +89,9 @@ class Table:
         return self.deck.slot_locations[slot - 1] - self.deck.slot_locations[0] + Coordinate(x, y, z)
 
 
-def half_of(strip: Place, half: str | None) -> Place:
-    return {None: lambda: strip, "front": strip.front_half, "back": strip.back_half}[half]()
+def half_of(strip: Place, half: str | None, without_front: bool = False) -> Place:
+    place = {None: lambda: strip, "front": strip.front_half, "back": strip.back_half}[half]()
+    return Place(place.name, place.point, place.wells[:-1]) if without_front else place
 
 
 def from_the_back(thing: Resource, deck: OTDeck) -> list[Container]:

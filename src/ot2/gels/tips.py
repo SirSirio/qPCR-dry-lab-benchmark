@@ -10,7 +10,6 @@ its back (row A), and of a column the front half (E to H) before the back half (
 """
 
 import json
-import math
 import os
 import pathlib
 import time
@@ -19,7 +18,7 @@ ROWS = "ABCDEFGH"                       # A is at the back
 COLUMNS = [str(number) for number in range(1, 13)]
 PATIENCE = 2.0                          # seconds: on Windows a file cannot be replaced or read while another program has it open
 MEMORY = pathlib.Path(__file__).resolve().parents[3] / "runs" / "ot2" / "tips.json"     # not in git
-STRIP_TIPS, SINGLE_TIPS = 10, 11      # the slots: 10 has columns for the strips, 11 single tips for buffer and ladders
+STRIP_TIPS, SINGLE_TIPS = 10, 11      # the slots: 10 has columns for the strips; 11 single tips for buffer and ladders, and those for mixing before
 
 
 class NoTips(Exception):
@@ -99,21 +98,17 @@ class Tips:
         """In reading order: A1, A2, ..., H12."""
         return sorted(self._gone[slot], key=lambda name: (name[0], int(name[1:])))
 
-    def singles_left(self) -> int:
-        """In slot 11."""
-        return 96 - len(self._gone[SINGLE_TIPS])
-
     def columns_left(self, halves: int = 0) -> int:
-        """Complete columns in slot 10, and those that a run with so many `halves` saves, because earlier runs have left half columns."""
+        """Complete columns in slot 10. Two halves that earlier runs have left count as one, if the run has `halves` to load with them."""
         complete, begun = self.columns()
-        return len(complete) + math.ceil(halves / 2) - math.ceil(max(halves - len(begun), 0) / 2)
+        return len(complete) + min(len(begun), halves) // 2
 
-    def columns(self) -> tuple[list[list[str]], list[list[str]]]:
-        """In slot 10: the complete columns, and what can be taken of the others: a front half, or a back half with nothing in front of it."""
+    def columns(self, slot: int = STRIP_TIPS) -> tuple[list[list[str]], list[list[str]]]:
+        """The complete columns, and what can be taken of the others: a front half, or a back half with nothing in front of it."""
         complete, begun = [], []
         for number in range(1, 13):
             names = column(number)
-            back, front = ([name for name in half if self.is_there(STRIP_TIPS, name)] for half in (names[:4], names[4:]))
+            back, front = ([name for name in half if self.is_there(slot, name)] for half in (names[:4], names[4:]))
             if len(back) == len(front) == 4:
                 complete.append(names)
             elif len(front) == 4:
@@ -171,14 +166,14 @@ class NextTips:
     def __init__(self, tips: Tips):
         self._tips = tips.copy()
 
-    def strip(self) -> list[str]:
+    def strip(self, slot: int = STRIP_TIPS) -> list[str]:
         """8 tips: the next column that is complete."""
-        return self._take(STRIP_TIPS, self._tips.columns()[0])
+        return self._take(slot, self._tips.columns(slot)[0])
 
-    def half_strip(self) -> list[str]:
+    def half_strip(self, slot: int = STRIP_TIPS) -> list[str]:
         """4 tips: first the rest of a column that was begun, or else the front half of a new one."""
-        complete, begun = self._tips.columns()
-        return self._take(STRIP_TIPS, begun + [names[4:] for names in complete])
+        complete, begun = self._tips.columns(slot)
+        return self._take(slot, begun + [names[4:] for names in complete])
 
     def single(self) -> list[str]:
         """1 tip: the front one of the first column that has any, beginning at the right."""
