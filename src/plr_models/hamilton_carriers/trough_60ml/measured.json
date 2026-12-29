@@ -1,0 +1,120 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "trough.glb": "8d4aa2eae4a8c22e9c3b3858284e568185e37b6f7335442b70c886e50ecf3ead"
+ },
+ "probes": [
+  {
+   "glb": "trough.glb",
+   "from": [
+    9.5,
+    30,
+    60
+   ],
+   "towards": "-z",
+   "hit": [
+    9.5,
+    30.0,
+    1.58
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    9.5,
+    45.3,
+    70
+   ],
+   "towards": "-z",
+   "hit": [
+    9.5,
+    45.3,
+    58.5
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    9.5,
+    45.3,
+    20
+   ],
+   "towards": "z",
+   "hit": [
+    9.5,
+    45.3,
+    43.5
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    9.5,
+    20,
+    50
+   ],
+   "towards": "y",
+   "hit": [
+    9.5,
+    44.4,
+    50.0
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    9.5,
+    70,
+    50
+   ],
+   "towards": "-y",
+   "hit": [
+    9.5,
+    46.2,
+    50.0
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    9.5,
+    43,
+    30
+   ],
+   "towards": "x",
+   "hit": [
+    13.8,
+    43.0,
+    30.0
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    3,
+    20,
+    30
+   ],
+   "towards": "y",
+   "hit": [
+    3.0,
+    41.8,
+    30.0
+   ]
+  },
+  {
+   "glb": "trough.glb",
+   "from": [
+    3,
+    70,
+    30
+   ],
+   "towards": "-y",
+   "hit": [
+    3.0,
+    48.8,
+    30.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "carrier.glb": "c500c4b9c9a6ca52f5f651fcbe70cb6524483660fd5e4835c057df12b4eaeb73"
+ },
+ "probes": [
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    50,
+    110
+   ],
+   "towards": "-z",
+   "hit": [
+    11.0,
+    50.0,
+    63.51
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    50,
+    90
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    6.71,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    150,
+    90
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    102.71,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    240,
+    90
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    198.7,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    340,
+    90
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    294.7,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    440,
+    90
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    390.69,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    440,
+    90
+   ],
+   "towards": "y",
+   "hit": [
+    11.0,
+    481.3,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    50,
+    90
+   ],
+   "towards": "-x",
+   "hit": [
+    1.21,
+    50.0,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    3,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    11.0,
+    3.0,
+    103.99
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    520,
+    90
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    487.99,
+    90.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    120,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    11.0,
+    120.0,
+    22.5
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    120,
+    40
+   ],
+   "towards": "z",
+   "hit": [
+    11.0,
+    120.0,
+    53.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    120,
+    38
+   ],
+   "towards": "-y",
+   "hit": [
+    11.0,
+    14.49,
+    38.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    11,
+    400,
+    38
+   ],
+   "towards": "y",
+   "hit": [
+    11.0,
+    473.51,
+    38.0
+   ]
+  }
+ ]
+}
