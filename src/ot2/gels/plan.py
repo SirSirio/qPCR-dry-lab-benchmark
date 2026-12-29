@@ -17,7 +17,7 @@ one, number 1 at the front. A gel has two lines of 24 wells: line 1 takes the sa
 import math
 from dataclasses import dataclass, field, replace
 
-from .tips import SINGLE_TIPS, STRIP_TIPS, NextTips, NoTips, Tips
+from .tips import SINGLE_TIPS, STRIP_TIPS, NextTips, Tips
 
 FEWEST_STRIPS, MOST_STRIPS = 2, 12
 STRIPS_ON_A_GEL = 6
@@ -35,10 +35,13 @@ WELL_HOLDS = 11.0               # a well of the gel, by the maker's page of the 
 LADDER_WELL_HOLDS = 6.0         # the well for the ladder is narrower, measured in a photo of the comb
 BUFFER_PORTION = 18.0           # the most at once from the buffer tube: so there is room for the trace that stays in the tip
 SPARE_IN_BUFFER_STRIP = 2.0     # in each tube of the buffer strip, more than the samples need
+SPARE_FOR_A_STRIP = 0.25        # or so much for each strip, if that is more: a tip that dips in takes a little away on its outside
 TUBE_HOLDS = 200.0              # a tube of a strip
 BUFFER_TUBE_HOLDS = 1400.0
 MIX_SHARE, MOST_TO_MIX = 0.6, 18.0      # so much of the mixture goes up and down
-LEFT_IN_BUFFER_TUBE = 160.0     # below the place where the tip draws: it stays high in that tube, see table.py
+WELL_MIXED_UP_TO = 30.0         # in a tube, without the buffer. Above it one stroke moves less than half of the mixture
+AIR_INTO_THE_GEL = 0.0          # after the sample. The original gives 1.0, all the air: for a try, if a drop stays in the tips
+LEFT_IN_BUFFER_TUBE = 200.0     # below the place where the tip draws: it stays high in that tube, see table.py
 LEFT_IN_LADDER_TUBE = 30.0
 MIX_CYCLES = 5
 
@@ -114,7 +117,8 @@ class Plan:
     @property
     def to_mix(self) -> float:
         """How much goes up and down to mix."""
-        return min(max(self.mixture * MIX_SHARE, LEAST), MOST_TO_MIX)
+        exact = min(LEAST, 0.8 * self.mixture)                  # with less the pipette is not exact, and with all of it the tip would draw air
+        return min(max(self.mixture * MIX_SHARE, exact), MOST_TO_MIX)
 
     @property
     def ladder_volume(self) -> float:
@@ -123,7 +127,7 @@ class Plan:
     @property
     def in_buffer_strip(self) -> float:
         """In each of its 8 tubes."""
-        return self.choices.strips * self.buffer_per_tube + SPARE_IN_BUFFER_STRIP
+        return self.choices.strips * self.buffer_per_tube + max(SPARE_IN_BUFFER_STRIP, self.choices.strips * SPARE_FOR_A_STRIP)
 
     @property
     def buffer_portions(self) -> list[float]:
@@ -222,11 +226,11 @@ def make_plan(choices: Choices, tips: Tips) -> Plan:
     messages = messages_about(choices)
     steps = []
     if not any(message.field in ("strips", "ladders", "buffer") for message in messages):       # otherwise there is nothing to draw
-        try:
+        steps = steps_for(choices, NextTips(Tips()))                # with two new racks, so the page can always show where everything goes
+        too_few = messages_about_tips(steps, tips)
+        messages += too_few
+        if not too_few:
             steps = steps_for(choices, NextTips(tips))
-        except NoTips as error:
-            steps = steps_for(choices, NextTips(Tips()))            # so the page can still show where everything goes
-            messages.append(message_about_tips(error.slot, steps, tips))
     return Plan(choices, steps, messages, {slot: tips.gone(slot) for slot in (STRIP_TIPS, SINGLE_TIPS)})
 
 
@@ -300,21 +304,27 @@ def messages_about(choices: Choices) -> list[Message]:
     if choices.buffer == "mix" and plan.buffer_per_tube < LEAST:
         warn("in_tube", f"Each tube gets only {plan.buffer_per_tube:g} µL of buffer. Below {LEAST:g} µL the pipette is not exact: "
                         f"take {5 * LEAST:g} µL of sample or more, or mix the buffer in by hand.")
+    if choices.buffer == "mix" and WELL_MIXED_UP_TO < choices.in_tube <= most:
+        warn("in_tube", f"Above {WELL_MIXED_UP_TO:g} µL in a tube the small tips do not mix well, and the heavy buffer may stay at the bottom. "
+                        "Mix the buffer in by hand, or take a part into new strips.")
     return found
 
 
 def most_in_tube(choices: Choices) -> float:
     if choices.buffer != "mix":
         return TUBE_HOLDS
-    in_strip = min(TUBE_HOLDS, (BUFFER_TUBE_HOLDS - LEFT_IN_BUFFER_TUBE) / 8) - SPARE_IN_BUFFER_STRIP
+    in_strip = min(TUBE_HOLDS, (BUFFER_TUBE_HOLDS - LEFT_IN_BUFFER_TUBE) / 8) - max(SPARE_IN_BUFFER_STRIP, choices.strips * SPARE_FOR_A_STRIP)
     return float(math.floor(5 * min(MOST_TO_LOAD, in_strip / max(choices.strips, 1))))
 
 
-def message_about_tips(slot: int, steps: list[Step], tips: Tips) -> Message:
-    needed = sum(len(step.tips) for step in steps if step.slot == slot)
-    if slot == STRIP_TIPS:
-        left = tips.columns_left(sum(step.kind == "half" for step in steps))
-        text = f"This run needs {needed // 8} full columns of tips, and the rack in slot {slot} has {left} left."
-    else:
-        text = f"This run needs {needed} single tip{'s' * (needed > 1)}, and the rack in slot {slot} has {96 - len(tips.gone(slot))} left."
-    return Message("stop", "tips", f"{text} Put a new rack into slot {slot} and press \"New rack\".", slot)
+def messages_about_tips(steps: list[Step], tips: Tips) -> list[Message]:
+    """One for each rack that has too few left."""
+    halves = sum(step.kind == "half" for step in steps)
+    columns = sum(len(step.tips) for step in steps if step.slot == STRIP_TIPS) // 8
+    singles = sum(step.slot == SINGLE_TIPS for step in steps)
+    found = []
+    for slot, needed, left, unit in ((STRIP_TIPS, columns, tips.columns_left(halves), "full column"), (SINGLE_TIPS, singles, tips.singles_left(), "single tip")):
+        if left < needed:
+            text = f"This run needs {needed} {unit}{'s' * (needed > 1)}{' of tips' * (slot == STRIP_TIPS)}, and the rack in slot {slot} has {left} left."
+            found.append(Message("stop", "tips", f"{text} Put a new rack into slot {slot} and press \"New rack\".", slot))
+    return found

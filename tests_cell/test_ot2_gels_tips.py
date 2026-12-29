@@ -62,17 +62,34 @@ def test_a_file_that_somebody_reads_just_now_is_written_a_moment_later(tmp_path,
     assert len(refused) == 3 and Tips.load(tmp_path / "tips.json").gone(10) == ["A1"]
 
 
-def test_a_file_that_stays_locked_is_an_error(tmp_path, monkeypatch):
+def test_a_run_goes_on_when_the_file_stays_locked_and_writes_it_later(tmp_path, monkeypatch):
     monkeypatch.setattr("src.ot2.gels.tips.PATIENCE", 0.05)
+    file, plain = tmp_path / "tips.json", os.replace
+    tips = Tips.load(file)
+    tips.used(10, "A1")
 
     def replace(new, old):
         raise PermissionError("in use")
     monkeypatch.setattr(os, "replace", replace)
-    with pytest.raises(PermissionError):
-        Tips.load(tmp_path / "tips.json").used(10, "A1")
+    tips.used(10, "B1")
+    tips.used(11, "H12")
+    assert tips.gone(10) == ["A1", "B1"] and Tips.load(file).gone(10) == ["A1"]
+    assert "slot 10: B1; slot 11: H12" in tips.write_late()
+    with pytest.raises(PermissionError):                    # the page must know that its new rack was not written down
+        tips.new_rack(10)
+    monkeypatch.setattr(os, "replace", plain)
+    assert tips.write_late() == "" and Tips.load(file).gone(10) == ["A1", "B1"] and Tips.load(file).gone(11) == ["H12"]
 
 
-@pytest.mark.parametrize("text", ["", "{}", '{"10": ["Z1"], "11": []}', '{"10": ["A13"], "11": []}', '{"10": 5, "11": []}'])
+def test_a_tip_that_another_run_has_used_is_not_used_again(tmp_path):
+    first, second = Tips.load(tmp_path / "tips.json"), Tips.load(tmp_path / "tips.json")
+    first.used(10, "A1", "B1")
+    with pytest.raises(ValueError, match="A1, B1 in slot 10 were used already"):
+        second.used(10, "A1", "B1", "C1")
+    assert Tips.load(tmp_path / "tips.json").gone(10) == ["A1", "B1"]
+
+
+@pytest.mark.parametrize("text", ["", "{}", '{"10": ["Z1"], "11": []}', '{"10": ["A13"], "11": []}', '{"10": ["A01"], "11": []}', '{"10": 5, "11": []}'])
 def test_a_broken_file_is_said_and_not_taken_for_full_racks(tmp_path, text):
     (tmp_path / "tips.json").write_text(text)
     with pytest.raises(ValueError, match="cannot be read"):

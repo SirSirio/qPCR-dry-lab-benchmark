@@ -10,7 +10,7 @@ from src.plr_models.gel_parts import build_deck
 
 from ..gel import Gel
 from .load import take_out_used_tips
-from .plan import (LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, Choices, Plan, gels_for, make_plan, number_of, place_of,
+from .plan import (LADDERS, LINES, MOST_STRIPS, STRIPS_ON_A_GEL, WELL_HOLDS, Choices, Plan, gels_for, make_plan, number_of, place_of,
                    samples_of)
 from .table import from_the_back, wells_of
 from .tips import Tips
@@ -115,6 +115,10 @@ class Gels(Gel):
         return super().what_is(name)
 
     # ---- the run
+
+    def is_known(self, choices: Choices, text: str) -> bool:
+        """`text`: what the lab has found in a trial run. True if the plan has warned of just that, and the person starts all the same."""
+        return choices.to_load > WELL_HOLDS and "the rest runs over the gel" in text
 
     async def run(self, robot, deck, choices, say, going) -> None:
         with self._goals(going):

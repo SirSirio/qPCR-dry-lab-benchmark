@@ -15,6 +15,7 @@ import pathlib
 import time
 
 ROWS = "ABCDEFGH"                       # A is at the back
+COLUMNS = [str(number) for number in range(1, 13)]
 PATIENCE = 2.0                          # seconds: on Windows a file cannot be replaced or read while another program has it open
 MEMORY = pathlib.Path(__file__).resolve().parents[3] / "runs" / "ot2" / "tips.json"     # not in git
 STRIP_TIPS, SINGLE_TIPS = 10, 11      # the slots: 10 has columns for the strips, 11 single tips for buffer and ladders
@@ -32,6 +33,7 @@ class Tips:
     def __init__(self, gone: dict[int, set[str]] | None = None, path: pathlib.Path | None = None):
         self._gone = {slot: set((gone or {}).get(slot, ())) for slot in (STRIP_TIPS, SINGLE_TIPS)}
         self._path = path
+        self._late = {STRIP_TIPS: set(), SINGLE_TIPS: set()}        # used, but not in the file yet
 
     @classmethod
     def load(cls, path) -> "Tips":
@@ -42,15 +44,52 @@ class Tips:
         return Tips(self._gone)
 
     def used(self, slot: int, *names: str) -> None:
+        """They are taken now. ValueError if one of them was gone already: then two runs have planned with the same tips."""
         names = {check(name) for name in names}
-        self._change(slot, lambda gone: gone | names)
+        self.read_again()
+        if twice := sorted(names & self._gone[slot]):
+            raise ValueError(f"The tips {', '.join(twice)} in slot {slot} were used already, perhaps by another run. Make a new plan.")
+        self._gone[slot] |= names
+        try:
+            self._write()
+        except PermissionError:                             # a run must not end for that: it goes on, and tries again later
+            self._late[slot] |= names
+
+    def read_again(self) -> None:
+        """What another program (the page, another run) has written since."""
+        if self._path is not None:
+            try:
+                self._gone = read(self._path)
+            except PermissionError:
+                return                                      # locked: then what we know has to do
+            for slot, names in self._late.items():
+                self._gone[slot] |= names
+
+    def write_late(self) -> str:
+        """Writes what could not be written before. If that is still not possible: what the person should know."""
+        if not any(self._late.values()):
+            return ""
+        self.read_again()
+        try:
+            self._write()
+        except PermissionError:
+            told = "; ".join(f"slot {slot}: {', '.join(sorted(names))}" for slot, names in self._late.items() if names)
+            return f"The memory of the tips could not be written: another program keeps {self._path} open. These tips are used, too: {told}."
+        return ""
 
     def not_used(self, slot: int, *names: str) -> None:
         """The robot has refused to take them, before it moved."""
+        self._late[slot] -= set(names)
         self._change(slot, lambda gone: gone - set(names))
 
     def new_rack(self, slot: int) -> None:
-        self._change(slot, lambda gone: set())
+        before = {number: set(names) for number, names in self._gone.items()}, {number: set(names) for number, names in self._late.items()}
+        self._late[slot] = set()
+        try:
+            self._change(slot, lambda gone: set())
+        except PermissionError:                             # it was not written down, so it did not happen
+            self._gone, self._late = before
+            raise
 
     def is_there(self, slot: int, name: str) -> bool:
         return check(name) not in self._gone[slot]
@@ -58,6 +97,10 @@ class Tips:
     def gone(self, slot: int) -> list[str]:
         """In reading order: A1, A2, ..., H12."""
         return sorted(self._gone[slot], key=lambda name: (name[0], int(name[1:])))
+
+    def singles_left(self) -> int:
+        """In slot 11."""
+        return 96 - len(self._gone[SINGLE_TIPS])
 
     def columns_left(self, halves: int = 0) -> int:
         """Complete columns in slot 10. Two halves that earlier runs have left count as one, if the run has `halves` to load with them."""
@@ -79,15 +122,18 @@ class Tips:
         return complete, begun
 
     def _change(self, slot: int, change) -> None:
-        if self._path is None:
-            self._gone[slot] = change(self._gone[slot])
-            return
-        self._gone = read(self._path)                       # another program (the page, the run) may have written since
+        self.read_again()
         self._gone[slot] = change(self._gone[slot])
+        self._write()
+
+    def _write(self) -> None:
+        if self._path is None:
+            return
         self._path.parent.mkdir(parents=True, exist_ok=True)
         new = self._path.with_suffix(f".{os.getpid()}.new")     # first a new file, then in one go over the old one: never half a file
         new.write_text(json.dumps({str(slot): self.gone(slot) for slot in self._gone}), encoding="utf-8")
         patiently(lambda: os.replace(new, self._path))
+        self._late = {slot: set() for slot in self._late}
 
 
 def patiently(do):
@@ -113,7 +159,7 @@ def read(path: pathlib.Path) -> dict[int, set[str]]:
 
 
 def check(name: str) -> str:
-    if name[:1] not in ROWS or not name[1:].isdigit() or not 1 <= int(name[1:]) <= 12:
+    if name[:1] not in ROWS or name[1:] not in COLUMNS:
         raise ValueError(f"there is no tip {name!r}")
     return name
 

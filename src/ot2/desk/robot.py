@@ -94,9 +94,9 @@ class Robot:
         trial = await self._try(told)
         protocol, choices, done = trial.protocol, trial.choices, trial.task.result()
         self._done = done
-        if found := [said["text"] for said in done.collisions] or [done.broken][:bool(done.broken)] or [f"{text}." for text in done.wrong]:
+        if found := first_trouble(protocol, choices, done):
             self._state = "failed"
-            self._text = f"The robot has not begun. It tried the run out, and something goes wrong: {found[0]}"
+            self._text = f"The robot has not begun. It tried the run out, and something goes wrong: {found}"
             return
         self._text = "The table is set in the 3D lab."
         await asyncio.sleep(0)
@@ -112,6 +112,12 @@ class Robot:
             await asyncio.Event().wait()            # the picture stays, until our starter ends this process
         finally:
             await viewer.stop()
+
+
+def first_trouble(protocol, choices, done) -> str:
+    """Why the run must not begin, or nothing. What the plan has warned of is no reason: the person has read it and pressed Start."""
+    wrong = [f"{text}." for text in done.wrong if not protocol.is_known(choices, text)]
+    return next(iter([said["text"] for said in done.collisions] or [done.broken][:bool(done.broken)] or wrong), "")
 
 
 def _gel_run(protocol, choices, speed):
