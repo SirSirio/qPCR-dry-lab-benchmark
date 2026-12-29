@@ -105,7 +105,7 @@ export function gel(id, x, y, number, plan, { small = false } = {}) {
       + rect(left, top, AGAR.width, AGAR.depth, 1.3, "gloss", `fill="url(#${id}-gloss)"`)
       + `<path d="M${f(left + 58)} ${f(top)}h20L${f(left + 40)} ${f(front)}h-20Z" class="gloss" fill="url(#${id}-streak)"/><path d="M${f(left + 84)} ${f(top)}h6L${f(left + 52)} ${f(front)}h-6Z" class="gloss" fill="url(#${id}-streak)"/>`
       + rect(left + 0.2, top + 0.2, AGAR.width - 0.4, AGAR.depth - 0.4, 1.1, "agar-edge", `stroke="url(#${id}-rim)"`) + `<path d="M${f(left + 1.2)} ${f(front - 0.15)}H${f(right - 1.2)}" class="agar-front"/>`;
-    out += [1, 2].map((line) => text(x + LINE_X[line - 1] + 1.6, y - 1, 3.2, "on-stand", `Line ${line}`)).join("") + `<g class="running" transform="translate(${f(right - 21.5)} ${f(front - 13)})"><path d="M0 0H15M12.4 -2L15 0L12.4 2"/>${text(0, 5, 3, "", "samples run")}${text(0, 8.6, 3, "", "this way")}</g>`;
+    out += [1, 2].map((line) => text(x + LINE_X[line - 1] + 1.6, y - 1, 3.2, "on-stand", `Line ${line}`)).join("") + `<g class="running" transform="translate(${f(right - 21.5)} ${f(front - 13)})"><path d="M0 0H15M12.4 -2L15 0L12.4 2"/>${text(-1, 5, 3, "", "samples will")}${text(-1, 8.6, 3, "", "run this way")}</g>`;
   }
   // the dye lies in the gel, below the wells and the numbers
   // (whole colours, softened, and only then faded by a mask: a blur over a pale gradient would make stripes)
@@ -118,7 +118,7 @@ export function gel(id, x, y, number, plan, { small = false } = {}) {
   for (const one of wells) {
     const [dx, dy] = wellAt(one.line, one.well), wx = x + dx, wy = y - dy;
     out += `<g class="well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
-      : rect(wx - 6, wy - 2.25, 37, 4.5, 0, "hand") + hollow(id, wx, wy, 3.1) + text(wx - 1.05, wy + 1.12, 3.2, "label", one.number)) + "</g>";
+      : rect(wx - 6, wy - 2.25, 37, 4.5, 0, "hand") + hollow(id, wx, wy, 3.1) + text(wx - 1.05, wy + 1.18, 3.4, "label", one.number)) + "</g>";
   }
   for (const one of ladders) {
     const [dx, dy] = ladderAt(one.line), wx = x + dx, wy = y - dy;
@@ -149,8 +149,10 @@ export function pipette(tips, name) {
   let out = "";
   if (tips > 1) {
     const empty = 8 - tips;
-    out += rect(-5, -9 * (tips - 1) - 5, 10, 73, 5, "bar");
-    for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip");
+    // the empty nozzles reach over the front of the gel: there the pipette fades, so that it covers nothing
+    if (empty) out += `<defs>${["body", "edge"].map((part) => `<linearGradient id="pipette-${part}" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="38">${stops([0, `bar-${part}`, 1], [0.35, `bar-${part}`, 0.75], [1, `bar-${part}`, 0])}</linearGradient>`).join("")}</defs>`;
+    out += rect(-5, -9 * (tips - 1) - 5, 10, 73, 5, empty ? "" : "bar", empty ? 'fill="url(#pipette-body)" stroke="url(#pipette-edge)" stroke-width=".3"' : "");
+    for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip", `opacity="${1.1 - k * 0.27}"`);
     out += `<g class="ruler"><path d="M35 0H37M35 -9H37M36 0V-9"/>${text(38.4, -3.3, 3.4, "", "9 mm")}</g>`;
   } else out += circle(0, 0, 5, "bar");
   for (let k = 0; k < tips; k++) out += circle(0, -9 * k, 2.7, "tip-end " + name);

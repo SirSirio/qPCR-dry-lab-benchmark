@@ -14,7 +14,12 @@ let choices = null, plan = null, run = { state: "none" }, asking = null, mine = 
 const listOf = (ladders) => ["1-1", "1-2", "2-1", "2-2"].map((line) => ladders[line] ?? "none");
 const nameOf = (one) => String(one.number ?? one.ended ?? one.state);
 const view = (name) => { document.body.dataset.view = name; };
-const gone = (is) => { $("gone").hidden = !is; document.body.classList.toggle("alone", is); document.querySelector("main").inert = is; };
+const gone = (is) => {
+  $("gone").hidden = !is;
+  if (run.start_again) { $("how").textContent = "To start it again, put this line into the terminal and press Enter."; $("command").hidden = false; $("command").querySelector("code").textContent = run.start_again; }
+  document.body.classList.toggle("alone", is); document.querySelector("main").inert = is;
+};
+$("command").querySelector("button").onclick = async (event) => { try { await navigator.clipboard.writeText(run.start_again); event.target.textContent = "Copied"; } catch { getSelection().selectAllChildren($("command").querySelector("code")); } };
 const simulated = () => run.simulated !== false;
 /** What is in the gels for certain, and what is not: the program knows it. Without its word: all steps before the one in which the run was broken off. */
 function inside() {
@@ -56,7 +61,7 @@ async function look() {
   clearTimeout(timer);
   try {
     const before = run, wasGone = document.body.classList.contains("alone");
-    run = await talk.run();
+    run = await talk.run(); run.start_again ??= before.start_again;
     gone(false);
     if (!run.plan && run.choices && (GOES_ON.includes(run.state) || OVER.includes(run.state))) run.plan = before.number === run.number && before.plan || await talk.plan({ ...run.choices, ladders: listOf(run.choices.ladders) });
     if (!choices || wasGone && !GOES_ON.includes(run.state)) await begin();
@@ -100,9 +105,14 @@ function when() {                                   // the sheet says honestly w
   const day = (new Date(run.ended ?? Date.now())).toLocaleDateString("en-GB", { dateStyle: "long" });
   if (document.body.dataset.view !== "run" || !OVER.includes(run.state) || !run.step && run.state !== "finished") return `Plan of ${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })}.`;
   if (run.state !== "finished") return `Plan of ${day}. The ${simulated() ? "simulated " : ""}run was broken off in step ${run.step} of ${run.of}.`;
-  return simulated() ? `Plan of ${day}, tried on the simulated robot.` : `Loaded on ${new Date(run.ended ?? Date.now()).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}.`;
+  return simulated() ? `Plan of ${day}, tried on the simulated robot${run.remarks?.length ? ", with a remark" : ""}.` : `Loaded on ${new Date(run.ended ?? Date.now()).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}.`;
 }
-const paper = () => { const shown = document.body.dataset.view === "run" && run.plan || plan; if (shown?.wells.length) map.open(shown, when()); };
+function paper() {
+  const here = document.body.dataset.view === "run" && run.plan, broken = here && run.step && ["stopped", "failed"].includes(run.state) ? inside() : null;
+  if (!(here || plan)?.wells.length) return;
+  const words = !broken ? here && run.remarks?.join(" ") || "" : [["In the gel", broken.sure], ["Not sure", broken.unsure]].map(([name, some]) => [name, runs.inWords(run.plan, some)]).filter(([, some]) => some).map((one) => one.join(": ") + ".").join(" ") || "Nothing is in the gel.";
+  map.open(here || plan, when(), broken, words);
+}
 
 form.listen(change);
 stage.listen({ point: order.say, strips: (n) => change({ strips: Math.max(2, n) }), ladder: (gel, line, value) => { const all = [...choices.ladders]; all[(gel - 1) * 2 + line - 1] = value; change({ ladders: all }); } });

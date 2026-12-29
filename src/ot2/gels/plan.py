@@ -305,8 +305,8 @@ def messages_about(choices: Choices) -> list[Message]:
         warn("in_tube", f"Each tube gets only {plan.buffer_per_tube:g} µL of buffer. Below {LEAST:g} µL the pipette is not exact: "
                         f"take {5 * LEAST:g} µL of sample or more, or mix the buffer in by hand.")
     if choices.buffer == "mix" and WELL_MIXED_UP_TO < choices.in_tube <= most:
-        warn("in_tube", f"Above {WELL_MIXED_UP_TO:g} µL in a tube the small tips do not mix well, and the heavy buffer may stay at the bottom. "
-                        "Mix the buffer in by hand, or take a part into new strips.")
+        warn("in_tube", f"Mix the buffer in by hand: above {WELL_MIXED_UP_TO:g} µL the tips do not mix well. "
+                        "The heavy buffer may stay at the bottom of the tube. Or take a part into new strips.")
     return found
 
 

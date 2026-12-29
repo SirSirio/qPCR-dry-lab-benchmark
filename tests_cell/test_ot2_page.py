@@ -231,6 +231,26 @@ def test_who_comes_back_sees_how_far_the_run_is(page, desk):
     page.until("document.body.dataset.view === 'choose'")
 
 
+def test_a_run_that_ended_with_a_remark_is_not_green(page, desk):
+    desk.start()
+    desk.run |= {"state": "finished", "step": 11, "number": 1, "text": "", "remarks": ["a well of gel 1, line 1 holds 11 µL and has got 12 µL: the rest runs over the gel."]}
+    page.open(desk.server)
+    page.until("document.getElementById('run').dataset.state === 'finished'")
+    words = page.ask("document.getElementById('run').textContent")
+    assert "with a remark" in words and "runs over the gel" in words and "every sample in its well" not in words
+    page.click("[data-do=map]")
+    assert "holds 11 µL and has got 12" in page.ask("document.getElementById('sheets').textContent")
+
+
+def test_a_warning_is_short_and_the_rest_opens(page, desk):
+    desk.choices["in_tube"] = "64"
+    page.open(desk.server)
+    assert page.ask("document.querySelector('#says-in_tube .says-warning').getBoundingClientRect().height") < 60
+    assert page.ask("(() => { const a = document.getElementById('to_load').getBoundingClientRect(), b = document.querySelector('#says-in_tube').getBoundingClientRect(); return a.bottom < b.top; })()")
+    page.click("#says-in_tube summary")
+    assert page.ask("document.querySelector('#says-in_tube details').open") and "bottom of the tube" in page.ask("document.getElementById('says-in_tube').innerText")
+
+
 def test_a_run_that_cannot_begin_says_why_and_shows_the_way_out(page, desk):
     desk.start()
     desk.run |= {"state": "failed", "text": "The pipette would touch the rack.", "details": "footprint <overlaps>", "slot": "10", "number": 1}
@@ -257,6 +277,8 @@ def test_after_a_stop_one_sees_what_is_in_the_gel_and_what_is_not_sure(page, des
     assert page.filled(".in") == [*range(1, 18)] and page.filled(".unsure") == [19, 21, 23]
     page.click("[data-do=map]")
     assert "broken off in step 6 of 11" in page.ask("document.getElementById('sheets').textContent")
+    said = page.ask("[...document.querySelectorAll('#sheets text')].map((e) => e.textContent)")
+    assert said.count("not sure") == 3 and said.count("not loaded") == 48 - 17 - 3 and any("samples 1 to 17" in one for one in said)
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
@@ -298,8 +320,18 @@ def test_a_program_that_is_gone_is_said_and_found_again(page, desk):
     desk.answers = False
     page.click("[data-field=strips] [data-by='-1']")
     page.until("!document.getElementById('gone').hidden")
+    assert "arrow up" in page.ask("document.getElementById('gone').textContent")
     desk.answers = True
     page.until("document.getElementById('gone').hidden && !document.getElementById('start').disabled")
+
+
+def test_the_line_to_start_again_stands_there_to_copy(page, desk):
+    desk.run["start_again"] = line = '& "D:\\a folder\\gel.cmd"'
+    page.open(desk.server)
+    desk.answers = False
+    page.click("[data-field=strips] [data-by='-1']")
+    page.until("!document.getElementById('gone').hidden && !document.getElementById('command').hidden")
+    assert page.ask("document.querySelector('#command code').textContent") == line
 
 
 @pytest.mark.parametrize("width, height, scale", [(*OWNER, 1.25), (1280, 600, 1.5), (1366, 650, 1), (1600, 1000, 1), (1920, 950, 1), (2560, 1330, 1)])

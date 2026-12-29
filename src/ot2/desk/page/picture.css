@@ -45,12 +45,12 @@ body[data-view="run"] #picture .strip { cursor: default; }
 .agar-shadow { fill: var(--agar-shadow); opacity: .55; } .agar-side { fill: var(--agar-side); } .agar-glow { fill: none; stroke: var(--agar-glow); stroke-width: 1.8; opacity: .55; } .agar-edge { fill: none; stroke-width: .45; } .agar-front { stroke: var(--light); stroke-width: .3; opacity: .6; }
 [data-theme="dark"] .stand-rim, [data-theme="dark"] .agar-edge { opacity: .45; } [data-theme="dark"] .lip { opacity: .5; }
 [data-theme="dark"] .agar-glow { opacity: .22; } [data-theme="dark"] .gloss { opacity: .16; }
-.running { fill: none; stroke: var(--running); stroke-width: .45; stroke-linecap: round; stroke-linejoin: round; } #picture .running text { fill: var(--running); stroke: none; text-anchor: start; font-weight: 400; } .playing .running { opacity: 0; }
+.running { fill: none; stroke: var(--running); stroke-width: .45; stroke-linecap: round; stroke-linejoin: round; } #picture .running text { fill: var(--running); stroke: none; text-anchor: start; font-weight: 400; } #picture:has(.measured) .running { opacity: 0; }
 /* wells and the dye in them */
 .white { stop-color: #fff; } .lip { fill: var(--lip); opacity: .95; } .depth { fill: none; stroke: #04141f; stroke-width: .36; stroke-linecap: round; opacity: .34; pointer-events: none; } .hand { fill: transparent; } .well { outline: none; }
 .dye { fill: var(--dye); opacity: 0; transition: opacity .3s; } .well-lane { fill: var(--dye); opacity: 0; transition: opacity .8s; }
 .there > .dye, .well-lane.there { opacity: 1; } 
-#picture .label { fill: var(--no-label); font-weight: 400; text-anchor: end; letter-spacing: -.02em; transition: fill .3s, opacity .3s; pointer-events: none; }
+#picture .label { fill: var(--no-label); font-weight: 400; text-anchor: end; letter-spacing: -.03em; transition: fill .3s, opacity .3s; pointer-events: none; }
 #picture .there > .label { fill: var(--label); font-weight: 600; }
 .coming > .dye, .well-lane.coming { opacity: 0; } #picture .coming > .label { opacity: .5; }
 .drop { fill: var(--dye); pointer-events: none; }
@@ -81,10 +81,11 @@ body[data-view="run"] #picture .strip { cursor: default; }
 .playing .tube.out .liquid { opacity: .2; } .playing .tube.out .in-tube { fill: var(--engraved); } .playing [data-buffer]:not(.in) .liquid, .playing [data-buffer]:not(.in) .glint { opacity: 0; }
 .playing .there.unsure > .dye { opacity: .45; } #picture.playing .there.unsure > .label { fill: var(--warning); font-weight: 700; } .playing .unsure > .lip { fill: var(--warning); opacity: 1; }
 #pipette { pointer-events: none; }
-.bar { fill: #e9eff4;  stroke: #5b6c7c; stroke-width: .3; } .tip-end { fill: var(--dye); stroke: #fff; stroke-width: 1; } .tip-end.buffer { fill: var(--buffer); }
+:root { --body: #e9eff4; --edge-of-body: #5b6c7c; } [data-theme="dark"] { --body: #2b3a48; --edge-of-body: #8fa2b4; }
+.bar { fill: var(--body); stroke: var(--edge-of-body); stroke-width: .3; } .bar-body { stop-color: var(--body); } .bar-edge { stop-color: var(--edge-of-body); } .tip-end { fill: var(--dye); stroke: #fff; stroke-width: 1; } .tip-end.buffer { fill: var(--buffer); }
 .no-tip { fill: none; stroke: #5b6c7c; stroke-width: .35; stroke-dasharray: .9 .7; }
 .ruler { opacity: 0; transition: opacity .2s; } .measured .ruler { opacity: 1; } .ruler path { fill: none; stroke: var(--label); stroke-width: .4; } #picture .ruler text { fill: var(--label); text-anchor: start; }
-[data-theme="dark"] .bar { fill: #2b3a48; stroke: #8fa2b4; } [data-theme="dark"] .no-tip { stroke: #dfe9f2; }
+[data-theme="dark"] .no-tip { stroke: #dfe9f2; }
 
 /* one tube from the side */
 #tube text { font-size: 17px; font-weight: 650; text-anchor: middle; fill: #0c1a28; } #tube .on-buffer { font-size: 14px; fill: #fff; } #tube .beside { text-anchor: start; fill: var(--ink); } #tube .beside tspan { font-size: 13px; font-weight: 400; } #tube .stays { fill: var(--soft); }
