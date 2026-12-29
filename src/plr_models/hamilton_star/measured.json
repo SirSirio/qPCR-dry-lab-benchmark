@@ -1,0 +1,421 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "channel_right.glb": "a909021e5aa2341ab4ee0c1cb9d0cd7591505dc5433abdd50f554de5182b31d0",
+  "channel_right_plain.glb": "ce0f096ec956a1a982d039d405c5541ab90fb3587179e35cdaca8d592c43e793",
+  "channel_left.glb": "dae152884148b4e6d1b75cd8786c212c63eca70adaef98abd9149351352d11d8",
+  "carriage_right.glb": "37b1e82977e0af6d975c96d9e86a575b082b4333bfe62e128a74eb9f2bf894c4",
+  "carriage_right_plain_1.glb": "41905891cffeb40c0fabd32c285200fab7b1ee55fc321d4282d9d30745ceb003",
+  "stop_disc.glb": "8036e71e64f3a566910c3523d5a13d84ab951fb9a3142ba11dd5bd992e54c9d0",
+  "arm.glb": "abaca7f9905be342caa675ac44b876029203c5ada012ac9452c1e23c5ba6cd01",
+  "head96.glb": "0875237f8ab810acbbf5907e042fcadc5e02b8500ecb2bac4bde043d4ecaf76f"
+ },
+ "probes": [
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    -20,
+    0,
+    30
+   ],
+   "towards": "x",
+   "hit": [
+    -4.3,
+    0.0,
+    30.0
+   ]
+  },
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    12,
+    0,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    12.0,
+    0.0,
+    68.0
+   ]
+  },
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    52,
+    6.5,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    52.0,
+    6.5,
+    79.99
+   ]
+  },
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    51.5,
+    2.5,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    51.5,
+    2.5,
+    83.0
+   ]
+  },
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    30,
+    6.5,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    30.0,
+    6.5,
+    396.0
+   ]
+  },
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    100,
+    8.5,
+    200
+   ],
+   "towards": "-x",
+   "hit": [
+    60.45,
+    8.5,
+    200.0
+   ]
+  },
+  {
+   "glb": "channel_right.glb",
+   "from": [
+    4.2,
+    3.2,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    4.2,
+    3.2,
+    246.0
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    -20,
+    0,
+    30
+   ],
+   "towards": "x",
+   "hit": [
+    -4.3,
+    0.0,
+    30.0
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    12,
+    0,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    12.0,
+    0.0,
+    68.0
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    52,
+    6.5,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    52.0,
+    6.5,
+    79.99
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    51.5,
+    2.5,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    51.5,
+    2.5,
+    83.0
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    30,
+    6.5,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    30.0,
+    6.5,
+    396.0
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    100,
+    8.5,
+    200
+   ],
+   "towards": "-x",
+   "hit": [
+    60.51,
+    8.5,
+    200.0
+   ]
+  },
+  {
+   "glb": "channel_right_plain.glb",
+   "from": [
+    4.2,
+    3.2,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    4.2,
+    3.2,
+    246.0
+   ]
+  },
+  {
+   "glb": "channel_left.glb",
+   "from": [
+    -100,
+    -8.5,
+    200
+   ],
+   "towards": "x",
+   "hit": [
+    -60.45,
+    -8.5,
+    200.0
+   ]
+  },
+  {
+   "glb": "carriage_right.glb",
+   "from": [
+    60,
+    -7,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    60.0,
+    -7.0,
+    81.99
+   ]
+  },
+  {
+   "glb": "carriage_right.glb",
+   "from": [
+    110,
+    -4,
+    -50
+   ],
+   "towards": "z",
+   "hit": [
+    110.0,
+    -4.0,
+    -2.0
+   ]
+  },
+  {
+   "glb": "carriage_right_plain_1.glb",
+   "from": [
+    200,
+    -3.7,
+    30
+   ],
+   "towards": "-x",
+   "hit": [
+    144.0,
+    -3.7,
+    30.0
+   ]
+  },
+  {
+   "glb": "stop_disc.glb",
+   "from": [
+    2.5,
+    0,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    2.5,
+    0.0,
+    0.06
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    223,
+    300,
+    91.5
+   ],
+   "towards": "-x",
+   "hit": [
+    136.5,
+    300.0,
+    91.5
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    223,
+    300,
+    115.5
+   ],
+   "towards": "x",
+   "hit": [
+    309.51,
+    300.0,
+    115.5
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    120,
+    10,
+    -50
+   ],
+   "towards": "z",
+   "hit": [
+    120.0,
+    10.0,
+    47.0
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    223,
+    10,
+    -50
+   ],
+   "towards": "z",
+   "hit": [
+    223.0,
+    10.0,
+    59.01
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    135,
+    300,
+    0
+   ],
+   "towards": "z",
+   "hit": [
+    135.0,
+    300.0,
+    53.5
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    112,
+    300,
+    30
+   ],
+   "towards": "z",
+   "hit": [
+    112.0,
+    300.0,
+    83.99
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    67,
+    300,
+    -50
+   ],
+   "towards": "z",
+   "hit": [
+    67.0,
+    300.0,
+    14.0
+   ]
+  },
+  {
+   "glb": "head96.glb",
+   "from": [
+    30.5,
+    28.5,
+    -50
+   ],
+   "towards": "z",
+   "hit": [
+    30.5,
+    28.5,
+    -8.0
+   ]
+  },
+  {
+   "glb": "head96.glb",
+   "from": [
+    80,
+    -50,
+    50
+   ],
+   "towards": "y",
+   "hit": [
+    80.0,
+    -4.0,
+    50.0
+   ]
+  },
+  {
+   "glb": "head96.glb",
+   "from": [
+    80,
+    60,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    80.0,
+    60.0,
+    390.0
+   ]
+  }
+ ]
+}

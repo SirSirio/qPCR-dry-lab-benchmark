@@ -1,4 +1,4 @@
-# The pipetting channels of the Hamilton STARlet
+# The arm and the pipetting channels of the Hamilton STARlet
 
 ```python
 from src.plr_models.hamilton_star import improve
@@ -6,7 +6,7 @@ improve(star)               # before or after star.setup(); also dresses carrier
 ```
 
 **Variant:** Microlab STARlet with the large arm (two rails), 8 channels of 1000 uL, CO-RE. All numbers with source, label and uncertainty: `spec.json`.
-Build: `blender --background --factory-startup --python src/plr_models/hamilton_star/build.py -- --render`.
+Build: `blender --background --factory-startup --python src/plr_models/hamilton_star/build.py -- --render`, and the same with `build_arm.py`.
 
 ## How a real channel is made
 
@@ -16,14 +16,25 @@ Build: `blender --background --factory-startup --python src/plr_models/hamilton_
   belt drive for up and down, the teal cover of the electronics. The motors of two neighbours lie in two places in turn; each reaches through a hole of the next bracket.
 - **Module** (up and down in the carriage): steel guide, circuit board, piston motor, squeezer motor with its lever, back cover, black column, and below
   it the **black sleeve**, 8.6 mm thick. Only the sleeve and the stop disc ever go into labware.
+- **Arm**: four hollow bars, the rails on them, a front plate of light grey aluminium, two sheet troughs into which the flat cables of the channels roll,
+  with blue lamps at their lower edge, and two long screws for the nuts of the channels. It moves with X, all in one piece. The plate at its back goes down behind the deck.
+- **96-head**: it hangs on the two left bars. White housing, dark window, 96 stop discs.
 - **Stop disc**: steel with an O-ring. A tip slides over it by 8 mm until its collar meets the sleeve.
 
 | Resource | Who makes it | File |
 |---|---|---|
-| `..._pipette_channel_N` | PyLabRobot; size, place and reference point unchanged | `channel_right.glb`, `channel_left.glb` |
-| `..._tip_mounting_shaft` | PyLabRobot; the tip hangs on it as before | `stop_disc.glb` |
+| `..._x_arm` | PyLabRobot | `arm.glb` |
+| `..._pipette_channel_N` | PyLabRobot; size, place, name and reference point unchanged | `channel_left.glb`, `channel_right.glb`; `_plain` for those behind |
+| `..._tip_mounting_shaft` of a channel | PyLabRobot; the tip hangs on it as before | `stop_disc.glb` |
+| `..._head96` and its 96 shafts | PyLabRobot | `head96.glb` for all, the shafts draw nothing |
 | `..._channel_carriage_N` | `improve`; its y is always that of its channel, its height is fixed | `carriage_*.glb` |
-| `..._x_arm_spindle_left/right` | `improve`; stands still on the arm | `spindle.glb` |
+
+Only the front channel of each side is drawn with all its small things; those behind have the same form and colours with fewer corners. All together have 51,000
+triangles (the first version: 270,000). What costs more is the number of orders for the graphics card: `one_paint.py` puts the colours into the corners of the shapes, so the moving parts
+need 75 instead of 337. In the page at 1600 x 1000, in frames per second (two runs each): 39 to 46, first version 24 to 33, PyLabRobot's own plain shapes 42 to 48. One file for all eight is not possible: a left one is a right one turned by half a turn, and PyLabRobot's channel must not be turned.
+
+**The grey things that hung in the picture** were PyLabRobot's plain boxes for the 96-head and its shafts. They belong there: PyLabRobot's simulated STARlet is a recorded real one with
+8 channels, a 96-head, the iSWAP and the autoload, and the case at the left makes room for the head. The two dark fingers behind the channels are the iSWAP, parked at the back; that is PyLabRobot's model.
 
 The page of the exercise lets the channels glide by sending places that PyLabRobot's model does not know. So `improve` adds to
 `Viewer3D._enqueue`, in the running program only: who hears of a channel hears of its carriage too.
@@ -113,12 +124,42 @@ PyLabRobot does leave out its plain boxes of the channels when they are small in
 - Heights in the module are measured in video pictures with the hole distance of the steel guide as ruler (20 mm): +- 7 mm. The length of the sleeve is the
   least sure: 68 +- 6 mm. Ruler and thickness of the sleeve do not agree well (15 %), so the ruler may be wrong by that much.
 - Without a tip the real sleeve covers part of the stop disc, because it slides by about 3 mm when the O-ring is squeezed. Ours stands still, where it is with a tip.
-- Together 8 modules and 8 carriages have about 270,000 triangles in 16 parts; how fast that is on the graphics chip of a laptop was not measured.
-- The squeezer lever, the pulleys and the screws do not turn. Cables between arm and channels are not drawn.
-- Hamilton's film shows a STAR with a black arm of another shape; its channels look the same as those of the STARlet filmed from below. The arm here is still PyLabRobot's.
+- The squeezer lever, the pulleys and the screws do not turn. The flat cables have their bow, but it does not roll.
+- The front plate has its outline from photos where they differ from PyLabRobot's model: that one goes down to 5 mm between the left trough and the cut-out, the photos show it open.
+- Not found in any photo, so not drawn: a cable chain, the belt for X, a cover over the arm. The top of the arm is open here.
+- The housing of the 96-head: how high it is and where its window begins are estimates. It does not go up and down on a guide of its own.
+- Hamilton's film shows a newer STAR with a black arm of the same outline. Ours has the light grey of the STARlet in the auction video.
+
+## A check of whole ways: how it should work (not built)
+
+Read for this: `src/plr_collisions`, and `star_collisions.py` and `resources/collision.py` of PyLabRobot's pull request 1470 (MIT).
+
+**The engine is there.** `Checker(tree).check([Move(resource, shift=...)])` follows boxes in small steps and says what, where and when. It takes finer shapes from
+`resource.solid_pieces`. So `improve` would set these from `solid` in `spec.json` (there from the axis of the tube; +4.49 in x and y gives the frame of the resource). Pull request 1470 works in the same
+way with hulls in place of boxes, but its channel is still the box of 8.98 x 8.98 x 140: too thin above the sleeve, where the real module is 65 mm wide.
+
+**What against what**
+
+| Moves | Against |
+|---|---|
+| arm with front plate, spindles, brackets, 96-head, gripper (X) | everything on the deck, the walls, the case at the left |
+| each channel with sleeve, fork, module and tip (Y, Z) | everything on the deck; **the other channels**; front plate, spindles and troughs of the arm; the gripper |
+| the liquid level | the end of the tip: too high draws air. This is not a collision and needs a warning of its own |
+
+`Checker` does not compare parts of one machine with each other. For the channels it must: they move on their own. As `solid` has one box for each part, a comparison of the 8 channels in pairs is enough (neighbours at
+a time, for they keep their order). While all move by the same amount they can be left out, as pull request 1470 does.
+
+**What may touch what:** stop disc and the tip on it; stop disc and sleeve in the collar of a tip in the rack, from 10 mm above; tip and the vessel it was sent to, but only its inside: there the true walls
+count (`inside_of` in `hamilton_carriers`), not the box of the trough; a tip and the rack it is put back into; a dropped tip and the waste; module and its own carriage. Everything else is a finding.
+
+**Where the ways come from:** `trip(starts, ends)` in `motion.py`, the same call that moves the picture. For each command: `trip.at(t)` in steps of at most 1 mm of the quickest part, one `Move` for each part and
+step. So the check sees the real way, with x and y at once and the channels one by one, and not only the corners. The order of the steps is that of PyLabRobot's commands (X0XP with C0JY, then C0TP, C0AS, C0DS, C0TR).
+
+**Tests it must pass:** the exercise is free of findings; the same with the trough 10 mm further back is not; a channel left down while X moves is found; two channels at 8 mm are found; a
+1000 uL tip that crosses a high tube at 245 mm is found.
 
 ## Sources
 
 Photos of an opened channel in PyLabRobot's documentation (hardware, adjust-robot); videos: a STARlet from below (`e1Eeyqae8v4`), Hamilton's film of the STAR
-(`WHCCIbkrCGI`); section drawing of the CO-RE coupling in the STAR brochure. PyLabRobot 1.0.0b1 (MIT): places of the rails, ranges, sizes of the tips. Nothing was copied from
-any 3D file. No public 3D model of a channel with a clear licence was found; the pull requests with models leave the STAR out.
+(`WHCCIbkrCGI`), the arm of a STARlet from the front (`NF3KeT5V-JA`); section drawing of the CO-RE coupling in the STAR brochure. PyLabRobot 1.0.0b1 (MIT): places of the rails, ranges, sizes of the tips. Nothing was copied from
+any 3D file; the outlines of the bars and troughs of the arm were measured in PyLabRobot's. No public 3D model of a channel with a clear licence was found; the pull requests with models leave the STAR out.
