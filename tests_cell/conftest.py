@@ -12,6 +12,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 START_LIMIT = 90    # real seconds a process may take until its ready line; only for one that stands still
 
 
+@pytest.fixture(autouse=True)
+def tracking_as_before():
+    """PyLabRobot counts tips and liquid with one switch for the whole program. A test that turns it on must not hand it to the next one."""
+    from pylabrobot.resources import does_tip_tracking, does_volume_tracking, set_tip_tracking, set_volume_tracking
+
+    tips, volumes = does_tip_tracking(), does_volume_tracking()
+    yield
+    set_tip_tracking(tips)
+    set_volume_tracking(volumes)
+
+
 @pytest.fixture
 def start_module(tmp_path):
     """start_module("src.cell.clock.server", "20", secret={...}) -> (process, port).
