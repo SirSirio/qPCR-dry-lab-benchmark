@@ -89,6 +89,7 @@ function element(name, text, parent, className = "") {
 }
 
 function lookAt(finding, around) {
+  if (window.plrLook?.lookAtPlace) return window.plrLook.lookAtPlace(finding.at, around); // a page with one robot, where nothing is cut open
   const place = new THREE.Vector3(...finding.at);
   const box = new THREE.Box3(place.clone(), place.clone()).expandByScalar(20);
   setProjection("perspective");
@@ -141,7 +142,7 @@ function show() {
   panel.id = "collisions";
   panel.setAttribute("role", "status");
   panel.classList.toggle("close-only", !collisions.length);
-  element("h2", collisions.length ? "Collision: the arm has stopped" : "Remarks: no collision", panel);
+  element("h2", collisions.length ? collisions[0].title ?? "Collision: the arm has stopped" : "Remarks: no collision", panel);
   for (const finding of listed) {
     element("p", finding.text, panel);
     if (collisions.length) {

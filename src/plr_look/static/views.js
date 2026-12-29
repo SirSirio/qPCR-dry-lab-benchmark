@@ -127,6 +127,15 @@ export async function makeViews(settings) {
   const follow = (name) => (name === null ? letGo() : choose(FOLLOW + name));
   window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden, canFollow, follow, followed };
 
+  // For src/plr_collisions: where one robot fills the page, the camera only goes nearer, from the side of the first view, and nothing is cut open.
+  if (settings.solid) {
+    window.plrLook.lookAtPlace = (at, around) => {
+      leave();
+      const place = new THREE.Vector3(...at);
+      show(new THREE.Box3(place.clone(), place).expandByScalar(around / 2), new THREE.Vector3(...start.from), true);
+    };
+  }
+
   const bar = document.createElement("div");
   bar.id = "plr-look-views";
   bar.append(...buttons.values(), ...(settings.menu ? [menu] : []));

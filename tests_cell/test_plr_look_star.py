@@ -12,7 +12,9 @@ from pylabrobot.resources import Coordinate, Resource, cor_96_wellplate_360uL_Fb
 from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb, hamilton_plate_carrier_L5_ac
 from pylabrobot.visualizer3D import Facility, Viewer3D
 
-from src.plr_look import show_star
+from src.plr_collisions import Box, Finding
+from src.plr_look import show_findings, show_star
+from src.plr_look.findings import named
 from src.plr_models.common.check import _Chrome, find_chrome
 from src.twin.overlay import OverlayServer
 from tests_cell.test_plr_look import in_node
@@ -279,6 +281,8 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
                 for channel, a, b in zip(channels, starts, ends):
                     channel.location = Coordinate(*(getattr(a, k) + (getattr(b, k) - getattr(a, k)) * step / 5 for k in "xyz"))
                 seen = await chrome.ask(READ)
+                if step < 3 and seen["read"] == "":
+                    continue                # up there the arm stands before the channels, and what one does not see has no number
                 assert seen["read"] == "01234567" and seen["signs"] == ["12.34 mL"], (step, seen)
                 assert seen["apart"] >= (-1 if seen["printed"] else 0) and seen["off"] < 1 and seen["onTop"] and not seen["balls"], (step, seen)
             assert seen["printed"], "over the trough each number stands on its own tube"
@@ -288,3 +292,35 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
             assert seen["read"] == "01234567" and not seen["printed"] and seen["apart"] >= 0 and seen["off"] < 0.5, seen
     finally:
         await viewer.stop()
+
+
+def a_finding(kind="collision") -> Finding:
+    channel = Box("STARlet_pipette_channel_4", 1095, 300, 300, (8.6, 8.6, 60))
+    return Finding(kind, "STARlet_pipette_channel_4", "plate_carrier", (1095.0, 300.0, 275.0), 11.6, 0.0 if kind == "collision" else 0.42, 0.5, 0.4,
+                   (channel, Box("plate_carrier", 1095, 400, 230, (135, 497, 90))))
+
+
+async def test_what_a_check_has_found_is_on_the_page_in_plain_words():
+    viewer = a_viewer(robot_in_a_room()[0])
+    with pytest.raises(ValueError, match="show_star"):
+        show_findings(viewer, [a_finding()])
+    show_star(viewer)
+    show_findings(viewer, [a_finding(), a_finding("very close")])
+    await viewer.start()
+    try:
+        assert 'src="/collisions/collisions.js"' in await get(viewer.fs_port)
+        hit, near = json.loads(await get(viewer.fs_port, "/collisions/findings.json"))
+        assert hit["text"] == "Channel 4 would hit plate carrier, 12 mm deep." and hit["part"] == "channel 4" and hit["at"] == [1095.0, 300.0, 275.0]
+        assert near["text"] == "Channel 4 comes very close to plate carrier: 0.4 mm are left."
+        show_findings(viewer, [a_finding()], say=lambda finding: "In my own words.")
+        assert json.loads(await get(viewer.fs_port, "/collisions/findings.json"))[0]["text"] == "In my own words."
+        show_findings(viewer, [])
+        assert json.loads(await get(viewer.fs_port, "/collisions/findings.json")) == []
+    finally:
+        await viewer.stop()
+
+
+@pytest.mark.parametrize("name, words", [("STARlet_pipette_channel_12", "channel 12"), ("tips_tipspot_A1#0", "the tip from A1 of tips"), ("STARlet_left_x_arm", "the arm"),
+                                         ("STARlet_deck_waste_block", "the waste block"), ("my_plate", "my plate")])
+def test_names_of_the_tree_become_words(name, words):
+    assert named(name) == words

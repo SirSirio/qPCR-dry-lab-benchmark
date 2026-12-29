@@ -27,12 +27,13 @@ from src.plr_collisions.front import Addon, Front
 from src.plr_models import hamilton_carriers, vessels
 from src.plr_models.common.parts import NOTHING
 
+from .findings import Findings
 from .look import View, better_look
 
 # Where somebody stands who works at the robot and looks in under the arm: two steps before its front, a little to the left, with the eyes not much
 # higher than the deck. From higher up the arm hides the channels, straight from the front they stand behind each other, and from further left the
 # post and the gas spring of the window stand before the tips.
-AT_THE_DECK = (-0.40, -1, 0.30)
+AT_THE_DECK = (-0.56, -1, 0.285)
 UNDER_THE_ARM = 334.7 - 22  # mm over the deck's own corner: the underside of the arm, and room for the camera
 OPENING = 42            # degrees, for a camera so near
 # Files of PyLabRobot for what comes in setup(): the gripper, the loader and its tray.
@@ -54,6 +55,7 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
     if getattr(viewer, "_shows_star", False):
         return viewer
     viewer._shows_star = True
+    viewer._findings = Findings()           # filled by show_findings, see findings.py
     _dress_all(viewer.root, dress or _better_shapes())
     front: List[Front] = []
     start_files, stop = viewer._start_file_server, viewer.stop
@@ -115,7 +117,7 @@ def _put_before(viewer: Viewer3D, front: List[Front]) -> None:
     look = better_look(numbers=True, menu=False, closed_panels=True, beside=PANELS, solid=True, hood=HOOD)
     addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root), "soon": _soon(viewer)}},
                   changes=look.changes)
-    before = Front(viewer, [hamilton_carriers.vessel_liquid(), addon])
+    before = Front(viewer, [hamilton_carriers.vessel_liquid(), addon, viewer._findings.addon()])
     before.open(behind=viewer.fs_port)
     viewer.fs_port = before.port
     front.append(before)

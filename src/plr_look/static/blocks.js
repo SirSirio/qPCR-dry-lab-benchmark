@@ -24,6 +24,8 @@ const NAMED_FROM = 150; // mm: a thing that is smaller to any side gets no name
 const LOOK_INTO = 0.3; // how solid a selected block with something inside it is
 const WAIT_MS = 20000; // so long nothing is shown for a thing whose model is on its way; then its box, because the file may be missing
 const INK = "#5b6670";
+const INK_ON_STEEL = "#3d4a52"; // the numbers of the rails
+const INK_ON_BLACK = "#f4f6f8"; // on the belt of the loader
 const LETTERS = 90; // mm, the largest height of a name
 
 const SOLID = { transparent: false, depthWrite: true, depthTest: true, side: THREE.FrontSide };
@@ -79,13 +81,14 @@ function pencil(width, height) {
 function drawRailNumbers() {
   const texts = world.names.flatMap((_, index) => {
     const { grid } = modelOf(index);
-    return Array.from({ length: grid?.count ?? 0 }, (_, k) => k + 1).filter((k) => k === 1 || k % grid.label_every === 0).map(String);
+    const ink = modelOf(index).category === "deck" ? INK_ON_STEEL : INK_ON_BLACK;
+    return Array.from({ length: grid?.count ?? 0 }, (_, k) => k + 1).filter((k) => k === 1 || k % grid.label_every === 0).map((k) => ({ text: String(k), ink }));
   });
   if (texts.length !== marks.gridLabels.length) return; // another version of the viewer: then its own stay
   marks.gridLabels.forEach(({ material }, k) => {
     const pen = pencil(256, 128);
-    Object.assign(pen, { font: "bold 76px ui-monospace, Menlo, monospace", fillStyle: "#3d4a52", textAlign: "center", textBaseline: "middle" });
-    pen.fillText(texts[k], 128, 68);
+    Object.assign(pen, { font: "bold 76px ui-monospace, Menlo, monospace", fillStyle: texts[k].ink, textAlign: "center", textBaseline: "middle" });
+    pen.fillText(texts[k].text, 128, 68);
     const map = new THREE.CanvasTexture(pen.canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = renderer.getMaxAnisotropy?.() ?? 8; // they lie flat, and one sees them from low down

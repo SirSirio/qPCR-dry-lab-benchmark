@@ -1,6 +1,6 @@
 /* Only our own panel. The colours are those of collisions.js. */
 #collisions {
-  position: absolute; top: 12px; left: 12px; z-index: 20;     /* on the left: in the middle PyLabRobot opens its pictures of tools */
+  position: absolute; top: 12px; left: calc(var(--plr-look-left, 0px) + 12px); z-index: 20;     /* on the left: in the middle PyLabRobot opens its pictures of tools */
   width: min(430px, calc(100% - 24px)); max-height: 60%; overflow: auto; box-sizing: border-box; padding: 12px 16px;
   background: #fff; color: #333; border: 1px solid #ced4da; border-left: 6px solid #c1121f; border-radius: 6px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); font-size: 14px; line-height: 1.45;
@@ -19,6 +19,6 @@
 #collisions button:hover { background: #e9ecef; }
 #collisions button:focus-visible { outline: 2px solid #1a4b8c; outline-offset: 2px; }
 #collisions-remark {
-  position: absolute; top: 12px; left: 12px; z-index: 20; margin: 0; padding: 5px 12px; background: rgba(255, 255, 255, 0.92); color: #333;
+  position: absolute; top: 12px; left: calc(var(--plr-look-left, 0px) + 12px); z-index: 20; margin: 0; padding: 5px 12px; background: rgba(255, 255, 255, 0.92); color: #333;
   border: 1px solid #ced4da; border-left: 4px solid #b45309; border-radius: 6px; font-size: 13px; pointer-events: none;
 }

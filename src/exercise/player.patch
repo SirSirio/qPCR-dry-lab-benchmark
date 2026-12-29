@@ -29,15 +29,17 @@
  FRAME = 1 / 30                                                   # s between two pictures
  SAME = 0.11                                                      # mm: PyLabRobot rounds places to 0.1, so less is no move
  
-@@ -267,6 +268,7 @@
+@@ -267,6 +268,9 @@
      def __init__(self) -> None:
          self.moves: dict = {}                                    # id -> [part, from, to]
          self.z_speed: dict = {}                                  # id -> mm/s, if it is not the usual one
 +        self.press = 0                                           # mm at the lower end that go slowly, into a tip
++        self.stairs = 0.0                                        # s from one channel to the next on the way down
++        self.stay = None                                         # what the robot waits on this way, see motion.py
  
      @property
      def parts(self) -> list:
-@@ -285,24 +287,11 @@
+@@ -285,24 +289,11 @@
  
      async def play(self) -> None:
          moves = list(self.moves.values())
@@ -59,7 +61,7 @@
 -            share = {k: _way_after(gone, *way) / way[0] if way[0] else 1.0 for k, way in longest.items()}
 -            for (part, b), a in zip(ends, starts):
 -                _Glide.show(part, location=Coordinate(*(getattr(a, k) + (getattr(b, k) - getattr(a, k)) * share.get(k, 0) for k in "xyz")))
-+        way = motion.trip([a for _, a, _ in moves], [b for _, _, b in moves], press=self.press,
++        way = motion.trip([a for _, a, _ in moves], [b for _, _, b in moves], stay=self.stay, stairs=self.stairs, press=self.press,
 +                          speeds=[{"z": self.z_speed.get(id(part))} for part, _, _ in moves])
 +        async for gone in _Glide.time(way.seconds):
 +            for (part, _, _), place in zip(moves, way.at(gone)):
@@ -67,7 +69,7 @@
  
  
  class _Stay:
-@@ -324,28 +313,6 @@
+@@ -324,28 +315,6 @@
  
  def _directions(a, b) -> tuple:
      return b.z - a.z > SAME, a.z - b.z > SAME, max(abs(b.x - a.x), abs(b.y - a.y)) > SAME
@@ -96,14 +98,13 @@
  
  
  class _Glide:
-@@ -474,15 +441,17 @@
+@@ -474,15 +443,17 @@
      pipettes.arm.update_location_by_reference_point(int(sent["xp"][used[-1]]) / 10)
      for i in used:
          pipettes.update_location_by_reference_point(i, y=int(sent["yp"][i]) / 10)
 +    stays = [(motion.aspirate if command == "AS" else motion.dispense)(
 +        its[volume], max(its[rate], 0.1), its["wt"], mix=(round(10 * its["mc"]), its["mv"], max(its["ms"], 0.1))) for its in numbers]
-+    before, mixing, flowing, settling = (max(getattr(one, name) for one in stays) for name in ("before", "mix", "flow", "settle"))
-+    _Glide.todo.append(_Stay(before))
++    stay = motion.Stay(*(max(getattr(one, name) for one in stays) for name in ("before", "mix", "flow", "settle")))
      ends = []
      for i, its in zip(used, numbers):
          deeper = -its["ip"] if its["it"] else its["ip"]          # `it`: out of the liquid instead of into it
@@ -113,41 +114,50 @@
 -    flow = _Stay(max(its[volume] / max(its[rate], 0.1) for its in numbers), flows=True)
 -    mix = _Stay(max(10 * its["mc"] * 2 * its["mv"] / max(its["ms"], 0.1) for its in numbers))   # `mc` is a count
 -    settle = _Stay(max(its["wt"] for its in numbers))
-+    mix, flow, settle = _Stay(mixing), _Stay(flowing, flows=True), _Stay(settling)
++    _wait_on_the_way_down(stay)
++    mix, flow, settle = _Stay(stay.mix), _Stay(stay.flow, flows=True), _Stay(stay.settle)
      _Glide.todo += [mix, flow, settle] if command == "AS" else [flow, mix, settle]
  
      # Out of the liquid: the distance `po` with the speed `de`. After that the simulator goes on up to `te`.
-@@ -491,6 +460,13 @@
+@@ -491,6 +462,21 @@
          pipettes.update_location_by_reference_point(i, z=max(low, min(low + its["po"], top)))
          if isinstance(_Glide.todo[-1], _Stretch):
              _Glide.todo[-1].z_speed[id(pipettes.resources[i])] = its["de"]
 +
 +
-+def _hold_at_the_bottom(stay, press: float = 0) -> None:
-+    """Between the way down and the way up: the time in which a robot takes a tip or lets it go."""
-+    if len(_Glide.todo) > 1 and all(isinstance(item, _Stretch) for item in _Glide.todo[-2:]):
-+        _Glide.todo[-2].press = press
-+        _Glide.todo.insert(-1, _Stay(stay.seconds))
++def _wait_on_the_way_down(stay, **more) -> None:
++    """What a command waits before it goes down belongs to its first way that goes down. With a search for the liquid that is not the last one."""
++    way = next((item for item in _Glide.todo if isinstance(item, _Stretch) and any(_directions(a, b)[1] for _, a, b in item.moves.values())), None)
++    if way is not None:
++        way.stay = stay
++        vars(way).update(more)
++
++
++def _hold_the_tips(stay, press: float = 0) -> None:
++    """Between the way down and the way up: the time in which a robot takes tips or lets them go."""
++    _wait_on_the_way_down(stay, stairs=motion.TIPS, press=press)
++    if _Glide.todo and isinstance(_Glide.todo[-1], _Stretch) and _Glide.todo[-1].stay is None:         # the way up
++        _Glide.todo.insert(-1, _Stay(stay.mix + stay.flow + stay.settle))
  
  
  def _teach_the_simulator_to_glide() -> None:
-@@ -530,6 +506,7 @@
+@@ -530,6 +516,7 @@
      async def pick(self, *args, **sent):
          _to_safe_height(self, sent["tip_pattern"], sent["minimum_traverse_height_start"])
          done = await pick_up(self, *args, **sent)
-+        _hold_at_the_bottom(motion.tip_on(), press=INTO_THE_TIP)
++        _hold_the_tips(motion.tip_on(), press=INTO_THE_TIP)
          await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot gives the tip to the channel, then up
          return done
  
-@@ -545,6 +522,7 @@
+@@ -545,6 +532,7 @@
              done = await drop(self, *args, **sent)
          finally:
              self.__dict__.pop("_below_stop_disc", None)
-+        _hold_at_the_bottom(motion.tip_off())
++        _hold_the_tips(motion.tip_off())
          await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot puts the tip into the hole, then up
          return done
  
-@@ -637,6 +615,7 @@
+@@ -637,6 +625,7 @@
          viewer = _Glide.viewer = _Picture(room, fs_port=_free_port(), ws_port=_free_port(), open_browser=False, name=path.name)
          with contextlib.redirect_stdout(io.StringIO()):          # it prints a second address, without our buttons
              await viewer.start()

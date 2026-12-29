@@ -39,5 +39,5 @@ def test_the_real_patch_holds_what_it_promises():
     patch = (exercise.HERE / "player.patch").read_text(encoding="utf-8")
     new = "\n".join(line[1:] for line in patch.splitlines() if line.startswith("+"))
     old = "\n".join(line[1:] for line in patch.splitlines() if line.startswith("-"))
-    assert "show_star(viewer)" in new and "motion.trip(" in new and "motion.tip_on()" in new and "motion.tip_off()" in new
+    assert "show_star(viewer)" in new and "motion.trip(" in new and "stay=self.stay" in new and "motion.tip_on()" in new and "motion.tip_off()" in new
     assert "SPEED = {" in old and "def _walk" in old

@@ -9,10 +9,12 @@
 import * as THREE from "three";
 
 import { isVisible } from "/drawn.js";
+import { invalidate } from "/frame.js";
 import * as marks from "/marks.js";
 import * as renderer from "/renderer.js";
 import { modelOf, sizeOf, world } from "/world.js";
 import { freeArea } from "./free_area.js";
+import { isBehindTheArm } from "./before_it.js";
 import { inside, spread, wayOf } from "./spread.js";
 import { showVolumes } from "./volumes.js";
 
@@ -20,10 +22,14 @@ const WIDE = 20; // pixels for one tag, with the gap to the next one
 const HIGH = 20;
 const ABOVE = 26; // pixels between the row and the highest channel
 const ON_THE_ARM = 40; // mm over the lower side of the arm: there the row stands, also while the channels go down
-const ON_THE_TUBE = 22; // mm over the lower end of the channel: on its black sleeve, and over the rim of a trough when the tips are at its floor
+// mm over the lower end of the channel: on its black sleeve, and over the rim of a trough when the tips are at its floor. While the channels are up, the
+// front plate of the arm stands before the sleeves: then the number stands on the collar of the tip. Where nothing of a channel is seen, it has no number.
+const ON_THE_TUBE = 22;
+const ON_THE_TIP = -12;
+const SLIDE_SECONDS = 0.15; // from the one to the other
 const TUBE = 68; // mm, the length of the sleeve
-const WIDE_ENOUGH = 5.9; // pixels from one channel to the next: from there on a number has room on its tube
-const TOO_NARROW = 5.4; // less, so that it does not change to and fro
+const WIDE_ENOUGH = 5.4; // pixels from one channel to the next: from there on a number has room on its tube
+const TOO_NARROW = 4.9; // less, so that it does not change to and fro
 const TOO_NEAR = 40; // pixels: when a tube is so wide, the camera stands under the arm to look into a vessel, and only the first tubes are seen
 const EDGE = 6; // pixels to the edge of the picture
 
@@ -101,10 +107,14 @@ function place(row) {
   });
   const seen = tags.flatMap((_, k) => (at[k] ? [k] : []));
   row.print = hasRoom(tags, seen, row.print);
-  const near = seen.some((k) => widthOf(tags[k].index) > TOO_NEAR);
-  tags.forEach((tag, k) => show(tag, at[k] !== null && !near, row.print > 0));
-  if (!seen.length || near) return;
-  if (row.print) return seen.forEach((k) => print(tags[k], row.print));
+  const level = levelOf(row, seen);
+  const none = level === null || seen.some((k) => widthOf(tags[k].index) > TOO_NEAR);
+  tags.forEach((tag, k) => show(tag, at[k] !== null && !none, row.print > 0));
+  if (!seen.length || none) return;
+  if (row.print) {
+    slide(row, level);
+    return seen.forEach((k) => print(tags[k], row.print, row.level));
+  }
 
   const [first, last] = [at[seen[0]], at[seen[seen.length - 1]]];
   const [across, down] = [last.high.x - first.high.x, last.high.y - first.high.y];
@@ -139,6 +149,30 @@ function hasRoom(tags, seen, before) {
   return apart >= (before ? TOO_NARROW : WIDE_ENOUGH) ? apart : 0;
 }
 
+const spot = new THREE.Vector3();
+
+/** How high the numbers stand on their channels: where most of the row is seen. null when the arm hides the channels. The first, the middle and the last one are
+ * looked at: they stand in one line. */
+function levelOf({ tags }, seen) {
+  const some = [...new Set([seen[0], seen[seen.length >> 1], seen[seen.length - 1]])].filter((k) => k !== undefined);
+  const isSeen = (level) => some.filter((k) => {
+    const { index } = tags[k];
+    const [sx, sy] = sizeOf(modelOf(index));
+    return !isBehindTheArm(spot.set(sx / 2, sy / 2, level).applyMatrix4(world.matrices[index]));
+  }).length * 2 > some.length;
+  if (isSeen(ON_THE_TUBE)) return ON_THE_TUBE;
+  return isSeen(ON_THE_TIP) ? ON_THE_TIP : null;
+}
+
+/** From the tube to the tip and back in a short glide. */
+function slide(row, level) {
+  const now = performance.now();
+  const most = ((ON_THE_TUBE - ON_THE_TIP) * Math.min(100, now - (row.at ?? now))) / 1000 / SLIDE_SECONDS;
+  row.at = now;
+  row.level = row.level === undefined || row.level === null ? level : row.level + Math.max(-most, Math.min(most, level - row.level));
+  if (row.level !== level) invalidate();
+}
+
 /** Pixels that a channel is wide in the picture. */
 function widthOf(index) {
   const [sx, sy] = sizeOf(modelOf(index));
@@ -147,9 +181,9 @@ function widthOf(index) {
 }
 
 /** The number on the tube. */
-function print({ index, tag }, apart) {
+function print({ index, tag }, apart, level) {
   const [sx, sy] = sizeOf(modelOf(index));
-  const at = onPicture(index, sx / 2, sy / 2, ON_THE_TUBE);
+  const at = onPicture(index, sx / 2, sy / 2, level);
   if (!at) return;
   tag.style.fontSize = `${Math.max(10.5, Math.min(24, Math.round((apart / 0.58) * 2) / 2))}px`;
   tag.style.transform = `translate(${round(at.x)}px, ${round(at.y)}px) translate(-50%, -50%)`;
