@@ -4,7 +4,8 @@ FULL = 0.1          # uL: so much may be missing, and a well still counts as ful
 
 
 def in_the_gels(lab, plan) -> dict:
-    """{"sure": {"wells": [[gel, line, well], ...], "ladders": [[gel, line], ...]}, "unsure": {the same}, "text": plain words, or ""}
+    """{"sure": {"wells": [[gel, line, well], ...], "ladders": [[gel, line], ...], "ladders_start": [[gel, line], ...]}, "unsure": {the same}, "text":
+    plain words, or ""}. `ladders`: in their own wells at the right end. `ladders_start`: in the first well, in the place of a sample.
 
     `lab`: the 3D lab, which knows what is really there. Sure is what has all that the plan gives it. Not sure is the rest of the step that runs,
     or in which the robot was stopped: some of it may be in the tips, on the way, or in the well."""
@@ -14,21 +15,29 @@ def in_the_gels(lab, plan) -> dict:
     for step, real in zip(plan.steps, steps):
         if real.begin is None:
             break
-        if step.kind == "ladder":
+        if step.kind == "ladder" and step.at == "end":
             full = volume.get((step.gel, step.line, 0), 0) >= plan.ladder_volume - FULL
             if full or real.end is None or real.status == "failed":
                 (sure if full else unsure)["ladders"].append([step.gel, step.line])
+        ladder_first = step.wells and plan.choices.start_ladder(step.gel, step.line) != "none"
         for well in step.wells:
             full = volume.get((step.gel, step.line, well), 0) >= plan.choices.to_load - FULL
             if full or real.end is None or real.status == "failed":
-                (sure if full else unsure)["wells"].append([step.gel, step.line, well])
-    return {"sure": sure, "unsure": unsure, "text": in_words(sure, unsure, len([one for one in plan.steps if one.kind == "ladder"]))}
+                if well == 1 and ladder_first:
+                    (sure if full else unsure)["ladders_start"].append([step.gel, step.line])
+                else:
+                    (sure if full else unsure)["wells"].append([step.gel, step.line, well])
+    return {"sure": sure, "unsure": unsure, "text": in_words(sure, unsure, len([one for one in plan.steps if one.kind == "ladder" and one.at == "end"]))}
 
 
 def in_words(sure: dict, unsure: dict, ladders: int) -> str:
     def words(some: dict) -> str:
         places = [f"gel {gel}, line {line}" for gel, line in some["ladders"]]
         ladder = [] if not places else ["all ladders" if len(places) == ladders > 1 else "the ladder of " + " and of ".join(places)]
+        if first := [f"gel {gel}, line {line}" for gel, line in some["ladders_start"]]:
+            if places:                                      # there are ladders at both ends: say which these are
+                ladder = [ladder[0].replace("all ladders", "all ladders at the right end").replace("the ladder of", "the ladder at the right end of")]
+            ladder.append("the ladder in the first well of " + " and of ".join(first))
         numbers = sorted(sample_in(*well) for well in some["wells"])
         return " and ".join(ladder + ([f"sample{'s' * (len(numbers) > 1)} {ranges(numbers)}"] if numbers else []))
     parts = [f"In the gel: {words(sure)}."] if any(sure.values()) else []
@@ -64,4 +73,4 @@ def _run(numbers: list[int], k: int, step: int) -> int:
 
 
 def _nothing() -> dict:
-    return {"wells": [], "ladders": []}
+    return {"wells": [], "ladders": [], "ladders_start": []}

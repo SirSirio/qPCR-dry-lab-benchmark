@@ -6,7 +6,7 @@ from pylabrobot.resources.opentrons import OTDeck
 
 from ..protocol.places import Place
 from ..protocol.setup_check import NotReady, pipette_problems
-from .plan import LEFT_IN_LADDER_TUBE, Plan
+from .plan import LEFT_IN_LADDER_TUBE, Plan, half_of, loads_of
 from .table import Table
 from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
@@ -95,16 +95,25 @@ def pick_up_problems(robot: OT2, plan: Plan, table: Table) -> list[str]:
 
 
 def liquid_problems(table: Table, plan: Plan) -> list[str]:
-    least = {f"strip {step.strip}": (table.strip(step.strip), plan.choices.in_tube) for step in plan.steps if step.strip}
+    empty = {strip: table.front_tube(strip, half) for sample in plan.choices.empty_tubes for strip, half in loads_of(plan.choices.strips)
+             if half_of(strip, half)[0] == sample}
+    least = {f"strip {step.strip}": (but(table.strip(step.strip), empty.get(step.strip)), plan.choices.in_tube) for step in plan.steps if step.strip}
     least |= {step.ladder.replace("_", " "): (table.ladder_tube(step.ladder), plan.ladder_needed(step.ladder) - LEFT_IN_LADDER_TUBE)
               for step in plan.steps if step.ladder}
     if plan.buffer_per_tube:
         least["the tube of loading buffer"] = table.buffer_tube, plan.buffer_needed
     problems = [f"In {name} there must be at least {volume:.4g} µL, and {there(place):.4g} µL are there."
                 for name, (place, volume) in least.items() if there(place) < volume - 1e-6]
-    filled = {(step.gel, step.line) for step in plan.steps if step.strip and any(w.tracker.volume for w in table.wells(step.gel, step.line, step.wells).wells)}
+    problems += [f"The front tube for the ladder, {number} in strip {strip}, must be empty, and {there(place):.4g} µL are there."
+                 for number, (strip, place) in zip(plan.choices.empty_tubes, empty.items()) if there(place)]
+    filled = {(step.gel, step.line) for step in plan.steps if step.wells and any(w.tracker.volume for w in table.wells(step.gel, step.line, step.wells).wells)}
     problems += [f"There is something in the wells of line {line} of gel {gel} already. Put a new gel there." for gel, line in sorted(filled)]
     return problems
+
+
+def but(place: Place, left_out: Place | None) -> Place:
+    """The same place without one of its wells."""
+    return Place(place.name, place.point, tuple(well for well in place.wells if not left_out or well is not left_out.wells[0]))
 
 
 def there(place: Place) -> float:
