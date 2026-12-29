@@ -4,7 +4,7 @@ import { message } from "./form.js";
 
 const $ = (id) => document.getElementById(id);
 const TIPS = { tips_10: "Tip columns", tips_11: "Single tips" };
-const keyOf = (thing) => thing.kind === "tips" ? thing.id : [thing.id, thing.what, thing.amount].join("|");     // another amount: look again
+const keyOf = (thing) => thing.kind === "tips" ? thing.id : [thing.id, thing.what, thing.amount, thing.kind === "strips" ? plan.strips.filter((strip) => strip.slot === thing.slot).flatMap((strip) => strip.empty ?? []).join("-") : ""].join("|");     // another amount: look again
 let ticked = new Set(JSON.parse(sessionStorage.ticked ?? "[]")), plan = null, renewed = new Set(), rack = () => {}, counted = () => {};
 
 export const listen = (more, count) => { rack = more; counted = count; };
@@ -26,8 +26,9 @@ export const unknown = (text) => { $("things").innerHTML = `<li>${message({ leve
 
 function row(thing, next) {
   const on = ticked.has(keyOf(thing)), tips = thing.kind === "tips" ? plan.tips[thing.slot] : null, stop = tips && plan.messages.find((one) => one.field === "tips" && one.slot === thing.slot);
-  const amount = tips ? `${tips.needed} needed` : thing.amount, note = tips ? `${stop ? "only " : ""}${tips.free} left` : thing.note;
-  return `<li class="${on ? "on" : ""}${next ? " next" : ""}${stop ? " few" : ""}" data-thing="${thing.id}" data-kind="${thing.kind}"><label><input type="checkbox" ${on ? "checked" : ""} data-key="${keyOf(thing)}"><span class="tick" aria-hidden="true"></span><span class="slot-number" title="Slot ${thing.slot}"><i>slot </i>${thing.slot}</span>`
+  const amount = tips ? `${tips.needed} needed` : thing.amount, empty = thing.kind === "strips" ? plan.strips.filter((strip) => strip.slot === thing.slot && strip.rack === plan.strips.find((one) => `strips_${one.strip}` === thing.id).rack).flatMap((strip) => strip.empty ?? []) : [];
+  const note = tips ? `${stop ? "only " : ""}${tips.free} left` : empty.length ? `leave tube ${empty.join(" and ")} empty` : thing.note;
+  return `<li class="${on ? "on" : ""}${next ? " next" : ""}${stop ? " few" : ""}" data-thing="${thing.id}" data-kind="${thing.kind}"${empty.length ? " data-empty" : ""}><label><input type="checkbox" ${on ? "checked" : ""} data-key="${keyOf(thing)}"><span class="tick" aria-hidden="true"></span><span class="slot-number" title="Slot ${thing.slot}"><i>slot </i>${thing.slot}</span>`
     + `<span class="what">${tips ? TIPS[thing.id] ?? thing.what : thing.what}${note ? `<small>${note}</small>` : ""}</span><span class="amount${/\d/.test(amount) ? "" : " words"}">${amount}</span></label>`
     + (tips ? renewed.has(thing.slot) ? `<button type="button" data-old="${thing.slot}">Undo</button>` : `<button type="button" data-new="${thing.slot}" class="${stop ? "main" : ""}">New rack</button>` : "") + (stop ? message({ level: "stop", text: `Put a new rack into slot ${thing.slot}.` }) : "") + "</li>";
 }

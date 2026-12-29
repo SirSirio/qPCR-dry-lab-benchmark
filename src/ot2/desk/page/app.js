@@ -11,7 +11,8 @@ const $ = (id) => document.getElementById(id);
 const GOES_ON = ["starting", "ready", "running", "paused"], OVER = ["finished", "failed", "stopped"];
 let choices = null, plan = null, run = { state: "none" }, asking = null, mine = false, timer = 0;
 
-const listOf = (ladders) => ["1-1", "1-2", "2-1", "2-2"].map((line) => ladders[line] ?? "none");
+const listOf = (ladders) => ["1-1", "1-2", "2-1", "2-2"].map((line, k) => (Array.isArray(ladders) ? ladders[k] : ladders?.[line]) ?? "none");
+const wordsOf = (some) => ({ ...some, ladders: listOf(some.ladders), ladders_start: listOf(some.ladders_start) });
 const nameOf = (one) => String(one.number ?? one.ended ?? one.state);
 const view = (name) => { document.body.dataset.view = name; };
 const gone = (is) => {
@@ -24,7 +25,7 @@ const simulated = () => run.simulated !== false;
 /** What is in the gels for certain, and what is not: the program knows it. Without its word: all steps before the one in which the run was broken off. */
 function inside() {
   if (run.gel) return run.gel;
-  const of = (steps) => ({ wells: steps.flatMap((step) => step.wells), ladders: steps.filter((step) => step.line_of_ladder).map((step) => step.line_of_ladder) }), steps = run.plan?.steps ?? [];
+  const of = (steps) => ({ wells: steps.flatMap((step) => step.wells), ladders: steps.filter((step) => step.line_of_ladder).map((step) => [...step.line_of_ladder.slice(0, 2), step.at ?? "end"]) }), steps = run.plan?.steps ?? [];
   return { sure: of(steps.slice(0, run.done ?? Math.max(0, run.step - 1))), unsure: of(steps.slice((run.unsure ?? run.step) - 1, run.unsure ?? run.step)) };
 }
 
@@ -63,7 +64,7 @@ async function look() {
     const before = run, wasGone = document.body.classList.contains("alone");
     run = await talk.run(); run.start_again ??= before.start_again;
     gone(false);
-    if (!run.plan && run.choices && (GOES_ON.includes(run.state) || OVER.includes(run.state))) run.plan = before.number === run.number && before.plan || await talk.plan({ ...run.choices, ladders: listOf(run.choices.ladders) });
+    if (!run.plan && run.choices && (GOES_ON.includes(run.state) || OVER.includes(run.state))) run.plan = before.number === run.number && before.plan || await talk.plan(wordsOf(run.choices));
     if (!choices || wasGone && !GOES_ON.includes(run.state)) await begin();
     if (GOES_ON.includes(run.state)) delete sessionStorage.seen;
     if (run.viewer && (mine || run.state === "ready" && !run.step)) { location.href = run.viewer; return; }
@@ -84,7 +85,7 @@ function follow(before) {
 }
 async function begin() {
   const last = await talk.lastPlan();
-  choices = { ...last.choices, ladders: listOf(last.choices.ladders) };
+  choices = wordsOf(last.choices);
   form.showChoices(choices); take(last, { flow: false });
 }
 function choose() { view("choose"); if (plan?.wells.length) take(plan, { flow: false }); }
@@ -115,7 +116,7 @@ function paper() {
 }
 
 form.listen(change);
-stage.listen({ point: order.say, strips: (n) => change({ strips: Math.max(2, n) }), ladder: (gel, line, value) => { const all = [...choices.ladders]; all[(gel - 1) * 2 + line - 1] = value; change({ ladders: all }); } });
+stage.listen({ point: order.say, strips: (n) => change({ strips: Math.max(2, n) }), ladder: (gel, line, value, end) => { const name = end ? "ladders_start" : "ladders", all = [...choices[name]]; all[(gel - 1) * 2 + line - 1] = value; change({ [name]: all }); } });
 const racks = async (which, slot) => { try { take(await (which === "new" ? talk.newRack : talk.oldRack)(slot)); } catch (error) { if (error instanceof talk.Gone) gone(true); else note(error.message); } };
 deck.listen(racks, form.count);
 runs.listen({ rack: async (slot) => { await back(); deck.renew(slot); }, stop: async () => { try { run = { ...run, ...await talk.stop() }; } catch (error) { if (error instanceof talk.Gone) gone(true); } look(); }, robot: () => { location.href = run.viewer; }, map: paper, again: () => back() });

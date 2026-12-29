@@ -30,9 +30,14 @@ export function showPlan(plan) {
   limits = plan.limits ?? limits;
   $("title").textContent = plan.title;
   $("tube").innerHTML = tubeFromTheSide(plan.volumes, plan.choices);
-  const possible = plan.ladders.filter((one) => one.possible), same = possible.every((one) => one.choice === possible[0]?.choice);
-  for (const one of document.getElementsByName("ladder")) one.checked = same && one.value === possible[0]?.choice;
-  $("ladder-hint").textContent = same ? "single lines: at the gel" : "the lines differ, see the gel";
+  let mixed = false;
+  for (const [name, end] of [["ladder", "end"], ["ladder_start", "start"]]) {           // the wells are named by the numbers beside them: "left" and "right" alone could be misread
+    const some = plan.ladders.filter((one) => one.possible && (one.at ?? "end") === end), same = some.every((one) => one.choice === some[0].choice);
+    const beside = some.map((one) => plan.wells.filter((well) => well.gel === one.gel && well.line === one.line).at(end === "start" ? 0 : -1).number);
+    for (const one of document.getElementsByName(name)) one.checked = same && one.value === some[0]?.choice;
+    $(name + "-name").querySelector("span").textContent = (beside.length > 2 ? "" : end === "start" ? "at " : "beside ") + beside.join(", "); mixed ||= !same;
+  }
+  $("ladder-hint").textContent = mixed ? "the wells differ, see the gel" : "single wells: at the gel";
   time = plan.steps.length ? minutes(plan.seconds) : "";
   says(plan.messages);
 }
@@ -75,6 +80,7 @@ function step(name, by) {
 document.querySelector("form").addEventListener("click", (event) => { const by = event.target.closest("[data-by]"); if (by) step(by.closest("[data-field]").dataset.field, +by.dataset.by); });
 $("buffer").addEventListener("change", (event) => change({ buffer: event.target.value }));
 $("ladder").addEventListener("change", (event) => change({ ladders: Array(4).fill(event.target.value) }));
+$("ladder_start").addEventListener("change", (event) => change({ ladders_start: Array(4).fill(event.target.value) }));
 
 const pick = (event) => { const one = document.elementFromPoint(event.clientX, event.clientY)?.closest("#picker [data-strip]"); if (one) { const n = Math.max(limits.strips[0], +one.dataset.strip); if (n !== choices.strips) change({ strips: n }); } };
 $("picker").addEventListener("pointerdown", (event) => { pick(event); $("picker").setPointerCapture(event.pointerId); });

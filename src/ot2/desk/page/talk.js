@@ -23,7 +23,7 @@ async function ask(path, words = {}, options = {}) {
 const post = (path, body) => ask(path, {}, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 export const lastPlan = () => ask("plan");
-export const plan = (choices, signal) => ask("plan", { ...choices, ladders: choices.ladders.join(",") }, { signal });
+export const plan = (choices, signal) => ask("plan", { ...choices, ladders: choices.ladders.join(","), ladders_start: choices.ladders_start.join(",") }, { signal });
 export const run = () => ask("run.json");
 export const start = (choices, theme) => post("start", { choices, theme });
 export const stop = () => post("stop", {});

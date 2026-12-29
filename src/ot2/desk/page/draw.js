@@ -27,6 +27,9 @@ export const bufferAt = (tube) => [RACK.left[0], RACK.left[1] + RACK.pitch * (tu
 export const bigTubeAt = (name) => TUBES[name];
 export const slotAt = (slot) => [((slot - 1) % 3) * SLOT.right, DECK.depth - Math.floor((slot - 1) / 3) * SLOT.back];
 
+/** The name of a ladder well: "1-2" at the end beside 24 or 48, "1-2-start" in place of the first sample. Of an entry of plan.ladders, a step, or [gel, line, at]. */
+export function ladderKey(one) { const [gel, line, at] = Array.isArray(one) ? one : [...(one.line_of_ladder ?? [one.gel, one.line]).slice(0, 2), one.at]; return at === "start" ? `${gel}-${line}-start` : `${gel}-${line}`; }
+
 export const shade = (strip) => `s${(strip - 1) % 6 + 1}`;
 
 // ---- colours that run over a surface, and soft edges: once for each picture
@@ -62,7 +65,7 @@ export function rack(id, x, y, both, { small = false } = {}) {
     out += `<g class="strip ${shade(strip.strip)}${strip.there ? " there" : ""}" data-strip="${strip.strip}">` + rect(cx - 4.3, y - dy - 67.3, 8.6, 71.6, 4.3, "plastic");
     strip.numbers.forEach((number, k) => {
       const cy = y - dy - RACK.pitch * k;
-      out += circle(cx, cy, 3.3, "hole") + `<g class="tube" data-sample="${number}">` + tube(cx, cy, 3.8, 3.35, "liquid", small) + (small ? "" : text(cx, cy + 1.5, 4.2, "in-tube", number)) + "</g>";
+      out += circle(cx, cy, 3.3, "hole") + `<g class="tube${strip.empty?.includes(number) ? " kept-empty" : ""}" data-sample="${number}">` + tube(cx, cy, 3.8, 3.35, "liquid", small) + (small ? "" : text(cx, cy + 1.5, 4.2, "in-tube", number)) + "</g>";
     });
     out += "</g>";
   }
@@ -88,7 +91,7 @@ export function bufferRack(id, x, y, plan, { small = false } = {}) {
 /** One gel in its casting stand, seen from above, light from the left at the back. */
 export function gel(id, x, y, number, plan, { small = false } = {}) {
   const { width, depth } = STAND, top = y - AGAR.y - AGAR.depth, left = x + AGAR.x, back = y - depth, right = left + AGAR.width, front = top + AGAR.depth;
-  const wells = plan.wells.filter((one) => one.gel === number), ladders = plan.ladders.filter((one) => one.gel === number);
+  const wells = plan.wells.filter((one) => one.gel === number), ladders = plan.ladders.filter((one) => one.gel === number && one.at !== "start");
   let out = `<g class="gel" data-gel="${number}">` + `<g ${small ? "" : `filter="url(#${id}-shadow)"`}>` + rect(x, back, width, depth, 2.4, "", `fill="url(#${id}-stand)"`) + "</g>";
   if (small) out += rect(x + 3.6, back + 3.6, width - 7.2, depth - 7.2, 1, "floor") + rect(left, top, AGAR.width, AGAR.depth, 0.8, "", `fill="url(#${id}-agar)"`);
   else {
@@ -105,20 +108,21 @@ export function gel(id, x, y, number, plan, { small = false } = {}) {
       + rect(left, top, AGAR.width, AGAR.depth, 1.3, "gloss", `fill="url(#${id}-gloss)"`)
       + `<path d="M${f(left + 58)} ${f(top)}h20L${f(left + 40)} ${f(front)}h-20Z" class="gloss" fill="url(#${id}-streak)"/><path d="M${f(left + 84)} ${f(top)}h6L${f(left + 52)} ${f(front)}h-6Z" class="gloss" fill="url(#${id}-streak)"/>`
       + rect(left + 0.2, top + 0.2, AGAR.width - 0.4, AGAR.depth - 0.4, 1.1, "agar-edge", `stroke="url(#${id}-rim)"`) + `<path d="M${f(left + 1.2)} ${f(front - 0.15)}H${f(right - 1.2)}" class="agar-front"/>`;
-    out += [1, 2].map((line) => text(x + LINE_X[line - 1] + 1.6, y - 1, 3.2, "on-stand", `Line ${line}`)).join("") + `<g class="running" transform="translate(${f(right - 21.5)} ${f(front - 13)})"><path d="M0 0H15M12.4 -2L15 0L12.4 2"/>${text(-1, 5, 3, "", "samples will")}${text(-1, 8.6, 3, "", "run this way")}</g>`;
+    out += [1, 2].map((line) => text(x + LINE_X[line - 1] + 1.6, y - 1, 3.2, "on-stand", `Line ${line}`)).join("") + `<g class="running" transform="translate(${f(right - 21.5)} ${f(front - 44)})"><path d="M0 0H15M12.4 -2L15 0L12.4 2"/>${text(-1, 5, 3, "", "samples will")}${text(-1, 8.6, 3, "", "run this way")}</g>`;
   }
   // the dye lies in the gel, below the wells and the numbers
   // (whole colours, softened, and only then faded by a mask: a blur over a pale gradient would make stripes)
   const lanes = (line, mask, inside) => `<g transform="translate(${f(x + LINE_X[line - 1] + 0.9)} ${f(y)})" mask="url(#${id}-${mask})"><g ${small ? "" : `filter="url(#${id}-dye)"`}>${inside}</g></g>`;
   for (const line of [1, 2]) {
     out += lanes(line, "lanes", wells.filter((well) => well.line === line).map((one) => rect(-0.6, -wellAt(line, one.well)[1] - 1.45, 34, 2.9, 0.6, `well-lane ${shadeOf(plan, one)}${one.sample ? " there" : ""}`, `data-lane="${one.number}"`)).join(""));
-    const one = ladders.find((ladder) => ladder.line === line);
+    const first = wells.find((well) => well.line === line && well.ladder), one = ladders.find((ladder) => ladder.line === line);
+    if (first) out += lanes(line, "short", rect(-0.6, -wellAt(line, first.well)[1] - 1.45, 13, 2.9, 0.6, `well-lane there ${first.ladder}`, `data-lane="${number}-${line}-start"`));
     if (one?.ladder) out += lanes(line, "short", rect(-0.6, -LADDER_WELL - 0.8, 13, 1.6, 0.5, `well-lane there ${one.ladder}`, `data-lane="${number}-${line}"`));
   }
   for (const one of wells) {
     const [dx, dy] = wellAt(one.line, one.well), wx = x + dx, wy = y - dy;
-    out += `<g class="well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
-      : rect(wx - 6, wy - 2.25, 37, 4.5, 0, "hand") + hollow(id, wx, wy, 3.1) + text(wx - 1.05, wy + 1.18, 3.4, "label", one.number)) + "</g>";
+    out += `<g class="${one.ladder ? `ladder-well ${one.ladder} there" data-ladder="${one.gel}-${one.line}-start" data-instead="${one.number}` : `well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}`}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
+      : rect(wx - 6, wy - 2.25, 37, 4.5, 0, "hand") + hollow(id, wx, wy, 3.1) + text(wx - 1.05, wy + 1.18, 3.4, "label", one.ladder ? "L" : one.number)) + "</g>";
   }
   for (const one of ladders) {
     const [dx, dy] = ladderAt(one.line), wx = x + dx, wy = y - dy;
@@ -148,11 +152,11 @@ export const slotFrame = (slot, id) => { const [x, y] = slotAt(slot), depth = sl
 export function pipette(tips, name) {
   let out = "";
   if (tips > 1) {
-    const empty = 8 - tips;
+    const empty = 8 - tips, end = 9 * empty + 2;
     // the empty nozzles reach over the front of the gel: there the pipette fades, so that it covers nothing
-    if (empty) out += `<defs>${["body", "edge"].map((part) => `<linearGradient id="pipette-${part}" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="38">${stops([0, `bar-${part}`, 1], [0.35, `bar-${part}`, 0.75], [1, `bar-${part}`, 0])}</linearGradient>`).join("")}</defs>`;
+    if (empty) out += `<defs>${["body", "edge"].map((part) => `<linearGradient id="pipette-${part}" gradientUnits="userSpaceOnUse" x1="0" y1="${empty > 2 ? 4 : 0}" x2="0" y2="${end}">${stops([0, `bar-${part}`, 1], [0.35, `bar-${part}`, 0.75], [1, `bar-${part}`, 0])}</linearGradient>`).join("")}</defs>`;
     out += rect(-5, -9 * (tips - 1) - 5, 10, 73, 5, empty ? "" : "bar", empty ? 'fill="url(#pipette-body)" stroke="url(#pipette-edge)" stroke-width=".3"' : "");
-    for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip", `opacity="${1.1 - k * 0.27}"`);
+    for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip", `opacity="${empty > 2 ? 1.1 - k * 0.27 : 0.8}"`);
     out += `<g class="ruler"><path d="M35 0H37M35 -9H37M36 0V-9"/>${text(38.4, -3.3, 3.4, "", "9 mm")}</g>`;
   } else out += circle(0, 0, 5, "bar");
   for (let k = 0; k < tips; k++) out += circle(0, -9 * k, 2.7, "tip-end " + name);

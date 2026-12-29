@@ -10,14 +10,14 @@ let plan = null, place = null, samples = new Map(), flowing = [], onPoint = () =
 export const stripOf = (sample) => plan.strips.find((strip) => strip.numbers.includes(sample));
 
 /** Where everything stands, in pixels of the stage. One gel: the racks beside it, the steps below them. Two gels: the racks behind them, as on the deck. */
-function arrange(gels) {
+function arrange(gels, some = false) {            // some: words stand under the racks
   const box = $("stage"), W = box.clientWidth, H = box.clientHeight, em = parseFloat(getComputedStyle(box).fontSize), head = Math.round(em * 2.3), clamp = (low, value, high) => Math.max(low, Math.min(value, high));
   const { width, depth } = draw.STAND, whole = 4 * draw.RACK.apart;
   if (gels === 1 && W >= 560 && W > H * 0.72) {
     const foot = Math.round(em * 3.2), gap = clamp(18, W * 0.028, 40), least = clamp(270, W * (W > 1000 ? 0.31 : 0.345), 540), side = Math.min(W - least - gap, (H - head - foot) * width / depth, 1060);
     const racks = Math.min(W - gap - side, Math.max(least, side * 0.72)), left = Math.max(0, (W - racks - gap - side) / 2), s = racks / whole, big = side / width, down = head + draw.RACK.depth * s;
     return { mode: "beside", head, racks: [[left, down, s]], gels: [[left + racks + gap, head + depth * big, big]], left, right: left + racks + gap + side,
-      steps: { left, top: down + em * 1.2, width: racks, height: H - down - em * 1.2 }, foot: { left: left + racks + gap, top: head + depth * big + em * 0.6, width: side } };
+      steps: { left, top: down + em * (some ? 1.9 : 1.2), width: racks, height: H - down - em * (some ? 1.9 : 1.2) }, foot: { left: left + racks + gap, top: head + depth * big + em * 0.6, width: side } };
   }
   const foot = Math.round(em * 3.4), ratio = 0.7, wide = gels * width + (gels - 1) * BESIDE, high = depth + BETWEEN + draw.RACK.depth * ratio;
   const s = Math.max(1.2, Math.min(W / wide, (H - head - foot) / high, 8)), left = (W - wide * s) / 2, x = (gel) => left + (gel - 1) * (width + BESIDE) * s, down = head + draw.RACK.depth * ratio * s, front = down + (BETWEEN + depth) * s;
@@ -30,7 +30,7 @@ const at = ([x, y, s], [dx, dy]) => [x + dx * s, y - dy * s, s];
 export const where = {
   tube(sample) { const strip = stripOf(sample); return at(place.racks[strip.gel - 1], draw.tubeAt(strip, strip.numbers.indexOf(sample) + 1)); },
   well: ([gel, line, well]) => at(place.gels[gel - 1], draw.wellAt(line, well)),
-  ladderWell: ([gel, line]) => at(place.gels[gel - 1], draw.ladderAt(line)),
+  ladderWell: ([gel, line], end) => at(place.gels[gel - 1], end === "start" ? draw.wellAt(line, 1) : draw.ladderAt(line)),
   bigTube(name) { const [x, y] = draw.bigTubeAt(name); return at(place.racks[0], [draw.BUFFER_RACK_X + x, y]); },
   buffer(tube) { const [x, y] = draw.bufferAt(tube); return at(place.racks[0], [draw.BUFFER_RACK_X + x, y]); },
 };
@@ -43,13 +43,13 @@ export function show(next, { flow = true } = {}) {
   const before = plan, gels = Math.max(...next.wells.map((well) => well.gel)), same = before && Math.max(...before.wells.map((well) => well.gel)) === gels;
   const added = flow && same ? next.strips.filter((strip) => strip.there && !before.strips.find((one) => one.strip === strip.strip)?.there) : [];
   stopFlowing();
-  plan = next; document.body.dataset.gels = gels; place = arrange(gels);
+  plan = next; document.body.dataset.gels = gels; place = arrange(gels, plan.strips.some((strip) => strip.empty?.length));
   samples = new Map(plan.wells.filter((well) => well.sample).map((well) => [well.sample, well]));
   const picture = $("picture"), group = ([x, y, s], inside, more = "") => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)})"${more}>${inside}</g>`;
   let out = draw.paints("big");
   for (let gel = 1; gel <= gels; gel++) {
     const racks = [1, 2, 3].map((k) => plan.strips.filter((strip) => strip.gel === gel && strip.rack === k)).map((both, k) => draw.rack("big", k * draw.RACK.apart, 0, both)).join("");
-    out += `<g class="${gel === 2 && flow && before && !same ? "arrives" : ""}">` + group(place.racks[gel - 1], racks + (gel === 1 ? draw.bufferRack("big", draw.BUFFER_RACK_X, 0, plan) : "")) + group(place.gels[gel - 1], draw.gel("big", 0, 0, gel, plan)) + "</g>";
+    out += `<g class="${gel === 2 && flow && before && !same ? "arrives" : ""}">` + group(place.racks[gel - 1], racks + leaveEmpty(gel, place.racks[gel - 1][2]) + (gel === 1 ? draw.bufferRack("big", draw.BUFFER_RACK_X, 0, plan) : "")) + group(place.gels[gel - 1], draw.gel("big", 0, 0, gel, plan)) + "</g>";
   }
   const kept = document.activeElement?.closest?.("#picture [data-sample]");
   picture.innerHTML = out + '<g id="over"></g><g id="pipette"></g>';
@@ -60,6 +60,11 @@ export function show(next, { flow = true } = {}) {
   names(kept?.dataset.sample, kept?.classList.contains("tube") ? ".tube" : ".well");
   ladderChoices();
   for (const strip of added) flowIn(strip, added.length);
+}
+/** Under the racks, in words: which tubes stay empty, because a ladder stands in the place of their sample. */
+function leaveEmpty(gel, s) {
+  const some = plan.strips.filter((strip) => strip.gel === gel).flatMap((strip) => strip.empty ?? []);
+  return some.length ? draw.text(0.5, 13 / s, 12.5 / s, "leave-empty", `Leave ${some.length > 1 ? "tubes" : "tube"} ${some.join(" and ")} empty`) : "";
 }
 const put = (one, box) => { for (const [name, value] of Object.entries(box)) one.style[name] = `${value.toFixed(1)}px`; };
 
@@ -80,14 +85,15 @@ const tell = (number, well) => `Sample ${number}: strip ${well.strip}, tube ${we
 function ladderChoices() {
   const box = $("ladders"), kept = document.activeElement?.name, places = plan.ladders.filter((one) => one.possible);
   box.innerHTML = places.map((one) => {
-    const [x, y, s] = where.ladderWell([one.gel, one.line]), name = `ladder-${one.gel}-${one.line}`;
-    return `<div class="at-well" role="radiogroup" aria-label="Ladder for gel ${one.gel}, line ${one.line}" style="left:${(x + 14 * s).toFixed(1)}px;top:${(y - 1.2 * s).toFixed(1)}px;--mm:${s.toFixed(2)}px">${s > 3.6 ? '<b aria-hidden="true">Ladder</b>' : ""}`
-      + [["none", "no", "No ladder"], ["ladder_1", "1", "Ladder 1"], ["ladder_2", "2", "Ladder 2"]].map(([value, short, long]) =>
+    const first = one.at === "start", [x, y, s] = where.ladderWell([one.gel, one.line], one.at), name = `ladder-${draw.ladderKey(one)}`, number = plan.wells.find((well) => well.gel === one.gel && well.line === one.line && well.well === 1).number;
+    const long = (ladder) => first ? `${ladder} in place of sample ${number}` : `${ladder} at the end of the line`;
+    return `<div class="at-well${first ? " first" : ""}" role="radiogroup" aria-label="Gel ${one.gel}, line ${one.line}: ${first ? `well ${number}, sample or ladder` : "ladder well"}" style="left:${(x + 14 * s).toFixed(1)}px;top:${(y + (first ? 1.9 : -1.2) * s).toFixed(1)}px;--mm:${s.toFixed(2)}px">`
+      + [["none", first ? "sample" : "no", first ? `Sample ${number} stays` : "No ladder"], ["ladder_1", "L1", long("Ladder 1")], ["ladder_2", "L2", long("Ladder 2")]].map(([value, short, long]) =>
         `<label title="${long}" class="${value}"><input type="radio" name="${name}" value="${value}" aria-label="${long}" ${one.choice === value ? "checked" : ""}><span>${short}</span></label>`).join("") + "</div>";
   }).join("");
   if (kept) box.querySelector(`[name="${kept}"]:checked`)?.focus();
 }
-$("ladders").addEventListener("change", (event) => { const [, gel, line] = event.target.name.split("-"); handlers.ladder(+gel, +line, event.target.value); });
+$("ladders").addEventListener("change", (event) => { const [, gel, line, end] = event.target.name.split("-"); handlers.ladder(+gel, +line, event.target.value, end); });
 
 // ---- the samples of a new strip go to their wells
 
@@ -124,6 +130,11 @@ export function point(number) {
   over.insertAdjacentHTML("beforeend", `<path id="link" d="M${a[0] + way[0] * 4.2 * a[2]} ${a[1] + way[1] * 4.2 * a[2]}L${b[0] - way[0] * 6 * b[2]} ${b[1] - way[1] * 6 * b[2]}"/>`);
   onPoint(tell(number, well) + ".");
 }
+$("picture").addEventListener("pointerover", (event) => {
+  const one = event.target.closest?.("[data-instead], .kept-empty"); if (!one) return;
+  const number = +(one.dataset.instead ?? one.dataset.sample), well = plan.wells.find((some) => some.number === number);
+  if (well?.ladder) onPoint(`Well ${number} holds ${well.ladder.replace("_", " ")} in place of sample ${number}. Leave tube ${number} empty.`);
+});
 const numberOf = (event) => { const number = +(event.target.closest?.("[data-sample]")?.dataset.sample ?? 0); return samples.has(number) ? number : null; };
 $("picture").addEventListener("pointerover", (event) => point(numberOf(event)));
 $("picture").addEventListener("pointerleave", () => point(null));

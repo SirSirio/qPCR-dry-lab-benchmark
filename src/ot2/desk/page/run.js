@@ -8,7 +8,7 @@ let began = 0, shown = null, sure = 0, last = null;
 
 /** What stands in these wells, in words: "2 ladders; samples 1 to 16", "samples 17 to 23, odd numbers". */
 export function inWords(plan, { wells, ladders }) {
-  const numbers = plan.wells.filter((one) => wells.some(([gel, line, well]) => one.gel === gel && one.line === line && one.well === well)).map((one) => one.number).sort((a, b) => a - b), parts = [];
+  const numbers = plan.wells.filter((one) => wells.some(([gel, line, well]) => one.gel === gel && one.line === line && one.well === well)).filter((one) => one.sample).map((one) => one.number).sort((a, b) => a - b), parts = [];
   const long = (k, by) => { let n = 1; while (numbers[k + n] === numbers[k] + n * by) n++; return n; };
   for (let k = 0; k < numbers.length;) {
     let one = long(k, 1); const two = long(k, 2), odd = two >= 3 && two > one;

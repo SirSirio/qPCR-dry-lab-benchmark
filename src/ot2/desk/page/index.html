@@ -40,7 +40,8 @@
     </fieldset>
     <fieldset>
       <legend>Ladder <span id="ladder-hint"></span></legend>
-      <div class="choice" id="ladder" role="radiogroup" aria-label="Ladder on every line"><label><input type="radio" name="ladder" value="none"><span>None</span></label><label class="ladder_1"><input type="radio" name="ladder" value="ladder_1"><span>Ladder 1</span></label><label class="ladder_2"><input type="radio" name="ladder" value="ladder_2"><span>Ladder 2</span></label></div>
+      <div class="ends"><p id="ladder-name"><b>Right ends</b><span></span></p><div class="choice" id="ladder" role="radiogroup" aria-labelledby="ladder-name"><label><input type="radio" name="ladder" value="none"><span>none</span></label><label class="ladder_1" title="Ladder 1"><input type="radio" name="ladder" value="ladder_1" aria-label="Ladder 1"><span>L1</span></label><label class="ladder_2" title="Ladder 2"><input type="radio" name="ladder" value="ladder_2" aria-label="Ladder 2"><span>L2</span></label></div></div>
+      <div class="ends"><p id="ladder_start-name"><b>Left ends</b><span></span></p><div class="choice" id="ladder_start" role="radiogroup" aria-labelledby="ladder_start-name"><label><input type="radio" name="ladder_start" value="none"><span>sample</span></label><label class="ladder_1" title="Ladder 1"><input type="radio" name="ladder_start" value="ladder_1" aria-label="Ladder 1"><span>L1</span></label><label class="ladder_2" title="Ladder 2"><input type="radio" name="ladder_start" value="ladder_2" aria-label="Ladder 2"><span>L2</span></label></div></div>
     </fieldset>
   </form>
   <div id="go"><button id="start" class="main" type="button" disabled>Start</button><p id="time" aria-live="polite"></p></div>

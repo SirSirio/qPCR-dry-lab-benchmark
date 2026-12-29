@@ -1,6 +1,6 @@
 // The steps of the run: a list below the racks, or a bar below two gels. Plays the order of loading quickly, or shows how far a run is.
 import * as stage from "./stage.js";
-import { shade } from "./draw.js";
+import { ladderKey, shade } from "./draw.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,7 +28,7 @@ export function follow(n) { unsure = null; at = { i: Math.max(0, n - 1), part: n
 export function broken(n, inside) { unsure = inside; at = { i: Math.max(0, n - 1), part: 0, plays: false, real: true }; paint(); }
 export function whole(real = false) { unsure = null; at = real ? { i: plan.steps.length, part: 0, plays: false, real } : null; paint(); }
 
-const numbersOf = (step) => step.wells.map(([gel, line, well]) => plan.wells.find((one) => one.gel === gel && one.line === line && one.well === well).sample);
+const numbersOf = (step) => step.wells.map(([gel, line, well]) => plan.wells.find((one) => one.gel === gel && one.line === line && one.well === well).sample).filter(Boolean);
 
 function paint() {
   const real = !!at?.real, end = plan.steps.length - 1, over = at && at.i === end && at.part >= 1;
@@ -48,12 +48,12 @@ function paint() {
   plan.steps.slice(0, at.i + 1).forEach((one, i) => {
     const now = i === at.i, there = !now || at.part >= LOADED;
     for (const number of numbersOf(one)) { if (there) done.wells.add(number); if (!now || at.part >= TAKE) done.tubes.add(number); }
-    if (one.kind === "ladder" && there) done.ladders.add(one.line_of_ladder.join("-"));
+    if (one.kind === "ladder" && there) done.ladders.add(ladderKey(one));
     if (one.kind === "buffer") done.buffer = now ? Math.floor(Math.max(0, at.part - 0.2) / 0.75 * 8 + 0.4) : 8;
   });
   if (unsure) {
-    done.wells = new Set(numbersOf(unsure.sure)); done.ladders = new Set(unsure.sure.ladders.map((one) => one.join("-")));
-    done.unsure = new Set([...numbersOf(unsure.unsure), ...unsure.unsure.ladders.map((one) => one.join("-"))]);
+    done.wells = new Set(numbersOf(unsure.sure)); done.ladders = new Set(unsure.sure.ladders.map(ladderKey));
+    done.unsure = new Set([...numbersOf(unsure.unsure), ...unsure.unsure.ladders.map(ladderKey)]);
   }
   stage.progress(done);
   const step = plan.steps[at.i];
@@ -74,7 +74,7 @@ function movePipette(step, part, real) {
     const k = Math.min(7.999, Math.max(0, part - 0.2) / 0.75 * 8), tube = Math.floor(k) + 1, from = tube === 1 ? stage.where.bigTube("buffer") : stage.where.buffer(tube - 1);
     return stage.pipette(part < 0.2 ? stage.where.bigTube("buffer") : between(from, stage.where.buffer(tube), (k % 1) * 2.2), 1, "buffer", { opacity });
   }
-  if (step.kind === "ladder") return stage.pipette(between(stage.where.bigTube(step.ladder), stage.where.ladderWell(step.line_of_ladder), way), 1, step.ladder, { opacity });
+  if (step.kind === "ladder") return stage.pipette(between(stage.where.bigTube(step.ladder), stage.where.ladderWell(step.line_of_ladder, step.at), way), 1, step.ladder, { opacity });
   const front = numbersOf(step).at(-1);             // a step names its wells from the back to the front
   stage.pipette(between(stage.where.tube(front), stage.where.well(step.wells.at(-1)), way), step.wells.length, shade(step.strip), { opacity, ruler: part > THERE && !real });
 }
