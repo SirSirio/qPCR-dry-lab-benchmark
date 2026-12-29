@@ -150,33 +150,38 @@ PyLabRobot does leave out its plain boxes of the channels when they are small in
 - The housing of the 96-head: how high it is and where its window begins are estimates. It does not go up and down on a guide of its own.
 - Hamilton's film shows a newer STAR with a black arm of the same outline. Ours has the light grey of the STARlet in the auction video.
 
-## A check of whole ways: how it should work (not built)
+## The collision check
 
-Read for this: `src/plr_collisions`, and `star_collisions.py` and `resources/collision.py` of PyLabRobot's pull request 1470 (MIT).
+`collisions.py`, in the way of `src/plr_collisions`: its boxes, its kind of finding, its page. `watch(star)` listens to one simulated robot and looks at the whole way of every command.
 
-**The engine is there.** `Checker(tree).check([Move(resource, shift=...)])` follows boxes in small steps and says what, where and when. It takes finer shapes from
-`resource.solid_pieces`. So `improve` would set these from `solid` in `spec.json` (there from the axis of the tube; +4.49 in x and y gives the frame of the resource). Pull request 1470 works in the same
-way with hulls in place of boxes, but its channel is still the box of 8.98 x 8.98 x 140: too thin above the sleeve, where the real module is 65 mm wide.
+```python
+seen = watch(star)                                              # in any script; then print(finding) for each of seen.findings
+watch(star, stop=True)                                          # an error ends the script there
+watch(star, really={"plate": (0, 0, 10)})                       # the true plate stands 10 mm higher than the script believes
+seen = watch(star, say=lambda _: show_findings(viewer, seen.findings, say=str))         # in the page: panel, "Look at it", red and orange boxes
+```
 
-**What against what**
+In the player of the exercise the place for it is where a new robot comes into the room (`_Runner._show`). `name=lambda words: f"Step {n}, {words}"` counts the steps as the page does. Tried in a copy.
 
-| Moves | Against |
+| Moves | Is compared with |
 |---|---|
-| arm with front plate, spindles, brackets, 96-head, gripper (X) | everything on the deck, the walls, the case at the left |
-| each channel with sleeve, fork, module and tip (Y, Z) | everything on the deck; **the other channels**; front plate, spindles and troughs of the arm; the gripper |
-| the liquid level | the end of the tip: too high draws air. This is not a collision and needs a warning of its own |
+| each channel: stop disc, sleeve, fork, module, column, tip | everything on the deck, the other channels, the parked gripper, the frame |
+| arm, 96-head, gripper with its column, carriages, all carried in X (carriages also in Y) | everything on the deck, the frame |
+| two channels in Y | 8.98 mm from axis to axis, instead of boxes for the carriages: the motor of one stands in a hole of the next |
 
-`Checker` does not compare parts of one machine with each other. For the channels it must: they move on their own. As `solid` has one box for each part, a comparison of the 8 channels in pairs is enough (neighbours at
-a time, for they keep their order). While all move by the same amount they can be left out, as pull request 1470 does.
+- **The way** is that of `trip`: up, across with the channels one by one, down. It is looked at every 0.8 mm, so a wall of 1 mm cannot slip through.
+- **Error**: into something by more than 0.5 mm, or a tip misses its place. **Warning**: it touches, up to 0.5 mm deep. Both with numbers, and in which step.
+- **Right, so not told**: a tip in its own well, in liquid, on its own spot, in the waste. "Own" is what the script believes under the channel while it goes up or down. On the way
+  across nothing is allowed. In its own well the true shape counts (`can_stand` of `vessels`, `inside_of` of `hamilton_carriers`).
+- **Shapes**: `solid` of our `spec.json` for the robot; `solid_pieces` of carriers, trough, plates and frame if they are there. Without those folders PyLabRobot's full boxes have to do,
+  and a carrier counts as open under the thing it holds. The test file runs with both.
+- It costs about 0.2 s for each command.
 
-**What may touch what:** stop disc and the tip on it; stop disc and sleeve in the collar of a tip in the rack, from 10 mm above; tip and the vessel it was sent to, but only its inside: there the true walls
-count (`inside_of` in `hamilton_carriers`), not the box of the trough; a tip and the rack it is put back into; a dropped tip and the waste; module and its own carriage. Everything else is a finding.
+**What it knows of the ends of the reach:** at y 564 to 606.5 mm a channel that is low meets the duct behind the deck (its top is 183 mm over the deck's zero), and the module of channel 0 the finger of
+the parked gripper. High up everything is free, from X 95 to 800.
 
-**Where the ways come from:** `trip(starts, ends)` in `motion.py`, the same call that moves the picture. For each command: `trip.at(t)` in steps of at most 1 mm of the quickest part, one `Move` for each part and
-step. So the check sees the real way, with x and y at once and the channels one by one, and not only the corners. The order of the steps is that of PyLabRobot's commands (X0XP with C0JY, then C0TP, C0AS, C0DS, C0TR).
-
-**Tests it must pass:** the exercise is free of findings; the same with the trough 10 mm further back is not; a channel left down while X moves is found; two channels at 8 mm are found; a
-1000 uL tip that crosses a high tube at 245 mm is found.
+**Not looked at:** what the gripper and the 96-head do by themselves (only how the arm carries them); the arm against its own channels (they fit at all heights, tried with the drawn shapes);
+the level of the liquid (too high draws air); a robot that is turned in its room (the boxes in the picture would be turned wrongly).
 
 ## Sources
 
