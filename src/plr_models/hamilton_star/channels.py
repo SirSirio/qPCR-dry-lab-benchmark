@@ -5,9 +5,11 @@ arm (front and back only), and the module that goes up and down in it. So:
 
     PyLabRobot's channel        keeps its size, its place and all that PyLabRobot knows of it, and gets the shape of the module
     its tip mounting shaft      gets the shape of the stop disc, on which the tips sit
+    its arm, its 96-head        get theirs; the shafts of the head are drawn with the head
     ChannelCarriage             is new, a neighbour of the channel on the arm. Its y is always the y of its channel, its height never changes
 
-Channels 0, 2, 4, 6 hang on the right rail of the arm, 1, 3, 5, 7 on the left one, turned by half a turn.
+Channels 0, 2, 4, 6 hang on the right rail of the arm, 1, 3, 5, 7 on the left one, turned by half a turn. The last one on each side stands in front,
+where one sees it whole. It has a finer shape than those behind it.
 """
 
 import json
@@ -19,15 +21,17 @@ from typing import Dict, List, Optional
 from pylabrobot.resources import Coordinate, Resource
 from pylabrobot.visualizer3D import Viewer3D
 
+from src.plr_models.common.parts import NOTHING, mesh
+
 FOLDER = Path(__file__).resolve().parent
 SPEC = json.loads((FOLDER / "spec.json").read_text(encoding="utf-8"))
 VALUES = {feature["what"]: feature["value"] for feature in SPEC["features"]}
-ARM, CHANNEL, SHAFT = "hamilton_legacy_star_dual_rail_arm", "pipette_channel", "tip_mounting_shaft"      # PyLabRobot's own names
+ARM, CHANNEL, SHAFT, HEAD96 = "hamilton_legacy_star_dual_rail_arm", "pipette_channel", "tip_mounting_shaft", "head96"       # PyLabRobot's own names
 NUMBER = re.compile(r"^(.*)pipette_channel_(\d+)$")
 
 
 def glb(name: str) -> dict:
-    return {"path": str(FOLDER / f"{name}.glb"), "units": "m", "up": "Z"}
+    return mesh(FOLDER / f"{name}.glb")
 
 
 class ChannelCarriage(Resource):
@@ -67,18 +71,23 @@ def dress_channel(channel: Resource) -> None:
         return
     number = int(name[2])
     side = "left" if number % 2 else "right"
-    channel.mesh = glb(f"channel_{side}")
+    there = {part.name: part for part in arm.children}
+    in_front = f"{name[1]}pipette_channel_{number + 2}" not in there
+    channel.mesh = glb(f"channel_{side}" if in_front else f"channel_{side}_plain")
     carriage_name = f"{name[1]}channel_carriage_{number}"
-    carriage = next((part for part in arm.children if part.name == carriage_name), None)
+    carriage = there.get(carriage_name)
     if carriage is None:
-        # Two kinds in turn on each side: the motor of one stands in a hole of the next one.
         carriage = ChannelCarriage(carriage_name, channel.get_size_x(), channel.get_size_y(), 296, category="channel_carriage",
-                                   model=f"hamilton_star_channel_carriage_{side}_{number // 2 % 2 + 1}")
+                                   model=f"hamilton_star_channel_carriage_{side}")
         arm.assign_child_resource(carriage, location=ChannelCarriage.beside(channel.location))
-    carriage.mesh = glb(carriage.model.replace("hamilton_star_channel_", ""))
+    # Two kinds in turn on each side: the motor of one stands in a hole of the next. The fine one in front is of the second kind, which is right for 4, 8, 12 and 16 channels.
+    carriage.mesh = glb(f"carriage_{side}" if in_front else f"carriage_{side}_plain_{number // 2 % 2 + 1}")
     known = [ref for ref in _carriages.get(channel.name, []) if ref() is not None and ref() is not carriage]
     _carriages[channel.name] = [*known, weakref.ref(carriage)]
     _follow_in_every_viewer()
+    before = there.get(f"{name[1]}pipette_channel_{number - 2}")            # PyLabRobot makes them one by one: until now that one was in front
+    if before is not None and before.mesh == glb(f"channel_{side}"):
+        dress_channel(before)
 
 
 def dress_shaft(shaft: Resource) -> None:
@@ -87,16 +96,17 @@ def dress_shaft(shaft: Resource) -> None:
 
 
 def dress_arm(arm: Resource) -> None:
-    """The two long screws under the arm that move the carriages. They belong to the arm and stand still on it."""
-    if arm.model != ARM:
-        return
-    out, high, axis = VALUES["spindle from axis"], VALUES["spindle height"], SPEC["arm"]["axis_x"]
-    for side, x in (("left", axis - out), ("right", axis + out)):
-        name = f"{arm.name}_spindle_{side}"
-        if not any(part.name == name for part in arm.children):
-            spindle = Resource(name, 12, 628, 12, category="spindle", model="hamilton_star_channel_spindle")
-            arm.assign_child_resource(spindle, location=Coordinate(x - 6, 40, high - 6))
-        next(part for part in arm.children if part.name == name).mesh = glb("spindle")
+    """The bars with their rails, the front plate, the troughs for the cables, the two long screws of the carriages: all one piece, all moves with X."""
+    if arm.model == ARM:
+        arm.mesh = glb("arm")
+
+
+def dress_head96(head: Resource) -> None:
+    """The head with its 96 stop discs in one piece. A tip hangs on its shaft as before."""
+    head.mesh = glb("head96")
+    for shaft in head.children:
+        if shaft.category == SHAFT:
+            shaft.mesh = mesh(NOTHING)
 
 
 def _follow_in_every_viewer() -> None:

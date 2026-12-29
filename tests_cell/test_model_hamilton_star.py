@@ -4,6 +4,7 @@ The numbers a robot depends on stand here a second time, written by hand: a chan
 """
 
 import asyncio
+import hashlib
 import json
 import struct
 import sys
@@ -18,7 +19,8 @@ from src.plr_models.hamilton_star import improve
 from src.plr_models.hamilton_star.channels import FOLDER, SPEC, VALUES
 
 PITCH = 8.98                    # mm, what the real STARlet answers for the width of a channel
-EVERY = [f"channel_{side}" for side in ("right", "left")] + [f"carriage_{side}_{n}" for side in ("right", "left") for n in (1, 2)] + ["stop_disc", "spindle"]
+EVERY = [f"{kind}_{side}{more}" for side in ("right", "left") for kind, more in (("channel", ""), ("channel", "_plain"), ("carriage", ""), ("carriage", "_plain_1"),
+                                                                                   ("carriage", "_plain_2"))] + ["stop_disc", "arm", "head96"]
 
 
 def box(name):
@@ -28,6 +30,12 @@ def box(name):
     parts = json.loads(data[20:20 + length])
     corners = [parts["accessors"][p["attributes"]["POSITION"]] for mesh in parts["meshes"] for p in mesh["primitives"]]
     return [1000 * min(c["min"][i] for c in corners) for i in range(3)], [1000 * max(c["max"][i] for c in corners) for i in range(3)]
+
+
+def triangles(path):
+    data = open(path, "rb").read()
+    parts = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
+    return sum(parts["accessors"][p["indices"]]["count"] // 3 for mesh in parts["meshes"] for p in mesh["primitives"])
 
 
 def run(job, *, ready=True):
@@ -50,18 +58,41 @@ def test_every_number_has_a_source_and_says_how_sure_it_is():
         assert feature["label"] in ("published", "code") or feature["uncertainty"] > 0, feature["what"]
 
 
+def test_the_numbers_fit_the_finished_shapes():
+    """Rays that Blender has shot at the files. A changed number, or a file that was not built again, is found here without Blender."""
+    measured = json.loads((FOLDER / "measured.json").read_text(encoding="utf-8"))
+    for name, mark in measured["files"].items():
+        assert hashlib.sha256((FOLDER / name).read_bytes()).hexdigest() == mark, f"{name} was built, but not measured"
+    assert len(measured["probes"]) == len(SPEC["probes"]) > 25
+    for probe, found in zip(SPEC["probes"], measured["probes"]):
+        assert (probe["glb"], probe["from"], probe["towards"]) == (found["glb"], found["from"], found["towards"])
+        assert found["hit"] and found["hit"]["xyz".index(probe["towards"][-1])] == pytest.approx(probe["value"], abs=1), probe["what"]
+
+
+@pytest.mark.parametrize("name, parts", (("channel_right", "channel"), ("carriage_right", "carriage"), ("arm", "arm"), ("head96", "head96")))
+def test_the_solid_boxes_hold_the_whole_shape(name, parts):
+    """For a check of ways: no part of the picture may stick out of the boxes, except what is thinner than 2 mm."""
+    low, high = box(name)
+    axis = PITCH / 2 if parts in ("channel", "carriage") else 0
+    boxes = [part["box"] for part in SPEC["solid"] if part["frame"] == parts]
+    for i in range(3):
+        shift = axis if i < 2 else 0
+        floor = [b[i] for b in boxes if parts != "channel" or b[2] >= 0]
+        assert min(floor) - 2 <= low[i] - shift and high[i] - shift <= max(b[i + 3] for b in boxes) + 2
+
+
 @pytest.mark.parametrize("name", EVERY)
 def test_files_are_there_and_small(name):
     assert 1_000 < (FOLDER / f"{name}.glb").stat().st_size < 150_000
 
 
-@pytest.mark.parametrize("side", ("right", "left"))
+@pytest.mark.parametrize("side", ("right", "left", "right_plain", "left_plain"))
 def test_the_module_stands_where_the_numbers_say(side):
     low, high = box(f"channel_{side}")
     assert low[2] == pytest.approx(0, abs=0.1)                          # the lower end of the sleeve
     assert high[2] == pytest.approx(VALUES["module top"], abs=1)
     out = [high[0] - PITCH / 2, PITCH / 2 - low[0]]                     # from the axis to the right and to the left
-    assert max(out) == pytest.approx(65.0, abs=1) and out.index(max(out)) == (0 if side == "right" else 1)
+    assert max(out) == pytest.approx(65.0, abs=1) and out.index(max(out)) == (0 if "right" in side else 1)
 
 
 # ---------------------------------------------------------------- solid things: do the real shapes fit beside each other
@@ -105,9 +136,9 @@ def test_the_shapes_come_whenever_it_is_called(before):
         improve(star)
         arm = star.pipettes.arm.resource
         carriages = [part for part in arm.children if part.category == "channel_carriage"]
-        assert len(carriages) == 8 and sum(part.category == "spindle" for part in arm.children) == 2
+        assert len(carriages) == 8 and arm.mesh["path"].endswith("arm.glb")
         for k, channel in enumerate(star.pipettes.resources):
-            assert channel.mesh["path"].endswith("channel_left.glb" if k % 2 else "channel_right.glb")
+            assert channel.mesh["path"].endswith(f"channel_{'left' if k % 2 else 'right'}{'' if k > 5 else '_plain'}.glb")
             assert star.pipettes.shaft(k).mesh["path"].endswith("stop_disc.glb")
             assert carriages[k].channel is channel
             assert (channel.get_size_x(), channel.get_size_y(), channel.get_size_z()) == (PITCH, PITCH, 140)     # PyLabRobot's box stays
@@ -124,8 +155,31 @@ def test_the_carriers_are_asked_once(monkeypatch):
 
 def test_neighbours_on_one_rail_have_their_motors_in_turn():
     async def job(star):
-        models = [part.model[-1] for part in star.pipettes.arm.resource.children if part.category == "channel_carriage"]
-        assert models == list("11221122")
+        files = [part.mesh["path"] for part in star.pipettes.arm.resource.children if part.category == "channel_carriage"]
+        assert [file.split("carriage_")[-1] for file in files] == ["right_plain_1.glb", "left_plain_1.glb", "right_plain_2.glb", "left_plain_2.glb",
+                                                                   "right_plain_1.glb", "left_plain_1.glb", "right.glb", "left.glb"]
+    run(job)
+
+
+def test_the_picture_stays_light():
+    """Everything that moves with the arm, as often as it is drawn."""
+    async def job(star):
+        arm = star.pipettes.arm.resource
+        ours = [part for part in [arm, *arm.get_all_children()] if "hamilton_star" in getattr(part, "mesh", {}).get("path", "").replace("\\", "/").split("/")[-2:][0]]
+        assert len(ours) == 1 + 8 + 8 + 8 + 1
+        assert sum(triangles(part.mesh["path"]) for part in ours) < 60_000
+    run(job)
+
+
+def test_the_arm_stands_where_pylabrobot_has_it():
+    low, high = box("arm")
+    assert low[0] == pytest.approx(0, abs=0.1) and high[0] == pytest.approx(400.5, abs=3)       # 400.49 mm wide; what runs behind the deck is a little wider
+    assert high[1] == pytest.approx(710, abs=0.5) and high[2] == pytest.approx(127.5, abs=0.5)
+
+    async def job(star):
+        head = star.head96.resource if hasattr(star.head96, "resource") else next(p for p in star.pipettes.arm.resource.children if p.category == "head96")
+        assert head.mesh["path"].endswith("head96.glb") and all(shaft.mesh["path"].endswith("nothing.glb") for shaft in head.children)
+        assert (head.get_size_x(), head.get_size_y(), head.get_size_z()) == (160, 120, 140)
     run(job)
 
 

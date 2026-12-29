@@ -8,6 +8,446 @@
   "side_of_even_channels": "right (x 304.64 in the arm), odd ones left (141.35)",
   "source": "PyLabRobot 1.0.0b1, x_arm.py, large_arm_reference_from_left; order checked in https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44"
  },
+ "parts": [
+  {
+   "name": "channel_right",
+   "glb": "channel_right.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "channel_left",
+   "glb": "channel_left.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "channel_right_plain",
+   "glb": "channel_right_plain.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "channel_left_plain",
+   "glb": "channel_left_plain.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "carriage_right",
+   "glb": "carriage_right.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "carriage_left",
+   "glb": "carriage_left.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "carriage_right_plain_1",
+   "glb": "carriage_right_plain_1.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "carriage_left_plain_1",
+   "glb": "carriage_left_plain_1.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "carriage_right_plain_2",
+   "glb": "carriage_right_plain_2.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "carriage_left_plain_2",
+   "glb": "carriage_left_plain_2.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "stop_disc",
+   "glb": "stop_disc.glb",
+   "at": [
+    -3.5,
+    -3.5,
+    0
+   ]
+  },
+  {
+   "name": "arm",
+   "glb": "arm.glb",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "head96",
+   "glb": "head96.glb",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "what": "sleeve diameter, half",
+   "glb": "channel_right.glb",
+   "from": [
+    -20,
+    0,
+    30
+   ],
+   "towards": "x",
+   "value": -4.3
+  },
+  {
+   "what": "sleeve length",
+   "glb": "channel_right.glb",
+   "from": [
+    12,
+    0,
+    -20
+   ],
+   "towards": "z",
+   "value": 68
+  },
+  {
+   "what": "module bottom",
+   "glb": "channel_right.glb",
+   "from": [
+    52,
+    6.5,
+    -20
+   ],
+   "towards": "z",
+   "value": 80
+  },
+  {
+   "what": "guide bottom",
+   "glb": "channel_right.glb",
+   "from": [
+    51.5,
+    2.5,
+    -20
+   ],
+   "towards": "z",
+   "value": 83
+  },
+  {
+   "what": "module top",
+   "glb": "channel_right.glb",
+   "from": [
+    30,
+    6.5,
+    600
+   ],
+   "towards": "-z",
+   "value": 396
+  },
+  {
+   "what": "module width",
+   "glb": "channel_right.glb",
+   "from": [
+    100,
+    8.5,
+    200
+   ],
+   "towards": "-x",
+   "value": 60.5
+  },
+  {
+   "what": "column top",
+   "glb": "channel_right.glb",
+   "from": [
+    4.2,
+    3.2,
+    600
+   ],
+   "towards": "-z",
+   "value": 246
+  },
+  {
+   "what": "sleeve diameter, half",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    -20,
+    0,
+    30
+   ],
+   "towards": "x",
+   "value": -4.3
+  },
+  {
+   "what": "sleeve length",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    12,
+    0,
+    -20
+   ],
+   "towards": "z",
+   "value": 68
+  },
+  {
+   "what": "module bottom",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    52,
+    6.5,
+    -20
+   ],
+   "towards": "z",
+   "value": 80
+  },
+  {
+   "what": "guide bottom",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    51.5,
+    2.5,
+    -20
+   ],
+   "towards": "z",
+   "value": 83
+  },
+  {
+   "what": "module top",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    30,
+    6.5,
+    600
+   ],
+   "towards": "-z",
+   "value": 396
+  },
+  {
+   "what": "module width",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    100,
+    8.5,
+    200
+   ],
+   "towards": "-x",
+   "value": 60.5
+  },
+  {
+   "what": "column top",
+   "glb": "channel_right_plain.glb",
+   "from": [
+    4.2,
+    3.2,
+    600
+   ],
+   "towards": "-z",
+   "value": 246
+  },
+  {
+   "what": "module width, left",
+   "glb": "channel_left.glb",
+   "from": [
+    -100,
+    -8.5,
+    200
+   ],
+   "towards": "x",
+   "value": -60.5
+  },
+  {
+   "what": "plate bottom",
+   "glb": "carriage_right.glb",
+   "from": [
+    60,
+    -7,
+    -20
+   ],
+   "towards": "z",
+   "value": 82
+  },
+  {
+   "what": "bracket bottom",
+   "glb": "carriage_right.glb",
+   "from": [
+    110,
+    -4,
+    -50
+   ],
+   "towards": "z",
+   "value": -2
+  },
+  {
+   "what": "bracket edge",
+   "glb": "carriage_right_plain_1.glb",
+   "from": [
+    200,
+    -3.7,
+    30
+   ],
+   "towards": "-x",
+   "value": 144
+  },
+  {
+   "what": "stop disc length",
+   "glb": "stop_disc.glb",
+   "from": [
+    2.5,
+    0,
+    -20
+   ],
+   "towards": "z",
+   "value": 0
+  },
+  {
+   "what": "left rails of the channels",
+   "glb": "arm.glb",
+   "from": [
+    223,
+    300,
+    91.5
+   ],
+   "towards": "-x",
+   "value": 136.5
+  },
+  {
+   "what": "right rails of the channels",
+   "glb": "arm.glb",
+   "from": [
+    223,
+    300,
+    115.5
+   ],
+   "towards": "x",
+   "value": 309.5
+  },
+  {
+   "what": "cut-out low",
+   "glb": "arm.glb",
+   "from": [
+    120,
+    10,
+    -50
+   ],
+   "towards": "z",
+   "value": 47
+  },
+  {
+   "what": "cut-out high",
+   "glb": "arm.glb",
+   "from": [
+    223,
+    10,
+    -50
+   ],
+   "towards": "z",
+   "value": 59
+  },
+  {
+   "what": "spindle",
+   "glb": "arm.glb",
+   "from": [
+    135,
+    300,
+    0
+   ],
+   "towards": "z",
+   "value": 53.5
+  },
+  {
+   "what": "bar beside the channels",
+   "glb": "arm.glb",
+   "from": [
+    112,
+    300,
+    30
+   ],
+   "towards": "z",
+   "value": 84
+  },
+  {
+   "what": "bottom of the trough",
+   "glb": "arm.glb",
+   "from": [
+    67,
+    300,
+    -50
+   ],
+   "towards": "z",
+   "value": 14
+  },
+  {
+   "what": "stop discs of the 96-head",
+   "glb": "head96.glb",
+   "from": [
+    30.5,
+    28.5,
+    -50
+   ],
+   "towards": "z",
+   "value": -8
+  },
+  {
+   "what": "base of the 96-head",
+   "glb": "head96.glb",
+   "from": [
+    80,
+    -50,
+    50
+   ],
+   "towards": "y",
+   "value": -4
+  },
+  {
+   "what": "head top",
+   "glb": "head96.glb",
+   "from": [
+    80,
+    60,
+    600
+   ],
+   "towards": "-z",
+   "value": 390
+  }
+ ],
  "features": [
   {
    "what": "sleeve diameter",
@@ -129,7 +569,7 @@
   },
   {
    "what": "module depth",
-   "value": 17.7,
+   "value": 17.4,
    "unit": "mm",
    "source": "Two channels on the same side stand 2 x 8.98 mm apart, so a module is thinner than that",
    "label": "estimate",
@@ -349,7 +789,7 @@
    "what": "bracket edges",
    "value": [
     76,
-    146
+    144
    ],
    "unit": "mm",
    "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44; between the rails and the covers of the arm (PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm)",
@@ -400,6 +840,133 @@
    "unit": "mm",
    "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet): x_range of the arm",
    "label": "code"
+  },
+  {
+   "what": "axis of the channels",
+   "value": 223.0,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, x_arm.py, large_arm_reference_from_left",
+   "label": "code"
+  },
+  {
+   "what": "arm depth",
+   "value": 710,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm",
+   "label": "code"
+  },
+  {
+   "what": "front plate thickness",
+   "value": 20,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm",
+   "label": "code"
+  },
+  {
+   "what": "beams",
+   "value": [
+    [
+     0,
+     39,
+     84,
+     122
+    ],
+    [
+     0,
+     39,
+     5.5,
+     43.5
+    ],
+    [
+     92.5,
+     131,
+     84,
+     123
+    ],
+    [
+     315,
+     353.5,
+     84,
+     123
+    ]
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm: x from, to, z from, to",
+   "label": "code"
+  },
+  {
+   "what": "troughs",
+   "value": [
+    [
+     58.8,
+     76.3,
+     109
+    ],
+    [
+     370,
+     387.5,
+     84
+    ]
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm: x from, to, upper edge",
+   "label": "code"
+  },
+  {
+   "what": "cut-out",
+   "value": [
+    166,
+    300
+   ],
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=NF3KeT5V-JA (a used STARlet, its arm from the front) at 0:12, 0:44, 0:51, https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the bar beside it, 38.5 mm. PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm has 149 and 297",
+   "label": "measured",
+   "uncertainty": 8
+  },
+  {
+   "what": "cut-out low",
+   "value": 47,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=NF3KeT5V-JA (a used STARlet, its arm from the front) at 0:12, 0:44, 0:51; ruler: the bar beside it. PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm has a plate that goes down to 5 mm there; the photos show none",
+   "label": "measured",
+   "uncertainty": 4
+  },
+  {
+   "what": "cut-out high",
+   "value": 59,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=NF3KeT5V-JA (a used STARlet, its arm from the front) at 0:12, 0:44, 0:51; ruler: the bar beside it",
+   "label": "measured",
+   "uncertainty": 4
+  },
+  {
+   "what": "brass washers",
+   "value": [
+    152,
+    315
+   ],
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=NF3KeT5V-JA (a used STARlet, its arm from the front) at 0:12, 0:44, 0:51, https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the two slots of the plate, 311 mm apart",
+   "label": "measured",
+   "uncertainty": 8
+  },
+  {
+   "what": "head first shaft",
+   "value": [
+    30.5,
+    91.5
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, heads.py: 12 x 8 shafts, 9 mm apart, in the middle of 160 x 120 mm; the first one is at the back",
+   "label": "code"
+  },
+  {
+   "what": "head top",
+   "value": 390,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44 at 0:04; the housing is a little more than twice as high as wide. PyLabRobot's cookbook shows it as high as the channels",
+   "label": "estimate",
+   "uncertainty": 40
   }
  ],
  "motions": [
@@ -437,14 +1004,231 @@
    "label": "code"
   }
  ],
+ "solid_note": "Boxes in the frame of the part (see frames). A left channel and its carriage are the same, turned by half a turn: change the sign of x and y. With +4.49 in x and y they are pieces for Resource.solid_pieces, see src/plr_collisions/boxes.py",
  "solid": [
   {
-   "what": "sleeve with stop disc",
+   "what": "arm, front plate",
+   "frame": "arm",
+   "box": [
+    0,
+    -8,
+    47,
+    400.5,
+    20,
+    123
+   ]
+  },
+  {
+   "what": "arm, front plate, left foot",
+   "frame": "arm",
+   "box": [
+    0,
+    -8,
+    2,
+    88,
+    20,
+    47
+   ]
+  },
+  {
+   "what": "arm, front plate, right foot",
+   "frame": "arm",
+   "box": [
+    357,
+    0,
+    5,
+    400.5,
+    20,
+    47
+   ]
+  },
+  {
+   "what": "arm, left bars of the 96-head",
+   "frame": "arm",
+   "box": [
+    0,
+    0,
+    0,
+    39,
+    685,
+    127.5
+   ]
+  },
+  {
+   "what": "arm, left bar with rails",
+   "frame": "arm",
+   "box": [
+    92.5,
+    0,
+    84,
+    136.5,
+    685,
+    123
+   ]
+  },
+  {
+   "what": "arm, left trough with lamps",
+   "frame": "arm",
+   "box": [
+    58.8,
+    20,
+    14,
+    78.6,
+    685,
+    109
+   ]
+  },
+  {
+   "what": "arm, left spindle",
+   "frame": "arm",
+   "box": [
+    130.5,
+    20,
+    53.5,
+    139.5,
+    690,
+    62.5
+   ]
+  },
+  {
+   "what": "arm, right bar with rails",
+   "frame": "arm",
+   "box": [
+    309.5,
+    0,
+    84,
+    353.5,
+    685,
+    123
+   ]
+  },
+  {
+   "what": "arm, right trough with lamps",
+   "frame": "arm",
+   "box": [
+    367.7,
+    20,
+    5,
+    390,
+    685,
+    84
+   ]
+  },
+  {
+   "what": "arm, right spindle",
+   "frame": "arm",
+   "box": [
+    306.5,
+    20,
+    53.5,
+    315.5,
+    690,
+    62.5
+   ]
+  },
+  {
+   "what": "arm, back plate and what runs behind the deck",
+   "frame": "arm",
+   "box": [
+    1.5,
+    668,
+    -239,
+    402.7,
+    710,
+    123
+   ]
+  },
+  {
+   "what": "96-head",
+   "frame": "head96",
+   "box": [
+    -3,
+    -4,
+    -8,
+    175,
+    124,
+    390
+   ]
+  },
+  {
+   "what": "carriage, bracket with nut and motor",
+   "frame": "carriage",
+   "box": [
+    74,
+    -9,
+    -2,
+    144,
+    16,
+    82
+   ]
+  },
+  {
+   "what": "carriage, bronze plate and bearings",
+   "frame": "carriage",
+   "box": [
+    43.6,
+    -9,
+    82,
+    91.2,
+    9,
+    156
+   ]
+  },
+  {
+   "what": "carriage, motor for up and down",
+   "frame": "carriage",
+   "box": [
+    77,
+    -9,
+    134,
+    138,
+    9,
+    156
+   ]
+  },
+  {
+   "what": "carriage, electronics and belt",
+   "frame": "carriage",
+   "box": [
+    26.6,
+    -9,
+    155,
+    88,
+    9,
+    424
+   ]
+  },
+  {
+   "what": "carriage, flat cable",
+   "frame": "carriage",
+   "box": [
+    88,
+    -7,
+    70,
+    152,
+    7,
+    191
+   ]
+  },
+  {
+   "what": "stop disc",
+   "frame": "channel",
+   "box": [
+    -3.5,
+    -3.5,
+    -8,
+    3.5,
+    3.5,
+    0
+   ]
+  },
+  {
+   "what": "sleeve",
    "frame": "channel",
    "box": [
     -4.3,
     -4.3,
-    -8,
+    0,
     4.3,
     4.3,
     80
