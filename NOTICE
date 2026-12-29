@@ -19,6 +19,10 @@ PyLabRobot's 3D models of Hamilton parts (pull requests #1395 and #1400) — MIT
   - Sizes for src/plr_models/hamilton_carriers were measured in them: the wall in the middle of the
     60 mL trough, the foot and the ends of a carrier. No file of theirs is copied.
 
+PyLabRobot pull requests #1468 and #1470 (MOTION_PROFILES.md) — MIT License
+  - Speeds, accelerations and fixed times of a real STAR, fitted there to logged commands. The numbers stand in
+    src/plr_models/hamilton_star/spec.json and NOTES.md.
+
 steadyhand — Apache License 2.0
   - Collision checking from resource boxes, swept along each move (src/twin/collisions.py).
 
