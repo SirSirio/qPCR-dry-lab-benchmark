@@ -106,7 +106,7 @@ LANDMARKS: Dict[str, List[str]] = {
     "/frame.js": ["view.userData.roomEnvironment", "for (const prepare of preparers) prepare();", "renderer.render(view, cameraNow())"],
     "/live.js": ['kind: "moves"', "hiddenNames.add(name)"],
     "/device_tools.js": ['"dt-btn"', "`dt-panel mt-panel-"],
-    "/marks.js": ["export let halos", "export let showHalos", "export let gridLabels", "arms.push({ group, frame, outline, line, index", "floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
+    "/marks.js": ["export let halos", "export let showHalos", "export let gridLabels", "export function buildGridMarks", "position % grid.label_every === 0", "arms.push({ group, frame, outline, line, index", "floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
     "/tree.js": ['sidepanel.classList.toggle("collapsed", showing)'],
     "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

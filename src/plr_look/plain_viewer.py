@@ -19,6 +19,7 @@ from pylabrobot.resources import Resource
 from pylabrobot.visualizer3D import Viewer3D
 
 from src.plr_collisions.front import Addon, Front
+from src.plr_models import hamilton_carriers
 
 from .look import View, better_look
 
@@ -36,7 +37,8 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
     """Gives the page of this viewer the look of this folder. Returns the viewer.
 
     `dress` is called once for every robot in the room, now and when one comes later (a script that starts again brings a new one). It gives the
-    robot better shapes. Without it, `improve` of src/plr_models/hamilton_star is taken, if that folder is there.
+    robot better shapes. Without it, `improve` of src/plr_models/hamilton_star is taken if that folder is there, and else `dress` of
+    src/plr_models/hamilton_carriers. The level of the liquid in the troughs is always drawn.
     """
     if getattr(viewer, "_shows_star", False):
         return viewer
@@ -62,15 +64,13 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
     return viewer
 
 
-def _better_shapes() -> Optional[Callable[[STARDevice], object]]:
+def _better_shapes() -> Callable[[STARDevice], object]:
     if importlib.util.find_spec("src.plr_models.hamilton_star") is None:
-        return None
+        return hamilton_carriers.dress
     return importlib.import_module("src.plr_models.hamilton_star").improve
 
 
-def _dress_all(root: Resource, dress: Optional[Callable[[STARDevice], object]]) -> None:
-    if dress is None:
-        return
+def _dress_all(root: Resource, dress: Callable[[STARDevice], object]) -> None:
     done: List[weakref.ref] = []            # by identity: for PyLabRobot two new robots are equal
 
     def look_at(thing: Resource) -> None:
@@ -87,7 +87,7 @@ def _put_before(viewer: Viewer3D, front: List[Front]) -> None:
     look = better_look(numbers=True, menu=False, closed_panels=True, beside=PANELS, solid=True, hood=HOOD)
     addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root)}},
                   changes=look.changes)
-    before = Front(viewer, [addon])
+    before = Front(viewer, [hamilton_carriers.vessel_liquid(), addon])
     before.open(behind=viewer.fs_port)
     viewer.fs_port = before.port
     front.append(before)

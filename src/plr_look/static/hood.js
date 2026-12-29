@@ -8,6 +8,8 @@ import { modelMeshes } from "/drawn.js";
 import { world } from "/world.js";
 import { corners, cutAt } from "./cut_shape.js";
 
+const SHEET = /glaz|glass|acrylic|\.png$/i; // names of materials: the sheet, and the stickers on it, which are named after their pictures
+
 /** `models`: the names of the models with this window. `deep`: from where to where the sheet is, front to back, in mm of the model. `above`: the lower
  * edge of what is moved. `hinge`: how high the hinge is. `turn`: degrees, 90 is level to the front, more is up. */
 export function makeHood({ models, deep: [front, back], above, hinge, turn }) {
@@ -22,6 +24,7 @@ export function makeHood({ models, deep: [front, back], above, hinge, turn }) {
   };
 
   function open(mesh) {
+    if (!mesh.material.map && !SHEET.test(mesh.material.name)) return; // the posts of the frame reach into the same place, and stay
     const here = mesh.userData.at[0]; // from the file to mm of the model
     const inSheet = (points) => points.every(({ y, z }) => y > front && y < back && z > above);
     const triangles = corners(mesh.geometry, here);

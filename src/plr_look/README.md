@@ -4,7 +4,8 @@ An addition to the page of PyLabRobot's `visualizer3D`. No file of PyLabRobot is
 names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 
 **A page with one Hamilton STAR** needs one call, `show_star(viewer)` in `plain_viewer.py`, for any `Viewer3D`, before or after its `start()`. Who
-reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look without a change.
+reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look without a change. The call also gives the robot its better shapes
+(`src/plr_models/hamilton_star`, `hamilton_carriers`) and brings the script that draws the true level of the liquid.
 
 | File in `static/` | What it does |
 |---|---|
@@ -70,6 +71,8 @@ reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look with
 - **For one robot nothing is cut open.** The arm is solid, panes are clear glass, and one looks in under the arm from the front, with the eyes a
   little over the deck, as on the maker's photos of an open STARlet. The front window is folded up: shut, its black lower edge lies across the
   plates. Hinge and angle are an estimate from a photo.
+- **Letters are drawn by the processor** (`pencil` in `blocks.js`). Chrome lets the graphics card draw them, and on our Intel chip pieces of the numbers of
+  the rails were missing in 6 of 8 loads of the page. PyLabRobot's own page has this, too.
 - **What waits for its model is not shown** for up to 4 s, instead of a grey box that turns into a machine.
 - **After a reload** the page shows the same view and follows the same thing again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.

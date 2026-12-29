@@ -6,6 +6,7 @@ import * as THREE from "three";
 import * as drawn from "/drawn.js";
 import * as panel from "/panel.js";
 import { RESOURCE_COLORS, MOVING_PARTS } from "/constants.js";
+import { own } from "/drawn.js";
 import { invalidate } from "/frame.js";
 import { view, renderer } from "/renderer.js";
 import { onChange } from "/live.js";
@@ -21,7 +22,6 @@ const CHANNEL = 0x24272b; // a pipetting channel that waits for its model: the r
 const SLIM = 60; // mm
 const NAMED_FROM = 150; // mm: a thing that is smaller to any side gets no name
 const LOOK_INTO = 0.3; // how solid a selected block with something inside it is
-const LIFT = 1; // mm more over the deck for the numbers of its rails: they lie so close to it that parts of them were lost in it
 const WAIT_MS = 4000; // so long nothing is shown for a thing whose model is on its way; then its box, because the file may be missing
 const INK = "#5b6670";
 const LETTERS = 90; // mm, the largest height of a name
@@ -49,7 +49,7 @@ export function makeBlocks(settings) {
         line.visible = false;
         if (modelOf(index).mesh?.url) frame.visible = outline.visible = false; // a grey see-through frame, for the moment until the model is here
       }
-      for (const label of marks.gridLabels) label.position.z += LIFT;
+      drawRailNumbers();
       if (known.some(isWaiting)) setTimeout(invalidate, WAIT_MS + 100); // nothing may move then, and the viewer draws only when something does
       for (const name of names) name.leave();
       names = known.filter((entry) => entry.look === "block" && Math.min(...sizeOf(entry.model)) >= NAMED_FROM).flatMap((entry) => entry.instances.map((index) => nameOn(index, settings.names)));
@@ -64,6 +64,33 @@ export function makeBlocks(settings) {
     for (const entry of known) keep(entry);
     for (const name of names) name.follow();
   };
+}
+
+/** A canvas whose letters are drawn by the processor. Drawn by the graphics card, as Chrome does by itself, letters came out with pieces missing in
+ * most loads of the page (Intel UHD, Chrome 2026): "15" was "1:", "20" was "-0". */
+function pencil(width, height) {
+  const canvas = Object.assign(document.createElement("canvas"), { width, height });
+  return canvas.getContext("2d", { willReadFrequently: true });
+}
+
+/** The numbers of the rails, drawn once more, sharper, and whole. The viewer has made them in this order. */
+function drawRailNumbers() {
+  const texts = world.names.flatMap((_, index) => {
+    const { grid } = modelOf(index);
+    return Array.from({ length: grid?.count ?? 0 }, (_, k) => k + 1).filter((k) => k === 1 || k % grid.label_every === 0).map(String);
+  });
+  if (texts.length !== marks.gridLabels.length) return; // another version of the viewer: then its own stay
+  marks.gridLabels.forEach(({ material }, k) => {
+    const pen = pencil(256, 128);
+    Object.assign(pen, { font: "bold 76px ui-monospace, Menlo, monospace", fillStyle: "#3d4a52", textAlign: "center", textBaseline: "middle" });
+    pen.fillText(texts[k], 128, 68);
+    const map = new THREE.CanvasTexture(pen.canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = renderer.getMaxAnisotropy?.() ?? 8; // they lie flat, and one sees them from low down
+    material.map.dispose();
+    material.map = map;
+    own(marks.buildGridMarks, map); // the viewer lets it go with its label
+  });
 }
 
 const isWaiting = (entry) => !!entry.model.mesh?.url && !entry.modelDrawn && performance.now() - entry.since < WAIT_MS;
@@ -103,7 +130,7 @@ function keep(entry) {
     edges.material.needsUpdate = true;
   }
   if (shutIn) for (const part of [mesh, ...overlays]) part.visible = false;
-  else if (!mesh.visible && entry.detailVisible) for (const part of [mesh, ...overlays]) part.visible = !part.userData.planOnly;
+  else if (!mesh.visible && entry.detailVisible) for (const part of [mesh, ...overlays]) part.visible = !part.userData.planOnly && (part === mesh || !entry.model.mesh?.whole); // `whole`: see src/plr_models/hamilton_carriers
   // A model that is too small in the picture is drawn as its box. In a new scene, and from straight above, the viewer hides that box again: then
   // neither is there, and a full rack of tips looks empty from the first plate that is brought in.
   if (entry.modelDrawn && entry.standsIn && !mesh.material.visible) mesh.material.visible = true;
@@ -207,8 +234,8 @@ const pictures = new Map(); // a text -> its picture and how wide it is for its 
 
 function picture(text) {
   if (pictures.has(text)) return pictures.get(text);
-  const canvas = document.createElement("canvas");
-  const pen = canvas.getContext("2d");
+  const pen = pencil(1, 1);
+  const { canvas } = pen;
   const font = "600 88px 'Segoe UI', system-ui, sans-serif";
   pen.font = font;
   canvas.width = Math.ceil(pen.measureText(text).width) + 16;

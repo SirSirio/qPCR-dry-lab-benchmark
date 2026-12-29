@@ -75,7 +75,8 @@ async def test_the_panel_of_the_twin_and_the_look_share_one_page():
     overlay.start()
     try:
         page = await get(overlay.port)
-        assert '/twin/overlay.js"' in page and '/plr_look/plr_look.js"' in page
+        assert '/twin/overlay.js"' in page and '/plr_look/plr_look.js"' in page and '/hamilton_liquid/hamilton_liquid.js"' in page
+        assert "heightOf" in await get(overlay.port, "/hamilton_liquid/level.js")
         settings = json.loads(await get(overlay.port, "/plr_look/settings.json"))
         assert settings["numbers"] and settings["solid"] and "#twin-workflow" in settings["beside"] and not settings["menu"]
     finally:
