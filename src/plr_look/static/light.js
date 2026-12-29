@@ -18,8 +18,9 @@ const FROM_BEHIND = 0.9; // for the sides that the lamp does not reach
 const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
 const AT_CAMERA = 1.2;
 const SHADOW_PIXELS = 2048;
+const FINE = 4096; // for one robot, which fills the picture
 const MOST = 0.006; // of the depth that the lamp sees: some 20 mm
-const STEP = 2; // points of the shadow picture from one sample to the next; the soft edge is about 11 mm wide for one robot
+const STEP = 3; // points of the shadow picture from one sample to the next; the soft edge is about 11 mm wide for one robot
 const STILL_MS = 500;
 const TOO_SLOW_MS = 19.5;
 const POINTS = [0.85, 0.75, 0.65]; // of one pixel of the page, for a slow computer on the viewer's three steps of quality
@@ -52,16 +53,16 @@ function studio() {
  * Such a wall also goes far towards the lamp within the width of the edge, and would throw a shadow on itself: fine lines all over it. So each sample
  * is compared with the depth that the wall itself has at that place (`slope`), and with half a point of it to spare.
  */
-const softEdge = Fn(({ depthTexture, shadowCoord }) => {
+const softEdge = (points) => Fn(({ depthTexture, shadowCoord }) => {
   const [a, b] = [dFdx(shadowCoord.xyz), dFdy(shadowCoord.xyz)];
   const area = a.x.mul(b.y).sub(a.y.mul(b.x));
   const flat = abs(area).lessThan(1e-12); // seen exactly from the edge
   const slope = select(flat, vec2(0), vec2(b.y.mul(a.z).sub(a.y.mul(b.z)), a.x.mul(b.z).sub(b.x.mul(a.z))).div(select(flat, 1, area)));
-  const spare = min(abs(slope.x).add(abs(slope.y)).mul(1 / SHADOW_PIXELS), MOST);
+  const spare = min(abs(slope.x).add(abs(slope.y)).mul(1 / points), MOST);
   const parts = [];
   for (let x = -2; x <= 2; x++)
     for (let y = -2; y <= 2; y++) {
-      const aside = vec2((x * STEP) / SHADOW_PIXELS, (y * STEP) / SHADOW_PIXELS);
+      const aside = vec2((x * STEP) / points, (y * STEP) / points);
       const depth = shadowCoord.z.add(clamp(slope.dot(aside), -MOST, MOST)).sub(spare);
       parts.push(texture(depthTexture, shadowCoord.xy.add(aside)).compare(depth).mul(((3 - Math.abs(x)) * (3 - Math.abs(y))) / 81));
     }
@@ -94,7 +95,10 @@ export function makeLight({ solid = false } = {}) {
   const lamp = new THREE.DirectionalLight(0xfffdf8, LAMP);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(SHADOW_PIXELS, SHADOW_PIXELS);
-  if (solid) lamp.shadow.filterNode = softEdge;
+  if (solid) {
+    lamp.shadow.mapSize.set(FINE, FINE);
+    lamp.shadow.filterNode = softEdge(FINE);
+  }
   lamp.shadow.autoUpdate = false; // only when something has moved: turning the view then costs nothing
   // Not a second lamp: flat lids would mirror it and turn white when one looks against it. This kind of light is never mirrored.
   const second = new THREE.HemisphereLight(0xf4f8ff, 0x000000, FROM_BEHIND);
@@ -177,7 +181,7 @@ function reach(lamp) {
   const camera = lamp.shadow.camera;
   Object.assign(camera, { left: -ball.radius, right: ball.radius, top: ball.radius, bottom: -ball.radius, near: ball.radius * 0.5, far: ball.radius * 3.5 });
   camera.updateProjectionMatrix();
-  const pixel = (2 * ball.radius) / SHADOW_PIXELS; // mm
+  const pixel = (2 * ball.radius) / lamp.shadow.mapSize.x; // mm
   lamp.shadow.normalBias = pixel * 1.5;
   lamp.shadow.bias = -0.0004;
 }

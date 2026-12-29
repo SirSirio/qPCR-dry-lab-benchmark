@@ -23,6 +23,7 @@ script of `my_experiments`: `star.cmd` in the main folder of the repository.
 | `follow.js`, `chase.js`, `mark.js` | The camera goes along with a plate or the arm; its soft movement; the colour of the plate that is followed |
 | `side_panel.js` | The Facility Tree starts closed |
 | `numbers.js`, `spread.js` | The numbers of the pipetting channels, and the arithmetic that keeps them apart and in order |
+| `before_it.js` | Whether the arm stands before a channel: then its number goes to the tip, or away |
 | `volumes.js` | A small sign with the volume at the front of a trough |
 | `soon.js` | Reads the models of the arm and the channels before Play; PyLabRobot makes them only in `setup()` |
 | `solid_arm.js`, `hood.js`, `cut_shape.js` | For one robot: the arm is solid, and its front window is folded up |
@@ -76,6 +77,12 @@ script of `my_experiments`: `star.cmd` in the main folder of the repository.
   plates. Hinge and angle are an estimate from a photo.
 - **Letters are drawn by the processor** (`pencil` in `blocks.js`). Chrome lets the graphics card draw them, and on our Intel chip pieces of the numbers of
   the rails were missing in 6 of 8 loads of the page. PyLabRobot's own page has this, too.
+- **Findings of a collision check** go to the page with `show_findings(viewer, findings)` (`findings.py`): a panel in plain words, the two things marked in the
+  picture, and "Look at it". It takes the `Finding` of `src/plr_collisions`; `show_findings(viewer, [])` takes all away.
+- **The deck is asked again for its model at each new scene.** PyLabRobot changes it in `setup()` (the belt of the loader in place of a cover), but its viewer keeps
+  the first answer.
+- **Shadows of one robot** have a picture of 4096 points and 25 samples close together, each compared with the slope of the wall itself (`softEdge` in
+  `light.js`). With the 17 samples of three.js, 6 points apart, walls that the light only grazes had slanted streaks.
 - **Nobody looks into a vessel from above:** there is the arm, and it is not cut open. So the views "Into the trough" and "Into the plate" have their camera close
   under the arm, before the labware, where one sees the level also while the channels work.
 - **What waits for its model is not shown** for up to 20 s, instead of a grey box that turns into a machine.

@@ -161,7 +161,7 @@ function levelOf({ tags }, seen) {
     return !isBehindTheArm(spot.set(sx / 2, sy / 2, level).applyMatrix4(world.matrices[index]));
   }).length * 2 > some.length;
   if (isSeen(ON_THE_TUBE)) return ON_THE_TUBE;
-  return isSeen(ON_THE_TIP) ? ON_THE_TIP : null;
+  return some.length && some.every((k) => hasTip(tags[k].index)) && isSeen(ON_THE_TIP) ? ON_THE_TIP : null;
 }
 
 /** From the tube to the tip and back in a short glide. */

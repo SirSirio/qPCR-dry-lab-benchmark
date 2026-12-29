@@ -148,6 +148,8 @@ async def test_the_files_of_the_arm_can_be_read_before_the_setup():
         await star.setup()
         after = {model["mesh"]["url"] for model in viewer._scene_message(rebuild=True)["models"] if model.get("mesh")}
         assert len(after - before) > 10 and after - before <= soon
+        models = {model.get("model") for model in viewer._scene_message()["models"]}
+        assert star.deck.model == "starlet_autoload_tray_belt_frame" and star.deck.model in models, "the belt of the loader, and no longer the cover over it"
     finally:
         await viewer.stop()
 
@@ -281,7 +283,7 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
                 for channel, a, b in zip(channels, starts, ends):
                     channel.location = Coordinate(*(getattr(a, k) + (getattr(b, k) - getattr(a, k)) * step / 5 for k in "xyz"))
                 seen = await chrome.ask(READ)
-                if step < 3 and seen["read"] == "":
+                if step < 5 and seen["read"] == "":
                     continue                # up there the arm stands before the channels, and what one does not see has no number
                 assert seen["read"] == "01234567" and seen["signs"] == ["12.34 mL"], (step, seen)
                 assert seen["apart"] >= (-1 if seen["printed"] else 0) and seen["off"] < 1 and seen["onTop"] and not seen["balls"], (step, seen)

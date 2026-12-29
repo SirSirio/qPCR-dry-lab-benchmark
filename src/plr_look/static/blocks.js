@@ -81,7 +81,8 @@ function pencil(width, height) {
 function drawRailNumbers() {
   const texts = world.names.flatMap((_, index) => {
     const { grid } = modelOf(index);
-    const [ink, edge] = modelOf(index).category === "deck" ? [DARK, LIGHT] : [LIGHT, DARK];
+    const onSteel = modelOf(index).category === "deck" && !String(modelOf(index).model).includes("belt"); // with a loader its black belt is there
+    const [ink, edge] = onSteel ? [DARK, LIGHT] : [LIGHT, DARK];
     return Array.from({ length: grid?.count ?? 0 }, (_, k) => k + 1).filter((k) => k === 1 || k % grid.label_every === 0).map((k) => ({ text: String(k), ink, edge }));
   });
   if (texts.length !== marks.gridLabels.length) return; // another version of the viewer: then its own stay
@@ -89,7 +90,7 @@ function drawRailNumbers() {
     const pen = pencil(256, 128);
     Object.assign(pen, { font: "bold 76px ui-monospace, Menlo, monospace", fillStyle: texts[k].ink, textAlign: "center", textBaseline: "middle" });
     // The steel under them is white or black, as the light falls on it: so dark figures have a light edge, and light ones a dark one.
-    Object.assign(pen, { lineWidth: 16, lineJoin: "round", strokeStyle: texts[k].edge });
+    Object.assign(pen, { lineWidth: 12, lineJoin: "round", strokeStyle: texts[k].edge });
     pen.strokeText(texts[k].text, 128, 68);
     pen.fillText(texts[k].text, 128, 68);
     const map = new THREE.CanvasTexture(pen.canvas);

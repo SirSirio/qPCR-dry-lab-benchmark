@@ -37,7 +37,8 @@ AT_THE_DECK = (-0.56, -1, 0.285)
 UNDER_THE_ARM = 334.7 - 22  # mm over the deck's own corner: the underside of the arm, and room for the camera
 OPENING = 42            # degrees, for a camera so near
 # Files of PyLabRobot for what comes in setup(): the gripper, the loader and its tray.
-THEIR_PARTS = ("hamilton_star_iswap_*.glb", "iswap_*.glb", "hamilton_star_autoload_sled.glb", "hamilton_starlet_autoload_loading_tray.glb")
+THEIR_PARTS = ("hamilton_star_iswap_*.glb", "iswap_*.glb", "hamilton_star_autoload_sled.glb", "hamilton_starlet_autoload_loading_tray.glb",
+               "starlet_autoload_tray_belt_frame.glb")
 ABOVE_DECK = 300        # mm over the deck that belong to the picture: the tips, and the lower half of the channels while they are up
 # The front window: in PyLabRobot's model a sheet of 14 mm that begins 324 mm above the table. Hinge and angle are an estimate from the photo of the open
 # STARlet in the maker's brochure. The STARlet has a window of its own that is folded up already, see src/plr_models/hamilton_frame.
@@ -57,6 +58,7 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
     viewer._shows_star = True
     viewer._findings = Findings()           # filled by show_findings, see findings.py
     _dress_all(viewer.root, dress or _better_shapes())
+    _look_again(viewer)
     front: List[Front] = []
     start_files, stop = viewer._start_file_server, viewer.stop
 
@@ -75,6 +77,21 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
     else:
         viewer._start_file_server = start_with_front
     return viewer
+
+
+def _look_again(viewer: Viewer3D) -> None:
+    """PyLabRobot's viewer asks each thing once what it is and keeps the answer. But the deck of a STAR becomes another one in `setup()`: then it knows
+    that it has a loader, and has the belt of it at its front, and no cover. So before each new scene we take back the answers that are no longer true."""
+    scene_message = viewer._scene_message
+
+    def with_what_is_true(*arguments, **more):
+        for thing in [viewer.root, *viewer.root.get_all_children()]:
+            known = viewer._known_models.get(thing.name)
+            if known is not None and known.get("model") != getattr(thing, "model", None):
+                del viewer._known_models[thing.name]
+        return scene_message(*arguments, **more)
+
+    viewer._scene_message = with_what_is_true
 
 
 def _better_shapes() -> Callable[[STARDevice], object]:
