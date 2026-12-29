@@ -25,7 +25,7 @@ const post = (path, body) => ask(path, {}, { method: "POST", headers: { "Content
 export const lastPlan = () => ask("plan");
 export const plan = (choices, signal) => ask("plan", { ...choices, ladders: choices.ladders.join(",") }, { signal });
 export const run = () => ask("run.json");
-export const start = (choices) => post("start", choices);
+export const start = (choices, theme) => post("start", { choices, theme });
 export const stop = () => post("stop", {});
 export const newRack = (slot) => post("new_rack", { slot });
 export const oldRack = (slot) => post("old_rack", { slot });

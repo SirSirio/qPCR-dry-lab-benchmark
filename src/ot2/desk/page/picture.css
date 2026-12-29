@@ -1,92 +1,100 @@
 /* What is drawn: the racks, the gel, the tips. Six strips = three racks, blue, green and brown, each with a dark and a light strip:
-   told apart also by people who see red and green alike (least distance 8 in OKLab for protan and deutan), and every sample has its number. */
+   told apart also by people who see red and green alike (least distance 8 in OKLab for protan and deutan), and every sample has its number.
+   The same colours are in the 3D view (page-wishes.md). A ladder is told by its place, its narrow well and its L, not by its colour alone. */
 :root {
-  --s1: #174a8b; --s2: #3f87cc; --s3: #11695a; --s4: #2f8f76; --s5: #7a3b1f; --s6: #bb7d37; --ladder: #3a4654; --ladder_1: #f78d1e; --ladder_2: #3f7d12; --buffer: #26327a;
-  --rack-1: #f7c6d2; --rack-2: #f1afc0; --slope: #e99cb1; --engraved: #7a2743; --hole: #c26683; --plastic: #ffffffa8; --lip: #ffffffd0;
-  --stand-1: #2ba4cd; --stand-2: #0f7da4; --stand-edge: #8fdcf5; --stand-floor: #0b6a8d; --agar-1: #eef9fe; --agar-2: #d3ebf6; --agar-3: #b9dcec; --agar-side: #7fb9d2; --agar-edge: #ffffff; --pit: #8ab8cc; --pit-line: #5d93ab;
-  --number: #12283a; --no-number: #557f95; --running: #4d8199; --shadow: #2b4a63;
-  --slot: #d9e0e8; --slot-name: #a4b1bf; --tip-rack: #28313b; --tip-free: #b5c0cc; --tip-now: #58a6f5; --trash: #3b454f;
+  --s1: #174a8b; --s2: #3f87cc; --s3: #11695a; --s4: #2f8f76; --s5: #7a3b1f; --s6: #bb7d37; --ladder_1: #f78d1e; --ladder_2: #3f7d12; --buffer: #26327a;
+  --rack-1: #f8cdd7; --rack-2: #f0b2c1; --slope-1: #eba9ba; --slope-2: #e08ea5; --engraved: #6d1f39; --hole: #b65a77; --plastic: #ffffffb0; --lip-of-tube: #ffffffe0;
+  --stand-1: #4cbbe0; --stand-2: #1f97c0; --stand-3: #0d7299; --lower: #0b6b90; --in-shade: #075574; --in-light: #2f9fc4; --groove: #06465f; --floor-1: #0a5c7e; --floor-2: #1580a5;
+  --agar-1: #f1fafe; --agar-2: #d5edf7; --agar-3: #b4dbec; --agar-side: #6fb4d0; --agar-shadow: #043248; --agar-glow: #ffffff; --light: #ffffff; --pit-1: #6f9fb5; --pit-2: #a9cddd; --lip: #ffffff;
+  --label: #0f2738; --no-label: #3b6a82; --running: #2a5a70; --shadow: #1d3a52;
+  --slot: #d5dde6; --slot-name: #505f6f; --tip-rack: #2c3640; --tip-free: #c2ccd6; --tip-now: #4d9ff2; --trash: #3b454f;
 }
 [data-theme="dark"] {
-  --s1: #5c96e6; --s2: #a6cbf4; --s3: #35a386; --s4: #8edac2; --s5: #cd8450; --s6: #efc592; --ladder: #c2ced9; --buffer: #8b9af0;
-  --rack-1: #75374b; --rack-2: #642d40; --slope: #552435; --engraved: #f5c4d2; --hole: #3a1623; --plastic: #ffffff26; --lip: #ffffff55;
-  --stand-1: #14708f; --stand-2: #0b526d; --stand-edge: #3f9dbd; --stand-floor: #083f54; --agar-1: #27495a; --agar-2: #1c3b4b; --agar-3: #14303f; --agar-side: #0b202b; --agar-edge: #6fa3b8; --pit: #0f2530; --pit-line: #5c8ca0;
-  --number: #e2f0f7; --no-number: #7fa3b3; --running: #7db0c5; --shadow: #000;
-  --slot: #1b252f; --slot-name: #465666; --tip-rack: #0a0f14; --tip-free: #7d8a97; --trash: #0a0f14;
+  --s1: #5c96e6; --s2: #a6cbf4; --s3: #35a386; --s4: #8edac2; --s5: #cd8450; --s6: #efc592; --ladder_1: #ffae42; --ladder_2: #69a82a; --buffer: #8b9af0;
+  --rack-1: #7b3a4f; --rack-2: #652d41; --slope-1: #5b2839; --slope-2: #471d2c; --engraved: #f7ccd8; --hole: #2f1019; --plastic: #ffffff24; --lip-of-tube: #ffffff66;
+  --stand-1: #1f86a8; --stand-2: #10607f; --stand-3: #0a4259; --lower: #083a4e; --in-shade: #04222f; --in-light: #176a87; --groove: #031a24; --floor-1: #06303f; --floor-2: #0c4a60;
+  --agar-1: #2b5061; --agar-2: #1e4051; --agar-3: #15313f; --agar-side: #0c232e; --agar-shadow: #000000; --agar-glow: #7fb8cf; --light: #c9ecfa; --pit-1: #071a23; --pit-2: #16323f; --lip: #6fa3b8;
+  --label: #eaf5fa; --no-label: #b9d4e0; --running: #a3c9d9; --shadow: #000;
+  --slot: #1d2731; --slot-name: #93a5b6; --tip-rack: #0a0f14; --tip-free: #8794a1; --trash: #0a0f14;
 }
-.s1 { --dye: var(--s1); } .s2 { --dye: var(--s2); } .s3 { --dye: var(--s3); } .s4 { --dye: var(--s4); } .s5 { --dye: var(--s5); } .s6 { --dye: var(--s6); }
-:where(stop:not([stop-color])) { stop-color: var(--dye); }
-.agar-1 { stop-color: var(--agar-1); } .agar-2 { stop-color: var(--agar-2); } .agar-3 { stop-color: var(--agar-3); } .stand-1 { stop-color: var(--stand-1); } .stand-2 { stop-color: var(--stand-2); } .rack-1 { stop-color: var(--rack-1); } .rack-2 { stop-color: var(--rack-2); }
-.shadow { flood-color: var(--shadow); flood-opacity: .28; }
+.s1 { --dye: var(--s1); } .s2 { --dye: var(--s2); } .s3 { --dye: var(--s3); } .s4 { --dye: var(--s4); } .s5 { --dye: var(--s5); } .s6 { --dye: var(--s6); } .ladder_1 { --dye: var(--ladder_1); } .ladder_2 { --dye: var(--ladder_2); }
+stop:is(.s1, .s2, .s3, .s4, .s5, .s6, .ladder_1, .ladder_2) { stop-color: var(--dye); }
+.agar-1 { stop-color: var(--agar-1); } .agar-2 { stop-color: var(--agar-2); } .agar-3 { stop-color: var(--agar-3); } .stand-1 { stop-color: var(--stand-1); } .stand-2 { stop-color: var(--stand-2); } .stand-3 { stop-color: var(--stand-3); }
+.floor-1 { stop-color: var(--floor-1); } .floor-2 { stop-color: var(--floor-2); } .rack-1 { stop-color: var(--rack-1); } .rack-2 { stop-color: var(--rack-2); } .slope-1 { stop-color: var(--slope-1); } .slope-2 { stop-color: var(--slope-2); }
+.pit-1 { stop-color: var(--pit-1); } .pit-2 { stop-color: var(--pit-2); } .light { stop-color: var(--light); }
+.shadow { flood-color: var(--shadow); } .near { flood-opacity: .28; } .far { flood-opacity: .2; }
 #picture text, #deck-map text { font-weight: 600; text-anchor: middle; user-select: none; }
-#picture .end { text-anchor: end; }
 
 /* racks and tubes */
-.slope { fill: var(--slope); } .engraved { fill: var(--engraved); } .hole { fill: var(--hole); opacity: .5; }
+.engraved { fill: var(--engraved); } .hole { fill: var(--hole); opacity: .5; } .rack-edge { fill: none; stroke: #fff; stroke-width: .35; opacity: .45; }
+[data-theme="dark"] .rack-edge { opacity: .12; }
 .plastic { fill: var(--plastic); opacity: 0; transition: opacity .25s; }
 .tube { opacity: 0; transition: opacity .25s; outline: none; }
 .there > .plastic, .there > .tube { opacity: 1; }
-.rim { fill: var(--lip); } .liquid { fill: var(--dye); } .liquid.buffer { fill: var(--buffer); } .liquid.ladder_1, .liquid.ladder_2 { fill: var(--ladder); } .eye { fill: var(--lip); }
-.in-tube { fill: #fff; pointer-events: none; }
-.s2 .in-tube, .s4 .in-tube, .s6 .in-tube { fill: #0c1a28; }
-[data-theme="dark"] .in-tube { fill: #0c1a28; }
-#picture .big-tube:not(.there) .engraved { opacity: .6; font-weight: 400; }
-#picture .strip:not(.there) { cursor: pointer; } #picture .strip:not(.there):hover .plastic { opacity: .6; }
+.rim { fill: var(--lip-of-tube); } .liquid { fill: var(--dye); } .liquid.buffer { fill: var(--buffer); } .glint { fill: none; stroke: #fff; stroke-width: .5; stroke-linecap: round; opacity: .32; pointer-events: none; }
+.in-tube { fill: #fff; pointer-events: none; letter-spacing: -.03em; }
+.s2 .in-tube, .s4 .in-tube, .s6 .in-tube, [data-theme="dark"] .in-tube { fill: #0a1622; }
+#picture .big-tube:not(.there) .engraved { font-weight: 400; }
+#picture .strip:not(.there) { cursor: pointer; } #picture .strip:not(.there):hover .plastic { opacity: .75; }
+body[data-view="run"] #picture .strip { cursor: default; }
 
-/* the gel */
-.stand-edge { fill: none; stroke: var(--stand-edge); stroke-width: .35; opacity: .8; } .stand-floor { fill: var(--stand-floor); }
-.agar-side { fill: var(--agar-side); } .agar-edge { fill: none; stroke: var(--agar-edge); stroke-width: .4; opacity: .85; }
-#picture .on-stand { fill: #f2fbff; text-anchor: start; } #picture .on-stand.end { text-anchor: end; }
-.running { fill: none; stroke: var(--running); stroke-width: .5; stroke-linecap: round; stroke-linejoin: round; } #picture .running text { fill: var(--running); stroke: none; text-anchor: start; font-weight: 400; }
-.pit { fill: var(--pit); stroke: var(--pit-line); stroke-width: .18; }
-.dye { fill: var(--dye); opacity: 0; transition: opacity .3s; } .smear { opacity: 0; transition: opacity .7s; }
-.hand { fill: transparent; } .well { outline: none; }
-#picture .label { fill: var(--no-number); font-weight: 400; opacity: .75; transition: fill .3s, opacity .3s; pointer-events: none; }
-.well.there .dye, .well.there .smear, .ladder-well.ladder_1 .dye, .ladder-well.ladder_2 .dye { opacity: 1; }
-#picture .well.there .label { fill: var(--number); font-weight: 650; opacity: 1; }
-.rung { display: none; } .ladder_1 .rung, .ladder_2 .rung { display: inline; }
-.ladder-well { --dye: var(--ladder); } .ladder-well.ladder_1 .rung { fill: var(--ladder); } .ladder-well.ladder_2 .rung { fill: none; stroke: var(--ladder); stroke-width: .28; }
-.well.coming .dye, .well.coming .smear { opacity: 0; } #picture .well.coming .label { opacity: .4; }
+/* the stand of the gel: light from the left at the back */
+.stand-rim { fill: none; stroke-width: .55; } .lower { fill: var(--lower); opacity: .34; } .in-shade { fill: var(--in-shade); } .in-light { fill: var(--in-light); } .groove { fill: var(--groove); opacity: .5; } .floor { fill: var(--floor-1); }
+#picture .on-stand { fill: #f4fcff; text-anchor: start; }
+/* the slab */
+.agar-shadow { fill: var(--agar-shadow); opacity: .55; } .agar-side { fill: var(--agar-side); } .agar-glow { fill: none; stroke: var(--agar-glow); stroke-width: 1.8; opacity: .55; } .agar-edge { fill: none; stroke-width: .45; } .agar-front { stroke: var(--light); stroke-width: .3; opacity: .6; }
+[data-theme="dark"] .stand-rim, [data-theme="dark"] .agar-edge { opacity: .45; } [data-theme="dark"] .lip { opacity: .5; }
+[data-theme="dark"] .agar-glow { opacity: .22; } [data-theme="dark"] .gloss { opacity: .16; }
+.running { fill: none; stroke: var(--running); stroke-width: .45; stroke-linecap: round; stroke-linejoin: round; } #picture .running text { fill: var(--running); stroke: none; text-anchor: start; font-weight: 400; } .playing .running { opacity: 0; }
+/* wells and the dye in them */
+.white { stop-color: #fff; } .lip { fill: var(--lip); opacity: .95; } .depth { fill: none; stroke: #04141f; stroke-width: .36; stroke-linecap: round; opacity: .34; pointer-events: none; } .hand { fill: transparent; } .well { outline: none; }
+.dye { fill: var(--dye); opacity: 0; transition: opacity .3s; } .well-lane { fill: var(--dye); opacity: 0; transition: opacity .8s; }
+.there > .dye, .well-lane.there { opacity: 1; } 
+#picture .label { fill: var(--no-label); font-weight: 400; text-anchor: end; letter-spacing: -.02em; transition: fill .3s, opacity .3s; pointer-events: none; }
+#picture .there > .label { fill: var(--label); font-weight: 600; }
+.coming > .dye, .well-lane.coming { opacity: 0; } #picture .coming > .label { opacity: .5; }
 .drop { fill: var(--dye); pointer-events: none; }
-.arrives { animation: arrives .5s cubic-bezier(.2, .7, .3, 1); } @keyframes arrives { from { opacity: 0; transform: translateX(14px); } }
+.arrives { animation: arrives .5s cubic-bezier(.2, .7, .3, 1); } @keyframes arrives { from { opacity: 0; transform: translateX(40px); } }
 
 /* the choice at the ladder well */
-.at-well { position: absolute; transform: translateY(-50%); display: flex; align-items: center; color: var(--ink); font-size: clamp(13px, var(--h) / 66, 19px); }
-.at-well b { margin-right: .5em; font-weight: 600; color: var(--number); }
-.at-well label { position: relative; display: grid; place-items: center; min-width: 2.1em; height: 44px; cursor: pointer; }
+#ladders { position: absolute; inset: 0; pointer-events: none; }
+.at-well { position: absolute; transform: translateY(-50%); display: flex; align-items: center; pointer-events: auto; font-size: clamp(12.5px, calc(var(--mm) * 3.1), 18px); }
+.at-well b { margin-right: .5em; font-weight: 600; color: var(--label); }
+.at-well label { position: relative; display: grid; place-items: center; min-width: 2.15em; height: 2.6em; cursor: pointer; }
 .at-well input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.at-well span { display: grid; place-items: center; width: 100%; height: 1.85em; font-weight: 600; background: color-mix(in srgb, var(--agar-1) 82%, transparent); color: var(--number); box-shadow: 0 0 0 1px var(--pit-line); transition: background-color .15s; }
-.at-well label:first-of-type span { border-radius: 12px 0 0 12px; } .at-well label:last-of-type span { border-radius: 0 12px 12px 0; }
-.at-well label:hover span { background: var(--agar-1); } .at-well input:checked + span { background: var(--ladder); color: var(--agar-1); } .at-well input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 2px; z-index: 1; }
-@media (max-width: 1440px) { .at-well b { display: none; } }
-@media (pointer: coarse) { .at-well label { min-width: 38px; } }
-.ordered .at-well { visibility: hidden; }
+.at-well span { display: grid; place-items: center; width: 100%; height: 1.75em; font-weight: 600; line-height: 1; background: color-mix(in srgb, var(--agar-1) 88%, transparent); color: var(--label); box-shadow: 0 0 0 1px var(--agar-side); transition: background-color .15s; }
+.at-well label:first-of-type span { border-radius: 1em 0 0 1em; } .at-well label:last-of-type span { border-radius: 0 1em 1em 0; }
+.at-well label:hover span { background: var(--pick); }
+.at-well input:checked + span { background: var(--soft); color: var(--sheet); } .at-well .ladder_1 input:checked + span { background: var(--ladder_1); color: #1d1204; } .at-well .ladder_2 input:checked + span { background: var(--ladder_2); color: #fff; }
+[data-theme="dark"] .at-well .ladder_2 input:checked + span { color: #0b1604; }
+.at-well input:focus-visible + span { outline: 3px solid var(--main); outline-offset: 2px; z-index: 1; }
+:is(.ordered, [data-view="run"]) .at-well { visibility: hidden; }
+@media (pointer: coarse) { .at-well label { min-width: 38px; height: 44px; } }
 
 /* pointing */
-.pointing .there .tube, .pointing .well.there { opacity: .32; } .pointing .hot.tube, .pointing .hot.well { opacity: 1; }
-.hot .rim { fill: var(--ink); } .hot .smear { opacity: 1 !important; } .hot .pit { stroke: var(--ink); stroke-width: .7; }
-#link { fill: none; stroke: var(--ink); stroke-width: .6; stroke-linecap: round; pointer-events: none; }
+.pointing .there > .tube, .pointing :is(.well, .well-lane).there { opacity: .3; } .pointing .there > .hot.tube, .pointing :is(.well, .well-lane).hot { opacity: 1; }
+.hot .rim { fill: var(--ink); } .hot .lip { fill: var(--ink); opacity: 1; } #picture .hot > .label { font-weight: 700; }
+#link { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
 
-/* the order of loading */
-.playing .well:not(.in) .dye, .playing .well:not(.in) .smear, .playing .ladder-well:not(.in) .dye { opacity: 0; } #picture.playing .well:not(.in) .label { opacity: .38; font-weight: 400; } .playing .ladder-well:not(.in) .rung { opacity: .15; }
-.playing .tube.out .liquid { opacity: .22; } .playing .tube.out .in-tube { fill: var(--engraved); } .playing [data-buffer]:not(.in) .liquid { opacity: 0; }
+/* the order of loading, and a run */
+.playing .there:not(.in) > .dye, .playing .well-lane:not(.in) { opacity: 0; } #picture.playing .there:not(.in) > .label { fill: var(--no-label); font-weight: 400; }
+.playing .tube.out .liquid { opacity: .2; } .playing .tube.out .in-tube { fill: var(--engraved); } .playing [data-buffer]:not(.in) .liquid, .playing [data-buffer]:not(.in) .glint { opacity: 0; }
+.playing .there.unsure > .dye { opacity: .45; } #picture.playing .there.unsure > .label { fill: var(--warning); font-weight: 700; } .playing .unsure > .lip { fill: var(--warning); opacity: 1; }
 #pipette { pointer-events: none; }
-.bar { fill: #1d2b39; fill-opacity: .26; stroke: #1d2b39; stroke-width: .4; } .tip-end { fill: var(--dye); stroke: #fff; stroke-width: 1; } .tip-end.buffer { fill: var(--buffer); } .tip-end.ladder_1, .tip-end.ladder_2 { fill: var(--ladder); }
-.no-tip { fill: none; stroke: #1d2b39; stroke-width: .4; stroke-dasharray: .9 .7; }
-.ruler { opacity: 0; transition: opacity .2s; } .measured .ruler { opacity: 1; } .ruler path { fill: none; stroke: var(--number); stroke-width: .4; } #picture .ruler text { fill: var(--number); text-anchor: start; }
-[data-theme="dark"] .bar { fill: #fff; fill-opacity: .2; stroke: #dfe9f2; } [data-theme="dark"] .no-tip { stroke: #dfe9f2; }
+.bar { fill: #e9eff4;  stroke: #5b6c7c; stroke-width: .3; } .tip-end { fill: var(--dye); stroke: #fff; stroke-width: 1; } .tip-end.buffer { fill: var(--buffer); }
+.no-tip { fill: none; stroke: #5b6c7c; stroke-width: .35; stroke-dasharray: .9 .7; }
+.ruler { opacity: 0; transition: opacity .2s; } .measured .ruler { opacity: 1; } .ruler path { fill: none; stroke: var(--label); stroke-width: .4; } #picture .ruler text { fill: var(--label); text-anchor: start; }
+[data-theme="dark"] .bar { fill: #2b3a48; stroke: #8fa2b4; } [data-theme="dark"] .no-tip { stroke: #dfe9f2; }
 
 /* one tube from the side */
-.glass { fill: var(--field); } .outline { fill: none; stroke: var(--soft); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .glint { fill: #fff; opacity: .28; }
-.sample { fill: color-mix(in srgb, var(--s2) 55%, var(--sheet)); } #tube .buffer { fill: var(--buffer); } #tube rect { transition: y .3s, height .3s; }
-.takes path { fill: none; stroke: var(--ink); stroke-width: 2; } .takes text { fill: var(--ink); font-size: 17px; text-anchor: start; } .takes .unit { font-size: 12px; font-weight: 400; } .takes.wrong path { stroke: var(--stop); } .takes.wrong text { fill: var(--stop); }
+#tube text { font-size: 17px; font-weight: 650; text-anchor: middle; fill: #0c1a28; } #tube .on-buffer { font-size: 14px; fill: #fff; } #tube .beside { text-anchor: start; fill: var(--ink); } #tube .beside tspan { font-size: 13px; font-weight: 400; } #tube .stays { fill: var(--soft); }
+.glass { fill: var(--field); } .outline { fill: none; stroke: var(--soft); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .gleam { fill: #fff; opacity: .35; }
+#tube .sample { fill: #93bce2; } #tube .buffer { fill: #26327a; }
+.takes path { fill: none; stroke: var(--ink); stroke-width: 2; } .takes.wrong path { stroke: var(--stop); } #tube .takes.wrong text { fill: var(--stop); }
 
 /* the deck, small */
-.slot { fill: var(--slot); } .slot-name { fill: var(--slot-name); } .trash { fill: var(--trash); } #deck-map .trash-name { fill: #b9c4cf; font-weight: 400; }
-.tip-rack { fill: var(--tip-rack); } .tip.free { fill: var(--tip-free); } .tip.now { fill: var(--tip-now); } .tip.used { fill: none; stroke: #75828f; stroke-width: 1; }
-.thing { opacity: .38; transition: opacity .35s; } .thing.on { opacity: 1; }
-.badge circle { fill: var(--sheet); } .badge text { fill: var(--ink); }
-.slot-frame { fill: none; stroke: var(--main); stroke-width: 4; } [data-theme="dark"] .badge circle { fill: var(--sheet); } .badge text { fill: var(--ink); }
-.slot-frame { stroke: #6fa8f2; }
-[data-theme="dark"] .gel > path[fill*="shine"] { opacity: .16; }
-.playing .running { opacity: 0; }
+.slot { fill: var(--slot); } #deck-map .slot-name { fill: var(--slot-name); font-weight: 400; } .trash { fill: var(--trash); } #deck-map .trash-name { fill: #c5cfd9; font-weight: 400; }
+.tip-rack { fill: var(--tip-rack); } .tip.free { fill: var(--tip-free); } .tip.now { fill: var(--tip-now); } .tip.used { fill: none; stroke: #8492a0; stroke-width: 1; }
+.thing { opacity: .78; transition: opacity .35s; } .thing.on { opacity: 1; } .thing.empty { opacity: .55; }
+.badge circle { fill: var(--sheet); } #deck-map .badge text { fill: var(--ink); } .badge.done circle { fill: var(--good); } .badge path { fill: none; stroke: var(--sheet); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.slot-frame { fill: none; stroke: var(--main); stroke-width: 6; } [data-theme="dark"] .slot-frame { stroke: #6fa8f2; }
