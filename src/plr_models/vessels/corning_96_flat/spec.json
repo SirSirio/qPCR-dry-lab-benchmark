@@ -1,0 +1,551 @@
+{
+ "name": "cor_96_wellplate_360uL_Fb",
+ "variant": "Corning 3603: black walls, clear bottom, without lid. plate_clear.glb: its clear sisters 3598 and 3599 with the same wells",
+ "size": [
+  127.76,
+  85.48,
+  14.2
+ ],
+ "body": "plate.glb",
+ "sources": {
+  "D": "Corning drawing DWG00121 rev. D, product code 144, '96 well holey plate' (in PyLabRobot: resources/corning/technical_drawings/Cor_96_wellplate_360ul_Fb.pdf). The section is drawn to scale: read from its lines",
+  "T": "Corning Life Sciences, Microplate Dimensions for Corning 96 Well Microplates, 9/16/2008, row of 3603 (black, clear bottom) and row of 3598, 3599 (clear)",
+  "P": "PyLabRobot 1.0.0b1 (MIT), pylabrobot/resources/corning/plates.py, cor_96_wellplate_360uL_Fb",
+  "F": "Picture of the plate in PyLabRobot's resource library, corning_costar/Cor_96_wellplate_360ul_Fb.jpg"
+ },
+ "features": [
+  {
+   "what": "length",
+   "value": 127.76,
+   "unit": "mm",
+   "source": "source D (see sources)",
+   "label": "published"
+  },
+  {
+   "what": "width",
+   "value": 85.48,
+   "unit": "mm",
+   "source": "source P; source D: 85.47",
+   "label": "code"
+  },
+  {
+   "what": "height",
+   "value": 14.2,
+   "unit": "mm",
+   "source": "source P and T; source D: 14.22",
+   "label": "published"
+  },
+  {
+   "what": "shift",
+   "value": [
+    0,
+    0
+   ],
+   "unit": "mm",
+   "source": "drawn where PyLabRobot has the plate",
+   "label": "code"
+  },
+  {
+   "what": "flange height",
+   "value": 6.1,
+   "unit": "mm",
+   "source": "source T: 6.096",
+   "label": "published"
+  },
+  {
+   "what": "flange step",
+   "value": 1.66,
+   "unit": "mm",
+   "source": "source D, section",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "draft",
+   "value": 0.16,
+   "unit": "mm",
+   "source": "source D, section: the wall leans by so much over its height",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "rim width",
+   "value": 0.99,
+   "unit": "mm",
+   "source": "source D, section",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "deck recess",
+   "value": 0.63,
+   "unit": "mm",
+   "source": "source D, section: so far the rims of the wells stand over the deck",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "deck thickness",
+   "value": 0.99,
+   "unit": "mm",
+   "source": "source D, section",
+   "label": "measured",
+   "uncertainty": 0.05
+  },
+  {
+   "what": "cut corners",
+   "value": [
+    "A1"
+   ],
+   "unit": "names",
+   "source": "source D, plan",
+   "label": "published"
+  },
+  {
+   "what": "corner cut",
+   "value": 6.0,
+   "unit": "mm",
+   "source": "source D, plan",
+   "label": "measured",
+   "uncertainty": 0.7
+  },
+  {
+   "what": "A1",
+   "value": [
+    14.3,
+    74.2
+   ],
+   "unit": "mm",
+   "source": "source P; source T: 14.3 from the left and 11.2 from the back; source D: 14.35 and 11.23",
+   "label": "code"
+  },
+  {
+   "what": "pitch",
+   "value": 9.0,
+   "unit": "mm",
+   "source": "source T; source D: 99.19 for 11 steps, 9.017",
+   "label": "published"
+  },
+  {
+   "what": "count",
+   "value": [
+    12,
+    8
+   ],
+   "unit": "wells",
+   "source": "source D (see sources)",
+   "label": "published"
+  },
+  {
+   "what": "well middle",
+   "value": [
+    3.43,
+    3.43
+   ],
+   "unit": "mm",
+   "source": "source P: the middle of its box",
+   "label": "code"
+  },
+  {
+   "what": "well floor",
+   "value": 3.53,
+   "unit": "mm",
+   "source": "source P: 3.03 + 0.5. Source T: 3.57 for 3603 and 3.53 for the clear ones; source D: 3.57",
+   "label": "code"
+  },
+  {
+   "what": "inside",
+   "value": [
+    [
+     "cone",
+     0,
+     10.67,
+     6.35,
+     6.86
+    ]
+   ],
+   "unit": "pieces, mm",
+   "source": "source D and T: depth 10.67, diameter 6.35 below and 6.86 above",
+   "label": "published"
+  },
+  {
+   "what": "floor thickness",
+   "value": 0.5,
+   "unit": "mm",
+   "source": "source T for 3603: a flat clear sheet under all wells",
+   "label": "published"
+  },
+  {
+   "what": "floor thickness, clear plate",
+   "value": 1.27,
+   "unit": "mm",
+   "source": "source T for the clear ones",
+   "label": "published"
+  },
+  {
+   "what": "well outside",
+   "value": [
+    [
+     8.36,
+     0
+    ],
+    [
+     8.44,
+     -10.07
+    ],
+    [
+     7.3,
+     -10.67
+    ]
+   ],
+   "unit": "diameter and height below the rim, mm",
+   "source": "source D, section",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "nominal volume",
+   "value": 360,
+   "unit": "uL",
+   "source": "source T (see sources)",
+   "label": "published"
+  }
+ ],
+ "motions": [],
+ "probes": [
+  {
+   "what": "well floor",
+   "glb": "plate_clear.glb",
+   "from": [
+    14.3,
+    74.2,
+    13
+   ],
+   "towards": "-z",
+   "within": 0.05
+  },
+  {
+   "what": "flange height",
+   "glb": "plate.glb",
+   "from": [
+    0.8,
+    40,
+    13
+   ],
+   "towards": "-z",
+   "within": 0.05
+  },
+  {
+   "what": "A1",
+   "glb": "plate.glb",
+   "index": 0,
+   "add": -3.1845,
+   "from": [
+    14.3,
+    74.2,
+    3.725
+   ],
+   "towards": "-x",
+   "within": 0.05
+  }
+ ],
+ "solid": [
+  {
+   "what": "flange, left",
+   "box": [
+    0.0,
+    0.0,
+    0.0,
+    2.66,
+    85.48,
+    6.1
+   ]
+  },
+  {
+   "what": "flange, right",
+   "box": [
+    125.1,
+    0.0,
+    0.0,
+    127.76,
+    85.48,
+    6.1
+   ]
+  },
+  {
+   "what": "flange, front",
+   "box": [
+    0.0,
+    0.0,
+    0.0,
+    127.76,
+    2.66,
+    6.1
+   ]
+  },
+  {
+   "what": "flange, back",
+   "box": [
+    0.0,
+    82.82,
+    0.0,
+    127.76,
+    85.48,
+    6.1
+   ]
+  },
+  {
+   "what": "beside the columns",
+   "box": [
+    1.66,
+    1.66,
+    3.53,
+    10.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 1",
+   "box": [
+    17.73,
+    1.66,
+    3.53,
+    19.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 2",
+   "box": [
+    26.73,
+    1.66,
+    3.53,
+    28.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 3",
+   "box": [
+    35.73,
+    1.66,
+    3.53,
+    37.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 4",
+   "box": [
+    44.73,
+    1.66,
+    3.53,
+    46.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 5",
+   "box": [
+    53.73,
+    1.66,
+    3.53,
+    55.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 6",
+   "box": [
+    62.73,
+    1.66,
+    3.53,
+    64.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 7",
+   "box": [
+    71.73,
+    1.66,
+    3.53,
+    73.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 8",
+   "box": [
+    80.73,
+    1.66,
+    3.53,
+    82.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 9",
+   "box": [
+    89.73,
+    1.66,
+    3.53,
+    91.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 10",
+   "box": [
+    98.73,
+    1.66,
+    3.53,
+    100.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "between columns 11",
+   "box": [
+    107.73,
+    1.66,
+    3.53,
+    109.87,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "beside the columns",
+   "box": [
+    116.73,
+    1.66,
+    3.53,
+    126.1,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "beside the rows",
+   "box": [
+    10.87,
+    1.66,
+    3.53,
+    116.73,
+    7.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 1",
+   "box": [
+    10.87,
+    14.63,
+    3.53,
+    116.73,
+    16.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 2",
+   "box": [
+    10.87,
+    23.63,
+    3.53,
+    116.73,
+    25.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 3",
+   "box": [
+    10.87,
+    32.63,
+    3.53,
+    116.73,
+    34.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 4",
+   "box": [
+    10.87,
+    41.63,
+    3.53,
+    116.73,
+    43.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 5",
+   "box": [
+    10.87,
+    50.63,
+    3.53,
+    116.73,
+    52.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 6",
+   "box": [
+    10.87,
+    59.63,
+    3.53,
+    116.73,
+    61.77,
+    14.2
+   ]
+  },
+  {
+   "what": "between rows 7",
+   "box": [
+    10.87,
+    68.63,
+    3.53,
+    116.73,
+    70.77,
+    14.2
+   ]
+  },
+  {
+   "what": "beside the rows",
+   "box": [
+    10.87,
+    77.63,
+    3.53,
+    116.73,
+    83.82,
+    14.2
+   ]
+  },
+  {
+   "what": "floor of the wells",
+   "box": [
+    10.87,
+    7.77,
+    2.53,
+    116.73,
+    77.63,
+    3.53
+   ]
+  }
+ ]
+}

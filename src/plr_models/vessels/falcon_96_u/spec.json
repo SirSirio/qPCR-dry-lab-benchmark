@@ -1,0 +1,565 @@
+{
+ "name": "cor_falcon_96_wellplate_250uL_Rb",
+ "variant": "Corning Falcon 353077: clear polystyrene, round bottom, without lid",
+ "size": [
+  127.76,
+  85.59,
+  14.3
+ ],
+ "body": "plate.glb",
+ "sources": {
+  "D": "Corning, Customer Technical Data Sheet LSR00181 rev. 4, 96 well microplates Falcon, row of 353077 and its two drawings",
+  "P": "PyLabRobot 1.0.0b1 (MIT), pylabrobot/resources/corning/falcon/plates.py, cor_falcon_96_wellplate_250uL_Rb",
+  "C": "Corning drawing DWG00121 of the sister plate with flat wells (see corning_96_flat): the same way to build",
+  "F": "Picture of the plate in PyLabRobot's resource library, falcon/Falcon_96_wellplate_Rb.jpg"
+ },
+ "features": [
+  {
+   "what": "length",
+   "value": 127.76,
+   "unit": "mm",
+   "source": "source D, A",
+   "label": "published"
+  },
+  {
+   "what": "width",
+   "value": 85.59,
+   "unit": "mm",
+   "source": "source D, B. Source P has 85.11, which is the row of 353072",
+   "label": "published"
+  },
+  {
+   "what": "height",
+   "value": 14.3,
+   "unit": "mm",
+   "source": "source D, C",
+   "label": "published"
+  },
+  {
+   "what": "shift",
+   "value": [
+    0,
+    -0.24
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot's plate is 0.48 mm narrower; ours stands in the middle of it",
+   "label": "code"
+  },
+  {
+   "what": "flange height",
+   "value": 6.1,
+   "unit": "mm",
+   "source": "source D, E",
+   "label": "published"
+  },
+  {
+   "what": "flange step",
+   "value": 1.7,
+   "unit": "mm",
+   "source": "source C and F",
+   "label": "estimate",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "draft",
+   "value": 0.16,
+   "unit": "mm",
+   "source": "source C (see sources)",
+   "label": "estimate",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "rim width",
+   "value": 1.0,
+   "unit": "mm",
+   "source": "source C (see sources)",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "deck recess",
+   "value": 0.63,
+   "unit": "mm",
+   "source": "source C; the section in source D shows such a step, not to scale",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "deck thickness",
+   "value": 1.0,
+   "unit": "mm",
+   "source": "source C (see sources)",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "cut corners",
+   "value": [
+    "A1",
+    "H1"
+   ],
+   "unit": "names",
+   "source": "source D, plan",
+   "label": "published"
+  },
+  {
+   "what": "corner cut",
+   "value": 6.0,
+   "unit": "mm",
+   "source": "source D, plan",
+   "label": "measured",
+   "uncertainty": 1
+  },
+  {
+   "what": "A1",
+   "value": [
+    14.38,
+    73.96
+   ],
+   "unit": "mm",
+   "source": "source D: 14.38 from the left, 11.39 from the back, moved by the shift",
+   "label": "published"
+  },
+  {
+   "what": "pitch",
+   "value": 8.99,
+   "unit": "mm",
+   "source": "source D, I",
+   "label": "published"
+  },
+  {
+   "what": "count",
+   "value": [
+    12,
+    8
+   ],
+   "unit": "wells",
+   "source": "source D (see sources)",
+   "label": "published"
+  },
+  {
+   "what": "well middle",
+   "value": [
+    3.425,
+    3.065
+   ],
+   "unit": "mm",
+   "source": "from source D, in PyLabRobot's box of the well (source P): that one is 0.25 mm too far left and 0.11 mm too far back",
+   "label": "published"
+  },
+  {
+   "what": "well floor",
+   "value": 3.71,
+   "unit": "mm",
+   "source": "source D: 14.30 - 10.59",
+   "label": "published"
+  },
+  {
+   "what": "inside",
+   "value": [
+    [
+     "sphere",
+     0,
+     3.175,
+     3.175,
+     3.175
+    ],
+    [
+     "cone",
+     3.175,
+     10.59,
+     6.35,
+     6.85
+    ]
+   ],
+   "unit": "pieces, mm",
+   "source": "source D: depth 10.59, diameter 6.35 below and 6.85 above, round. That the bottom is a full half sphere is our reading; it gives 321 uL, and the sheet says 320",
+   "label": "published"
+  },
+  {
+   "what": "floor thickness",
+   "value": 1.14,
+   "unit": "mm",
+   "source": "Corning Life Sciences, Microplate Dimensions 9/16/2008, round bottom of 3799; source D gives none",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "well outside",
+   "value": [
+    [
+     8.35,
+     0
+    ],
+    [
+     8.4,
+     -7.3
+    ],
+    [
+     8.0,
+     -8.6
+    ],
+    [
+     6.6,
+     -10.2
+    ],
+    [
+     4.4,
+     -11.2
+    ],
+    [
+     2.2,
+     -11.7
+    ]
+   ],
+   "unit": "diameter and height below the rim, mm",
+   "source": "half sphere with the thickness of the floor",
+   "label": "estimate",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "nominal volume",
+   "value": 320,
+   "unit": "uL",
+   "source": "source D, total volume; 50 to 250 uL are for work",
+   "label": "published"
+  }
+ ],
+ "motions": [],
+ "probes": [
+  {
+   "what": "well floor",
+   "glb": "plate.glb",
+   "from": [
+    14.38,
+    73.96,
+    13
+   ],
+   "towards": "-z",
+   "within": 0.06
+  },
+  {
+   "what": "flange height",
+   "glb": "plate.glb",
+   "from": [
+    0.8,
+    40,
+    13
+   ],
+   "towards": "-z",
+   "within": 0.05
+  }
+ ],
+ "solid": [
+  {
+   "what": "flange, left",
+   "box": [
+    0.0,
+    -0.24,
+    0.0,
+    2.7,
+    85.35,
+    6.1
+   ]
+  },
+  {
+   "what": "flange, right",
+   "box": [
+    125.06,
+    -0.24,
+    0.0,
+    127.76,
+    85.35,
+    6.1
+   ]
+  },
+  {
+   "what": "flange, front",
+   "box": [
+    0.0,
+    -0.24,
+    0.0,
+    127.76,
+    2.46,
+    6.1
+   ]
+  },
+  {
+   "what": "flange, back",
+   "box": [
+    0.0,
+    82.65,
+    0.0,
+    127.76,
+    85.35,
+    6.1
+   ]
+  },
+  {
+   "what": "beside the columns",
+   "box": [
+    1.7,
+    1.46,
+    3.71,
+    10.96,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 1",
+   "box": [
+    17.8,
+    1.46,
+    3.71,
+    19.95,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 2",
+   "box": [
+    26.8,
+    1.46,
+    3.71,
+    28.93,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 3",
+   "box": [
+    35.78,
+    1.46,
+    3.71,
+    37.93,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 4",
+   "box": [
+    44.77,
+    1.46,
+    3.71,
+    46.92,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 5",
+   "box": [
+    53.77,
+    1.46,
+    3.71,
+    55.91,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 6",
+   "box": [
+    62.76,
+    1.46,
+    3.71,
+    64.89,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 7",
+   "box": [
+    71.74,
+    1.46,
+    3.71,
+    73.89,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 8",
+   "box": [
+    80.73,
+    1.46,
+    3.71,
+    82.88,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 9",
+   "box": [
+    89.72,
+    1.46,
+    3.71,
+    91.86,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 10",
+   "box": [
+    98.71,
+    1.46,
+    3.71,
+    100.86,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "between columns 11",
+   "box": [
+    107.7,
+    1.46,
+    3.71,
+    109.84,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "beside the columns",
+   "box": [
+    116.69,
+    1.46,
+    3.71,
+    126.06,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "beside the rows",
+   "box": [
+    10.96,
+    1.46,
+    3.71,
+    116.69,
+    7.6,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 1",
+   "box": [
+    10.96,
+    14.45,
+    3.71,
+    116.69,
+    16.59,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 2",
+   "box": [
+    10.96,
+    23.44,
+    3.71,
+    116.69,
+    25.58,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 3",
+   "box": [
+    10.96,
+    32.43,
+    3.71,
+    116.69,
+    34.57,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 4",
+   "box": [
+    10.96,
+    41.42,
+    3.71,
+    116.69,
+    43.56,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 5",
+   "box": [
+    10.96,
+    50.41,
+    3.71,
+    116.69,
+    52.55,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 6",
+   "box": [
+    10.96,
+    59.4,
+    3.71,
+    116.69,
+    61.55,
+    14.3
+   ]
+  },
+  {
+   "what": "between rows 7",
+   "box": [
+    10.96,
+    68.39,
+    3.71,
+    116.69,
+    70.53,
+    14.3
+   ]
+  },
+  {
+   "what": "beside the rows",
+   "box": [
+    10.96,
+    77.38,
+    3.71,
+    116.69,
+    83.65,
+    14.3
+   ]
+  },
+  {
+   "what": "floor of the wells",
+   "box": [
+    10.96,
+    7.6,
+    2.71,
+    116.69,
+    77.38,
+    3.71
+   ]
+  }
+ ],
+ "drawn_box": {
+  "min": [
+   0,
+   -0.24,
+   0
+  ],
+  "max": [
+   127.76,
+   85.35,
+   14.3
+  ],
+  "why": "PyLabRobot's plate is 0.48 mm narrower than the maker's"
+ }
+}
