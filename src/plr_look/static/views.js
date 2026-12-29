@@ -12,8 +12,9 @@ import { armsIn, followed, hasMoved, isPlate, markFollowed, onFollow, startFollo
 import { machines, whole } from "./room.js";
 import { hidden, keepRow, showAll, showRow } from "./rows.js";
 import { freeSight } from "./sight.js";
-import { show } from "./travel.js";
+import { show, showAgain } from "./travel.js";
 import { openFor } from "./window.js";
+import { watchPanels } from "./free_area.js";
 
 const OPENING = 30; // degrees. The viewer has 45, which bends a room at its edges
 const WHOLE_PICTURE = 4;
@@ -25,12 +26,12 @@ const NUMBERS = "\t";
 const CHOSEN = "plr-look-view"; // what is chosen, for the page after a reload
 
 export async function makeViews(settings) {
-  const { views, names, sides, furniture, follow_from, look_into, rows, spare } = settings;
+  const { views, names, sides, furniture, follow_from, look_into, rows, spare, numbers } = settings;
   while (!window.plrViewer.resources().length) await new Promise((done) => setTimeout(done, 50));
   renderer.setProjection("perspective");
   renderer.camera.fov = OPENING;
   renderer.camera.updateProjectionMatrix();
-  window.plrViewer.halos(false); // the rings around the pipetting channels; PyLabRobot's button on the left shows them
+  window.plrViewer.halos(numbers); // PyLabRobot's button on the left switches them, see numbers.js
   const seen = (box, wanted, shown = box, firm = false) => freeSide(box, wanted, shown, furniture, firm);
   const [start] = views;
   const buttons = new Map(); // the name of a view -> its button
@@ -130,8 +131,9 @@ export async function makeViews(settings) {
 
   const bar = document.createElement("div");
   bar.id = "plr-look-views";
-  bar.append(...buttons.values(), menu);
+  bar.append(...buttons.values(), ...(settings.menu ? [menu] : []));
   document.querySelector("main").append(bar, note);
+  if (settings.beside.length) watchPanels(settings.beside, showAgain);
   lookFrom(start, false);
 
   let known = null;

@@ -81,23 +81,42 @@ class Front:
         self.viewer, self.addons = viewer, list(addons or [])
         self._port = port or int(os.environ.get("PLR_FRONT_PORT", 0))
         self._server: Optional[http.server.ThreadingHTTPServer] = None
+        self._behind: Optional[int] = None
+
+    @property
+    def port(self) -> int:
+        return self._server.server_address[1]
 
     @property
     def url(self) -> str:
-        return f"http://127.0.0.1:{self._server.server_address[1]}/#token={self.viewer.token}"
+        return f"http://127.0.0.1:{self.port}/#token={self.viewer.token}"
+
+    @property
+    def viewers_port(self) -> int:
+        """Where PyLabRobot's own server answers."""
+        return self._behind or self.viewer.fs_port
 
     async def start(self) -> None:
         await self.viewer.start()
+        self.open()
+
+    def open(self, behind: Optional[int] = None) -> None:
+        """Only this server, for a viewer that somebody else starts and stops. `behind`: the port of the viewer's own server, if
+        `viewer.fs_port` is going to be ours."""
+        self._behind = behind
         self._server = http.server.ThreadingHTTPServer(("127.0.0.1", self._port), _handler(self))
         self._server.daemon_threads = True
         self._server.handle_error = lambda *_: None         # a browser that leaves in the middle is no error of ours
         threading.Thread(target=self._server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True, name="viewer front").start()
 
-    async def stop(self) -> None:
+    def close(self) -> None:
         if self._server:
             self._server.shutdown()
             self._server.server_close()
             self._server = None
+
+    async def stop(self) -> None:
+        self.close()
         await self.viewer.stop()
 
     def page(self, body: bytes) -> bytes:
@@ -186,7 +205,7 @@ def _handler(front: Front) -> type:
             give_up = time.monotonic() + PATIENCE
             while True:
                 try:
-                    with urllib.request.urlopen(f"http://127.0.0.1:{front.viewer.fs_port}{self.path}", timeout=30) as answer:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{front.viewers_port}{self.path}", timeout=30) as answer:
                         body, kind = answer.read(), answer.headers.get("Content-Type", "application/octet-stream")
                     break
                 except urllib.error.HTTPError as error:

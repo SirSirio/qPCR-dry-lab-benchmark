@@ -1,0 +1,132 @@
+// The numbers of the pipetting channels. PyLabRobot shows them as balls in two rows, 1 3 5 7 on one side and 0 2 4 6 on the other. The balls are
+// wider than the channels stand apart, so they cover each other, hang over other channels than their own, and change their order on the picture
+// when the channels move apart. Here they are tags in one row, always in the order of the channels, with a line from each tag to the end of its
+// channel. PyLabRobot's own button on the left switches them.
+// They are part of the page and not of the 3D scene: so they stay sharp, and nothing in the scene can hide them. They are placed in the same
+// moment as the picture is drawn, from the same numbers, so they never run behind it.
+
+import * as THREE from "three";
+
+import { isVisible } from "/drawn.js";
+import * as marks from "/marks.js";
+import * as renderer from "/renderer.js";
+import { modelOf, sizeOf, world } from "/world.js";
+import { freeArea } from "./free_area.js";
+import { inside, spread, wayOf } from "./spread.js";
+
+const WIDE = 20; // pixels for one tag, with the gap to the next one
+const HIGH = 20;
+const ABOVE = 26; // pixels between the row and the highest channel
+const ON_THE_ARM = 40; // mm over the lower side of the arm: there the row stands, also while the channels go down
+const EDGE = 6; // pixels to the edge of the picture
+
+const isChannel = (index) => modelOf(index).category === "pipette_channel";
+const shaftOf = (index) => world.childrenOf[index].find((child) => modelOf(child).category === "tip_mounting_shaft");
+const hasTip = (index) => shaftOf(index) !== undefined && world.childrenOf[shaftOf(index)].length > 0;
+const numberOf = (index, place) => /(\d+)$/.exec(world.names[index])?.[1] ?? String(place);
+
+const point = new THREE.Vector3();
+
+/** Pixels in the picture, or null behind the camera. */
+function onPicture(index, x, y, z) {
+  const { camera, viewportEl } = renderer;
+  point.set(x, y, z).applyMatrix4(world.matrices[index]);
+  const behind = renderer.projection === "perspective" && (point.x - camera.position.x) * camera.matrixWorldInverse.elements[2] + (point.y - camera.position.y) * camera.matrixWorldInverse.elements[6] + (point.z - camera.position.z) * camera.matrixWorldInverse.elements[10] > 0;
+  if (behind) return null;
+  point.project(camera);
+  return { x: ((point.x + 1) / 2) * viewportEl.clientWidth, y: ((1 - point.y) / 2) * viewportEl.clientHeight };
+}
+
+export function makeNumbers() {
+  const layer = document.createElement("div");
+  layer.id = "plr-look-channels";
+  layer.setAttribute("aria-hidden", "true"); // PyLabRobot's tree and its panel have the same numbers as text
+  const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  layer.append(lines);
+  document.querySelector("main").append(layer);
+  document.getElementById("toolbar-halos-btn").title = "Numbers of the pipetting channels: blue with a tip, white without";
+
+  let known = null;
+  let rows = []; // for each arm: { arm, tags: [{ index, tag, line, end }], way, back }
+  const build = () => {
+    known = world;
+    lines.replaceChildren();
+    for (const tag of layer.querySelectorAll("span")) tag.remove();
+    const byArm = new Map();
+    world.names.forEach((_, index) => {
+      if (isChannel(index)) byArm.set(world.parentOf[index], [...(byArm.get(world.parentOf[index]) ?? []), index]);
+    });
+    rows = [...byArm].map(([arm, channels]) => ({ arm, way: "x", back: false, tags: channels.map((index, place) => makeTag(layer, lines, index, numberOf(index, place))) }));
+  };
+  return () => {
+    if (known !== world) build();
+    if (marks.halos) marks.halos.visible = false;
+    const shown = marks.showHalos && rows.length > 0;
+    if (layer.hidden === shown) layer.hidden = !shown;
+    if (shown) for (const row of rows) place(row);
+  };
+}
+
+function makeTag(layer, lines, index, number) {
+  const tag = document.createElement("span");
+  tag.textContent = number;
+  layer.append(tag);
+  const make = (name) => lines.appendChild(document.createElementNS("http://www.w3.org/2000/svg", name));
+  const [under, line, end] = [make("line"), make("line"), make("circle")];
+  under.setAttribute("class", "under");
+  end.setAttribute("r", "2.6");
+  return { index, tag, under, line, end };
+}
+
+/** Puts the tags of one arm in their row, before each frame. */
+function place(row) {
+  const { arm, tags } = row;
+  const free = freeArea();
+  const at = tags.map(({ index }) => {
+    const [sx, sy, sz] = sizeOf(modelOf(index));
+    // The row stands at the arm, so it does not go up and down with each channel. What is not on an arm has its row over its own upper end.
+    const level = arm < 0 ? sz : ON_THE_ARM - world.local[6 * index + 2];
+    const [end, high] = [onPicture(index, sx / 2, sy / 2, 0), onPicture(index, sx / 2, sy / 2, level)];
+    const there = end && high && isVisible(index) && end.x > free.left && end.x < free.right && end.y > free.top && end.y < free.bottom;
+    return there ? { end, high } : null;
+  });
+  const seen = tags.flatMap((_, k) => (at[k] ? [k] : []));
+  tags.forEach((tag, k) => show(tag, at[k] !== null));
+  if (!seen.length) return;
+
+  const [first, last] = [at[seen[0]], at[seen[seen.length - 1]]];
+  const [across, down] = [last.high.x - first.high.x, last.high.y - first.high.y];
+  row.way = wayOf(across, down, row.way);
+  const along = row.way === "x" ? across : down;
+  if (Math.abs(along) > 4) row.back = along < 0; // seen exactly from the front the channels stand behind each other: then the order stays as it was
+  const order = row.back ? [...seen].reverse() : seen;
+
+  if (row.way === "x") {
+    const places = inside(spread(order.map((k) => at[k].high.x), WIDE), free.left + EDGE + WIDE / 2, free.right - EDGE - WIDE / 2);
+    const highest = Math.min(...seen.map((k) => Math.min(at[k].high.y, at[k].end.y - ABOVE)));
+    const y = Math.min(Math.max(highest, free.top + EDGE + HIGH / 2), free.bottom - EDGE - HIGH / 2);
+    order.forEach((k, n) => put(tags[k], places[n], y, at[k].end, 0, HIGH / 2));
+  } else {
+    const places = inside(spread(order.map((k) => at[k].high.y), HIGH), free.top + EDGE + HIGH / 2, free.bottom - EDGE - HIGH / 2);
+    const x = Math.min(Math.max(...seen.map((k) => Math.max(at[k].high.x, at[k].end.x))) + ABOVE + WIDE / 2, free.right - EDGE - WIDE / 2);
+    order.forEach((k, n) => put(tags[k], x, places[n], at[k].end, -WIDE / 2, 0));
+  }
+}
+
+function show(tag, yes) {
+  if (tag.shown === yes) return;
+  tag.shown = yes;
+  for (const part of [tag.tag, tag.under, tag.line, tag.end]) part.style.display = yes ? "" : "none";
+}
+
+const round = (value) => Math.round(value * 10) / 10;
+
+/** `dx`, `dy`: from the middle of the tag to where its line begins. */
+function put({ index, tag, under, line, end }, x, y, to, dx, dy) {
+  tag.style.transform = `translate(${round(x)}px, ${round(y)}px) translate(-50%, -50%)`;
+  tag.classList.toggle("with-tip", hasTip(index));
+  for (const one of [under, line])
+    for (const [name, value] of Object.entries({ x1: x + dx, y1: y + dy, x2: to.x, y2: to.y })) one.setAttribute(name, round(value));
+  end.setAttribute("cx", round(to.x));
+  end.setAttribute("cy", round(to.y));
+}

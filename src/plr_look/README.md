@@ -3,6 +3,9 @@
 An addition to the page of PyLabRobot's `visualizer3D`. No file of PyLabRobot is changed, and nothing here knows our lab: its views and
 names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 
+**A page with one Hamilton STAR** needs one call, `show_star(viewer)` in `plain_viewer.py`, for any `Viewer3D`, before or after its `start()`. Who
+reads `viewer.fs_port` later, such as the page of `src/twin`, gets the look without a change.
+
 | File in `static/` | What it does |
 |---|---|
 | `light.js` | A studio made in code (no picture is loaded) for reflections, one lamp with soft shadows, tone mapping that keeps colours |
@@ -17,6 +20,9 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
 | `rows.js`, `room.js` | A view of one row of machines, without the other; which thing stands where in the room |
 | `follow.js`, `chase.js`, `mark.js` | The camera goes along with a plate or the arm; its soft movement; the colour of the plate that is followed |
 | `side_panel.js` | The Facility Tree starts closed |
+| `numbers.js`, `spread.js` | The numbers of the pipetting channels, and the arithmetic that keeps them apart and in order |
+| `solid_arm.js`, `hood.js`, `cut_shape.js` | For one robot: the arm is solid, and its front window is folded up |
+| `free_area.js` | The part of the picture that no panel covers; the views are placed in it |
 | `glass.js`, `solid.js`, `edges.js`, `edges_worker.js` | See-through: housings and racks as glass with their edges, and the rule for what stays solid |
 
 ## Decisions
@@ -32,7 +38,7 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   double click is still there: it takes the part under the mouse when its machine is selected.
 - **White is white.** The photos of the makers show white housings at 235 to 245 of 255. Our upright sides were at 150 to 175, because the lamp
   hangs above. They have more light from the room and from the camera now: 205 to 230 upright, up to 248 on top, and nothing is burnt out.
-- **Quiet at first:** the rings around the pipetting channels (button on the left), the box with numbers (last entry of the menu), and the thin
+- **Quiet at first:** the numbers of the pipetting channels (button on the left), the box with numbers (last entry of the menu), and the thin
   coloured lines at the reference points of moving parts are off.
 - **First the picture, then Play.** With an empty cache the graphics card needs seconds for its programs, and the page stood still for 2 to 5 s
   in the middle of the first movement. Now the page says "Preparing the picture ..." for some seconds, and then nothing stands still.
@@ -56,6 +62,15 @@ names come from `src/cell/screen/lab_look.py`. How to use it: `look.py`.
   side, and the mouse goes through the window, too. Shadows stay whole. The plate is seen 92 to 93 % of the time now (31 and 48 % before); the rest is
   inside closed machines.
 - **A pipetting robot is shown from inside** (`LookInto` in `look.py`): its tips, its plates and the channels above them, and not its hood.
+- **The numbers of the channels are one row of tags**, always in the order of the channels, with a line from each to the end of its channel; blue with a
+  tip, white without. PyLabRobot's balls are 30 pixels wide and stand 34 pixels beside their channel, by turns on the left and on the right: at 9 mm
+  between the channels they cover each other and hang over other channels, and when the channels move apart the two rows run into each other, so
+  the order changes to 1 3 0 5 2 7 4 6. Our tags are part of the page and not of the scene, so nothing hides them and they stay sharp. They are placed in the
+  same moment in which the picture is drawn.
+- **For one robot nothing is cut open.** The arm is solid, panes are clear glass, and one looks in under the arm from the front, with the eyes a
+  little over the deck, as on the maker's photos of an open STARlet. The front window is folded up: shut, its black lower edge lies across the
+  plates. Hinge and angle are an estimate from a photo.
+- **What waits for its model is not shown** for up to 4 s, instead of a grey box that turns into a machine.
 - **After a reload** the page shows the same view and follows the same thing again.
 - **The lamp stands still in the room.** The viewer's lights ride on the camera; shadows would then turn with every move of the mouse.
 - **Shadows are drawn again only when something has moved**, at most 11 times a second. Turning the view does not draw them again.
@@ -99,6 +114,9 @@ Measured with the complete lab (ten machines, room, arm) at 1400 x 850 on an int
 - The material with the window is worn only where the line from the eye to the thing comes near a piece of the model (`mayBeCut` in `cut.js`), and not by
   the whole room and all racks.
 - The shadow costs about 6 ms of the graphics chip. For the reflections, the two weak lights and the floor no cost could be measured.
+
+- One robot on the page of an exercise, 1536 x 700, same laptop, while other programs were running: a frame every 17 ms (48 ms without this look), and 89 things
+  to draw instead of 157.
 
 ## Known limits
 

@@ -67,7 +67,9 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 furniture: Sequence[str] = ("stand", "rail"),
                 follow_from: Point = (0.55, 0.1, 1),
                 look_into: Optional[Dict[str, LookInto]] = None,
-                more: Sequence[View] = (), rows: Sequence[Row] = (), spare: Sequence[str] = ()) -> Addon:
+                more: Sequence[View] = (), rows: Sequence[Row] = (), spare: Sequence[str] = (),
+                numbers: bool = False, menu: bool = True, closed_panels: bool = False, beside: Sequence[str] = (), solid: bool = False,
+                hood: Optional[dict] = None) -> Addon:
     """The page begins with the view `start`. All machines of the tree are in a menu beside it.
 
     `names`: a resource -> the name for its block and for the menu. `sides`: a machine -> the direction in which the camera shall stand;
@@ -77,11 +79,18 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
     `look_into`: a machine -> what to show in it.
     `more`, `rows`: each of them gets a button beside the one for `start`.
     The camera can follow each plate that is in the menu. `spare`: beginnings of names of plates that are not, such as a pile of new ones.
+    `numbers`: the numbers of the pipetting channels are there from the start, and not only after a click on PyLabRobot's button for them.
+    `menu`: the menu of the machines and the button for see-through. A page with one robot needs neither.
+    `closed_panels`: PyLabRobot's panels with tips and gripper, which cover the picture, start closed; their buttons in the upper bar open them.
+    `beside`: CSS selectors of panels that lie over the picture at its left or lower edge. The views are placed in what they leave free.
+    `solid`: an arm that its model shows half transparent is solid, and window panes are clear glass instead of grey sheets.
+    `hood`: the front window of a robot is folded up, see static/hood.js.
     """
     views = [{"name": view.name, "box": view.box, "from": view.from_} for view in (start, *more)]
     settings = {"views": views, "rows": [{"name": row.name, "from": row.from_, "note": row.note} for row in rows], "spare": list(spare),
                 "names": dict(names or {}),
                 "sides": dict(sides or {}), "furniture": list(furniture), "follow_from": follow_from,
+                "numbers": numbers, "menu": menu, "closed_panels": closed_panels, "beside": list(beside), "solid": solid, "hood": hood,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
                               for name, one in (look_into or {}).items()}}
     return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
@@ -89,14 +98,15 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.
 LANDMARKS: Dict[str, List[str]] = {
-    "/": ['id="home-button"', "<main>", '"three"', 'id="sidepanel"', 'id="toolbar-tree-btn"', 'id="toolbar-search-btn"', 'id="toolbar-right-toggle"'],
+    "/": ['id="home-button"', 'id="toolbar-halos-btn"', 'id="navbar-device-tools"', "<main>", '"three"', 'id="sidepanel"', 'id="toolbar-tree-btn"', 'id="toolbar-search-btn"', 'id="toolbar-right-toggle"'],
     "/app.js": ["plrViewer", "resources: () =>", "for (const name of [...hiddenNames]) setHidden(name, true)"],
     "/appearance.js": ["entry.detailVisible = ", "userData.planOnly", "entry.modelDrawn", "entry.standsIn = fills"],
     "/models.js": ["for (const mesh of built.meshes) {", "remember(index, mesh, slot, mesh.userData.at)", "mesh.userData.asModelled = "],
     "/boxes.js": ["entry.modelIndex = ", "entry.instances = ", "edges: ", "overlays: "],
     "/frame.js": ["view.userData.roomEnvironment", "for (const prepare of preparers) prepare();", "renderer.render(view, cameraNow())"],
     "/live.js": ['kind: "moves"', "hiddenNames.add(name)"],
-    "/marks.js": ["floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
+    "/device_tools.js": ['"dt-btn"', "`dt-panel mt-panel-"],
+    "/marks.js": ["export let halos", "export let showHalos", "export let gridLabels", "arms.push({ group, frame, outline, line, index", "floorLines.renderOrder = -2", "line.renderOrder = -1", "RingGeometry"],
     "/renderer.js": ["HemisphereLight", "DirectionalLight", "PerspectiveCamera(45", "camera.updateProjectionMatrix()"],
     "/tree.js": ['sidepanel.classList.toggle("collapsed", showing)'],
     "/vendor/three.webgpu.min.js": ["NeutralToneMapping", "MeshStandardNodeMaterial", "TSL", "_getFrameBufferTarget()", "async compileAsync(", "maskNode", "fromMaterial(", "instanceStart", "renderGroup"]}

@@ -4,11 +4,14 @@ import * as THREE from "three";
 
 import { invalidate, whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
+import { aim, freeArea } from "./free_area.js";
 
 const GLIDE_MS = 650;
+const SPARE = 1.04; // the box fills this part less of the picture than it could
 const X = new THREE.Vector3(1, 0, 0);
 
 let glide = null;
+let shown = null; // the last view: { box, direction, place }
 
 export const isTravelling = () => glide !== null;
 
@@ -33,6 +36,8 @@ export function show(box, direction, gently) {
   glide = null;
   renderer.setProjection("perspective");
   renderer.frameBox(box, direction);
+  fit(box);
+  shown = { box, direction, place: renderer.camera.position.clone() };
   invalidate();
   if (!gently || wasFlat || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const { camera } = renderer;
@@ -40,6 +45,42 @@ export function show(box, direction, gently) {
   const [a, b] = [from, to].map(({ place, target }) => place.clone().sub(target));
   glide = { from, to, ms: GLIDE_MS * (1 + a.angleTo(b)), began: performance.now() }; // longer for a large turn
   move();
+}
+
+/** The picture has another size now, or a panel was opened or closed: the same view again, unless somebody has moved the camera since. */
+export function showAgain() {
+  if (glide || !shown || renderer.camera.position.distanceTo(shown.place) > 1) return;
+  show(shown.box, shown.direction, false);
+}
+
+const corner = new THREE.Vector3();
+
+/** The viewer places the camera for the whole picture, and only roughly. If panels cover a part of the picture, the box fills what is left. */
+function fit(box) {
+  const { camera, controls, viewportEl } = renderer;
+  const { clientWidth: wide, clientHeight: high } = viewportEl;
+  const free = freeArea();
+  if (free.left === 0 && free.right === wide && free.bottom === high) return;
+  aim();
+  for (let k = 0; k < 6; k++) { // from nearer the front of the box is larger, so it takes some steps
+    camera.updateMatrixWorld();
+    const [low, top] = [new THREE.Vector2(Infinity, Infinity), new THREE.Vector2(-Infinity, -Infinity)];
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
+      const at = new THREE.Vector2(((corner.x + 1) / 2) * wide, ((1 - corner.y) / 2) * high);
+      low.min(at);
+      top.max(at);
+    }
+    const away = camera.position.distanceTo(controls.target);
+    const mm = renderer.mmPerPixel();
+    const [right, up] = [0, 1].map((column) => new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, column));
+    const aside = right.multiplyScalar(((low.x + top.x - free.left - free.right) / 2) * mm).addScaledVector(up, (-(low.y + top.y - free.top - free.bottom) / 2) * mm);
+    const times = Math.max((top.x - low.x) / (free.right - free.left), (top.y - low.y) / (free.bottom - free.top)) * SPARE;
+    const back = camera.position.clone().sub(controls.target).normalize();
+    controls.target.add(aside);
+    camera.position.copy(controls.target).addScaledVector(back, away * times);
+  }
+  camera.updateMatrixWorld();
 }
 
 /** On an arc around what one looks at: on a straight line the camera would shoot over it, and turn round in one moment. */

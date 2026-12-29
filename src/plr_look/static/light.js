@@ -16,6 +16,7 @@ const FROM_BEHIND = 0.9; // for the sides that the lamp does not reach
 const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
 const AT_CAMERA = 1.2;
 const SHADOW_PIXELS = 2048;
+const SOFT = 6; // points of the shadow picture: about 10 mm for one robot
 const STILL_MS = 500;
 const TOO_SLOW_MS = 19.5;
 const POINTS = [0.85, 0.75, 0.65]; // of one pixel of the page, for a slow computer on the viewer's three steps of quality
@@ -41,11 +42,12 @@ function studio() {
   return room;
 }
 
-export function makeLight() {
+/** `solid`: see look.py. There one robot fills the picture, and a hard edge of a shadow looks like an edge of a thing. */
+export function makeLight({ solid = false } = {}) {
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps colours as they are, and only bends what is nearly white
   renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = solid ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // only the first one knows a radius
 
   const maker = new THREE.PMREMGenerator(renderer);
   const room = studio();
@@ -66,7 +68,7 @@ export function makeLight() {
   const lamp = new THREE.DirectionalLight(0xfffdf8, LAMP);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(SHADOW_PIXELS, SHADOW_PIXELS);
-  lamp.shadow.radius = 3;
+  lamp.shadow.radius = SOFT;
   lamp.shadow.autoUpdate = false; // only when something has moved: turning the view then costs nothing
   // Not a second lamp: flat lids would mirror it and turn white when one looks against it. This kind of light is never mirrored.
   const second = new THREE.HemisphereLight(0xf4f8ff, 0x000000, FROM_BEHIND);

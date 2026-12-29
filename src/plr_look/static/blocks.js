@@ -6,6 +6,7 @@ import * as THREE from "three";
 import * as drawn from "/drawn.js";
 import * as panel from "/panel.js";
 import { RESOURCE_COLORS, MOVING_PARTS } from "/constants.js";
+import { invalidate } from "/frame.js";
 import { view, renderer } from "/renderer.js";
 import { onChange } from "/live.js";
 import * as marks from "/marks.js";
@@ -16,9 +17,12 @@ import { modelOf, sizeOf, world } from "/world.js";
 
 const BLOCK = 0xe6e9ec; // a machine that waits for its model
 const FRAME = 0xb4bcc3; // racks, shelves, tables: thinner than SLIM
+const CHANNEL = 0x24272b; // a pipetting channel that waits for its model: the real one is a black tube
 const SLIM = 60; // mm
 const NAMED_FROM = 150; // mm: a thing that is smaller to any side gets no name
 const LOOK_INTO = 0.3; // how solid a selected block with something inside it is
+const LIFT = 1; // mm more over the deck for the numbers of its rails: they lie so close to it that parts of them were lost in it
+const WAIT_MS = 4000; // so long nothing is shown for a thing whose model is on its way; then its box, because the file may be missing
 const INK = "#5b6670";
 const LETTERS = 90; // mm, the largest height of a name
 
@@ -41,7 +45,12 @@ export function makeBlocks(settings) {
       for (const entry of known) prepare(entry);
       // Thin coloured lines at the reference points of moving parts: for who programs them, and in the way of who looks at the lab.
       for (const { plane } of marks.referenceMarks) plane.visible = false;
-      for (const { line } of marks.arms) line.visible = false;
+      for (const { line, frame, outline, index } of marks.arms) {
+        line.visible = false;
+        if (modelOf(index).mesh?.url) frame.visible = outline.visible = false; // a grey see-through frame, for the moment until the model is here
+      }
+      for (const label of marks.gridLabels) label.position.z += LIFT;
+      if (known.some(isWaiting)) setTimeout(invalidate, WAIT_MS + 100); // nothing may move then, and the viewer draws only when something does
       for (const name of names) name.leave();
       names = known.filter((entry) => entry.look === "block" && Math.min(...sizeOf(entry.model)) >= NAMED_FROM).flatMap((entry) => entry.instances.map((index) => nameOn(index, settings.names)));
     }
@@ -57,6 +66,7 @@ export function makeBlocks(settings) {
   };
 }
 
+const isWaiting = (entry) => !!entry.model.mesh?.url && !entry.modelDrawn && performance.now() - entry.since < WAIT_MS;
 const hasModel = (index) => !!world.models[world.modelOf[index]].mesh?.url || world.childrenOf[index].some(hasModel);
 
 /** Decides once for each scene how a box is shown: "block", "bare" (as the viewer draws it, but without lines) or "own" (as the viewer draws it). */
@@ -65,14 +75,17 @@ function prepare(entry) {
   const ground = drawn.GROUND.has(model.category);
   const known = model.category in RESOURCE_COLORS || MOVING_PARTS.has(model.category);
   const flat = Math.min(...sizeOf(model)) < 1; // only a place, not a thing
-  if (ground || instances.some(hasModel)) entry.look = "bare";
+  const channel = model.category === "pipette_channel" && !model.mesh?.url; // the tip on it has a model, and it must not lose its own shape for that
+  if (channel) entry.look = "block";
+  else if (ground || instances.some(hasModel)) entry.look = "bare";
   else if (known || isVessel) entry.look = flat && !isVessel ? "bare" : "own";
   else entry.look = flat ? "bare" : "block";
   looks[entry.modelIndex] = entry.look;
+  entry.since ??= performance.now();
   for (const part of [mesh, ...entry.overlays]) shareProgram(part);
   if (!ground && !MOVING_PARTS.has(model.category)) cutToo(entry); // what the pipetting robot moves stays whole: it is what one looks at
   // Also for the box of a model that is still on its way, or that is too small in the picture to be drawn as a model.
-  if (!known && !ground && !isVessel && model.appearance?.color === undefined) mesh.material.color.setHex(Math.min(...sizeOf(model)) < SLIM ? FRAME : BLOCK);
+  if (!known && !ground && !isVessel && model.appearance?.color === undefined) mesh.material.color.setHex(channel ? CHANNEL : Math.min(...sizeOf(model)) < SLIM ? FRAME : BLOCK);
   if (entry.look !== "block") return;
   mesh.material.roughness = 0.62;
   mesh.geometry = shapeFor(sizeOf(model));
@@ -80,7 +93,8 @@ function prepare(entry) {
 
 /** The viewer sets these again at every change between the views, so they are looked at before each frame. */
 function keep(entry) {
-  const { edges, mesh, overlays, look, shutIn } = entry;
+  const { edges, mesh, overlays, look } = entry;
+  const shutIn = entry.shutIn || isWaiting(entry);
   const lines = look === "own" && !shutIn;
   if (edges && edges.visible !== lines) edges.visible = lines;
   if (edges?.material.transparent) {

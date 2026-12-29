@@ -21,14 +21,18 @@ try {
   const { hitsBySight } = await import("./pick.js");
   const { isBare, makeBlocks, stopsClick } = await import("./blocks.js");
   const { makeViews } = await import("./views.js");
+  const { makeHood } = await import("./hood.js");
+  const { keepSolid } = await import("./solid_arm.js");
   const { followCamera } = await import("./window.js");
-  const { keepSidePanel } = await import("./side_panel.js");
+  const { keepPanelsClosed, keepSidePanel } = await import("./side_panel.js");
+  const { makeNumbers } = await import("./numbers.js");
   const { addButton, makeSeeThrough, seeThrough } = await import("./glass.js");
 
+  if (settings.closed_panels) keepPanelsClosed();
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
-  light = makeLight();
-  const parts = [makeMerged(), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light]; // in this order: the light looks at what is solid
+  light = makeLight(settings);
+  const parts = [...(settings.solid ? [keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light, makeNumbers()]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come
@@ -44,7 +48,7 @@ try {
   }, 250);
 
   parts.push(await makeViews(settings));
-  addButton(document.getElementById("plr-look-views"));
+  if (settings.menu) addButton(document.getElementById("plr-look-views"));
 } finally {
   await firstPicture(picture, drawn, frames, () => light?.again()); // also after a mistake of ours: the viewer must draw again
 }

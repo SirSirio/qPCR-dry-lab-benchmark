@@ -49,6 +49,7 @@ async def test_the_page_gets_the_scripts_and_the_settings(front):
     assert settings == {"views": [{"name": "All", "box": None, "from": [0, -1, 0.5]}, {"name": "Top", "box": None, "from": [0, 0, 1]}],
                         "rows": [{"name": "Left", "from": [1, 0, 0], "note": "No right"}], "spare": ["new"], "names": {"post": "The post"},
                         "sides": {"post": [1, 0, 0]}, "furniture": ["rack"], "follow_from": [0.55, 0.1, 1],
+                        "numbers": False, "menu": True, "closed_panels": False, "beside": [], "solid": False, "hood": None,
                         "look_into": {"post": {"parts": ["foot"], "from": [0, -1, 1], "above": 20, "keep": 50}}}
 
 
