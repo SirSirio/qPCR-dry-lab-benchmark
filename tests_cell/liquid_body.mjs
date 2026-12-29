@@ -13,5 +13,25 @@ function measure(points) {
   }
   return { room, top };
 }
-console.log(JSON.stringify(volumes.map((volume) => ({ ...measure(bodyOf(shape, volume)), height: heightOf(shape, volume), numbers: bodyOf(shape, volume).length, skin: Math.max(...skinOf(shape, volume)
-  .filter((_, i) => i % 3 === 2)) }))));
+/** Where the surface of the liquid lies in x, from its triangles that look up at the level: [[from, to], ...]. */
+function across(points, top) {
+  const spans = [];
+  for (let i = 0; i < points.length; i += 9) {
+    const [x, z] = [[0, 3, 6].map((k) => points[i + k]), [2, 5, 8].map((k) => points[i + k])];
+    if (z.every((height) => Math.abs(height - top) < 1e-4)) spans.push([Math.min(...x), Math.max(...x)]);
+  }
+  spans.sort((a, b) => a[0] - b[0]);
+  return spans.reduce((all, [from, to]) => {
+    if (to - from < 1e-6) return all;
+    if (all.length && from <= all.at(-1)[1] + 1e-3) all.at(-1)[1] = Math.max(all.at(-1)[1], to);
+    else all.push([from, to]);
+    return all;
+  }, []);
+}
+
+const seen = volumes.map((volume) => {
+  const body = bodyOf(shape, volume);
+  const { room, top } = measure(body);
+  return { room, top, height: heightOf(shape, volume), numbers: body.length, across: across(body, top), skin: Math.max(...skinOf(shape, volume).filter((_, i) => i % 3 === 2)) };
+});
+console.log(JSON.stringify(seen, (_, value) => (value === -Infinity ? null : value)));
