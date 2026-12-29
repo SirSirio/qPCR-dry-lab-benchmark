@@ -1,12 +1,13 @@
 """Is everything ready? `main` asks this before the robot moves, so that a forgotten thing is not found half way."""
 
 from pylabrobot.opentrons import OT2
-from pylabrobot.resources import Coordinate, TipRack, does_volume_tracking
+from pylabrobot.resources import TipRack, does_volume_tracking
 from pylabrobot.resources.opentrons import OTDeck
 
+from ..protocol.pipetting import Pipetting
 from ..protocol.places import Place
 from ..protocol.setup_check import NotReady, pipette_problems
-from .plan import LEFT_IN_LADDER_TUBE, Plan, half_of, loads_of
+from .plan import Plan
 from .table import Table
 from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
@@ -81,7 +82,7 @@ def pick_up_problems(robot: OT2, plan: Plan, table: Table) -> list[str]:
         for step in plan.steps:
             spots = [table.rack(step.slot).get_item(name) for name in step.tips]
             try:
-                robot.left_pipette._check_tip_pickup(spots, spots[0].tip, Coordinate.zero(), range(len(spots)))
+                Pipetting(robot.left_pipette).check_pick_up(spots, 4 if step.at == "start" else 1)
             except ValueError as error:
                 return [f"PyLabRobot refuses the pick up of step {step.n}, slot {step.slot}, {step.tips[0]} to {step.tips[-1]}: {error}. Put a new rack there."]
             for spot in spots:
@@ -95,26 +96,18 @@ def pick_up_problems(robot: OT2, plan: Plan, table: Table) -> list[str]:
 
 
 def liquid_problems(table: Table, plan: Plan) -> list[str]:
-    empty = {strip: table.front_tube(strip, half) for sample in plan.choices.empty_tubes for strip, half in loads_of(plan.choices.strips)
-             if half_of(strip, half)[0] == sample}
-    least = {f"strip {step.strip}": (but(table.strip(step.strip), empty.get(step.strip)), plan.choices.in_tube) for step in plan.steps if step.strip}
-    least |= {step.ladder.replace("_", " "): (table.ladder_tube(step.ladder), plan.ladder_needed(step.ladder) - LEFT_IN_LADDER_TUBE)
-              for step in plan.steps if step.ladder}
+    least = {f"strip {step.strip}, {step.half} half" if step.half else f"strip {step.strip}": (table.strip(step.strip, step.half, len(step.tips)), plan.choices.in_tube)
+             for step in plan.steps if step.strip}
+    least |= {step.ladder.replace("_", " "): (table.ladder_tube(step.ladder), plan.ladder_drawn(step.ladder)) for step in plan.steps if step.ladder}
     if plan.buffer_per_tube:
         least["the tube of loading buffer"] = table.buffer_tube, plan.buffer_needed
     problems = [f"In {name} there must be at least {volume:.4g} µL, and {there(place):.4g} µL are there."
                 for name, (place, volume) in least.items() if there(place) < volume - 1e-6]
-    problems += [f"The front tube for the ladder, {number} in strip {strip}, must be empty, and {there(place):.4g} µL are there."
-                 for number, (strip, place) in zip(plan.choices.empty_tubes, empty.items()) if there(place)]
-    filled = {(step.gel, step.line) for step in plan.steps if step.wells and any(w.tracker.volume for w in table.wells(step.gel, step.line, step.wells).wells)}
+    filled = {(step.gel, step.line) for step in plan.steps
+              if step.wells and there(table.wells(step.gel, step.line, step.wells), max) or step.at == "start" and there(table.wells(step.gel, step.line, [1]))}
     problems += [f"There is something in the wells of line {line} of gel {gel} already. Put a new gel there." for gel, line in sorted(filled)]
     return problems
 
 
-def but(place: Place, left_out: Place | None) -> Place:
-    """The same place without one of its wells."""
-    return Place(place.name, place.point, tuple(well for well in place.wells if not left_out or well is not left_out.wells[0]))
-
-
-def there(place: Place) -> float:
-    return min(well.tracker.volume for well in place.wells)
+def there(place: Place, which=min) -> float:
+    return which(well.tracker.volume for well in place.wells)

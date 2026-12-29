@@ -18,7 +18,7 @@ ROWS = "ABCDEFGH"                       # A is at the back
 COLUMNS = [str(number) for number in range(1, 13)]
 PATIENCE = 2.0                          # seconds: on Windows a file cannot be replaced or read while another program has it open
 MEMORY = pathlib.Path(__file__).resolve().parents[3] / "runs" / "ot2" / "tips.json"     # not in git
-STRIP_TIPS, SINGLE_TIPS = 10, 11      # the slots: 10 has columns for the strips; 11 single tips for buffer and ladders, and those for mixing before
+STRIP_TIPS, SINGLE_TIPS = 10, 11      # the slots: 10 has columns for the strips; 11 single tips for buffer and ladders
 
 
 class NoTips(Exception):
@@ -103,15 +103,19 @@ class Tips:
         complete, begun = self.columns()
         return len(complete) + min(len(begun), halves) // 2
 
-    def columns(self, slot: int = STRIP_TIPS) -> tuple[list[list[str]], list[list[str]]]:
-        """The complete columns, and what can be taken of the others: a front half, or a back half with nothing in front of it."""
+    def singles_left(self) -> int:
+        """In slot 11."""
+        return 96 - len(self._gone[SINGLE_TIPS])
+
+    def columns(self) -> tuple[list[list[str]], list[list[str]]]:
+        """In slot 10: the complete columns, and the halves of others: a front half or a back half that stands alone in its column."""
         complete, begun = [], []
         for number in range(1, 13):
             names = column(number)
-            back, front = ([name for name in half if self.is_there(slot, name)] for half in (names[:4], names[4:]))
+            back, front = ([name for name in half if self.is_there(STRIP_TIPS, name)] for half in (names[:4], names[4:]))
             if len(back) == len(front) == 4:
                 complete.append(names)
-            elif len(front) == 4:
+            elif len(front) == 4 and not back:
                 begun.append(front)
             elif len(back) == 4 and not front:
                 begun.append(back)
@@ -161,30 +165,48 @@ def check(name: str) -> str:
 
 
 class NextTips:
-    """Chooses tips for one run, without touching the memory: `strip()`, `half_strip()` and `single()` give the next free ones."""
+    """Chooses tips for one run, without touching the memory."""
 
     def __init__(self, tips: Tips):
         self._tips = tips.copy()
 
-    def strip(self, slot: int = STRIP_TIPS) -> list[str]:
-        """8 tips: the next column that is complete."""
-        return self._take(slot, self._tips.columns(slot)[0])
-
-    def half_strip(self, slot: int = STRIP_TIPS) -> list[str]:
-        """4 tips: first the rest of a column that was begun, or else the front half of a new one."""
-        complete, begun = self._tips.columns(slot)
-        return self._take(slot, begun + [names[4:] for names in complete])
-
     def single(self) -> list[str]:
-        """1 tip: the front one of the first column that has any, beginning at the right."""
-        every = (f"{row}{number}" for number in range(12, 0, -1) for row in reversed(ROWS))
-        return self._take(SINGLE_TIPS, [[name] for name in every if self._tips.is_there(SINGLE_TIPS, name)])
+        """1 tip of slot 11: the front one of the first column that has any, beginning at the right."""
+        for name in (f"{row}{number}" for number in range(12, 0, -1) for row in reversed(ROWS)):
+            if self._tips.is_there(SINGLE_TIPS, name):
+                self._tips.used(SINGLE_TIPS, name)
+                return [name]
+        raise NoTips(SINGLE_TIPS)
 
-    def _take(self, slot: int, groups: list[list[str]]) -> list[str]:
-        if not groups:
-            raise NoTips(slot)
-        self._tips.used(slot, *groups[0])
-        return groups[0]
+    def for_loads(self, kinds: list[str]) -> list[list[str]]:
+        """Tips of slot 10 for all strips and halves of a run, in this order. A "strip" gets the next complete column. A "half" gets the rest of a column that
+        was begun, or else the front half of a new one.
+
+        "half and one" is a half whose back tip is taken alone, after the other three, on the 4th nozzle. Then the first three nozzles reach over the
+        spots behind it, and those must be empty, too: so it gets a back half (A to D), or a front half with nothing behind it.
+        """
+        for new in range(len(kinds) + 1):                       # as few new columns for the halves as possible
+            found = self._try(self._tips, kinds, new)
+            if found is not None:
+                return found
+        raise NoTips(STRIP_TIPS)
+
+    def _try(self, tips: Tips, kinds: list[str], new: int) -> list[list[str]] | None:
+        """The first way that works, with at most `new` new columns for halves."""
+        if not kinds:
+            return []
+        complete, begun = tips.columns()
+        if kinds[0] == "strip":
+            ways = [(names, new) for names in complete[:1]]
+        else:
+            ways = [(names, new) for names in begun] + [(names[4:], new - 1) for names in complete[:1] if new and kinds[0] == "half"]
+        for names, still_new in ways:
+            after = tips.copy()
+            after.used(STRIP_TIPS, *names)
+            rest = self._try(after, kinds[1:], still_new)
+            if rest is not None:
+                return [names, *rest]
+        return None
 
 
 def column(number: int) -> list[str]:

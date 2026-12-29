@@ -27,6 +27,9 @@ LADDER_HEIGHT = 10.5                                        # 0.75 mm over the i
 # The original goes down to the floor there, and by the shapes the front nozzle then comes down on the rim of the tube of ladder 2.
 # In front of ladder 1 there is only the tube of ladder 2: one nozzle goes into its opening, the others pass beside it. So the tip can go deep.
 BUFFER_HEIGHT = 17.50
+# For a ladder at the left the tip hangs on the 4th nozzle, and three empty nozzles stand behind it, over the open lid of the tube. So the tip goes a
+# little to the left there and stays higher: then nothing comes nearer than 2 mm.
+FOR_NOZZLE_4 = Coordinate(x=-0.75, z=2.5)
 
 # ---- slots 1 and 2: a gel with two lines of 24 wells, 4.5 mm apart, number 1 at the front, and behind each line a well for the ladder
 LINES_X = {1: 9.25, 2: 66.25}
@@ -44,29 +47,25 @@ class Table:
     def rack(self, slot: int):
         return self.deck.slots[slot - 1]
 
-    def strip(self, number: int, half: str | None = None, without_front: bool = False) -> Place:
-        """`without_front`: for 7 tips, or 3. The front tube is empty for a ladder, and the front nozzle hangs over it without a tip."""
+    def strip(self, number: int, half: str | None = None, tips: int = 8) -> Place:
+        """`tips`: with 7, or with 3 for a half strip, the front tube is left out."""
         in_slot = (number - 1) % STRIPS_ON_A_GEL                                   # 0 to 5: the same places in both slots
         rack, right = divmod(in_slot, 2)
         x, y = RIGHT_STRIP if right else LEFT_STRIP
         slot = 7 if number <= STRIPS_ON_A_GEL else 8
-        return half_of(self._place(f"PCR_strip_{number}", slot, x + rack * RACKS_APART, y, STRIP_HEIGHTS[rack]), half, without_front)
+        return half_of(self._place(f"PCR_strip_{number}", slot, x + rack * RACKS_APART, y, STRIP_HEIGHTS[rack]), half, tips)
 
-    def front_tube(self, number: int, half: str | None = None) -> Place:
-        """The one for a ladder, for a single tip."""
-        place = self.strip(number, half)
-        return place.well(len(place.wells) - 1)
-
-    def buffer_strip(self, half: str | None = None, without_front: bool = False) -> Place:
-        return half_of(self._place("PCR_strip_LB", 7, *BUFFER_STRIP), half, without_front)
+    def buffer_strip(self, half: str | None = None, tips: int = 8) -> Place:
+        return half_of(self._place("PCR_strip_LB", 7, *BUFFER_STRIP), half, tips)
 
     @property
     def buffer_tube(self) -> Place:
         return self._place("eppendorf_LB", 7, TUBES_X, TUBES_Y["eppendorf_LB"], BUFFER_HEIGHT)
 
-    def ladder_tube(self, ladder: str) -> Place:
+    def ladder_tube(self, ladder: str, nozzle: int = 1) -> Place:
         name = f"eppendorf_{ladder}"
-        return self._place(name, 7, TUBES_X, TUBES_Y[name], LADDER_HEIGHT)
+        place = self._place(name, 7, TUBES_X, TUBES_Y[name], LADDER_HEIGHT)
+        return place if nozzle == 1 else Place(place.name, place.point + FOR_NOZZLE_4, place.wells)
 
     def wells(self, gel: int, line: int, numbers: list[int]) -> Place:
         """`numbers`: the wells for the tips, from the back to the front."""
@@ -89,9 +88,9 @@ class Table:
         return self.deck.slot_locations[slot - 1] - self.deck.slot_locations[0] + Coordinate(x, y, z)
 
 
-def half_of(strip: Place, half: str | None, without_front: bool = False) -> Place:
+def half_of(strip: Place, half: str | None, tips: int) -> Place:
     place = {None: lambda: strip, "front": strip.front_half, "back": strip.back_half}[half]()
-    return Place(place.name, place.point, place.wells[:-1]) if without_front else place
+    return Place(place.name, place.point, place.wells[:tips])
 
 
 def from_the_back(thing: Resource, deck: OTDeck) -> list[Container]:

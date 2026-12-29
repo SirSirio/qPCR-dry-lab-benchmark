@@ -13,17 +13,15 @@ one, number 1 at the front. A gel has two lines of 24 wells: line 1 takes the sa
     strip  3: 17 19 ... 31       strip  4: 18 20 ... 32         front halves (17 to 24) into line 1, back halves (25 to 32) into line 2
     strip  5: 33 35 ... 47       strip  6: 34 36 ... 48         both whole into line 2
 
-A ladder at the right end of a line has a well of its own. At the left end it takes the first well, and the sample of that well (1, 25, 49, 73) is left
-out: its tube in the strip stays empty. The robot cannot bring that ladder straight from its big tube into the gel: only the 4th to the 8th nozzle reach the
-first well, and with a single tip on one of those the others would hit the tip rack behind the big tubes. So a single tip puts the ladder into
-the empty tube, and from there it goes into the gel together with the other samples of the strip. That it gets no buffer, those are mixed before, with
-7 tips (or 3, for the half strip), and loaded with fresh ones.
+A ladder at the right end of a line has a well of its own. At the left end it takes the first well, and the sample of that well (1, 25, 49, 73) is left out:
+its tube is not used. That strip is loaded with 7 tips, or the half strip with 3: the front nozzle has none. The back tip of the column stays in the rack,
+and right after the strip it brings the ladder, on the 4th nozzle: the back one does not reach so far to the front.
 """
 
 import math
 from dataclasses import dataclass, field, replace
 
-from .tips import SINGLE_TIPS, STRIP_TIPS, NextTips, NoTips, Tips
+from .tips import SINGLE_TIPS, STRIP_TIPS, NextTips, Tips
 
 FEWEST_STRIPS, MOST_STRIPS = 2, 12
 STRIPS_ON_A_GEL = 6
@@ -49,14 +47,13 @@ WELL_MIXED_UP_TO = 30.0         # in a tube, without the buffer. Above it one st
 AIR_INTO_THE_GEL = 0.0          # after the sample. The original gives 1.0, all the air: for a try, if a drop stays in the tips
 LEFT_IN_BUFFER_TUBE = 200.0     # below the place where the tip draws: it stays high in that tube, see table.py
 LEFT_IN_LADDER_TUBE = 30.0
-LEFT_OF_START_LADDER = 2.0      # in the tube of the strip from which a ladder goes into the first well
+LEFT_FOR_NOZZLE_4 = 60.0        # the same, if a ladder at the left comes from this tube: there the tip stays higher, see table.py
 MIX_CYCLES = 5
 
 # ---- times, in seconds. The plunger's speeds are the real ones; the ways between were measured in the 3D lab, which moves as fast as a real OT-2
 FLOW, INTO_THE_GEL = 7.6, 1.0           # µL/s, and so slowly into the gel, or the sample would swirl out of its well
 HOMING, TAKE_AND_THROW, ONE_TRANSFER = 10.6, 9.9, 3.4       # the ways for one tip, and for one portion of buffer
 LADDER_WAYS, SAMPLE_WAYS, BUFFER_WAYS = 15.3, 16.4, 2.1     # the last one: the ways that mixing with buffer adds
-MIX_WAYS = 12.6                                             # only mixing, and then the tips away
 
 
 @dataclass(frozen=True)
@@ -82,7 +79,7 @@ class Choices:
         return {sample for strip in range(1, self.strips + 1) for sample in samples_of(strip)}
 
     @property
-    def empty_tubes(self) -> dict[int, str]:
+    def left_out(self) -> dict[int, str]:
         """Number of a sample that is left out -> the ladder that takes its place."""
         return {number_of(gel, line, 1): ladder for gel, line in LINES if (ladder := self.start_ladder(gel, line)) != "none"}
 
@@ -98,7 +95,7 @@ class Message:
 @dataclass(frozen=True)
 class Step:
     n: int
-    kind: str                                   # buffer, ladder, mix, strip, half
+    kind: str                                   # buffer, ladder, strip, half
     text: str
     tips: list[str]                             # names of the spots, from the back to the front
     slot: int                                   # of the tip rack
@@ -108,8 +105,7 @@ class Step:
     line: int | None = None
     wells: list[int] = field(default_factory=list)      # numbers in the line, from the back to the front, one for each tip
     ladder: str | None = None
-    at: str | None = None                       # of a ladder: "end", into its own well; "start", into the empty tube of the strip
-    mixed_before: bool = False                  # with buffer, in a step of its own, because a ladder came into the strip after it
+    at: str | None = None                       # of a ladder: "end", into its own narrow well; "start", into the first well of the line
     seconds: float = 0.0
 
 
@@ -170,32 +166,23 @@ class Plan:
         """In the buffer tube at the beginning, at least."""
         return 8 * self.in_buffer_strip + LEFT_IN_BUFFER_TUBE
 
+    def ladder_drawn(self, ladder: str) -> float:
+        """In all wells together."""
+        return sum(self.ladder_volume if step.at == "end" else self.choices.to_load for step in self.steps if step.ladder == ladder)
+
     def ladder_needed(self, ladder: str) -> float:
-        ends = sum(step.ladder == ladder and step.at == "end" for step in self.steps)
-        starts = sum(step.ladder == ladder and step.at == "start" for step in self.steps)
-        return ends * self.ladder_volume + starts * self.start_ladder_volume + LEFT_IN_LADDER_TUBE
+        """In the tube at the beginning, at least."""
+        at_the_left = any(step.ladder == ladder and step.at == "start" for step in self.steps)
+        return self.ladder_drawn(ladder) + (LEFT_FOR_NOZZLE_4 if at_the_left else LEFT_IN_LADDER_TUBE)
 
-    @property
-    def start_ladder_volume(self) -> float:
-        """Into the empty tube of a strip. From there as much goes into the gel as of a sample."""
-        return self.choices.to_load + LEFT_OF_START_LADDER
-
-    @property
-    def start_ladder_portions(self) -> list[float]:
-        count = math.ceil(self.start_ladder_volume / BUFFER_PORTION)
-        return [self.start_ladder_volume / count] * count
-
-    def seconds_for(self, kind: str, mixed_before: bool = False, at: str | None = None) -> float:
+    def seconds_for(self, kind: str, at: str | None = None) -> float:
         load = self.choices.to_load
-        if at == "start":
-            return TAKE_AND_THROW + len(self.start_ladder_portions) * ONE_TRANSFER + 2 * self.start_ladder_volume / FLOW
         if kind == "buffer":
             return TAKE_AND_THROW + 8 * (self.portions * ONE_TRANSFER + 2 * self.in_buffer_strip / FLOW)
         if kind == "ladder":
-            return LADDER_WAYS + self.ladder_volume / FLOW + self.ladder_volume / INTO_THE_GEL
-        mixing = BUFFER_WAYS + 2 * (self.buffer_per_tube + MIX_CYCLES * self.to_mix) / FLOW if self.buffer_per_tube and not mixed_before else 0
-        if kind == "mix":
-            return MIX_WAYS + mixing + AIR / FLOW
+            ladder = load if at == "start" else self.ladder_volume      # the first well is as large as those of the samples beside it
+            return LADDER_WAYS + ladder / FLOW + ladder / INTO_THE_GEL
+        mixing = BUFFER_WAYS + 2 * (self.buffer_per_tube + MIX_CYCLES * self.to_mix) / FLOW if self.buffer_per_tube else 0
         return SAMPLE_WAYS + (AIR + load) / FLOW + load / INTO_THE_GEL + mixing
 
     def to_json(self) -> dict:
@@ -283,8 +270,7 @@ def steps_for(choices: Choices, tips: NextTips) -> list[Step]:
     steps, plan = [], Plan(choices, [], [], {})                     # for its volumes
 
     def add(kind: str, text: str, slot: int, names: list[str], **more) -> None:
-        seconds = plan.seconds_for(kind, more.get("mixed_before", False), more.get("at"))
-        steps.append(Step(len(steps) + 1, kind, text, names, slot, seconds=seconds, **more))
+        steps.append(Step(len(steps) + 1, kind, text, names, slot, seconds=plan.seconds_for(kind, more.get("at")), **more))
     if choices.buffer == "mix":
         add("buffer", f"Fill the buffer strip: {plan.in_buffer_strip:g} µL of loading buffer into each of its 8 tubes", SINGLE_TIPS, tips.single())
     loads = loads_of(choices.strips)
@@ -293,26 +279,27 @@ def steps_for(choices: Choices, tips: NextTips) -> list[Step]:
         if (ladder := choices.ladder(gel, line)) != "none":
             add("ladder", f"Load {plan.ladder_volume:g} µL of {LADDER_NAMES[ladder]} beside line {line} of gel {gel}", SINGLE_TIPS, tips.single(),
                 gel=gel, line=line, ladder=ladder, at="end")
-    for strip, half in loads:
+    for (strip, half), names in zip(loads, tips.for_loads([load_kind(choices, *load) for load in loads])):
         samples = half_of(strip, half)
         gel, line, _ = place_of(samples[0])
         what = f"strip {strip}" if half is None else f"the {half} half of strip {strip}"
-        next_tips, where = (tips.half_strip if half else tips.strip), dict(strip=strip, half=half, gel=gel, line=line)
-        start = choices.empty_tubes.get(samples[0])
-        if start:                                                   # a ladder takes the place of the front sample
-            if choices.buffer == "mix":                             # with tips of slot 11, so slot 10 is enough for 12 strips
-                tip, *others = next_tips(SINGLE_TIPS)               # the back one is left over, and it takes the ladder
-                add("mix", f"Mix {what} with {plan.buffer_per_tube:g} µL of buffer: samples {listed(samples[1:])}",
-                    SINGLE_TIPS, others, **where)
-            add("ladder", f"Put {plan.start_ladder_volume:g} µL of {LADDER_NAMES[start]} into the empty tube {samples[0]} of strip {strip}", SINGLE_TIPS,
-                [tip] if choices.buffer == "mix" else tips.single(), **where, ladder=start, at="start")
-        doing = f"Mix {what} with {plan.buffer_per_tube:g} µL of buffer and load" if choices.buffer == "mix" and not start else f"Load {what}:"
-        text = f"{doing} {choices.to_load:g} µL of samples {samples[0]}, {samples[1]} ... {samples[-1]} into gel {gel}, line {line}"
-        if start:
-            text = f"Load {what}: {choices.to_load:g} µL of {LADDER_NAMES[start]} and of samples {listed(samples[1:])} into gel {gel}, line {line}"
-        add("half" if half else "strip", text, STRIP_TIPS, next_tips(), **where, mixed_before=bool(start) and choices.buffer == "mix",
+        doing = f"Mix {what} with {plan.buffer_per_tube:g} µL of buffer and load" if choices.buffer == "mix" else f"Load {what}:"
+        ladder = choices.left_out.get(samples[0])
+        if ladder:
+            samples, (back, *names) = samples[1:], names
+        text = f"{doing} {choices.to_load:g} µL of samples {listed(samples)} into gel {gel}, line {line}"
+        add("half" if half else "strip", text, STRIP_TIPS, names, strip=strip, half=half, gel=gel, line=line,
             wells=[place_of(sample)[2] for sample in reversed(samples)])
+        if ladder:
+            add("ladder", f"Load {choices.to_load:g} µL of {LADDER_NAMES[ladder]} into the first well of line {line} of gel {gel}", STRIP_TIPS, [back],
+                gel=gel, line=line, ladder=ladder, at="start")
     return steps
+
+
+def load_kind(choices: Choices, strip: int, half: str | None) -> str:
+    """What tips it needs: "strip", "half", or "half and one", if the back one of the four comes after the others, alone, for a ladder. (Of a whole
+    column the back one can always come alone.)"""
+    return "strip" if half is None else "half and one" if half_of(strip, half)[0] in choices.left_out else "half"
 
 
 def listed(samples: list[int]) -> str:
@@ -382,17 +369,10 @@ def most_in_tube(choices: Choices) -> float:
 
 def messages_about_tips(choices: Choices, steps: list[Step], tips: Tips) -> list[Message]:
     """One for each rack that has too few left. `steps`: as with new racks."""
+    halves, singles = sum(step.kind == "half" for step in steps), sum(step.slot == SINGLE_TIPS for step in steps)
     found = []
-
-    def stop(slot: int, text: str) -> None:
-        found.append(Message("stop", "tips", f"{text} Put a new rack into slot {slot} and press \"New rack\".", slot))
-    left = tips.columns_left(sum(step.kind == "half" for step in steps))
-    if left < choices.strips:
-        stop(STRIP_TIPS, f"This run needs {choices.strips} full columns of tips, and the rack in slot {STRIP_TIPS} has {left} left.")
-    needed, left = sum(len(step.tips) for step in steps if step.slot == SINGLE_TIPS), 96 - len(tips.gone(SINGLE_TIPS))
-    try:
-        steps_for(choices, NextTips(Tips({SINGLE_TIPS: tips.gone(SINGLE_TIPS)})))
-    except NoTips:
-        stop(SINGLE_TIPS, f"This run needs {needed} single tip{'s' * (needed > 1)}, and the rack in slot {SINGLE_TIPS} has {left} left." if left < needed else
-             f"This run mixes buffer with 8 tips side by side, and the {left} tips that are left in slot {SINGLE_TIPS} do not stand so.")
+    for slot, needed, left, unit in ((STRIP_TIPS, choices.strips, tips.columns_left(halves), "full column"), (SINGLE_TIPS, singles, tips.singles_left(), "single tip")):
+        if left < needed:
+            text = f"This run needs {needed} {unit}{'s' * (needed > 1)}{' of tips' * (slot == STRIP_TIPS)}, and the rack in slot {slot} has {left} left."
+            found.append(Message("stop", "tips", f"{text} Put a new rack into slot {slot} and press \"New rack\".", slot))
     return found
