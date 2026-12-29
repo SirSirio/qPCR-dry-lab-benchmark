@@ -26,6 +26,7 @@ from .look import View, better_look
 # Where somebody stands who works at the robot and looks in under the arm: two steps before its front, a little to the left, with the eyes not much
 # higher than the deck. From higher up the arm hides the channels, and straight from the front they stand behind each other.
 AT_THE_DECK = (-0.53, -1, 0.26)
+INTO = (0.3, -0.55, 1)       # along the trough and steeply down, to see how high the liquid stands
 ABOVE_DECK = 300        # mm over the deck that belong to the picture: the tips, and the lower half of the channels while they are up
 # The front window: in PyLabRobot's model a sheet of 14 mm that begins 324 mm above the table. Hinge and angle are an estimate from the photo of the open
 # STARlet in the maker's brochure; the true window with its frame, its lamp and its gas springs is not modelled.
@@ -99,8 +100,10 @@ def views_of(root: Resource) -> List[dict]:
     if star is None:
         return [{"name": "Everything", "box": None, "from": (-0.45, -1, 0.7)}]
     work = work_box(star)
+    troughs = [thing for thing in star.deck.get_all_children() if thing.category == "trough"]
     return [_view(View("At the deck", work, AT_THE_DECK)),
             _view(View("Near", _near(star, work), AT_THE_DECK)),
+            *[_view(View("Into the trough", _box(trough), INTO)) for trough in troughs[:1]],
             _view(View("Whole robot", _box(star), (-0.45, -1, 0.35))),
             _view(View("From above", work, (0, -0.06, 1)))]
 

@@ -100,6 +100,11 @@ async def test_the_first_view_shows_what_stands_on_the_deck_when_the_page_is_ope
         at = carrier.get_absolute_location()
         assert low == pytest.approx([at.x, at.y, at.z]) and high[0] - low[0] == pytest.approx(carrier.get_size_x())
         assert high[2] - low[2] >= 300, "with the tips above it"
+        troughs = Trough_CAR_5R60_A00(name="troughs")
+        troughs[0] = hamilton_1_trough_60mL_Vb(name="buffer")
+        star.deck.assign_child_resource(troughs, track=10)
+        views = json.loads(await get(viewer.fs_port, "/plr_look/settings.json"))["views"]
+        assert [view["name"] for view in views] == ["At the deck", "Near", "Into the trough", "Whole robot", "From above"]
     finally:
         await viewer.stop()
 
