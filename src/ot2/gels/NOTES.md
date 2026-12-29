@@ -68,7 +68,7 @@ nothing may stand there. Single tips come from slot 11, from the front to the ba
 
 PyLabRobot looks roughly before each pick up whether something is in the way. How deep a nozzle sits in a tip has two numbers: 3.29 mm in PyLabRobot's own
 rack, 8.25 in Opentrons' data of the pipette. With 8.25 it refuses the front tips of column 12, though the nozzles pass 9 mm above everything. A deck with
-PyLabRobot's own rack never has that; `load.py` gives every rack the 3.29. The robot goes to the same places with both.
+PyLabRobot's own rack never has that; `main` gives every rack the 3.29. The robot goes to the same places with both.
 
 ## For the page and the lab
 `Plan.to_json()` is what the page draws (`for_page.py`). `read_choices({...})` takes the texts of the page; what is wrong comes back as a message at its field.

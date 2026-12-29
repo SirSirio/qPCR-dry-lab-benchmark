@@ -8,8 +8,34 @@ from ..protocol.places import Place
 from ..protocol.setup_check import NotReady, pipette_problems
 from .plan import LEFT_IN_LADDER_TUBE, Plan
 from .table import Table
-from .tips import SINGLE_TIPS, STRIP_TIPS
+from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
 
+OVERLAP_FOR_CHECK = 3.29        # mm that a nozzle goes into a tip, as PyLabRobot's own rack of these tips has it. The robot counts with 8.25
+
+
+# ---- PyLabRobot's racks
+
+def take_out_used_tips(deck: OTDeck, tips: Tips) -> None:
+    """The racks on PyLabRobot's deck are full at first. The spots of the tips that were used before are empty."""
+    for slot in (STRIP_TIPS, SINGLE_TIPS):
+        rack = deck.slots[slot - 1]
+        for name in tips.gone(slot) if rack is not None else ():
+            spot = rack.get_item(name)
+            if spot.tip:
+                spot.unassign_tip()
+
+
+def set_overlap_for_check(deck: OTDeck) -> None:
+    """Before each pick up PyLabRobot looks roughly whether something stands in the way. With 8.25 mm, as a rack may have it, that is too careful: it refuses
+    the front tips of column 12, because the empty nozzles pass only 9 mm above the tube of buffer. The robot goes to the same places with both."""
+    for slot in (STRIP_TIPS, SINGLE_TIPS):
+        rack = deck.slots[slot - 1]
+        for spot in rack.get_all_items() if rack is not None else ():
+            if spot.tip:
+                spot.tip.fitting_depth = OVERLAP_FOR_CHECK
+
+
+# ---- the check
 
 def check_setup(robot: OT2, deck: OTDeck, plan: Plan) -> None:
     """Raises NotReady with one plain sentence for each thing that a person must do first."""

@@ -25,12 +25,11 @@ from pylabrobot.resources.opentrons import OTDeck
 from ..protocol.pipetting import Pipetting
 from ..protocol.places import Place
 from .plan import AIR, AIR_INTO_THE_GEL, INTO_THE_GEL, MIX_CYCLES, Plan, Step
-from .setup_check import check_setup
+from .setup_check import check_setup, set_overlap_for_check, take_out_used_tips
 from .table import Table
-from .tips import SINGLE_TIPS, STRIP_TIPS, Tips
+from .tips import Tips
 
 LIFT_MM, LIFT_SPEED = 10, 5     # mm, mm/s: so slowly the tips leave the gel, or they would pull the sample along
-OVERLAP_FOR_CHECK = 3.29        # mm that a nozzle goes into a tip, as PyLabRobot's own rack of these tips has it. The robot counts with 8.25
 
 
 @dataclass
@@ -40,7 +39,6 @@ class Work:
     table: Table                                        # where everything is
     plan: Plan                                          # how much of everything
     tips: Tips                                          # which tips are gone
-    say: Callable[[str], None]
 
 
 async def main(robot: OT2, deck: OTDeck, plan: Plan, tips: Tips, say: Callable[[str], None] = print) -> None:
@@ -50,7 +48,7 @@ async def main(robot: OT2, deck: OTDeck, plan: Plan, tips: Tips, say: Callable[[
     take_out_used_tips(deck, tips)
     set_overlap_for_check(deck)
     check_setup(robot, deck, plan)
-    work = Work(Pipetting(robot.left_pipette), Table(deck), plan, tips, say)
+    work = Work(Pipetting(robot.left_pipette), Table(deck), plan, tips)
 
     await robot.home()
     try:
@@ -123,23 +121,3 @@ async def into_the_gel(work: Work, volume: float, wells: Place) -> None:
     """Slowly in, and slowly straight up again. Only the liquid goes out: the air stays in the tip, so no bubble lifts the sample out of its well."""
     await work.p20m.dispense(volume, wells, flow_rate=INTO_THE_GEL)
     await work.p20m.move_to(wells.higher(LIFT_MM), speed=LIFT_SPEED, force_direct=True)
-
-
-def take_out_used_tips(deck: OTDeck, tips: Tips) -> None:
-    """The racks on PyLabRobot's deck are full at first. The spots of the tips that were used before are empty."""
-    for slot in (STRIP_TIPS, SINGLE_TIPS):
-        rack = deck.slots[slot - 1]
-        for name in tips.gone(slot) if rack is not None else ():
-            spot = rack.get_item(name)
-            if spot.tip:
-                spot.unassign_tip()
-
-
-def set_overlap_for_check(deck: OTDeck) -> None:
-    """Before each pick up PyLabRobot looks roughly whether something stands in the way. With 8.25 mm, as a rack may have it, that is too careful: it refuses
-    the front tips of column 12, because the empty nozzles pass only 9 mm above the tube of buffer. The robot goes to the same places with both."""
-    for slot in (STRIP_TIPS, SINGLE_TIPS):
-        rack = deck.slots[slot - 1]
-        for spot in rack.get_all_items() if rack is not None else ():
-            if spot.tip:
-                spot.tip.fitting_depth = OVERLAP_FOR_CHECK
