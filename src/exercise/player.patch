@@ -1,17 +1,18 @@
---- a/my_experiments/player.py
-+++ b/my_experiments/player.py
-@@ -8,8 +8,8 @@
+--- a/player.py
++++ b/player.py
+@@ -8,8 +8,9 @@
  you can change the script, save it, and press Restart. Only for simulated robots.
  
  The page and its buttons come from the twin (src/twin). New here: it takes any script, and it lets the arm
 -and the channels glide. PyLabRobot's simulator only says where they end. The speeds below are chosen to look
 -right, they are not measured. Nothing is checked for collisions on the way.
 +and the channels glide. PyLabRobot's simulator only says where they end. How fast a real robot is, stands in
-+src/plr_models/hamilton_star/motion.py. Nothing is checked for collisions on the way.
++src/plr_models/hamilton_star/motion.py. Every way is looked at for collisions before it is shown:
++src/plr_models/hamilton_star/collisions.py.
  
  Tip tracking is on here, in plain PyLabRobot it is off: a tip that is taken leaves a hole in the rack.
  """
-@@ -22,6 +22,7 @@
+@@ -22,6 +23,7 @@
  import inspect
  import io
  import linecache
@@ -19,13 +20,25 @@
  import math
  import os
  import re
-@@ -42,16 +43,21 @@
- from pylabrobot.resources import Coordinate, set_tip_tracking, set_volume_tracking
+@@ -36,22 +38,34 @@
+ sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "src" / "twin").is_dir())))     # so that Python finds src/twin
+ 
+ from pylabrobot.hamilton.star import STARDevice
++from pylabrobot.hamilton.star.driver.features import pipettes as pipettes_of_the_star
+ from pylabrobot.hamilton.star.driver.features.pipettes import Pipettes, TipDropMethod
+ from pylabrobot.hamilton.star.driver.features.x_arm import XArm
+ from pylabrobot.hamilton.star.driver.simulator import SimulatedPipettes, STARSimulationDriver
+-from pylabrobot.resources import Coordinate, set_tip_tracking, set_volume_tracking
++from pylabrobot.resources import Coordinate, Resource, set_tip_tracking, set_volume_tracking
  from pylabrobot.visualizer3D import Facility, Viewer3D
  
-+from src.exercise.said import Said, plain
++from src.exercise.said import Said
++from src.exercise.sentences import round_of, sentence
++from src.exercise.story import Story, Told
 +from src.plr_look import show_star
++from src.plr_look.findings import as_places
 +from src.plr_models.hamilton_star import motion
++from src.plr_models.hamilton_star.collisions import watch
  from src.twin.gate import Gate, RunState, StopRun
  from src.twin.overlay import STATIC_DIR, OverlayServer
  from src.twin.server import TwinServer
@@ -40,34 +53,177 @@
 +
 +
 +SAID = Said()                                                    # what PyLabRobot writes into its log, for the page
++CATCH_UP = {0.25: 0.2, 0.5: 0.2, 1: 0.25, 2: 0.3, 4: 0.45, 8: 0.6}     # speed -> so much quicker the picture goes until lost time is made good
++CLOCK = 0.1                                                      # s between two looks at the robot's clock
  
  
  def play(main) -> None:
-@@ -180,6 +186,14 @@
+@@ -74,6 +88,7 @@
+ 
+     def __init__(self, source: str) -> None:
+         self.source, self.steps = source, []
++        self.lines, self.loops = [], []                          # (line, the loop around it) of each step; the loops we are in
+ 
+     def _wrap(self, node):
+         if not any(isinstance(part, ast.Await) for part in ast.walk(node)):
+@@ -81,7 +96,8 @@
+         n, text = len(self.steps), ast.get_source_segment(self.source, node)
+         label = " ".join(text.split()).removeprefix("await ")
+         self.steps.append(Step(id=str(n), label=label, kind="line of your script",
+-                               params={"line": node.lineno}, action=None))
++                               params={"line": node.lineno}, action=None, say=sentence(node)))
++        self.lines.append((node, self.loops[-1] if self.loops else None))
+         before, after = ast.parse(f"async def f():\n await __before__({n}, locals())\n await __after__({n})").body[0].body
+         for new in (before, after):
+             for part in ast.walk(new):
+@@ -89,6 +105,14 @@
+         return [before, node, after]
+ 
+     visit_Expr = visit_Assign = visit_AnnAssign = visit_AugAssign = _wrap
++
++    def visit_For(self, node):
++        self.loops.append(node)
++        self.generic_visit(node)
++        self.loops.pop()
++        return node
++
++    visit_AsyncFor = visit_For
+ 
+     def visit_FunctionDef(self, node):                           # a function inside `main` is not a step
+         return node
+@@ -107,7 +131,7 @@
+             raise ValueError(f"there is no `async def {name}()` in {path.name}")
+         stops = _Stops(source)
+         main.body = [new for old in main.body for new in _as_list(stops.visit(old))]
+-        self.steps = stops.steps
++        self.steps, self.lines = stops.steps, stops.lines
+         self.names = {"__name__": "__player__", "__file__": str(path)}
+         linecache.checkcache(str(path))
+         _Script.loading = True
+@@ -131,6 +155,10 @@
+         self.path, self.name, self.room, self.ctx = path, name, room, ctx
+         self.shown = asyncio.Event()                             # the robot stands in the room
+         self.error, self.script = None, None
++        self.story = Story()                                     # what goes wrong, told once for each cause
++        self.found: list = []                                    # by the collision check, not told yet
++        self.printed: list = []                                  # by the script
++        self.in_terminal: dict = {}                              # what the terminal has of the story
+         set_tip_tracking(True)                                   # a full rack gets holes; the script can switch it off
+         set_volume_tracking(False)                               # as in a new Python, whatever the last run did
+         try:
+@@ -148,15 +176,13 @@
+             self.script.names.update(__before__=self._before, __after__=self._after, print=self._print)
+             await self.script.main()
+         except StopRun:
+-            self._end_step(StepStatus.FAILED)
++            self._end_step(StepStatus.STOPPED)
+             return self._ended(RunState.STOPPED)
+         except Exception as error:
+             traceback.print_exception(type(error), error, _your_part(error, self.path))
+             self.error = error
+-            text = _in_words(error, self.path)
+-            if ctx.current_step is not None:
+-                ctx.current_step.problems.append(text)
+-            ctx.emit("problem", step_index=ctx.step_index if ctx.step_index >= 0 else None, text=text, objects=[])
++            self.tell()
++            self._show_story(self.story.stop(ctx.step_index if ctx.step_index >= 0 else None, f"{type(error).__name__}: {error}", _line_of(error, self.path)))
+             self._end_step(StepStatus.FAILED)
+             ctx.gate.stop()
+             return self._ended(RunState.STOPPED)
+@@ -168,8 +194,15 @@
+             if isinstance(thing, STARDevice) and thing.parent is None:
+                 self._show(thing)
+         ctx = self.ctx
+-        ctx.step_index, ctx.current_step = n, self.workflow.steps[n]
+-        await ctx.gate.at_step_start(n)
++        step, (line, loop) = self.workflow.steps[n], self.script.lines[n]
++        known = {**self.script.names, **names}
++        step.say, step.round = sentence(line, known) or step.say, round_of(loop, known)
++        for later, (_, its_loop) in list(enumerate(self.script.lines))[n + 1:]:
++            if loop is not None and its_loop is loop and self.workflow.steps[later].status is StepStatus.DONE:      # a new round
++                self.workflow.steps[later].status = StepStatus.WAITING
++                ctx.emit("step_finished", index=later, status="waiting")
++        ctx.step_index, ctx.current_step = n, step
++        await _Glide.unless_it_waits(ctx.gate.at_step_start(n))
+         ctx.current_step.status = StepStatus.RUNNING
+         ctx.emit("step_started", index=n, label=ctx.current_step.label)
+ 
+@@ -179,12 +212,40 @@
+         self.ctx.gate.step_finished()
  
      def _end_step(self, status: StepStatus) -> None:
++        self.tell()
          step, self.ctx.current_step = self.ctx.current_step, None
-+        warned, notes = SAID.take()
-+        for text in notes:
-+            self._print(text)
-+        for text in warned:
-+            builtins.print("Warning:", text)
-+            if step is not None:
-+                step.problems.append(text)
-+            self.ctx.emit("problem", step_index=self.ctx.step_index if step is not None else None, text=text, objects=[])
          if step is not None:
              step.status = StepStatus.WARNING if step.problems and status is StepStatus.DONE else status
              self.ctx.emit("step_finished", index=self.ctx.step_index, status=step.status.value)
-@@ -216,7 +230,7 @@
- def _in_words(error, path: Path) -> str:
+ 
++    def tell(self) -> None:
++        """What went wrong since the last time. `_Glide.play` calls it, so the page has the words before it shows the way."""
++        found, self.found = self.found, []
++        lines = SAID.take()
++        if found or lines:
++            self._show_story(self.story.hear(self.ctx.step_index if self.ctx.current_step is not None else None, lines, found))
++            for note in self.story.notes():
++                self.ctx.emit("print", text=note)
++
++    def _show_story(self, changed: list) -> None:
++        for one in changed:
++            if one.key not in self.in_terminal:
++                self._in_the_terminal(one)
++        for n, step in enumerate(self.workflow.steps):
++            step.problems = [str(one) for one in self.story.of_step(n)]
++        if changed:
++            self.ctx.emit("problems", problems=[_as_data(one) for one in self.story.told], fresh=changed[-1].key)
++
++    def _in_the_terminal(self, one: Told) -> None:
++        self.in_terminal[one.key] = str(one)
++        builtins.print("Problem:" if one.level == "error" else "Warning:", one)
++
+     def _ended(self, state: RunState) -> RunState:
++        for one in self.story.told:                              # it has grown since it was told
++            if self.in_terminal.get(one.key) != str(one):
++                self._in_the_terminal(one)
++        if state is RunState.DONE and self.printed:
++            self.ctx.emit("result", lines=self.printed[-12:])
+         for step in self.workflow.steps:
+             if step.status is StepStatus.WAITING:
+                 step.status = StepStatus.NOT_RUN
+@@ -198,11 +259,13 @@
+         for old in list(self.room.children):
+             old.unassign()
+         self.room.assign_child_resource(star, location=Coordinate(500, 100, 0))    # right of the list of steps
++        self.seen = watch(star, say=lambda one: self.found.append(one), name=lambda words: f"Step {self.ctx.step_index + 1}, {words}")
+         self.shown.set()
+ 
+     def _print(self, *values, **options) -> None:
+         builtins.print(*values, **options)
+-        self.ctx.emit("print", text=" ".join(str(v) for v in values)[:200])
++        self.printed.append(" ".join(str(v) for v in values)[:200])
++        self.ctx.emit("print", text=self.printed[-1])
+ 
+ 
+ def _your_part(error, path: Path):
+@@ -213,10 +276,15 @@
+     return trace
+ 
+ 
+-def _in_words(error, path: Path) -> str:
++def _as_data(one: Told) -> dict:
++    """For the page: src/twin/static/overlay.js."""
++    return {"key": one.key, "level": one.level, "title": one.title, "text": one.text, "help": one.help, "small": one.small, "step_index": one.step,
++            "place": as_places([one.finding])[0] if one.finding is not None else None}
++
++
++def _line_of(error, path: Path):
      lines = [f.lineno for f in traceback.extract_tb(error.__traceback__) if f.filename == str(path)]
-     line = lines[-1] if lines else getattr(error, "lineno", None)
+-    line = lines[-1] if lines else getattr(error, "lineno", None)
 -    return (f"Line {line}: " if line else "") + f"{type(error).__name__}: {error}"
-+    return (f"Line {line}: " if line else "") + (plain(str(error)) if plain(str(error)) != str(error) else f"{type(error).__name__}: {error}")
++    return lines[-1] if lines else getattr(error, "lineno", None)
  
  
  # --- gliding ----------------------------------------------------------------------------------------
-@@ -267,6 +281,9 @@
+@@ -267,6 +335,9 @@
      def __init__(self) -> None:
          self.moves: dict = {}                                    # id -> [part, from, to]
          self.z_speed: dict = {}                                  # id -> mm/s, if it is not the usual one
@@ -77,7 +233,7 @@
  
      @property
      def parts(self) -> list:
-@@ -285,24 +302,11 @@
+@@ -285,24 +356,11 @@
  
      async def play(self) -> None:
          moves = list(self.moves.values())
@@ -107,7 +263,7 @@
  
  
  class _Stay:
-@@ -324,28 +328,6 @@
+@@ -324,28 +382,6 @@
  
  def _directions(a, b) -> tuple:
      return b.z - a.z > SAME, a.z - b.z > SAME, max(abs(b.x - a.x), abs(b.y - a.y)) > SAME
@@ -136,7 +292,67 @@
  
  
  class _Glide:
-@@ -474,15 +456,17 @@
+@@ -356,10 +392,15 @@
+     busy = 0                                                     # commands that are running, one can be inside another
+     building = False                                             # setup puts the channels on the arm: that is no move
+     turn = asyncio.Lock()                                        # one after the other plays
++    behind = 0.0                                                 # s of the robot that the picture has lost, because the computer had to think
++    stood = None                                                 # since when it thinks
++    clock = 0.0                                                  # when the page was last told the robot's time
++    tell = None                                                  # what the run calls before a way is shown
+ 
+     @classmethod
+     def start(cls, ctx) -> None:
+         cls.ctx, cls.todo, cls.still, cls.busy, cls.building, cls.turn = ctx, [], {}, 0, False, asyncio.Lock()
++        cls.behind, cls.stood = 0.0, None
+ 
+     # what PyLabRobot does
+ 
+@@ -412,6 +453,8 @@
+     async def play(cls, but_the_last: bool = False) -> None:
+         """Show what is written down. `but_the_last`: the last stretch waits for the next `play`."""
+         now, cls.todo = (cls.todo[:-1], cls.todo[-1:]) if but_the_last else (cls.todo, [])
++        if cls.tell is not None:
++            cls.tell()
+         async with cls.turn:
+             if cls.viewer is not None:
+                 await cls.viewer.tree_now()
+@@ -427,16 +470,33 @@
+     async def time(cls, seconds: float):
+         """The robot's seconds, in small pieces up to the end. Pause, Stop and the speed act on every piece."""
+         ctx, loop, gone = cls.ctx, asyncio.get_running_loop(), 0.0
++        if cls.stood is not None:
++            cls.behind += (loop.time() - cls.stood) * ctx.gate.speed
+         while gone < seconds:
+             await ctx.gate.allow()
+             started = loop.time()
+             await asyncio.sleep(FRAME)
+-            piece = min((loop.time() - started) * ctx.gate.speed, seconds - gone)
++            piece = (loop.time() - started) * ctx.gate.speed
++            more = min(cls.behind, piece * CATCH_UP.get(ctx.gate.speed, 0.25))           # a little quicker, until what was lost is made good
++            cls.behind += max(0.0, piece + more - (seconds - gone)) - more
++            piece = min(piece + more, seconds - gone)
+             gone = seconds if math.isclose(gone + piece, seconds) else gone + piece
+             ctx.clock.advance(piece)
++            if started - cls.clock > CLOCK and ctx.on_event is not None:
++                cls.clock = started
++                ctx.on_event({"type": "time"})
+             if gone < seconds:
+                 yield gone
++        cls.stood = loop.time()
+         yield seconds
++
++    @classmethod
++    async def unless_it_waits(cls, gate) -> None:
++        """Pause and Step make the picture stand still, too, but that is no lost time."""
++        started = asyncio.get_running_loop().time()
++        await gate
++        if asyncio.get_running_loop().time() - started > 0.05:
++            cls.stood = None
+ 
+ 
+ def _whole(command):
+@@ -474,15 +534,17 @@
      pipettes.arm.update_location_by_reference_point(int(sent["xp"][used[-1]]) / 10)
      for i in used:
          pipettes.update_location_by_reference_point(i, y=int(sent["yp"][i]) / 10)
@@ -157,7 +373,7 @@
      _Glide.todo += [mix, flow, settle] if command == "AS" else [flow, mix, settle]
  
      # Out of the liquid: the distance `po` with the speed `de`. After that the simulator goes on up to `te`.
-@@ -491,6 +475,21 @@
+@@ -491,6 +553,40 @@
          pipettes.update_location_by_reference_point(i, z=max(low, min(low + its["po"], top)))
          if isinstance(_Glide.todo[-1], _Stretch):
              _Glide.todo[-1].z_speed[id(pipettes.resources[i])] = its["de"]
@@ -176,10 +392,29 @@
 +    _wait_on_the_way_down(stay, stairs=motion.TIPS, press=press)
 +    if _Glide.todo and isinstance(_Glide.todo[-1], _Stretch) and _Glide.todo[-1].stay is None:         # the way up
 +        _Glide.todo.insert(-1, _Stay(stay.mix + stay.flow + stay.settle))
++
++
++def _quicker(plan):
++    """PyLabRobot asks more than a thousand times for the same eight places before each command. Nothing moves meanwhile, so once is enough."""
++    @functools.wraps(plan)
++    def run(*args, **kwargs):
++        ask, known = Resource.get_location_wrt, {}
++
++        def once(self, *place, **how):
++            key = (id(self), *map(id, place), *how.items())
++            if key not in known:
++                known[key] = ask(self, *place, **how)
++            return known[key]
++        Resource.get_location_wrt = once
++        try:
++            return plan(*args, **kwargs)
++        finally:
++            Resource.get_location_wrt = ask
++    return run
  
  
  def _teach_the_simulator_to_glide() -> None:
-@@ -530,6 +529,7 @@
+@@ -530,6 +626,7 @@
      async def pick(self, *args, **sent):
          _to_safe_height(self, sent["tip_pattern"], sent["minimum_traverse_height_start"])
          done = await pick_up(self, *args, **sent)
@@ -187,7 +422,7 @@
          await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot gives the tip to the channel, then up
          return done
  
-@@ -545,6 +545,7 @@
+@@ -545,6 +642,7 @@
              done = await drop(self, *args, **sent)
          finally:
              self.__dict__.pop("_below_stop_disc", None)
@@ -195,24 +430,58 @@
          await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot puts the tip into the hole, then up
          return done
  
-@@ -596,7 +597,7 @@
+@@ -569,6 +667,7 @@
+     SimulatedPipettes._unchecked_fw_pick_up_tips = pick
+     SimulatedPipettes._unchecked_fw_drop_tips = let_go
+     STARSimulationDriver.pay_motion_time = pay
++    pipettes_of_the_star.plan_batches = _quicker(pipettes_of_the_star.plan_batches)
+     STARSimulationDriver._create_capability_resources = build
+ 
+ 
+@@ -591,12 +690,16 @@
+ """
+ 
+ 
++LIMITS = ('<p class="twin-sub twin-limits"><strong>What is looked at:</strong> the whole way of the arm, the channels and their tips, against the deck, the frame, '
++          'and each other, before it is shown. The things are boxes, and our sizes are right to about half a millimetre: so a touch is only a warning.</p>')
++
++
+ def _page_files(folder: Path) -> Path:
+-    """The twin's page, without its text about collisions: they are not checked here."""
++    """The twin's page, with what is true for this robot."""
      for file in STATIC_DIR.iterdir():
          text = file.read_text(encoding="utf-8")
-         text = re.sub(r'<p class="twin-sub twin-limits">.*?</p>', '<p class="twin-sub">Collisions are not checked here.</p>', text, flags=re.S)
+-        text = re.sub(r'<p class="twin-sub twin-limits">.*?</p>', '<p class="twin-sub">Collisions are not checked here.</p>', text, flags=re.S)
 -        text = text.replace("Collisions and errors are listed here", "Errors are listed here")
-+        text = text.replace("Collisions and errors are listed here", "Errors are listed here").replace("What stopped the run", "Problems and warnings")
++        text = re.sub(r'<p class="twin-sub twin-limits">.*?</p>', LIMITS, text, flags=re.S)
++        text = text.replace("What stopped the run", "Problems and warnings")
          (folder / file.name).write_text(text + (KEEP_SMALL_TIPS if file.name == "overlay.js" else ""), encoding="utf-8")
      return folder
  
-@@ -627,6 +628,7 @@
-             server.ctx.emit("problem", step_index=None, text=f"Line {rest[1]}: {message}. This step was not done. Is `await` missing?", objects=[])
+@@ -617,16 +720,20 @@
+         if server.ctx is not None:
+             last["speed"] = server.ctx.gate.speed
+         ctx.gate.speed = last["speed"]
+-        return _Runner(path, name, room, ctx), ctx
++        runner = _Runner(path, name, room, ctx)
++        _Glide.tell = runner.tell
++        return runner, ctx
+ 
+     show = warnings.showwarning
+ 
+     def showwarning(message, category, *rest, **more):           # a forgotten await is only a warning in Python
+         show(message, category, *rest, **more)
+         if "never awaited" in str(message) and server.ctx is not None:
+-            server.ctx.emit("problem", step_index=None, text=f"Line {rest[1]}: {message}. This step was not done. Is `await` missing?", objects=[])
++            server.runner.story.say(None, f"Line {rest[1]}: {message}. This step was not done. Is `await` missing?")
++            server.runner._show_story(server.runner.story.told[-1:])
  
      warnings.showwarning = showwarning
 +    logging.getLogger("pylabrobot").addHandler(SAID)
      server = TwinServer(make_run, port=0)
      await server.start()
      await server.runner.shown.wait()
-@@ -637,6 +639,7 @@
+@@ -637,6 +744,7 @@
          viewer = _Glide.viewer = _Picture(room, fs_port=_free_port(), ws_port=_free_port(), open_browser=False, name=path.name)
          with contextlib.redirect_stdout(io.StringIO()):          # it prints a second address, without our buttons
              await viewer.start()

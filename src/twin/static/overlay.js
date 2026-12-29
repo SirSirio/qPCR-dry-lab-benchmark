@@ -10,6 +10,9 @@
 // which selects one object and turns the camera to it: the obstacle when the run pauses, and
 // either object from its "Show in 3D" button.
 //
+// A run that tells its problems with a title and a level (src/exercise) gets a card for the newest one, beside the step list: the drawer below then stays closed,
+// so the picture does not move. If the page has src/plr_collisions, the place is marked there.
+//
 // Add ?twin-preview to the URL to see the panel with sample steps and no robot.
 
 (() => {
@@ -22,6 +25,8 @@
     done:    ["Done",    '<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M8 12.5l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
     warning: ["Warning", '<path d="M12 3l10 18H2z" fill="currentColor"/><path d="M12 10v5M12 17.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'],
     failed:  ["Failed",  '<circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'],
+    stopped: ["Stopped by you", '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>'],
+    problem: ["Problem", '<path d="M12 3l10 18H2z" fill="currentColor"/><path d="M12 10v5M12 17.5v.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>'],
     not_run: ["Not run", '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>'],
   };
   const STATE_TEXT = { idle: "Ready", running: "Running", stepping: "One step", paused: "Paused", stopped: "Stopped", done: "Finished" };
@@ -39,7 +44,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path id="twin-play-icon" d="${ICON_PLAY}"/></svg><span id="twin-play-label">Play</span></button>
       <button id="twin-step" class="twin-btn" type="button" aria-keyshortcuts="ArrowRight">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l10-7.5z"/><rect x="16.5" y="4.5" width="2.5" height="15" rx=".5"/></svg><span>Step</span></button>
-      <button id="twin-stop" class="twin-btn twin-btn-danger" type="button" aria-keyshortcuts="Escape">
+      <button id="twin-stop" class="twin-btn twin-btn-danger" type="button" >
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="5.5" width="13" height="13" rx="1.5"/></svg><span>Stop</span></button>
       <button id="twin-restart" class="twin-btn" type="button">
         <svg class="twin-stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Restart</span></button>
@@ -49,8 +54,12 @@
       <span class="twin-readout twin-current"><span class="twin-readout-label" id="twin-current-label">Step</span><span id="twin-current" class="twin-readout-value" title="">Not started</span></span>
       <span class="twin-readout"><span class="twin-readout-label">Robot time</span><span id="twin-time" class="twin-readout-value twin-mono">0:00.0</span></span>
       <span id="twin-state" class="twin-pill" data-state="idle"><span class="twin-dot" aria-hidden="true"></span><span id="twin-state-text">Ready</span></span>
-      <span id="twin-conn" class="twin-pill" data-conn="off"><span class="twin-dot" aria-hidden="true"></span><span id="twin-conn-text">Run server: not connected</span></span>
     </div>`);
+
+  // One small sign for both lines of the page: to the viewer, which brings the picture, and to the run. It only gets loud when one of them is lost.
+  const sign = el(`<button id="twin-conn" type="button" data-conn="wait"><span class="twin-dot" aria-hidden="true"></span><span id="twin-conn-text">Connecting</span></button>`);
+
+  const card = el(`<section id="twin-card" role="status" hidden></section>`);
 
   const railButton = el(`
     <button class="toolbar-btn" id="twin-workflow-btn" type="button" title="Workflow" aria-label="Workflow" aria-pressed="true" aria-controls="twin-workflow">
@@ -62,7 +71,7 @@
       <div class="twin-head"><h2 id="twin-workflow-title">Workflow</h2><span id="twin-progress" class="twin-sub twin-mono">0 of 0 done</span></div>
       <ol id="twin-steps" class="twin-steps"></ol>
       <section id="twin-details" class="twin-details" aria-live="polite" hidden></section>
-      <p class="twin-hint"><kbd>Space</kbd> play/pause · <kbd>→</kbd> one step · <kbd>Esc</kbd> stop</p>
+      <p class="twin-hint"><kbd>Space</kbd> play/pause · <kbd>→</kbd> one step</p>
     </aside>`);
 
   const drawer = el(`
@@ -95,21 +104,28 @@
 
   if (integrated) {
     deviceTools.after(run);
+    document.body.classList.add("twin-bar");
+    const theirs = document.querySelector(".status-box");
+    if (theirs) theirs.after(sign); else run.append(sign);
     leftRail.appendChild(railButton);
-    document.body.append(panel, drawer, announcer);
+    document.body.append(panel, drawer, card, announcer);
     const layout = () => {
       const r = viewport.getBoundingClientRect();
       const drawerH = drawer.getBoundingClientRect().height;
       drawer.style.left = `${r.left}px`; drawer.style.width = `${r.width}px`; drawer.style.bottom = `${window.innerHeight - r.bottom}px`;
+      card.style.left = `${r.left + panel.getBoundingClientRect().width + 12}px`; card.style.top = `${r.top + 12}px`;
+      card.style.maxHeight = `${Math.max(120, r.height - drawerH - 60)}px`;
       panel.style.left = `${r.left}px`; panel.style.top = `${r.top}px`; panel.style.height = `${Math.max(120, r.height - drawerH)}px`;
     };
     new ResizeObserver(layout).observe(viewport);
     new ResizeObserver(layout).observe(drawer);
+    new ResizeObserver(layout).observe(panel);
     window.addEventListener("resize", layout);
     layout();
   } else {
     const box = el(`<div id="twin-float"><p class="twin-notice">PyLabRobot's viewer page has changed, so the run panel is shown here as a floating box.</p></div>`);
-    box.append(run, panel, drawer);
+    run.append(sign);
+    box.append(run, card, panel, drawer);
     document.body.append(box, announcer);
   }
 
@@ -126,15 +142,18 @@
   };
 
   // ---- model and rendering ---------------------------------------------------------------
-  const model = { workflow: [], state: "idle", speed: 1, simTime: 0, current: -1, problems: [], selected: null, connected: false, preview: false };
+  const model = { workflow: [], state: "idle", speed: 1, simTime: 0, current: -1, problems: [], result: [], selected: null, connected: false, tried: false, picture: null, preview: false };
   const announce = t => { announcer.textContent = t; };
 
   function renderSteps() {
     ui.steps.innerHTML = model.workflow.map((s, i) => {
-      const [text, icon] = STATUS[s.status] || STATUS.waiting;
+      const wrong = ["running", "warning", "done"].includes(s.status) && model.problems.some(p => p.step_index === i && p.level === "error");
+      const status = wrong ? "problem" : s.status;
+      const [text, icon] = STATUS[status] || STATUS.waiting;
       return `<li><button class="twin-step" type="button" data-index="${i}" aria-expanded="${model.selected === i}"${i === model.current ? ' aria-current="step"' : ""}>` +
-        `<span class="twin-num">${i + 1}</span><span class="twin-label">${esc(s.label)}</span>` +
-        `<span class="twin-status" data-status="${esc(s.status)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${text}</span></button></li>`;
+        `<span class="twin-num">${i + 1}</span><span class="twin-label">${esc(s.say || s.label)}</span>` +
+        (s.say ? `<code class="twin-code">${esc(s.label)}</code>` : "") +
+        `<span class="twin-status" data-status="${esc(status)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${text}${s.round ? `<span class="twin-round">${esc(s.round)}</span>` : ""}</span></button></li>`;
     }).join("");
     const done = model.workflow.filter(s => s.status === "done" || s.status === "warning").length;
     ui.progress.textContent = `${done} of ${model.workflow.length} done`;
@@ -150,7 +169,7 @@
     const problems = (s.problems || []).map(p => `<p class="twin-problem-text">${esc(p)}</p>`).join("");
     const canRunTo = i > model.current && !["stopped", "done"].includes(model.state);
     ui.details.hidden = false;
-    ui.details.innerHTML = `<h3>Step ${i + 1}: ${esc(s.label)}</h3><dl><dt>Kind</dt><dd>${esc(s.kind)}</dd>${params}</dl>${problems}` +
+    ui.details.innerHTML = `<h3>Step ${i + 1}: ${esc(s.say || s.label)}</h3><dl><dt>Kind</dt><dd>${esc(s.kind)}</dd>${params}</dl>${problems}` +
       `<button class="twin-btn" type="button" id="twin-run-to"${canRunTo ? "" : " disabled"}>Run to here</button>` +
       (canRunTo ? "" : `<p class="twin-sub" style="margin:6px 0 0">Only a later step can be a target.</p>`);
     if (canRunTo) $("twin-run-to").addEventListener("click", () => send({ cmd: "run_to", index: i }));
@@ -167,26 +186,72 @@
     ui.restart.disabled = ui.speed.disabled = !live;
     ui.speed.value = String(model.speed);
     const now = model.workflow[model.current];
-    ui.currentLabel.textContent = now ? `Step ${model.current + 1} of ${model.workflow.length}` : "Step";
-    ui.current.textContent = now ? now.label : (model.workflow.length ? "Not started" : "—");
+    ui.currentLabel.textContent = now ? `Step ${model.current + 1} of ${model.workflow.length}${now.round ? `, ${now.round}` : ""}` : "Step";
+    ui.current.textContent = now ? now.say || now.label : (model.workflow.length ? "Not started" : "—");
     ui.current.title = ui.current.textContent;
     ui.time.textContent = fmt(model.simTime);
     ui.state.dataset.state = model.state;
     ui.stateText.textContent = STATE_TEXT[model.state] || model.state;
-    if (model.preview) { ui.conn.dataset.conn = "preview"; ui.connText.textContent = "Preview: sample steps, no robot"; }
-    else { ui.conn.dataset.conn = model.connected ? "on" : "off"; ui.connText.textContent = model.connected ? "Run server: connected" : "Run server: not connected"; }
+    renderSign();
   }
+
+  function renderSign() {
+    const lost = model.tried && !model.connected ? "run" : model.picture === false ? "picture" : null;
+    const [state, text, title] = model.preview ? ["preview", "Preview", "Sample steps, no robot"]
+      : lost ? ["off", "Connection lost", `The page has lost the ${lost === "run" ? "program" : "picture"}. Is the terminal still open? Click to try again.`]
+      : model.connected ? ["on", "Connected", "The page and the program are connected"] : ["wait", "Connecting", ""];
+    ui.conn.dataset.conn = state; ui.connText.textContent = text; ui.conn.title = title;
+  }
+  // PyLabRobot's own light knows about the line that brings the picture.
+  const light = document.getElementById("status-indicator");
+  window.addEventListener("plr:status", e => { model.picture = e.detail.connected; renderSign(); });
+  if (light && (light.classList.contains("connected") || light.classList.contains("disconnected"))) model.picture = light.classList.contains("connected");
+  sign.addEventListener("click", () => { if (model.picture === false && light) light.click(); });
+
+  // ---- the card beside the step list: the newest problem, or one word about the run --------
+  const shut = new Set();       // what the reader has closed stays closed while it grows
+  let onCard = null;
+  function showCard(kind, level, title, parts, buttons) {
+    onCard = kind;
+    card.dataset.level = level;
+    card.innerHTML = `<button class="twin-x" type="button" aria-label="Close">×</button><h2>${esc(title)}</h2>` +
+      parts.filter(Boolean).map(([name, text]) => `<p class="${name}">${esc(text)}</p>`).join("") + `<div class="twin-card-buttons"></div>`;
+    for (const [text, act] of buttons.filter(Boolean)) {
+      const b = el(`<button class="twin-btn" type="button">${esc(text)}</button>`);
+      b.addEventListener("click", act); card.lastElementChild.append(b);
+    }
+    card.firstElementChild.addEventListener("click", () => { shut.add(kind); hideCard(); });
+    card.hidden = false;
+  }
+  function hideCard() { onCard = null; card.hidden = true; }
+  function showProblem(p) {
+    if (shut.has(p.key)) return;
+    showCard(p.key, p.level, p.title, [["", p.text], p.help && ["twin-help", p.help]], [
+      p.place && ["Look at it", () => lookAt(p.place)],
+      Number.isInteger(p.step_index) && [`Go to step ${p.step_index + 1}`, () => goToStep(p.step_index)],
+      model.problems.length > 1 && [`All ${model.problems.length} problems`, () => { selectTab("problems"); setDrawerOpen(true); }]]);
+  }
+  function showResult() {
+    if (!model.result.length || onCard && model.problems.some(p => p.key === onCard)) return;
+    showCard("result", "good", "Finished. Your script says:", model.result.map(line => ["", line]), []);
+  }
+  const marks = () => window.plrCollisions || {};
+  function lookAt(place) { if (marks().look) marks().look(place); else addLog("Not shown: this page has no marks"); }
 
   function renderProblems() {
     ui.problems.innerHTML = model.problems.map(p =>
-      `<li class="twin-problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="currentColor"/></svg><span>${esc(p.text)}` +
+      `<li class="twin-problem" data-level="${esc(p.level || "error")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="currentColor"/></svg><span>` +
+      (p.title ? `<strong>${esc(p.title)}.</strong> ` : "") + esc(p.text) + (p.help ? ` <span class="twin-help">${esc(p.help)}</span>` : "") +
       (Number.isInteger(p.step_index) ? ` <button class="twin-link" type="button" data-goto="${p.step_index}">Go to step ${p.step_index + 1}</button>` : "") +
+      (p.place ? ` <button class="twin-link" type="button" data-place="${model.problems.indexOf(p)}">Look at it</button>` : "") +
+      (p.small ? ` <span class="twin-sub">${esc(p.small)}</span>` : "") +
       (p.resources || []).map((name, k) =>
         ` <button class="twin-link" type="button" data-show="${esc(name)}">Show ${esc((p.objects || [])[k] || name)} in 3D</button>`).join("") +
       `</span></li>`).join("");
     ui.noProblems.hidden = model.problems.length > 0;
     ui.count.textContent = String(model.problems.length);
     ui.count.dataset.nonzero = String(model.problems.length > 0);
+    ui.count.dataset.level = model.problems.some(p => p.level !== "warning") ? "error" : "warning";
   }
 
   function addLog(text) {
@@ -198,22 +263,42 @@
 
   // ---- messages from the run server ------------------------------------------------------
   function handle(m) {
+    if (typeof m.sim_time === "number") model.simTime = m.sim_time;      // the robot's time at which this was said
     if (m.type === "hello") {
       Object.assign(model, { workflow: m.workflow || [], state: m.state, speed: m.speed, simTime: m.sim_time || 0,
-        current: m.current ?? -1, problems: m.problems || [], selected: null });
+        current: m.current ?? -1, problems: m.problems || [], result: m.result || [], selected: null });
+      shut.clear(); hideCard(); marks().clear?.();
       ui.log.innerHTML = "";
       renderSteps(); renderRun(); renderProblems();
       addLog(`Workflow loaded: ${model.workflow.length} steps`);
+      if (m.alone) showCard("alone", "note", "Paused", [["", "The page was closed or loaded again, so nobody was watching. Press Play to go on."]], []);
+      else if (model.problems.length && model.problems[0].title) showProblem(model.problems[model.problems.length - 1]);
+      else showResult();
     } else if (m.type === "step") {
       const s = model.workflow[m.index];
       if (!s) return;
-      s.status = m.status; if (m.problems) s.problems = m.problems;
-      if (m.status === "running") { model.current = m.index; announce(`Step ${m.index + 1}: ${s.label}`); addLog(`Step ${m.index + 1}: ${s.label}`); }
+      s.status = m.status;
+      for (const field of ["problems", "say", "round"]) if (m[field] !== undefined) s[field] = m[field];
+      const words = `Step ${m.index + 1}: ${s.say || s.label}`;
+      if (m.status === "running") { model.current = m.index; announce(words); addLog(words + (s.round ? ` (${s.round})` : "")); }
+      else if (marked === m.index && ["done", "warning"].includes(m.status)) { marked = null; marks().clear?.(); }      // it is over; "Look at it" marks it again
       renderSteps(); renderRun();
     } else if (m.type === "state") {
       Object.assign(model, { state: m.state, speed: m.speed, simTime: m.sim_time });
       if (Number.isInteger(m.current)) model.current = m.current;
+      if (onCard === "alone" && m.state !== "paused") hideCard();
       renderRun(); renderDetails();
+    } else if (m.type === "time") {
+      ui.time.textContent = fmt(model.simTime);
+    } else if (m.type === "result") {
+      model.result = m.lines; showResult();
+    } else if (m.type === "problems") {
+      const known = new Set(model.problems.map(p => p.key)), p = m.problems.find(one => one.key === m.fresh);
+      model.problems = m.problems; renderProblems(); renderSteps();
+      if (!p) return;
+      showProblem(p);
+      if (!known.has(p.key)) { announce(`${p.title}. ${p.text}`); addLog(`${p.level === "error" ? "PROBLEM" : "Warning"}: ${p.title}. ${p.text}`); }
+      if (p.place && !known.has(p.key)) { marked = p.step_index; marks().mark?.(p.place); }
     } else if (m.type === "problem") {
       model.problems.push(m); renderProblems(); selectTab("problems"); setDrawerOpen(true);
       if (m.resources && m.resources.length) showIn3d(m.resources[m.resources.length - 1]);   // the obstacle
@@ -225,13 +310,14 @@
     }
   }
 
+  let marked = null;            // the step whose problem is marked in the picture
   let socket = null;
   function connect() {
     if (!CFG.ws) return;
     socket = new WebSocket(CFG.ws);
-    socket.addEventListener("open", () => { model.connected = true; renderRun(); });
+    socket.addEventListener("open", () => { model.connected = model.tried = true; renderRun(); });
     socket.addEventListener("message", e => { try { handle(JSON.parse(e.data)); } catch (err) { console.error("twin:", err); } });
-    socket.addEventListener("close", () => { model.connected = false; renderRun(); setTimeout(connect, 2000); });
+    socket.addEventListener("close", () => { model.connected = false; model.tried = true; renderRun(); setTimeout(connect, 2000); });
   }
   function send(c) {
     if (model.preview) return preview.command(c);
@@ -269,10 +355,13 @@
   ui.problems.addEventListener("click", e => {
     const s = e.target.closest("[data-show]");
     if (s) { if (!showIn3d(s.dataset.show)) addLog(`Not shown: the 3D view has no "${s.dataset.show}"`); return; }
-    const l = e.target.closest("[data-goto]"); if (!l) return;
-    panel.hidden = false; model.selected = Number(l.dataset.goto); renderSteps();
-    const t = ui.steps.querySelector(`[data-index="${model.selected}"]`); if (t) { t.scrollIntoView({ block: "center" }); t.focus(); }
+    const at = e.target.closest("[data-place]"); if (at) return lookAt(model.problems[Number(at.dataset.place)].place);
+    const l = e.target.closest("[data-goto]"); if (l) goToStep(Number(l.dataset.goto));
   });
+  function goToStep(index) {
+    panel.hidden = false; model.selected = index; renderSteps();
+    const t = ui.steps.querySelector(`[data-index="${index}"]`); if (t) { t.scrollIntoView({ block: "center" }); t.focus(); }
+  }
   function selectTab(which) {
     const p = which === "problems";
     ui.tabProblems.setAttribute("aria-selected", String(p)); ui.tabLog.setAttribute("aria-selected", String(!p));
@@ -293,7 +382,7 @@
     if (["input", "select", "textarea"].includes(tag) || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === " " && tag !== "button") { e.preventDefault(); if (!ui.play.disabled) togglePlay(); }
     else if (e.key === "ArrowRight" && tag !== "button") { if (!ui.step.disabled) { e.preventDefault(); send({ cmd: "step" }); } }
-    else if (e.key === "Escape") { if (!ui.stop.disabled) send({ cmd: "stop" }); }
+    // Not Escape: everybody presses it to close a window, and a run that was stopped cannot go on.
   });
 
   // ---- preview: sample steps, no robot ---------------------------------------------------
@@ -320,7 +409,7 @@
       if (c.cmd === "run_to") { this.target = c.index; c = { cmd: "play" }; }
       if (c.cmd === "stop") {
         clearInterval(this.timer);
-        wf.forEach(s => { if (s.status === "running") s.status = "failed"; else if (s.status === "waiting") s.status = "not_run"; });
+        wf.forEach(s => { if (s.status === "running") s.status = "stopped"; else if (s.status === "waiting") s.status = "not_run"; });
         model.state = "stopped"; renderSteps(); renderRun(); return;
       }
       if (c.cmd === "pause") { clearInterval(this.timer); model.state = "paused"; renderRun(); return; }

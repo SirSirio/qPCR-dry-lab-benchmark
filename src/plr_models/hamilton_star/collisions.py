@@ -56,6 +56,7 @@ AXIS = VALUES["axis of the channels"]                   # x of the channels in t
 PITCH = VALUES["channel pitch"]
 DISC, SEEN = VALUES["stop disc length"], VALUES["steel seen below the sleeve"]
 SEAT = 8.0                  # mm that a stop disc goes into its tip
+FREE_STEPS = (8.0, 4.0, 2.0, 0.5)       # mm over the floor, see `_room`
 OWN = 1.5                   # mm: nearer to the middle of a spot than this, it is the channel's own tip
 WIDE = 2000.0
 # PyLabRobot has the frame of the robot only as a picture. hamilton_frame knows it as boxes. Without that package only these two count, measured in the picture, in mm
@@ -143,6 +144,7 @@ class Watch:
         self._step, self._said, self._through, self._error = "", set(), set(), None
         self._listening = False
         self._rooms: Dict[tuple, Tuple[float, float]] = {}
+        self._free_from: Dict[tuple, Dict[float, bool]] = {}
         self._known: Dict[int, tuple] = {}                  # where everything stands on the deck, found once for each way
         self._held: List[Resource] = []
         self._stood, self._still, self._spots, self._tips_at = None, [], [], {}
@@ -231,7 +233,7 @@ class Watch:
         """What stands on the deck, really."""
         now = [(id(one), one.location and one.location.vector()) for one in _places(self.star, self.star.pipettes.arm.resource)]
         if now != self._stood:                              # this is the slow part, and nearly always all of it stands as before
-            self._rooms.clear()
+            self._rooms.clear(), self._free_from.clear()
             self._stood, self._still, self._spots, self._tips_at = now, self._still_things(), self._find_spots(), {}
         things, carried = list(self._still), {id(tip) for tip in self._held}
         for spot, _ in self._spots:
@@ -409,9 +411,10 @@ class Watch:
             if out.max() > 0:
                 add("collision", f"{{who}} would miss {{where}}: beside it by {out.max():.1f} mm", out.max())
                 continue
-            key = id(aim), tip and tip.resource.model, *np.round([end - corner[2], *beside], 2)
-            if key not in self._rooms:                      # the true shape of a trough takes a while, and the same place comes again
-                self._rooms[key] = self._room(tip, aim, end - corner[2], beside)
+            one_of = aim.parent if isinstance(aim.parent, ItemizedResource) else aim        # all wells of a plate have one shape
+            key = id(one_of), aim.model, *size, tip and tip.resource.model, *np.round([end - corner[2], *beside], 2)
+            if key not in self._rooms:                      # the true shape takes a while, and the same place comes again
+                self._rooms[key] = self._room(tip, aim, end - corner[2], beside, self._free_from.setdefault(key[:-3] + key[-2:], {}))
             deep, wall = self._rooms[key]
             for kind, much, what in ((None, deep, "the floor"), (None, wall, "the wall")):
                 if much > -0.05:
@@ -421,12 +424,20 @@ class Watch:
         return found
 
     @staticmethod
-    def _room(tip: Optional[_Tip], vessel: Resource, height: float, beside) -> Tuple[float, float]:
-        """(mm below the floor, mm in the wall); below zero there is so much room. `height`: of the lower end over PyLabRobot's box of the vessel."""
+    def _room(tip: Optional[_Tip], vessel: Resource, height: float, beside, free_from: Dict[float, bool]) -> Tuple[float, float]:
+        """(mm below the floor, mm in the wall); below zero there is so much room. `height`: of the lower end over PyLabRobot's box of the vessel.
+        `free_from`: what is known of this place already. A tip that is free at one height is free above it, too (see `lowest` in vessels), and the
+        level of a trough is another one for each command: so the slow comparison is made at a few heights, and not for each level again."""
         if tip is not None and vessels is not None:
             inside = vessels.inside_of(vessel)
             try:
                 over = height - inside.floor
+                step = next((one for one in FREE_STEPS if one <= over), None)
+                if step is not None:
+                    if step not in free_from:
+                        free_from[step] = vessels.can_stand(tip.resource, vessel, step, *map(float, beside)).beside > 0.1
+                    if free_from[step]:
+                        return -over, -0.1
                 stand = vessels.can_stand(tip.resource, vessel, max(over, 0.0), *map(float, beside))
                 return -over, -stand.beside
             except (AttributeError, ValueError):            # it does not know this vessel, or this tip

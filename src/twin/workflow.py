@@ -18,6 +18,7 @@ class StepStatus(str, Enum):
     DONE = "done"
     WARNING = "warning"     # finished, but something was flagged (e.g. a collision warning)
     FAILED = "failed"
+    STOPPED = "stopped"     # the user pressed Stop: nothing went wrong
     NOT_RUN = "not_run"
 
 
@@ -30,6 +31,8 @@ class Step:
     action: Callable[["RunContext"], Awaitable[None]]
     status: StepStatus = StepStatus.WAITING
     problems: list[str] = field(default_factory=list)
+    say: str = ""           # the label in the words of a person, if the label is a line of code
+    round: str = ""         # "column 7 of 12", if the step runs again and again
 
 
 @dataclass

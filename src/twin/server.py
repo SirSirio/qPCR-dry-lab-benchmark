@@ -5,13 +5,18 @@ server applies them to the `Gate` and reports back what happens: the workflow, e
 status, the run state, problems. The page never decides anything itself.
 
 Messages to the page:
-  {"type": "hello", "workflow": [{"id","label","kind","params","status","problems"}],
-   "state", "speed", "sim_time", "current", "problems": [...]}
-  {"type": "step", "index", "status", "problems"}
+  {"type": "hello", "workflow": [{"id","label","say","round","kind","params","status","problems"}],
+   "state", "speed", "sim_time", "current", "problems": [...], "result": [...], "alone": bool}
+   (alone: the run was paused because no page was open)
+  {"type": "step", "index", "status", "problems", "say", "round"}
   {"type": "state", "state", "speed", "sim_time", "current"}
   {"type": "problem", "step_index", "text", "objects", "resources"}   (resources: 3D view names)
+  {"type": "problems", "problems": [...], "fresh"}     all of them again, one has grown; fresh: its key, or null
+  {"type": "result", "lines": [...]}                  what the script has printed, when it is over
+  {"type": "time"}
   {"type": "log", "text"}
   {"type": "error", "text"}
+Each of them has "sim_time", the robot's time at which it was said.
 Commands from the page:
   {"cmd": "play" | "pause" | "step" | "stop" | "restart"}
   {"cmd": "speed", "value": x}      {"cmd": "run_to", "index": n}
@@ -40,6 +45,8 @@ class TwinServer:
         self.runner: Optional[Runner] = None
         self.ctx: Optional[RunContext] = None
         self.problems: list[dict] = []
+        self.result: list[str] = []
+        self._alone = False
         self._clients: set = set()
         self._server = None
         self._task: Optional[asyncio.Task] = None
@@ -66,7 +73,7 @@ class TwinServer:
 
     async def _new_run(self) -> None:
         self.runner, self.ctx = await self.make_run()
-        self.problems = []
+        self.problems, self.result, self._alone = [], [], False
         self.ctx.on_event = self._on_event
         self.ctx.gate.subscribe(self._on_gate_change)
         self._task = asyncio.create_task(self.runner.run())
@@ -100,6 +107,7 @@ class TwinServer:
             if not self._clients and self.ctx is not None and \
                     self.ctx.gate.state in (RunState.RUNNING, RunState.STEPPING):
                 self.ctx.gate.pause()   # nobody is watching: hold the run, do not race ahead
+                self._alone = True
 
     async def _command(self, raw) -> Optional[dict]:
         try:
@@ -131,7 +139,8 @@ class TwinServer:
     def _hello(self) -> dict:
         steps = self.runner.workflow.steps
         return {"type": "hello", **self._state_fields(),
-                "workflow": [{"id": s.id, "label": s.label, "kind": s.kind,
+                "alone": self._alone and self.ctx.gate.state is RunState.PAUSED, "result": list(self.result),
+                "workflow": [{"id": s.id, "label": s.label, "say": s.say, "round": s.round, "kind": s.kind,
                               "params": _plain(s.params), "status": s.status.value,
                               "problems": list(s.problems)} for s in steps],
                 "problems": list(self.problems)}
@@ -143,30 +152,40 @@ class TwinServer:
                 "current": self.ctx.step_index}
 
     def _on_gate_change(self) -> None:
+        if self.ctx.gate.state is RunState.RUNNING:
+            self._alone = False
         self._post({"type": "state", **self._state_fields()})
+
+    def _step_fields(self, index: int) -> dict:
+        step = self.runner.workflow.steps[index]
+        return {"index": index, "status": step.status.value, "problems": list(step.problems), "say": step.say, "round": step.round}
 
     def _on_event(self, event: dict) -> None:
         kind = event.get("type")
         steps = self.runner.workflow.steps
         if kind == "step_started":
-            self._post({"type": "step", "index": event["index"], "status": "running", "problems": []})
+            self._post({"type": "step", **self._step_fields(event["index"]), "status": "running", "problems": []})
             self._post({"type": "state", **self._state_fields()})
         elif kind == "step_finished":
-            step = steps[event["index"]]
-            self._post({"type": "step", "index": event["index"], "status": step.status.value,
-                        "problems": list(step.problems)})
+            self._post({"type": "step", **self._step_fields(event["index"])})
+        elif kind == "problems":
+            self.problems = list(event["problems"])
+            self._post({"type": "problems", "problems": self.problems, "fresh": event.get("fresh")})
+        elif kind == "result":
+            self.result = list(event["lines"])
+            self._post({"type": "result", "lines": self.result})
+        elif kind == "time":
+            self._post({"type": "time"})
         elif kind == "problem":
             problem = {k: event.get(k) for k in ("step_index", "text", "objects", "resources")}
             self.problems.append(problem)
             self._post({"type": "problem", **problem})
             index = event.get("step_index")
             if index is not None and 0 <= index < len(steps):   # the row shows it too
-                self._post({"type": "step", "index": index, "status": steps[index].status.value,
-                            "problems": list(steps[index].problems)})
+                self._post({"type": "step", **self._step_fields(index)})
         elif kind in ("run_stopped", "run_done"):
-            for i, step in enumerate(steps):
-                self._post({"type": "step", "index": i, "status": step.status.value,
-                            "problems": list(step.problems)})
+            for i in range(len(steps)):
+                self._post({"type": "step", **self._step_fields(i)})
             self._post({"type": "state", **self._state_fields()})
         elif kind not in ("segment",):
             self._post({"type": "log", "text": _describe(event)})
@@ -174,6 +193,7 @@ class TwinServer:
     def _post(self, message: dict) -> None:
         """Called from synchronous callbacks: hand the send to the event loop."""
         if self._loop is not None and self._clients:
+            message.setdefault("sim_time", self._state_fields()["sim_time"])
             self._loop.create_task(self._broadcast(message))
 
     async def _broadcast(self, message: dict) -> None:
@@ -191,5 +211,7 @@ def _plain(value):
 
 
 def _describe(event: dict) -> str:
+    if event.get("type") == "print":
+        return str(event.get("text"))
     fields = ", ".join(f"{k}={v}" for k, v in event.items() if k not in ("type", "t", "run_id"))
     return f"{event.get('type')}" + (f": {fields}" if fields else "")

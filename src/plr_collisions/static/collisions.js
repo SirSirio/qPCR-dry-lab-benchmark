@@ -126,7 +126,26 @@ function leaveRemark() {
 
 /** For a list of steps beside the picture: the finding that this text of a step is about. */
 const find = (text) => findings.find((one) => one.kind !== "collision" && (one.text.startsWith(text) || (text.includes(one.part) && text.includes(one.thing))));
-window.plrCollisions = { has: (text) => !!find(text), lookAt: (text) => find(text) && lookAtRemark(find(text)) };
+window.plrCollisions = {
+  has: (text) => !!find(text),
+  lookAt: (text) => find(text) && lookAtRemark(find(text)),
+  // For a page that tells the findings itself, in a list of its own. A place is one of findings.json.
+  mark: (place) => {
+    leaveRemark();
+    clearMarks();
+    markPlace(place);
+    invalidate();
+  },
+  look: (place) => {
+    window.plrCollisions.mark(place);
+    lookAt(place, AROUND);
+  },
+  clear: () => {
+    leaveRemark();
+    clearMarks();
+  },
+};
+const markPlace = (place) => (place.kind === "collision" ? markCollision(place) : markRemark(place));
 
 /** Only a collision opens a window and marks the picture. What only came near is a remark at its step, or, without a list of steps, a line. */
 function show() {

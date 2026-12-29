@@ -267,3 +267,59 @@ def test_a_problem_reaches_the_page_with_the_objects_to_outline():
             await server.stop()
     problem = run(go())
     assert problem["resources"] == ["STARlet_iswap_gripper", "post"]
+
+
+def test_problems_that_grow_come_as_a_whole_list_and_each_message_has_the_robots_time():
+    async def dry(ctx):
+        await ctx.gate.allow()
+        ctx.emit("problems", problems=[{"key": "a", "text": "short"}], fresh="a")
+        ctx.emit("problems", problems=[{"key": "a", "text": "short, and now empty"}], fresh="a")
+        ctx.emit("time")
+        ctx.emit("result", lines=["400 uL are left"])
+
+    async def go():
+        server = TwinServer(one_step_run(dry), port=0, allowed_origins={PAGE})
+        await server.start()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "play"}))
+                seen = [await until(ws, lambda m: m["type"] == kind) for kind in ("problems", "problems", "time", "result")]
+            async with websockets.connect(server.url) as again:
+                return seen, json.loads(await again.recv())
+        finally:
+            await server.stop()
+    (_, grown, clock, result), hello = run(go())
+    assert grown["problems"] == hello["problems"] == [{"key": "a", "text": "short, and now empty"}] and grown["fresh"] == "a"
+    assert clock == {"type": "time", "sim_time": 0.0} and result["lines"] == hello["result"] == ["400 uL are left"]
+    assert not hello["alone"]
+
+
+def test_a_page_that_comes_back_hears_why_the_run_stands_still():
+    async def waits(ctx):
+        for _ in range(200):
+            await ctx.gate.allow()
+            await asyncio.sleep(0.01)
+
+    async def go():
+        server = TwinServer(one_step_run(waits), port=0, allowed_origins={PAGE})
+        await server.start()
+        try:
+            async with websockets.connect(server.url) as ws:
+                await ws.recv()
+                await ws.send(json.dumps({"cmd": "play"}))
+                await until(ws, lambda m: m["type"] == "step")
+            await asyncio.sleep(0.1)
+            async with websockets.connect(server.url) as ws:
+                back = json.loads(await ws.recv())
+                await ws.send(json.dumps({"cmd": "play"}))
+                await until(ws, lambda m: m["type"] == "state" and m["state"] == "running")
+                await ws.send(json.dumps({"cmd": "pause"}))
+                await until(ws, lambda m: m["type"] == "state" and m["state"] == "paused")
+                async with websockets.connect(server.url) as other:
+                    return back, json.loads(await other.recv())
+        finally:
+            await server.stop()
+    back, paused = run(go())
+    assert back["alone"] and back["state"] == "paused"
+    assert not paused["alone"] and paused["state"] == "paused", "this time somebody has pressed Pause"

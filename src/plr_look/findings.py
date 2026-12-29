@@ -41,13 +41,17 @@ class Findings:
         self.say: Callable[[Finding], str] = plain_words
 
     def as_data(self) -> list:
-        view = CollisionView.__new__(CollisionView)             # only its way to write findings down; it starts no server
-        view.found, view.say, view.step_of = self.found, self.say, lambda finding: None
-        return [{**one, "part": named(one["part"]), "thing": named(one["thing"]), "title": "Collision: here the robot would hit something"}
-                for one in view.as_data()]
+        return as_places(self.found, self.say)
 
     def addon(self) -> Addon:
         return Addon("collisions", STATIC, {"findings.json": self.as_data})
+
+
+def as_places(findings: Sequence[Finding], say: Callable[[Finding], str] = str) -> list:
+    """Findings as the page needs them. Also for a page with a list of problems of its own: `window.plrCollisions.look(place)` goes there and marks it."""
+    view = CollisionView.__new__(CollisionView)                 # only its way to write findings down; it starts no server
+    view.found, view.say, view.step_of = findings, say, lambda finding: None
+    return [{**one, "part": named(one["part"]), "thing": named(one["thing"]), "title": "Collision: here the robot would hit something"} for one in view.as_data()]
 
 
 def show_findings(viewer: Viewer3D, findings: Sequence[Finding], say: Optional[Callable[[Finding], str]] = None) -> None:

@@ -127,12 +127,14 @@ export async function makeViews(settings) {
   const follow = (name) => (name === null ? letGo() : choose(FOLLOW + name));
   window.plrLook = { ...window.plrLook, seen, stopFollowing: leave, openFor, hidden, canFollow, follow, followed };
 
-  // For src/plr_collisions: where one robot fills the page, the camera only goes nearer, from the side of the first view, and nothing is cut open.
+  // For src/plr_collisions: where one robot fills the page, the camera only goes nearer, from the side of the first view and a little higher, and nothing is cut
+  // open. `around` is meant for a room; a tip in a well wants half of it.
   if (settings.solid) {
     window.plrLook.lookAtPlace = (at, around) => {
       leave();
       const place = new THREE.Vector3(...at);
-      show(new THREE.Box3(place.clone(), place).expandByScalar(around / 2), new THREE.Vector3(...start.from), true);
+      const [x, y] = start.from;
+      show(new THREE.Box3(place.clone(), place).expandByScalar(around / 4), new THREE.Vector3(x, y, 0.5), true);
     };
   }
 
