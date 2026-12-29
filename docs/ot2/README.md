@@ -22,6 +22,12 @@ A page opens in your browser: **Prepare a gel run**.
    3D lab opens in the same tab after about six seconds, and the robot begins by itself.
 4. **New gel run** in the 3D lab leads back to the page. In the middle of a run it asks first; then that run is over, and the tips that it took stay used.
 
+In the 3D lab of such a run each strip has the colour of the page: as a ring around its tubes (a mark of ours) and in the wells. The small **gel map** in
+the corner fills as the robot works; a click on its name folds it. **More** shows the tools of PyLabRobot's viewer.
+
+After a stop the page says what is in the gel for sure and what is not. When the program was ended and starts again, it has the same address: a page that is
+still open goes on.
+
 You can close the browser: the run goes on, and the address in the terminal leads back to it. **Ctrl-C** in the terminal ends the program and the run.
 This is the better protocol (`src/ot2/gels`): the samples lie in the gel in the order of the numbers on your racks.
 
