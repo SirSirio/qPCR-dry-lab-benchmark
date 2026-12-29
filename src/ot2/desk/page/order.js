@@ -60,7 +60,7 @@ function paint() {
   if (real) $("why").textContent = $("left").textContent = "";
   else {
     const rest = plan.seconds - step.starts - step.seconds * at.part;
-    $("why").textContent = step.why; $("line").textContent = `${step.short}.`;
+    $("why").textContent = step.why; $("line").textContent = $("now").textContent = `${step.short}.`;
     $("left").textContent = over ? "all loaded" : rest < 60 ? "less than 1 min left" : `about ${Math.round(rest / 60)} min left`;
   }
   if (step) movePipette(step, at.part, real); else stage.pipette(null);
