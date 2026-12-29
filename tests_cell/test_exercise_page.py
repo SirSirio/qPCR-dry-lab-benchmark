@@ -4,7 +4,9 @@ import asyncio
 import json
 
 import pytest
-from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb
+from pylabrobot.resources import Coordinate, cor_96_wellplate_360uL_Fb
+from pylabrobot.resources.hamilton import (Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb, hamilton_96_tiprack_300uL_filter, hamilton_plate_carrier_L5_ac,
+                                           hamilton_tip_carrier_L5)
 
 from src.plr_look import show_star
 from src.plr_models.common.check import _Chrome, find_chrome
@@ -101,5 +103,94 @@ async def test_a_click_tells_what_a_thing_is():
             text = await chrome.ask("document.querySelector('.plr-look-about').innerText")
             assert "buffer" in text and "Trough for liquid" in text and "12.34 mL of 60 mL" in text and "19 × 90 × 65.5 mm" in text
             assert await chrome.ask("!document.querySelector('.plr-look-data').open && document.querySelector('.plr-look-data .uml-section') !== null"), "the rest is folded away, not gone"
+    finally:
+        await viewer.stop()
+
+
+HOVER = """(async () => {
+  const [T, r, w, d, p] = await Promise.all(["three", "/renderer.js", "/world.js", "/drawn.js", "/panel.js"].map((name) => import(name.startsWith("/") ? location.origin + name : name)));
+  const sign = document.getElementById("hover-readout");
+  const picture = r.viewportEl.getBoundingClientRect();
+  const on = (name) => {
+    const box = d.worldBox(w.world.indexOfName.get(name));
+    const at = new T.Vector3((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, box.max.z).project(r.camera);
+    return [picture.left + ((at.x + 1) / 2) * picture.width, picture.top + ((1 - at.y) / 2) * picture.height].map(Math.round);
+  };
+  return JSON.stringify({ sign: getComputedStyle(sign).display !== "none" && sign.innerText, box: p.hoverBox.visible, color: p.hoverBox.material.color.getHex(), rack: on("tips"), well: on("plate_well_E7") });
+})()"""
+
+
+@pytest.mark.slow
+async def test_the_box_and_the_name_under_the_mouse_go_when_the_picture_moves():
+    """They stayed where the mouse had been: yellow lines across the wells, and a "plate carrier" over the waste."""
+    if not find_chrome():
+        pytest.skip("no Chrome here")
+    room, star = robot_in_a_room()
+    carrier = hamilton_tip_carrier_L5(name="tip_carrier")
+    carrier[0] = hamilton_96_tiprack_300uL_filter(name="tips")
+    star.deck.assign_child_resource(carrier, track=3)
+    plates = hamilton_plate_carrier_L5_ac(name="plate_carrier")
+    plates[0] = cor_96_wellplate_360uL_Fb(name="plate")
+    star.deck.assign_child_resource(plates, track=15)
+    await star.setup()
+    viewer = show_star(a_viewer(room))
+    await viewer.start()
+    try:
+        async with _Chrome(1536, 700) as chrome:
+            async def look():
+                return json.loads(await chrome.ask(HOVER))
+
+            async def mouse(x, y):
+                for dx in (6, 3, 0):
+                    await chrome.call("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x + dx, "y": y})
+                    await asyncio.sleep(0.2)
+                await asyncio.sleep(0.3)
+                return await look()
+
+            async def press(name):
+                await chrome.ask(f"[...document.querySelectorAll('#plr-look-views button')].find((one) => one.textContent === '{name}').click()")
+
+            await chrome.call("Page.enable")
+            await chrome.call("Page.navigate", {"url": viewer.url})
+            await chrome.until("window.plrLook?.seen && !document.body.classList.contains('plr-preparing')", 90)
+            await asyncio.sleep(1)
+            place = (await look())["rack"]
+            seen = await mouse(*place)
+            assert seen["sign"] and "tip" in seen["sign"].lower() and seen["box"], seen
+            assert seen["color"] != 0xBBCC33, "not the bright yellow of PyLabRobot"
+            await press("Whole robot")
+            await asyncio.sleep(0.15)
+            seen = await look()
+            assert not seen["sign"] and not seen["box"], ("while the camera flies", seen)
+            await asyncio.sleep(2.5)
+            seen = await look()
+            assert not seen["sign"] and not seen["box"], ("the mouse has not moved since", seen)
+            await press("At the deck")
+            await asyncio.sleep(2.5)
+            assert (await mouse(*place))["box"], "the mouse itself brings them back"
+            await press("At the deck")                      # the camera stands there already
+            await asyncio.sleep(0.4)
+            seen = await look()
+            assert not seen["sign"] and not seen["box"], ("a button was pressed", seen)
+
+            await press("Into the plate")
+            await asyncio.sleep(2.5)
+            seen = await mouse(*(await look())["well"])
+            assert seen["sign"].startswith("E7 of plate\nWell") and seen["box"], ("a well is meant, and not the carrier under its clear floor", seen)
+            await chrome.ask("import('/world.js').then(({ world }) => (window.__carrier = world.indexOfName.get('plate_carrier'), 1))")
+            await chrome.ask("import('/panel.js').then(({ showHoverBox }) => (document.getElementById('hover-readout').textContent = 'plate_carrier', document.getElementById('hover-readout').style.display = 'block', showHoverBox(window.__carrier), import('/frame.js').then(({ invalidate }) => (invalidate(), 1))))")
+            await asyncio.sleep(0.4)
+            seen = await look()
+            assert seen["sign"] == "plate carrier\nCarrier for plates" and not seen["box"], ("larger than the picture: only its name", seen)
+
+            await press("Channels and arm")
+            await asyncio.sleep(2.5)
+            await mouse(1000, 330)
+            assert (await look())["sign"]
+            arm = star.driver.pipettes.arm.resource
+            arm.location = Coordinate(arm.location.x + 60, arm.location.y, arm.location.z)
+            await asyncio.sleep(1)
+            seen = await look()
+            assert not seen["sign"] and not seen["box"], ("the view goes along with the arm", seen)
     finally:
         await viewer.stop()

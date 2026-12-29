@@ -93,6 +93,8 @@ script of `my_experiments`: `star.cmd` in the main folder of the repository.
 - **The arm is there before `setup()`** (`parked.py`), as at a robot that is switched off. A second robot lends it to the picture; the model of the script does not have it.
 - **How much is in a trough** stands beside it. From near the sign also says how high the liquid is and how deep the tips are in it. An empty trough says 0.00 mL.
 - **A click tells what a thing is** in plain words (`about.js`); all data of PyLabRobot are below it, folded. The small window under the mouse has the same words.
+- **The name and the box under the mouse belong to the mouse** (`hover.js`). They go as soon as the camera moves, a view is chosen or the thing moves away, and only the mouse
+  brings them back. The box is pale and hidden behind what stands before it; what is larger than the picture gets only its name.
 - **The panes of the housing are tinted from afar and clear from near** (`clearFromNear` in `merge.js`): who looks in from behind had a grey veil over all.
 - **A picture of one robot that stands still is drawn with twice the points** in each direction, 1.3 s after the last movement. Thin black edges on steel were rows of dots.
 - **What waits for its model is not shown** for up to 20 s, instead of a grey box that turns into a machine.
