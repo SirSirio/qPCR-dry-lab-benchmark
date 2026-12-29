@@ -3,10 +3,13 @@
     star.cmd                        04_trough.py
     star.cmd 03_loop.py             another one; also a whole path
 
+If the folder pylabrobot-source is there, PyLabRobot is taken from it, with our repairs. The line at the start says which one runs.
 The script is read where it stands, so a change in it is there after Restart. player.py is copied into out/exercise, and player.patch beside this
 file is put into the copy: that is all that has to change in the player itself.
 """
 
+import importlib.util
+import os
 import re
 import runpy
 import sys
@@ -16,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 COPY = ROOT / "out" / "exercise"            # not in git
 SCRIPT = "04_trough.py"
+REPAIRED = "pylabrobot-source"             # our copy of PyLabRobot, in the main folder; .venv-cell stays as it is
 
 
 class DoesNotFit(Exception):
@@ -29,6 +33,23 @@ def experiments() -> Path:
     if found is None:
         raise SystemExit("The folder my_experiments with player.py was not found.")
     return found
+
+
+def take_the_repaired_pylabrobot() -> None:
+    """Puts the folder pylabrobot-source first, as PYTHONPATH does, if it is there. It is done here and not in star.cmd: there it would stay in the
+    terminal after the page is closed, and every other program started in it would get this PyLabRobot, too."""
+    found = next((folder / REPAIRED for folder in (ROOT, *ROOT.parents) if (folder / REPAIRED / "pylabrobot" / "__init__.py").is_file()), None)
+    if found is not None:
+        sys.path.insert(0, str(found))
+        os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, [str(found), os.environ.get("PYTHONPATH")]))     # for programs that a script starts
+
+
+def which_pylabrobot() -> str:
+    """One line for the terminal: the repaired PyLabRobot, or the installed one."""
+    folder = Path(importlib.util.find_spec("pylabrobot").origin).parent
+    if (folder / "lib" / "liquid_handling" / "liquid_sharing.py").is_file():
+        return f"PyLabRobot: our repaired copy ({folder.parent.name}). Tips that draw together share what is in the trough."
+    return "PyLabRobot: the installed one, without our repairs. When a trough runs short, the first channels get all of it and the last ones nothing."
 
 
 def patched(text: str, patch: str) -> str:
@@ -70,6 +91,8 @@ def main() -> None:
         player = patched((folder / "player.py").read_text(encoding="utf-8"), (HERE / "player.patch").read_text(encoding="utf-8"))
     except DoesNotFit as error:
         raise SystemExit(f"{error}\nNothing was started, and nothing in my_experiments was changed.")
+    take_the_repaired_pylabrobot()
+    print(which_pylabrobot(), flush=True)
     COPY.mkdir(parents=True, exist_ok=True)
     (COPY / "player.py").write_text(player, encoding="utf-8")
     sys.path.insert(0, str(COPY))                               # `from player import play` finds the copy
