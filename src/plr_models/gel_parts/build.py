@@ -390,21 +390,6 @@ def pcr_strip(caps):
     return [bt.join("strip", [*things, tail])]
 
 
-def strip_wedge():
-    """Two tubes cut off a strip. The owner has stuck them between the gel adapter and the edge of the slot, plate upright, tubes to the front."""
-    wide, thick, tall = V["wedge plate"]
-    plate = bt.box("plate", (wide, thick, tall), material="clear_rim")
-    tubes = []
-    for x in (wide / 2 - 4.5, wide / 2 + 4.5):
-        tube = bt.join("tube", pcr_tube((0, 0, -V["PCR tube height"]), alone=True))      # its upper edge at 0, hanging down
-        bt.turn(tube, -90 + V["wedge tubes lean"], "x")
-        tubes.append(bt.move(tube, (x, 0, tall / 2)))
-        tubes.append(bt.move(bt.turn(turned("rim", [(3.3, 0), (3.3, 0.5), (2.72, 0.5)], (0, 0, 0), 16, "clear_rim"), -90, "x"), (x, thick, tall / 2)))
-    whole_ = bt.join("wedge", [plate, *tubes])
-    low, _ = bt.bounds(whole_)
-    return [bt.move(whole_, (0, -low[1], -low[2]))]
-
-
 def micro_tube():
     inside, height, floor = V["1.5 mL tube, inside"], V["1.5 mL tube height"], V["1.5 mL tube floor"]
     middle = inside[-1][0]
@@ -504,7 +489,7 @@ def main():
             **{f"rack_{n}": lambda n=n: save(f"rack_{n}_pink", strip_rack(n, "pink")) for n in ("01_16", "17_32", "33_48")},
             "casting_stand": lambda: save("casting_stand", casting_stand()), "gel_tray": lambda: save("gel_tray", gel_tray()), "gel": lambda: save("gel", gel()),
             "pcr_strip": lambda: [save(f"pcr_strip_{side}", pcr_strip(side)) for side in ("left", "right")],
-            "strip_wedge": lambda: save("strip_wedge", strip_wedge()), "micro_tube": lambda: save("micro_tube", micro_tube()), "tip": lambda: save("tip", tip()), "tip_rack": lambda: save("tip_rack", tip_rack()),
+            "micro_tube": lambda: save("micro_tube", micro_tube()), "tip": lambda: save("tip", tip()), "tip_rack": lambda: save("tip_rack", tip_rack()),
             "trash": lambda: save("trash", trash())}
     said = bt.arguments()
     only = said[said.index("--only") + 1].split(",") if "--only" in said else list(todo)

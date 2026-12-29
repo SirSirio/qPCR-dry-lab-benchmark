@@ -233,10 +233,8 @@ class GelLane(Plate):
 LANES = {"lane1": (14, 8), "lane2": (15, 8), "lane3_front": (22, 4), "lane3_back": (23, 4)}
 
 
-def gel(number: int, colour: str = "pink", wedges: bool = False) -> Printed:
-    """The gel adapter with the casting stand, the clear tray and the gel on it. The lanes are called gel1_left_lane1 and so on.
-
-    `wedges`: two cut pieces of a strip hold the adapter in its slot. In the owner's timelapse gel 1 has them."""
+def gel(number: int, colour: str = "pink") -> Printed:
+    """The gel adapter with the casting stand, the clear tray and the gel on it. The lanes are called gel1_left_lane1 and so on."""
     adapter = Printed(f"gel{number}_adapter", *SIZE["gel adapter size"], model="gel_adapter", colour=colour)
     stand = Thing(f"gel{number}_casting_stand", *SIZE["casting stand size"], model="casting_stand")
     adapter.assign_child_resource(stand, Coordinate(*SIZE["casting stand on the adapter"]))
@@ -254,10 +252,6 @@ def gel(number: int, colour: str = "pink", wedges: bool = False) -> Printed:
         ladder = GelWell(f"gel{number}_{side}_ladder", ladder=True)
         back = first + 23 * GEL_PITCH + SIZE["ladder tooth behind the last one"]
         agarose.assign_child_resource(ladder, Coordinate(middle - x / 2, back - ladder.get_size_y() / 2, floor))
-    if wedges:
-        for side, (left, front) in zip(("left", "right"), SIZE["wedges on the gel adapter"]):
-            wedge = Thing(f"wedge_{side}", *SIZE["wedge"], model="strip_wedge")
-            adapter.assign_child_resource(wedge, Coordinate(left, front - wedge.get_size_y(), 0))
     return adapter
 
 
@@ -338,7 +332,7 @@ def build_deck(deck: OTDeck, strips: int = 12, gels: int = 2, tips: bool = True,
     if not 0 <= strips <= 12 or not 0 <= gels <= 2:
         raise ValueError(f"the deck has room for 0 to 12 strips and 0 to 2 gels, not for {strips} and {gels}")
     for number, colour in ((1, "pink"), (2, "green"))[:gels]:
-        deck.assign_child_at_slot(gel(number, colour, wedges=number == 1), number)
+        deck.assign_child_at_slot(gel(number, colour), number)
     for tray, (slot, colour) in enumerate(((7, "pink"), (8, "green"))):
         holder = rack_holder(f"rack_holder_{tray + 1}", colour)
         deck.assign_child_at_slot(holder, slot)

@@ -14,7 +14,6 @@ mm; every number with source, label and uncertainty is in `spec.json`. Start wit
 | Tips, tip rack | Opentrons' own definition; the outside of the rack from the timelapse ±2 | A 200 µL rack is seen; the 20 µL one is assumed to look the same |
 | Trash | Opentrons' definition; missing front left corner under the rim from the timelapse | |
 | Strips, 1.5 mL tubes | Height 20.7 published; 38.9 and floor 1.3 from PyLabRobot. **The brands are not known**: inside, rims and caps are estimates | Caps as one milky ribbon, lids milky, as in the timelapse |
-| Two wedges at gel 1 | Cut pieces of a strip, from the timelapse ±2: they hold the gel adapter in its slot | |
 
 **A rack stands on the blocks of the plate adapter, not on its floor.** The notch is 2.5 high, the block 4.85. So its bottom is 5.85 above the
 deck, and a gap of 2.35 stays open below it; the timelapse shows this gap. The viewer has no shadow in there: a dark wall behind the gap belongs to

@@ -45,7 +45,7 @@ def test_the_shapes_have_the_sizes_in_the_spec():
     assert len(SPEC["probes"]) > 20 and not _check_probes(HERE, SPEC)
     for glb, size in {"rack_holder_pink": "rack holder size", "rack_holder_green": "rack holder size", "gel_adapter_pink": "gel adapter size",
                       "gel_adapter_green": "gel adapter size", "casting_stand": "casting stand size", "gel_tray": "gel tray size", "gel": "gel size",
-                      "trash": "trash size", "strip_wedge": "wedge"}.items():
+                      "trash": "trash size"}.items():
         found = read_glb(HERE / f"{glb}.glb")
         assert found["size"] == pytest.approx(SIZE[size], abs=0.15), glb
         assert found["min"] == pytest.approx([0, 0, 0], abs=0.1), glb
@@ -128,7 +128,7 @@ DRAWN = {"gel1_adapter": "gel_adapter_pink", "gel2_adapter": "gel_adapter_green"
          "rack_6": "rack_33_48_pink", "buffer_rack": "buffer_rack_pink", "PCR_strip_LB": "pcr_strip_left", "eppendorf_LB": "micro_tube",
          "eppendorf_ladder_1": "micro_tube", "eppendorf_ladder_2": "micro_tube", "gel1_casting_stand": "casting_stand", "gel2_casting_stand": "casting_stand",
          "gel1_tray": "gel_tray", "gel2_tray": "gel_tray", "gel1": "gel", "gel2": "gel", "tiprack_20_main": "tip_rack", "tiprack_20_aux": "tip_rack",
-         "trash_container": "trash", "wedge_left": "strip_wedge", "wedge_right": "strip_wedge",
+         "trash_container": "trash",
          **{f"PCR_strip_{n}": f"pcr_strip_{'left' if n % 2 else 'right'}" for n in range(1, 13)}}
 # Where the back tube or well of each thing stands: x, y of its middle and its floor, from the corner of its slot. Written down by hand from the owner's
 # files (racks) and the maker's comb (gel), so that a mistake in the code cannot be in here, too.
