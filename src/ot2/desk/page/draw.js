@@ -65,7 +65,7 @@ export function rack(id, x, y, both, { small = false } = {}) {
     out += `<g class="strip ${shade(strip.strip)}${strip.there ? " there" : ""}" data-strip="${strip.strip}">` + rect(cx - 4.3, y - dy - 67.3, 8.6, 71.6, 4.3, "plastic");
     strip.numbers.forEach((number, k) => {
       const cy = y - dy - RACK.pitch * k;
-      out += circle(cx, cy, 3.3, "hole") + `<g class="tube${strip.empty?.includes(number) ? " kept-empty" : ""}" data-sample="${number}">` + tube(cx, cy, 3.8, 3.35, "liquid", small) + (small ? "" : text(cx, cy + 1.5, 4.2, "in-tube", number)) + "</g>";
+      out += circle(cx, cy, 3.3, "hole") + `<g class="tube${strip.empty?.includes(number) ? " not-used" : ""}" data-sample="${number}">` + tube(cx, cy, 3.8, 3.35, "liquid", small) + (small ? "" : text(cx, cy + 1.5, 4.2, "in-tube", number)) + "</g>";
     });
     out += "</g>";
   }
@@ -83,7 +83,7 @@ export function bufferRack(id, x, y, plan, { small = false } = {}) {
   out += "</g>";
   for (const [name, words] of [["buffer", "Buffer"], ["ladder_1", "Ladder 1"], ["ladder_2", "Ladder 2"]]) {
     const [dx, dy] = TUBES[name];
-    out += `<g class="big-tube${used[name] ? " there" : ""}">` + circle(x + dx, y - dy, 5.7, "hole") + `<g class="tube">` + tube(x + dx, y - dy, 6.2, 4.7, "liquid " + name, small) + "</g>" + (small ? "" : text(x + dx, y - dy + 11, 4, "engraved", words)) + "</g>";
+    out += `<g class="big-tube${used[name] ? " there" : ""}" data-tube="${name}">` + circle(x + dx, y - dy, 5.7, "hole") + `<g class="tube">` + tube(x + dx, y - dy, 6.2, 4.7, "liquid " + name, small) + "</g>" + (small ? "" : text(x + dx, y - dy + 11, 4, "engraved", words)) + "</g>";
   }
   return out + (small ? "" : "");
 }
@@ -121,7 +121,7 @@ export function gel(id, x, y, number, plan, { small = false } = {}) {
   }
   for (const one of wells) {                        // small: a ladder in place of a sample is a well like the others; the map in the 3D page finds it by data-sample
     const [dx, dy] = wellAt(one.line, one.well), wx = x + dx, wy = y - dy;
-    out += `<g class="${one.ladder && small ? `well ${one.ladder} there" data-sample="${one.number}` : one.ladder ? `ladder-well ${one.ladder} there" data-ladder="${one.gel}-${one.line}-start" data-instead="${one.number}` : `well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}`}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
+    out += `<g class="${one.ladder && small ? `well ${one.ladder} there" data-sample="${one.number}` : one.ladder ? `ladder-well ${one.ladder} there" data-ladder="${one.gel}-${one.line}-start` : `well ${shadeOf(plan, one)}${one.sample ? " there" : ""}" data-sample="${one.number}`}">` + (small ? rect(wx - 0.5, wy - 1.5, 2, 3, 0.3, "dye")
       : rect(wx - 6, wy - 2.25, 37, 4.5, 0, "hand") + hollow(id, wx, wy, 3.1) + text(wx - 1.05, wy + 1.18, 3.4, "label", one.ladder ? "L" : one.number)) + "</g>";
   }
   for (const one of ladders) {
@@ -148,18 +148,18 @@ export function tipRack(x, y, tips) {
 export const slotPlate = (slot) => { const [x, y] = slotAt(slot); return rect(x, y - SLOT.depth, SLOT.width, SLOT.depth, 3, "slot"); };
 export const slotFrame = (slot, id) => { const [x, y] = slotAt(slot), depth = slot < 3 ? STAND.depth : SLOT.depth; return rect(x - 2.5, y - depth - 2.5, SLOT.width + 5, depth + 5, 5, "slot-frame", `data-frame="${id}"`); };
 
-/** The 8 nozzles, 9 mm apart, seen from above. The origin is the front tip; with 4 tips the 4 front nozzles are empty. */
-export function pipette(tips, name, first = null) {        // first: a ladder in the front tip, beside the samples
+/** The 8 nozzles, 9 mm apart, seen from above. The origin is the front tip; with fewer than 8 tips the front nozzles are empty. */
+export function pipette(tips, name) {
   let out = "";
   if (tips > 1) {
     const empty = 8 - tips, end = 9 * empty + 2;
     // the empty nozzles reach over the front of the gel: there the pipette fades, so that it covers nothing
     if (empty) out += `<defs>${["body", "edge"].map((part) => `<linearGradient id="pipette-${part}" gradientUnits="userSpaceOnUse" x1="0" y1="${empty > 2 ? 4 : 0}" x2="0" y2="${end}">${stops([0, `bar-${part}`, 1], [0.35, `bar-${part}`, 0.75], [1, `bar-${part}`, 0])}</linearGradient>`).join("")}</defs>`;
     out += rect(-5, -9 * (tips - 1) - 5, 10, 73, 5, empty ? "" : "bar", empty ? 'fill="url(#pipette-body)" stroke="url(#pipette-edge)" stroke-width=".3"' : "");
-    for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip", `opacity="${empty > 2 ? 1.1 - k * 0.27 : 0.8}"`);
+    for (let k = 1; k <= empty; k++) out += circle(0, 9 * k, 1.7, "no-tip", `opacity="${empty > 2 ? 1.1 - k * 1.08 / empty : 0.8}"`);
     out += `<g class="ruler"><path d="M35 0H37M35 -9H37M36 0V-9"/>${text(38.4, -3.3, 3.4, "", "9 mm")}</g>`;
   } else out += circle(0, 0, 5, "bar");
-  for (let k = 0; k < tips; k++) out += circle(0, -9 * k, 2.7, "tip-end " + (k === 0 && first || name));
+  for (let k = 0; k < tips; k++) out += circle(0, -9 * k, 2.7, "tip-end " + name);
   return out;
 }
 

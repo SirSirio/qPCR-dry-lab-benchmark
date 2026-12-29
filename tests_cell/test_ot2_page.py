@@ -162,10 +162,8 @@ def test_a_ladder_at_the_left_end_takes_the_place_of_the_first_sample(page, desk
     assert desk.choices["ladders_start"] == "none,ladder_2,none,none"
     assert page.filled() == [n for n in range(1, 49) if n != 25]
     assert page.ask("document.querySelector('[data-ladder=\"1-2-start\"]').classList.contains('ladder_2')")
-    assert page.ask("[...document.querySelectorAll('#picture .kept-empty')].map((e) => e.dataset.sample).join()") == "25"
-    assert "Tube 25: empty, but in the strip" in page.ask("document.getElementById('picture').textContent") and "with tube 25 empty" in page.ask("document.getElementById('things').textContent")
-    page.ask("document.querySelector('[data-instead=\"25\"] .hand').dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))")
-    assert "in place of sample 25" in page.ask("document.getElementById('line').textContent")
+    assert page.ask("[...document.querySelectorAll('#picture .not-used')].map((e) => e.dataset.sample).join()") == "25"
+    assert "Tube 25 is not used" in page.ask("document.getElementById('picture').textContent") and "tube 25 is not used" in page.ask("document.getElementById('things').textContent")
     page.click("[name=ladder_start][value=ladder_1]")                    # all left ends at once
     page.until("document.getElementById('title').textContent === '46 samples on one gel'")
     page.click(".map")
@@ -181,20 +179,46 @@ def test_the_small_gel_keeps_what_the_map_in_the_3d_page_looks_for(page, desk):
     assert page.ask("[...document.querySelectorAll('#deck-map .ladder-well')].map((e) => e.dataset.ladder).join()") == "1-1,1-2"
 
 
-def test_the_order_of_loading_with_ladders_at_the_left_ends(page, desk):
+def test_the_ladder_at_a_left_end_comes_after_its_strip_straight_from_its_tube(page, desk):
     desk.choices["ladders_start"] = "ladder_1,ladder_2,none,none"
     page.open(desk.server)
-    tips = []
+    tips, places = [], {}
     for step in desk.plan({})["steps"]:
         page.click("#step")
         tips.append(page.ask("document.querySelectorAll('#pipette .tip-end').length"))
-        if step["into_tube"] == 1:                                          # the ladder waits in tube 1, and is not in the gel yet
-            assert page.ask("document.querySelector('#picture .tube[data-sample=\"1\"]').classList.contains('ladder_1') && !document.querySelector('[data-ladder=\"1-1-start\"]').classList.contains('in')")
-        if step["strip"] == 1 and step["kind"] == "strip":
-            assert page.ask("document.querySelector('[data-ladder=\"1-1-start\"]').classList.contains('in') && document.querySelectorAll('#pipette .ladder_1').length === 1")
-    assert tips == [1, 1, 1, 7, 1, 8, 8, 4, 4, 3, 1, 4, 4, 8, 8]            # mixing with 7 and with 3 tips, the ladder into the empty tube, then all together
+        places[step["n"]] = page.ask("document.querySelector('#pipette').getBoundingClientRect().toJSON()")
+        loaded = page.ask("[...document.querySelectorAll('#picture .ladder-well.in')].map((e) => e.dataset.ladder)")
+        assert ("1-1-start" in loaded) == (len(tips) > 4) and ("1-2-start" in loaded) == (len(tips) > 9), step["short"]
+        if step["at"] == "start":                                           # its one tip stands over the first well
+            key = "-".join(map(str, step["line_of_ladder"])) + "-start"
+            well = page.ask(f"document.querySelector('[data-ladder=\"{key}\"] .dye').getBoundingClientRect().toJSON()")
+            tip = page.ask("document.querySelector('#pipette .tip-end').getBoundingClientRect().toJSON()")
+            assert tip["left"] < well["right"] and tip["right"] > well["left"] and tip["top"] < well["bottom"] and tip["bottom"] > well["top"]
+    assert tips == [1, 1, 1, 7, 1, 8, 4, 4, 3, 1, 4, 8, 8]                  # 7 and 3 tips leave the first well free, then one tip with the ladder
     assert page.filled(".in") == [n for n in range(1, 49) if n not in (1, 25)]
     assert page.ask("document.querySelectorAll('#picture .ladder-well.in').length") == 4
+
+
+def test_the_racks_show_the_tips_of_the_left_ladders_in_slot_10(page, desk):
+    desk.choices["ladders_start"] = "ladder_1,ladder_2,none,none"
+    page.open(desk.server)
+    count = "document.querySelectorAll('#deck-map [data-thing=\"tips_{}\"] .tip.now').length"
+    assert page.ask(count.format(10)) == 48 and page.ask(count.format(11)) == 3     # whole columns; slot 11 only for the buffer and the right ends
+
+
+def test_a_ladder_in_place_of_a_sample_and_its_step_belong_together(page, desk):
+    desk.choices["ladders_start"] = "none,ladder_2,none,none"
+    page.open(desk.server)
+    over = "document.querySelector({!r}).dispatchEvent(new PointerEvent('pointerover', {{ bubbles: true }}))"
+    hot = "[...document.querySelectorAll('#list .hot')].map((e) => +e.dataset.i + 1).join() + ' ' + [...document.querySelectorAll('#picture .ladder-well.hot')].map((e) => e.dataset.ladder).join()"
+    n = next(step["n"] for step in desk.plan({})["steps"] if step["at"] == "start")
+    for what in ('[data-ladder="1-2-start"] .hand', f'#list [data-i="{n - 1}"] span', '#picture .not-used .rim'):
+        page.ask(over.format(what))
+        assert page.ask(hot) == f"{n} 1-2-start", what
+        assert page.ask("document.getElementById('line').textContent") == "Ladder 2 goes straight into well 25, in place of sample 25. Tube 25 is not used."
+        assert page.ask("!!document.getElementById('link')")
+        page.ask("document.querySelector('#picture').dispatchEvent(new PointerEvent('pointerleave'))")
+        assert page.ask(hot) == " "
 
 
 def test_a_tube_and_its_well_belong_together(page):

@@ -158,7 +158,7 @@ body[data-view="run"] #said { display: none; }
 [data-mode="beside"] #list { flex: 0 1 auto; display: grid; grid-auto-rows: minmax(17px, 31px); overflow: hidden auto; margin: 0 -6px; }
 [data-mode="beside"] #list li { display: grid; }
 [data-mode="beside"] #list button { gap: 10px; min-height: 0; padding: 0 6px; border-radius: 6px; }
-[data-mode="beside"] #list button:hover { background: var(--pick); }
+[data-mode="beside"] #list :is(button:hover, .hot) { background: var(--pick); }
 [data-mode="beside"] #list i { width: 12px; height: 12px; }
 #list span { overflow: hidden; text-overflow: ellipsis; }
 #list .later { color: var(--soft); } #list .later i { opacity: .35; }
@@ -176,7 +176,7 @@ body[data-view="run"] #steps header button { display: none; }
 [data-mode="behind"] #list button:is(.now) { background: none !important; box-shadow: none; }
 [data-mode="behind"] #list span { display: none; }
 [data-mode="behind"] #list i { width: 100%; height: 11px; transition: height .15s; }
-[data-mode="behind"] #list :is(button:hover, .now) i { height: 18px; }
+[data-mode="behind"] #list :is(button:hover, .hot, .now) i { height: 18px; }
 [data-mode="behind"] #list .done i::after { display: none; }
 [data-mode="behind"] #said { order: 3; display: flex; } body:not(.ordered) [data-mode="behind"] #said { display: none; }
 [data-mode="behind"] #below { order: 4; position: static; } [data-mode="behind"] #line { display: none; } .ordered [data-mode="behind"] #below { display: none; }

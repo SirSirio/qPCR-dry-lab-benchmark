@@ -49,7 +49,7 @@ export function show(next, { flow = true } = {}) {
   let out = draw.paints("big");
   for (let gel = 1; gel <= gels; gel++) {
     const racks = [1, 2, 3].map((k) => plan.strips.filter((strip) => strip.gel === gel && strip.rack === k)).map((both, k) => draw.rack("big", k * draw.RACK.apart, 0, both)).join("");
-    out += `<g class="${gel === 2 && flow && before && !same ? "arrives" : ""}">` + group(place.racks[gel - 1], racks + leaveEmpty(gel, place.racks[gel - 1][2]) + (gel === 1 ? draw.bufferRack("big", draw.BUFFER_RACK_X, 0, plan) : "")) + group(place.gels[gel - 1], draw.gel("big", 0, 0, gel, plan)) + "</g>";
+    out += `<g class="${gel === 2 && flow && before && !same ? "arrives" : ""}">` + group(place.racks[gel - 1], racks + notUsed(gel, place.racks[gel - 1][2]) + (gel === 1 ? draw.bufferRack("big", draw.BUFFER_RACK_X, 0, plan) : "")) + group(place.gels[gel - 1], draw.gel("big", 0, 0, gel, plan)) + "</g>";
   }
   const kept = document.activeElement?.closest?.("#picture [data-sample]");
   picture.innerHTML = out + '<g id="over"></g><g id="pipette"></g>';
@@ -61,10 +61,10 @@ export function show(next, { flow = true } = {}) {
   ladderChoices();
   for (const strip of added) flowIn(strip, added.length);
 }
-/** Under the racks, in words: which tubes stay empty. They must stand there: the robot puts the ladder in first. */
-function leaveEmpty(gel, s) {
+/** Under the racks, in words: which tubes are not used, because a ladder takes the place of their sample. */
+function notUsed(gel, s) {
   const some = plan.strips.filter((strip) => strip.gel === gel).flatMap((strip) => strip.empty ?? []);
-  return some.length ? draw.text(0.5, 13 / s, 12.5 / s, "leave-empty", `${some.length > 1 ? "Tubes" : "Tube"} ${some.join(" and ")}: empty, but in the strip`) : "";
+  return some.length ? draw.text(0.5, 13 / s, 12.5 / s, "not-used-words", `${some.length > 1 ? "Tubes" : "Tube"} ${some.join(" and ")} ${some.length > 1 ? "are" : "is"} not used`) : "";
 }
 const put = (one, box) => { for (const [name, value] of Object.entries(box)) one.style[name] = `${value.toFixed(1)}px`; };
 
@@ -114,29 +114,38 @@ function flowIn(strip, together) {
 }
 function stopFlowing() { for (const way of flowing) way.cancel(); flowing = []; }
 
-// ---- pointing: a tube and its well belong together
+// ---- pointing: a tube and its well belong together, and so do a ladder's tube, its well and its step
 
-export function point(number) {
-  if (number === pointing && number) return;
-  pointing = number;
-  const picture = $("picture"), over = picture.querySelector("#over"), well = samples.get(number), busy = picture.classList.contains("playing");
+/** What belongs to a sample (its number) or to a ladder (its key, see draw.ladderKey): the marks in the picture, the ends of the line, the words. */
+function belongs(what) {
+  const well = samples.get(what), one = plan.ladders.find((some) => some.ladder && draw.ladderKey(some) === what);
+  if (well) return { marks: `[data-sample="${what}"], [data-lane="${what}"]`, from: where.tube(what), radius: 4.2, to: where.well([well.gel, well.line, well.well]), words: tell(what, well) + "." };
+  if (!one) return null;
+  const name = `Ladder ${one.ladder.at(-1)}`, first = plan.wells.find((some) => some.gel === one.gel && some.line === one.line && some.well === 1).number;
+  return { marks: `[data-ladder="${what}"], [data-lane="${what}"], [data-tube="${one.ladder}"] .tube`, from: where.bigTube(one.ladder), radius: 6.6, to: where.ladderWell([one.gel, one.line], one.at),
+    words: one.at === "start" ? `${name} goes straight into well ${first}, in place of sample ${first}. Tube ${first} is not used.` : `${name} goes into the narrow well at the end of gel ${one.gel}, line ${one.line}.` };
+}
+export function point(what) {
+  if (what === pointing && what) return;
+  pointing = what;
+  const picture = $("picture"), over = picture.querySelector("#over"), found = belongs(what), busy = picture.classList.contains("playing");
   picture.querySelectorAll(".hot").forEach((one) => one.classList.remove("hot"));
-  picture.classList.toggle("pointing", !!well && !busy);
+  picture.classList.toggle("pointing", !!found && !busy);
   over?.querySelector("#link")?.remove();
   if (busy) return;
-  if (!well) return onPoint(null);
-  picture.querySelectorAll(`[data-sample="${number}"], [data-lane="${number}"]`).forEach((one) => one.classList.add("hot"));
-  const a = where.tube(number), b = where.well([well.gel, well.line, well.well]), long = Math.hypot(b[0] - a[0], b[1] - a[1]), way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
-  over.insertAdjacentHTML("beforeend", `<path id="link" d="M${a[0] + way[0] * 4.2 * a[2]} ${a[1] + way[1] * 4.2 * a[2]}L${b[0] - way[0] * 6 * b[2]} ${b[1] - way[1] * 6 * b[2]}"/>`);
-  onPoint(tell(number, well) + ".");
+  if (!found) return onPoint(null);
+  picture.querySelectorAll(found.marks).forEach((one) => one.classList.add("hot"));
+  const a = found.from, b = found.to, long = Math.hypot(b[0] - a[0], b[1] - a[1]), way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
+  over.insertAdjacentHTML("beforeend", `<path id="link" d="M${a[0] + way[0] * found.radius * a[2]} ${a[1] + way[1] * found.radius * a[2]}L${b[0] - way[0] * 6 * b[2]} ${b[1] - way[1] * 6 * b[2]}"/>`);
+  onPoint(found.words, what);
 }
 const numberOf = (event) => { const number = +(event.target.closest?.("[data-sample]")?.dataset.sample ?? 0); return samples.has(number) ? number : null; };
-$("picture").addEventListener("pointerover", (event) => point(numberOf(event)));
-$("picture").addEventListener("pointerover", (event) => {
-  const one = event.target.closest?.("[data-instead], .kept-empty"); if (!one) return;
-  const number = +(one.dataset.instead ?? one.dataset.sample), well = plan.wells.find((some) => some.number === number);
-  if (well?.ladder) onPoint(`Well ${number} holds ${well.ladder.replace("_", " ")} in place of sample ${number}. Tube ${number} stays empty, but in its strip: the robot puts the ladder in.`);
-});
+/** The key of the ladder under the pointer; a tube that is not used stands for the ladder that takes its place. */
+function ladderOf(event) {
+  const one = event.target.closest?.("[data-ladder], .not-used"), well = one?.dataset.sample && plan.wells.find((some) => some.number === +one.dataset.sample);
+  return well ? draw.ladderKey([well.gel, well.line, "start"]) : one?.dataset.ladder ?? null;
+}
+$("picture").addEventListener("pointerover", (event) => point(numberOf(event) ?? ladderOf(event)));
 $("picture").addEventListener("pointerleave", () => point(null));
 $("picture").addEventListener("focusin", (event) => point(numberOf(event)));
 $("picture").addEventListener("focusout", () => point(null));
@@ -160,14 +169,14 @@ export function progress(done) {
   if (!done) { picture.querySelector("#pipette").innerHTML = ""; return; }
   picture.querySelectorAll(".well.there").forEach((one) => { const n = +one.dataset.sample; one.classList.toggle("in", done.wells.has(n)); one.classList.toggle("unsure", done.unsure.has(n)); });
   picture.querySelectorAll(".well-lane.there").forEach((one) => { const name = one.dataset.lane; one.classList.toggle("in", done.wells.has(+name) || done.ladders.has(name)); });
-  picture.querySelectorAll(".strip .tube").forEach((one) => { const n = +one.dataset.sample; one.classList.toggle("out", done.tubes.has(n)); one.classList.remove("ladder_1", "ladder_2"); if (done.inTube.has(n)) one.classList.add(done.inTube.get(n)); });
+  picture.querySelectorAll(".strip .tube").forEach((one) => one.classList.toggle("out", done.tubes.has(+one.dataset.sample)));
   picture.querySelectorAll(".ladder-well").forEach((one) => { one.classList.toggle("in", done.ladders.has(one.dataset.ladder)); one.classList.toggle("unsure", done.unsure.has(one.dataset.ladder)); });
   picture.querySelectorAll("[data-buffer]").forEach((one) => one.classList.toggle("in", +one.dataset.buffer <= done.buffer));
 }
-export function pipette(at, tips, name, { opacity = 1, ruler = false, first = null } = {}) {
+export function pipette(at, tips, name, { opacity = 1, ruler = false } = {}) {
   const box = $("picture").querySelector("#pipette");
   if (!at) { box.innerHTML = ""; return; }
-  const kind = `${tips}-${name}-${first}`;
-  if (box.dataset.kind !== kind || !box.firstChild) { box.innerHTML = draw.pipette(tips, name, first); box.dataset.kind = kind; }
+  const kind = `${tips}-${name}`;
+  if (box.dataset.kind !== kind || !box.firstChild) { box.innerHTML = draw.pipette(tips, name); box.dataset.kind = kind; }
   box.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)}) scale(${at[2].toFixed(3)})`); box.setAttribute("opacity", opacity.toFixed(2)); box.classList.toggle("measured", ruler);
 }

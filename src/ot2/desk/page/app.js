@@ -25,8 +25,7 @@ const simulated = () => run.simulated !== false;
 /** What is in the gels for certain, and what is not: the program knows it. Without its word: all steps before the one in which the run was broken off. */
 function inside() {
   if (run.gel) return Object.fromEntries(["sure", "unsure"].map((name) => [name, { wells: run.gel[name].wells, ladders: [...run.gel[name].ladders, ...(run.gel[name].ladders_start ?? []).map(([gel, line]) => [gel, line, "start"])] }]));
-  const of = (steps) => ({ wells: steps.flatMap((step) => step.wells), ladders: [...steps.filter((step) => step.line_of_ladder && !step.into_tube).map((step) => step.line_of_ladder),
-    ...steps.flatMap((step) => step.wells).filter(([gel, line, well]) => run.plan.ladders.some((one) => one.at === "start" && one.ladder && one.gel === gel && one.line === line && well === 1)).map(([gel, line]) => [gel, line, "start"])] }), steps = run.plan?.steps ?? [];
+  const of = (steps) => ({ wells: steps.flatMap((step) => step.wells), ladders: steps.filter((step) => step.line_of_ladder).map((step) => [...step.line_of_ladder, step.at]) }), steps = run.plan?.steps ?? [];
   return { sure: of(steps.slice(0, run.done ?? Math.max(0, run.step - 1))), unsure: of(steps.slice((run.unsure ?? run.step) - 1, run.unsure ?? run.step)) };
 }
 

@@ -38,8 +38,8 @@ stop:is(.s1, .s2, .s3, .s4, .s5, .s6, .ladder_1, .ladder_2) { stop-color: var(--
 #picture .strip:not(.there) { cursor: pointer; } #picture .strip:not(.there):hover .plastic { opacity: .75; }
 body[data-view="run"] #picture .strip { cursor: default; }
 
-.tube.kept-empty:not(.ladder_1, .ladder_2) :is(.liquid, .glint) { display: none; } .tube.kept-empty .rim { stroke: var(--engraved); stroke-width: .5; stroke-dasharray: 1.3 .9; } #picture .kept-empty .in-tube { fill: var(--engraved); font-weight: 400; }
-#picture .leave-empty { text-anchor: start; fill: var(--warning); }
+.tube.not-used :is(.liquid, .glint) { display: none; } .tube.not-used .rim { stroke: var(--engraved); stroke-width: .5; stroke-dasharray: 1.3 .9; } #picture .not-used .in-tube { fill: var(--engraved); font-weight: 400; }
+#picture .not-used-words { text-anchor: start; fill: var(--warning); }
 
 /* the stand of the gel: light from the left at the back */
 .stand-rim { fill: none; stroke-width: .55; } .lower { fill: var(--lower); opacity: .34; } .in-shade { fill: var(--in-shade); } .in-light { fill: var(--in-light); } .groove { fill: var(--groove); opacity: .5; } .floor { fill: var(--floor-1); }
