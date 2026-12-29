@@ -15,6 +15,10 @@ PyLabRobot pull request #1470 (collision checking) — MIT License
   - The "frame" rule: a container that holds things is solid only up to its lowest child.
   - Instruments get explicit solid boxes, as the frame rule misses their walls.
 
+PyLabRobot's 3D models of Hamilton parts (pull requests #1395 and #1400) — MIT License
+  - Sizes for src/plr_models/hamilton_carriers were measured in them: the wall in the middle of the
+    60 mL trough, the foot and the ends of a carrier. No file of theirs is copied.
+
 steadyhand — Apache License 2.0
   - Collision checking from resource boxes, swept along each move (src/twin/collisions.py).
 
