@@ -196,10 +196,10 @@ def iswap_column():
     pieces = [block("foot", (-27.5, 27.5), (f, 10.5), (-7.5, 31), "dark_metal", 1.0), block("column", (-26, 27.5), (f, b - 0.4), (31, 405), DARK, 1.2),
               block("cover", (-33, -26), (f, b), (57, 405), DARK), block("back cover", (-110, 57), (17.5, 32.5), (128, 417), DARK, 1.0), block("web", (-33, 27.5), (b - 1, 18), (128, 405), DARK),
               block("slider", (-53.4, -26), (-7, b), (82, 126), STEEL), bt.cylinder("motor", 9, 56, (-88, 2, 152), axis="x", edge=0.8, sides=20, material=DARK), block("motor block", (-34, -26), (-9, b), (140, 164), STEEL)]
-    plate = block("bracket", (-110, -42), (15, 17), (0, 80), RAIL)
-    bt.cut(plate, bt.cylinder("hole", 17, 40, (-68, -5, 24), axis="y", sides=28), inside=RAIL)
+    plate = block("bracket", (-110, -42), (15, 17), (6, 80), RAIL)
+    bt.cut(plate, bt.cylinder("hole", 15, 40, (-68, -5, 26), axis="y", sides=28), inside=RAIL)
     bt.cut(plate, bt.cylinder("hole for the nut", 9, 40, (-55.2, -5, 58), axis="y", sides=16), inside=RAIL)
-    pieces += [plate, block("web", (-42, -27), (15, 17), (0, 80), RAIL), block("fold", (-110, -42), (2, 16), (0, 1.8), RAIL), bt.cylinder("can", 15, 18, (-93, -3, 62), axis="y", edge=1, sides=28, material=BAR), spot(-93, -3.2, 62, 11.5, "dark_metal", 24),
+    pieces += [plate, block("web", (-42, -27), (15, 17), (6, 80), RAIL), block("fold", (-110, -42), (2, 16), (6, 7.8), RAIL), bt.cylinder("can", 15, 18, (-93, -3, 62), axis="y", edge=1, sides=28, material=BAR), spot(-93, -3.2, 62, 11.5, "dark_metal", 24),
                spot(-93, -3.4, 62, 4, BAR, 12), bt.tube("nut", 11, 5, 11, (-55.2, 4, 58), axis="y", sides=20, material=DARK)]
     return pieces
 
