@@ -106,7 +106,7 @@ async def test_the_first_view_shows_what_stands_on_the_deck_when_the_page_is_ope
         troughs[0] = hamilton_1_trough_60mL_Vb(name="buffer")
         star.deck.assign_child_resource(troughs, track=10)
         views = json.loads(await get(viewer.fs_port, "/plr_look/settings.json"))["views"]
-        assert [view["name"] for view in views] == ["At the deck", "Near", "Into the trough", "Into the plate", "Channels and arm", "Whole robot"]
+        assert [view["name"] for view in views] == ["At the deck", "Near", "Into the trough", "Into the plate", "Channels and arm", "Waste", "Whole robot"]
     finally:
         await viewer.stop()
 
@@ -326,3 +326,18 @@ async def test_what_a_check_has_found_is_on_the_page_in_plain_words():
                                          ("STARlet_deck_waste_block", "the waste block"), ("my_plate", "my plate")])
 def test_names_of_the_tree_become_words(name, words):
     assert named(name) == words
+
+
+async def test_the_page_knows_what_the_camera_must_not_go_through():
+    room, star = robot_in_a_room()
+    viewer = show_star(a_viewer(room))
+    await viewer.start()
+    try:
+        settings = json.loads(await get(viewer.fs_port, "/plr_look/settings.json"))
+        assert settings["levels"] == [pytest.approx(star.deck.get_absolute_location().z + 100), pytest.approx(0)]
+        [(low, high)] = settings["walls"]
+        assert low[0] > star.deck.get_absolute_location().x + 900 and high[1] - low[1] > 600 and high[2] - low[2] > 600, "the closed sheet at the right"
+        arm = next(view for view in settings["views"] if view["name"] == "Channels and arm")
+        assert arm["along"], "it goes along with the arm"
+    finally:
+        await viewer.stop()

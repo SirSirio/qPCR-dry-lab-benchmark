@@ -18,7 +18,7 @@ def line(text):
 
 @pytest.mark.parametrize("text, before, now", (
     ("await star.setup()", "Start the robot", "Start the robot"),
-    ('await star.pipettes.pick_up_tips(tips["A1:H1"])', "Take tips from tips", "Take 8 tips from my_tips A1 to H1"),
+    ('await star.pipettes.pick_up_tips(tips["A1:H1"])', "Take tips", "Take 8 tips from my_tips A1 to H1"),
     ("await star.pipettes.aspirate([buffer] * 8, volumes=[VOLUME] * 8, lld_mode=star.LLDMode.CAPACITIVE)", "Draw liquid from buffer", "Draw 8 x 100 uL from buffer"),
     ('await star.pipettes.dispense(plate[f"A{column}:H{column}"], volumes=[VOLUME] * 8)', "Give liquid into plate", "Give 8 x 100 uL into plate A7 to H7"),
     ('await star.pipettes.dispense(plate["A1:B1"], volumes=[20, 40])', "Give liquid into plate", "Give 2 x 20 to 40 uL into plate A1 to B1"),

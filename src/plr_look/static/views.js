@@ -8,6 +8,7 @@ import * as drawn from "/drawn.js";
 import * as renderer from "/renderer.js";
 import { world } from "/world.js";
 import { readable } from "./blocks.js";
+import { begin, hasArm, placeOf } from "./one_robot.js";
 import { armsIn, followed, hasMoved, isPlate, markFollowed, onFollow, startFollowing, stopFollowing, WHICHEVER } from "./follow.js";
 import { machines, whole } from "./room.js";
 import { hidden, keepRow, showAll, showRow } from "./rows.js";
@@ -39,13 +40,19 @@ export async function makeViews(settings) {
   /** Before any other view: nobody is followed, and everything is there. */
   const leave = () => {
     stopFollowing();
+    begin(null);
     showAll();
     note.hidden = true;
     for (const button of buttons.values()) button.removeAttribute("aria-pressed");
   };
-  const lookFrom = ({ box, from, eye, at, opening }, gently = true) => {
+  const lookFrom = (one, gently = true) => {
     leave();
-    if (eye) return stand({ eye, at, opening }, gently);
+    const { box, from, eye } = one;
+    if (one.along && !hasArm()) return null; // its button is grey
+    if (eye) {
+      begin(one);
+      return stand(placeOf(one), gently);
+    }
     show(box ? new THREE.Box3(new THREE.Vector3(...box[0]), new THREE.Vector3(...box[1])) : drawn.worldBox(0), new THREE.Vector3(...from), gently);
   };
   const lookAtRow = (row) => {
@@ -152,6 +159,11 @@ export async function makeViews(settings) {
     markFollowed();
     if (known === drawn.meshes) return;
     known = drawn.meshes; // a new scene may have other machines and plates
+    for (const { name, along } of views) {
+      if (!along) continue;
+      buttons.get(name).disabled = !hasArm();
+      buttons.get(name).title = hasArm() ? "" : "The robot gets its arm in setup()";
+    }
     fill();
     const there = (choice) => buttons.has(choice) || [...menu.options].some(({ value }) => value && value === choice);
     const choices = again.filter(there); // another room may not have them

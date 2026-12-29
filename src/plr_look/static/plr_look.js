@@ -26,6 +26,7 @@ try {
   const { keepSolid } = await import("./solid_arm.js");
   const { followCamera } = await import("./window.js");
   const { keepPanelsClosed, keepSidePanel } = await import("./side_panel.js");
+  const { makeCamera } = await import("./one_robot.js");
   const { makeNumbers } = await import("./numbers.js");
   const { addButton, makeSeeThrough, seeThrough } = await import("./glass.js");
 
@@ -33,7 +34,7 @@ try {
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
   light = makeLight(settings);
-  const parts = [...(settings.solid ? [keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light, makeNumbers()]; // in this order: the light looks at what is solid
+  const parts = [...(settings.solid ? [makeCamera(settings), keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), makeFloor(), light, makeNumbers()]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come

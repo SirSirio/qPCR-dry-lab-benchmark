@@ -31,6 +31,7 @@ const TUBE = 68; // mm, the length of the sleeve
 const WIDE_ENOUGH = 5.4; // pixels from one channel to the next: from there on a number has room on its tube
 const TOO_NARROW = 4.9; // less, so that it does not change to and fro
 const TOO_NEAR = 40; // pixels: when a tube is so wide, the camera stands under the arm to look into a vessel, and only the first tubes are seen
+const TOGETHER = 3; // pixels from one channel to the next: nearer, eight lines would meet in one point and cover the channels. Then one tag says it for all
 const EDGE = 6; // pixels to the edge of the picture
 
 const isChannel = (index) => modelOf(index).category === "pipette_channel";
@@ -90,7 +91,7 @@ function makeTag(layer, lines, index, number) {
   const [under, line, end] = [make("line"), make("line"), make("circle")];
   under.setAttribute("class", "under");
   end.setAttribute("r", "2.6");
-  return { index, tag, under, line, end };
+  return { index, number, tag, under, line, end };
 }
 
 /** Puts the tags of one arm in their row, before each frame. */
@@ -109,7 +110,8 @@ function place(row) {
   row.print = hasRoom(tags, seen, row.print);
   const level = levelOf(row, seen);
   const none = level === null || seen.some((k) => widthOf(tags[k].index) > TOO_NEAR);
-  tags.forEach((tag, k) => show(tag, at[k] !== null && !none, row.print > 0));
+  if (row.one && (row.print || none || seen.length < tags.length)) forAll(row, false);
+  tags.forEach((tag, k) => show(tag, at[k] !== null && !none && !(row.one && k), row.print > 0));
   if (!seen.length || none) return;
   if (row.print) {
     slide(row, level);
@@ -122,6 +124,9 @@ function place(row) {
   const along = row.way === "x" ? across : down;
   if (Math.abs(along) > 4) row.back = along < 0; // seen exactly from the front the channels stand behind each other: then the order stays as it was
   const order = row.back ? [...seen].reverse() : seen;
+  const apart = Math.hypot(at[seen[seen.length - 1]].end.x - at[seen[0]].end.x, at[seen[seen.length - 1]].end.y - at[seen[0]].end.y) / Math.max(1, seen.length - 1);
+  if (seen.length > 2 && seen.length === tags.length && apart < (row.one ? TOGETHER * 1.15 : TOGETHER)) return one(row, at);
+  if (row.one) forAll(row, false);
 
   if (row.way === "x") {
     const places = inside(spread(order.map((k) => at[k].high.x), WIDE), free.left + EDGE + WIDE / 2, free.right - EDGE - WIDE / 2);
@@ -133,6 +138,24 @@ function place(row) {
     const x = Math.min(Math.max(...seen.map((k) => Math.max(at[k].high.x, at[k].end.x))) + ABOVE + WIDE / 2, free.right - EDGE - WIDE / 2);
     order.forEach((k, n) => put(tags[k], x, places[n], at[k].end, -WIDE / 2, 0));
   }
+}
+
+/** One tag for all channels: "0-7", with one line to their middle. */
+function one(row, at) {
+  if (!row.one) forAll(row, true);
+  const { tags } = row;
+  const free = freeArea();
+  const end = { x: (at[0].end.x + at[at.length - 1].end.x) / 2, y: (at[0].end.y + at[at.length - 1].end.y) / 2 };
+  const y = Math.max(free.top + EDGE + HIGH / 2, Math.min(...at.map((one) => Math.min(one.high.y, one.end.y - ABOVE))));
+  put(tags[0], Math.min(Math.max(end.x, free.left + 30), free.right - 30), y, end, 0, HIGH / 2);
+}
+
+function forAll(row, yes) {
+  row.one = yes;
+  const { tags } = row;
+  tags[0].tag.textContent = yes ? `${tags[0].number}\u2013${tags[tags.length - 1].number}` : tags[0].number;
+  tags[0].tag.classList.toggle("all", yes);
+  tags.forEach((tag, k) => k && show(tag, !yes, false));
 }
 
 /** Pixels from one channel to the next if the numbers have room on the tubes, else 0. Nearer than now two channels never come to each other. */

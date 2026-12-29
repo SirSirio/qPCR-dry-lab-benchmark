@@ -57,7 +57,7 @@ def show_star(viewer: Viewer3D, dress: Optional[Callable[[STARDevice], object]] 
         return viewer
     viewer._shows_star = True
     viewer._findings = Findings()           # filled by show_findings, see findings.py
-    _dress_all(viewer.root, dress or _better_shapes())
+    _dress_all(viewer.root, dress or better_shapes())
     _look_again(viewer)
     front: List[Front] = []
     start_files, stop = viewer._start_file_server, viewer.stop
@@ -94,7 +94,7 @@ def _look_again(viewer: Viewer3D) -> None:
     viewer._scene_message = with_what_is_true
 
 
-def _better_shapes() -> Callable[[STARDevice], object]:
+def better_shapes() -> Callable[[STARDevice], object]:
     robot = hamilton_carriers.dress
     if importlib.util.find_spec("src.plr_models.hamilton_star") is not None:
         robot = importlib.import_module("src.plr_models.hamilton_star").improve         # the carriers, too
@@ -132,7 +132,7 @@ def _dress_all(root: Resource, dress: Callable[[STARDevice], object]) -> None:
 
 def _put_before(viewer: Viewer3D, front: List[Front]) -> None:
     look = better_look(numbers=True, menu=False, closed_panels=True, beside=PANELS, solid=True, hood=HOOD)
-    addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root), "soon": _soon(viewer)}},
+    addon = Addon(look.name, look.folder, {"settings.json": lambda: {**look.data["settings.json"](), "views": views_of(viewer.root), **limits_of(viewer.root), "soon": _soon(viewer)}},
                   changes=look.changes)
     before = Front(viewer, [hamilton_carriers.vessel_liquid(), addon, viewer._findings.addon()])
     before.open(behind=viewer.fs_port)
@@ -150,11 +150,15 @@ def views_of(root: Resource) -> List[dict]:
     into = [_under_the_arm(star, f"Into the {name}", next(thing for thing in labware if thing.category == name), steep, beside)
             # 12 mm to the right of a trough: else the first channel stands before all the others
             for name, steep, beside in (("trough", 58, 12), ("plate", 64, 0)) if any(thing.category == name for thing in labware)]
+    for one in into:
+        if one["name"] == "Into the trough":
+            _while_they_draw(star, one, next(thing for thing in labware if thing.category == "trough"))
     low, high = work
     return [_view(View("At the deck", work, AT_THE_DECK)),
             _view(View("Near", _near(star, work), AT_THE_DECK)),
             *into,
-            _view(View("Channels and arm", ((low[0], low[1], low[2] + 130), (high[0], low[1] + 200, low[2] + 400)), (0.45, -1, 0.02))),
+            _with_the_arm(star),
+            *_at_the_waste(star),
             _view(View("Whole robot", _box(star), (-0.45, -1, 0.35)))]
 
 
@@ -167,6 +171,43 @@ def _under_the_arm(star: STARDevice, name: str, thing: Resource, steep: float, b
     return {"name": name, "box": None, "from": None, "at": at, "eye": (at[0] + beside, at[1] - up / math.tan(math.radians(steep)), at[2] + up), "opening": OPENING}
 
 
+def _while_they_draw(star: STARDevice, view: dict, trough: Resource) -> None:
+    """Eight tips fill a trough of 19 mm: from before it one would see only the black tubes. From its right side one sees them go in, on both sides of its middle wall."""
+    low, high = _box(trough)
+    x, y, z = (low[0] + high[0]) / 2, (low[1] + high[1]) / 2, high[2]
+    view["over"] = low, high
+    view["work"] = {"at": (x - 4, y - 5, z - 30), "eye": (x + 81, y - 5, z + 95), "opening": 45}
+
+
+def _with_the_arm(star: STARDevice) -> dict:
+    """Before the arm, and always along with it: x counts from its left end."""
+    deck = _place(star.deck)
+    return {"name": "Channels and arm", "box": None, "from": None, "along": True, "eye": (22, deck.y - 358, deck.z + 219), "at": (152, deck.y + 132, deck.z + 229), "opening": 42}
+
+
+def _at_the_waste(star: STARDevice) -> List[dict]:
+    block = next((thing for thing in star.deck.get_all_children() if thing.category == "waste_block"), None)
+    if block is None:
+        return []
+    (x, y, z), _ = _box(block)
+    return [{"name": "Waste", "box": None, "from": None, "at": (x + 21, y + 187, z + 119), "eye": (x + 169, y + 17, z + 214), "opening": 50}]
+
+
+def limits_of(root: Resource) -> dict:
+    """Where the camera cannot go. `levels`: the heights of the deck and of the bench. `walls`: boxes behind which there would be nothing in the picture but a grey sheet."""
+    star = next((one for one in [root, *root.get_all_children()] if isinstance(one, STARDevice)), None)
+    if star is None:
+        return {}
+    levels = [_place(star.deck).z + 100, _place(star).z]        # the plate on which the carriers stand lies 100 mm over the deck's own corner
+    if not hasattr(star, "solid_pieces") or importlib.util.find_spec("src.plr_models.hamilton_frame") is None:
+        return {"levels": levels}
+    at = _place(star)
+    pieces = importlib.import_module("src.plr_models.hamilton_frame.dress").SPEC["solid"]
+    boxes = [piece["box"] for piece in pieces if piece["what"].startswith("side sheet")]
+    walls = [((at.x + x0, at.y + y0, at.z + z0), (at.x + x1, at.y + y1, at.z + z1)) for x0, y0, z0, x1, y1, z1 in boxes]
+    return {"levels": levels, "walls": walls}
+
+
 def _near(star: STARDevice, work: Tuple[tuple, tuple]) -> Tuple[tuple, tuple]:
     """Only what stands on the carriers, and the tips over it."""
     boxes = [_box(thing) for thing in star.deck.get_all_children() if thing.category in ("tip_rack", "plate", "trough", "tube_rack") and
@@ -174,7 +215,7 @@ def _near(star: STARDevice, work: Tuple[tuple, tuple]) -> Tuple[tuple, tuple]:
     if not boxes:
         return work
     low, high = (tuple(pick(box[end][k] for box in boxes) for k in range(3)) for end, pick in ((0, min), (1, max)))
-    return low, (high[0], high[1], max(high[2], work[1][2] - 90))
+    return low, (high[0], high[1], max(high[2], work[1][2] - 45))
 
 
 def _above(thing: Resource):

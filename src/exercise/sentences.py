@@ -13,7 +13,7 @@ CANNOT = object()                       # there is no value to be had without ru
 WORDS = {                               # command -> before the script runs, and while it does
     "setup": ("Start the robot",) * 2,
     "stop": ("Switch the robot off",) * 2,
-    "pick_up_tips": ("Take tips from {where}", "Take {count} from {where}"),
+    "pick_up_tips": ("Take tips", "Take {count} from {where}"),
     "drop_tips": ("Put the tips into {where}",) * 2,
     "return_tips": ("Put the tips back",) * 2,
     "discard_tips": ("Throw the tips away",) * 2,
@@ -30,7 +30,7 @@ def sentence(line: ast.AST, names: Optional[dict] = None) -> str:
     given = {word.arg: word.value for word in call.keywords}
     first = call.args[0] if call.args else next((given[key] for key in ("resources", "tip_spots") if key in given), None)
     general, exact = WORDS[call.func.attr]
-    if "{where}" not in general:
+    if "{where}" not in exact:
         return general
     things = value(first, names) if first is not None and names is not None else CANNOT
     things = things if isinstance(things, (list, tuple)) else [things]

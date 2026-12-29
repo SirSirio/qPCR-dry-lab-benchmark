@@ -7,6 +7,7 @@
 #plr-look-views > * { flex: 1 0 auto; height: 30px; padding: 0 11px; border: 0; background: #fcfdfd; color: #444; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
 #plr-look-views > select { width: 168px; padding: 0 6px; }
 #plr-look-views > :hover { background: #e9ecef; }
+#plr-look-views > :disabled { background: #f1f3f5; color: #adb5bd; cursor: default; }
 #plr-look-views > [aria-pressed="true"] { background: #cfe2ff; color: #1a4b8c; }
 #plr-look-views > :focus-visible { outline: 2px solid #1a4b8c; outline-offset: -2px; }
 #plr-look-note {
@@ -32,6 +33,7 @@
 #plr-look-channels > .with-tip { background: #1a4b8c; color: #fff; border-color: #fff; }
 #plr-look-channels line { stroke: #1a4b8c; stroke-width: 1.2; }
 #plr-look-channels line.under { stroke: rgba(255, 255, 255, 0.7); stroke-width: 2.8; }
+#plr-look-channels > .all { padding: 0 7px; white-space: nowrap; }
 #plr-look-channels circle { fill: #1a4b8c; stroke: #fff; stroke-width: 1; }
 /* The house stands on dark machines, too. */
 #home-button { opacity: 1; background: rgba(255, 255, 255, 0.85); }
@@ -39,6 +41,7 @@
 body:not(.plr-look-numbers) #stats-panel { display: none; }
 body.plr-look-numbers #stats-panel { display: block !important; bottom: 96px; }
 body.plr-preparing .dt-panel { visibility: hidden; }
+body.plr-preparing #sidepanel { display: none; }   /* it would open for a moment and push the picture aside */
 #plr-look-preparing {
   position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: #dfe5ea; color: #555;
   font-size: 15px; font-variant-numeric: tabular-nums;

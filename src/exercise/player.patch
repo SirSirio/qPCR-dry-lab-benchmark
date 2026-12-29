@@ -20,7 +20,7 @@
  import math
  import os
  import re
-@@ -36,22 +38,34 @@
+@@ -36,22 +38,37 @@
  sys.path.insert(0, str(next(p for p in Path(__file__).resolve().parents if (p / "src" / "twin").is_dir())))     # so that Python finds src/twin
  
  from pylabrobot.hamilton.star import STARDevice
@@ -37,6 +37,8 @@
 +from src.exercise.story import Story, Told
 +from src.plr_look import show_star
 +from src.plr_look.findings import as_places
++from src.plr_look.parked import Parked
++from src.plr_look.plain_viewer import better_shapes
 +from src.plr_models.hamilton_star import motion
 +from src.plr_models.hamilton_star.collisions import watch
  from src.twin.gate import Gate, RunState, StopRun
@@ -52,13 +54,14 @@
  SAME = 0.11                                                      # mm: PyLabRobot rounds places to 0.1, so less is no move
 +
 +
++PARKED = Parked(better_shapes())                                 # the arm in the picture before the script calls setup()
 +SAID = Said()                                                    # what PyLabRobot writes into its log, for the page
 +CATCH_UP = {0.25: 0.2, 0.5: 0.2, 1: 0.25, 2: 0.3, 4: 0.45, 8: 0.6}     # speed -> so much quicker the picture goes until lost time is made good
 +CLOCK = 0.1                                                      # s between two looks at the robot's clock
  
  
  def play(main) -> None:
-@@ -74,6 +88,7 @@
+@@ -74,6 +91,7 @@
  
      def __init__(self, source: str) -> None:
          self.source, self.steps = source, []
@@ -66,7 +69,7 @@
  
      def _wrap(self, node):
          if not any(isinstance(part, ast.Await) for part in ast.walk(node)):
-@@ -81,7 +96,8 @@
+@@ -81,7 +99,8 @@
          n, text = len(self.steps), ast.get_source_segment(self.source, node)
          label = " ".join(text.split()).removeprefix("await ")
          self.steps.append(Step(id=str(n), label=label, kind="line of your script",
@@ -76,7 +79,7 @@
          before, after = ast.parse(f"async def f():\n await __before__({n}, locals())\n await __after__({n})").body[0].body
          for new in (before, after):
              for part in ast.walk(new):
-@@ -89,6 +105,14 @@
+@@ -89,6 +108,14 @@
          return [before, node, after]
  
      visit_Expr = visit_Assign = visit_AnnAssign = visit_AugAssign = _wrap
@@ -91,7 +94,7 @@
  
      def visit_FunctionDef(self, node):                           # a function inside `main` is not a step
          return node
-@@ -107,7 +131,7 @@
+@@ -107,7 +134,7 @@
              raise ValueError(f"there is no `async def {name}()` in {path.name}")
          stops = _Stops(source)
          main.body = [new for old in main.body for new in _as_list(stops.visit(old))]
@@ -100,7 +103,7 @@
          self.names = {"__name__": "__player__", "__file__": str(path)}
          linecache.checkcache(str(path))
          _Script.loading = True
-@@ -131,6 +155,10 @@
+@@ -131,6 +158,10 @@
          self.path, self.name, self.room, self.ctx = path, name, room, ctx
          self.shown = asyncio.Event()                             # the robot stands in the room
          self.error, self.script = None, None
@@ -111,7 +114,7 @@
          set_tip_tracking(True)                                   # a full rack gets holes; the script can switch it off
          set_volume_tracking(False)                               # as in a new Python, whatever the last run did
          try:
-@@ -148,15 +176,13 @@
+@@ -148,15 +179,13 @@
              self.script.names.update(__before__=self._before, __after__=self._after, print=self._print)
              await self.script.main()
          except StopRun:
@@ -130,9 +133,12 @@
              self._end_step(StepStatus.FAILED)
              ctx.gate.stop()
              return self._ended(RunState.STOPPED)
-@@ -168,8 +194,15 @@
+@@ -166,10 +195,17 @@
+     async def _before(self, n: int, names: dict) -> None:
+         for thing in names.values():
              if isinstance(thing, STARDevice) and thing.parent is None:
-                 self._show(thing)
+-                self._show(thing)
++                await self._show(thing)
          ctx = self.ctx
 -        ctx.step_index, ctx.current_step = n, self.workflow.steps[n]
 -        await ctx.gate.at_step_start(n)
@@ -148,7 +154,7 @@
          ctx.current_step.status = StepStatus.RUNNING
          ctx.emit("step_started", index=n, label=ctx.current_step.label)
  
-@@ -179,12 +212,40 @@
+@@ -179,12 +215,40 @@
          self.ctx.gate.step_finished()
  
      def _end_step(self, status: StepStatus) -> None:
@@ -189,7 +195,15 @@
          for step in self.workflow.steps:
              if step.status is StepStatus.WAITING:
                  step.status = StepStatus.NOT_RUN
-@@ -198,11 +259,13 @@
+@@ -192,17 +256,20 @@
+         self.shown.set()
+         return state
+ 
+-    def _show(self, star: STARDevice) -> None:
++    async def _show(self, star: STARDevice) -> None:
+         if not isinstance(star.driver, STARSimulationDriver):
+             raise RuntimeError("the player is only for a simulated robot: STARlet(simulation=True)")
++        await PARKED.lend(star)
          for old in list(self.room.children):
              old.unassign()
          self.room.assign_child_resource(star, location=Coordinate(500, 100, 0))    # right of the list of steps
@@ -204,7 +218,7 @@
  
  
  def _your_part(error, path: Path):
-@@ -213,10 +276,15 @@
+@@ -213,10 +280,15 @@
      return trace
  
  
@@ -223,7 +237,29 @@
  
  
  # --- gliding ----------------------------------------------------------------------------------------
-@@ -267,6 +335,9 @@
+@@ -239,18 +311,18 @@
+         # A page that is loaded while a tip hangs on a channel: PyLabRobot's kept scene names the tip before its channel,
+         # and the page stays empty. So a page that is loaded gets a new scene, under the old number for the other pages.
+         epoch, loaded = self._epoch, self._scene_payload is not None and not rebuild
+-        with _Glide.model_as_shown():
++        with _Glide.model_as_shown(), PARKED.shown():
+             message = super()._scene_message(rebuild or loaded)
+         if loaded:
+             self._epoch = message["epoch"] = epoch
+         return message
+ 
+     def _moves(self):
+-        with _Glide.model_as_shown():
++        with _Glide.model_as_shown(), PARKED.shown():
+             return super()._moves()
+ 
+     def _snapshot(self):
+-        with _Glide.model_as_shown():
++        with _Glide.model_as_shown(), PARKED.shown():
+             return super()._snapshot()
+ 
+     async def tree_now(self) -> None:
+@@ -267,6 +339,9 @@
      def __init__(self) -> None:
          self.moves: dict = {}                                    # id -> [part, from, to]
          self.z_speed: dict = {}                                  # id -> mm/s, if it is not the usual one
@@ -233,7 +269,7 @@
  
      @property
      def parts(self) -> list:
-@@ -285,24 +356,11 @@
+@@ -285,24 +360,11 @@
  
      async def play(self) -> None:
          moves = list(self.moves.values())
@@ -263,7 +299,7 @@
  
  
  class _Stay:
-@@ -324,28 +382,6 @@
+@@ -324,28 +386,6 @@
  
  def _directions(a, b) -> tuple:
      return b.z - a.z > SAME, a.z - b.z > SAME, max(abs(b.x - a.x), abs(b.y - a.y)) > SAME
@@ -292,7 +328,7 @@
  
  
  class _Glide:
-@@ -356,10 +392,15 @@
+@@ -356,10 +396,15 @@
      busy = 0                                                     # commands that are running, one can be inside another
      building = False                                             # setup puts the channels on the arm: that is no move
      turn = asyncio.Lock()                                        # one after the other plays
@@ -308,7 +344,7 @@
  
      # what PyLabRobot does
  
-@@ -412,6 +453,8 @@
+@@ -412,6 +457,8 @@
      async def play(cls, but_the_last: bool = False) -> None:
          """Show what is written down. `but_the_last`: the last stretch waits for the next `play`."""
          now, cls.todo = (cls.todo[:-1], cls.todo[-1:]) if but_the_last else (cls.todo, [])
@@ -317,7 +353,7 @@
          async with cls.turn:
              if cls.viewer is not None:
                  await cls.viewer.tree_now()
-@@ -427,16 +470,33 @@
+@@ -427,16 +474,33 @@
      async def time(cls, seconds: float):
          """The robot's seconds, in small pieces up to the end. Pause, Stop and the speed act on every piece."""
          ctx, loop, gone = cls.ctx, asyncio.get_running_loop(), 0.0
@@ -352,7 +388,7 @@
  
  
  def _whole(command):
-@@ -474,15 +534,17 @@
+@@ -474,15 +538,17 @@
      pipettes.arm.update_location_by_reference_point(int(sent["xp"][used[-1]]) / 10)
      for i in used:
          pipettes.update_location_by_reference_point(i, y=int(sent["yp"][i]) / 10)
@@ -373,7 +409,7 @@
      _Glide.todo += [mix, flow, settle] if command == "AS" else [flow, mix, settle]
  
      # Out of the liquid: the distance `po` with the speed `de`. After that the simulator goes on up to `te`.
-@@ -491,6 +553,40 @@
+@@ -491,6 +557,40 @@
          pipettes.update_location_by_reference_point(i, z=max(low, min(low + its["po"], top)))
          if isinstance(_Glide.todo[-1], _Stretch):
              _Glide.todo[-1].z_speed[id(pipettes.resources[i])] = its["de"]
@@ -414,7 +450,7 @@
  
  
  def _teach_the_simulator_to_glide() -> None:
-@@ -530,6 +626,7 @@
+@@ -530,6 +630,7 @@
      async def pick(self, *args, **sent):
          _to_safe_height(self, sent["tip_pattern"], sent["minimum_traverse_height_start"])
          done = await pick_up(self, *args, **sent)
@@ -422,7 +458,7 @@
          await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot gives the tip to the channel, then up
          return done
  
-@@ -545,6 +642,7 @@
+@@ -545,6 +646,7 @@
              done = await drop(self, *args, **sent)
          finally:
              self.__dict__.pop("_below_stop_disc", None)
@@ -430,7 +466,7 @@
          await _Glide.play(but_the_last=True)                     # down. Now PyLabRobot puts the tip into the hole, then up
          return done
  
-@@ -569,6 +667,7 @@
+@@ -569,6 +671,7 @@
      SimulatedPipettes._unchecked_fw_pick_up_tips = pick
      SimulatedPipettes._unchecked_fw_drop_tips = let_go
      STARSimulationDriver.pay_motion_time = pay
@@ -438,7 +474,7 @@
      STARSimulationDriver._create_capability_resources = build
  
  
-@@ -591,12 +690,16 @@
+@@ -591,12 +694,16 @@
  """
  
  
@@ -458,7 +494,7 @@
          (folder / file.name).write_text(text + (KEEP_SMALL_TIPS if file.name == "overlay.js" else ""), encoding="utf-8")
      return folder
  
-@@ -617,16 +720,20 @@
+@@ -617,16 +724,20 @@
          if server.ctx is not None:
              last["speed"] = server.ctx.gate.speed
          ctx.gate.speed = last["speed"]
@@ -481,7 +517,7 @@
      server = TwinServer(make_run, port=0)
      await server.start()
      await server.runner.shown.wait()
-@@ -637,6 +744,7 @@
+@@ -637,6 +748,7 @@
          viewer = _Glide.viewer = _Picture(room, fs_port=_free_port(), ws_port=_free_port(), open_browser=False, name=path.name)
          with contextlib.redirect_stdout(io.StringIO()):          # it prints a second address, without our buttons
              await viewer.start()

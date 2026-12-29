@@ -19,6 +19,16 @@ export const isTravelling = () => glide !== null;
 /** The hand on the mouse is stronger than any camera of ours. */
 export const stay = () => (glide = null);
 
+/** Whether the camera still stands where the last view has put it. */
+export const isUntouched = () => !glide && shown !== null && renderer.camera.position.distanceTo(shown.place) < 1;
+
+/** All of it goes along x: the camera, what it looks at, and the way that it is on. */
+export function carry(mm) {
+  for (const place of [renderer.camera.position, renderer.controls.target, ...(glide ? [glide.from.place, glide.from.target, glide.to.place, glide.to.target] : []), ...(shown ? [shown.place] : [])])
+    place.x += mm;
+  renderer.camera.updateMatrixWorld();
+}
+
 /** From how far the camera would show this box. */
 export function distanceFor(box, direction) {
   const { camera, controls } = renderer;
@@ -39,8 +49,9 @@ export function show(box, direction, gently) {
 }
 
 /** The camera stands at a place of its own, such as close under the arm of a robot, where no box could put it. `opening` in degrees. */
-export function stand({ eye, at, opening }, gently) {
-  go(gently, () => stand({ eye, at, opening }, false), () => {
+export function stand(place, gently) {
+  const { eye, at, opening } = place;
+  go(gently, () => stand(place, false), () => {
     open(opening);
     renderer.controls.target.set(...at);
     renderer.camera.position.set(...eye);
