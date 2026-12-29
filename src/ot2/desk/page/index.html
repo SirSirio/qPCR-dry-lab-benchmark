@@ -11,57 +11,59 @@
 <script type="module" src="page/app.js"></script>
 </head>
 <body data-view="loading">
-<p id="gone" role="alert" hidden><b>The program has ended.</b> Start it again: gel.cmd. This page keeps looking for it.</p>
+<div id="gone" role="alert" hidden><b>The program has ended.</b> Start it again as before; a new page opens, and you can close this one. <span>In the terminal, in the folder of the project: <code>gel.cmd</code></span></div>
 <main>
 
 <section id="choose" aria-label="Choices">
-  <header><h1>Gel run</h1><button id="theme" class="quiet" type="button">Dark</button></header>
-  <p id="note" class="hint"></p>
+  <header><h1>Gel run</h1><button class="theme" type="button" aria-label="Dark or light"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6"/><path d="M10 2.4a7.6 7.6 0 0 1 0 15.2Z"/></svg></button><p class="simulated">Simulated robot. Nothing real moves.</p></header>
   <form onsubmit="return false">
-    <fieldset id="strips-group">
+    <p id="note" hidden></p>
+    <fieldset>
       <legend>Strips of 8 samples</legend>
-      <div class="stepper" data-field="strips"><button type="button" data-by="-1" aria-label="One strip less">&minus;</button><output id="strips">6</output><button type="button" data-by="1" aria-label="One strip more">+</button><p id="title" aria-live="polite"></p></div>
-      <div id="picker" aria-hidden="true"></div>
+      <div class="stepper wide" data-field="strips"><button type="button" data-by="-1" aria-label="One strip less">&minus;</button><output id="strips">6</output><button type="button" data-by="1" aria-label="One strip more">+</button>
+      <div id="picker" aria-hidden="true"></div></div>
       <div class="says" id="says-strips" aria-live="polite"></div>
     </fieldset>
-    <fieldset id="tube-group">
-      <legend>In one tube</legend>
+    <fieldset>
+      <legend>Volumes</legend>
       <div id="tube-row">
         <div id="tube"></div>
         <div id="volumes">
-          <div class="field"><label for="in_tube">Sample</label><div class="stepper" data-field="in_tube"><button type="button" data-by="-1" aria-label="Less sample">&minus;</button><span class="number"><input id="in_tube" inputmode="decimal" autocomplete="off" aria-describedby="says-in_tube"><i>µL</i></span><button type="button" data-by="1" aria-label="More sample">+</button></div></div>
+          <div class="field"><label for="in_tube">Sample in each tube</label><div class="stepper" data-field="in_tube"><button type="button" data-by="-1" aria-label="Less sample">&minus;</button><span class="number"><input id="in_tube" inputmode="decimal" autocomplete="off" aria-describedby="says-in_tube"><i>µL</i></span><button type="button" data-by="1" aria-label="More sample">+</button></div></div>
+          <div class="says" id="says-in_tube" aria-live="polite"></div>
           <div class="field"><span id="buffer-name">Loading buffer</span><div class="choice" id="buffer" role="radiogroup" aria-labelledby="buffer-name"><label><input type="radio" name="buffer" value="mix"><span>Mix it in</span></label><label><input type="radio" name="buffer" value="in_samples"><span>Already in</span></label></div></div>
+          <div class="says" id="says-buffer" aria-live="polite"></div>
           <div class="field"><label for="to_load">Into each well</label><div class="stepper" data-field="to_load"><button type="button" data-by="-1" aria-label="Load less">&minus;</button><span class="number"><input id="to_load" inputmode="decimal" autocomplete="off" aria-describedby="says-to_load"><i>µL</i></span><button type="button" data-by="1" aria-label="Load more">+</button></div></div>
         </div>
       </div>
-      <div class="says" id="says-in_tube" aria-live="polite"></div>
       <div class="says" id="says-to_load" aria-live="polite"></div>
-      <div class="says" id="says-buffer" aria-live="polite"></div>
     </fieldset>
-    <fieldset id="ladder-group">
-      <legend>Ladder on every line</legend>
-      <div class="choice" id="ladder" role="radiogroup" aria-label="Ladder on every line"><label><input type="radio" name="ladder" value="none"><span>None</span></label><label><input type="radio" name="ladder" value="ladder_1"><span>Ladder 1</span></label><label><input type="radio" name="ladder" value="ladder_2"><span>Ladder 2</span></label></div>
-      <p class="hint" id="ladder-hint"></p>
+    <fieldset>
+      <legend>Ladder <span id="ladder-hint"></span></legend>
+      <div class="choice" id="ladder" role="radiogroup" aria-label="Ladder on every line"><label><input type="radio" name="ladder" value="none"><span>None</span></label><label class="ladder_1"><input type="radio" name="ladder" value="ladder_1"><span>Ladder 1</span></label><label class="ladder_2"><input type="radio" name="ladder" value="ladder_2"><span>Ladder 2</span></label></div>
     </fieldset>
   </form>
-  <div id="go"><div class="says" id="says-start" aria-live="polite"></div><div class="side"><button id="start" class="main" type="button" disabled>Start</button><p id="time"></p></div></div>
+  <div id="go"><button id="start" class="main" type="button" disabled>Start</button><p id="time" aria-live="polite"></p></div>
 </section>
 
-<section id="run" aria-label="The run"><header><h1 id="run-title"></h1></header><div id="run-body"></div></section>
+<section id="run" aria-label="The run"><header><h1 id="run-title"></h1><p class="simulated">Simulated robot. Nothing real moves.</p></header><div id="run-body"></div><p id="spoken" aria-live="polite"></p></section>
 
 <section id="stage" aria-label="Where every sample goes">
-  <div id="frame"><svg id="picture" role="group" aria-label="Racks with the samples and the gel, from above, front at the bottom"></svg><div id="ladders"></div></div>
-  <div id="order">
-    <div class="side"><p id="line" aria-live="polite"></p><p id="left"></p></div>
-    <div class="side"><button id="play" type="button">Show the order<span> of loading</span></button><button id="step" type="button">Next step</button><button id="all" type="button" hidden>Show all</button><div id="bar" role="group" aria-label="Steps of the run"></div></div>
+  <div id="heads"><h2 id="samples-head">Samples <span>click a free place to add a strip</span></h2><h2 id="title" aria-live="polite"></h2></div>
+  <svg id="picture" role="group" aria-label="Racks with the samples and the gel, from above, front at the bottom"></svg>
+  <div id="ladders"></div>
+  <div id="steps">
+    <header><h2>Order of loading</h2><button id="step" type="button" aria-label="Next step">Next</button><button id="play" type="button">Play</button></header>
+    <ol id="list"></ol>
+    <div id="said"><p id="why"></p><p id="left"></p><button id="all" type="button" class="quiet" hidden>Show all</button></div>
   </div>
+  <div id="below"><p id="line"></p><button class="map" type="button">Print the gel map</button></div>
 </section>
 
 <section id="deck" aria-label="Put on the deck">
-  <div id="deck-inner"><div id="map-side"><header><h2>Put on the deck</h2><p id="done"></p></header>
+  <header><h2>Put on the deck</h2><p id="key"><span><i class="now"></i>tips for this run</span><span><i class="used"></i>used</span></p></header>
   <svg id="deck-map" role="img" aria-label="The deck from above, front at the bottom"></svg>
-  <p id="key"><span><i class="free"></i>free tip</span><span><i class="now"></i>for this run</span><span><i class="used"></i>used</span></p></div>
-  <div id="list-side"><ol id="things"></ol><button id="map-button" type="button">Print the gel map</button></div></div>
+  <ol id="things"></ol>
 </section>
 
 </main>

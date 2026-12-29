@@ -2,75 +2,88 @@
 import * as draw from "./draw.js";
 
 const $ = (id) => document.getElementById(id);
-const GAP = 6, BESIDE = 7, EDGE = 3;                // mm: between rack and gel, between the two gels, room for shadows
+const BESIDE = 9, BETWEEN = 6;                      // mm: between two gels, between racks and gel when the racks stand behind it
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-let plan = null, drawnFor = "", samples = new Map(), flowing = [], onPoint = () => {}, pointing = null;
-let handlers = {};
+let plan = null, place = null, samples = new Map(), flowing = [], onPoint = () => {}, pointing = null, handlers = {};
 
-const rackX = (gel) => EDGE + (gel - 1) * (draw.STAND.width + BESIDE);
-const rackY = EDGE + draw.RACK.depth;
-const gelY = rackY + GAP + draw.STAND.depth;
 export const stripOf = (sample) => plan.strips.find((strip) => strip.numbers.includes(sample));
 
-/** Places in the picture, for the pipette, the lines and the drops. */
+/** Where everything stands, in pixels of the stage. One gel: the racks beside it, the steps below them. Two gels: the racks behind them, as on the deck. */
+function arrange(gels) {
+  const box = $("stage"), W = box.clientWidth, H = box.clientHeight, em = parseFloat(getComputedStyle(box).fontSize), head = Math.round(em * 2.3), clamp = (low, value, high) => Math.max(low, Math.min(value, high));
+  const { width, depth } = draw.STAND, whole = 4 * draw.RACK.apart;
+  if (gels === 1 && W >= 560 && W > H * 0.72) {
+    const foot = Math.round(em * 3.2), gap = clamp(18, W * 0.028, 40), least = clamp(250, W * 0.345, 540), side = Math.min(W - least - gap, (H - head - foot) * width / depth, 1060);
+    const racks = Math.min(W - gap - side, Math.max(least, side * 0.72)), left = Math.max(0, (W - racks - gap - side) / 2), s = racks / whole, big = side / width, down = head + draw.RACK.depth * s;
+    return { mode: "beside", head, racks: [[left, down, s]], gels: [[left + racks + gap, head + depth * big, big]], left, right: left + racks + gap + side,
+      steps: { left, top: down + em * 1.2, width: racks, height: H - down - em * 1.2 }, foot: { left: left + racks + gap, top: head + depth * big + em * 0.6, width: side } };
+  }
+  const foot = Math.round(em * 5.4), ratio = 0.7, wide = gels * width + (gels - 1) * BESIDE, high = depth + BETWEEN + draw.RACK.depth * ratio;
+  const s = Math.max(1.2, Math.min(W / wide, (H - head - foot) / high, 8)), left = (W - wide * s) / 2, x = (gel) => left + (gel - 1) * (width + BESIDE) * s, down = head + draw.RACK.depth * ratio * s, front = down + (BETWEEN + depth) * s;
+  return { mode: "behind", head, racks: [1, 2].slice(0, gels).map((gel) => [x(gel), down, s * ratio]), gels: [1, 2].slice(0, gels).map((gel) => [x(gel), front, s]), left, right: left + wide * s,
+    steps: { left, top: front + em * 0.7, width: wide * s, height: foot - em * 0.7 }, foot: null };
+}
+const at = ([x, y, s], [dx, dy]) => [x + dx * s, y - dy * s, s];
+
+/** Places in the picture, for the pipette, the lines and the drops: [x, y, pixels for one mm]. */
 export const where = {
-  tube(sample) { const strip = stripOf(sample), [x, y] = draw.tubeAt(strip, strip.numbers.indexOf(sample) + 1); return [rackX(strip.gel) + x, rackY - y]; },
-  well([gel, line, well]) { const [x, y] = draw.wellAt(line, well); return [rackX(gel) + x, gelY - y]; },
-  ladderWell([gel, line]) { const [x, y] = draw.ladderAt(line); return [rackX(gel) + x, gelY - y]; },
-  bigTube(name) { const [x, y] = draw.bigTubeAt(name); return [EDGE + draw.BUFFER_RACK_X + x, rackY - y]; },
-  buffer(tube) { const [x, y] = draw.bufferAt(tube); return [EDGE + draw.BUFFER_RACK_X + x, rackY - y]; },
+  tube(sample) { const strip = stripOf(sample); return at(place.racks[strip.gel - 1], draw.tubeAt(strip, strip.numbers.indexOf(sample) + 1)); },
+  well: ([gel, line, well]) => at(place.gels[gel - 1], draw.wellAt(line, well)),
+  ladderWell: ([gel, line]) => at(place.gels[gel - 1], draw.ladderAt(line)),
+  bigTube(name) { const [x, y] = draw.bigTubeAt(name); return at(place.racks[0], [draw.BUFFER_RACK_X + x, y]); },
+  buffer(tube) { const [x, y] = draw.bufferAt(tube); return at(place.racks[0], [draw.BUFFER_RACK_X + x, y]); },
 };
 
 export function listen(more) { handlers = more; onPoint = more.point; }
+export const again = () => plan && show(plan, { flow: false });            // the window has another size
 
 /** Draw a plan. If strips were added, their samples flow into their wells. */
 export function show(next, { flow = true } = {}) {
-  const before = plan, gels = Math.max(...next.wells.map((well) => well.gel)), size = `${gels}`;
-  const added = before && flow && size === drawnFor ? next.strips.filter((strip) => strip.there && !before.strips.find((one) => one.strip === strip.strip)?.there) : [];
+  const before = plan, gels = Math.max(...next.wells.map((well) => well.gel)), same = before && Math.max(...before.wells.map((well) => well.gel)) === gels;
+  const added = flow && same ? next.strips.filter((strip) => strip.there && !before.strips.find((one) => one.strip === strip.strip)?.there) : [];
   stopFlowing();
-  plan = next;
+  plan = next; document.body.dataset.gels = gels; place = arrange(gels);
   samples = new Map(plan.wells.filter((well) => well.sample).map((well) => [well.sample, well]));
-  const picture = $("picture"), width = gels * draw.STAND.width + (gels - 1) * BESIDE + 2 * EDGE, depth = gelY + EDGE;
-  if (size !== drawnFor) {
-    picture.setAttribute("viewBox", `0 0 ${width} ${depth}`);
-    $("stage").style.setProperty("--wide", width); $("stage").style.setProperty("--high", depth);
-    document.body.dataset.gels = gels;
-  }
+  const picture = $("picture"), group = ([x, y, s], inside, more = "") => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)})"${more}>${inside}</g>`;
   let out = draw.paints("big");
   for (let gel = 1; gel <= gels; gel++) {
-    const racks = [1, 2, 3].map((k) => plan.strips.filter((strip) => strip.gel === gel && strip.rack === k));
-    out += `<g class="${gel === 2 && size !== drawnFor && before ? "arrives" : ""}">` + racks.map((both, k) => draw.rack("big", rackX(gel) + k * draw.RACK.apart, rackY, both)).join("")
-      + (gel === 1 ? draw.bufferRack("big", rackX(1) + draw.BUFFER_RACK_X, rackY, plan) : "") + draw.gel("big", rackX(gel), gelY, gel, plan) + "</g>";
+    const racks = [1, 2, 3].map((k) => plan.strips.filter((strip) => strip.gel === gel && strip.rack === k)).map((both, k) => draw.rack("big", k * draw.RACK.apart, 0, both)).join("");
+    out += `<g class="${gel === 2 && flow && before && !same ? "arrives" : ""}">` + group(place.racks[gel - 1], racks + (gel === 1 ? draw.bufferRack("big", draw.BUFFER_RACK_X, 0, plan) : "")) + group(place.gels[gel - 1], draw.gel("big", 0, 0, gel, plan)) + "</g>";
   }
   const kept = document.activeElement?.closest?.("#picture [data-sample]");
   picture.innerHTML = out + '<g id="over"></g><g id="pipette"></g>';
-  drawnFor = size;
-  names(kept?.dataset.sample);
-  ladderChoices(width, depth);
+  $("stage").dataset.mode = place.mode;
+  put($("heads"), { left: place.left, top: 0, width: place.right - place.left, height: place.head }); $("heads").style.setProperty("--racks", (place.mode === "beside" ? place.foot.left - place.left : 0) + "px");
+  put($("steps"), place.steps); if (place.foot) put($("below"), place.foot); else $("below").removeAttribute("style");
+  (place.mode === "beside" ? $("stage") : $("steps")).append($("below"));
+  names(kept?.dataset.sample, kept?.classList.contains("tube") ? ".tube" : ".well");
+  ladderChoices();
   for (const strip of added) flowIn(strip, added.length);
 }
+const put = (one, box) => { for (const [name, value] of Object.entries(box)) one.style[name] = `${value.toFixed(1)}px`; };
 
-function names(focus) {                             // for the keyboard and for who listens to the page
+function names(focus, kept) {                       // for the keyboard and for who listens to the page: one tube and one well, the arrow keys go to the others
   const first = { ".tube": true, ".well": true };
   for (const [number, well] of samples) for (const kind of [".tube", ".well"]) {
     const one = $("picture").querySelector(`${kind}[data-sample="${number}"]`);
     one.setAttribute("role", "img"); one.setAttribute("aria-label", tell(number, well));
-    one.tabIndex = first[kind] ? 0 : -1; first[kind] = false;
+    canBeReached(one, first[kind]); first[kind] = false;
   }
-  if (focus) $("picture").querySelector(`.well[data-sample="${focus}"]`)?.focus();
+  if (focus) $("picture").querySelector(`${kept}[data-sample="${focus}"]`)?.focus({ preventScroll: true });
 }
+const canBeReached = (one, yes) => { one.tabIndex = yes ? 0 : -1; one.setAttribute("aria-hidden", !yes); };
 const tell = (number, well) => `Sample ${number}: strip ${well.strip}, tube ${well.tube} from the front, goes into gel ${well.gel}, line ${well.line}, well ${well.well}`;
 
 // ---- the ladder is chosen where it goes
 
-function ladderChoices(width, depth) {
+function ladderChoices() {
   const box = $("ladders"), kept = document.activeElement?.name, places = plan.ladders.filter((one) => one.possible);
   box.innerHTML = places.map((one) => {
-    const [x, y] = where.ladderWell([one.gel, one.line]), name = `ladder-${one.gel}-${one.line}`;
-    return `<div class="at-well" role="radiogroup" aria-label="Ladder for gel ${one.gel}, line ${one.line}" style="left:${(x + 10.5) / width * 100}%;top:${y / depth * 100}%"><b aria-hidden="true">Ladder</b>`
+    const [x, y, s] = where.ladderWell([one.gel, one.line]), name = `ladder-${one.gel}-${one.line}`;
+    return `<div class="at-well" role="radiogroup" aria-label="Ladder for gel ${one.gel}, line ${one.line}" style="left:${(x + 14 * s).toFixed(1)}px;top:${(y - 1.2 * s).toFixed(1)}px;--mm:${s.toFixed(2)}px">${s > 3.6 ? '<b aria-hidden="true">Ladder</b>' : ""}`
       + [["none", "no", "No ladder"], ["ladder_1", "1", "Ladder 1"], ["ladder_2", "2", "Ladder 2"]].map(([value, short, long]) =>
-        `<label title="${long}"><input type="radio" name="${name}" value="${value}" aria-label="${long}" ${one.choice === value ? "checked" : ""}><span>${short}</span></label>`).join("") + "</div>";
+        `<label title="${long}" class="${value}"><input type="radio" name="${name}" value="${value}" aria-label="${long}" ${one.choice === value ? "checked" : ""}><span>${short}</span></label>`).join("") + "</div>";
   }).join("");
   if (kept) box.querySelector(`[name="${kept}"]:checked`)?.focus();
 }
@@ -83,13 +96,13 @@ function flowIn(strip, together) {
   const over = $("picture").querySelector("#over");
   strip.numbers.forEach((number, k) => {
     const well = samples.get(number), from = where.tube(number), to = where.well([well.gel, well.line, well.well]), wait = k * 22 + (together > 1 ? (strip.strip % 6) * 55 : 0), long = 620;
-    over.insertAdjacentHTML("beforeend", draw.circle(0, 0, 1.7, `drop ${draw.shade(strip.strip)}`));
-    const drop = over.lastElementChild, mark = $("picture").querySelector(`.well[data-sample="${number}"]`);
-    mark.classList.add("coming");
-    const middle = [(from[0] + to[0]) / 2 - 3, (from[1] + to[1]) / 2];
+    over.insertAdjacentHTML("beforeend", draw.circle(0, 0, 1.6 * to[2], `drop ${draw.shade(strip.strip)}`));
+    const drop = over.lastElementChild, marks = $("picture").querySelectorAll(`.well[data-sample="${number}"], [data-lane="${number}"]`);
+    marks.forEach((mark) => mark.classList.add("coming"));
+    const middle = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) + Math.abs(from[1] - to[1]) * 0.35];
     const way = drop.animate([{ transform: `translate(${from[0]}px,${from[1]}px)`, opacity: 0 }, { transform: `translate(${from[0]}px,${from[1] + 2}px)`, opacity: 1, offset: 0.12 },
-      { transform: `translate(${middle[0]}px,${middle[1]}px)`, opacity: 1, offset: 0.55 }, { transform: `translate(${to[0]}px,${to[1]}px) scale(.5)`, opacity: 1 }], { duration: long, delay: wait, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both" });
-    way.onfinish = () => { drop.remove(); mark.classList.remove("coming"); };
+      { transform: `translate(${middle[0]}px,${middle[1]}px)`, opacity: 1, offset: 0.55 }, { transform: `translate(${to[0]}px,${to[1]}px) scale(.55)`, opacity: 1 }], { duration: long, delay: wait, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both" });
+    way.onfinish = () => { drop.remove(); marks.forEach((mark) => mark.classList.remove("coming")); };
     flowing.push(way);
   });
 }
@@ -106,9 +119,9 @@ export function point(number) {
   over?.querySelector("#link")?.remove();
   if (busy) return;
   if (!well) return onPoint(null);
-  picture.querySelectorAll(`[data-sample="${number}"]`).forEach((one) => one.classList.add("hot"));
+  picture.querySelectorAll(`[data-sample="${number}"], [data-lane="${number}"]`).forEach((one) => one.classList.add("hot"));
   const a = where.tube(number), b = where.well([well.gel, well.line, well.well]), long = Math.hypot(b[0] - a[0], b[1] - a[1]), way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
-  over.insertAdjacentHTML("beforeend", `<path id="link" d="M${a[0] + way[0] * 4.2} ${a[1] + way[1] * 4.2}L${b[0] - way[0] * 2} ${b[1] - way[1] * 2}"/>`);
+  over.insertAdjacentHTML("beforeend", `<path id="link" d="M${a[0] + way[0] * 4.2 * a[2]} ${a[1] + way[1] * 4.2 * a[2]}L${b[0] - way[0] * 6 * b[2]} ${b[1] - way[1] * 6 * b[2]}"/>`);
   onPoint(tell(number, well) + ".");
 }
 const numberOf = (event) => { const number = +(event.target.closest?.("[data-sample]")?.dataset.sample ?? 0); return samples.has(number) ? number : null; };
@@ -124,7 +137,7 @@ $("picture").addEventListener("keydown", (event) => {
   let next = number + by;                           // over the empty wells
   while (Math.abs(by) === 1 && next > 0 && next <= 96 && !samples.has(next)) next += by;
   const kind = event.target.classList.contains("tube") ? ".tube" : ".well", one = samples.has(next) && $("picture").querySelector(`${kind}[data-sample="${next}"]`);
-  if (one) { event.target.tabIndex = -1; one.tabIndex = 0; one.focus(); }
+  if (one) { canBeReached(one, true); one.focus(); canBeReached(event.target, false); }
 });
 
 // ---- how far a run is: which wells are full and which tubes are done. null = everything is in its place
@@ -134,9 +147,10 @@ export function progress(done) {
   if (done) { stopFlowing(); picture.querySelectorAll(".drop").forEach((one) => one.remove()); picture.querySelectorAll(".coming").forEach((one) => one.classList.remove("coming")); }
   picture.classList.toggle("playing", !!done);
   if (!done) { picture.querySelector("#pipette").innerHTML = ""; return; }
-  picture.querySelectorAll(".well.there").forEach((one) => { const n = +one.dataset.sample; one.classList.toggle("in", done.wells.has(n)); one.classList.toggle("fresh", done.fresh.has(n)); });
+  picture.querySelectorAll(".well.there").forEach((one) => { const n = +one.dataset.sample; one.classList.toggle("in", done.wells.has(n)); one.classList.toggle("unsure", done.unsure.has(n)); });
+  picture.querySelectorAll(".well-lane.there").forEach((one) => { const name = one.dataset.lane; one.classList.toggle("in", done.wells.has(+name) || done.ladders.has(name)); });
   picture.querySelectorAll(".strip .tube").forEach((one) => one.classList.toggle("out", done.tubes.has(+one.dataset.sample)));
-  picture.querySelectorAll(".ladder-well").forEach((one) => one.classList.toggle("in", done.ladders.has(one.dataset.ladder)));
+  picture.querySelectorAll(".ladder-well").forEach((one) => { one.classList.toggle("in", done.ladders.has(one.dataset.ladder)); one.classList.toggle("unsure", done.unsure.has(one.dataset.ladder)); });
   picture.querySelectorAll("[data-buffer]").forEach((one) => one.classList.toggle("in", +one.dataset.buffer <= done.buffer));
 }
 export function pipette(at, tips, name, { opacity = 1, ruler = false } = {}) {
@@ -144,5 +158,5 @@ export function pipette(at, tips, name, { opacity = 1, ruler = false } = {}) {
   if (!at) { box.innerHTML = ""; return; }
   const kind = `${tips}-${name}`;
   if (box.dataset.kind !== kind || !box.firstChild) { box.innerHTML = draw.pipette(tips, name); box.dataset.kind = kind; }
-  box.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`); box.setAttribute("opacity", opacity.toFixed(2)); box.classList.toggle("measured", ruler);
+  box.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)}) scale(${at[2].toFixed(3)})`); box.setAttribute("opacity", opacity.toFixed(2)); box.classList.toggle("measured", ruler);
 }

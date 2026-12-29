@@ -8,15 +8,20 @@ import * as runs from "./run.js";
 import * as map from "./map.js";
 
 const $ = (id) => document.getElementById(id);
-const GOES_ON = ["starting", "ready", "running", "paused"], OVER = ["finished", "failed"];
+const GOES_ON = ["starting", "ready", "running", "paused"], OVER = ["finished", "failed", "stopped"];
 let choices = null, plan = null, run = { state: "none" }, asking = null, mine = false, timer = 0;
 
 const listOf = (ladders) => ["1-1", "1-2", "2-1", "2-2"].map((line) => ladders[line] ?? "none");
 const nameOf = (one) => String(one.number ?? one.ended ?? one.state);
 const view = (name) => { document.body.dataset.view = name; };
-const gone = (is) => { $("gone").hidden = !is; document.body.classList.toggle("alone", is); };
+const gone = (is) => { $("gone").hidden = !is; document.body.classList.toggle("alone", is); document.querySelector("main").inert = is; };
+const simulated = () => run.simulated !== false;
+/** How far a run is that was broken off: what is in the gel for certain, and which step is not. */
+const far = () => ({ done: run.done ?? Math.max(0, run.step - 1), broken: run.unsure !== undefined ? run.unsure : run.step || null });
 
 // ---- the choices
+
+const note = (words) => { $("note").textContent = words; $("note").hidden = !words; };
 
 function take(next, how) {
   plan = next;
@@ -26,6 +31,7 @@ function take(next, how) {
 
 async function change(what) {
   choices = { ...choices, ...what };
+  note("");
   form.showChoices(choices);
   asking?.abort();
   const mineNow = asking = new AbortController();
@@ -51,21 +57,22 @@ async function look() {
     if (!run.plan && run.choices && (GOES_ON.includes(run.state) || OVER.includes(run.state))) run.plan = before.number === run.number && before.plan || await talk.plan({ ...run.choices, ladders: listOf(run.choices.ladders) });
     if (!choices || wasGone && !GOES_ON.includes(run.state)) await begin();
     if (GOES_ON.includes(run.state)) delete sessionStorage.seen;
-    if (mine && run.viewer) { location.href = run.viewer; return; }
+    if (run.viewer && (mine || run.state === "ready" && !run.step)) { location.href = run.viewer; return; }
     if (GOES_ON.includes(run.state) || OVER.includes(run.state) && nameOf(run) !== sessionStorage.seen) follow(before);
     else if (document.body.dataset.view !== "choose") choose();
-    $("note").textContent = run.state === "none" ? run.text ?? "" : "";
+    if (run.state === "none" && run.text && run.text !== before.text) note(run.text);
   } catch (error) {
-    if (error instanceof talk.Wrong) { view("choose"); form.says([{ level: "stop", field: error.field, slot: 10, text: error.message }]); }
+    if (error instanceof talk.Wrong) { view("choose"); form.says([{ level: "stop", field: error.field, text: error.message }]); if (error.field === "tips") deck.unknown(error.message); }
     else { if (!(error instanceof talk.Gone)) console.error(error); gone(true); }
   }
-  timer = setTimeout(look, GOES_ON.includes(run.state) ? 1000 : 5000);
+  timer = setTimeout(look, run.state === "starting" ? 300 : GOES_ON.includes(run.state) ? 1000 : 5000);
 }
 function follow(before) {
   if (document.body.dataset.view !== "run" || before.state === "none") { view("run"); if (run.plan) { stage.show(run.plan, { flow: false }); order.show(run.plan); deck.show(run.plan); } }
-  runs.show(run);
+  runs.show(run, far());
   if (!run.plan) return;
-  if (run.state === "finished") order.whole(); else order.follow(run.step, run.state !== "failed");
+  const { done, broken } = far();
+  if (run.state === "finished") order.whole(true); else if (OVER.includes(run.state)) order.follow(run.step, { done, broken: run.step ? broken : null, moving: false }); else order.follow(run.step);
 }
 async function begin() {
   const last = await talk.lastPlan();
@@ -82,21 +89,28 @@ async function start() {
     await look();
   } catch (error) {
     if (error instanceof talk.Gone) return gone(true);
-    form.says([...plan.messages, { level: "stop", field: "", text: error.message }]);
-    $("says-start").innerHTML = form.message({ level: "stop", text: error.message });
+    note(error.message);
     $("start").disabled = false;
   }
 }
-const when = () => run.ended && document.body.dataset.view === "run" ? `Loaded on ${new Date(run.ended).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}.` : `Planned on ${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })}, not loaded yet.`;
+function when() {                                   // the sheet says honestly what it is
+  const day = (new Date(run.ended ?? Date.now())).toLocaleDateString("en-GB", { dateStyle: "long" });
+  if (document.body.dataset.view !== "run" || !OVER.includes(run.state) || !run.step && run.state !== "finished") return `Plan of ${new Date().toLocaleDateString("en-GB", { dateStyle: "long" })}.`;
+  if (run.state !== "finished") return `Plan of ${day}. The ${simulated() ? "simulated " : ""}run was broken off in step ${run.step} of ${run.of}.`;
+  return simulated() ? `Plan of ${day}, tried on the simulated robot.` : `Loaded on ${new Date(run.ended ?? Date.now()).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" })}.`;
+}
 const paper = () => { const shown = document.body.dataset.view === "run" && run.plan || plan; if (shown?.wells.length) map.open(shown, when()); };
 
 form.listen(change);
 stage.listen({ point: order.say, strips: (n) => change({ strips: Math.max(2, n) }), ladder: (gel, line, value) => { const all = [...choices.ladders]; all[(gel - 1) * 2 + line - 1] = value; change({ ladders: all }); } });
-deck.listen(async (which, slot) => { try { take(await (which === "new" ? talk.newRack : talk.oldRack)(slot)); } catch (error) { if (error instanceof talk.Gone) gone(true); else form.says([...plan?.messages ?? [], { level: "stop", field: "", text: error.message }]); } });
-runs.listen({ stop: async () => { try { run = { ...run, ...await talk.stop() }; } catch (error) { if (error instanceof talk.Gone) gone(true); } look(); }, robot: () => { location.href = run.viewer; }, map: paper, again: async () => { sessionStorage.seen = nameOf(run); deck.clear(); await begin(); view("choose"); } });
+const racks = async (which, slot) => { try { take(await (which === "new" ? talk.newRack : talk.oldRack)(slot)); } catch (error) { if (error instanceof talk.Gone) gone(true); else note(error.message); } };
+deck.listen(racks, form.count);
+runs.listen({ rack: async (slot) => { await back(); deck.renew(slot); }, stop: async () => { try { run = { ...run, ...await talk.stop() }; } catch (error) { if (error instanceof talk.Gone) gone(true); } look(); }, robot: () => { location.href = run.viewer; }, map: paper, again: () => back() });
+async function back() { mine = false; sessionStorage.seen = nameOf(run); if (run.step) deck.clear(); view("choose"); await begin(); }
 $("start").onclick = start;
-$("map-button").onclick = paper;
-$("theme").onclick = () => { const dark = document.documentElement.dataset.theme !== "dark"; localStorage.theme = document.documentElement.dataset.theme = dark ? "dark" : "light"; $("theme").textContent = dark ? "Light" : "Dark"; };
-$("theme").textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark";
+for (const one of document.querySelectorAll(".map")) one.onclick = paper;
+document.querySelector(".theme").onclick = () => { localStorage.theme = document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+let size = "";
+new ResizeObserver(([{ contentRect: { width, height } }]) => { const now = `${width}x${height}`; if (now !== size && size && width) { stage.again(); order.again(); } size = now; }).observe($("stage"));
 
 look();

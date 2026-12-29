@@ -12,6 +12,7 @@ from src.plr_models.common.check import _Chrome, find_chrome
 from tests_cell.ot2_page_server import PAGE, Desk, serve
 
 pytestmark = pytest.mark.skipif(not find_chrome(), reason="Chrome is not here")
+OWNER = (1536, 700)          # the owner's screen, 1920x1080 at 125 %, in a full-size Chrome
 READY = "document.body?.dataset.view !== 'loading' && !!document.querySelector('#picture .gel')"
 
 
@@ -74,7 +75,7 @@ def desk():
 
 @pytest.fixture
 def page(browser, desk):
-    browser.size(1600, 1000)
+    browser.size(*OWNER)
     browser.open(desk.server)
     browser.ask("sessionStorage.clear(); localStorage.clear()")
     browser.open(desk.server)
@@ -95,11 +96,12 @@ def test_the_gel_shows_the_samples_of_the_plan(page, desk, strips, wells):
     assert page.filled() == list(wells)
     assert page.ask("[...document.querySelectorAll('#picture .tube')].filter((e) => e.dataset.sample && e.closest('.there')).length") == 8 * strips
     assert ("stands alone" in page.ask("document.getElementById('line').textContent")) == (strips % 2 == 1)
+    assert page.ask("document.getElementById('title').textContent") == f"{8 * strips} samples on {'one gel' if strips < 7 else 'two gels'}"
 
 
 def test_every_well_stands_where_the_plan_says(page, desk):
     """From the front to the back in the order of the numbers, line 2 to the right of line 1."""
-    places = page.ask("[...document.querySelectorAll('#picture .well')].map((e) => { const b = e.querySelector('.pit').getBoundingClientRect(); return [+e.dataset.sample, b.x, b.y]; })")
+    places = page.ask("[...document.querySelectorAll('#picture .well')].map((e) => { const b = e.querySelector('.dye').getBoundingClientRect(); return [+e.dataset.sample, b.x, b.y]; })")
     for number, x, y in places:
         first = places[0] if number <= 24 else places[24]
         assert abs(x - first[1]) < 0.5
@@ -135,6 +137,8 @@ def test_strips_are_chosen_by_button_and_the_deck_follows(page):
 def test_a_wrong_number_is_said_at_its_field_and_stops(page):
     page.write("to_load", "14")
     page.until("document.querySelector('#says-to_load .says-stop')")
+    box, column = page.ask("(() => { const b = document.querySelector('#says-to_load .says-stop').getBoundingClientRect(), c = document.getElementById('go').getBoundingClientRect(); return [b.bottom, c.top]; })()")
+    assert box <= column
     assert page.ask("document.getElementById('start').disabled") and page.ask("document.getElementById('to_load').getAttribute('aria-invalid')") == "true"
     page.write("to_load", "abc")
     page.until("document.querySelector('#says-to_load').textContent.includes('number')")
@@ -155,7 +159,7 @@ def test_a_tube_and_its_well_belong_together(page):
     page.ask("document.querySelector('.tube[data-sample=\"1\"]').focus()")
     for _ in range(2):
         page.key("ArrowUp", 38)
-    assert page.ask("[...document.querySelectorAll('#picture .hot')].map((e) => e.classList[0] + e.dataset.sample).sort().join()") == "tube3,well3"
+    assert page.ask("[...document.querySelectorAll('#picture .hot[data-sample]')].map((e) => e.classList[0] + e.dataset.sample).sort().join()") == "tube3,well3"
     assert "Sample 3: strip 1, tube 2" in page.ask("document.getElementById('line').textContent")
 
 
@@ -163,7 +167,8 @@ def test_too_few_tips_stop_until_a_new_rack_is_in(page, desk):
     desk.choices["strips"] = "12"
     page.open(desk.server)
     assert page.ask("document.getElementById('start').disabled")
-    page.click("#says-start [data-new]")
+    assert "new tips are needed" in page.ask("document.getElementById('time').textContent")
+    page.click("#things .few [data-new]")
     page.until("!document.getElementById('start').disabled")
     page.click("#things [data-old='10']")
     page.until("document.getElementById('start').disabled")
@@ -176,6 +181,7 @@ def test_the_order_of_loading_follows_the_plan_step_by_step(page, desk):
         seen |= {(line - 1) * 24 + well for _, line, well in step["wells"]}
         assert page.filled(".in") == sorted(seen), step["text"]
         strip_seen.append(page.ask("document.querySelectorAll('#pipette .tip-end').length"))
+        assert page.ask("document.querySelector('#list .now').textContent") == step["short"]
         assert step["short"] in page.ask("document.getElementById('line').textContent")
     assert strip_seen == [1, 1, 1, 8, 8, 4, 4, 4, 4, 8, 8]
     page.click("#all")
@@ -184,7 +190,7 @@ def test_the_order_of_loading_follows_the_plan_step_by_step(page, desk):
 
 def test_the_order_plays_and_can_be_paused(page):
     page.click("#play")
-    page.until("+document.querySelector('#bar .now').dataset.i >= 1")
+    page.until("+document.querySelector('#list .now').dataset.i >= 1")
     page.click("#play")
     before = page.ask("document.querySelector('#pipette').getAttribute('transform')")
     assert page.ask(f"new Promise((ok) => setTimeout(() => ok(document.querySelector('#pipette').getAttribute('transform') === {before!r}), 300))")
@@ -196,7 +202,7 @@ def test_the_next_thing_for_the_deck_moves_on(page):
     page.click("#things input")
     assert page.ask(following) == "tips_11"
     page.ask("document.querySelectorAll('#things input').forEach((e, i) => i && document.querySelectorAll('#things input')[i].click())")
-    assert page.ask("document.getElementById('done').textContent") == "All there" and page.ask(following) is None
+    assert "all is on the deck" in page.ask("document.getElementById('time').textContent") and page.ask(following) is None
 
 
 def test_start_leads_to_the_robot(page, desk):
@@ -218,24 +224,57 @@ def test_who_comes_back_sees_how_far_the_run_is(page, desk):
     desk.run |= {"state": "finished", "step": 11, "ended": "2026-12-29T10:42"}
     page.until("document.getElementById('run').dataset.state === 'finished'")
     page.click("[data-do=map]")
-    assert "Loaded on 29 December 2026" in page.ask("document.getElementById('sheets').textContent")
+    assert "Plan of 29 December 2026, tried on the simulated robot." in page.ask("document.getElementById('sheets').textContent")
+    assert "simulated gel" in page.ask("document.getElementById('run-title').textContent")
     page.click("#close")
     page.click("[data-do=again]")
     page.until("document.body.dataset.view === 'choose'")
 
 
-def test_a_run_that_cannot_begin_says_why(page, desk):
+def test_a_run_that_cannot_begin_says_why_and_shows_the_way_out(page, desk):
     desk.start()
-    desk.run |= {"state": "failed", "text": "The pipette would touch the rack.", "number": 1}
+    desk.run |= {"state": "failed", "text": "The pipette would touch the rack.", "details": "footprint <overlaps>", "slot": "10", "number": 1}
     page.open(desk.server)
     page.until("document.getElementById('run-title').textContent === 'The run did not begin'")
     assert "would touch the rack" in page.ask("document.getElementById('run-body').textContent")
+    assert page.ask("document.querySelector('details').open") is False and page.ask("document.querySelector('details pre').textContent") == "footprint <overlaps>"
+    page.click("[data-do=rack]")
+    page.until("document.body.dataset.view === 'choose' && document.querySelector('#things [data-old=\"10\"]')")
+    assert desk.tips.gone(10) == []
+
+
+def test_after_a_stop_one_sees_what_is_in_the_gel_and_what_is_not_sure(page, desk):
+    desk.start()
+    desk.run |= {"state": "stopped", "step": 6, "done": 5, "unsure": 6, "number": 1, "ended": "2026-12-29T10:42"}
+    page.open(desk.server)
+    page.until("document.body.dataset.view === 'run'")
+    words = page.ask("document.getElementById('run-body').textContent")
+    assert "2 ladders; samples 1 to 16" in words and "samples 17 to 23, odd numbers" in words
+    assert page.filled(".in") == [*range(1, 17)] and page.filled(".unsure") == [17, 19, 21, 23]
+    page.click("[data-do=map]")
+    assert "broken off in step 6 of 11" in page.ask("document.getElementById('sheets').textContent")
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_everything_can_be_read(page, theme):
+    """The colours of the small print against what lies behind them: 4.5 : 1 or more."""
+    page.ask(f"document.documentElement.dataset.theme = '{theme}'")
+
+    def light(name: str) -> float:
+        word = page.ask(f"getComputedStyle(document.documentElement).getPropertyValue('--{name}').trim()")
+        parts = [int((word if len(word) == 7 else "#" + "".join(2 * c for c in word[1:]))[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+        return sum(share * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for share, c in zip((0.2126, 0.7152, 0.0722), parts))
+    pairs = [("ink", "sheet"), ("soft", "sheet"), ("soft", "ground"), ("soft", "field"), ("label", "agar-1"), ("label", "agar-3"), ("no-label", "agar-1"), ("no-label", "agar-2"), ("running", "agar-3"),
+             ("engraved", "rack-1"), ("engraved", "rack-2"), ("engraved", "slope-1"), ("stop", "stop-ground"), ("warning", "warning-ground"), ("good", "sheet"), ("on-main", "main"), ("slot-name", "slot")]
+    for front, behind in pairs:
+        a, b = sorted((light(front), light(behind)))
+        assert (b + 0.05) / (a + 0.05) >= 4.5, (front, behind, round((b + 0.05) / (a + 0.05), 2))
 
 
 def test_the_map_has_every_sample_and_becomes_a_picture(page, desk, tmp_path):
     desk.choices["strips"] = "9"
     page.open(desk.server)
-    page.click("#map-button")
+    page.click(".map")
     words = page.ask("[...document.querySelectorAll('#sheets text')].map((e) => e.textContent)")
     assert [n for n in range(1, 97) if str(n) in words] == [*range(1, 65), *range(65, 80, 2)] and words.count("empty") == 24
     page.click("#save")
@@ -259,7 +298,7 @@ def test_a_program_that_is_gone_is_said_and_found_again(page, desk):
     page.until("document.getElementById('gone').hidden && !document.getElementById('start').disabled")
 
 
-@pytest.mark.parametrize("width, height, scale", [(1366, 768, 1), (1280, 720, 1.5), (1536, 864, 1.25), (1600, 1000, 1), (1920, 1080, 1), (2560, 1440, 1)])
+@pytest.mark.parametrize("width, height, scale", [(*OWNER, 1.25), (1280, 600, 1.5), (1366, 650, 1), (1600, 1000, 1), (1920, 950, 1), (2560, 1330, 1)])
 @pytest.mark.parametrize("strips", ["6", "12"])
 def test_everything_fits_on_the_screen(page, desk, width, height, scale, strips):
     desk.choices["strips"] = strips
@@ -269,5 +308,14 @@ def test_everything_fits_on_the_screen(page, desk, width, height, scale, strips)
     assert page.ask("[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]") == [0, 0]
     boxes = page.ask("['choose', 'stage', 'deck'].map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.right, b.bottom]; })")
     assert boxes[0][1] < boxes[1][0] and boxes[1][1] < boxes[2][0] and boxes[2][1] <= width and max(box[2] for box in boxes) <= height + 1
-    outside = page.ask("[...document.querySelectorAll('#choose button, #choose .number, #choose .choice, #order button, #things label, .at-well')].filter((e) => { const b = e.getBoundingClientRect(), p = e.closest('section').getBoundingClientRect(); return b.width && (b.left < p.left - 9 || b.right > p.right + 9); }).map((e) => e.id || e.className)")
+    outside = page.ask("[...document.querySelectorAll('#choose button, #choose .number, #choose .choice, #steps button, #things label')].filter((e) => { const b = e.getBoundingClientRect(), p = e.closest('section').getBoundingClientRect(); return b.width && (b.left < p.left - 9 || b.right > p.right + 9); }).map((e) => e.id || e.className)")
     assert outside == []
+    # nothing of the picture lies on something else: a ladder choice stays between its own lane and the next line, and inside its gel
+    covers = """[...document.querySelectorAll('.at-well')].map((e) => e.getBoundingClientRect()).flatMap((b) =>
+        [...document.querySelectorAll('#picture .well .dye, #picture .ladder-well .dye, #picture .label')].map((e) => e.getBoundingClientRect())
+        .filter((w) => b.left < w.right && b.right > w.left && b.top + 10 < w.bottom && b.bottom - 10 > w.top)).length"""
+    assert page.ask(covers) == 0
+    texts = page.ask("['samples-head', 'title', 'line', 'steps'].map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return [b.top, b.bottom, b.left, b.right]; })")
+    gel = page.ask("(() => { const b = document.querySelector('#picture .gel').getBoundingClientRect(); return [b.top, b.bottom, b.left, b.right]; })()")
+    for top, bottom, left, right in texts:
+        assert bottom <= gel[0] + 1 or top >= gel[1] - 8 or right <= gel[2] + 8 or left >= gel[3], (top, bottom, left, right, gel)
