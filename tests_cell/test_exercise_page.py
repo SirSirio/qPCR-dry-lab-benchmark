@@ -4,6 +4,7 @@ import asyncio
 import json
 
 import pytest
+from pylabrobot.resources.hamilton import Trough_CAR_5R60_A00, hamilton_1_trough_60mL_Vb
 
 from src.plr_look import show_star
 from src.plr_models.common.check import _Chrome, find_chrome
@@ -70,4 +71,29 @@ async def test_the_bar_fits_and_a_problem_is_told_beside_the_list():
     finally:
         overlay.stop()
         await server.stop()
+        await viewer.stop()
+
+
+@pytest.mark.slow
+async def test_a_click_tells_what_a_thing_is():
+    if not find_chrome():
+        pytest.skip("no Chrome here")
+    room, star = robot_in_a_room()
+    carrier = Trough_CAR_5R60_A00(name="troughs")
+    carrier[0] = hamilton_1_trough_60mL_Vb(name="buffer")
+    star.deck.assign_child_resource(carrier, track=10)
+    carrier[0].resource.tracker.set_volume(12_340)
+    viewer = show_star(a_viewer(room))
+    await viewer.start()
+    try:
+        async with _Chrome(1536, 700) as chrome:
+            await chrome.call("Page.enable")
+            await chrome.call("Page.navigate", {"url": viewer.url})
+            await chrome.until("window.plrLook?.seen && !document.body.classList.contains('plr-preparing')", 90)
+            await chrome.ask("import('/world.js').then(({ world }) => import('/panel.js').then(({ select }) => (select(world.indexOfName.get('buffer')), 1)))")
+            await chrome.until("!!document.querySelector('.plr-look-about h2')", 5)
+            text = await chrome.ask("document.querySelector('.plr-look-about').innerText")
+            assert "buffer" in text and "Trough for liquid" in text and "12.34 mL of 60 mL" in text and "19 × 90 × 65.5 mm" in text
+            assert await chrome.ask("!document.querySelector('.plr-look-data').open && document.querySelector('.plr-look-data .uml-section') !== null"), "the rest is folded away, not gone"
+    finally:
         await viewer.stop()

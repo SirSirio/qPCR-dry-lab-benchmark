@@ -112,6 +112,16 @@ def test_the_robot_does_the_same_with_and_without_it():
     assert places(True) == places(False)
 
 
+def test_a_rack_at_the_last_place_of_its_carrier():
+    """The channels stand beside the parked gripper there. Real robots do that every day."""
+    async def job(deck, _):
+        carrier = deck.star.deck.get_resource("tip_carrier")
+        carrier[4] = rack = hamilton_96_tiprack_300uL_filter(name="back_tips")
+        await deck.pipettes.pick_up_tips(rack["A2:H2"])
+        await deck.pipettes.discard_tips()
+    assert run(job).findings == []
+
+
 # ---------------------------------------------------------------- wrong ones
 def test_a_plate_that_stands_too_high():
     seen = run(lambda deck, _: deck.exercise([1]), really={"plate": (0, 0, 10)})

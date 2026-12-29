@@ -31,6 +31,7 @@ try {
   const { addButton, makeSeeThrough, seeThrough } = await import("./glass.js");
 
   if (settings.closed_panels) keepPanelsClosed();
+  if (settings.solid) (await import("./about.js")).tellInWords();
   keepSidePanel(); // before the first view: the picture is wider without the panel
 
   light = makeLight(settings);

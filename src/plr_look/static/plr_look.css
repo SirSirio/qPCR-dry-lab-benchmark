@@ -35,6 +35,15 @@
 #plr-look-channels line.under { stroke: rgba(255, 255, 255, 0.7); stroke-width: 2.8; }
 #plr-look-channels > .all { padding: 0 7px; white-space: nowrap; }
 #plr-look-channels circle { fill: #1a4b8c; stroke: #fff; stroke-width: 1; }
+/* The window about a thing, see about.js. */
+.uml-panel:has(> .plr-look-about) { width: 300px; box-sizing: border-box; padding: 14px 16px; background: #fff; }
+.plr-look-about h2 { margin: 0 24px 0 0; font-size: 17px; }
+.plr-look-about p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; }
+.plr-look-about dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; font-size: 13px; }
+.plr-look-about dt { color: #6c757d; }
+.plr-look-about dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plr-look-data { margin-top: 12px; padding-top: 8px; border-top: 1px solid #dee2e6; }
+.plr-look-data > summary { color: #6c757d; font-size: 12px; cursor: pointer; }
 /* The house stands on dark machines, too. */
 #home-button { opacity: 1; background: rgba(255, 255, 255, 0.85); }
 /* PyLabRobot's box with numbers about the page. The last entry of the menu shows it. */

@@ -73,6 +73,24 @@ def test_a_trough_that_stays_empty_for_many_columns_does_not_make_a_long_list(st
     assert story.of_step(4) == story.of_step(3) == story.told
 
 
+def test_eight_wells_that_run_short_are_one_place(story):
+    """03_loop.py: column 1 is drawn from again and again."""
+    def draw(there, each):
+        return story.hear(2, [f"channel {k} draws 50.0 uL from plate_well_{row}1, which holds {there} uL: by that count it reaches about {each} uL, the rest is air" for k, row in enumerate("ABCDEFGH")])
+    draw("50.0", "17.9")
+    [one] = draw("32.1", "0.0")
+    assert story.told == [one] and one.title == "The tips do not reach enough liquid in plate A1 to H1" and "liquid_heights" in one.help
+    assert one.text == ("8 tips want 50 uL each. There are 50 uL in each well, but the tips reach only about 17.9 uL of it, and draw air for the rest. After that they get only air.")
+    [end] = story.stop(2, "channel 3 found no liquid in plate_well_D1", 40)
+    assert end.key == one.key
+
+
+def test_a_note_comes_once_for_all_columns(story):
+    for column in (2, 3, 4):
+        assert story.hear(3, [f"the tip in plate_well_{row}{column} is capped at 186.65 mm: immersion depth 2.00 -> 1.00 mm, surface following 0.0 -> 0.0 mm" for row in "ABCDEFGH"]) == []
+    assert story.notes() == ["The tips stop at the floor of plate A2 to H2: they are 1.00 mm deep in the liquid, not 2.00 mm."]
+
+
 def test_wells_that_get_too_little_without_a_known_reason(story):
     names = ("A1", "C1", "D1")
     told = story.hear(4, [f"channel {k} dispenses 100.0 uL into plate_well_{well} from a tip holding 0.0 uL; the rest is air" for k, well in enumerate(names)])

@@ -57,6 +57,8 @@ PITCH = VALUES["channel pitch"]
 DISC, SEEN = VALUES["stop disc length"], VALUES["steel seen below the sleeve"]
 SEAT = 8.0                  # mm that a stop disc goes into its tip
 FREE_STEPS = (8.0, 4.0, 2.0, 0.5)       # mm over the floor, see `_room`
+PARKED = 2.0                # mm: so far a channel may reach into our box of the parked gripper. Racks at the last place of a carrier are used every day with the gripper beside them,
+                            # and there our box of it reaches 1.1 mm into the channels
 OWN = 1.5                   # mm: nearer to the middle of a spot than this, it is the channel's own tip
 WIDE = 2000.0
 # PyLabRobot has the frame of the robot only as a picture. hamilton_frame knows it as boxes. Without that package only these two count, measured in the picture, in mm
@@ -369,7 +371,7 @@ class Watch:
                 gap = np.maximum.reduce([np.full(len(x), aside), other.low[1] - one.high[1] - dy, one.low[1] + dy - other.high[1],
                                          other.low[2] - one.high[2] - dz, one.low[2] + dz - other.high[2]])
                 k = int(gap.argmin())
-                if gap[k] < -0.1:
+                if gap[k] < (-PARKED if other.channel is None else -0.1):
                     at = np.array([x[k], y[k, one.channel], z[k, one.channel]])
                     base = np.array([x[k], *((y[k, other.channel], z[k, other.channel]) if other.channel is not None else (0, 0))])
                     boxes = ((at + one.low, at + one.high), (base + other.low, base + other.high))

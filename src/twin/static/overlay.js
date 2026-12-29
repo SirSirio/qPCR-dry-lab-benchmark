@@ -225,7 +225,7 @@
   }
   function hideCard() { onCard = null; card.hidden = true; }
   function showProblem(p) {
-    if (shut.has(p.key)) return;
+    if (shut.has(p.key) || p.quiet) return;
     showCard(p.key, p.level, p.title, [["", p.text], p.help && ["twin-help", p.help]], [
       p.place && ["Look at it", () => lookAt(p.place)],
       Number.isInteger(p.step_index) && [`Go to step ${p.step_index + 1}`, () => goToStep(p.step_index)],
@@ -298,7 +298,7 @@
       if (!p) return;
       showProblem(p);
       if (!known.has(p.key)) { announce(`${p.title}. ${p.text}`); addLog(`${p.level === "error" ? "PROBLEM" : "Warning"}: ${p.title}. ${p.text}`); }
-      if (p.place && !known.has(p.key)) { marked = p.step_index; marks().mark?.(p.place); }
+      if (p.place && !known.has(p.key)) { marked = p.step_index; if (!p.quiet) marks().mark?.(p.place); }
     } else if (m.type === "problem") {
       model.problems.push(m); renderProblems(); selectTab("problems"); setDrawerOpen(true);
       if (m.resources && m.resources.length) showIn3d(m.resources[m.resources.length - 1]);   // the obstacle

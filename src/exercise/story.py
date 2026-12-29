@@ -38,6 +38,7 @@ class Told:
     help: str = ""
     small: str = ""                     # numbers for who wants them
     finding: Optional[object] = None    # of the collision check: where the picture is marked
+    quiet: bool = False                 # it stands in the list, but opens no window
     also: Tuple[int, ...] = ()          # later steps that it touches, such as the wells that get too little
 
     def __str__(self) -> str:
@@ -48,7 +49,9 @@ class Told:
 class _Dry:
     """A vessel that runs short."""
     vessel: str
-    drawn: str = ""
+    drawn: str = ""                     # the first time
+    later: str = ""                     # and the rounds after it
+    deep: bool = True                   # false: there would be enough, but the tips stand too high for it
     wells: Dict[tuple, List[str]] = field(default_factory=dict)        # (plate, asked, gets) -> their names
     short: List[int] = field(default_factory=list)      # the steps in which wells get too little
     pressed: List[str] = field(default_factory=list)
@@ -68,6 +71,7 @@ class Story:
         self._dry: Dict[str, _Dry] = {}
         self._hits: Dict[str, _Hit] = {}
         self._notes: List[str] = []
+        self._noted: set = set()                # a note comes once, and not again for each column
         self._latest: Optional[str] = None      # the vessel that ran short last: the wells after it get too little because of it
 
     @property
@@ -76,7 +80,12 @@ class Story:
 
     def notes(self) -> List[str]:
         notes, self._notes = self._notes, []
-        return list(dict.fromkeys(notes))
+        return notes
+
+    def _note(self, key: tuple, text: str) -> None:
+        if key not in self._noted:
+            self._noted.add(key)
+            self._notes.append(text)
 
     def of_step(self, step: int) -> List[Told]:
         return [one for one in self._told.values() if step in (one.step, *one.also)]
@@ -88,28 +97,37 @@ class Story:
         shared: Dict[tuple, int] = {}                   # (vessel, asked, there, each) -> tips
         first_come: Dict[tuple, list] = {}              # (vessel, asked) -> [(channel, what it gets)]
         wells: Dict[tuple, list] = {}                   # (plate, asked, gets) -> names of wells
+        capped: Dict[tuple, list] = {}                  # (plate or trough, wanted, is) -> names of wells
+        column = _columns(lines)                        # eight wells of a plate are one place to draw from
         for line in lines:
             if found := SHARED.fullmatch(line):
-                key = (found[3], *map(_uL, (found[2], found[4], found[5])))
+                key = (column.get(found[3], found[3]), *map(_uL, (found[2], found[4], found[5])))
                 shared[key] = shared.get(key, 0) + 1
             elif found := ONE_BY_ONE.fullmatch(line):
-                first_come.setdefault((found[3], _uL(found[2])), []).append((int(found[1]), _uL(found[4])))
+                first_come.setdefault((column.get(found[3], found[3]), _uL(found[2])), []).append((int(found[1]), _uL(found[4])))
             elif found := GIVES.fullmatch(line):
                 well = WELL.fullmatch(found[3])
                 plate, name = (well[1], well[2]) if well else ("", found[3])
                 wells.setdefault((plate, _uL(found[2]), _uL(found[4])), []).append(name)
             elif found := STAYS.fullmatch(line):
                 if float(found[1]):                     # it is still enough, so it is no warning. An empty one is told below, when somebody wants more
-                    self._notes.append(f"About {_uL(found[1])} uL stay in {found[2]}. {found[3][:1].upper()}{found[3][1:]}.")
+                    self._note(("stays", found[2]), f"About {_uL(found[1])} uL stay in {found[2]}. {found[3][:1].upper()}{found[3][1:]}.")
             elif found := CAPPED.fullmatch(line):
-                self._notes.append(f"The tips stop at the floor of {found[1]}: they are {found[3]} mm deep in the liquid, not {found[2]} mm.")
+                well = WELL.fullmatch(found[1])
+                capped.setdefault((well[1] if well else found[1], found[2], found[3]), []).append(well[2] if well else "")
             else:
                 self.say(step, line)
+        for (place, wanted, is_), names in capped.items():
+            self._note((place, wanted, is_), f"The tips stop at the floor of {f'{place} {_row(names)}'.strip() if names[0] else place}: they are {is_} mm deep in the liquid, not {wanted} mm.")
         for (vessel, asked, there, each), tips in shared.items():
-            self._short(vessel).drawn = (f"{tips} tips want {asked} uL each, but only {there} uL are there: each gets about {each} uL, and air for the rest." if tips > 1 else
-                                         f"A tip wants {asked} uL, but only {there} uL are there: it gets air for the rest.")
+            in_wells = vessel in column.values()
+            self._draw(vessel, each == "0", deep=not in_wells or float(asked) > float(there), text=(
+                f"{tips} tips want {asked} uL each. There are {there} uL in each well, but the tips reach only about {each} uL of it, and draw air for the rest."
+                if in_wells and tips > 1 else
+                f"{tips} tips want {asked} uL each, but only {there} uL are there: each gets about {each} uL, and air for the rest." if tips > 1 else
+                f"A tip wants {asked} uL, but only {there} uL are there: it gets air for the rest."))
         for (vessel, asked), channels in first_come.items():
-            self._short(vessel).drawn = _first_come(asked, channels)
+            self._draw(vessel, all(gets == "0" for _, gets in channels), _first_come(asked, channels))
         for (plate, asked, gets), names in wells.items():
             if self._latest is None:
                 self.say(step, _wells(plate, asked, gets, names), "Too little in the wells")
@@ -134,15 +152,23 @@ class Story:
         if found is None:
             self.say(step, error, f"The script has ended at {at}" if line else "The script has ended", ERROR)
             return [self._told[error]]
-        dry = self._short(found[2])
+        vessel = next((dry.vessel for dry in self._dry.values() if _holds(dry.vessel, found[2])), found[2])
+        dry = self._short(vessel)
         dry.end = f"Nothing is left {'in the next round' if dry.drawn else 'in it'}: channel {found[1]} finds no liquid, and the script ends at {at}."
-        self._tell_dry(found[2], step)
-        return [self._told[f"dry {found[2]}"]]
+        self._tell_dry(vessel, step)
+        return [self._told[f"dry {vessel}"]]
 
     # ------------------------------------------------------------ a vessel that runs short
     def _short(self, vessel: str) -> _Dry:
         self._latest = vessel
         return self._dry.setdefault(vessel, _Dry(vessel))
+
+    def _draw(self, vessel: str, nothing: bool, text: str, deep: bool = True) -> None:
+        dry = self._short(vessel)
+        if not dry.drawn:
+            dry.drawn, dry.deep = text, deep
+        elif nothing and text != dry.drawn:
+            dry.later = "After that they get only air."
 
     def _tell_dry(self, vessel: str, step: Optional[int]) -> None:
         dry, key = self._dry[vessel], f"dry {vessel}"
@@ -155,9 +181,9 @@ class Story:
             dry.pressed.append((f"{part} {'also hit' if part.startswith('the tips') else 'also hits'} its wall" if wall else "the tips go down to its floor and press on it"))
         known = self._told.get(key)
         pressed = sorted(dict.fromkeys(dry.pressed), key=lambda one: "wall" in one)
-        parts = [dry.drawn, _sentence(", and ".join(pressed)), *(_wells(*key, names) for key, names in dry.wells.items()), dry.end]
-        self._told[key] = Told(key, ERROR if dry.end or dry.breaks else WARNING, f"The liquid in {vessel} runs out", " ".join(filter(None, parts)),
-                               known.step if known else step, f"Put more liquid into {vessel} before the start, or draw less.", finding=(known and known.finding) or finding, also=tuple(dict.fromkeys(dry.short)))
+        parts = [dry.drawn, dry.later, _sentence(", and ".join(pressed)), *(_wells(*key, names) for key, names in dry.wells.items()), dry.end]
+        self._told[key] = Told(key, ERROR if dry.end or dry.breaks else WARNING, f"The liquid in {vessel} runs out" if dry.deep else f"The tips do not reach enough liquid in {vessel}", " ".join(filter(None, parts)),
+                               known.step if known else step, f"Put more liquid into {vessel} before the start, or draw less." if dry.deep else "Go deeper into the wells, with liquid_heights, or put more liquid in.", finding=(known and known.finding) or finding, also=tuple(dict.fromkeys(dry.short)))
 
     # ------------------------------------------------------------ the collision check
     def _found(self, step: Optional[int], finding) -> None:
@@ -176,7 +202,8 @@ class Story:
         again += f"{', the last at' if len(more) > 1 else ' at'} {where}." if where else "." if more else ""
         known = self._told.get(same)
         title, help_ = _title_and_help(finding, text)
-        self._told[same] = Told(same, finding.level, title, " ".join(filter(None, (hit.text, again))), step, help_, small, known.finding if known else finding)
+        self._told[same] = Told(same, finding.level, title, " ".join(filter(None, (hit.text, again))), step, help_, small, known.finding if known else finding,
+                                quiet=finding.level == WARNING)
 
 
 def _about(finding, vessel: str) -> bool:
@@ -196,6 +223,23 @@ def _title_and_help(finding, text: str) -> Tuple[str, str]:
 
 
 # ---------------------------------------------------------------- words
+def _columns(lines: Sequence[str]) -> Dict[str, str]:
+    """plate_well_A1 -> plate A1 to H1, for the wells that this command draws from."""
+    names: Dict[str, List[str]] = {}
+    for line in lines:
+        found = SHARED.fullmatch(line) or ONE_BY_ONE.fullmatch(line)
+        well = found and WELL.fullmatch(found[3])
+        if well:
+            names.setdefault(well[1], []).append(well[2])
+    return {f"{plate}_well_{name}": f"{plate} {_row(some)}" for plate, some in names.items() for name in some}
+
+
+def _holds(place: str, vessel: str) -> bool:
+    """Is this vessel, or this well, the place or a part of it?"""
+    well, row = WELL.fullmatch(vessel), re.fullmatch(r"(.+) ([A-P])(\d+) to ([A-P])(\d+)", place)
+    return place == vessel or bool(well and (place == f"{well[1]} {well[2]}" or row and row[1] == well[1] and row[3] == row[5] == well[2][1:] and row[2] <= well[2][0] <= row[4]))
+
+
 def _sentence(text: str) -> str:
     return text and text[:1].upper() + text[1:] + "."
 
