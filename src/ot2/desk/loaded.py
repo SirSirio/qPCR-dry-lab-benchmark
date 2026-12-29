@@ -1,6 +1,9 @@
 """What is in the gels, truly, while a run goes on or after it was stopped: which wells are full, and which nobody can be sure of."""
 
+from ..remarks import listed
+
 FULL = 0.1          # uL: so much may be missing, and a well still counts as full
+BROKEN_OFF = ("failed", "stopped")
 
 
 def in_the_gels(lab, plan) -> dict:
@@ -17,12 +20,12 @@ def in_the_gels(lab, plan) -> dict:
             break
         if step.kind == "ladder" and step.at == "end":
             full = volume.get((step.gel, step.line, 0), 0) >= plan.ladder_volume - FULL
-            if full or real.end is None or real.status == "failed":
+            if full or real.end is None or real.status in BROKEN_OFF:
                 (sure if full else unsure)["ladders"].append([step.gel, step.line])
         ladder_first = step.wells and plan.choices.start_ladder(step.gel, step.line) != "none"
         for well in step.wells:
             full = volume.get((step.gel, step.line, well), 0) >= plan.choices.to_load - FULL
-            if full or real.end is None or real.status == "failed":
+            if full or real.end is None or real.status in BROKEN_OFF:
                 if well == 1 and ladder_first:
                     (sure if full else unsure)["ladders_start"].append([step.gel, step.line])
                 else:
@@ -39,7 +42,7 @@ def in_words(sure: dict, unsure: dict, ladders: int) -> str:
                 ladder = [ladder[0].replace("all ladders", "all ladders at the right end").replace("the ladder of", "the ladder at the right end of")]
             ladder.append("the ladder in the first well of " + " and of ".join(first))
         numbers = sorted(sample_in(*well) for well in some["wells"])
-        return " and ".join(ladder + ([f"sample{'s' * (len(numbers) > 1)} {ranges(numbers)}"] if numbers else []))
+        return listed(ladder + ([f"sample{'s' * (len(numbers) > 1)} {ranges(numbers)}"] if numbers else []))
     parts = [f"In the gel: {words(sure)}."] if any(sure.values()) else []
     return " ".join(parts + ([f"Not sure: {words(unsure)}."] if any(unsure.values()) else []))
 

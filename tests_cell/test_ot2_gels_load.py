@@ -6,6 +6,7 @@ The rule is worked out here a second time, from the numbers engraved on the rack
 import asyncio
 import collections
 import dataclasses
+import itertools
 import random
 
 import pytest
@@ -71,6 +72,9 @@ class Liquids:
             for tube in range(8):
                 number = 16 * ((strip - 1) // 2) + (1 if strip % 2 else 2) + 2 * tube
                 self.tubes[number] = {number: choices.in_tube}
+        for number, place in ((1, "1-1"), (25, "1-2"), (49, "2-1"), (73, "2-2")):
+            if number in self.tubes and choices.ladders_start.get(place, "none") != "none":
+                self.tubes[number] = {}                 # the person leaves it empty
         self.tubes |= {"buffer tube": {"buffer": 1400.0}, "ladder_1": {"ladder_1": 500.0}, "ladder_2": {"ladder_2": 500.0}}
         self.wells = collections.defaultdict(dict)
         self.most_in_a_tip = 0.0
@@ -143,11 +147,16 @@ async def run(choices, tips=None, change=None, on_step=None):
 
 
 BOTH = {"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_2", "2-2": "none"}
+START = {"1-1": "ladder_2", "1-2": "ladder_1", "2-1": "ladder_1", "2-2": "ladder_2"}
+ONE_START = {"1-1": "none", "1-2": "ladder_2"}
 
 
 @pytest.mark.parametrize("choices", [Choices(strips=n) for n in range(2, 13)] + [
     Choices(strips=12, buffer="in_samples"), Choices(ladders=BOTH), Choices(strips=9, ladders=BOTH, in_tube=30, to_load=9.5), Choices(strips=12, in_tube=61, to_load=19),
-    Choices(in_tube=5, to_load=6), Choices(strips=5, in_tube=2, to_load=1)], ids=lambda c: f"{c.strips}-{c.buffer}-{c.in_tube:g}-{c.to_load:g}")
+    Choices(in_tube=5, to_load=6), Choices(strips=5, in_tube=2, to_load=1)] + [
+    Choices(strips=n, ladders_start=START, buffer=buffer) for n in range(2, 13) for buffer in ("mix", "in_samples")] + [
+    Choices(ladders=BOTH, ladders_start=ONE_START), Choices(ladders={}, ladders_start=START, in_tube=30, to_load=19)],
+    ids=lambda c: f"{c.strips}-{c.buffer}-{c.in_tube:g}-{c.to_load:g}" + "-start" * any(ladder != "none" for ladder in c.ladders_start.values()))
 async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
     steps, plan, *_ = await run(choices)
     liquids = Liquids(choices)
@@ -161,12 +170,15 @@ async def test_every_sample_comes_into_the_well_with_its_number(choices, quick):
             continue
         sample = 48 * (gel - 1) + 24 * (line - 1) + number              # simply one after the other
         samples[sample] = found
+        if number == 1 and (ladder := choices.ladders_start.get(f"{gel}-{line}", "none")) != "none":
+            assert found == {ladder: pytest.approx(choices.to_load)}, "no buffer, and nothing of a sample"
+            continue
         share = 1 / 6 if choices.buffer == "mix" else 0
         assert found == {sample: pytest.approx(choices.to_load * (1 - share)), **({"buffer": pytest.approx(choices.to_load * share)} if share else {})}
     assert sorted(samples) == sorted(16 * ((strip - 1) // 2) + (1 if strip % 2 else 2) + 2 * tube for strip in range(1, choices.strips + 1) for tube in range(8))
     lines = {(gel, line) for gel, line, _ in liquids.wells}
     assert {(gel, line) for gel, line, number in liquids.wells if number == 25} == {one for one in lines if choices.ladder(*one) != "none"}
-    assert liquids.most_in_a_tip <= 20 and liquids.air_into_gel == 0
+    assert liquids.most_in_a_tip <= 20 + 1e-9 and liquids.air_into_gel == 0
 
 
 async def test_the_tips_leave_the_gel_slowly(quick):
@@ -194,6 +206,24 @@ async def test_every_move_of_the_plunger_for_one_strip(buffer, quick):
     assert done == [("aspirate", 1, "air")] + buffer_and_mixing * (buffer == "mix") + [("aspirate", 6, 16), ("dispense", 6, (1, 1, 16))]
     moves = [step for step in strip if step[0] == "move"]
     assert len(moves) == (5 if buffer == "mix" else 4) + 1      # air, buffer, samples, gel, slowly up, and empty up from the trash: mixing never leaves the tube
+
+
+async def test_the_plunger_for_a_strip_with_a_ladder_at_the_left(quick):
+    """7 tips mix, one tip brings the ladder into the empty tube, 8 fresh tips load all. No tip ever goes into the empty tube while it is empty."""
+    steps, plan, *_ = await run(Choices(strips=2, ladders={}, ladders_start={"1-1": "ladder_2"}))
+    at, number, done = None, -1, collections.defaultdict(list)
+    for what, *values in steps:
+        number += what == "pick_up"
+        if what == "move":
+            at = values[:3]
+        elif what in ("aspirate", "dispense") and number in (1, 2, 3):
+            tips = len(plan.steps[number].tips)
+            places = ["air" if at[2] > 60 else tube_at(at[0], at[1] - 9 * k) if at[1] > 130 else well_at(at[0], at[1] - 9 * k) for k in range(tips)]
+            done[number].append((what, round(values[0], 6), places[0], places[-1]))
+    assert done[1] == [("aspirate", 1, "air", "air"), ("aspirate", 2, "buffer strip 7", "buffer strip 1"), ("dispense", 2, 15, 3)] + [
+        ("aspirate", 7.2, 15, 3), ("dispense", 7.2, 15, 3)] * 5
+    assert done[2] == [("aspirate", 8, "ladder_2", "ladder_2"), ("dispense", 8, 1, 1)]
+    assert done[3] == [("aspirate", 1, "air", "air"), ("aspirate", 6, 15, 1), ("dispense", 6, (1, 1, 15), (1, 1, 1))]
 
 
 async def test_the_air_can_be_given_after_the_sample_for_a_try(quick, monkeypatch):
@@ -332,7 +362,7 @@ class OneDeck:
     """Everything stands on it, and it is used by all runs, as in the laboratory. New racks only when they are asked for."""
 
     def __init__(self):
-        everything = Choices(strips=12, ladders={"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_1", "2-2": "ladder_2"})
+        everything = Choices(strips=12, ladders={"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_1", "2-2": "ladder_2"})   # all stand there
         self.deck, self.tips = Gels().deck(everything), Tips()
         remember_places(self.deck)
         self.full = {spot: spot.tip for slot in (9, 10) for spot in self.deck.slots[slot].get_all_items()}
@@ -380,6 +410,24 @@ async def test_no_single_tip_is_refused():
     assert picks == 96
 
 
+async def test_no_pick_up_for_mixing_is_refused_in_slot_11():
+    """7 tips, 3 tips and the one behind them, from each column of slot 11, one run after the other."""
+    one, runs = OneDeck(), 0
+    robot, _ = await recorded_ot2(one.deck)
+    for strips in itertools.cycle((9, 3, 2, 12)):
+        plan = make_plan(Choices(strips=strips, ladders_start=START), Tips({11: one.tips.gone(11)}))
+        if not plan.ready:
+            break
+        plan = dataclasses.replace(plan, steps=[step for step in plan.steps if step.slot == 11])
+        take_out_used_tips(one.deck, one.tips)
+        set_overlap_for_check(one.deck)
+        assert pick_up_problems(robot, plan, Table(one.deck)) == []
+        for step in plan.steps:
+            one.tips.used(11, *step.tips)
+        runs += 1
+    assert runs >= 4 and len(one.tips.gone(11)) > 60
+
+
 async def test_what_pylabrobot_would_refuse_is_said_before_the_robot_moves(monkeypatch):
     monkeypatch.setattr("src.ot2.gels.load.set_overlap_for_check", lambda deck: None)
     gone = {f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 9)}
@@ -399,7 +447,8 @@ async def test_random_runs_some_of_them_stopped_use_each_tip_once(seed):
     chance, one, taken, whole = random.Random(seed), OneDeck(), [], 0
     for _ in range(9):
         choices = Choices(strips=chance.randint(2, 7), buffer=chance.choice(["mix", "in_samples"]),
-                          ladders={line: chance.choice(["none", "ladder_1", "ladder_2"]) for line in ("1-1", "1-2", "2-1", "2-2")})
+                          ladders={line: chance.choice(["none", "ladder_1", "ladder_2"]) for line in ("1-1", "1-2", "2-1", "2-2")},
+                          ladders_start={line: chance.choice(["none", "none", "ladder_1", "ladder_2"]) for line in ("1-1", "1-2", "2-1", "2-2")})
         plan = make_plan(choices, one.tips)
         if not plan.ready:
             assert {message.field for message in plan.messages} == {"tips"}
@@ -456,6 +505,13 @@ async def test_what_is_missing_is_said_before_the_robot_moves(change, says):
     with pytest.raises(NotReady) as stop:
         await run(Choices(), change=change, on_step=on_step)
     assert says in str(stop.value) and steps == []
+
+
+async def test_the_tube_for_a_ladder_must_be_empty():
+    def change(deck):
+        deck.get_resource("PCR_strip_3").get_item("D1").tracker.set_volume(10)
+    with pytest.raises(NotReady, match=r"The front tube for the ladder, 25 in strip 3, must be empty, and 10 µL are there\."):
+        await run(Choices(strips=3, ladders_start=ONE_START), change=change)
 
 
 async def test_a_plan_that_is_not_ready_does_not_begin():

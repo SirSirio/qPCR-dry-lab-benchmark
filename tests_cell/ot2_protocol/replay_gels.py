@@ -12,6 +12,7 @@ import sys
 
 CASES = {**{f"{n}-strips": {"strips": n} for n in range(2, 13)}, **{f"{n}-strips-buffer-in": {"strips": n, "buffer": "in_samples"} for n in (2, 6, 12)},
          "two-ladders": {"strips": 12, "ladders": {"1-1": "ladder_1", "1-2": "ladder_2", "2-1": "ladder_2", "2-2": "ladder_1"}},
+         **{f"{n}-strips-ladders-at-the-left": {"strips": n, "ladders_start": dict.fromkeys(("1-1", "1-2", "2-1", "2-2"), "ladder_2")} for n in (2, 3, 6, 9, 12)},
          "no-ladders": {"ladders": {}}, "most": {"strips": 12, "in_tube": 61, "to_load": 19}, "least": {"strips": 2, "in_tube": 1, "to_load": 1},
          "all-of-a-tube": {"in_tube": 5, "to_load": 6}, "uneven": {"strips": 7, "in_tube": 17.3, "to_load": 8.9}}
 

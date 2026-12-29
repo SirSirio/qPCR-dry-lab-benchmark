@@ -15,7 +15,8 @@ Nothing of this has run on one. Hand on the emergency stop, 2 strips, trays with
    the gel. Is the way free there, also with the door closed?
 6. **Mixing on the floor of the tube.** The original mixed 1 mm higher. Do all 8 tips go up and down? If one sits tight on the floor: 0.5 mm higher.
    And is the colour even after 5 times, with 10 and with 30 µL in the tube?
-7. **The air stays in the tip.** Does the whole sample come out? If a drop hangs: `AIR_INTO_THE_GEL = 1.0` in `plan.py`, as in the original. Then look for bubbles.
+7. **A ladder at the left:** does the single tip meet the empty tube, and is the well as full as those beside it?
+8. **The air stays in the tip.** Does the whole sample come out? If a drop hangs: `AIR_INTO_THE_GEL = 1.0` in `plan.py`, as in the original. Then look for bubbles.
 
 After an error or a stop the tips stay on the pipette. `main` says so and does not begin again before they are thrown away.
 
@@ -38,8 +39,20 @@ rack, even ones in the right one, 1 at the front. For that strips 3 and 4 are lo
 **The original has another order after sample 16.** Line 1 ends with 17 25 19 27 21 29 23 31, and line 2 begins with 18 33 20 35. Gels with more than
 two strips that were loaded with it must be read in that order.
 
-**Open question:** the racks have "L/1" and "L/25" engraved, as if the ladder came before 1 and 25. Here it is at the back end of each line, beside 24 and
-48, as in the original: the comb has its narrow tooth there.
+## Ladders at both ends
+Each line has two places for a ladder, and for each one chooses none, ladder 1 or ladder 2:
+- **At the right end** (`ladders`), beside 24 and 48: a narrow well of its own. The comb has its narrow tooth there.
+- **At the left end** (`ladders_start`), in the first well: "L/1" and "L/25" on the racks. The ladder takes the place of sample 1, 25, 49 or 73. **The tube with
+  that number stays empty, but it must stand in the strip.** So a full gel has 48, 47 or 46 samples.
+
+The robot cannot bring the ladder at the left straight from its big tube into the gel. The pipette ends at the front of its travel, so only nozzles 4 to 8 reach the
+first well; but with the single tip on the front nozzle the others would stand in the tip rack of slot 10 while it is in the big tube. So:
+1. 7 tips (3 for the half strip) mix buffer into the samples. The front nozzle has no tip, so nothing comes into the empty tube.
+2. One tip, the one that was left over in that column, puts the ladder into the empty tube: what is loaded, and 2 µL more.
+3. 8 fresh tips (4 for the half strip) load the whole strip, the ladder with it. It gets no buffer.
+
+With buffer in the samples already, step 1 falls away. The tips for 1 and 2 come from slot 11, so 12 strips still need only one rack in slot 10.
+If a run is stopped between 1 and 2, the tip that was left over is still there and is used later as a single tip.
 
 ## What is better than in the original
 | In the original | Here |
@@ -49,7 +62,7 @@ two strips that were loaded with it must be read in that order.
 | buffer strip: the run could stop half way, because the next filling did not fit into the tip | equal portions of at most 18 µL, nothing left over in the tip |
 | buffer counted for what is loaded | counted for what is in the tube: one sixth of the mixture |
 | 1 µL of air pushed into the well after each sample | the air stays in the tip |
-| ladders also on a gel without samples | only beside lines with samples; at most 6 µL, more does not fit into the narrow well |
+| ladders also on a gel without samples | only beside lines with samples; in the narrow well at most 6 µL, more does not fit into the narrow well |
 | mistakes noticed half way | everything is checked before the robot moves, also each pick up |
 | at the tube of buffer the front nozzle comes down on the rim of the ladder 2 tube (by the shapes) | the tip stays high in that tube, so nothing is touched |
 
