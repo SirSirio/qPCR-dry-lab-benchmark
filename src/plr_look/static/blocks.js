@@ -24,8 +24,8 @@ const NAMED_FROM = 150; // mm: a thing that is smaller to any side gets no name
 const LOOK_INTO = 0.3; // how solid a selected block with something inside it is
 const WAIT_MS = 20000; // so long nothing is shown for a thing whose model is on its way; then its box, because the file may be missing
 const INK = "#5b6670";
-const INK_ON_STEEL = "#3d4a52"; // the numbers of the rails
-const INK_ON_BLACK = "#f4f6f8"; // on the belt of the loader
+const DARK = "#26323a"; // the numbers of the rails
+const LIGHT = "#f4f6f8";
 const LETTERS = 90; // mm, the largest height of a name
 
 const SOLID = { transparent: false, depthWrite: true, depthTest: true, side: THREE.FrontSide };
@@ -81,13 +81,16 @@ function pencil(width, height) {
 function drawRailNumbers() {
   const texts = world.names.flatMap((_, index) => {
     const { grid } = modelOf(index);
-    const ink = modelOf(index).category === "deck" ? INK_ON_STEEL : INK_ON_BLACK;
-    return Array.from({ length: grid?.count ?? 0 }, (_, k) => k + 1).filter((k) => k === 1 || k % grid.label_every === 0).map((k) => ({ text: String(k), ink }));
+    const [ink, edge] = modelOf(index).category === "deck" ? [DARK, LIGHT] : [LIGHT, DARK];
+    return Array.from({ length: grid?.count ?? 0 }, (_, k) => k + 1).filter((k) => k === 1 || k % grid.label_every === 0).map((k) => ({ text: String(k), ink, edge }));
   });
   if (texts.length !== marks.gridLabels.length) return; // another version of the viewer: then its own stay
   marks.gridLabels.forEach(({ material }, k) => {
     const pen = pencil(256, 128);
     Object.assign(pen, { font: "bold 76px ui-monospace, Menlo, monospace", fillStyle: texts[k].ink, textAlign: "center", textBaseline: "middle" });
+    // The steel under them is white or black, as the light falls on it: so dark figures have a light edge, and light ones a dark one.
+    Object.assign(pen, { lineWidth: 16, lineJoin: "round", strokeStyle: texts[k].edge });
+    pen.strokeText(texts[k].text, 128, 68);
     pen.fillText(texts[k].text, 128, 68);
     const map = new THREE.CanvasTexture(pen.canvas);
     map.colorSpace = THREE.SRGBColorSpace;

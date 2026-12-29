@@ -8,6 +8,8 @@ import { view, renderer, viewportEl } from "/renderer.js";
 import { invalidate, qualityNow } from "/frame.js";
 import { world } from "/world.js";
 
+const { abs, clamp, dFdx, dFdy, Fn, min, select, texture, vec2 } = THREE.TSL;
+
 const EXPOSURE = 1.0;
 const SURROUNDINGS = 0.52; // the light from all sides
 const LAMP = 2.6;
@@ -16,7 +18,8 @@ const FROM_BEHIND = 0.9; // for the sides that the lamp does not reach
 const BEHIND = new THREE.Vector3(0.7, 1, 0.45);
 const AT_CAMERA = 1.2;
 const SHADOW_PIXELS = 2048;
-const SOFT = 6; // points of the shadow picture: about 10 mm for one robot
+const MOST = 0.006; // of the depth that the lamp sees: some 20 mm
+const STEP = 2; // points of the shadow picture from one sample to the next; the soft edge is about 11 mm wide for one robot
 const STILL_MS = 500;
 const TOO_SLOW_MS = 19.5;
 const POINTS = [0.85, 0.75, 0.65]; // of one pixel of the page, for a slow computer on the viewer's three steps of quality
@@ -42,12 +45,35 @@ function studio() {
   return room;
 }
 
+/**
+ * The soft edge of a shadow. three.js has 17 samples for it, whatever its width, and each of them sees 2 points of the shadow picture. At 6 points
+ * from one to the next there are holes between them, so an edge falls into steps. On a wall that the light only grazes, like the round
+ * end of a trough, each step was a slanted streak of some mm. Here the samples lie 2 points apart, so none is left out, and the outer ones count less.
+ * Such a wall also goes far towards the lamp within the width of the edge, and would throw a shadow on itself: fine lines all over it. So each sample
+ * is compared with the depth that the wall itself has at that place (`slope`), and with half a point of it to spare.
+ */
+const softEdge = Fn(({ depthTexture, shadowCoord }) => {
+  const [a, b] = [dFdx(shadowCoord.xyz), dFdy(shadowCoord.xyz)];
+  const area = a.x.mul(b.y).sub(a.y.mul(b.x));
+  const flat = abs(area).lessThan(1e-12); // seen exactly from the edge
+  const slope = select(flat, vec2(0), vec2(b.y.mul(a.z).sub(a.y.mul(b.z)), a.x.mul(b.z).sub(b.x.mul(a.z))).div(select(flat, 1, area)));
+  const spare = min(abs(slope.x).add(abs(slope.y)).mul(1 / SHADOW_PIXELS), MOST);
+  const parts = [];
+  for (let x = -2; x <= 2; x++)
+    for (let y = -2; y <= 2; y++) {
+      const aside = vec2((x * STEP) / SHADOW_PIXELS, (y * STEP) / SHADOW_PIXELS);
+      const depth = shadowCoord.z.add(clamp(slope.dot(aside), -MOST, MOST)).sub(spare);
+      parts.push(texture(depthTexture, shadowCoord.xy.add(aside)).compare(depth).mul(((3 - Math.abs(x)) * (3 - Math.abs(y))) / 81));
+    }
+  return parts.reduce((sum, part) => sum.add(part));
+});
+
 /** `solid`: see look.py. There one robot fills the picture, and a hard edge of a shadow looks like an edge of a thing. */
 export function makeLight({ solid = false } = {}) {
   renderer.toneMapping = THREE.NeutralToneMapping; // keeps colours as they are, and only bends what is nearly white
   renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = solid ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // only the first one knows a radius
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const maker = new THREE.PMREMGenerator(renderer);
   const room = studio();
@@ -68,7 +94,7 @@ export function makeLight({ solid = false } = {}) {
   const lamp = new THREE.DirectionalLight(0xfffdf8, LAMP);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(SHADOW_PIXELS, SHADOW_PIXELS);
-  lamp.shadow.radius = SOFT;
+  if (solid) lamp.shadow.filterNode = softEdge;
   lamp.shadow.autoUpdate = false; // only when something has moved: turning the view then costs nothing
   // Not a second lamp: flat lids would mirror it and turn white when one looks against it. This kind of light is never mirrored.
   const second = new THREE.HemisphereLight(0xf4f8ff, 0x000000, FROM_BEHIND);

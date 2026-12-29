@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 import { invalidate, whileMoving } from "/frame.js";
 import * as renderer from "/renderer.js";
-import { aim, freeArea } from "./free_area.js";
+import { aim, fillsTheFreePart, freeArea } from "./free_area.js";
 
 const GLIDE_MS = 650;
 const SPARE = 1.04; // the box fills this part less of the picture than it could
@@ -85,7 +85,7 @@ function fit(box) {
   const { camera, controls, viewportEl } = renderer;
   const { clientWidth: wide, clientHeight: high } = viewportEl;
   const free = freeArea();
-  if (free.left === 0 && free.right === wide && free.bottom === high) return;
+  if (!fillsTheFreePart()) return;
   aim();
   for (let k = 0; k < 6; k++) { // from nearer the front of the box is larger, so it takes some steps
     camera.updateMatrixWorld();
