@@ -10,6 +10,7 @@ its back (row A), and of a column the front half (E to H) before the back half (
 """
 
 import json
+import math
 import os
 import pathlib
 import time
@@ -103,9 +104,9 @@ class Tips:
         return 96 - len(self._gone[SINGLE_TIPS])
 
     def columns_left(self, halves: int = 0) -> int:
-        """Complete columns in slot 10. Two halves that earlier runs have left count as one, if the run has `halves` to load with them."""
+        """Complete columns in slot 10, and those that a run with so many `halves` saves, because earlier runs have left half columns."""
         complete, begun = self.columns()
-        return len(complete) + min(len(begun), halves) // 2
+        return len(complete) + math.ceil(halves / 2) - math.ceil(max(halves - len(begun), 0) / 2)
 
     def columns(self) -> tuple[list[list[str]], list[list[str]]]:
         """In slot 10: the complete columns, and what can be taken of the others: a front half, or a back half with nothing in front of it."""

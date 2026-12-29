@@ -318,15 +318,16 @@ def clock_now() -> str:
 
 
 def as_words(choices: dict) -> dict[str, str]:
-    """The choices as the plan's JSON has them ("ladders": {"1-1": "ladder_1", ...}) -> as in the address of the page. Words stay as they are."""
-    words = {name: value for name, value in choices.items() if name != "ladders"}
-    ladders = choices.get("ladders")
-    if isinstance(ladders, dict):
-        words |= {f"ladder_{place.replace('-', '_')}": ladder for place, ladder in ladders.items()}
-    elif isinstance(ladders, list):
-        words["ladders"] = ",".join(map(str, ladders))
-    elif ladders:
-        words["ladders"] = ladders
+    """The choices as the plan's JSON has them ("ladders": {"1-1": "ladder_1", ...}, the same for "ladders_start") -> as in the address of the page. Words stay as they are."""
+    words = {name: value for name, value in choices.items() if name not in ("ladders", "ladders_start")}
+    for name, single in (("ladders", "ladder"), ("ladders_start", "ladder_start")):
+        ladders = choices.get(name)
+        if isinstance(ladders, dict):
+            words |= {f"{single}_{place.replace('-', '_')}": ladder for place, ladder in ladders.items()}
+        elif isinstance(ladders, list):
+            words[name] = ",".join(map(str, ladders))
+        elif ladders:
+            words[name] = ladders
     return words
 
 
