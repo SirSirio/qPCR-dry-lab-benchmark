@@ -31,13 +31,14 @@ BOARD = -3.6                                 # y of the front face of the circui
 bt.start()
 BLACK = bt.paint("anodised_black", (0.026, 0.027, 0.030), metallic=0.0, roughness=0.42, shine=0.6)
 COVER = bt.paint("cover_black", (0.044, 0.045, 0.050), roughness=0.52, shine=0.6)
-SLEEVE = bt.paint("sleeve_black", (0.17, 0.17, 0.175), metallic=0.6, roughness=0.27)
-MOTOR = bt.paint("motor_black", (0.014, 0.014, 0.015), roughness=0.36, shine=0.7)
+SLEEVE = bt.paint("sleeve_black", (0.098, 0.098, 0.102), metallic=1.0, roughness=0.22)
+MOTOR = bt.paint("motor_black", (0.070, 0.070, 0.073), metallic=1.0, roughness=0.22)
 STRIP = bt.paint("strip_grey", (0.17, 0.175, 0.18), metallic=0.3, roughness=0.45)
-BRACKET = bt.paint("bracket_steel", (0.30, 0.30, 0.295), metallic=0.8, roughness=0.30)
+BRACKET = bt.paint("bracket_steel", (0.155, 0.155, 0.16), metallic=0.8, roughness=0.27)
 STEEL = bt.paint("ground_steel", (0.50, 0.50, 0.49), metallic=0.75, roughness=0.34)
 SHEET = bt.paint("sheet_steel", (0.40, 0.40, 0.40), metallic=0.65, roughness=0.42)
-CAN = bt.paint("motor_can", (0.55, 0.55, 0.54), metallic=0.8, roughness=0.25)
+CAN = bt.paint("motor_can", (0.55, 0.55, 0.54), metallic=0.8, roughness=0.27)
+HOLLOW = bt.paint("can_hollow", (0.075, 0.075, 0.08), metallic=0.8, roughness=0.27)
 GREEN = bt.paint("board_green", (0.018, 0.105, 0.050), roughness=0.40, shine=0.7)
 TRACK = bt.paint("board_track", (0.032, 0.165, 0.082), roughness=0.45, shine=0.5)
 TEAL = bt.paint("cover_teal", (0.010, 0.170, 0.110), roughness=0.55, shine=0.5)
@@ -53,7 +54,6 @@ WIRE = bt.paint("wire_red", (0.30, 0.045, 0.025), roughness=0.6, shine=0.5)
 LABEL = bt.paint("label_white", (0.72, 0.72, 0.70), roughness=0.6)
 WARN = bt.paint("warning_yellow", (0.75, 0.42, 0.015), roughness=0.5)
 PRINT = bt.paint("board_print", (0.66, 0.58, 0.16), roughness=0.7)
-ORING = "rubber"
 fine = True                                 # set by `both` below
 
 
@@ -103,14 +103,18 @@ def arc(x, z, outer, inner, first, last, steps=14):
 # --- the stop disc: what goes into the tip. z = 0 is its lower end ----------------------------------------------
 
 def stop_disc():
+    """Without a tip one sees only its steel end: the sleeve reaches down over the O-ring. With a tip all of it is inside the tip."""
     long, wide, slim = v["stop disc length"], v["stop disc diameter"] / 2, v["stop disc lower diameter"] / 2
     seen = v["steel seen below the sleeve"]
-    neck = seen + 1.2                                       # the O-ring lies between the steel and the black part above it
-    steel = bt.revolve("disc", [(0, 0), (slim - 0.5, 0), (slim, 0.6), (slim, seen * 0.55), (wide, seen * 0.55 + 0.1), (wide, seen), (0, seen)], sides=14, material=STEEL)
-    hole = bt._object("bore", lambda b: b.faces.new([b.verts.new((1.1 * math.cos(-a), 1.1 * math.sin(-a), -0.1)) for a in (2 * math.pi * i / 8 for i in range(8))]), "dark_inside")
-    ring = bt.revolve("o-ring", [(wide - 0.6, neck - 1.2), (wide, neck - 1.0), (wide, neck - 0.1), (wide - 0.6, neck)], sides=14, material=ORING)
-    core = bt.cylinder("core", wide - 0.45, long - neck + 0.6, (0, 0, neck - 0.6), sides=10, material=BLACK)
-    return [steel, hole, ring, core]
+    steel = bt.revolve("disc", [(0, 0), (slim - 0.5, 0), (slim, 0.6), (slim, seen * 0.45), (wide, seen * 0.45 + 0.2), (wide, long), (0, long)], sides=14, material=STEEL)
+    hole = bt._object("bore", lambda b: b.faces.new([b.verts.new((1.1 * math.cos(-a), 1.1 * math.sin(-a), -0.1)) for a in (2 * math.pi * i / 8 for i in range(8))]), "dark_metal")
+    return [steel, hole]
+
+
+def sleeve_end():
+    """The lowest part of the sleeve. A tip pushes it up into the rest of it: see SleeveEnd in channels.py. z = 0 is its lower end."""
+    r = v["sleeve diameter"] / 2 - 0.02
+    return [bt.revolve("sleeve end", [(v["stop disc diameter"] / 2 + 0.02, 0), (r - 0.4, 0), (r, 0.4), (r, 8.5), (v["stop disc diameter"] / 2 + 0.02, 8.5)], sides=24, material=SLEEVE)]
 
 
 # --- what goes up and down ---------------------------------------------------------------------------------------
@@ -298,8 +302,8 @@ def carriage(place):
     m, y0 = v["y motor diameter"] / 2, FRONT + 6
     can = [(0, 0), (m - 2, 0), (m - 2, 4), (m - 0.6, 4), (m, 4.6), (m, 17), (m - 1.4, 18.6), (m - 3.2, 18.6), (m - 3.6, 17.8), (0, 17.8)] if fine else [(0, 0), (m, 3), (m, 17), (m - 1.4, 18.6), (0, 18.2)]
     pieces.append(bt.revolve("motor can", can, (mx, y0, mz), axis="y", sides=many, material=CAN))
-    if fine:
-        pieces += [bt.tube("groove", m - 5, m - 5.8, 0.1, (mx, y0 + 17.78, mz), axis="y", sides=many, material="dark_metal"), spot(mx, mz, 2.2, y0 + 18.1, "dark_metal", 12, back=True)]
+    for outer, inner, colour in ((m - 3.4, m - 9, HOLLOW), (m - 9, m - 9.9, STEEL), (m - 9.9, 4.4, HOLLOW), (4.4, 3.4, STEEL)) if fine else ((m - 3.4, 4.4, HOLLOW),):
+        pieces.append(bt.tube("ring in the can", outer, inner, 0.1, (mx, y0 + (17.95 if fine else 18.5), mz), axis="y", sides=many, material=colour))
     small = 4.6
     pieces.append(bt.cylinder("small pulley", small, 4.4, (mx, FRONT + 4.6, mz), axis="-y", sides=some, material=STEEL))
     # belt: two straight pieces that touch both wheels
@@ -336,9 +340,10 @@ def carriage(place):
                 if (i + k) % 2 == 0:
                     cx, cz = 32.5 + 4.7 * i, c0 + 18 + 7 * k
                     pieces.append(flat("raised", [(cx - 2.6, cz), (cx, cz - 2.0), (cx + 2.6, cz), (cx, cz + 2.0)], FRONT - 0.08, TEAL_DARK))
-    # the flat cable that rolls into the trough of the arm: up over its edge, and down into it
-    bow = [(88, 178), (97, 188), (112, 190), (130, 180), (144, 158), (150, 132), (151, 70)]
-    pieces.append(sheet("ribbon", bow + [(x + 0.8, z + 0.5) for x, z in reversed(bow)], (-6.5, 6.5), CABLE, 0))
+    # the flat cable that rolls into the trough of the arm: up over its edge, and down into it, in one round loop
+    steps = 14 if fine else 11
+    bow = [(118.5 - 31.5 * math.cos(math.pi * k / steps), 160 + 31 * math.sin(math.pi * k / steps)) for k in range(steps + 1)] + [(151, 120), (151, 70)]
+    pieces.append(sheet("ribbon", bow + [(118.5 + (x - 118.5) * 1.025, z + (0.8 if z > 160 else 0)) for x, z in reversed(bow)], (-6.5, 6.5), CABLE, 0))
     return pieces
 
 
@@ -361,7 +366,8 @@ def module_with_sleeve():
 
 
 CORNER = (-HALF, -HALF, 0)
-shown = {"disc": export("stop_disc", stop_disc(), HERE / "stop_disc.glb", origin=(-3.5, -3.5, 0))}
+shown = {"disc": export("stop_disc", stop_disc(), HERE / "stop_disc.glb", origin=(-3.5, -3.5, 0)),
+         "end": export("sleeve_end", sleeve_end(), HERE / "sleeve_end.glb", origin=CORNER)}
 for fine, name, make in ((True, "channel_{}", module_with_sleeve), (False, "channel_{}_plain", module_with_sleeve), (True, "carriage_{}", lambda: carriage(1)),
                          (False, "carriage_{}_plain_1", lambda: carriage(0)), (False, "carriage_{}_plain_2", lambda: carriage(1))):
     shape = make()
@@ -377,13 +383,14 @@ if "--render" in bt.arguments():
 
     def one(side, place, y, low):                            # place: "" for a front channel, "_plain_1" and "_plain_2" for the others
         return [bt.move(bt.copy(shown[f"channel_{side}{place[:6]}"]), (0, y, -low)), bt.move(bt.copy(shown["disc"]), (0, y, -low - 8)),
+                bt.move(bt.copy(shown["end"]), (0, y, -low - 8 + v["steel seen below the sleeve"])),
                 bt.move(bt.copy(shown[f"carriage_{side}{place}"]), (0, y, 0))]
 
     alone = one("right", "", 0, down)
     bt.render(out / "channel_front.png", (0, 4), alone, width=700, height=1000)
     row = [thing for k in range(8) for thing in one("left" if k % 2 else "right", "" if k > 5 else f"_plain_{1 + k // 2 % 2}", -9 * k, down)]
-    print("neighbours cut each other:", [(i, k) for i in range(0, 24, 3) for k in range(i + 3, 24, 3)
-                                         for a in (0, 2) for b in (0, 2) if bt.overlaps(row[i + a], row[k + b])])
-    print("module cuts its carriage at heights:", [low for low in range(-8, 228, 4) for part in [one("right", "", 0, low)] if bt.overlaps(part[0], part[2])])
+    print("neighbours cut each other:", [(i, k) for i in range(0, 32, 4) for k in range(i + 4, 32, 4)
+                                         for a in (0, 3) for b in (0, 3) if bt.overlaps(row[i + a], row[k + b])])
+    print("module cuts its carriage at heights:", [low for low in range(-8, 228, 4) for part in [one("right", "", 0, low)] if bt.overlaps(part[0], part[3])])
     bt.render(out / "row_front.png", (-24, 6), row, width=1100, height=1000)
     bt.render(out / "row_below.png", (8, -28), row, width=1100, height=1000, lens=35)

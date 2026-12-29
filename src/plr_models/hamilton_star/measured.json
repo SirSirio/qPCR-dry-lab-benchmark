@@ -1,14 +1,22 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "channel_right.glb": "a909021e5aa2341ab4ee0c1cb9d0cd7591505dc5433abdd50f554de5182b31d0",
-  "channel_right_plain.glb": "ce0f096ec956a1a982d039d405c5541ab90fb3587179e35cdaca8d592c43e793",
-  "channel_left.glb": "dae152884148b4e6d1b75cd8786c212c63eca70adaef98abd9149351352d11d8",
-  "carriage_right.glb": "37b1e82977e0af6d975c96d9e86a575b082b4333bfe62e128a74eb9f2bf894c4",
-  "carriage_right_plain_1.glb": "41905891cffeb40c0fabd32c285200fab7b1ee55fc321d4282d9d30745ceb003",
-  "stop_disc.glb": "8036e71e64f3a566910c3523d5a13d84ab951fb9a3142ba11dd5bd992e54c9d0",
-  "arm.glb": "abaca7f9905be342caa675ac44b876029203c5ada012ac9452c1e23c5ba6cd01",
-  "head96.glb": "0875237f8ab810acbbf5907e042fcadc5e02b8500ecb2bac4bde043d4ecaf76f"
+  "channel_right.glb": "c6c135d0630d5e1d10677038fd103f611f4b64850ae41452ec2379eb233170bf",
+  "channel_right_plain.glb": "a818018fd165cb041026d59b62d231456de102e9e65dde358b1fd9aeb4db38ac",
+  "channel_left.glb": "f0ec13c5fcc4f379b723fb37d9e5cc6244726bbca9efe80131befc2804d67095",
+  "carriage_right.glb": "2a23ca16a0d98c08274e2dfd30a8b5ba7e49b22439afbdcb159c42ce61daf054",
+  "carriage_right_plain_1.glb": "c2dad10d6dfdc7135380ae97444f89f1251168924b76e3fb9c01da1fd2868d07",
+  "stop_disc.glb": "f21233858ea0d1bde6a72303cf7731ec76a982dae621e886b3bd8eb6398543ad",
+  "arm.glb": "96305783dfbb34a344e9cbe7d95a40776db452f9af9167c9f9d7bfa15cb8339d",
+  "head96.glb": "12782fb3452cd747318837f2f299c62213679e8bafdb6c2ec221bacc69671f14",
+  "channel_left_plain.glb": "f8d65139ddd5bddeb1ae384b955bae9687e852563b75ddc77b8d546a8d5c5097",
+  "carriage_left.glb": "aefeaa355696422bb220b0e565fc7acda09c4f4f5f9c01950db172adf19f5722",
+  "carriage_left_plain_1.glb": "60313a47046856a61facbaa3af3ae204a5a7744ba0772e719fd9453f7ed27c36",
+  "carriage_left_plain_2.glb": "f7b2ad3b75ceedd1167dbe5f70502c91084f6b5db237cb916ab50e8478690382",
+  "carriage_right_plain_2.glb": "19ad29c8d40053e534e82e365cbecf82148f2791c8d280c56d8d1e1ad0fff930",
+  "sleeve_end.glb": "f29f1f76aa1e2aa001f9b0310716267076cd9a01074830c83dd04f5d2fdd263f",
+  "iswap_column.glb": "74a36507cd2b31d52b917a627aa9e5d6e0875c0bfed088811a25379cb7c51a3f",
+  "iswap_shaft.glb": "9bb4b0edcc18260c9bb04dd3d9c5b9ae38603b688d4f160e5eaf9f29d26a07b6"
  },
  "probes": [
   {
@@ -358,7 +366,7 @@
    "hit": [
     112.0,
     300.0,
-    83.99
+    84.0
    ]
   },
   {
@@ -415,6 +423,160 @@
     80.0,
     60.0,
     390.0
+   ]
+  },
+  {
+   "glb": "channel_left_plain.glb",
+   "from": [
+    -100,
+    -8.5,
+    200
+   ],
+   "towards": "x",
+   "hit": [
+    -60.5,
+    -8.5,
+    200.0
+   ]
+  },
+  {
+   "glb": "carriage_left.glb",
+   "from": [
+    -60,
+    7,
+    -20
+   ],
+   "towards": "z",
+   "hit": [
+    -60.0,
+    7.0,
+    81.99
+   ]
+  },
+  {
+   "glb": "carriage_left_plain_1.glb",
+   "from": [
+    -200,
+    3.7,
+    30
+   ],
+   "towards": "x",
+   "hit": [
+    -144.01,
+    3.7,
+    30.0
+   ]
+  },
+  {
+   "glb": "carriage_left_plain_2.glb",
+   "from": [
+    -200,
+    3.7,
+    60
+   ],
+   "towards": "x",
+   "hit": [
+    -144.0,
+    3.7,
+    60.0
+   ]
+  },
+  {
+   "glb": "carriage_right_plain_2.glb",
+   "from": [
+    200,
+    -3.7,
+    60
+   ],
+   "towards": "-x",
+   "hit": [
+    144.0,
+    -3.7,
+    60.0
+   ]
+  },
+  {
+   "glb": "sleeve_end.glb",
+   "from": [
+    -20,
+    0,
+    3
+   ],
+   "towards": "x",
+   "hit": [
+    -4.28,
+    0.0,
+    3.0
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    100,
+    400,
+    -3
+   ],
+   "towards": "y",
+   "hit": [
+    100.0,
+    680.39,
+    -3.0
+   ]
+  },
+  {
+   "glb": "arm.glb",
+   "from": [
+    100,
+    400,
+    -200
+   ],
+   "towards": "y",
+   "hit": [
+    100.0,
+    667.65,
+    -200.0
+   ]
+  },
+  {
+   "glb": "iswap_column.glb",
+   "from": [
+    10,
+    0,
+    -50
+   ],
+   "towards": "z",
+   "hit": [
+    10.0,
+    0.0,
+    -7.5
+   ]
+  },
+  {
+   "glb": "iswap_column.glb",
+   "from": [
+    0,
+    25,
+    600
+   ],
+   "towards": "-z",
+   "hit": [
+    0.0,
+    25.0,
+    417.0
+   ]
+  },
+  {
+   "glb": "iswap_shaft.glb",
+   "from": [
+    -40,
+    0,
+    100
+   ],
+   "towards": "x",
+   "hit": [
+    -10.01,
+    0.0,
+    100.0
    ]
   }
  ]

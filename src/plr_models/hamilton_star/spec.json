@@ -109,6 +109,33 @@
    ]
   },
   {
+   "name": "sleeve_end",
+   "glb": "sleeve_end.glb",
+   "at": [
+    -4.49,
+    -4.49,
+    0
+   ]
+  },
+  {
+   "name": "iswap_column",
+   "glb": "iswap_column.glb",
+   "at": [
+    -15.25,
+    -15.25,
+    0
+   ]
+  },
+  {
+   "name": "iswap_shaft",
+   "glb": "iswap_shaft.glb",
+   "at": [
+    -15.25,
+    -15.25,
+    0
+   ]
+  },
+  {
    "name": "arm",
    "glb": "arm.glb",
    "at": [
@@ -446,6 +473,127 @@
    ],
    "towards": "-z",
    "value": 390
+  },
+  {
+   "what": "module width, left, behind",
+   "glb": "channel_left_plain.glb",
+   "from": [
+    -100,
+    -8.5,
+    200
+   ],
+   "towards": "x",
+   "value": -60.5
+  },
+  {
+   "what": "plate bottom, left",
+   "glb": "carriage_left.glb",
+   "from": [
+    -60,
+    7,
+    -20
+   ],
+   "towards": "z",
+   "value": 82
+  },
+  {
+   "what": "bracket edge, left",
+   "glb": "carriage_left_plain_1.glb",
+   "from": [
+    -200,
+    3.7,
+    30
+   ],
+   "towards": "x",
+   "value": -144
+  },
+  {
+   "what": "bracket edge, left",
+   "glb": "carriage_left_plain_2.glb",
+   "from": [
+    -200,
+    3.7,
+    60
+   ],
+   "towards": "x",
+   "value": -144
+  },
+  {
+   "what": "bracket edge",
+   "glb": "carriage_right_plain_2.glb",
+   "from": [
+    200,
+    -3.7,
+    60
+   ],
+   "towards": "-x",
+   "value": 144
+  },
+  {
+   "what": "sleeve end, half",
+   "glb": "sleeve_end.glb",
+   "from": [
+    -20,
+    0,
+    3
+   ],
+   "towards": "x",
+   "value": -4.3
+  },
+  {
+   "what": "wall behind the deck, above",
+   "glb": "arm.glb",
+   "from": [
+    100,
+    400,
+    -3
+   ],
+   "towards": "y",
+   "value": 681
+  },
+  {
+   "what": "wall behind the deck, below",
+   "glb": "arm.glb",
+   "from": [
+    100,
+    400,
+    -200
+   ],
+   "towards": "y",
+   "value": 668
+  },
+  {
+   "what": "foot of the gripper's column",
+   "glb": "iswap_column.glb",
+   "from": [
+    10,
+    0,
+    -50
+   ],
+   "towards": "z",
+   "value": -7.5
+  },
+  {
+   "what": "top of the gripper's column",
+   "glb": "iswap_column.glb",
+   "from": [
+    0,
+    25,
+    600
+   ],
+   "towards": "-z",
+   "value": 417
+  },
+  {
+   "what": "shaft of the gripper, half",
+   "glb": "iswap_shaft.glb",
+   "from": [
+    -40,
+    0,
+    100
+   ],
+   "towards": "x",
+   "value": -10
   }
  ],
  "features": [
@@ -490,11 +638,11 @@
   },
   {
    "what": "steel seen below the sleeve",
-   "value": 5.0,
+   "value": 3.5,
    "unit": "mm",
-   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel): 0.25 of the width of the sleeve; https://www.youtube.com/watch?v=mkeYJrTReQo at 60 s: 0.4 to 0.55, seen from below. Without a tip",
    "label": "measured",
-   "uncertainty": 1.5
+   "uncertainty": 1.2
   },
   {
    "what": "channel pitch",
@@ -967,6 +1115,33 @@
    "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44 at 0:04; the housing is a little more than twice as high as wide. PyLabRobot's cookbook shows it as high as the channels",
    "label": "estimate",
    "uncertainty": 40
+  },
+  {
+   "what": "iswap head width",
+   "value": 30.5,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, iswap.py, ELBOW_DRIVE_DIAMETER",
+   "label": "code"
+  },
+  {
+   "what": "iswap column foot",
+   "value": [
+    -27.5,
+    27.5,
+    -7.5
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, iswap_column.glb and iswap_rotation_collar.glb (MIT), which PyLabRobot never draws: on the rails of its arm they touch nothing if the foot is over the axis of the gripper; x from, to, and its underside in the frame of the arm",
+   "label": "measured",
+   "uncertainty": 3
+  },
+  {
+   "what": "iswap column top",
+   "value": 417,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, iswap_column.glb and iswap_rotation_collar.glb (MIT), which PyLabRobot never draws: on the rails of its arm they touch nothing if the foot is over the axis of the gripper",
+   "label": "measured",
+   "uncertainty": 3
   }
  ],
  "motions": [
@@ -1004,14 +1179,14 @@
    "label": "code"
   }
  ],
- "solid_note": "Boxes in the frame of the part (see frames). A left channel and its carriage are the same, turned by half a turn: change the sign of x and y. With +4.49 in x and y they are pieces for Resource.solid_pieces, see src/plr_collisions/boxes.py",
+ "solid_note": "Boxes in the frame of the part (see frames). A left channel and its carriage are the same, turned by half a turn: change the sign of x and y. With +4.49 in x and y they are pieces for Resource.solid_pieces, see src/plr_collisions/boxes.py. Channel against channel: only the boxes of the frame channel. Carriage against carriage: no boxes, but 8.98 mm from axis to axis, because the motor of one stands in a hole of the next. Carriage against arm: never, it runs on it",
  "solid": [
   {
    "what": "arm, front plate",
    "frame": "arm",
    "box": [
     0,
-    -8,
+    -6,
     47,
     400.5,
     20,
@@ -1023,7 +1198,7 @@
    "frame": "arm",
    "box": [
     0,
-    -8,
+    -6,
     2,
     88,
     20,
@@ -1208,6 +1383,54 @@
     152,
     7,
     191
+   ]
+  },
+  {
+   "what": "gripper, foot of its column",
+   "frame": "iswap column",
+   "box": [
+    -27.5,
+    -14.5,
+    -7.5,
+    27.5,
+    14.5,
+    405
+   ]
+  },
+  {
+   "what": "gripper, bracket with motor",
+   "frame": "iswap column",
+   "box": [
+    -110,
+    -3,
+    0,
+    -27,
+    17,
+    82
+   ]
+  },
+  {
+   "what": "gripper, bearing and motor",
+   "frame": "iswap column",
+   "box": [
+    -88,
+    -9,
+    82,
+    -26,
+    15,
+    164
+   ]
+  },
+  {
+   "what": "gripper, back cover",
+   "frame": "iswap column",
+   "box": [
+    -110,
+    17.5,
+    128,
+    57,
+    32.5,
+    417
    ]
   },
   {

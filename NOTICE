@@ -26,7 +26,7 @@ hamilton_star_visualizer — MIT License
   - Reviewed for how a Hamilton STAR is shown in 3D; it informed the spec as a whole. No
     specific idea or code from it is identified in this project.
 
-The places of the bars, rails and troughs of the STARlet's arm in src/plr_models/hamilton_star/spec.json were measured in
+The places of the bars, rails and troughs of the STARlet's arm, and the sizes of the iSWAP's column, in src/plr_models/hamilton_star/spec.json were measured in
 PyLabRobot's model of it (MIT License); the shapes are our own.
 
 PyLabRobot itself (installed) is used under its MIT License. One thing is copied from it: the replies

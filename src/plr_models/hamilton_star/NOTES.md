@@ -6,7 +6,8 @@ improve(star)               # before or after star.setup(); also dresses carrier
 ```
 
 **Variant:** Microlab STARlet with the large arm (two rails), 8 channels of 1000 uL, CO-RE. All numbers with source, label and uncertainty: `spec.json`.
-Build: `blender --background --factory-startup --python src/plr_models/hamilton_star/build.py -- --render`, and the same with `build_arm.py`.
+Build: `blender --background --factory-startup --python src/plr_models/hamilton_star/build.py -- --render`, and the same with `build_arm.py`, which measures at its end.
+`common.check` is not for this folder: it wants a machine with one body and one box. The two test files here do its work.
 
 ## How a real channel is made
 
@@ -16,25 +17,34 @@ Build: `blender --background --factory-startup --python src/plr_models/hamilton_
   belt drive for up and down, the teal cover of the electronics. The motors of two neighbours lie in two places in turn; each reaches through a hole of the next bracket.
 - **Module** (up and down in the carriage): steel guide, circuit board, piston motor, squeezer motor with its lever, back cover, black column, and below
   it the **black sleeve**, 8.6 mm thick. Only the sleeve and the stop disc ever go into labware.
-- **Arm**: four hollow bars, the rails on them, a front plate of light grey aluminium, two sheet troughs into which the flat cables of the channels roll,
-  with blue lamps at their lower edge, and two long screws for the nuts of the channels. It moves with X, all in one piece. The plate at its back goes down behind the deck.
+- **Arm**: four hollow bars with half-moon clamps in their open ends, the rails on them, a front plate of light grey aluminium, two sheet troughs into which the flat cables of the
+  channels roll, with blue lamps at their lower edge, and two long screws for the nuts of the channels. It moves with X, all in one piece. The plate at its back, bare sheet in three
+  strips, goes down behind the deck.
+- **Gripper (iSWAP)**: a column on the left rails that goes only to the front and back; the round shaft with the arm comes down out of it.
 - **96-head**: it hangs on the two left bars. White housing, dark window, 96 stop discs.
-- **Stop disc**: steel with an O-ring. A tip slides over it by 8 mm until its collar meets the sleeve.
+- **Stop disc**: steel with an O-ring. A tip slides over it by 8 mm until its collar meets the sleeve, and pushes the end of the sleeve up. Without a tip the sleeve reaches
+  4.5 mm lower, and only 3.5 mm of bright steel are seen. (In the page the tip belongs to the channel only after the waiting below; until then the end of the sleeve covers its collar.)
 
 | Resource | Who makes it | File |
 |---|---|---|
 | `..._x_arm` | PyLabRobot | `arm.glb` |
 | `..._pipette_channel_N` | PyLabRobot; size, place, name and reference point unchanged | `channel_left.glb`, `channel_right.glb`; `_plain` for those behind |
 | `..._tip_mounting_shaft` of a channel | PyLabRobot; the tip hangs on it as before | `stop_disc.glb` |
+| `..._sleeve_end_N` | `improve`; its height says whether the shaft has a tip | `sleeve_end.glb` |
+| `..._iswap_head` | PyLabRobot | `iswap_shaft.glb` |
+| `..._iswap_column` | `improve`; its y is that of the gripper, its height is fixed | `iswap_column.glb` |
 | `..._head96` and its 96 shafts | PyLabRobot | `head96.glb` for all, the shafts draw nothing |
 | `..._channel_carriage_N` | `improve`; its y is always that of its channel, its height is fixed | `carriage_*.glb` |
 
-Only the front channel of each side is drawn with all its small things; those behind have the same form and colours with fewer corners. All together have 51,000
+Only the front channel of each side is drawn with all its small things; those behind have the same form and colours with fewer corners. All together have 56,000
 triangles (the first version: 270,000). What costs more is the number of orders for the graphics card: `one_paint.py` puts the colours into the corners of the shapes, so the moving parts
-need 75 instead of 337. In the page at 1600 x 1000, in frames per second (two runs each): 39 to 46, first version 24 to 33, PyLabRobot's own plain shapes 42 to 48. One file for all eight is not possible: a left one is a right one turned by half a turn, and PyLabRobot's channel must not be turned.
+need 74 instead of 337. In the page at 1600 x 1000, in frames per second (two runs each): 39 to 46, first version 24 to 33, PyLabRobot's own plain shapes 42 to 48. One file for all eight is not possible: a left one is a right one turned by half a turn, and PyLabRobot's channel must not be turned.
 
 **The grey things that hung in the picture** were PyLabRobot's plain boxes for the 96-head and its shafts. They belong there: PyLabRobot's simulated STARlet is a recorded real one with
-8 channels, a 96-head, the iSWAP and the autoload, and the case at the left makes room for the head. The two dark fingers behind the channels are the iSWAP, parked at the back; that is PyLabRobot's model.
+8 channels, a 96-head, the iSWAP and the autoload, and the case at the left makes room for the head. The two dark fingers behind the channels are the iSWAP, parked at the back; that is PyLabRobot's
+model. PyLabRobot draws nothing that holds it, so it floated. In its package lie two shapes that it never uses, `iswap_column.glb` and `iswap_rotation_collar.glb`: on the left rails
+they touch nothing, and the foot stands over the axis of the gripper. Ours has their sizes; only its bracket is less deep (17 instead of 45 mm to the back), because theirs would stand in the back
+plate when the gripper is parked.
 
 The page of the exercise lets the channels glide by sending places that PyLabRobot's model does not know. So `improve` adds to
 `Viewer3D._enqueue`, in the running program only: who hears of a channel hears of its carriage too.
@@ -63,10 +73,11 @@ column "PyLabRobot sends", and not with those of Hamilton's program Venus in the
 | Y | 300 mm/s, 900 mm/s2, good | 275 mm/s, level 4 = 926 mm/s2 | 300, 0.2 s | 275, 926 |
 | Z | 150 mm/s (150 to 200), 800 mm/s2 | 125 mm/s, 800 mm/s2 | 120, 0.2 s | 125, 800; a speed in the command counts more |
 | 8 channels in Y | 0.76 s longer than one; 4: 0.30, 7: 0.69 | | together | 0.110 s from start to start |
-| Tip on | 4.42 s beside the ways, the last mm with 11.5 mm/s | | 0 | `tip_on()`, `press=` |
-| Tip off | 5.01 s beside the ways | | 0 | `tip_off()` |
-| Aspirate | 1.88 s before it goes down, more with transport air | | 0 | `aspirate().before` |
-| Dispense | not worked out there | | 0 | 0.07 s, so rather too short |
+| Tip on | 4.42 s beside the ways, the last mm with 11.5 mm/s | | 0 | **1.2 s before, 2.5 s below**, `press=8` |
+| Tip off | 5.01 s beside the ways | | 0 | **1.2 s before, 2.8 s below** |
+| Aspirate | 1.88 s before it goes down, more with transport air | | 0 | **1.15 s before** |
+| Dispense | not worked out there | | 0 | **1.5 s before** |
+| 8 channels in Z, tips | | | together | 0.05 s from one to the next, the rear one first; liquid: together |
 | Flow, settling, mixing | the numbers of the command; 0.56 s more for each mixing cycle | in the command | in it | the same |
 | Out of the liquid | the numbers of the command | 10 mm with 2 mm/s: 5 s | in it | the same |
 
@@ -74,26 +85,34 @@ column "PyLabRobot sends", and not with those of Hamilton's program Venus in the
 public, only the table with the results, so nobody here has checked them again. Our arithmetic meets the published times of single ways: Y within 4 %, Z exactly,
 X within 0.05 s (that is 17 % of the difference between 1 and 10 mm). It cannot be compared with whole commands: their heights are not published.
 
+**The waiting times** (bold) are read in videos of real robots that PyLabRobot drives, picture by picture, +- 0.1 s: `rKV4foPhvEk` (a STAR, 4 tips) and `NN6ltrRj3bU` (another STAR, 3 tips).
+
+| | First video | Second video | Used |
+|---|---|---|---|
+| Tip on, below, after the last channel has arrived | 2.4 to 2.6 s | 2.5 s | 2.5 s; all come up together |
+| Tip off, below | 2.8 s | not seen | 2.8 s |
+| Up there, before the arm goes sideways | 0.72 (aspirate), 0.9 s (tip off) | not seen | the rest of `before` |
+| Sideways done, before it goes down | 0.43, 0.30 s | 0.35 s | 0.36 s |
+| The same place again | 1.5 s | 2.9 and 4.4 s, the script does more in between | 1.5 s |
+| Channels one after the other into tips | about 0.05 s each | about 0.3 s each | 0.05 s |
+
+How sure: the time in the tips is the same in two robots. The rest was seen once or twice. **With 8 tips** the stairs get longer: 0.35 s at 0.05 s each, 2.1 s at 0.3 s. The logs of Venus say 4.42 s for a whole
+pick-up with 8; ours takes 1.2 + 2.5 + 0.35 = 4.05 s. So 8 tips may take up to half a second more than we show. In liquid commands no stairs were seen, so there are none.
+
 **Not known**
 - That the channels start one by one is likely: it fits a held-out set of 4-channel moves much better than one fixed pause. It is not proven, and it was seen in aspirate and dispense and not in the
   command that PyLabRobot uses for Y. In which order is our choice: whoever goes ahead starts first, else a channel would run into its neighbour. `one_by_one=False` lets all start at once.
 - Whether the way down inside a tip command or an aspiration also takes the Z speed that PyLabRobot has written. For Y PyLabRobot says so; for Z we assume it.
-- When within a command the fixed times pass. We put them before the way down (aspirate) or at the bottom (tips).
 - A tip pick-up starts down when about 82 % of the way across is over. Left out: seen almost only on ways of 9 mm.
 
-**In the page of the exercise** (not our file). `_Stretch.play` becomes:
+**In the page of the exercise** (not our file): one call for each way, and one stay below.
 
 ```python
-moves = list(self.moves.values())
-way = motion.trip([a for _, a, _ in moves], [b for _, _, b in moves], speeds=[{"z": self.z_speed.get(id(part))} for part, _, _ in moves])
-async for gone in _Glide.time(way.seconds):
-    for (part, _, _), place in zip(moves, way.at(gone)):
-        _Glide.show(part, location=Coordinate(*place))
+stay = motion.tip_on()                                              # or tip_off(), aspirate(...), dispense(...)
+way = motion.trip(starts, ends, speeds=..., stay=stay, press=8, stairs=motion.TIPS)      # tip off: without press. Liquid: only stay
+...play way.seconds...                                              # what the robot waits above and over the place is in it
+...then stand still for stay.mix + stay.flow + stay.settle...       # not stay.seconds: `before` has passed already
 ```
-
-`SPEED`, `RAMP`, `_ramp`, `_seconds`, `_way_after` and `_walk` are then not needed. 8x goes by itself: `_Glide.time` counts the robot's seconds. For the waiting times put a `_Stay` with the
-seconds of `tip_on()` or `tip_off()` between down and up, and one with `aspirate(...).before` before the way into the liquid. Tried in a copy: the whole script takes 246 s of the
-robot instead of 205; the channels stay in order.
 
 ## Does the channel fit into the 60 mL trough?
 
@@ -123,10 +142,11 @@ PyLabRobot does leave out its plain boxes of the channels when they are small in
 - Never seen in a photo: the upper end of module and carriage (heights over about 290 mm), the upper wheel of the belt. They follow from the 234.7 mm of way.
 - Heights in the module are measured in video pictures with the hole distance of the steel guide as ruler (20 mm): +- 7 mm. The length of the sleeve is the
   least sure: 68 +- 6 mm. Ruler and thickness of the sleeve do not agree well (15 %), so the ruler may be wrong by that much.
-- Without a tip the real sleeve covers part of the stop disc, because it slides by about 3 mm when the O-ring is squeezed. Ours stands still, where it is with a tip.
-- The squeezer lever, the pulleys and the screws do not turn. The flat cables have their bow, but it does not roll.
+- How many lamps there are and how far apart: an estimate. The bracket of the gripper's column is simpler than the real one.
+- The squeezer lever, the pulleys and the screws do not turn. The flat cables have their bow, and go with their channel, but the bow does not roll.
 - The front plate has its outline from photos where they differ from PyLabRobot's model: that one goes down to 5 mm between the left trough and the cut-out, the photos show it open.
 - Not found in any photo, so not drawn: a cable chain, the belt for X, a cover over the arm. The top of the arm is open here.
+- The 96-head of a newer STAR is silver, with a silver frame. Ours follows the STARlet in `e1Eeyqae8v4`.
 - The housing of the 96-head: how high it is and where its window begins are estimates. It does not go up and down on a guide of its own.
 - Hamilton's film shows a newer STAR with a black arm of the same outline. Ours has the light grey of the STARlet in the auction video.
 
@@ -161,5 +181,5 @@ step. So the check sees the real way, with x and y at once and the channels one 
 ## Sources
 
 Photos of an opened channel in PyLabRobot's documentation (hardware, adjust-robot); videos: a STARlet from below (`e1Eeyqae8v4`), Hamilton's film of the STAR
-(`WHCCIbkrCGI`), the arm of a STARlet from the front (`NF3KeT5V-JA`); section drawing of the CO-RE coupling in the STAR brochure. PyLabRobot 1.0.0b1 (MIT): places of the rails, ranges, sizes of the tips. Nothing was copied from
+(`WHCCIbkrCGI`), the arm and its back plate from near (`mkeYJrTReQo`), the arm of a STARlet from the front (`NF3KeT5V-JA`); section drawing of the CO-RE coupling in the STAR brochure. PyLabRobot 1.0.0b1 (MIT): places of the rails, ranges, sizes of the tips. Nothing was copied from
 any 3D file; the outlines of the bars and troughs of the arm were measured in PyLabRobot's. No public 3D model of a channel with a clear licence was found; the pull requests with models leave the STAR out.
