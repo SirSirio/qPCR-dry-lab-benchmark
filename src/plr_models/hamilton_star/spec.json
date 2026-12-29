@@ -1,0 +1,577 @@
+{
+ "name": "hamilton_star",
+ "variant": "Microlab STARlet: large arm with two rails, 8 channels of 1000 uL (CO-RE)",
+ "frames": "Three frames, all in mm. CHANNEL: x and y from the axis of the tube (x to the side on which the channel hangs, -y to the side with the circuit board), z from the lower end of the black sleeve; the stop disc hangs 8 mm lower. CARRIAGE: the same x and y, z from the underside of the arm (deck height 334.7). ARM: as PyLabRobot's resource",
+ "arm": {
+  "axis_x": 223.0,
+  "side_of_even_channels": "right (x 304.64 in the arm), odd ones left (141.35)",
+  "source": "PyLabRobot 1.0.0b1, x_arm.py, large_arm_reference_from_left; order checked in https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44"
+ },
+ "features": [
+  {
+   "what": "sleeve diameter",
+   "value": 8.6,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58, https://www.epfl.ch/research/facilities/gene-expression-core-facility/wp-content/uploads/2018/08/Microlab-STAR-Brochure.pdf page 5, section drawing of the CO-RE coupling: 1.00 to 1.06 times the collar of the tip, which is 8.2 to 8.35 mm (PyLabRobot 1.0.0b1, hamilton_tip_300uL.glb and hamilton_tip_1000uL.glb (MIT)); two channels stand 8.98 mm apart, so it cannot be more",
+   "label": "measured",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "sleeve length",
+   "value": 68,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58: from its lower end up to the black fork, 7.7 to 8.7 times its diameter; 7.2 in a picture of the maker's 3D model in PyLabRobot's cookbook",
+   "label": "measured",
+   "uncertainty": 6
+  },
+  {
+   "what": "stop disc length",
+   "value": 8.0,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, resources/n_channel_pipettes.py SHAFT_LENGTH",
+   "label": "code"
+  },
+  {
+   "what": "stop disc diameter",
+   "value": 6.9,
+   "unit": "mm",
+   "source": "https://www.epfl.ch/research/facilities/gene-expression-core-facility/wp-content/uploads/2018/08/Microlab-STAR-Brochure.pdf page 5, section drawing of the CO-RE coupling: 0.75 of the sleeve; must go into the 6.95 mm bore of the tip (PyLabRobot 1.0.0b1, hamilton_tip_300uL.glb and hamilton_tip_1000uL.glb (MIT))",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "stop disc lower diameter",
+   "value": 5.9,
+   "unit": "mm",
+   "source": "https://www.epfl.ch/research/facilities/gene-expression-core-facility/wp-content/uploads/2018/08/Microlab-STAR-Brochure.pdf page 5, section drawing of the CO-RE coupling: 0.66 of the sleeve; must go into the 6.0 mm bore of the tip (PyLabRobot 1.0.0b1, hamilton_tip_300uL.glb and hamilton_tip_1000uL.glb (MIT))",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "steel seen below the sleeve",
+   "value": 5.0,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44",
+   "label": "measured",
+   "uncertainty": 1.5
+  },
+  {
+   "what": "channel pitch",
+   "value": 8.98,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet), answer to VY",
+   "label": "code"
+  },
+  {
+   "what": "guide centre from axis",
+   "value": 54,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 4
+  },
+  {
+   "what": "guide width",
+   "value": 9,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel): width to hole distance is 0.45",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "guide hole distance",
+   "value": 20,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel): against the 2.54 mm grid of the solder points beside it (25 mm would make them 3.2 mm)",
+   "label": "measured",
+   "uncertainty": 1
+  },
+  {
+   "what": "guide bottom",
+   "value": 83,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58, above the end of the sleeve; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 7
+  },
+  {
+   "what": "module bottom",
+   "value": 80,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58, above the end of the sleeve; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 7
+  },
+  {
+   "what": "module top",
+   "value": 396,
+   "unit": "mm",
+   "source": "The module hangs on a belt that runs between two wheels on the carriage, the lower one 147.5 mm over the underside of the arm (photo). For 234.7 mm of way the clamp must be at least 382 mm high; PyLabRobot's cookbook shows the whole arm about that high, and the hood of the machine leaves 480",
+   "label": "estimate",
+   "uncertainty": 30
+  },
+  {
+   "what": "belt wheel top",
+   "value": 414,
+   "unit": "mm",
+   "source": "The upper wheel of the belt, in the frame of the arm: it follows from the way of 234.7 mm. Not seen in any photo",
+   "label": "estimate",
+   "uncertainty": 30
+  },
+  {
+   "what": "module width",
+   "value": 60.5,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58, from the axis of the tube to the outer edge of the black cover; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 3
+  },
+  {
+   "what": "module depth",
+   "value": 17.7,
+   "unit": "mm",
+   "source": "Two channels on the same side stand 2 x 8.98 mm apart, so a module is thinner than that",
+   "label": "estimate",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "column width",
+   "value": 11.5,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), the black column above the tube",
+   "label": "measured",
+   "uncertainty": 2
+  },
+  {
+   "what": "column top",
+   "value": 246,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), above the end of the sleeve; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 12
+  },
+  {
+   "what": "board right edge from axis",
+   "value": 43.8,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 2
+  },
+  {
+   "what": "board bottom",
+   "value": 96,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 7
+  },
+  {
+   "what": "board top",
+   "value": 266,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel); ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 12
+  },
+  {
+   "what": "piston motor diameter",
+   "value": 16,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), a maxon motor; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 1
+  },
+  {
+   "what": "piston motor from axis",
+   "value": 17,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel); ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 2
+  },
+  {
+   "what": "piston motor bottom",
+   "value": 240,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel); ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 12
+  },
+  {
+   "what": "piston motor length",
+   "value": 52,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel): 3 times its diameter and the cap",
+   "label": "measured",
+   "uncertainty": 5
+  },
+  {
+   "what": "squeezer motor diameter",
+   "value": 13,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 0.7
+  },
+  {
+   "what": "squeezer motor from axis",
+   "value": 36.6,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 1.5
+  },
+  {
+   "what": "squeezer motor bottom",
+   "value": 89,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 7
+  },
+  {
+   "what": "squeezer motor length",
+   "value": 32,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=WHCCIbkrCGI (Hamilton, STAR at work) at 0:02, 0:04, 0:36, 0:58; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 2
+  },
+  {
+   "what": "rails of the arm from axis",
+   "value": 86.5,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm: rails at 136.5 and 309.5, axis at 223.0",
+   "label": "code"
+  },
+  {
+   "what": "height of the rails",
+   "value": [
+    91.5,
+    115.5
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm",
+   "label": "code"
+  },
+  {
+   "what": "plate bottom",
+   "value": 82,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44, in the frame of the arm; it covers the lower rail",
+   "label": "measured",
+   "uncertainty": 6
+  },
+  {
+   "what": "plate top",
+   "value": 138,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44",
+   "label": "measured",
+   "uncertainty": 10
+  },
+  {
+   "what": "plate lug top",
+   "value": 155,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44",
+   "label": "measured",
+   "uncertainty": 10
+  },
+  {
+   "what": "spindle from axis",
+   "value": 88,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 5
+  },
+  {
+   "what": "spindle height",
+   "value": 58,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44, in the frame of the arm; ruler: the holes of the steel guide are 20 mm apart (size 9 of the usual miniature guides; the solder points of the circuit board, 2.54 mm apart, agree)",
+   "label": "measured",
+   "uncertainty": 6
+  },
+  {
+   "what": "spindle diameter",
+   "value": 9,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel)",
+   "label": "measured",
+   "uncertainty": 1.5
+  },
+  {
+   "what": "spindle pulley diameter",
+   "value": 28,
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44",
+   "label": "measured",
+   "uncertainty": 3
+  },
+  {
+   "what": "y motor diameter",
+   "value": 36,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44",
+   "label": "measured",
+   "uncertainty": 4
+  },
+  {
+   "what": "y motor places",
+   "value": [
+    [
+     125,
+     51
+    ],
+    [
+     104,
+     19
+    ]
+   ],
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44: from channel to channel in turn; in the plate beside it is the hole for the motor of the neighbour",
+   "label": "measured",
+   "uncertainty": 5
+  },
+  {
+   "what": "bracket bottom",
+   "value": -2,
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44, in the frame of the arm",
+   "label": "measured",
+   "uncertainty": 5
+  },
+  {
+   "what": "bracket edges",
+   "value": [
+    76,
+    146
+   ],
+   "unit": "mm",
+   "source": "https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44; between the rails and the covers of the arm (PyLabRobot 1.0.0b1, hamilton_legacy_star_dual_rail_arm.glb (MIT), cut across at y = 350 mm)",
+   "label": "measured",
+   "uncertainty": 5
+  },
+  {
+   "what": "cover board height",
+   "value": [
+    155,
+    290
+   ],
+   "unit": "mm",
+   "source": "https://github.com/PyLabRobot/pylabrobot/tree/main/docs/user_guide/hamilton/star/hardware/img/adjust-robot (photos of an open channel), https://www.youtube.com/watch?v=e1Eeyqae8v4 (a used STARlet filmed from below) at 0:28 and 0:44 for the lower end; the upper end is a guess after a picture of the whole arm in PyLabRobot's cookbook",
+   "label": "estimate",
+   "uncertainty": 25
+  },
+  {
+   "what": "stop disc lowest",
+   "value": 99.98,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py z_range: the surface of the deck",
+   "label": "code"
+  },
+  {
+   "what": "stop disc highest",
+   "value": 334.7,
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet); PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py z_range",
+   "label": "code"
+  },
+  {
+   "what": "y range",
+   "value": [
+    6.0,
+    606.5
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet): left_arm_min_y_position, pip_maximal_y_position",
+   "label": "code"
+  },
+  {
+   "what": "x range",
+   "value": [
+    95.0,
+    800.2
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet): x_range of the arm",
+   "label": "code"
+  },
+  {
+   "what": "x speed",
+   "value": 600,
+   "unit": "mm/s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.1. Loose: between 450 and more",
+   "label": "measured",
+   "uncertainty": 150
+  },
+  {
+   "what": "x acceleration",
+   "value": 1297,
+   "unit": "mm/s2",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.1",
+   "label": "measured",
+   "uncertainty": 200
+  },
+  {
+   "what": "x jerk",
+   "value": 3210,
+   "unit": "mm/s3",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.1: the arm starts and stops softly",
+   "label": "measured",
+   "uncertainty": 300
+  },
+  {
+   "what": "y speed",
+   "value": 300,
+   "unit": "mm/s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.2. PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py: 275, and 277.81 for the firmware's own; at most 370.4",
+   "label": "measured",
+   "uncertainty": 25
+  },
+  {
+   "what": "y acceleration",
+   "value": 900,
+   "unit": "mm/s2",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.2. PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py: level 4 = 926, the firmware's own",
+   "label": "measured",
+   "uncertainty": 50
+  },
+  {
+   "what": "y delay from channel to channel",
+   "value": 0.118,
+   "unit": "s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.4: they do not start together. The amount is sure, the order not",
+   "label": "measured",
+   "uncertainty": 0.02
+  },
+  {
+   "what": "z speed",
+   "value": 150,
+   "unit": "mm/s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.4 (150 to 200). PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py: 125 when the caller names none; at most 160.9",
+   "label": "measured",
+   "uncertainty": 25
+  },
+  {
+   "what": "z acceleration",
+   "value": 800,
+   "unit": "mm/s2",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.4, and PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py",
+   "label": "measured",
+   "uncertainty": 50
+  },
+  {
+   "what": "tip press speed",
+   "value": 11.5,
+   "unit": "mm/s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.6: the last 8 to 10 mm into the tip",
+   "label": "measured",
+   "uncertainty": 1
+  },
+  {
+   "what": "tip pick-up time at the bottom",
+   "value": 4.36,
+   "unit": "s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.6",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "tip eject time at the bottom",
+   "value": 4.94,
+   "unit": "s",
+   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.6",
+   "label": "measured",
+   "uncertainty": 0.2
+  }
+ ],
+ "motions": [
+  {
+   "part": "arm",
+   "kind": "slide",
+   "axis": "x",
+   "from": 95.0,
+   "to": 800.2,
+   "unit": "mm",
+   "moves": "all channels together",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet)",
+   "label": "code"
+  },
+  {
+   "part": "carriage",
+   "kind": "slide",
+   "axis": "y",
+   "from": 6.0,
+   "to": 606.5,
+   "unit": "mm",
+   "moves": "one channel; its neighbours stay 8.98 mm away and in order",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet)",
+   "label": "code"
+  },
+  {
+   "part": "channel",
+   "kind": "slide",
+   "axis": "z",
+   "from": 334.7,
+   "to": 99.98,
+   "unit": "mm",
+   "moves": "one channel, in the bearing of its carriage; the height is the one of the stop disc over the deck's zero",
+   "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet)",
+   "label": "code"
+  }
+ ],
+ "solid": [
+  {
+   "what": "sleeve with stop disc",
+   "frame": "channel",
+   "box": [
+    -4.3,
+    -4.3,
+    -8,
+    4.3,
+    4.3,
+    80
+   ]
+  },
+  {
+   "what": "fork",
+   "frame": "channel",
+   "box": [
+    -4.4,
+    -4.4,
+    68,
+    19,
+    4.4,
+    71
+   ]
+  },
+  {
+   "what": "module",
+   "frame": "channel",
+   "box": [
+    6.4,
+    -8.9,
+    72,
+    65,
+    8.9,
+    396
+   ]
+  },
+  {
+   "what": "column",
+   "frame": "channel",
+   "box": [
+    -5.4,
+    -4.45,
+    80,
+    6.4,
+    4.45,
+    246
+   ]
+  }
+ ]
+}

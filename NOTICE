@@ -15,6 +15,10 @@ PyLabRobot pull request #1470 (collision checking) — MIT License
   - The "frame" rule: a container that holds things is solid only up to its lowest child.
   - Instruments get explicit solid boxes, as the frame rule misses their walls.
 
+PyLabRobot pull requests #1468 and #1470 (MOTION_PROFILES.md) — MIT License
+  - Speeds, accelerations and fixed times of a real STAR, fitted there to logged commands. The numbers stand in
+    src/plr_models/hamilton_star/spec.json and NOTES.md.
+
 steadyhand — Apache License 2.0
   - Collision checking from resource boxes, swept along each move (src/twin/collisions.py).
 
