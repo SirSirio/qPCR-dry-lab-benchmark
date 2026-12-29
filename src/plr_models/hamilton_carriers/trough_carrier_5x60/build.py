@@ -33,6 +33,7 @@ def d_shape(x, y, wide, long, corner, steps=20):
 
 # ---------------------------------------------------------------------------------------------------- the block
 block = bt.box("block", (WIDE, BLOCK, TALL - FOOT), (0, 0, FOOT), material=BLACK)
+s.upright_corners(block, WIDE, BLOCK, v["corner radius"])
 play = v["pocket play"]
 left, wide, long = v["trough left"] - play, v["trough width"] + 2 * play, v["trough length"] + 2 * play
 for y in v["pocket places"]:
@@ -45,39 +46,52 @@ recess = bt.plate("recess", (x1 - x0 + 2.4, 3.0, 60), (x0 - 1.2, -1.5, z1 + 1.2 
 bt.cut(block, recess)
 s.seat_of_the_barcode(block, v)
 bt.cut(block, *[bt.cylinder("hole", 1.0, 14, (MIDDLE, y, v["window bottom"] - 8), sides=14) for y in v["holes in the sill"]], inside=POCKET)
-bt.soften(block, 0.45, 2)
+s.round_edges(block, 0.6, 2, lambda p, way: abs(p.z - TALL) < 0.01)
+s.round_edges(block, 0.5, 2, lambda p, way: min(p.x, WIDE - p.x) < 0.01 and v["window bottom"] - 0.1 < p.z < v["window top"] + 0.1)
+s.round_edges(block, 0.4, 2, lambda p, way: p.y < 0.01 and x0 - 1.3 < p.x < x1 + 1.3 and p.z < z1 + 2)
 seats = [bt.extrude("seat", d_shape(left + 0.4, y - play + 0.4, wide - 0.8, long - 0.8, 1.6), v["seat"] - v["pocket bottom"] + 0.5,
                     (0, 0, v["pocket bottom"] - 0.5), edge=0.2, material=POCKET) for y in v["pocket places"]]
 
 # ---------------------------------------------------------------------------------------------------- the foot: it slides on the rails
 side = [(0.25, FOOT + 0.4), (0.25, FOOT - 0.4)] + s.rail_side(v, FOOT - 0.8)
-foot = bt.extrude("foot", side + [(WIDE - x, z) for x, z in side[::-1]], LONG, axis="y", material=RAIL)
-s.back_slope(foot, LONG)
-bt.cut(foot, bt.box("back step", (40, 20, 20), (-8, 492, 8.5), material=RAIL))
+foot = bt.extrude("foot", side + [(WIDE - x, z) for x, z in side[::-1]], BLOCK, axis="y", material=RAIL)
 bt.cut(foot, bt.box("slot", (6, 2, 14), (WIDE - 4.5, v["notch in the foot"], -1), material=RAIL))
 bt.soften(foot, 0.25, 1)
 
 # ---------------------------------------------------------------------------------------------------- the handle
 reach, tip, thick = v["handle reach"], v["handle tip height"], v["handle thickness"]
-outside = [(1.5, 71), (0.05, 70), (-0.6, 66.6), (-2.4, 63.8), (-5.2, 62.0), (-9.0, 61.1), (-13.0, 60.4), (-16.6, 59.0), (-19.8, 56.6),
-           (-22.3, 53.2), (-23.8, 49.2), (-reach, 45.0), (-reach, tip + 0.8), (-reach + 0.8, tip)]
-within = [(-reach + thick - 0.7, tip), (-reach + thick, tip + 0.7), (-reach + thick, 47.6), (-20.2, 51.2), (-18.2, 54.1), (-15.2, 56.2),
-          (-11.8, 57.0), (-8.3, 56.2), (-5.2, 54.3), (-2.6, 51.7), (-0.4, 48.6), (1.5, 47.2)]
+
+
+def smooth(points, pieces=4):
+    """A soft curve through all points (Catmull and Rom). Its first and last point only give the direction."""
+    found = []
+    for a, b, c, d in zip(points, points[1:], points[2:], points[3:]):
+        for k in range(pieces):
+            t = k / pieces
+            found.append(tuple(0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - u) * t * t + (3 * q - p - 3 * r + u) * t ** 3) for p, q, r, u in zip(a, b, c, d)))
+    return found + [points[-2]]
+
+
+outside = smooth([(0.3, 82), (0.3, 75), (0.0, 69.5), (-1.8, 64.6), (-6.2, 61.9), (-12.0, 60.6), (-17.6, 58.4), (-21.8, 54.0), (-24.0, 48.2), (-reach, 42.5), (-reach, tip + 1),
+                  (-reach, tip - 4)]) + [(-reach + 0.35, tip + 0.3), (-reach + 1.0, tip)]
+within = [(-reach + thick - 0.9, tip), (-reach + thick - 0.3, tip + 0.3)] + smooth(
+    [(-reach + thick, tip - 4), (-reach + thick, tip + 1), (-reach + thick, 45.0), (-20.4, 50.4), (-17.2, 54.7), (-12.2, 57.0), (-7.0, 56.0), (-3.2, 53.0), (-0.9, 49.6), (0.2, 47.9),
+     (1.5, 46.0)]) + [(3.0, 48.4), (3.0, 75.0)]
 handle = bt.extrude("handle", (outside + within)[::-1], WIDE, axis="x", material=BLACK)
 for corner in handle.data.vertices:                         # it gets narrower towards its tip
     way = max(0.0, min(1.0, (-corner.co.y - 7.0) / 16.0))
     way = way * way * (3 - 2 * way)
     corner.co.x = MIDDLE + (corner.co.x - MIDDLE) * (1 - way * (1 - v["handle tip width"] / WIDE))
-bt.soften(handle, 0.5, 2, angle=50)
+bt.soften(handle, 0.6, 3, angle=60)
 
 # ---------------------------------------------------------------------------------------------------- labels
 front = 1.5                                                 # the bottom of the recess for the label
 label = [bt.panel("label", x1 - x0, z1 - z0, ((x0 + x1) / 2, front, (z0 + z1) / 2), "-y", thick=0.25, corner=4, edge=0.05, material=LABEL),
-         bt.text("RGT_CAR5X60", 2.6, (x0 + 9.4, front - 0.25, (z0 + z1) / 2), "-y", up="-x", thick=0.06, material=INK),
-         bt.text("53646-01", 2.2, (x0 + 4.6, front - 0.25, (z0 + z1) / 2), "-y", up="-x", thick=0.06, material=INK)]
+         bt.text("RGT_CAR5X60", 2.5, (x0 + 9.4, front - 0.25, (z0 + z1) / 2), "-y", up="-x", thick=0.06, material=INK, **s.LETTERS),
+         bt.text("53646-01", 2.4, (x0 + 4.4, front - 0.25, (z0 + z1) / 2), "-y", up="-x", thick=0.06, material=INK, **s.LETTERS)]
 a, c, b, d = v["side label"]
 label += [bt.panel("side label", b - a, d - c, (WIDE, (a + b) / 2, (c + d) / 2), "x", thick=0.25, corner=1.5, edge=0.05, material=LABEL),
-          bt.text("P/N 53646-01", 2.0, (WIDE + 0.0, (a + b) / 2 + 0.2, (c + d) / 2), "x", up="-y", thick=0.3, material=INK)]
+          bt.text("P/N 53646-01", 2.1, (WIDE + 0.24, (a + b) / 2 + 0.1, (c + d) / 2), "x", up="-y", thick=0.1, material=INK, font="Inter.woff2", bold=0.1)]
 
 back = s.back_end(v, "RGT_CAR5X60")
 
