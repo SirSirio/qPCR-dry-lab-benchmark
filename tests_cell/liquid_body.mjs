@@ -1,5 +1,5 @@
 // Run by test_hamilton_carriers.py in a folder with our level.js and the numbers of a vessel (shape.js): the drawn body of some volumes.
-import { bodyOf, heightOf } from "./level.js";
+import { bodyOf, heightOf, skinOf } from "./level.js";
 import { shape, volumes } from "./shape.js";
 
 /** The room inside the triangles, and whether they are a closed skin that looks outwards. */
@@ -13,4 +13,5 @@ function measure(points) {
   }
   return { room, top };
 }
-console.log(JSON.stringify(volumes.map((volume) => ({ ...measure(bodyOf(shape, volume)), height: heightOf(shape, volume) }))));
+console.log(JSON.stringify(volumes.map((volume) => ({ ...measure(bodyOf(shape, volume)), height: heightOf(shape, volume), numbers: bodyOf(shape, volume).length, skin: Math.max(...skinOf(shape, volume)
+  .filter((_, i) => i % 3 === 2)) }))));

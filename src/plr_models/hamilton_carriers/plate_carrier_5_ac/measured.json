@@ -1,0 +1,517 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "carrier.glb": "37e568ba6dc70af5b72100816f7d2cff7801e06d402f7d8360136c038eb337c4"
+ },
+ "probes": [
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    50.0,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    50.0,
+    86.16
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    146.0,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    146.0,
+    86.16
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    242.0,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    242.0,
+    86.16
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    338.0,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    338.0,
+    86.16
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    434.0,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    434.0,
+    86.16
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    50,
+    14.2,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    50.0,
+    14.2,
+    79.09
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    3,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    3.0,
+    75.91
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    1.0,
+    20,
+    120
+   ],
+   "towards": "-z",
+   "hit": [
+    1.0,
+    20.0,
+    95.51
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    18.5,
+    50,
+    92
+   ],
+   "towards": "-y",
+   "hit": [
+    18.5,
+    6.89,
+    92.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    18.5,
+    50,
+    92
+   ],
+   "towards": "y",
+   "hit": [
+    18.5,
+    97.1,
+    92.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    26,
+    92
+   ],
+   "towards": "-x",
+   "hit": [
+    1.91,
+    26.0,
+    92.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    5,
+    40
+   ],
+   "towards": "-x",
+   "hit": [
+    22.89,
+    5.0,
+    40.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    5,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    5.0,
+    20.51
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    100,
+    16
+   ],
+   "towards": "-y",
+   "hit": [
+    67.0,
+    14.51,
+    16.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    100,
+    30
+   ],
+   "towards": "z",
+   "hit": [
+    67.0,
+    100.0,
+    60.0
+   ]
+  }
+ ],
+ "solid": [
+  {
+   "what": "left rail and wall",
+   "filled": 0.97
+  },
+  {
+   "what": "left foot",
+   "filled": 0.89
+  },
+  {
+   "what": "left rail",
+   "filled": 0.86
+  },
+  {
+   "what": "right rail",
+   "filled": 0.86
+  },
+  {
+   "what": "right foot",
+   "filled": 0.92
+  },
+  {
+   "what": "right wall",
+   "filled": 0.94
+  },
+  {
+   "what": "front sill",
+   "filled": 1.0
+  },
+  {
+   "what": "back sill",
+   "filled": 1.0
+  },
+  {
+   "what": "front, left of the opening",
+   "filled": 1.0
+  },
+  {
+   "what": "front, right of the opening",
+   "filled": 1.0
+  },
+  {
+   "what": "back, left of the opening",
+   "filled": 1.0
+  },
+  {
+   "what": "back, right of the opening",
+   "filled": 1.0
+  },
+  {
+   "what": "barcode and catch",
+   "filled": 0.44
+  },
+  {
+   "what": "upper block",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 0",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 0",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 0",
+   "filled": 0.98
+  },
+  {
+   "what": "pedestal 0",
+   "filled": 1.0
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 0",
+   "filled": 0.56
+  },
+  {
+   "what": "ledge 1",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 1",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 1",
+   "filled": 0.98
+  },
+  {
+   "what": "pedestal 1",
+   "filled": 1.0
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 1",
+   "filled": 0.56
+  },
+  {
+   "what": "ledge 2",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 2",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 2",
+   "filled": 0.98
+  },
+  {
+   "what": "pedestal 2",
+   "filled": 1.0
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 2",
+   "filled": 0.56
+  },
+  {
+   "what": "ledge 3",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 3",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 3",
+   "filled": 0.98
+  },
+  {
+   "what": "pedestal 3",
+   "filled": 1.0
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 3",
+   "filled": 0.56
+  },
+  {
+   "what": "ledge 4",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 4",
+   "filled": 1.0
+  },
+  {
+   "what": "ledge 4",
+   "filled": 0.98
+  },
+  {
+   "what": "pedestal 4",
+   "filled": 1.0
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.56
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.58
+  },
+  {
+   "what": "clamp 4",
+   "filled": 0.56
+  }
+ ],
+ "bare": 2.64
+}

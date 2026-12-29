@@ -3,8 +3,10 @@
 // The viewer itself draws a vessel as a full box in a colour that says how much is in it. That box hides the model of the vessel and shows no
 // level. Here the box is left out for every model that has `mesh.whole`, and with `mesh.liquid` the liquid stands inside the walls (../dress.py).
 // The volume is what the viewer gets with every message, also in the middle of a draught. No file of PyLabRobot is changed.
+//
+// All vessels of one kind are one thing to draw, so a plate with 96 wells costs as much as one trough. Only what has changed is worked out again.
 
-import { bodyOf } from "./level.js";
+import { bodyOf, heightOf, lengthOf, skinLengthOf, skinOf } from "./level.js";
 
 while (!window.plrViewer) await new Promise((done) => setTimeout(done, 5)); // the page first finds out how it can draw
 const THREE = await import("three");
@@ -14,19 +16,66 @@ const drawn = await import("/drawn.js");
 const scene = await import("/world.js");
 
 const WATER = 0x5a8ea6; // a buffer has no colour; this pale blue is only there so that one sees it
-const material = new THREE.MeshStandardMaterial({ color: WATER, roughness: 0.08, metalness: 0, flatShading: true });
-let bodies = new Map(); // name of the vessel -> its liquid
+const LIQUID = new THREE.MeshStandardMaterial({ color: WATER, roughness: 0.08, metalness: 0, flatShading: true });
+const THROUGH_THE_WALL = new THREE.MeshStandardMaterial({ color: WATER, roughness: 0.35, metalness: 0, flatShading: true, transparent: true, opacity: 0.34, depthWrite: false });
+THROUGH_THE_WALL.polygonOffset = true;
+THROUGH_THE_WALL.polygonOffsetFactor = THROUGH_THE_WALL.polygonOffsetUnits = -2;
+const corner = new THREE.Vector3();
+let kinds = new Map(); // names of the vessels that are drawn together -> what is drawn
 
-function bodyFor(name) {
-  if (!bodies.has(name)) {
-    const body = new THREE.Mesh(new THREE.BufferGeometry(), material);
-    body.matrixAutoUpdate = false;
-    body.frustumCulled = false; // its size changes all the time
-    body.userData.liquidOf = name;
-    view.add(body);
-    bodies.set(name, body);
-  }
-  return bodies.get(name);
+/** One mesh with room for `count` pieces of `size` numbers each. */
+function many(material, count, size, order) {
+  const shape = new THREE.BufferGeometry();
+  for (const name of ["position", "normal"]) shape.setAttribute(name, new THREE.BufferAttribute(new Float32Array(count * size), 3));
+  const mesh = new THREE.Mesh(shape, material);
+  mesh.frustumCulled = false; // its size changes all the time
+  mesh.matrixAutoUpdate = false;
+  mesh.renderOrder = order;
+  view.add(mesh);
+  return {
+    mesh,
+    put(slot, points, matrix) {
+      const { array } = shape.attributes.position;
+      for (let i = 0; i < size; i += 3) corner.fromArray(points, i).applyMatrix4(matrix).toArray(array, slot * size + i);
+      shape.attributes.position.needsUpdate = true;
+    },
+    leave() {
+      view.remove(mesh);
+      shape.dispose();
+    },
+  };
+}
+
+function makeKind(shape, names) {
+  const body = many(LIQUID, names.length, lengthOf(shape), 0);
+  const skin = shape.skin ? many(THROUGH_THE_WALL, names.length, skinLengthOf(shape), 3) : null;
+  const seen = names.map(() => ({ volume: null, matrix: new THREE.Matrix4() }));
+  return {
+    names,
+    shape,
+    seen,
+    follow(entry) {
+      let any = false;
+      entry.instances.forEach((index, slot) => {
+        const there = entry.modelDrawn && entry.detailVisible !== false && drawn.isVisible(index);
+        const volume = there ? (drawn.stateOf.get(index)?.volume ?? 0) : 0;
+        const matrix = scene.world.matrices[index];
+        any ||= volume > 0;
+        const last = seen[slot];
+        if (last.volume === volume && last.matrix.equals(matrix)) return;
+        last.volume = volume;
+        last.matrix.copy(matrix);
+        body.put(slot, bodyOf(shape, volume), matrix);
+        skin?.put(slot, skinOf(shape, volume), matrix);
+      });
+      body.mesh.visible = any;
+      if (skin) skin.mesh.visible = any;
+    },
+    leave() {
+      body.leave();
+      skin?.leave();
+    },
+  };
 }
 
 function draw() {
@@ -36,35 +85,24 @@ function draw() {
   for (const entry of drawn.meshes) {
     const mesh = world.models[entry.modelIndex]?.mesh;
     if (mesh?.whole) for (const part of [...entry.overlays, entry.edges]) if (part) part.visible = false; // the full box, the coloured floor of a carrier, lines
-    const shape = mesh?.liquid;
-    if (!shape) continue;
-    for (const index of entry.instances) {
-      const name = world.names[index];
-      const body = bodyFor(name);
-      here.add(name);
-      const volume = drawn.stateOf.get(index)?.volume ?? 0;
-      if (body.userData.volume !== volume) {
-        body.userData.volume = volume;
-        body.geometry.dispose();
-        body.geometry = new THREE.BufferGeometry();
-        body.geometry.setAttribute("position", new THREE.BufferAttribute(bodyOf(shape, volume), 3));
-        body.geometry.computeVertexNormals();
-      }
-      body.visible = volume > 0 && entry.modelDrawn && !entry.standsIn && drawn.isVisible(index);
-      if (!body.matrix.equals(world.matrices[index])) {
-        body.matrix.copy(world.matrices[index]);
-        body.matrixWorldNeedsUpdate = true;
-      }
-    }
+    if (!mesh?.liquid) continue;
+    if (entry.modelDrawn) entry.mesh.material.visible = false; // for a small thing, such as a well seen from afar, the viewer takes out its box again
+    const names = entry.instances.map((index) => world.names[index]);
+    const key = `${mesh.url}\n${names.join("\n")}`;
+    here.add(key);
+    if (!kinds.has(key)) kinds.set(key, makeKind(mesh.liquid, names));
+    kinds.get(key).follow(entry);
   }
-  for (const [name, body] of bodies)
-    if (!here.has(name)) {
-      view.remove(body);
-      body.geometry.dispose();
-      bodies.delete(name);
+  for (const [key, kind] of kinds)
+    if (!here.has(key)) {
+      kind.leave();
+      kinds.delete(key);
     }
 }
 
 frames.beforeDraw(draw);
 frames.invalidate();
-window.plrLiquid = { bodies: () => bodies }; // for tests
+/** For tests and for other scripts: what stands in each vessel in the picture. `level`: mm above the lowest point of its inside. */
+window.plrLiquid = {
+  levels: () => Object.fromEntries([...kinds.values()].flatMap(({ names, shape, seen }) => names.map((name, k) => [name, { volume: seen[k].volume, level: heightOf(shape, seen[k].volume) }]))),
+};

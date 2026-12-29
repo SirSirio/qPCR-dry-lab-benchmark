@@ -13,8 +13,8 @@ import bmesh
 import bpy
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "common"))
-import blender_tools as bt
+sys.path.insert(0, str(HERE.parent))
+from shapes import bt, compare_solid
 
 loader = importlib.util.spec_from_file_location("inside", HERE.parent / "inside.py")     # without the package, which needs PyLabRobot
 inside = importlib.util.module_from_spec(loader)
@@ -26,8 +26,9 @@ FLOOR, MIDDLE = v["cavity floor"], WIDE / 2
 SKIN = 1.0                  # the floor of the v is so thick; at its lowest line there is less, as PyLabRobot has it
 
 bt.start()
-# Natural polypropylene: milky, one sees a liquid through it as a shadow. Over 0.5 the viewer does not take it for window glass.
-PP = bt.paint("natural_pp", (0.70, 0.75, 0.785), roughness=0.3, opacity=0.8)
+# Natural polypropylene: milky. What lies behind it is hardly seen, only the liquid where it touches the wall: that shade is drawn by
+# ../static/hamilton_liquid.js. (Over 0.5 the viewer does not take it for window glass.)
+PP = bt.paint("natural_pp", (0.70, 0.745, 0.775), roughness=0.36, opacity=0.93)
 bt.material(PP).use_backface_culling = True         # one skin for each side of a wall is enough
 
 
@@ -107,6 +108,7 @@ for y, z, deep, high in ((13.5, at, 6.5, 0.7), (22.0, at, 4.5, 0.7), (28.0, at, 
 
 trough = bt.export("trough", [shell], HERE / "trough.glb")
 bt.measure(HERE)
+compare_solid(HERE, trough)
 
 if "--render" in bt.arguments():
     bt.render(HERE / "preview" / "corner.png", (52, 38), [trough], lens=85)
