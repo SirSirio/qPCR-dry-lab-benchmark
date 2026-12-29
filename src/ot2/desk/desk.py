@@ -200,7 +200,8 @@ class Desk:
         over = told["state"] != run.state and told["state"] in OVER
         if over:
             run.ended = clock_now()                         # first, so that nobody sees an end without its time
-        for name in ("text", "viewer", "step", "seconds_left", "gel", "done", "unsure", "details", "slot", "state"):      # the state last: it says that the rest is there
+        # the state comes last: it says that the rest is there
+        for name in ("text", "viewer", "step", "seconds_left", "gel", "done", "unsure", "details", "slot", "state"):
             setattr(run, name, told[name])
         if over:
             self.say(run.text)

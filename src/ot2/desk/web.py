@@ -26,14 +26,15 @@ from .desk import Desk, Refused, as_words
 PAGE = pathlib.Path(__file__).parent / "page"
 OWN_NAMES = {"127.0.0.1", "localhost"}
 LONGEST_ORDER, READ_AT_MOST = 10_000, 65_536            # bytes
+# Not from Windows: its list sometimes says text/plain for a script, and then a browser refuses modules
 KINDS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml",
-         ".png": "image/png", ".woff2": "font/woff2"}                        # not from Windows: its list sometimes says text/plain, and then a browser refuses modules
+         ".png": "image/png", ".woff2": "font/woff2"}
 NO_KEY = "This page needs its whole address, with the key at its end, as it stands in the terminal."
 
 
 class Web:
-    """`url` is known at once, and `serve` begins to answer: so the desk can tell its robots the address before it stands. `before`: the address of the
-    last time. With the same one, a page that is still open finds the new program. If somebody else has the port now, it gets another one."""
+    """`url` is known at once, and `serve` begins to answer: so the desk can tell its robots the address before it stands. `before`: the address of
+    the last time. With the same one, a page that is still open finds the new program. If somebody else has the port now, it gets another one."""
 
     def __init__(self, page: pathlib.Path = PAGE, before: str = ""):
         self.page, self.desk = page, None

@@ -4,6 +4,7 @@ import asyncio
 
 import pytest
 
+from src.ot2.gels.for_page import short
 from src.ot2.gels.in_lab import Gels
 from src.ot2.gels.plan import Choices
 from src.ot2.gels.table import wells_of
@@ -22,7 +23,7 @@ def try_out(choices, tips=None):
     assert done.lab.watch.checks > 20
     for said in done.findings:                                  # what is left: tips on the floor of their own tube, as deep as the calibration has it
         assert {(touch.family, touch.how) for touch in said["touches"]} == {("the tip on nozzle", "floor")}, said["text"]
-    assert [step.text for step in done.steps[1:]] == [step.text for step in plan.steps]
+    assert [step.text for step in done.steps[1:]] == [short(step) for step in plan.steps]
     assert done.seconds == pytest.approx(plan.seconds, rel=0.05)
     return done, plan
 

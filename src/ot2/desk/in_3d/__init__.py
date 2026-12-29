@@ -13,10 +13,11 @@ from ..loaded import in_the_gels
 HERE = pathlib.Path(__file__).parent
 PAGE = HERE.parent / "page"
 WORDS = {"home": "New gel run", "home_done": "To the gel map", "time_label": "Robot time", "light": "Done",
-         "leave_text": "The robot stops where it is, and this run cannot go on later. The gel stays half loaded, and the tips that were taken count as used.",
+         "leave_text": "The robot stops where it is, and this run cannot go on later. The gel stays half loaded, and the tips that were taken "
+                       "count as used.",
          "leave_early": "Nothing is in the gel yet. The run cannot go on later.",
          "hint_end": "Going back is not possible. \u201cNew gel run\u201d stops this run.",
-         "gone": "This run is over. The page of the gel run can start a new one.",
+         "gone": "This run is over. If the whole program has ended, start it again before you press \u201cNew gel run\u201d.",
          "list_title": "The robot has tried the run out once, without waiting, before it began."}
 
 

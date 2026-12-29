@@ -22,7 +22,7 @@ PAGE_COLOURS = pathlib.Path(__file__).parents[1] / "desk" / "page" / "picture.cs
 
 
 def page_colours() -> dict[str, tuple[float, float, float]]:
-    """The colours of the page that prepares the run: s1 to s6 for the strips, buffer, ladder_1, ladder_2. There is one place where they are chosen."""
+    """The colours of the page that prepares the run: s1 to s6 for the strips, buffer, ladder_1, ladder_2."""
     block = PAGE_COLOURS.read_text(encoding="utf-8").split(":root", 1)[1].split("}", 1)[0]
     found = dict(re.findall(r"--(s[1-6]|buffer|ladder_[12]):\s*(#[0-9a-fA-F]{6})\b", block))
     return {name: tuple(int(value[k:k + 2], 16) / 255 for k in (1, 3, 5)) for name, value in found.items()}
@@ -151,8 +151,8 @@ class Gels(Gel):
     def what_is(self, name: str) -> str:
         if re.fullmatch(r"gel\d", name):
             return "Agarose gel with two lines of 24 wells, number 1 at the front, and behind each line a well for a ladder."
-        ring = " The ring around it is a mark of ours, with the colour of the page." if self.mark(name) and re.match(r"PCR_strip|eppendorf", name) else ""
-        return super().what_is(name) + ring
+        ring = " The ring around it is a mark of ours, with the colour of the page."
+        return super().what_is(name) + ring * bool(re.match(r"PCR_strip|eppendorf", name))
 
     # ---- the run
 

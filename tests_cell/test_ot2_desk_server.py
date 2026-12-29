@@ -18,8 +18,8 @@ class Paper:
 
     def __init__(self, name: str):
         self.name, self.log, self.is_old, self.ended, self.asked = name, "a log", False, False, []
-        self.says = {"state": "none", "text": "", "viewer": None, "step": 0, "seconds_left": None, "gel": None, "done": 0, "unsure": None, "details": None,
-                     "slot": None}
+        self.says = {"state": "none", "text": "", "viewer": None, "step": 0, "seconds_left": None, "gel": None, "done": 0,
+                     "unsure": None, "details": None, "slot": None}
 
     def ask(self, op: str, **more) -> dict:
         self.asked.append((op, more))

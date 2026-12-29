@@ -136,7 +136,8 @@ def test_a_run_that_is_left_in_the_middle(program):
         pass                                                        # its process may be gone before the answer
     run = program.ask("run.json")
     assert run["state"] == "stopped" and "stopped in step 1" in run["text"], "who comes back sees it at once"
-    assert run["gel"]["text"] == "" and (run["done"], run["unsure"]) == (0, 1) and run["simulated"] and run["plan"]["choices"]["strips"] == 2 and run["ended"]
+    assert run["gel"]["text"] == "" and (run["done"], run["unsure"]) == (0, 1) and run["simulated"]
+    assert run["plan"]["choices"]["strips"] == 2 and run["ended"]
     assert program.tips().gone(11) == ["H12"] and program.tips().gone(10) == []
     assert program.start(strips=2)
 

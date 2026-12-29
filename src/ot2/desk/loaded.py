@@ -6,8 +6,8 @@ FULL = 0.1          # uL: so much may be missing, and a well still counts as ful
 def in_the_gels(lab, plan) -> dict:
     """{"sure": {"wells": [[gel, line, well], ...], "ladders": [[gel, line], ...]}, "unsure": {the same}, "text": plain words, or ""}
 
-    `lab`: the 3D lab, which knows what is really there. Sure is what has all that the plan gives it. Not sure is the rest of the step that runs, or in
-    which the robot was stopped: some of it may be in the tips, on the way, or in the well."""
+    `lab`: the 3D lab, which knows what is really there. Sure is what has all that the plan gives it. Not sure is the rest of the step that runs,
+    or in which the robot was stopped: some of it may be in the tips, on the way, or in the well."""
     volume = {place: lab.world.vessels[name].volume for place, name in lab.protocol.wells.items() if name in lab.world.vessels}
     steps = lab.steps.all[1:]                               # the first one of the lab only switches the robot on
     sure, unsure = _nothing(), _nothing()
