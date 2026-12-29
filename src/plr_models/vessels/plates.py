@@ -68,9 +68,10 @@ def inside_of(vessel: Resource):
 
 
 def solid_of(plate: Plate) -> list:
-    """What of a plate one can bump into from outside: [{"what", "box": [x0, y0, z0, x1, y1, z1]}] in mm, in the frame of PyLabRobot's plate.
+    """What of a plate one can bump into: [{"what", "box": [x0, y0, z0, x1, y1, z1]}] in mm, in the frame of PyLabRobot's plate.
 
-    The wells are holes in it: their walls are in `inside_of(well)`. Empty for a plate that we do not know."""
+    Boxes only: a round well is a square hole as wide as its rim, from its floor up. Its true walls are in `inside_of(well)`. Empty for a
+    plate that we do not know."""
     if plate.model not in FOLDERS:
         return []
     return json.loads((HERE / FOLDERS[plate.model] / "spec.json").read_text(encoding="utf-8"))["solid"]

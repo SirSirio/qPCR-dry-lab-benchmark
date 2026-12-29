@@ -83,8 +83,8 @@ def robot_height(vessel: Resource, liquid_height: float) -> float:
     """PyLabRobot's `liquid_height` counts from the floor that it believes in. This is the height above the real lowest point."""
     try:
         believed = vessel.material_z_thickness or 0.0
-    except NotImplementedError:                             # some plates have no such number: then PyLabRobot counts from the bottom of its box
-        believed = 0.0
+    except NotImplementedError:                             # PyLabRobot does not know its floor, and its robot refuses such a well
+        raise ValueError(f"PyLabRobot does not know the floor of {vessel.name!r}, so it has no height there") from None
     return liquid_height + believed - _known(vessel).floor
 
 

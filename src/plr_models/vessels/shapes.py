@@ -38,9 +38,6 @@ class Cone:
     def room(self, height: float, x: float, y: float) -> float:
         return self.radius(height) - math.hypot(x, y)
 
-    def for_the_page(self) -> dict:
-        return {"cone": [self.r_low, self.r_high]}
-
 
 @dataclass(frozen=True)
 class Sphere:
@@ -53,9 +50,6 @@ class Sphere:
         return math.sqrt(max(0.0, self.r ** 2 - (height - self.middle) ** 2))
 
     surface, room = Cone.surface, Cone.room
-
-    def for_the_page(self) -> dict:
-        return {"sphere": [self.r, self.middle]}
 
 
 @dataclass(frozen=True)
@@ -79,9 +73,6 @@ class Grid:
 
     def room(self, height: float, x: float, y: float) -> float:
         return min(max(min(at - a, b - at) for a, b in spans) for at, spans in zip((x, y), self.spans(height)))
-
-    def for_the_page(self) -> dict:
-        return {"x": [self.x_low, self.x_high], "y": [self.y_low, self.y_high]}
 
 
 class Inside:
@@ -135,10 +126,6 @@ class Inside:
         """mm from this place to the nearest wall, level with it. x and y count from the middle of the real well. Below 0: in the wall."""
         return self.pieces[self._piece(height)].room(height, x, y)
 
-    def for_the_page(self) -> dict:
-        """What static/well_liquid.js needs to draw the liquid: only numbers."""
-        return {"middle": list(self.middle), "floor": self.floor, "volumes": self._volumes,
-                "pieces": [{"low": piece.low, "high": piece.high, **piece.for_the_page()} for piece in self.pieces]}
 
     @staticmethod
     def _check(value: float, most: float, what: str, unit: str) -> None:

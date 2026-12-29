@@ -1,11 +1,15 @@
-"""Puts our 3D models on the plates that we know, with the liquid at its true level. Only the picture changes: no place, no size, no volume.
+"""Puts our 3D models on the plates that we know, with the liquid at its true level. No place, no size and no volume is changed.
 
-    from src.plr_models.vessels import dress, well_liquid
+    from src.plr_models.vessels import dress
+    from src.plr_models.hamilton_carriers import vessel_liquid
     dress(star)                                                         # all plates on its deck, and those that are put there later
-    Front(Viewer3D(star, open_browser=False), [well_liquid()])          # the page that draws the liquid
+    Front(Viewer3D(star, open_browser=False), [vessel_liquid()])        # the page that draws the liquid, also in Hamilton's troughs
 
 `dress(star, clear=True)` shows the Corning plate in the clear version of the same mould. The number that PyLabRobot has for it (3603) is a
 black plate with a clear bottom: in that one the level is seen from above, but not from the side.
+
+A plate gets two attributes: `mesh` for the viewer, and `solid_pieces` for our collision check (src/plr_collisions/boxes.py): with open wells, so that
+a tip can stand in one. They are square there; `can_stand` knows the true shape.
 
 Do it before the viewer starts: PyLabRobot's viewer asks each resource once how it looks. Every other plate is left alone.
 """
@@ -16,7 +20,8 @@ from pylabrobot.resources import Plate, Resource
 
 from src.plr_models.common.parts import NOTHING
 
-from .plates import FOLDERS, HERE, inside_of
+from .drawing import for_the_page
+from .plates import FOLDERS, HERE, inside_of, solid_of
 
 
 def dress(resource: Resource, clear: bool = False) -> Resource:
@@ -43,6 +48,7 @@ def _plate(plate: Plate, clear: bool) -> None:
     folder = HERE / FOLDERS[plate.model]
     other = folder / "plate_clear.glb"
     plate.mesh = _model(other if clear and other.is_file() else folder / "plate.glb")
-    shape = inside_of(plate.get_all_items()[0]).for_the_page()          # the same for all: so the viewer sends it once for a kind of plate
+    plate.solid_pieces = [(tuple(piece["box"][:3]), tuple(piece["box"][3:])) for piece in solid_of(plate)]
+    shape = for_the_page(inside_of(plate.get_all_items()[0]))           # the same for all: so the viewer sends it once for a kind of plate
     for well in plate.get_all_items():
-        well.mesh = _model(NOTHING, wells=shape)                        # the walls belong to the plate; the well itself is only its liquid
+        well.mesh = _model(NOTHING, liquid=shape)                        # the walls belong to the plate; the well itself is only its liquid

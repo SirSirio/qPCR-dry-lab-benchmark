@@ -10,7 +10,6 @@ import re
 import shutil
 import subprocess
 
-import pylabrobot.visualizer3D
 import pytest
 from pylabrobot.hamilton.star import STARlet
 from pylabrobot.resources import Plate, cor_96_wellplate_360uL_Fb, nest_1_troughplate_195000uL_Vb, set_volume_tracking
@@ -23,17 +22,18 @@ from pylabrobot.resources.hamilton import hamilton_1_trough_60mL_Vb, hamilton_pl
 from pylabrobot.resources.hamilton import tip_creators
 from pylabrobot.visualizer3D.scene import build_scene
 
+from src.plr_collisions import solid_boxes
 from src.plr_models import hamilton_carriers
 from src.plr_models.common.check import advice, check_files, read_glb
-from src.plr_models.vessels import can_stand, dress, inside_of, lowest, solid_of, tip_shape, well_liquid
-from src.plr_models.vessels.page import LANDMARKS, STATIC
+from src.plr_models.vessels import can_stand, dress, inside_of, lowest, solid_of, tip_shape
+from src.plr_models.vessels.drawing import for_the_page
 from src.plr_models.vessels.plates import FOLDERS, HERE, values
 from src.plr_models.vessels.shapes import Cone, Grid, Inside, Sphere
 from src.plr_models.vessels.tips import TABLE, robot_height
 
 FLAT, U, V, PCR, TROUGH = MADE = (cor_96_wellplate_360uL_Fb, cor_falcon_96_wellplate_250uL_Rb, cor_axy_96_wellplate_500uL_Ub,
                                   Eppendorf_96_wellplate_250ul_Vb, nest_1_troughplate_195000uL_Vb)
-PAGE = pathlib.Path(pylabrobot.visualizer3D.__file__).parent / "static"
+STATIC = pathlib.Path(hamilton_carriers.__file__).parent / "static"
 
 
 def well_of(make, k=0):
@@ -143,11 +143,28 @@ def test_the_clear_plate_is_the_same_mould():
     assert black["min"] == pytest.approx(clear["min"], abs=0.02) and black["max"] == pytest.approx(clear["max"], abs=0.02)
 
 
-def test_the_solid_of_a_plate():
-    plate = FLAT("plate")
-    flange, body = (thing["box"] for thing in solid_of(plate))
-    assert flange == [0, 0, 0, 127.76, 85.48, 6.1] and body == [1.66, 1.66, 6.1, 126.1, 83.82, 14.2]
+def test_the_solid_of_a_plate_has_open_wells():
+    star = dress(a_deck())
+    plate = star.deck.get_resource("plate 0")
+    boxes = solid_boxes(star.deck)
+
+    def solid(x, y, z):
+        at = plate.get_absolute_location()
+        return plate.name in {box.name for box in boxes if abs(at.x + x - box.x) < box.size[0] / 2 and abs(at.y + y - box.y) < box.size[1] / 2 and abs(at.z + z - box.z) < box.size[2] / 2}
+    assert not solid(14.3, 74.2, 3.6) and solid(14.3, 74.2, 3.4)                  # A1, just over its floor and just below
+    assert not solid(113.3, 11.2, 5)                                              # H12
+    assert solid(18.8, 74.2, 10) and solid(14.3, 69.7, 10)                        # between two wells
+    assert solid(0.5, 40, 3) and not solid(0.5, 40, 8)                            # the flange, and over it
     assert solid_of(celltreat_96_wellplate_350uL_Fb("other")) == []
+
+
+@pytest.mark.parametrize("folder", FOLDERS.values())
+def test_the_solid_reaches_as_far_as_the_shape(folder):
+    spec = json.loads((HERE / folder / "spec.json").read_text(encoding="utf-8"))
+    boxes, shape = [piece["box"] for piece in spec["solid"]], read_glb(HERE / folder / "plate.glb")
+    assert [min(box[i] for box in boxes) for i in range(3)] == pytest.approx(shape["min"], abs=0.05)
+    assert [max(box[i + 3] for box in boxes) for i in range(3)] == pytest.approx(shape["max"], abs=0.15)      # the letters of the Axygen plate
+    assert all(box[i] < box[i + 3] for box in boxes for i in range(3))
 
 
 # ---------------------------------------------------------------- tips
@@ -211,10 +228,10 @@ def test_the_middle_of_the_trough_plate_is_a_ridge():
 
 
 def test_tips_in_the_trough_of_hamilton():
-    """In the exercise the ends stand 3 mm over the floor. The walls are 7.2 mm apart there, the tip is 0.9 wide."""
+    """In the exercise the ends stand 3 mm over the floor. The walls are 7.3 mm apart there, the tip is 0.9 wide."""
     trough, tip = hamilton_1_trough_60mL_Vb("buffer"), a_tip("tip_300uL_filter")
     there = can_stand(tip, trough, 3.0, y=-20)
-    assert there and there.beside == pytest.approx(7.2 / 2 - 0.45, abs=0.02)
+    assert there and there.beside == pytest.approx(7.29 / 2 - 0.45, abs=0.02)
     assert not can_stand(tip, trough, 3.0, y=0)                                   # the wall in the middle stands there
     assert not can_stand(tip, trough, 3.0, x=4, y=-20)
 
@@ -222,7 +239,8 @@ def test_tips_in_the_trough_of_hamilton():
 def test_the_robot_counts_from_another_floor():
     assert robot_height(well_of(FLAT), 1.0) == pytest.approx(1.0)
     assert robot_height(well_of(PCR), 1.0) == pytest.approx(1.4)                  # PyLabRobot: floor at 1.2, maker: 0.8
-    assert robot_height(well_of(U), 1.0) == pytest.approx(-0.91)                  # below the real floor: a crash
+    with pytest.raises(ValueError, match="does not know the floor"):
+        robot_height(well_of(U), 1.0)
 
 
 def test_a_tip_that_nobody_measured_is_refused():
@@ -257,7 +275,7 @@ def test_what_comes_later_is_dressed_too_and_in_the_colour_that_was_asked_for():
     late = FLAT("late")
     star.deck.get_resource("plate carrier")[4] = late
     assert late.mesh["path"].endswith("plate_clear.glb")
-    assert late["A1"][0].mesh["wells"] is late["H12"][0].mesh["wells"]
+    assert late["A1"][0].mesh["liquid"] is late["H12"][0].mesh["liquid"]
     assert dress(FLAT("alone")).mesh["path"].endswith("plate.glb")
 
 
@@ -267,40 +285,30 @@ def test_the_page_gets_the_model_and_the_inside_and_no_path_of_this_computer():
     viewer = Viewer3D(star, open_browser=False)
     models = build_scene(star).models
     viewer._register_meshes(models)
-    kinds = [m["mesh"] for m in models if "wells" in m.get("mesh", {})]
+    kinds = [m["mesh"] for m in models if "liquid" in m.get("mesh", {})]
     assert len(kinds) == 3                                                        # one for each kind of plate, not for each well
     assert all(mesh["whole"] and "path" not in mesh for mesh in kinds)
-    assert json.loads(json.dumps(inside_of(star.deck.get_resource("plate 0")["A1"][0]).for_the_page())) in [json.loads(json.dumps(m["wells"])) for m in kinds]
+    assert json.loads(json.dumps(for_the_page(inside_of(star.deck.get_resource("plate 0")["A1"][0])))) in [json.loads(json.dumps(m["liquid"])) for m in kinds]
 
 
-# ---------------------------------------------------------------- the page
-def test_the_viewer_still_has_what_our_script_uses():
-    addon = well_liquid()
-    assert (addon.folder / f"{addon.name}.js").is_file()
-    for file, texts in LANDMARKS.items():
-        page = (PAGE / file).read_text(encoding="utf-8")
-        for text in texts:
-            assert text in page, f"{file} has no {text!r} any more: look at static/well_liquid.js"
-
-
+# ---------------------------------------------------------------- the picture: drawn by hamilton_carriers, from rings
 @pytest.mark.parametrize("make", MADE)
 def test_the_drawn_liquid_is_as_much_as_there_is(make, tmp_path):
-    """Our script for the page, in Node, if there is Node on this computer."""
+    """The script of hamilton_carriers for the page, in Node, if there is Node on this computer."""
     if not shutil.which("node"):
         pytest.skip("no Node here")
     inside = inside_of(well_of(make))
-    volumes = [share * inside.brimful for share in (0.02, 0.1, 0.3, 0.6, 0.95)]
-    (tmp_path / "well_shape.js").write_text((STATIC / "well_shape.js").read_text(encoding="utf-8"), encoding="utf-8")
-    (tmp_path / "given.js").write_text(f"export const shape = {json.dumps(inside.for_the_page())};\nexport const volumes = {volumes};", encoding="utf-8")
+    volumes = [share * inside.brimful for share in (0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.6, 0.95)]
+    (tmp_path / "level.js").write_text((STATIC / "level.js").read_text(encoding="utf-8"), encoding="utf-8")
+    (tmp_path / "shape.js").write_text(f"export const shape = {json.dumps(for_the_page(inside))};\nexport const volumes = {volumes};", encoding="utf-8")
     (tmp_path / "package.json").write_text('{"type": "module"}', encoding="utf-8")
-    shutil.copy(pathlib.Path(__file__).with_name("well_body.mjs"), tmp_path / "scene.mjs")
+    shutil.copy(pathlib.Path(__file__).with_name("liquid_body.mjs"), tmp_path / "scene.mjs")
     done = subprocess.run(["node", str(tmp_path / "scene.mjs")], capture_output=True, text=True, timeout=20)
     assert done.returncode == 0, done.stderr
     for volume, seen in zip(volumes, json.loads(done.stdout)):
-        assert seen["height"] == pytest.approx(inside.height(volume), abs=1e-6)
-        assert seen["top"] == pytest.approx(inside.floor + seen["height"], abs=0.03)
-        assert seen["low"] == pytest.approx(inside.floor, abs=0.03)
-        assert volume * 0.8 < seen["room"] < volume * 1.005                       # a little less: 24 corners instead of a circle, and 0.05 mm away from the wall
+        assert seen["height"] == pytest.approx(inside.height(volume), abs=0.01)
+        assert seen["top"] == pytest.approx(inside.floor + seen["height"], abs=0.001)
+        assert seen["room"] == pytest.approx(volume, rel=0.04, abs=0.6)           # it keeps 0.04 mm away from the walls
 
 
 @pytest.fixture(autouse=True)

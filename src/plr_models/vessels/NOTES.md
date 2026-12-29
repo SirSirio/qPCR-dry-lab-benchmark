@@ -1,15 +1,16 @@
 # Plates and tips: true shapes, the level of the liquid, and where a tip can stand
 
-    from src.plr_models.vessels import dress, well_liquid, inside_of, can_stand, lowest, solid_of
+    from src.plr_models.hamilton_carriers import vessel_liquid                      # draws every level, also ours
+    from src.plr_models.vessels import dress, inside_of, can_stand, lowest, solid_of
     dress(star)                                                                      # plates now, and those put on the deck later
-    Front(Viewer3D(star, open_browser=False), [vessel_liquid(), well_liquid()])      # the pages for troughs and for wells
+    Front(Viewer3D(star, open_browser=False), [vessel_liquid()])
 
     inside_of(well).height(50)              # uL -> mm above the lowest point; .volume(mm) is the way back
     can_stand(tip, well, height=1.0, x=2)   # True or False, and .why, .beside (mm free)
     lowest(tip, well)                       # how deep it comes, and what stops it
-    solid_of(plate)                         # flange and body as boxes, for a collision check
+    solid_of(plate)                         # the plate as boxes with open wells, for the collision check
 
-`dress` changes only the picture (the attribute `mesh`). `inside_of` also answers for Hamilton's 60 mL trough, from `hamilton_carriers`.
+`dress` sets `mesh` for the viewer and `solid_pieces` for `src/plr_collisions`; places, sizes and volumes stay. `inside_of` also answers for Hamilton's 60 mL trough, from `hamilton_carriers`.
 
 | Folder | PyLabRobot | Bottom | Plate | Numbers from |
 |---|---|---|---|---|
@@ -27,9 +28,9 @@ sister (3598, 3599): the same wells, only a thicker floor.
 
 A well is a pile of cones, pieces of a sphere and rectangles with sloping walls (`shapes.py`). For all three the surface is a polynomial of second
 degree in the height, so the volume is exact, without steps. What is not in the well is refused. The walls of the 3D models, the liquid in the picture
-and the numbers come from the same list. **Heights count from the lowest point of the real inside.**
+and the numbers come from the same list (`drawing.py` turns it into the rings that `hamilton_carriers` draws; the level there is right within 0.01 mm). **Heights count from the lowest point of the real inside.**
 
-Not in it: a meniscus (in such narrow wells the edge stands up to about 1 mm higher than the middle), a deck that is not level, plastic that differs
+Not in it: a meniscus, a deck that is not level, plastic that differs
 from the drawing, the liquid that a tip pushes aside.
 
 ## Where PyLabRobot 1.0.0b1 differs
@@ -43,7 +44,7 @@ PyLabRobot knows 73 kinds of plates. 42 have no function for the height at all, 
 | | at 360 uL it says 10.95 mm | the well is 10.67 mm deep |
 | Falcon 353077 | `max_volume` is 0.25: uL and mL mixed up | the well holds 320 uL |
 | | the well is as deep as the whole plate is high, and begins at 1.8 mm: it ends 1.8 mm above the plate | the real one: 10.59 mm deep, floor at 3.71 mm |
-| | no floor given: `liquid_height` counts from 1.9 mm below the real floor | a tip sent to 1 mm would hit the floor |
+| | no thickness of the floor given | `aspirate` and `dispense` refuse this plate (ValueError) |
 | | place of the wells | 0.25 mm left, 0.11 mm back |
 | Axygen 500 | called U; the maker says V. No function | with a cylinder of its size 20 uL stand at 0.4 mm, really at 2.5 mm |
 | | place of the wells | 0.5 mm left, if plate and box have the same middle; 0.8 mm if the same corner |
@@ -89,8 +90,8 @@ Hamilton tip.
 
 ## In the page
 
-All wells of a plate are one thing to draw, and only wells whose volume has changed are written again: with all 96 changing at once the page kept 60
-frames per second. In PyLabRobot's plan from above its carriers are painted over what stands in them; the liquid is painted after that, a black plate
-is not. It comes back as soon as the carrier has a model of its own.
+The liquid is drawn by `vessel_liquid()` of `hamilton_carriers`; there is no second script. In the trough plate the pits of one row are drawn as one: below 2.0 mm (6.5 mL)
+the level is right, but not the place of the liquid in the picture. `solid_pieces` has square holes as wide as the rim, so near a sloping
+wall it sees a tip too late: ask `can_stand` for that.
 
 Build: `blender --background --factory-startup --python src/plr_models/vessels/build.py -- [folder] [--render]`.
