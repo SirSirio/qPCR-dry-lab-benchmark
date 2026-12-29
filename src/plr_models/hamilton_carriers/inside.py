@@ -17,7 +17,7 @@ import bisect
 import json
 import math
 from pathlib import Path
-from typing import List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 Outline = List[Tuple[float, float]]
 ARC_STEPS = 10              # pieces of the quarter circle at the round end
@@ -32,10 +32,15 @@ def _between(low: Outline, high: Outline, share: float) -> Outline:
 
 
 class Inside:
-    """`rings` are pairs (height, outline) from the floor to the rim. Two rings at the same height make a step."""
+    """`rings` are pairs (height, outline) from the floor to the rim. Two rings at the same height make a step.
 
-    def __init__(self, rings: List[Tuple[float, Outline]], middle: float, floor: float):
-        self.rings, self.middle, self.floor = rings, middle, floor
+    `middle`: x of the middle line, and `floor`: z of the lowest point of the inside, both in the frame of the vessel.
+    `skin`: only for a milky vessel, the height from which the liquid touches the outer wall, and the outline of that wall from outside. The
+    page draws a pale band there, as one sees it on real polypropylene.
+    """
+
+    def __init__(self, rings: List[Tuple[float, Outline]], middle: float, floor: float, skin: Optional[Tuple[float, Outline]] = None):
+        self.rings, self.middle, self.floor, self.skin = rings, middle, floor, skin
         self._heights = [height for height, _ in rings]
         self._volumes = [0.0]
         for (low, a), (high, b) in zip(rings, rings[1:]):
@@ -89,8 +94,13 @@ class Inside:
 
     def for_the_page(self) -> dict:
         """What static/hamilton_liquid.js needs to draw the liquid: numbers only, in the frame of the vessel."""
-        return {"middle": self.middle, "floor": self.floor, "volumes": [round(v, 3) for v in self._volumes],
-                "rings": [[round(height, 4), [[round(y, 4), round(half, 4)] for y, half in outline]] for height, outline in self.rings]}
+        def short(outline):
+            return [[round(y, 4), round(half, 4)] for y, half in outline]
+        told = {"middle": self.middle, "floor": self.floor, "volumes": [round(v, 3) for v in self._volumes],
+                "rings": [[round(height, 4), short(outline)] for height, outline in self.rings]}
+        if self.skin:
+            told["skin"] = {"from": self.skin[0], "outline": short(self.skin[1])}
+        return told
 
     @staticmethod
     def _check(value: float, most: float, what: str, unit: str) -> None:
@@ -132,12 +142,36 @@ def trough_60ml(divider: bool = True) -> Inside:
     rings = [(h, outline(h, True, False)) for h in (0.0, reach, v_top, under)]
     rings += [(h, outline(h, True, True)) for h in (under, over)]
     rings += [(h, outline(h, False, False)) for h in (over, rim_from, rim_from + 1.01, top)]
-    return Inside(rings, middle, floor)
+    outside = middle + 0.02
+    skin = [(middle - outside * math.cos(math.pi / 2 * k / ARC_STEPS), outside * math.sin(math.pi / 2 * k / ARC_STEPS)) for k in range(ARC_STEPS + 1)]
+    back, corner = v["outer length"] + 0.02, v["back corner radius"]
+    skin += [(back - corner + corner * math.sin(math.pi / 6 * k), outside - corner + corner * math.cos(math.pi / 6 * k)) for k in range(4)]
+    return Inside(rings, middle, floor, (v_top, skin))
 
 
-SHAPES = {"hamilton_1_trough_60mL_Vb": trough_60ml()}
+def round_inside(profile: List[Tuple[float, float]], middle: Tuple[float, float], floor: float, steps: int = 8) -> Inside:
+    """A round vessel, such as a well: `profile` = (height, radius) from the lowest point to the rim, `middle` = x and y in the frame of the vessel.
+
+    Between two entries the wall is straight. A round bottom needs some more of them: see NOTES.md, "Another vessel". The circle is drawn with
+    4 x `steps` corners, a hair outside of the true one, so that its surface is exactly that of the true circle.
+    """
+    turn = math.pi / 2 / steps
+    out = math.sqrt(turn / math.sin(turn))
+    circle = [(-math.cos(turn * k), math.sin(turn * k)) for k in range(2 * steps + 1)]
+    return Inside([(height, [(middle[1] + radius * out * y, radius * out * half) for y, half in circle]) for height, radius in profile], middle[0], floor)
 
 
-def inside_of(resource) -> "Inside | None":
+_SHAPES: Dict[str, Inside] = {}
+
+
+def add_shape(model: str, inside: Inside) -> None:
+    """From now on `inside_of` knows the vessels with this `model`. How to make one: NOTES.md, "Another vessel"."""
+    _SHAPES[model] = inside
+
+
+def inside_of(resource) -> Optional[Inside]:
     """The measured inside of a PyLabRobot vessel, found by its `model`; None if we have none."""
-    return SHAPES.get(getattr(resource, "model", None))
+    return _SHAPES.get(getattr(resource, "model", None))
+
+
+add_shape("hamilton_1_trough_60mL_Vb", trough_60ml())

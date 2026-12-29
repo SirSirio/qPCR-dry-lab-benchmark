@@ -1,0 +1,415 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "carrier.glb": "52241c2156b7a0b52589b8881a656c4f23e2402c9d586f4285ec397cc3c71879"
+ },
+ "probes": [
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    5,
+    130
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    5.0,
+    114.95
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    28.0,
+    2.6,
+    130
+   ],
+   "towards": "-z",
+   "hit": [
+    28.0,
+    2.6,
+    120.94
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    50.0,
+    113
+   ],
+   "towards": "-y",
+   "hit": [
+    30.0,
+    14.61,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    146.0,
+    113
+   ],
+   "towards": "-y",
+   "hit": [
+    30.0,
+    110.59,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    242.0,
+    113
+   ],
+   "towards": "-y",
+   "hit": [
+    30.0,
+    206.59,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    338.0,
+    113
+   ],
+   "towards": "-y",
+   "hit": [
+    30.0,
+    302.6,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    434.0,
+    113
+   ],
+   "towards": "-y",
+   "hit": [
+    30.0,
+    398.6,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    50.0,
+    113
+   ],
+   "towards": "y",
+   "hit": [
+    30.0,
+    88.89,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    146.0,
+    113
+   ],
+   "towards": "y",
+   "hit": [
+    30.0,
+    184.9,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    242.0,
+    113
+   ],
+   "towards": "y",
+   "hit": [
+    30.0,
+    280.9,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    338.0,
+    113
+   ],
+   "towards": "y",
+   "hit": [
+    30.0,
+    376.91,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    30,
+    434.0,
+    113
+   ],
+   "towards": "y",
+   "hit": [
+    30.0,
+    472.91,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    50,
+    113
+   ],
+   "towards": "-x",
+   "hit": [
+    9.71,
+    50.0,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    50,
+    113
+   ],
+   "towards": "x",
+   "hit": [
+    124.89,
+    50.0,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    50,
+    113
+   ],
+   "towards": "-y",
+   "hit": [
+    67.0,
+    9.89,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    50,
+    113
+   ],
+   "towards": "y",
+   "hit": [
+    67.0,
+    92.6,
+    113.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    5,
+    40
+   ],
+   "towards": "-x",
+   "hit": [
+    22.91,
+    5.0,
+    40.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    5,
+    40
+   ],
+   "towards": "x",
+   "hit": [
+    110.4,
+    5.0,
+    40.0
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    5,
+    40
+   ],
+   "towards": "-z",
+   "hit": [
+    67.0,
+    5.0,
+    20.51
+   ]
+  },
+  {
+   "glb": "carrier.glb",
+   "from": [
+    67,
+    100,
+    16
+   ],
+   "towards": "-y",
+   "hit": [
+    67.0,
+    14.51,
+    16.0
+   ]
+  }
+ ],
+ "solid": [
+  {
+   "what": "left rail and wall",
+   "filled": 0.94
+  },
+  {
+   "what": "left foot",
+   "filled": 0.89
+  },
+  {
+   "what": "left rail",
+   "filled": 0.86
+  },
+  {
+   "what": "right rail",
+   "filled": 0.86
+  },
+  {
+   "what": "right foot",
+   "filled": 0.92
+  },
+  {
+   "what": "right wall",
+   "filled": 0.94
+  },
+  {
+   "what": "front sill",
+   "filled": 1.0
+  },
+  {
+   "what": "back sill",
+   "filled": 1.0
+  },
+  {
+   "what": "front, left of the opening",
+   "filled": 1.0
+  },
+  {
+   "what": "front, right of the opening",
+   "filled": 1.0
+  },
+  {
+   "what": "back, left of the opening",
+   "filled": 0.99
+  },
+  {
+   "what": "back, right of the opening",
+   "filled": 0.99
+  },
+  {
+   "what": "barcode and catch",
+   "filled": 0.44
+  },
+  {
+   "what": "left side with sheet",
+   "filled": 0.94
+  },
+  {
+   "what": "right side with sheet",
+   "filled": 0.98
+  },
+  {
+   "what": "bar 0",
+   "filled": 0.98
+  },
+  {
+   "what": "bar 1",
+   "filled": 1.0
+  },
+  {
+   "what": "bar 2",
+   "filled": 1.0
+  },
+  {
+   "what": "bar 3",
+   "filled": 1.0
+  },
+  {
+   "what": "bar 4",
+   "filled": 1.0
+  },
+  {
+   "what": "bar 5",
+   "filled": 1.0
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  },
+  {
+   "what": "pin",
+   "filled": 0.67
+  }
+ ],
+ "bare": 2.64
+}
