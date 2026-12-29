@@ -1,0 +1,36 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "plate.glb": "247040d8ad79cec3ff7201df7add398957287c42c38c0b960db36d5b0bbaa4d5"
+ },
+ "probes": [
+  {
+   "glb": "plate.glb",
+   "from": [
+    14.38,
+    73.96,
+    13
+   ],
+   "towards": "-z",
+   "hit": [
+    14.38,
+    73.96,
+    3.71
+   ]
+  },
+  {
+   "glb": "plate.glb",
+   "from": [
+    0.8,
+    40,
+    13
+   ],
+   "towards": "-z",
+   "hit": [
+    0.8,
+    40.0,
+    6.1
+   ]
+  }
+ ]
+}

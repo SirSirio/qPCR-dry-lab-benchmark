@@ -1,0 +1,296 @@
+{
+ "name": "cor_axy_96_wellplate_500uL_Ub",
+ "variant": "Corning Axygen P-96-450V-C: natural polypropylene, V bottom (PyLabRobot's name says U)",
+ "size": [
+  127.0,
+  85.51,
+  14.82
+ ],
+ "body": "plate.glb",
+ "sources": {
+  "O": "Opentrons (Apache 2.0), shared-data/labware/definitions/2/axygen_96_wellplate_500ul/2.json, brand id P-96-450V-C-S, innerLabwareGeometry",
+  "P": "PyLabRobot 1.0.0b1 (MIT), pylabrobot/resources/corning/axygen/plates.py, cor_axy_96_wellplate_500uL_Ub (measured by its author)",
+  "C": "Corning catalogue page of P-96-450V-C (well bottom V, well shape round); Sigma-Aldrich AXYP96450VC (V-bottom, 500 uL, 450 uL for work)",
+  "F": "Picture of the plate in PyLabRobot's resource library, corning_axygen/Cor_Axy_96_wellplate_500uL_Ub.png"
+ },
+ "features": [
+  {
+   "what": "length",
+   "value": 127.64,
+   "unit": "mm",
+   "source": "source O; source P measured 127.0",
+   "label": "code",
+   "uncertainty": 0.6
+  },
+  {
+   "what": "width",
+   "value": 85.34,
+   "unit": "mm",
+   "source": "source O; source P measured 85.51",
+   "label": "code",
+   "uncertainty": 0.2
+  },
+  {
+   "what": "height",
+   "value": 14.82,
+   "unit": "mm",
+   "source": "source P, measured; source O has 14.35",
+   "label": "code",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "shift",
+   "value": [
+    -0.32,
+    0.085
+   ],
+   "unit": "mm",
+   "source": "PyLabRobot's plate is 0.64 mm shorter and 0.17 mm wider; ours stands in the middle of it",
+   "label": "code"
+  },
+  {
+   "what": "flange height",
+   "value": 2.6,
+   "unit": "mm",
+   "source": "source F, against the height of the plate",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "flange step",
+   "value": 1.5,
+   "unit": "mm",
+   "source": "source F (see sources)",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "draft",
+   "value": 0.5,
+   "unit": "mm",
+   "source": "source F (see sources)",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "rim width",
+   "value": 1.2,
+   "unit": "mm",
+   "source": "not to be seen from above: the deck is flat",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "deck recess",
+   "value": 0.0,
+   "unit": "mm",
+   "source": "source F: the wells are holes in a flat deck",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "deck thickness",
+   "value": 1.0,
+   "unit": "mm",
+   "source": "usual for such plates",
+   "label": "estimate",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "cut corners",
+   "value": [
+    "H1",
+    "H12"
+   ],
+   "unit": "names",
+   "source": "source F (see sources)",
+   "label": "measured",
+   "uncertainty": 0
+  },
+  {
+   "what": "corner cut",
+   "value": 7.0,
+   "unit": "mm",
+   "source": "source F (see sources)",
+   "label": "measured",
+   "uncertainty": 1.5
+  },
+  {
+   "what": "A1",
+   "value": [
+    14.06,
+    74.185
+   ],
+   "unit": "mm",
+   "source": "source O: 14.38 from the left, 11.24 from the back, moved by the shift",
+   "label": "code"
+  },
+  {
+   "what": "pitch",
+   "value": 9.0,
+   "unit": "mm",
+   "source": "source P and O",
+   "label": "code"
+  },
+  {
+   "what": "count",
+   "value": [
+    12,
+    8
+   ],
+   "unit": "wells",
+   "source": "source P (see sources)",
+   "label": "code"
+  },
+  {
+   "what": "well middle",
+   "value": [
+    4.46,
+    4.185
+   ],
+   "unit": "mm",
+   "source": "from source O, in PyLabRobot's box of the well (source P: middle at 4.0, 4.0)",
+   "label": "code",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "well floor",
+   "value": 2.38,
+   "unit": "mm",
+   "source": "source P: 1.2 + 1.18, measured; source O has 1.92 in a plate that is 0.47 mm lower. Both have the same depth",
+   "label": "code",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "inside",
+   "value": [
+    [
+     "sphere",
+     0,
+     0.15,
+     0.511,
+     0.511
+    ],
+    [
+     "cone",
+     0.15,
+     3.89,
+     0.723,
+     8.18
+    ],
+    [
+     "cone",
+     3.89,
+     12.43,
+     8.18,
+     8.5
+    ]
+   ],
+   "unit": "pieces, mm",
+   "source": "source O. Source P measured 8.0 mm across",
+   "label": "code"
+  },
+  {
+   "what": "floor thickness",
+   "value": 1.0,
+   "unit": "mm",
+   "source": "source P has 1.18 at the lowest point",
+   "label": "estimate",
+   "uncertainty": 0.3
+  },
+  {
+   "what": "well outside",
+   "value": [
+    [
+     8.96,
+     0
+    ],
+    [
+     8.96,
+     -8.6
+    ],
+    [
+     2.4,
+     -12.9
+    ],
+    [
+     1.6,
+     -13.4
+    ]
+   ],
+   "unit": "diameter and height below the rim, mm",
+   "source": "neighbours share their walls; below, a wall of about 0.8 mm",
+   "label": "estimate",
+   "uncertainty": 0.4
+  },
+  {
+   "what": "nominal volume",
+   "value": 500,
+   "unit": "uL",
+   "source": "source C (see sources)",
+   "label": "published"
+  }
+ ],
+ "motions": [],
+ "probes": [
+  {
+   "what": "well floor",
+   "glb": "plate.glb",
+   "from": [
+    14.06,
+    74.185,
+    14
+   ],
+   "towards": "-z",
+   "within": 0.06
+  },
+  {
+   "what": "flange height",
+   "glb": "plate.glb",
+   "from": [
+    0.2,
+    40,
+    13
+   ],
+   "towards": "-z",
+   "within": 0.05
+  }
+ ],
+ "solid": [
+  {
+   "what": "flange, all around at the bottom",
+   "box": [
+    -0.32,
+    0.085,
+    0,
+    127.32000000000001,
+    85.425,
+    2.6
+   ]
+  },
+  {
+   "what": "body above the flange, up to the rims of the wells",
+   "box": [
+    1.18,
+    1.58,
+    2.6,
+    125.82,
+    83.92,
+    14.82
+   ]
+  }
+ ],
+ "drawn_box": {
+  "min": [
+   -0.32,
+   0.085,
+   0
+  ],
+  "max": [
+   127.32,
+   85.425,
+   14.82
+  ],
+  "why": "the maker's plate is 0.64 mm longer than PyLabRobot's"
+ }
+}
