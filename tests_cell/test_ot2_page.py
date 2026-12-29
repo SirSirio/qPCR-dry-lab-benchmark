@@ -233,13 +233,13 @@ def test_who_comes_back_sees_how_far_the_run_is(page, desk):
 
 def test_a_run_that_ended_with_a_remark_is_not_green(page, desk):
     desk.start()
-    desk.run |= {"state": "finished", "step": 11, "number": 1, "text": "The robot did everything, but one thing went wrong:\na well of gel 1, line 1 holds 11 µL and has got 12 µL: the rest runs over the gel."}
+    desk.run |= {"state": "finished", "step": 11, "number": 1, "text": "", "remarks": ["a well of gel 1, line 1 holds 11 µL and has got 12 µL: the rest runs over the gel."]}
     page.open(desk.server)
     page.until("document.getElementById('run').dataset.state === 'finished'")
     words = page.ask("document.getElementById('run').textContent")
     assert "with a remark" in words and "runs over the gel" in words and "every sample in its well" not in words
     page.click("[data-do=map]")
-    assert "went wrong" in page.ask("document.getElementById('sheets').textContent")
+    assert "holds 11 µL and has got 12" in page.ask("document.getElementById('sheets').textContent")
 
 
 def test_a_warning_is_short_and_the_rest_opens(page, desk):
@@ -323,6 +323,15 @@ def test_a_program_that_is_gone_is_said_and_found_again(page, desk):
     assert "arrow up" in page.ask("document.getElementById('gone').textContent")
     desk.answers = True
     page.until("document.getElementById('gone').hidden && !document.getElementById('start').disabled")
+
+
+def test_the_line_to_start_again_stands_there_to_copy(page, desk):
+    desk.run["start_again"] = line = '& "D:\\a folder\\gel.cmd"'
+    page.open(desk.server)
+    desk.answers = False
+    page.click("[data-field=strips] [data-by='-1']")
+    page.until("!document.getElementById('gone').hidden && !document.getElementById('command').hidden")
+    assert page.ask("document.querySelector('#command code').textContent") == line
 
 
 @pytest.mark.parametrize("width, height, scale", [(*OWNER, 1.25), (1280, 600, 1.5), (1366, 650, 1), (1600, 1000, 1), (1920, 950, 1), (2560, 1330, 1)])

@@ -24,14 +24,14 @@ export function show(run, inside) {
   last = [run, inside];
   const { plan, state } = run, step = plan?.steps[run.step - 1], many = plan?.wells.some((well) => well.gel === 2), simulated = run.simulated !== false, gels = many ? "gels" : "gel";
   const begun = run.step > 0, over = state === "stopped" || state === "failed";
-  $("run").dataset.state = state; $("run").classList.toggle("remark", !!run.remark);
-  $("run-title").textContent = { starting: "The robot gets ready", ready: "The robot waits", running: `The robot loads the ${gels}`, paused: "The run stands still", finished: run.remark ? "Loaded, with a remark" : `The ${simulated ? "simulated " : ""}${gels} ${many ? "are" : "is"} loaded`,
+  $("run").dataset.state = state; $("run").classList.toggle("remark", state === "finished" && !!run.remarks?.length);
+  $("run-title").textContent = { starting: "The robot gets ready", ready: "The robot waits", running: `The robot loads the ${gels}`, paused: "The run stands still", finished: run.remarks?.length ? "Loaded, with a remark" : `The ${simulated ? "simulated " : ""}${gels} ${many ? "are" : "is"} loaded`,
     stopped: begun ? `Stopped in step ${run.step} of ${run.of}` : "The run was stopped", failed: begun ? `Broken off in step ${run.step} of ${run.of}` : "The run did not begin" }[state];
   if (state === "starting") {
     const long = Math.max(2, Math.round(run.starts_in ?? 7));
     if (shown !== run.number + state) { began = performance.now(); put(`<p class="big">About ${long} seconds.</p><div class="line" style="--long:${long}s"><i></i></div><p>Then this page turns into the 3D view, and the run begins by itself.</p><p class="hint" id="still"></p>`); }
     if (performance.now() - began > 1000 * long + 6000) $("still").textContent = "It takes a little longer this time.";
-  } else if (state === "finished") put(run.remark ? `<div class="says-warning"><p>${run.remark.replaceAll("\n", " ")}</p></div>` + `<p>${simulated ? "Nothing real was loaded. " : ""}The picture shows the plan.</p>` + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", `Look at the ${gels} in 3D`) : "") + button("again", "New gel run")
+  } else if (state === "finished") put(run.remarks?.length ? `<div class="says-warning"><p>${run.remarks.map((one) => one[0].toUpperCase() + one.slice(1)).join("<br>")}</p></div>` + `<p>${simulated ? "Nothing real was loaded. " : ""}The picture shows the plan.</p>` + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", `Look at the ${gels} in 3D`) : "") + button("again", "New gel run")
     : `<p>${simulated ? `So your ${gels} would look: every sample in its well. Nothing real was loaded.` : "Every sample is in its well, as the picture shows."} The map helps you at the bench.</p>` + button("map", "Print the gel map", "main") + (run.viewer ? button("robot", `Look at the ${gels} in 3D`) : "") + button("again", "New gel run"));
   else if (over && begun) {
     const full = plan ? inWords(plan, inside.sure) : "", open = plan ? inWords(plan, inside.unsure) : "";
