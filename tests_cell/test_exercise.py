@@ -36,12 +36,11 @@ def test_another_player_is_refused_and_not_half_changed():
 
 
 def test_the_real_patch_holds_what_it_promises():
+    """The look and the way that robots move are in player.py already; the patch adds the collision check and the words."""
     patch = (exercise.HERE / "player.patch").read_text(encoding="utf-8")
     new = "\n".join(line[1:] for line in patch.splitlines() if line.startswith("+"))
-    old = "\n".join(line[1:] for line in patch.splitlines() if line.startswith("-"))
-    assert "show_star(viewer)" in new and "motion.trip(" in new and "stay=self.stay" in new and "motion.tip_on()" in new and "motion.tip_off()" in new
-    assert "watch(star" in new and "story.hear(" in new and "sentence(" in new and "round_of(" in new
-    assert "SPEED = {" in old and "def _walk" in old
+    for promised in ("watch(star", "story.hear(", "story.stop(", "sentence(", "round_of(", "PARKED.shown()", '"type": "time"'):
+        assert promised in new, promised
 
 
 def test_the_first_line_says_which_pylabrobot_runs(tmp_path, monkeypatch):
