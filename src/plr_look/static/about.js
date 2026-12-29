@@ -1,4 +1,5 @@
-// What a thing is, in the words of a person, for the page with one robot: in the window about the thing that was clicked, and in the small one under the mouse.
+// What a thing is, in the words of a person, for the page with one robot: in the window about the thing that was clicked. The small one
+// under the mouse has the same words, see hover.js.
 // PyLabRobot shows there all that a programmer may want. That is still there, folded away.
 
 import { stateOf } from "/drawn.js";
@@ -17,6 +18,7 @@ const KINDS = { // category -> what a person calls it
   trough_carrier: () => "Carrier for troughs",
   resource_holder: () => "Place on a carrier",
   plate_holder: () => "Place on a carrier",
+  device: () => "Pipetting robot",
   deck: () => "The deck, on which the carriers stand",
   trash: () => "Waste for used tips",
   waste_block: () => "Waste block: here the tips are thrown away",
@@ -37,7 +39,7 @@ const words = (text) => text.replaceAll("_", " ");
 const mL = (uL) => (uL >= 1000 ? `${(uL / 1000).toFixed(2)} mL` : `${Number(uL.toFixed(1))} uL`);
 
 /** { title, kind, holds, size } */
-function describe(index) {
+export function describe(index) {
   const model = modelOf(index);
   const name = world.names[index];
   const [, of, spot] = /^(.+)_(?:well|tipspot|tip_spot)_([A-P]?\d+)(?:#\d+)?$/.exec(name) ?? [];
@@ -106,16 +108,4 @@ export function tellInWords() {
     dress(panel, selected);
   }).observe(main, { childList: true });
   setInterval(draw, 300); // the volume runs down while the window is open
-
-  const readout = document.getElementById("hover-readout");
-  let mine = "";
-  new MutationObserver(() => {
-    if (readout.textContent === mine) return;
-    const lines = readout.innerText.split("\n").map((line) => line.trim());
-    const index = world?.indexOfName.get(lines[0]);
-    if (index === undefined) return; // it shows a measure, or a thing of another kind
-    const it = describe(index);
-    readout.replaceChildren(...[it.title, it.kind.split(/[:.,]/)[0], it.holds].filter(Boolean).map((line) => make("div", "", line)));
-    mine = readout.textContent;
-  }).observe(readout, { childList: true, characterData: true, subtree: true });
 }

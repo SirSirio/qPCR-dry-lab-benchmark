@@ -29,6 +29,7 @@ try {
   const { followCamera } = await import("./window.js");
   const { keepPanelsClosed, keepSidePanel } = await import("./side_panel.js");
   const { makeCamera } = await import("./one_robot.js");
+  const { makeHover } = settings.solid ? await import("./hover.js") : {};
   const { makeNumbers } = await import("./numbers.js");
   const { addButton, makeSeeThrough, seeThrough } = await import("./glass.js");
 
@@ -38,12 +39,12 @@ try {
 
   light = makeLight(settings);
   const bench = settings.bench ? makeBench(settings.bench) : null;
-  const parts = [...(settings.solid ? [makeCamera(settings), keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), brushSteel, makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), ...(bench ? [bench] : []), makeFloor(bench?.height), light, makeNumbers()]; // in this order: the light looks at what is solid
+  const parts = [...(settings.solid ? [makeCamera(settings), keepSolid] : []), ...(settings.hood ? [makeHood(settings.hood)] : []), brushSteel, makeMerged(settings), makeSeeThrough(settings), followCamera, makeBlocks(settings), ...(bench ? [bench] : []), makeFloor(bench?.height), light, makeNumbers(), ...(makeHover ? [makeHover()] : [])]; // in this order: the light looks at what is solid
   // `world`, `camera` and other names that the parts import always mean the present ones.
   frames.beforeDraw(() => {
     if (scene.world) for (const part of parts) part(); // there are frames before the first scene has come
   });
-  window.plrLook = { ...window.plrLook, seeThrough, click, stopsClick, hits: (raycaster, candidates) => hitsBySight(raycaster, candidates, isBare) };
+  window.plrLook = { ...window.plrLook, seeThrough, click, stopsClick, hits: (raycaster, candidates) => hitsBySight(raycaster, candidates, isBare, settings.solid) };
 
   // The file of a model can arrive while nothing moves. The viewer draws no frame for it, and the machine would stay away until the next click.
   let arrived = 0;

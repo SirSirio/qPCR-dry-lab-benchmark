@@ -12,14 +12,21 @@ const STICKS_OUT = 60; // mm: so far a handle or a cable may stand out of the bo
 /**
  * In place of `raycaster.intersectObjects` in the viewer's `pick`: the hits in the same form, the nearest first.
  * `isBare`: whether nothing is drawn for the box of a model; such a box counts only when there is nothing else on the way.
+ * `intoWells`: who points into a well means the well. It is a hole, and its clear floor is glass: else the carrier under the plate was meant.
  */
-export function hitsBySight(raycaster, candidates, isBare) {
+export function hitsBySight(raycaster, candidates, isBare, intoWells = false) {
   let surfaces = hitSurfaces(raycaster.ray);
   const boxes = candidates.filter((mesh) => !isShaped(entryOf(mesh)));
   const hits = raycaster.intersectObjects(boxes, false);
   const bare = hits.filter(({ object }) => isBare(entryOf(object)));
   // The mouse goes through glass. Only where nothing is behind it, the glass itself is meant, and a rack of glass last of all.
   for (const glass of ["machine", "all"]) if (!surfaces.length && bare.length === hits.length) surfaces = hitSurfaces(raycaster.ray, glass);
+  if (intoWells) {
+    const nearest = Math.min(...surfaces.map(({ distance }) => distance));
+    const wells = meshes.filter((entry) => modelOf(entry.instances[0]).category === "well" && entry.detailVisible !== false).map(({ mesh }) => mesh);
+    const [well] = raycaster.intersectObjects(wells, false);
+    if (well && well.distance < nearest) return [well, ...surfaces];
+  }
   return [...[...surfaces, ...hits.filter((hit) => !bare.includes(hit))].sort((a, b) => a.distance - b.distance), ...bare];
 }
 
