@@ -1,7 +1,8 @@
 """How the arm and the channels of a STARlet move: how long a way takes, and where they are after some seconds.
 
-    from src.plr_models.hamilton_star.motion import trip
+    from src.plr_models.hamilton_star.motion import tip_on, trip
     way = trip(starts, ends)            # places (x, y, z) in mm, one for each part: the arm, the channels from the back to the front
+    way = trip(starts, ends, stay=tip_on(), stairs=TIPS, press=8)            # into tips: with the waiting on the way, one channel after the other
     way.seconds                         # in the time of the robot
     way.at(0.4)                         # where all of them are then
 
@@ -9,7 +10,7 @@ It knows no viewer and no clock. Who shows it eight times as fast asks for `at(8
 
 Two programs, two speeds: PyLabRobot writes its own speeds for Y and Z into the drives at every `setup()`. So `PYLABROBOT` is how a real
 STARlet moves that is driven by a PyLabRobot script. `VENUS` is how the robot of the logs moved, driven by Hamilton's own program.
-NOTES.md says what is sure and what is not.
+The waiting times come from two videos of real robots that PyLabRobot drives. NOTES.md says what is sure and what is not.
 """
 
 import math
@@ -28,6 +29,8 @@ class Number(NamedTuple):
 
 
 LOGS = "logs of one STAR, fitted in MOTION_PROFILES.md of PyLabRobot's pull request 1470 (MIT), section "
+FILM = "video rKV4foPhvEk, a STAR driven by PyLabRobot, 4 tips: "
+FILM2 = "video NN6ltrRj3bU, another STAR driven by PyLabRobot, 3 tips: "
 CODE = "PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py, "
 NUMBERS: Dict[str, Number] = {
     "x speed": Number(600.0, "mm/s", LOGS + "8.1", "loose: between 450 and more, few ways are long enough"),
@@ -43,11 +46,16 @@ NUMBERS: Dict[str, Number] = {
     "z acceleration, Venus": Number(800.0, "mm/s2", LOGS + "8.2 and 8.4", "good"),
     "delay from channel to channel": Number(0.110, "s", LOGS + "8.4: 0.30, 0.69 and 0.76 s more for 4, 7 and 8 channels", "the sum is good; that they start "
                                             "one by one is likely, not proven; in which order is our choice"),
-    "handling of a command": Number(0.065, "s", LOGS + "8.6: a way of 1 mm without its motion", "measured for one command, taken for all"),
+    "handling of a command": Number(0.065, "s", LOGS + "8.6: a way of 1 mm without its motion", "measured for one command; for one that only moves"),
     "speed into a tip": Number(11.5, "mm/s", LOGS + "8.6", "good for the 8 and 10 mm that were seen"),
-    "tip on": Number(4.421, "s", LOGS + "8.6: the whole pick-up without its ways", "good (0.04 s); where in the command, is a guess"),
-    "tip off": Number(5.009, "s", LOGS + "8.6: the whole drop without its ways", "fair (0.18 s); where in the command, is a guess"),
-    "aspirate": Number(1.879, "s", LOGS + "8.6: before it goes down", "the sum is fair (half of them within 0.07 s); when, is a guess"),
+    "tip, from channel to channel": Number(0.05, "s", FILM + "collars like stairs of 6 mm, the rear one first, tip on and tip off; " + FILM2 + "0.3 s", "that they go down one after the "
+                                           "other is seen in both; how much, is not agreed"),
+    "tip on, below": Number(2.5, "s", FILM + "2.4 to 2.6; " + FILM2 + "2.5 after the last one has arrived", "good (0.1 s), two robots; all channels come up together"),
+    "tip off, below": Number(2.8, "s", FILM + "40.35 to 43.1", "fair, seen once"),
+    "before a tip": Number(1.2, "s", FILM + "before tip off 0.9 above and 0.3 over the place", "fair, seen once for tip off, taken for tip on; the logs leave 1.9 and 2.2"),
+    "before aspirate": Number(1.15, "s", FILM + "0.72 above and 0.43 over the place", "fair, seen once; the logs say 1.88 under Venus"),
+    "before dispense": Number(1.5, "s", FILM + "28.2 to 29.72, from one column to the same again", "fair, seen once; more if the script itself thinks"),
+    "over the place": Number(0.36, "s", FILM + "0.43 and 0.30; " + FILM2 + "0.35", "good (0.1 s): the part of the waiting between across and down"),
     "aspirate, transport air": Number(6.761, "s for each second that the air needs", LOGS + "8.6", "fair"),
     "mix, volume": Number(0.979, "of volume / speed", LOGS + "8.6", "good"),
     "mix, each cycle": Number(0.557, "s", LOGS + "8.6", "good"),
@@ -57,6 +65,9 @@ NUMBERS: Dict[str, Number] = {
 
 def _n(name: str) -> float:
     return NUMBERS[name].value
+
+
+TIPS = _n("tip, from channel to channel")
 
 
 class Drives(NamedTuple):
@@ -130,9 +141,10 @@ class Ride:
 class Trip:
     """Some parts on their way. Made by `trip`."""
 
-    def __init__(self, starts: List[Place], ends: List[Place], phases: List[List[Tuple[int, int, float, Ride]]]):
-        self._starts, self._ends = starts, ends                 # a phase: (part, axis, seconds it waits, ride)
-        self._phases = [(phase, max((wait + ride.seconds for _, _, wait, ride in phase), default=0.0)) for phase in phases]
+    def __init__(self, starts: List[Place], ends: List[Place], phases: List[Tuple[float, List[Tuple[int, int, float, Ride]]]]):
+        self._starts, self._ends = starts, ends                 # a phase: seconds in which all wait, and rides (part, axis, seconds it waits more, ride)
+        self._phases = [([(part, axis, rest + wait, ride) for part, axis, wait, ride in rides], rest + max((wait + ride.seconds for _, _, wait, ride in rides), default=0.0))
+                        for rest, rides in phases]
         self.seconds = sum(seconds for _, seconds in self._phases)
 
     def at(self, t: float) -> List[Place]:
@@ -152,13 +164,15 @@ def _place(place) -> Place:
 
 
 def trip(starts: Sequence, ends: Sequence, speeds: Optional[Sequence[Dict[str, Optional[float]]]] = None, drives: Drives = PYLABROBOT,
-         press: float = 0.0, one_by_one: bool = True) -> Trip:
+         press: float = 0.0, one_by_one: bool = True, stay: Optional["Stay"] = None, stairs: float = 0.0) -> Trip:
     """From `starts` to `ends` as the real robot does it: up, then the arm (x) and the channels (y) at the same time, then down.
 
     `starts`, `ends`: a place for each part, as (x, y, z) or as PyLabRobot's Coordinate, in mm. The channels in their order from the back.
     `speeds`: for each part what its command says, such as {"z": 2.0} in mm/s. That counts more than the speed of `drives`.
     `press`: the last mm down are pressed into a tip, slowly.
     `one_by_one`: the channels start one after the other to the front or to the back, as the logs make likely. False: all at once.
+    `stay`: what the command waits before it goes down is in the trip, part of it above, part of it over the place. What it takes below is not.
+    `stairs`: seconds from one channel to the next on the way down, the rear one first: `TIPS` for tips, 0 for liquid.
     """
     starts, ends = [_place(p) for p in starts], [_place(p) for p in ends]
     said = list(speeds) if speeds is not None else [{}] * len(starts)
@@ -173,12 +187,20 @@ def trip(starts: Sequence, ends: Sequence, speeds: Optional[Sequence[Dict[str, O
     pairs = list(enumerate(zip(starts, ends)))
     across = any(a[axis] != b[axis] for _, (a, b) in pairs for axis in (0, 1))
     up = [(k, 2, 0.0, ride(k, 2, b[2] - a[2])) for k, (a, b) in pairs if b[2] > a[2]]
-    down = [(k, 2, 0.0, ride(k, 2, b[2] + press - a[2])) for k, (a, b) in pairs if b[2] + press < a[2]]
-    pressed = [(k, 2, 0.0, ride_into_tip(max(b[2] - a[2], -press))) for k, (a, b) in pairs if press and b[2] < a[2]]
+    lower = [(k, b[2] - a[2]) for k, (a, b) in pairs if b[2] < a[2]]
+    down = []
+    for n, (k, way) in enumerate(lower):
+        free = ride(k, 2, min(way + press, 0.0))
+        down.append((k, 2, n * stairs, free))
+        if press:
+            down.append((k, 2, n * stairs + free.seconds, ride_into_tip(max(way, -press))))
     sideways = [(k, 0, 0.0, ride(k, 0, b[0] - a[0])) for k, (a, b) in pairs if a[0] != b[0]]
     waits = _starting_order([b[1] - a[1] for a, b in zip(starts, ends)]) if one_by_one else {}
     sideways += [(k, 1, waits.get(k, 0.0), ride(k, 1, b[1] - a[1])) for k, (a, b) in pairs if a[1] != b[1]]
-    return Trip(starts, ends, [up, sideways, down, pressed] if across else [up + down, pressed])
+    ahead, over = (stay.ahead, stay.over) if stay else (0.0, 0.0)
+    if across:
+        return Trip(starts, ends, [(0.0, up), (ahead, sideways), (over, down)])
+    return Trip(starts, ends, [(0.0, up), (ahead + over, down)] if ahead + over else [(0.0, up + down)])
 
 
 def ride_into_tip(way: float) -> Ride:
@@ -202,28 +224,38 @@ class Stay:
     settle: float = 0.0
 
     @property
+    def over(self) -> float:
+        """The part of `before` between the way across and the way down."""
+        return min(self.before, _n("over the place"))
+
+    @property
+    def ahead(self) -> float:
+        """The part of `before` that passes up there, before the way across."""
+        return self.before - self.over
+
+    @property
     def seconds(self) -> float:
         return self.before + self.mix + self.flow + self.settle
 
 
 def tip_on() -> Stay:
-    """The O-ring is squeezed and the tip is checked. The ways are not in it; go down with `press`."""
-    return Stay(before=_n("handling of a command"), settle=_n("tip on") - _n("handling of a command"))
+    """Below, the O-ring is squeezed and the tip is checked. It begins when the last channel has arrived, and all come up together."""
+    return Stay(before=_n("before a tip"), settle=_n("tip on, below"))
 
 
 def tip_off() -> Stay:
-    return Stay(before=_n("handling of a command"), settle=_n("tip off") - _n("handling of a command"))
+    return Stay(before=_n("before a tip"), settle=_n("tip off, below"))
 
 
 def aspirate(volume: float, flow: float, settle: float = 0.0, transport_air: float = 0.0, mix: Tuple[int, float, float] = (0, 0.0, 1.0)) -> Stay:
     """uL and uL/s as the command says them, with the correction of the liquid class. `mix`: cycles, uL, uL/s. For the channel that takes longest."""
-    before = _n("aspirate") + _n("aspirate, transport air") * transport_air / flow
+    before = _n("before aspirate") + _n("aspirate, transport air") * transport_air / flow
     return Stay(before, _mixing(*mix), volume / flow, settle)
 
 
 def dispense(volume: float, flow: float, settle: float = 0.0, mix: Tuple[int, float, float] = (0, 0.0, 1.0)) -> Stay:
-    """Like `aspirate`. What a dispense takes before it goes down is not known: only the handling is counted, so it is rather too short."""
-    return Stay(_n("handling of a command"), _mixing(*mix), volume / flow, settle)
+    """Like `aspirate`."""
+    return Stay(_n("before dispense"), _mixing(*mix), volume / flow, settle)
 
 
 def _mixing(cycles: int, volume: float, flow: float) -> float:

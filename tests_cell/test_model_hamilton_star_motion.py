@@ -1,14 +1,16 @@
 """How long the arm and the channels of the STARlet take, and where they are on the way. No viewer, no clock, no internet.
 
-The times of the real robot stand in a table of PyLabRobot's pull request 1470; its logs themselves are not public. The numbers of
-motion.py were fitted to the same logs, so this shows that the arithmetic is right, and not that another robot is as fast.
+The times of single ways stand in a table of PyLabRobot's pull request 1470; its logs themselves are not public. The numbers of motion.py were
+fitted to the same logs, so this shows that the arithmetic is right, and not that another robot is as fast. The waiting times were read in two videos
+of real robots that PyLabRobot drives; they stand here a second time, written by hand.
 """
 
 import math
 
 import pytest
+from pylabrobot.hamilton.star import STARlet
 
-from src.plr_models.hamilton_star.motion import NUMBERS, PYLABROBOT, VENUS, Ride, aspirate, dispense, piston, tip_off, tip_on, trip
+from src.plr_models.hamilton_star.motion import NUMBERS, PYLABROBOT, VENUS, Ride, Stay, aspirate, dispense, piston, tip_off, tip_on, trip
 
 HANDLING = NUMBERS["handling of a command"].value
 
@@ -40,6 +42,14 @@ def test_channels_that_start_one_by_one_take_as_much_longer_as_the_real_ones(mov
     ends = [(x, y - 5 if k < moving else y, z) for k, (x, y, z) in enumerate(starts)]
     alone = Ride(5, *PYLABROBOT.y).seconds
     assert trip(starts, ends).seconds - alone == pytest.approx(longer, abs=0.035)
+
+
+def test_y_and_z_are_as_fast_as_pylabrobot_sets_them():
+    """Read from the installed package: a new version with other speeds is seen here."""
+    pipettes = STARlet(simulation=True).pipettes
+    assert PYLABROBOT.y[:2] == (pipettes.default_y_speed, 926) and pipettes.default_y_acceleration_level == 4
+    assert PYLABROBOT.z == (pipettes.default_z_speed, pipettes.default_z_acceleration, None)
+    assert PYLABROBOT == (PYLABROBOT.x, (275, 926, None), (125, 800, None))
 
 
 # ---------------------------------------------------------------- a way, long or short
@@ -123,12 +133,54 @@ def test_into_a_tip_the_last_millimetres_are_slow():
 
 
 # ---------------------------------------------------------------- what a command takes beside its ways
-def test_the_waiting_times_are_those_of_the_logs():
-    assert tip_on().seconds == pytest.approx(4.42, abs=0.01) and tip_off().seconds == pytest.approx(5.01, abs=0.01)
+@pytest.mark.parametrize("stay, before, below", ((tip_on(), 1.2, 2.5), (tip_off(), 1.2, 2.8), (aspirate(50, 100), 1.15, 0.5), (dispense(50, 100), 1.5, 0.5)))
+def test_the_waiting_times_are_those_of_a_real_robot_driven_by_pylabrobot(stay, before, below):
+    assert stay.before == pytest.approx(before, abs=0.05) and stay.seconds - stay.before == pytest.approx(below, abs=0.05)
+    assert stay.ahead + stay.over == pytest.approx(stay.before) and stay.over == pytest.approx(0.36, abs=0.07)
+
+
+def test_eight_tips_take_as_long_as_the_logs_say_if_the_channels_come_one_by_one():
+    """Two sources that do not know of each other: the videos with 3 and 4 tips, and the 4.42 s of the logs for the whole pick-up without its ways."""
+    assert tip_on().seconds + 7 * NUMBERS["tip, from channel to channel"].value == pytest.approx(4.42, abs=0.5)
+
+
+def test_volume_flow_and_mixing_count():
     draw = aspirate(volume=55.1, flow=100, settle=1.0)
-    assert (draw.before, draw.flow, draw.settle, draw.mix) == (pytest.approx(1.879), pytest.approx(0.551), 1.0, 0)
+    assert (draw.flow, draw.settle, draw.mix) == (pytest.approx(0.551), 1.0, 0)
     assert aspirate(volume=50, flow=100, mix=(3, 40, 80)).mix == pytest.approx(0.979 * 3 + 0.557 * 3)
-    assert dispense(volume=60, flow=120).flow == pytest.approx(0.5)
+    assert aspirate(volume=50, flow=100, transport_air=5).before - aspirate(volume=50, flow=100).before == pytest.approx(0.338, abs=0.001)
+
+
+# ---------------------------------------------------------------- waiting on the way, and stairs
+def test_the_robot_waits_above_and_once_more_over_the_place():
+    starts, ends, stay = [(0, 0, 0), (5, 100, 50)], [(100, 0, 0), (5, 100, 20)], Stay(before=1.2)
+    way, plain = trip(starts, ends, stay=stay), trip(starts, ends)
+    assert way.seconds == pytest.approx(plain.seconds + 1.2)
+    across = Ride(100, *PYLABROBOT.x).seconds
+    assert way.at(stay.ahead)[0][0] == 0 and way.at(stay.ahead + across + 0.001)[0][0] == 100
+    assert way.at(stay.ahead + across + stay.over)[1][2] == 50 and way.at(way.seconds) == ends
+
+
+def test_at_the_same_place_it_waits_all_at_once():
+    """The second liquid command in one well: up, wait, down."""
+    way = trip([(5, 100, 50)], [(5, 100, 20)], stay=Stay(before=1.5))
+    assert way.at(1.5) == [(5, 100, 50)] and way.seconds == pytest.approx(1.5 + Ride(30, *PYLABROBOT.z).seconds)
+
+
+def test_into_tips_the_channels_go_like_stairs_the_rear_one_first():
+    lag = NUMBERS["tip, from channel to channel"].value
+    starts, ends = [(5, 100 - 9 * k, 60) for k in range(4)], [(5, 100 - 9 * k, 0) for k in range(4)]
+    together, stairs = trip(starts, ends, press=8), trip(starts, ends, press=8, stairs=lag)
+    assert lag == 0.05 and stairs.seconds == pytest.approx(together.seconds + 3 * lag)
+    zs = [z for _, _, z in stairs.at(0.4)]
+    assert zs == sorted(zs) and [b - a for a, b in zip(zs, zs[1:])] == pytest.approx([125 * lag] * 3)         # about 6 mm, as in the video
+    assert stairs.at(stairs.seconds) == ends
+
+
+def test_channels_with_different_ways_down_press_each_at_its_own_time():
+    way = trip([(5, 100, 60), (5, 91, 30)], [(5, 100, 0), (5, 91, 0)], press=8)
+    alone = trip([(5, 91, 30)], [(5, 91, 0)], press=8)
+    assert way.at(alone.seconds)[1][2] == pytest.approx(0, abs=1e-6)
 
 
 def test_the_piston_moves_as_far_as_its_volume():

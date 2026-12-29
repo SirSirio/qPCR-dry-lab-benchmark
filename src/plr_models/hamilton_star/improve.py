@@ -4,7 +4,7 @@ import importlib.util
 
 from pylabrobot.resources import Resource
 
-from .channels import CHANNEL, HEAD96, SHAFT, dress_arm, dress_channel, dress_head96, dress_shaft
+from .channels import CHANNEL, GRIPPER, HEAD96, SHAFT, dress_arm, dress_channel, dress_gripper, dress_head96, dress_shaft
 
 # The carriers and troughs are a package of their own. Without it only the arm and the channels change.
 dress_carriers = None
@@ -48,3 +48,5 @@ def _dress(part: Resource) -> None:
         dress_shaft(part)
     elif part.category == HEAD96:
         dress_head96(part)
+    elif part.category == GRIPPER:
+        dress_gripper(part)

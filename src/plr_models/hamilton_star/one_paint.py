@@ -8,8 +8,8 @@ import blender_tools as bt
 import bpy
 from mathutils import Matrix, Vector
 
-KINDS = {"matt": (0.0, 0.50, 0.6), "satin": (0.6, 0.27, 1.0), "metal": (0.72, 0.34, 1.0)}         # metallic, roughness, shine
-SATIN = {"sleeve_black", "motor_black", "spindle_black"}      # dark anodised metal: a light stripe runs along it, as the photos show
+KINDS = {"matt": (0.0, 0.50, 0.6), "satin": (1.0, 0.22, 1.0), "metal": (0.80, 0.27, 1.0)}         # metallic, roughness, shine
+SATIN = {"sleeve_black", "motor_black", "spindle_black"}      # black, and only the light makes one stripe along it, as the photos show
 LAYER = "colour"
 
 

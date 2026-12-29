@@ -20,7 +20,7 @@ from src.plr_models.hamilton_star.channels import FOLDER, SPEC, VALUES
 
 PITCH = 8.98                    # mm, what the real STARlet answers for the width of a channel
 EVERY = [f"{kind}_{side}{more}" for side in ("right", "left") for kind, more in (("channel", ""), ("channel", "_plain"), ("carriage", ""), ("carriage", "_plain_1"),
-                                                                                   ("carriage", "_plain_2"))] + ["stop_disc", "arm", "head96"]
+                                                                                   ("carriage", "_plain_2"))] + ["stop_disc", "sleeve_end", "arm", "head96", "iswap_column", "iswap_shaft"]
 
 
 def box(name):
@@ -63,22 +63,46 @@ def test_the_numbers_fit_the_finished_shapes():
     measured = json.loads((FOLDER / "measured.json").read_text(encoding="utf-8"))
     for name, mark in measured["files"].items():
         assert hashlib.sha256((FOLDER / name).read_bytes()).hexdigest() == mark, f"{name} was built, but not measured"
-    assert len(measured["probes"]) == len(SPEC["probes"]) > 25
+    assert len(measured["probes"]) == len(SPEC["probes"]) > 35
     for probe, found in zip(SPEC["probes"], measured["probes"]):
         assert (probe["glb"], probe["from"], probe["towards"]) == (found["glb"], found["from"], found["towards"])
         assert found["hit"] and found["hit"]["xyz".index(probe["towards"][-1])] == pytest.approx(probe["value"], abs=1), probe["what"]
 
 
-@pytest.mark.parametrize("name, parts", (("channel_right", "channel"), ("carriage_right", "carriage"), ("arm", "arm"), ("head96", "head96")))
-def test_the_solid_boxes_hold_the_whole_shape(name, parts):
-    """For a check of ways: no part of the picture may stick out of the boxes, except what is thinner than 2 mm."""
+@pytest.mark.parametrize("name, frame", (("channel_right", "channel"), ("carriage_right", "carriage"), ("arm", "arm"), ("head96", "head96"), ("iswap_column", "iswap column")))
+def test_the_solid_boxes_are_as_large_as_the_shape_and_no_larger(name, frame):
+    """For a check of ways. What sticks out by less than 2 mm does not count."""
     low, high = box(name)
-    axis = PITCH / 2 if parts in ("channel", "carriage") else 0
-    boxes = [part["box"] for part in SPEC["solid"] if part["frame"] == parts]
+    axis = {"channel": PITCH / 2, "carriage": PITCH / 2, "iswap column": 15.25}.get(frame, 0)
+    boxes = [part["box"] for part in SPEC["solid"] if part["frame"] == frame and (frame != "channel" or part["box"][2] >= 0)]
     for i in range(3):
         shift = axis if i < 2 else 0
-        floor = [b[i] for b in boxes if parts != "channel" or b[2] >= 0]
-        assert min(floor) - 2 <= low[i] - shift and high[i] - shift <= max(b[i + 3] for b in boxes) + 2
+        assert min(b[i] for b in boxes) == pytest.approx(low[i] - shift, abs=2) and max(b[i + 3] for b in boxes) == pytest.approx(high[i] - shift, abs=2)
+
+
+def test_no_solid_box_is_larger_than_what_it_holds():
+    """The boxes of the channel one by one, against numbers written by hand: a sleeve that is 30 mm wide would forbid every well."""
+    boxes = {part["what"]: part["box"] for part in SPEC["solid"] if part["frame"] == "channel"}
+    wide = {"stop disc": (7, 7), "sleeve": (8.6, 8.6), "fork": (23.4, 8.8), "module": (58.6, 17.8), "column": (11.8, 8.9)}
+    assert {what: (round(b[3] - b[0], 1), round(b[4] - b[1], 1)) for what, b in boxes.items()} == wide
+    for what in ("stop disc", "sleeve"):
+        assert boxes[what][0] == -boxes[what][3] and boxes[what][1] == -boxes[what][4]
+
+
+@pytest.mark.parametrize("apart", (8.98, 9.0))
+def test_eight_channels_side_by_side_do_not_collide_at_any_height(apart):
+    """The most normal position there is. The carriages are no part of it: their motors stand in holes of each other, which no box can say; for them the 9 mm count."""
+    parts = [part["box"] for part in SPEC["solid"] if part["frame"] == "channel"]
+
+    def pieces(k, height):                                              # an odd one is turned by half a turn
+        return [((-b[3], -b[4], -b[0], -b[1]) if k % 2 else (b[0], b[1], b[3], b[4])) + (b[2] + height, b[5] + height) for b in parts]
+
+    for between in range(1, 8):
+        for height in range(-235, 236, 5):
+            for one in pieces(0, 0):
+                for other in pieces(between, height):
+                    deep = min(one[2] - other[0], other[2] - one[0], one[3] - (other[1] - between * apart), other[3] - between * apart - one[1], one[5] - other[4], other[5] - one[4])
+                    assert deep <= 0.03, (between, height, one, other)
 
 
 @pytest.mark.parametrize("name", EVERY)
@@ -166,7 +190,7 @@ def test_the_picture_stays_light():
     async def job(star):
         arm = star.pipettes.arm.resource
         ours = [part for part in [arm, *arm.get_all_children()] if "hamilton_star" in getattr(part, "mesh", {}).get("path", "").replace("\\", "/").split("/")[-2:][0]]
-        assert len(ours) == 1 + 8 + 8 + 8 + 1
+        assert len(ours) == 1 + 4 * 8 + 1 + 2
         assert sum(triangles(part.mesh["path"]) for part in ours) < 60_000
     run(job)
 
@@ -203,10 +227,46 @@ def test_a_carriage_goes_with_its_channel_to_the_front_but_never_down():
         before = carriage.location
         pipettes.update_location_by_reference_point(7, y=100, z=150)
         assert carriage.location.y == pytest.approx(pipettes.resources[7].location.y) != pytest.approx(before.y)
-        assert carriage.location.z == before.z == 0
+        assert carriage.location.z == before.z == 0 and carriage.location.x == pipettes.resources[7].location.x
         x = carriage.get_location_wrt(star.deck).x
         pipettes.arm.update_location_by_reference_point(500)
         assert carriage.get_location_wrt(star.deck).x - x == pytest.approx(500 - 362.9)
+    run(job)
+
+
+def test_without_a_tip_the_sleeve_reaches_down_to_the_steel_ring():
+    """A tip pushes its end up into the rest of the sleeve. PyLabRobot sends the viewer places and no new shapes, so it is a place that changes."""
+    async def job(star):
+        carrier = hamilton_tip_carrier_L5(name="carrier")
+        carrier[0] = tips = hamilton_96_tiprack_300uL_filter(name="tips")
+        star.deck.assign_child_resource(carrier, track=3)
+        ends = [next(part for part in channel.children if part.category == "sleeve_end") for channel in star.pipettes.resources]
+        assert all(end.location == Coordinate(0, 0, VALUES["steel seen below the sleeve"] - 8) for end in ends)
+        await star.pipettes.pick_up_tips(tips["A1:D1"])
+        assert [end.location.z > 0 for end in ends] == [True] * 4 + [False] * 4
+        assert 2.1 <= VALUES["steel seen below the sleeve"] <= 4.7              # mm of steel in the two pictures
+    run(job)
+
+
+def test_the_gripper_hangs_on_the_arm():
+    """PyLabRobot draws its arm and its hand, and nothing that holds them."""
+    async def job(star):
+        arm = star.pipettes.arm.resource
+        head = next(part for part in arm.children if part.category == "iswap_head")
+        column = next(part for part in arm.children if part.category == "iswap_column")
+        assert column.mesh["path"].endswith("iswap_column.glb") and head.mesh["path"].endswith("iswap_shaft.glb")
+        assert (column.location.x, column.location.y, column.location.z) == (head.location.x, head.location.y, 0)
+        head.location = Coordinate(head.location.x, 300, -150)
+        assert (column.location.y, column.location.z) == (300, 0)
+        assert -150 + box("iswap_shaft")[1][2] > box("iswap_column")[0][2]      # the shaft still reaches up into the column
+    run(job)
+
+
+def test_the_parked_gripper_stands_before_the_back_plate():
+    async def job(star):
+        head = next(part for part in star.pipettes.arm.resource.children if part.category == "iswap_head")
+        low = [piece["box"] for piece in SPEC["solid"] if piece["frame"] == "iswap column" and piece["box"][2] < 123]
+        assert head.location.y + head.get_size_y() / 2 + max(piece[4] for piece in low) < 685                   # where the plate begins
     run(job)
 
 
