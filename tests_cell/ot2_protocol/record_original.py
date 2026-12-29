@@ -6,7 +6,6 @@ For each case of cases.py one file in original/. Each line is one step: what, th
 """
 
 import asyncio
-import json
 import pathlib
 import sys
 

@@ -227,8 +227,8 @@ def loads_of(strips: int) -> list[tuple[int, str | None]]:
 
 def read_choices(words: dict[str, str]) -> Choices:
     """From texts, as a page or a command line has them: strips, in_tube, to_load, buffer; ladders="ladder_1,none" for the lines 1-1, 1-2, 2-1, 2-2
-    in this order, or one by one ladder_1_1 to ladder_2_2 (gel, line); in the same way ladders_start, or ladder_start_1_1 to ladder_start_2_2. What is not there is as normal. What is no number becomes 0, and make_plan
-    says then what is wrong with it."""
+    in this order, or one by one ladder_1_1 to ladder_2_2 (gel, line); in the same way ladders_start, or ladder_start_1_1 to ladder_start_2_2. What is not
+    there is as normal. What is no number becomes 0, and make_plan says then what is wrong with it."""
     names = {"strips", "in_tube", "to_load", "buffer", "ladders", "ladders_start"}
     names |= {f"{end}_{gel}_{line}" for gel, line in LINES for end in ("ladder", "ladder_start")}
     if unknown := words.keys() - names:

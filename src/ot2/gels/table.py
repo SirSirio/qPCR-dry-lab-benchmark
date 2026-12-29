@@ -10,7 +10,7 @@ their holes: the racks are 31.94 mm apart. (The original counts with 31.35 mm, f
 from pylabrobot.resources import Container, Coordinate, Resource
 from pylabrobot.resources.opentrons import OTDeck
 
-from ..protocol.places import PITCH, Place
+from ..protocol.places import Place
 from .plan import STRIPS_ON_A_GEL, WELLS_IN_A_LINE
 
 # ---- slots 7 and 8: three racks with two strips each, side by side; in slot 7 a fourth one with the buffer strip and three tubes
