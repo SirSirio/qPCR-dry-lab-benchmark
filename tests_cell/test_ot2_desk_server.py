@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import threading
 import time
 
 import pytest
@@ -22,13 +23,13 @@ class Paper:
                      "unsure": None, "details": None, "slot": None}
 
     def ask(self, op: str, **more) -> dict:
-        self.asked.append((op, more))
         if self.ended:
             raise Gone("ended")
         if op == "go":
             self.now("starting", "It tries the run out.")
         if op == "stop":
             self.now("stopped", "The run was stopped.", viewer=None)
+        self.asked.append((op, more))                       # last: who waits for it must not come in between
         return dict(self.says)
 
     def now(self, state: str, text: str = "", **more) -> None:
@@ -184,10 +185,10 @@ def test_start_goes_on_to_the_robot_and_back(desk, page):
     assert run["ended"].startswith("20")
     assert page.post("/start", strips=2)[0] == 200
     end = time.monotonic() + 5
-    while not robot.ended:
-        assert time.monotonic() < end, "the old picture goes when the next run begins"
+    while not robot.ended or not [one for one in desk.robots[1:] if "go" in dict(one.asked)]:
+        assert time.monotonic() < end, "the old picture goes when the next run begins, and that has a robot of its own"
         time.sleep(0.01)
-    assert len(desk.robots) == 2 and desk.said[0] == "A run begins: 3 strips." and "Done. The gels are loaded." in desk.said
+    assert desk.said[0] == "A run begins: 3 strips." and "Done. The gels are loaded." in desk.said
 
 
 def test_start_says_what_must_be_changed_first(desk, page):
@@ -216,6 +217,34 @@ def test_stop_and_a_robot_that_dies(desk, page):
     run = page.until("failed")
     assert "ended by itself" in run["text"] and "count as used" in run["text"] and run["viewer"] is None
     going(desk, page)
+
+
+def test_an_old_answer_does_not_come_after_a_newer_one(desk, page):
+    """The page asks how it goes, and just then the run is stopped from another page."""
+    robot = going(desk, page)
+    plain, slow = robot.ask, threading.Event()
+
+    def ask(op: str, **more) -> dict:
+        said = plain(op, **more)
+        if op == "how" and not slow.is_set():
+            slow.set()
+            time.sleep(0.3)
+        return said
+    robot.ask = ask
+    assert slow.wait(5)
+    assert page.post("/stop")[1]["state"] == "stopped"
+    time.sleep(0.5)
+    assert page.get("/run.json")[1]["state"] == "stopped", "it would run for ever"
+
+
+def test_a_new_start_at_once_gets_a_robot_of_its_own(desk, page):
+    """The page sees the end of a run before the program has looked after the next robot."""
+    for _ in range(12):
+        robot = going(desk, page)
+        robot.now("finished", "Done.")
+        page.until("finished")
+        assert [op for op, _ in robot.asked].count("go") == 1
+    assert len([robot for robot in desk.robots if not robot.ended]) <= 2, "the last one with its picture, and the next one"
 
 
 def test_a_robot_that_knows_old_files_is_not_used(desk, page):

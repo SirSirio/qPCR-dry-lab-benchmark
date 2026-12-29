@@ -46,7 +46,8 @@ def test_nothing_is_touched_and_the_gels_hold_what_the_plan_says(choices):
         if number == 25:
             assert liquids == {choices.ladder(gel, line): pytest.approx(plan.ladder_volume)}
         else:
-            assert liquids == {"sample": pytest.approx(choices.to_load * 5 / 6), "buffer": pytest.approx(choices.to_load / 6)}
+            kinds = {"sample" if liquid.startswith("sample") else liquid: volume for liquid, volume in liquids.items()}
+            assert kinds == {"sample": pytest.approx(choices.to_load * 5 / 6), "buffer": pytest.approx(choices.to_load / 6)}
 
 
 @pytest.mark.slow

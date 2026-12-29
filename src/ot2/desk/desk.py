@@ -66,11 +66,14 @@ class Desk:
         self.folder, self.say = pathlib.Path(folder), say
         self.tips_file = self.folder / "tips.json"
         self._make, self._names = robot, itertools.count(1)
-        self._lock = threading.RLock()
+        self._lock = threading.RLock()                      # for who has which robot, and for the choices
+        self._hearing = threading.Lock()                    # for asking a robot and writing down its answer, see `_hear`
         self._run, self._robot = Run(), None
         self._racks_before: dict[int, list[str]] = {}       # slot -> what was used in the rack that was taken out: for an undo
         self._last = self._read_last()
         self._closed = threading.Event()
+        self._robots: set = set()                           # all that live
+        self._next: concurrent.futures.Future | None = None
         self._next = self._get_one_ready()
         self._tried = None                                  # what the robot that waits has tried out, see `_now`
         threading.Thread(target=self._try_ahead, daemon=True, name="trial runs").start()
@@ -137,31 +140,27 @@ class Desk:
 
     def stop(self) -> dict:
         """The run ends where it is. The tips that it has used stay used."""
-        robot = self._robot
-        if self._run.state in LIVE and robot:
-            try:
-                self._take(self._run, robot.ask("stop"))
-            except Gone:
-                pass                                        # it is over anyway, and `_go` will say so
-        elif self._run.state in LIVE:
-            raise Refused(409, "The robot is just getting ready. Try it again in a moment.")
-        return self.run()
+        with self._lock:
+            run, robot = self._run, self._robot
+        if run.state in LIVE:
+            if not robot:
+                raise Refused(409, "The robot is just getting ready. Try it again in a moment.")
+            self._hear(run, robot, "stop")
+        return run.as_data()
 
     def run(self) -> dict:
-        run, robot = self._run, self._robot
+        with self._lock:
+            run, robot = self._run, self._robot
         if run.state in ("ready", "running", "paused") and robot:       # who comes back from the 3D page must see at once that its run has ended
-            try:
-                self._take(run, robot.ask("how"))
-            except Gone:
-                pass                                        # `_go` will say so
+            self._hear(run, robot, "how")
         return run.as_data()
 
     def close(self) -> None:
         """Ends every process."""
         self._closed.set()
         with self._lock:
-            robots = [self._robot, self._next.result() if self._next.done() and not self._next.exception() else None]
-        for robot in filter(None, robots):
+            robots = list(self._robots)
+        for robot in robots:
             robot.end()
 
     # ---- in a thread of its own, one for each run
@@ -170,30 +169,39 @@ class Desk:
         robot = None
         try:
             if before:
-                before.end()                                # the picture of the last run goes now
-            robot = self._next_one()
+                self._end(before)                           # the picture of the last run goes now
+            robot = self._take_one()
             with self._lock:
                 self._robot = robot
             self.say(f"A run begins: {run.choices['strips']} strips.")
-            self._take(run, robot.ask("go", choices=run.choices, theme=theme))
+            self._hear(run, robot, "go", choices=run.choices, theme=theme)
             while run.state in LIVE and not self._closed.wait(LOOK):
-                self._take(run, robot.ask("how"))
-        except Gone:
-            self._broken(run, f"The 3D lab has ended by itself. Its last words are in {robot.log}.")
+                self._hear(run, robot, "how")
         except Exception as error:
             self._broken(run, f"The 3D lab did not start: {error}")
-        if self._closed.is_set():
-            return
-        if robot and not run.viewer:                        # nobody can look at it any more
-            robot.end()
-            with self._lock:
-                self._robot = None if self._robot is robot else self._robot
-        self._next = self._get_one_ready()
+        with self._lock:
+            if self._run is not run or self._closed.is_set():
+                return                                      # somebody has pressed Start already, and that run looks after its own robot
+            if robot and not run.viewer:                    # nobody can look at it any more
+                self._robot = None
+                self._end(robot)
+            self._next = self._next or self._get_one_ready()
         while run.viewer and self._robot is robot and not self._closed.wait(4 * LOOK):      # the picture stays until the next run
             try:
                 robot.ask("how")
             except Gone:
                 run.viewer = None
+
+    def _hear(self, run: Run, robot, op: str, **more) -> None:
+        """Asks the robot, and writes its answer down before anybody else asks: or an old answer could come after a newer one, and a run that was
+        stopped would go on for ever on the page."""
+        with self._hearing:
+            if run.state not in LIVE:
+                return
+            try:
+                self._take(run, robot.ask(op, **more))
+            except Gone:
+                self._broken(run, f"The 3D lab has ended by itself. Its last words are in {robot.log}.")
 
     def _take(self, run: Run, told: dict) -> None:
         """What the robot said last. Nobody reads a half of it: the page gets a copy, and one that is a moment old does no harm."""
@@ -218,7 +226,7 @@ class Desk:
         before = None
         while not self._closed.wait(LOOK):
             future = self._next
-            if self._run.state in LIVE or not future.done() or future.exception():
+            if not future or self._run.state in LIVE or not future.done() or future.exception():
                 continue
             robot = future.result()
             try:
@@ -244,23 +252,33 @@ class Desk:
             except BaseException as error:
                 found.set_exception(error)
                 return
-            found.set_result(robot)
+            with self._lock:
+                self._robots.add(robot)
             if self._closed.is_set():
-                robot.end()
+                self._end(robot)
+            found.set_result(robot)
         threading.Thread(target=make, daemon=True, name="the next robot").start()
         return found
 
-    def _next_one(self):
-        """The one that waits, if it is alive and knows the files as they are now. Else a fresh one."""
+    def _take_one(self):
+        """The one that waits, if it is alive and knows the files as they are now. Else a fresh one. Nobody gets the same one a second time."""
+        with self._lock:
+            waiting, self._next = self._next, None
         try:
-            robot = self._next.result()
-            if not robot.is_old:
+            robot = waiting and waiting.result()
+            if robot and not robot.is_old:
                 robot.ask("how")
                 return robot
-            robot.end()
         except Exception:
-            pass                                            # then the fresh one says what is wrong, if it is still wrong
+            robot = None                                    # then the fresh one says what is wrong, if it is still wrong
+        if robot:
+            self._end(robot)
         return self._get_one_ready().result()
+
+    def _end(self, robot) -> None:
+        robot.end()
+        with self._lock:
+            self._robots.discard(robot)
 
     # ---- the small things
 
