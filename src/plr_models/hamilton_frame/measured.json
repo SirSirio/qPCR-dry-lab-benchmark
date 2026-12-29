@@ -1,0 +1,107 @@
+{
+ "note": "Written by blender_tools.measure, do not edit",
+ "files": {
+  "frame.glb": "de90a196cdeb0143f4909dd2040fc5bdc2c7d6968b5e8fd97ceeb2b774c69429",
+  "waste_block.glb": "6be349054cb6c75814b6eb507328a3f0b9530c079d83650a734e08a053b5d601"
+ },
+ "probes": [
+  {
+   "glb": "frame.glb",
+   "from": [
+    500,
+    400,
+    400
+   ],
+   "towards": "-z",
+   "hit": [
+    500.0,
+    400.0,
+    180.52
+   ]
+  },
+  {
+   "glb": "frame.glb",
+   "from": [
+    60,
+    400,
+    220
+   ],
+   "towards": "y",
+   "hit": [
+    60.0,
+    661.3,
+    220.0
+   ]
+  },
+  {
+   "glb": "frame.glb",
+   "from": [
+    60,
+    690,
+    400
+   ],
+   "towards": "-z",
+   "hit": [
+    60.0,
+    690.0,
+    263.0
+   ]
+  },
+  {
+   "glb": "frame.glb",
+   "from": [
+    500,
+    3.5,
+    300
+   ],
+   "towards": "z",
+   "hit": [
+    500.0,
+    3.5,
+    547.25
+   ]
+  },
+  {
+   "glb": "waste_block.glb",
+   "from": [
+    3,
+    190,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    3.0,
+    190.0,
+    120.99
+   ]
+  },
+  {
+   "glb": "waste_block.glb",
+   "from": [
+    -100,
+    40,
+    40
+   ],
+   "towards": "x",
+   "hit": [
+    1.3,
+    40.0,
+    40.0
+   ]
+  },
+  {
+   "glb": "waste_block.glb",
+   "from": [
+    24.8,
+    302,
+    200
+   ],
+   "towards": "-z",
+   "hit": [
+    24.8,
+    302.0,
+    63.99
+   ]
+  }
+ ]
+}

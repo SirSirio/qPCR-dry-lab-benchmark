@@ -1,0 +1,1545 @@
+{
+ "name": "hamilton_frame",
+ "variant": "Microlab STARlet with loader, window with dark frame and gas springs, folded up",
+ "frame": "mm of PyLabRobot's STARDevice: x to the right, y to the back, z up from the table. Tray and housing in their own frame",
+ "size": [
+  1130.0,
+  785.8,
+  903.0
+ ],
+ "body": "frame.glb",
+ "sources": {
+  "M": "PyLabRobot 1.0.0b1 (MIT), hamilton/star/resource_model/STARlet.glb and the files of the tray and the left housing beside it: sizes measured in sections, no shape copied",
+  "P": "PyLabRobot 1.0.0b1 (MIT), hamilton/star/device.py, resources/hamilton/star_decks.py: places of the parts",
+  "U": "Photo of the STARlet of University College London, research-equipment.ucl.ac.uk/item/starlet-liquid-handling-robot/3703: straight from the front, window shut, no loader",
+  "B": "Maker's brochure Microlab STAR Line (copy at epfl.ch, gene expression core facility), page 4: STARlet from the front, window open; page 6: deck with loader",
+  "L": "Maker's brochure MR-0805-03 (copy at ld.ru), page 9: STARlet from the front right, window open",
+  "G": "PyLabRobot's documentation (MIT), user_guide/hamilton/star/img/core-grippers/core-gripper-types.jpg: both kinds of gripper holder on the waste block, from near",
+  "D": "PyLabRobot's documentation (MIT), user_guide/hamilton/star: hamilton_star_autoload.png and hardware/img/adjust-iswap: deck, slide blocks, front edge"
+ },
+ "features": [
+  {
+   "what": "width",
+   "value": 1130.0,
+   "unit": "mm",
+   "source": "source P, STARDevice size",
+   "label": "code"
+  },
+  {
+   "what": "depth",
+   "value": 785.8,
+   "unit": "mm",
+   "source": "source P, STARDevice size",
+   "label": "code"
+  },
+  {
+   "what": "height",
+   "value": 903.0,
+   "unit": "mm",
+   "source": "source P, STARDevice size",
+   "label": "code"
+  },
+  {
+   "what": "roof bar",
+   "value": [
+    45.0,
+    40.0
+   ],
+   "unit": "mm: depth, height",
+   "source": "source M, section at x 560; seen in source U",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "post outline",
+   "value": [
+    [
+     0,
+     45
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     1.7,
+     11.5
+    ],
+    [
+     4.9,
+     9
+    ],
+    [
+     13.5,
+     6.5
+    ],
+    [
+     25.9,
+     4.3
+    ],
+    [
+     45.8,
+     1.8
+    ],
+    [
+     65,
+     0
+    ],
+    [
+     65,
+     7
+    ],
+    [
+     90,
+     7
+    ],
+    [
+     90,
+     45
+    ]
+   ],
+   "unit": "x, y in mm, left post",
+   "source": "source M, section at z 500",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "post inner",
+   "value": [
+    93.0,
+    51.8
+   ],
+   "unit": "mm: to x, to y",
+   "source": "source M, section at z 500",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "under the body",
+   "value": 43.0,
+   "unit": "mm",
+   "source": "source P: FEET_SIZE_Z",
+   "label": "code"
+  },
+  {
+   "what": "feet",
+   "value": [
+    [
+     165,
+     190
+    ],
+    [
+     965,
+     190
+    ],
+    [
+     165,
+     690
+    ],
+    [
+     965,
+     690
+    ]
+   ],
+   "unit": "x, y in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 1
+  },
+  {
+   "what": "foot radius",
+   "value": 23.0,
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 1
+  },
+  {
+   "what": "deck surface",
+   "value": 180.5,
+   "unit": "mm",
+   "source": "source P: deck 80.5 and surface at 100; source M: 180.5",
+   "label": "code"
+  },
+  {
+   "what": "deck front",
+   "value": 181.3,
+   "unit": "mm",
+   "source": "source P, device.py",
+   "label": "code"
+  },
+  {
+   "what": "deck sides",
+   "value": [
+    1.5,
+    1119.5
+   ],
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "deck sheet",
+   "value": 2.5,
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "bag opening",
+   "value": [
+    922.5,
+    230.0,
+    1102.0,
+    610.0
+   ],
+   "unit": "x0, y0, x1, y1 in mm",
+   "source": "source M, sections at y 230, 300, 640",
+   "label": "measured",
+   "uncertainty": 5
+  },
+  {
+   "what": "duct front",
+   "value": 661.3,
+   "unit": "mm",
+   "source": "source M, section at x 560; source P: 654.8 to the strip before it",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "duct back",
+   "value": 725.3,
+   "unit": "mm",
+   "source": "source M, section at x 560",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "duct top",
+   "value": 263.0,
+   "unit": "mm",
+   "source": "source M, section at x 560",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "duct niche",
+   "value": [
+    176.5,
+    936.0,
+    676.3,
+    239.0
+   ],
+   "unit": "x0, x1, y, top in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "stop strip",
+   "value": [
+    176.5,
+    936.0,
+    654.8,
+    196.5
+   ],
+   "unit": "x0, x1, y, top in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "cable tray",
+   "value": [
+    741.8,
+    761.8,
+    190.5
+   ],
+   "unit": "y0, y1, top in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "first slide block",
+   "value": 216.21,
+   "unit": "mm",
+   "source": "source M; source P: track 1 begins at 216.2",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "track pitch",
+   "value": 22.5,
+   "unit": "mm",
+   "source": "source P, _TRACK_WIDTH",
+   "label": "code"
+  },
+  {
+   "what": "slide blocks",
+   "value": 31,
+   "unit": "in a row",
+   "source": "source M; 30 tracks lie between them",
+   "label": "measured",
+   "uncertainty": 0
+  },
+  {
+   "what": "slide block rows",
+   "value": [
+    211.9,
+    561.9
+   ],
+   "unit": "y of their front ends, mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "slide block",
+   "value": [
+    5.8,
+    35.0,
+    6.1
+   ],
+   "unit": "mm: wide, long, high over the deck",
+   "source": "source M; pointed at both ends as in source D and B",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "front box",
+   "value": [
+    41.3,
+    181.3,
+    176.5
+   ],
+   "unit": "y0, y1, top in mm",
+   "source": "source M, section at x 560",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "header",
+   "value": [
+    70.0,
+    1060.0,
+    752.0,
+    863.0
+   ],
+   "unit": "x0, x1, z0, z1 in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "header wave",
+   "value": [
+    0.43,
+    0.68,
+    0.31,
+    0.74
+   ],
+   "unit": "parts of its width and height: where the blue begins and ends to swing, how deep it is left and right",
+   "source": "source U",
+   "label": "measured",
+   "uncertainty": 0.02
+  },
+  {
+   "what": "hinge",
+   "value": 552.0,
+   "unit": "mm",
+   "source": "source B: 205 pixels under the header, 1.03 pixels for 1 mm. In source U, another year, it is at about 598",
+   "label": "measured",
+   "uncertainty": 20
+  },
+  {
+   "what": "window lower edge",
+   "value": 323.5,
+   "unit": "mm",
+   "source": "source M: the shut window",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "window angle",
+   "value": 135.0,
+   "unit": "degrees from shut",
+   "source": "source B and L, by eye",
+   "label": "estimate",
+   "uncertainty": 10
+  },
+  {
+   "what": "window rail",
+   "value": 22.0,
+   "unit": "mm",
+   "source": "source B: the dark frame at its sides",
+   "label": "measured",
+   "uncertainty": 6
+  },
+  {
+   "what": "handle",
+   "value": [
+    30.0,
+    24.0
+   ],
+   "unit": "mm: high, deep",
+   "source": "source M: 30 mm high; depth from source U",
+   "label": "measured",
+   "uncertainty": 6
+  },
+  {
+   "what": "gas spring foot",
+   "value": [
+    1047.0,
+    20.0,
+    320.0
+   ],
+   "unit": "mm: the right one, on the post",
+   "source": "source B",
+   "label": "measured",
+   "uncertainty": 25
+  },
+  {
+   "what": "gas spring head",
+   "value": 75.0,
+   "unit": "mm from the hinge along the window",
+   "source": "source B",
+   "label": "measured",
+   "uncertainty": 25
+  },
+  {
+   "what": "gas spring",
+   "value": [
+    18.0,
+    8.0
+   ],
+   "unit": "mm: tube, rod",
+   "source": "source B",
+   "label": "measured",
+   "uncertainty": 4
+  },
+  {
+   "what": "back sheet",
+   "value": [
+    780.8,
+    784.8
+   ],
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "side sheet",
+   "value": [
+    1121.0,
+    1125.0,
+    52.0,
+    778.8,
+    180.5,
+    862.5
+   ],
+   "unit": "x0, x1, y0, y1, z0, z1 in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "behind the arm",
+   "value": 772.5,
+   "unit": "mm: nothing of the back wall may stand further to the front",
+   "source": "source P: the arm ends 15.5 mm before the back of the robot, ARM_BACK_FROM_DEVICE_BACK, 2.2 mm of air",
+   "label": "code"
+  },
+  {
+   "what": "back uprights",
+   "value": [
+    140.0,
+    835.0
+   ],
+   "unit": "x in mm",
+   "source": "source U and B: profiles behind the deck; perspective taken into account by hand",
+   "label": "measured",
+   "uncertainty": 50
+  },
+  {
+   "what": "switch",
+   "value": [
+    50.0,
+    233.0
+   ],
+   "unit": "x, z of its middle in mm",
+   "source": "source M and U",
+   "label": "measured",
+   "uncertainty": 2
+  },
+  {
+   "what": "block outline",
+   "value": [
+    [
+     212.8,
+     180.5
+    ],
+    [
+     657.8,
+     180.5
+    ],
+    [
+     657.8,
+     263.5
+    ],
+    [
+     549.8,
+     263.5
+    ],
+    [
+     549.8,
+     300.5
+    ],
+    [
+     519.1,
+     300.5
+    ],
+    [
+     519.1,
+     268.0
+    ],
+    [
+     299.0,
+     268.0
+    ],
+    [
+     299.0,
+     300.5
+    ],
+    [
+     212.8,
+     300.5
+    ]
+   ],
+   "unit": "y, z in mm",
+   "source": "source M, section at x 907",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "block sides",
+   "value": [
+    892.5,
+    922.5
+   ],
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "block lip",
+   "value": [
+    3.0,
+    300.5
+   ],
+   "unit": "mm: how thick, top: on the deck side of the hopper",
+   "source": "source M, section at y 300",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "block step",
+   "value": [
+    910.5,
+    244.5
+   ],
+   "unit": "x, z in mm: the hopper falls away from here",
+   "source": "source M, section at y 300",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "block bores",
+   "value": [
+    [
+     255.8,
+     280.5
+    ],
+    [
+     535.8,
+     280.5
+    ]
+   ],
+   "unit": "y, z in mm",
+   "source": "source M, section at x 907",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "bore radius",
+   "value": 10.0,
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "block pocket",
+   "value": [
+    557.3,
+    633.3,
+    190.5,
+    250.5
+   ],
+   "unit": "y0, y1, z0, z1 in mm",
+   "source": "source M, section at x 907",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "needle holes",
+   "value": [
+    558.4,
+    632.2,
+    255.5
+   ],
+   "unit": "y0, y1, z of the shelf in mm",
+   "source": "source M, section at x 900",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "hopper sheet",
+   "value": [
+    308.5,
+    509.6
+   ],
+   "unit": "y0, y1 in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "bag ring",
+   "value": [
+    918.5,
+    1078.5,
+    245.8,
+    547.8,
+    223.5,
+    241.5
+   ],
+   "unit": "x0, x1, y0, y1, z0, z1 in mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "bag",
+   "value": 60.0,
+   "unit": "mm: how high its end hangs over the table",
+   "source": "source U and B show a clear bag; its form is free",
+   "label": "estimate",
+   "uncertainty": 30
+  },
+  {
+   "what": "holder",
+   "value": [
+    39.0,
+    61.0,
+    19.5
+   ],
+   "unit": "mm",
+   "source": "source P: hamilton_core_gripper_1000ul_5ml_on_waste",
+   "label": "code"
+  },
+  {
+   "what": "holder parts",
+   "value": [
+    13.5,
+    6.0
+   ],
+   "unit": "mm: silver upper part, bronze plate",
+   "source": "source G, part number 184089",
+   "label": "measured",
+   "uncertainty": 1.5
+  },
+  {
+   "what": "tray",
+   "value": [
+    -14.7,
+    -2.0,
+    78.0,
+    920.3,
+    248.0,
+    98.0
+   ],
+   "unit": "box in mm in the frame of PyLabRobot's tray",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "tray first block",
+   "value": 104.01,
+   "unit": "mm in the frame of the tray",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.1
+  },
+  {
+   "what": "tray block row",
+   "value": 28.1,
+   "unit": "mm in the frame of the tray",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "tray slots",
+   "value": [
+    [
+     60,
+     170
+    ],
+    [
+     125,
+     205
+    ],
+    [
+     430,
+     190
+    ],
+    [
+     470,
+     110
+    ],
+    [
+     800,
+     200
+    ],
+    [
+     840,
+     130
+    ]
+   ],
+   "unit": "x, y in mm in the frame of the tray",
+   "source": "source B: rectangular holes, six seen",
+   "label": "estimate",
+   "uncertainty": 30
+  },
+  {
+   "what": "loader",
+   "value": [
+    280.9,
+    109.5,
+    215.3
+   ],
+   "unit": "mm",
+   "source": "source P: the autoload sled",
+   "label": "code"
+  },
+  {
+   "what": "loader plate",
+   "value": [
+    6.4,
+    106.2,
+    36.8,
+    92.8
+   ],
+   "unit": "y0, y1, z0, z1 in mm in its own frame",
+   "source": "source M, hamilton_star_autoload_sled.glb",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "loader hooks",
+   "value": [
+    73.7,
+    80.8,
+    76.5,
+    100.6
+   ],
+   "unit": "x0, x1, z0, z1 in mm in its own frame",
+   "source": "source M, hamilton_star_autoload_sled.glb",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "scanner",
+   "value": [
+    151.8,
+    239.4,
+    21.0,
+    57.0,
+    143.0,
+    212.0
+   ],
+   "unit": "x0, x1, y0, y1, z0, z1 in mm in its own frame",
+   "source": "source M; its look from source B and D",
+   "label": "measured",
+   "uncertainty": 2
+  },
+  {
+   "what": "scanner tilt",
+   "value": 3.0,
+   "unit": "degrees",
+   "source": "source M, section at x 200",
+   "label": "measured",
+   "uncertainty": 0.5
+  },
+  {
+   "what": "housing",
+   "value": [
+    265.0,
+    779.0,
+    855.0
+   ],
+   "unit": "mm",
+   "source": "source P: EXTENSION_HOUSING_SIZE",
+   "label": "code"
+  },
+  {
+   "what": "housing bar",
+   "value": 40.0,
+   "unit": "mm",
+   "source": "source M",
+   "label": "measured",
+   "uncertainty": 1
+  }
+ ],
+ "motions": [],
+ "probes": [
+  {
+   "what": "deck surface",
+   "glb": "frame.glb",
+   "from": [
+    500,
+    400,
+    400
+   ],
+   "towards": "-z",
+   "within": 0.05
+  },
+  {
+   "what": "duct front",
+   "glb": "frame.glb",
+   "from": [
+    60,
+    400,
+    220
+   ],
+   "towards": "y",
+   "within": 0.05
+  },
+  {
+   "what": "duct top",
+   "glb": "frame.glb",
+   "from": [
+    60,
+    690,
+    400
+   ],
+   "towards": "-z",
+   "within": 0.3
+  },
+  {
+   "what": "hinge",
+   "glb": "frame.glb",
+   "value": 552,
+   "from": [
+    500,
+    3.5,
+    300
+   ],
+   "towards": "z",
+   "within": 14
+  },
+  {
+   "what": "block lip",
+   "glb": "waste_block.glb",
+   "index": 1,
+   "add": -179.9,
+   "from": [
+    3,
+    190,
+    200
+   ],
+   "towards": "-z",
+   "within": 0.6
+  },
+  {
+   "what": "block sides",
+   "glb": "waste_block.glb",
+   "index": 0,
+   "add": -891.2,
+   "from": [
+    -100,
+    40,
+    40
+   ],
+   "towards": "x",
+   "within": 0.05
+  },
+  {
+   "what": "block step",
+   "glb": "waste_block.glb",
+   "index": 1,
+   "add": -180.5,
+   "from": [
+    24.8,
+    302,
+    200
+   ],
+   "towards": "-z",
+   "within": 0.3
+  }
+ ],
+ "solid": [
+  {
+   "what": "left post",
+   "box": [
+    0,
+    0,
+    43,
+    93,
+    51.8,
+    863
+   ]
+  },
+  {
+   "what": "right post",
+   "box": [
+    1037,
+    0,
+    43,
+    1130,
+    51.8,
+    863
+   ]
+  },
+  {
+   "what": "roof, front",
+   "box": [
+    0,
+    0,
+    863,
+    1130,
+    45,
+    903
+   ]
+  },
+  {
+   "what": "roof, back",
+   "box": [
+    0,
+    740.8,
+    863,
+    1130,
+    785.8,
+    903
+   ]
+  },
+  {
+   "what": "roof, left",
+   "box": [
+    0,
+    45,
+    863,
+    45,
+    740.8,
+    903
+   ]
+  },
+  {
+   "what": "roof, right",
+   "box": [
+    1085,
+    45,
+    863,
+    1130,
+    740.8,
+    903
+   ]
+  },
+  {
+   "what": "header",
+   "box": [
+    70,
+    -1,
+    752,
+    1060,
+    7,
+    863
+   ]
+  },
+  {
+   "what": "window above the hinge",
+   "box": [
+    70,
+    0,
+    552,
+    1060,
+    7,
+    752
+   ]
+  },
+  {
+   "what": "back sheet",
+   "box": [
+    33,
+    780.8,
+    180,
+    1097,
+    784.8,
+    863
+   ]
+  },
+  {
+   "what": "side sheet, right",
+   "box": [
+    1121,
+    52,
+    180.5,
+    1125,
+    778.8,
+    862.5
+   ]
+  },
+  {
+   "what": "back post, left",
+   "box": [
+    0,
+    772.5,
+    43,
+    33,
+    785.8,
+    863
+   ]
+  },
+  {
+   "what": "back upright, left",
+   "box": [
+    127,
+    771,
+    180,
+    153,
+    780.8,
+    863
+   ]
+  },
+  {
+   "what": "back upright, right",
+   "box": [
+    822,
+    771,
+    180,
+    848,
+    780.8,
+    863
+   ]
+  },
+  {
+   "what": "back post, right",
+   "box": [
+    1097,
+    739.8,
+    43,
+    1130,
+    785.8,
+    863
+   ]
+  },
+  {
+   "what": "body under the deck",
+   "box": [
+    3,
+    41.3,
+    43,
+    906,
+    779.8,
+    178
+   ]
+  },
+  {
+   "what": "body, right of the bag",
+   "box": [
+    1102,
+    181.3,
+    43,
+    1129,
+    779.8,
+    178
+   ]
+  },
+  {
+   "what": "body, before the bag",
+   "box": [
+    906,
+    41.3,
+    43,
+    1129,
+    230,
+    178
+   ]
+  },
+  {
+   "what": "body, behind the bag",
+   "box": [
+    906,
+    610,
+    43,
+    1129,
+    779.8,
+    178
+   ]
+  },
+  {
+   "what": "deck",
+   "box": [
+    1.5,
+    181.3,
+    178,
+    922.5,
+    725.3,
+    180.5
+   ]
+  },
+  {
+   "what": "duct at the back",
+   "box": [
+    1.5,
+    661.3,
+    180.5,
+    1119.5,
+    725.3,
+    263
+   ]
+  },
+  {
+   "what": "stop strip",
+   "box": [
+    176.5,
+    654.8,
+    180.5,
+    936,
+    676.3,
+    196.5
+   ]
+  },
+  {
+   "what": "window, folded up, part 1 of 4",
+   "box": [
+    70,
+    -54.6,
+    543.0,
+    1060,
+    9.0,
+    606.6
+   ]
+  },
+  {
+   "what": "window, folded up, part 2 of 4",
+   "box": [
+    70,
+    -100.2,
+    588.6,
+    1060,
+    -36.6,
+    652.2
+   ]
+  },
+  {
+   "what": "window, folded up, part 3 of 4",
+   "box": [
+    70,
+    -145.8,
+    634.2,
+    1060,
+    -82.2,
+    697.8
+   ]
+  },
+  {
+   "what": "window, folded up, part 4 of 4",
+   "box": [
+    70,
+    -191.4,
+    679.8,
+    1060,
+    -127.8,
+    743.4
+   ]
+  }
+ ],
+ "drawn_box": {
+  "min": [
+   0,
+   -205,
+   0
+  ],
+  "max": [
+   1130,
+   785.8,
+   903
+  ],
+  "why": "the window is folded up and stands out to the front"
+ },
+ "solid_of": {
+  "waste_block": [
+   {
+    "what": "front tower",
+    "box": [
+     1.3,
+     0.0,
+     0.0,
+     31.3,
+     86.2,
+     120.0
+    ]
+   },
+   {
+    "what": "wall on the deck side, up to its lip",
+    "box": [
+     0.0,
+     86.2,
+     0.0,
+     5.5,
+     306.3,
+     121.2
+    ]
+   },
+   {
+    "what": "under the hopper",
+    "box": [
+     4.3,
+     86.2,
+     0.0,
+     19.3,
+     306.3,
+     88.9
+    ]
+   },
+   {
+    "what": "step below the hopper",
+    "box": [
+     19.3,
+     86.2,
+     0.0,
+     37.6,
+     306.3,
+     64.0
+    ]
+   },
+   {
+    "what": "middle tower",
+    "box": [
+     1.3,
+     306.3,
+     0.0,
+     31.3,
+     337.0,
+     120.0
+    ]
+   },
+   {
+    "what": "back, with the needles",
+    "box": [
+     1.3,
+     337.0,
+     0.0,
+     31.3,
+     445.0,
+     83.0
+    ]
+   },
+   {
+    "what": "ring of the bag, front",
+    "box": [
+     27.3,
+     33.0,
+     43.0,
+     187.3,
+     35.0,
+     61.0
+    ]
+   },
+   {
+    "what": "ring of the bag, back",
+    "box": [
+     27.3,
+     333.0,
+     43.0,
+     187.3,
+     335.0,
+     61.0
+    ]
+   },
+   {
+    "what": "ring of the bag, right",
+    "box": [
+     185.3,
+     33.0,
+     43.0,
+     187.3,
+     335.0,
+     61.0
+    ]
+   }
+  ],
+  "core_grippers": [
+   {
+    "what": "holder",
+    "box": [
+     0,
+     0,
+     1.2,
+     39,
+     61,
+     20.7
+    ]
+   }
+  ],
+  "autoload_loading_tray": [
+   {
+    "what": "sheet",
+    "box": [
+     -14.7,
+     -2,
+     78,
+     920.3,
+     248,
+     98
+    ]
+   },
+   {
+    "what": "console",
+    "box": [
+     60,
+     60,
+     4,
+     64,
+     247,
+     78
+    ]
+   },
+   {
+    "what": "console",
+    "box": [
+     700,
+     60,
+     4,
+     704,
+     247,
+     78
+    ]
+   },
+   {
+    "what": "slide blocks",
+    "box": [
+     101,
+     28.1,
+     98,
+     782,
+     63.1,
+     104.1
+    ]
+   }
+  ],
+  "left_extension_housing": [
+   {
+    "what": "front post",
+    "box": [
+     0,
+     0,
+     0,
+     40,
+     40,
+     855
+    ]
+   },
+   {
+    "what": "back post",
+    "box": [
+     0,
+     739,
+     0,
+     40,
+     779,
+     855
+    ]
+   },
+   {
+    "what": "bottom, left",
+    "box": [
+     0,
+     0,
+     0,
+     45,
+     779,
+     40
+    ]
+   },
+   {
+    "what": "bottom, front",
+    "box": [
+     0,
+     0,
+     0,
+     265,
+     45,
+     40
+    ]
+   },
+   {
+    "what": "bottom, back",
+    "box": [
+     0,
+     734,
+     0,
+     265,
+     779,
+     40
+    ]
+   },
+   {
+    "what": "top, left",
+    "box": [
+     0,
+     0,
+     815,
+     45,
+     779,
+     855
+    ]
+   },
+   {
+    "what": "top, front",
+    "box": [
+     0,
+     0,
+     815,
+     265,
+     45,
+     855
+    ]
+   },
+   {
+    "what": "top, back",
+    "box": [
+     0,
+     734,
+     815,
+     265,
+     779,
+     855
+    ]
+   },
+   {
+    "what": "side sheet",
+    "box": [
+     6,
+     40,
+     40,
+     10,
+     739,
+     815
+    ]
+   },
+   {
+    "what": "front sheet",
+    "box": [
+     40,
+     6,
+     40,
+     265,
+     10,
+     815
+    ]
+   },
+   {
+    "what": "back sheet",
+    "box": [
+     40,
+     769,
+     40,
+     265,
+     773,
+     815
+    ]
+   },
+   {
+    "what": "roof sheet",
+    "box": [
+     40,
+     40,
+     843,
+     265,
+     739,
+     847
+    ]
+   }
+  ],
+  "autoload_sled": [
+   {
+    "what": "plate",
+    "box": [
+     0,
+     6.4,
+     36.8,
+     280.9,
+     106.2,
+     92.8
+    ]
+   },
+   {
+    "what": "hooks",
+    "box": [
+     62,
+     0,
+     76.5,
+     92,
+     109.5,
+     108
+    ]
+   },
+   {
+    "what": "scanner and stand",
+    "box": [
+     147,
+     17,
+     91.8,
+     276,
+     78,
+     216
+    ]
+   }
+  ]
+ },
+ "resources": {
+  "waste_block": [
+   891.2,
+   212.8,
+   180.5
+  ],
+  "core_grippers": [
+   894.2,
+   183.3,
+   281.0
+  ],
+  "autoload_loading_tray": [
+   112.2,
+   -219.2,
+   80.5
+  ],
+  "left_extension_housing": [
+   -265.0,
+   6.8,
+   48.0
+  ],
+  "autoload_sled": [
+   795.0,
+   68.1,
+   81.0
+  ]
+ }
+}

@@ -30,16 +30,17 @@ from src.plr_models.common.parts import NOTHING
 from .look import View, better_look
 
 # Where somebody stands who works at the robot and looks in under the arm: two steps before its front, a little to the left, with the eyes not much
-# higher than the deck. From higher up the arm hides the channels, and straight from the front they stand behind each other.
-AT_THE_DECK = (-0.62, -1, 0.28)
+# higher than the deck. From higher up the arm hides the channels, straight from the front they stand behind each other, and from further left the
+# post and the gas spring of the window stand before the tips.
+AT_THE_DECK = (-0.40, -1, 0.30)
 UNDER_THE_ARM = 334.7 - 22  # mm over the deck's own corner: the underside of the arm, and room for the camera
 OPENING = 42            # degrees, for a camera so near
 # Files of PyLabRobot for what comes in setup(): the gripper, the loader and its tray.
 THEIR_PARTS = ("hamilton_star_iswap_*.glb", "iswap_*.glb", "hamilton_star_autoload_sled.glb", "hamilton_starlet_autoload_loading_tray.glb")
 ABOVE_DECK = 300        # mm over the deck that belong to the picture: the tips, and the lower half of the channels while they are up
 # The front window: in PyLabRobot's model a sheet of 14 mm that begins 324 mm above the table. Hinge and angle are an estimate from the photo of the open
-# STARlet in the maker's brochure; the true window with its frame, its lamp and its gas springs is not modelled.
-HOOD = {"models": ["STARlet", "STAR", "STARPlus"], "deep": [-8, 8], "above": 300, "hinge": 552, "turn": 135}
+# STARlet in the maker's brochure. The STARlet has a window of its own that is folded up already, see src/plr_models/hamilton_frame.
+HOOD = {"models": ["STAR", "STARPlus"], "deep": [-8, 8], "above": 300, "hinge": 552, "turn": 135}
 PANELS = ("#twin-workflow", "#twin-drawer")       # they lie over the picture, so its middle is the middle of what they leave free
 
 
@@ -87,8 +88,8 @@ def _better_shapes() -> Callable[[STARDevice], object]:
 
 def _soon(viewer: Viewer3D) -> List[str]:
     """The addresses at which the page will ask for the shapes that come with `setup()`, so that it can read them before."""
-    ours = Path(__file__).resolve().parents[1] / "plr_models" / "hamilton_star"
-    files = [NOTHING, *ours.glob("*.glb"), *(file for name in THEIR_PARTS for file in Path(star_parts.__file__).parent.glob(name))]
+    ours = Path(__file__).resolve().parents[1] / "plr_models"
+    files = [NOTHING, *ours.glob("hamilton_star/*.glb"), *ours.glob("hamilton_frame/*.glb"), *(file for name in THEIR_PARTS for file in Path(star_parts.__file__).parent.glob(name))]
     urls = []
     for path in sorted({os.path.realpath(file) for file in files}):
         name = viewer._mesh_ids.setdefault(path, secrets.token_hex(8) + ".glb")         # as `_register_meshes` does it
