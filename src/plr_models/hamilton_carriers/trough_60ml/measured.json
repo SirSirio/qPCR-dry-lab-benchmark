@@ -1,7 +1,7 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "trough.glb": "8d4aa2eae4a8c22e9c3b3858284e568185e37b6f7335442b70c886e50ecf3ead"
+  "trough.glb": "ea19d68e6469ffe142d6f949b4ac90a9b09eeba613e759ac6a8d29876ad902e2"
  },
  "probes": [
   {
@@ -116,5 +116,128 @@
     30.0
    ]
   }
- ]
+ ],
+ "solid": [
+  {
+   "what": "left wall",
+   "filled": 0.93
+  },
+  {
+   "what": "right wall",
+   "filled": 0.93
+  },
+  {
+   "what": "back wall",
+   "filled": 0.92
+  },
+  {
+   "what": "front wall",
+   "filled": 0.69
+  },
+  {
+   "what": "round wall, left",
+   "filled": 0.73
+  },
+  {
+   "what": "round wall, right",
+   "filled": 0.73
+  },
+  {
+   "what": "round wall, left",
+   "filled": 0.64
+  },
+  {
+   "what": "round wall, right",
+   "filled": 0.64
+  },
+  {
+   "what": "round wall, left",
+   "filled": 0.57
+  },
+  {
+   "what": "round wall, right",
+   "filled": 0.57
+  },
+  {
+   "what": "round wall, left",
+   "filled": 0.58
+  },
+  {
+   "what": "round wall, right",
+   "filled": 0.58
+  },
+  {
+   "what": "round wall, left",
+   "filled": 0.76
+  },
+  {
+   "what": "round wall, right",
+   "filled": 0.76
+  },
+  {
+   "what": "floor, left",
+   "filled": 0.22
+  },
+  {
+   "what": "floor, right",
+   "filled": 0.22
+  },
+  {
+   "what": "floor, left",
+   "filled": 0.28
+  },
+  {
+   "what": "floor, right",
+   "filled": 0.28
+  },
+  {
+   "what": "floor, left",
+   "filled": 0.3
+  },
+  {
+   "what": "floor, right",
+   "filled": 0.3
+  },
+  {
+   "what": "floor, left",
+   "filled": 0.61
+  },
+  {
+   "what": "floor, right",
+   "filled": 0.61
+  },
+  {
+   "what": "floor, lowest line",
+   "filled": 0.28
+  },
+  {
+   "what": "floor, front",
+   "filled": 0.41
+  },
+  {
+   "what": "floor, front",
+   "filled": 0.19
+  },
+  {
+   "what": "rib",
+   "filled": 1.0
+  },
+  {
+   "what": "rib",
+   "filled": 1.0
+  },
+  {
+   "what": "rib",
+   "filled": 1.0
+  },
+  {
+   "what": "rib",
+   "filled": 1.0
+  },
+  {
+   "what": "wall in the middle",
+   "filled": 1.0
+  }
+ ],
+ "bare": 0.54
 }
