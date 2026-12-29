@@ -31,15 +31,22 @@ body.gel-run:not(.gel-more) :is(#toolbar-left-toggle, #toolbar-right-toggle, .na
 
 /* ---- the gel map */
 #gel-map {
-  position: absolute; right: 14px; bottom: 14px; z-index: 6; width: calc(var(--gels) * 158px + 20px); padding: 8px 10px 10px; border: 1px solid var(--lab-border-2); border-radius: 12px;
+  position: absolute; right: 14px; bottom: 14px; z-index: 6; width: calc(110px + var(--gels) * 106px); padding: 8px 10px 10px; border: 1px solid var(--lab-border-2); border-radius: 12px;
   background: var(--lab-panel); color: var(--lab-text); box-shadow: 0 2px 14px rgb(15 25 40 / 18%); font-size: 12.5px;
 }
 #gel-map header { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; white-space: nowrap; }
 #gel-map header span { color: var(--lab-text-3); font-variant-numeric: tabular-nums; }
-#gel-map > div { --now: #14212e; }
-.gel-run[data-theme="dark"] #gel-map > div { --now: #fff; }
-.gel-run.gel-more #gel-map { bottom: 96px; }
-@media (max-height: 560px) { #gel-map > div { display: none; } #gel-map { width: auto; } }
+#gel-map > div { --now: #fff; --empty: #7fa9bd; }
+.gel-run[data-theme="dark"] #gel-map > div { --now: #101820; --empty: #4f7f95; }
+.gel-run.gel-more #gel-map { bottom: 136px; }
+#gel-map button { padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+#gel-map button::after { content: ""; display: inline-block; margin-left: 7px; border: 4px solid transparent; border-top-color: currentColor; transform: translateY(3px); }
+#gel-map button:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 3px; }
+#gel-map.folded { width: 150px; padding-bottom: 8px; }
+#gel-map.folded button::after { border-color: transparent; border-bottom-color: currentColor; transform: translateY(-2px); }
+#gel-map.folded header { margin: 0; }
+#gel-map.folded > div { display: none; }
+@media (max-height: 520px) { #gel-map > div { display: none; } #gel-map { width: 150px; } }
 @media (max-width: 1100px) { .gel-run #plr-look-views { max-width: calc(100% - 176px - var(--gels, 1) * 160px - 60px); } }
 
 /* ---- dark: what has colours of its own */

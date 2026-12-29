@@ -145,6 +145,10 @@ class Gel:
         """The same for the table at the end: what has the same name there stands in one row."""
         return self.thing(name)
 
+    def mark(self, name: str) -> str:
+        """The liquid whose colour a ring around this tube shall have, or nothing."""
+        return ""
+
     def what_is(self, name: str) -> str:
         """One sentence about it, for the info window."""
         return next((text for beginning, text in SENTENCES if name.startswith(beginning)), "")

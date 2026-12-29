@@ -24,6 +24,7 @@ const open = (yes) => {
 more.addEventListener("click", () => open(!document.body.classList.contains("gel-more")));
 document.querySelector("nav.navbar .container-fluid").append(more);
 open(sessionStorage.getItem(MORE) === "yes");
+document.getElementById("lab-workflow-title").textContent = "Steps";
 
 // ---- the gel map
 
@@ -34,7 +35,7 @@ const samples = plan.wells.filter((well) => well.sample).length;
 const GAP = 6;
 const wide = gels.length * STAND.width + (gels.length - 1) * GAP;
 
-const box = made(`<section id="gel-map" aria-label="Gel map"><header><b>Gel map</b><span id="gel-map-count" role="status"></span></header><div></div></section>`);
+const box = made(`<section id="gel-map" aria-label="Gel map"><header><button type="button" aria-expanded="true" title="Fold it, or open it"><b>Gel map</b></button><span id="gel-map-count" role="status" title="So many samples are in the gel."></span></header><div></div></section>`);
 box.style.setProperty("--gels", gels.length);
 const inside = box.lastElementChild.attachShadow({ mode: "open" });
 box.lastElementChild.dataset.theme = theme;
@@ -42,11 +43,24 @@ inside.innerHTML = `<style>${css}
   :host { display: block; }
   svg { display: block; width: 100%; height: auto; }
   text { font-family: "Segoe UI", system-ui, sans-serif; }
-  .well.now .pit, .ladder-well.now .pit { stroke: var(--now); stroke-width: 1.3; }
-  .running, .on-stand { display: none; }
+  .running, .on-stand, .smear { display: none; }
+  .dye { opacity: 1 !important; stroke-width: 1.7; } /* so small, one must still see it */
+  .in .dye { fill: var(--dye); stroke: var(--dye); }
+  .now .dye { fill: var(--now); stroke: var(--dye); } /* on its way */
+  .well:not(.in, .now) .dye, .ladder-well:not(.in, .now) .dye { fill: var(--empty); stroke: none; }
+  .well:not(.there) .dye, .ladder-well:not(.ladder_1, .ladder_2) .dye { opacity: .4 !important; }
 </style><svg id="picture" class="playing" viewBox="0 0 ${wide} ${STAND.depth}" role="img" aria-label="The gels from above, front at the bottom">
   ${paints("map")}${gels.map((gel, k) => drawGel("map", k * (STAND.width + GAP), STAND.depth, gel, plan, { small: true })).join("")}</svg>`;
 document.querySelector(".content main").append(box);
+
+const FOLDED = "gel-run-map"; // for the page after a reload
+const fold = (yes) => {
+  box.classList.toggle("folded", yes);
+  box.querySelector("button").setAttribute("aria-expanded", String(!yes));
+  sessionStorage.setItem(FOLDED, yes ? "yes" : "");
+};
+box.querySelector("button").addEventListener("click", () => fold(!box.classList.contains("folded")));
+fold(sessionStorage.getItem(FOLDED) === "yes");
 
 const wellsOf = (some) => new Set(some.wells.map(([gel, line, well]) => 48 * (gel - 1) + 24 * (line - 1) + well));
 const laddersOf = (some) => new Set(some.ladders.map((one) => one.join("-")));
@@ -62,7 +76,7 @@ function draw({ sure, unsure }) {
     one.classList.toggle("in", ladders.has(one.dataset.ladder));
     one.classList.toggle("now", coming.has(one.dataset.ladder));
   }
-  document.getElementById("gel-map-count").textContent = `${full.size} of ${samples} samples loaded`;
+  document.getElementById("gel-map-count").textContent = `${full.size} of ${samples}`;
 }
 
 for (;;) {

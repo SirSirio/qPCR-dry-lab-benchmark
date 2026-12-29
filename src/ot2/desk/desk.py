@@ -44,6 +44,9 @@ class Run:
     plan: dict | None = None        # what this run does, also when the tips and the choices on the page have changed since
     ended: str | None = None        # 2026-12-29T10:42
     gel: dict | None = None         # what is in the gels for sure, and what is not sure: see loaded.py
+    done: int = 0                   # steps that are finished
+    unsure: int | None = None       # the number of the step that has begun and is not finished
+    simulated: bool = True
     details: str | None = None      # of an error that has no words of ours: what Python said
     slot: str | None = None         # a new tip rack in this slot would help
     begins_at: float = 0.0          # when the 3D picture will be there, about: `time.monotonic()`
@@ -197,7 +200,7 @@ class Desk:
         over = told["state"] != run.state and told["state"] in OVER
         if over:
             run.ended = clock_now()                         # first, so that nobody sees an end without its time
-        for name in ("text", "viewer", "step", "seconds_left", "gel", "details", "slot", "state"):      # the state last: it says that the rest is there
+        for name in ("text", "viewer", "step", "seconds_left", "gel", "done", "unsure", "details", "slot", "state"):      # the state last: it says that the rest is there
             setattr(run, name, told[name])
         if over:
             self.say(run.text)

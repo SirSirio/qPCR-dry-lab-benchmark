@@ -48,10 +48,11 @@ class Robot:
         return self.as_data()
 
     def as_data(self) -> dict:
-        """`step`: the number of the step in the plan. `seconds_left`: of the robot's time. `gel`: see loaded.py. `details`: the words of Python, if they
+        """`step`: the number of the step in the plan. `seconds_left`: of the robot's time. `done`: so many steps are finished, and
+        `unsure` is the number of the one that is not. `gel`: see loaded.py. `details`: the words of Python, if they
         are all that is known. `slot`: where a new tip rack would help."""
         told = {"state": self._state, "text": self._text, "viewer": None, "step": 0, "seconds_left": self._done and self._done.seconds, "gel": None,
-                "details": None, "slot": None, **self._more}
+                "done": 0, "unsure": None, "details": None, "slot": None, **self._more}
         if self._left:
             return self._left
         if self._show is None or self._state != "open":
@@ -62,7 +63,9 @@ class Robot:
         state = "ready" if desk.run == "waiting" else "paused" if desk.run == "running" and clock.paused else desk.run
         text = {"ready": READY_TEXT, "finished": desk.message or "Done. The gels are loaded.", "failed": desk.message}.get(state) or steps[step].text
         left = max(0.0, self._done.seconds - clock.time)
-        return told | {"state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left,
+        done = [step.status in ("done", "warning") for step in steps[1:]]
+        half = next((k for k, step in enumerate(steps[1:], 1) if step.begin is not None and not done[k - 1]), None)
+        return told | {"done": sum(done), "unsure": half, "state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left,
                        "gel": in_the_gels(self._show.lab, self._show.plan)}
 
     async def stop(self) -> None:

@@ -1,7 +1,7 @@
 /* What is drawn: the racks, the gel, the tips. Six strips = three racks, blue, green and brown, each with a dark and a light strip:
    told apart also by people who see red and green alike (least distance 8 in OKLab for protan and deutan), and every sample has its number. */
 :root {
-  --s1: #174a8b; --s2: #3f87cc; --s3: #11695a; --s4: #2f8f76; --s5: #7a3b1f; --s6: #bb7d37; --ladder: #3a4654; --buffer: #26327a;
+  --s1: #174a8b; --s2: #3f87cc; --s3: #11695a; --s4: #2f8f76; --s5: #7a3b1f; --s6: #bb7d37; --ladder: #3a4654; --ladder_1: #f78d1e; --ladder_2: #3f7d12; --buffer: #26327a;
   --rack-1: #f7c6d2; --rack-2: #f1afc0; --slope: #e99cb1; --engraved: #7a2743; --hole: #c26683; --plastic: #ffffffa8; --lip: #ffffffd0;
   --stand-1: #2ba4cd; --stand-2: #0f7da4; --stand-edge: #8fdcf5; --stand-floor: #0b6a8d; --agar-1: #eef9fe; --agar-2: #d3ebf6; --agar-3: #b9dcec; --agar-side: #7fb9d2; --agar-edge: #ffffff; --pit: #8ab8cc; --pit-line: #5d93ab;
   --number: #12283a; --no-number: #557f95; --running: #4d8199; --shadow: #2b4a63;

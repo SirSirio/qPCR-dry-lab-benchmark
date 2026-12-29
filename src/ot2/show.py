@@ -134,7 +134,8 @@ def liquids(lab) -> Addon:
         shapes[key], of[place.resource.name] = shape, key
         if place.resource.name.startswith("gel"):
             gels[place.resource.name] = round(place.resource.get_absolute_location(z="t").z, 2)
-    data = {"shapes": shapes, "of": of, "gels": gels, "stands": _stands(lab), "things": list(about(lab)),
+    marks = {place.resource.name: _hex(lab.protocol.liquids[liquid].colour) for place in lab.world.places if (liquid := lab.protocol.mark(place.resource.name))}
+    data = {"shapes": shapes, "of": of, "gels": gels, "marks": marks, "stands": _stands(lab), "things": list(about(lab)),
             "at_the_end": LOADED if lab.world.deck.children[1].resource else "Gel 1"}
     return Addon("liquids", STATIC, {"now.json": lambda: levels(lab), "shapes.json": lambda: data})
 

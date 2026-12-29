@@ -17,7 +17,7 @@ const { beforeDraw, invalidate, whileMoving } = await import("/frame.js");
 const { isVisible } = await import("/drawn.js");
 const { world } = await import("/world.js");
 
-const { shapes, of, gels, stands, things, at_the_end } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape; gels: a well in a gel -> how high the gel is there
+const { shapes, of, gels, marks, stands, things, at_the_end } = await (await fetch("/liquids/shapes.json")).json(); // of: name -> the key of its shape; gels: a well in a gel -> how high the gel is there
 window.ot2Things = new Set(things);
 putShadows(stands, view);
 // The run was made for this: at its end one sees what is in the gels. run.js says so once, and not again after a reload.
@@ -192,6 +192,32 @@ function drawn(mesh, shapes, look) {
 }
 whileMoving(glide);
 
+// A coloured ring on the rim of each tube, if the protocol wants one: how much is in it is hardly seen in a rack. They stand still, so they are one thing.
+const RING = { wide: 0.95, high: 0.7 }; // mm
+let rings = null;
+let ringsFor = null;
+function putRings() {
+  if (ringsFor === world || !Object.keys(marks).length) return;
+  ringsFor = world;
+  const found = [];
+  for (const [name, colour] of Object.entries(marks)) {
+    const index = world.indexOfName.get(name);
+    if (index === undefined) continue;
+    const { at, profile } = shapes[of[name]];
+    const [top, inside] = profile.at(-1);
+    const ring = new THREE.LatheGeometry([[inside, 0], [inside + RING.wide, 0], [inside + RING.wide, RING.high], [inside, RING.high], [inside, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 28).toNonIndexed();
+    ring.rotateX(Math.PI / 2).translate(at[0], at[1], top).applyMatrix4(world.matrices[index]);
+    ring.computeVertexNormals();
+    const { r, g, b } = new THREE.Color(colour);
+    ring.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: ring.attributes.position.count }, () => [r, g, b]).flat(), 3));
+    found.push(ring);
+  }
+  rings ??= made(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }));
+  rings.renderOrder = 0;
+  rings.geometry.dispose();
+  rings.geometry = mergeGeometries(found);
+}
+
 function made(look = material) {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), look);
   mesh.matrixAutoUpdate = false;
@@ -203,7 +229,10 @@ function made(look = material) {
 
 /** They are no children of the things: the viewer builds its scene anew now and then. */
 beforeDraw(() => {
-  if (world) putTogether();
+  if (world) {
+    putTogether();
+    putRings();
+  }
   for (const [name, { mesh }] of held) {
     const index = world?.indexOfName.get(name);
     if (!mesh) continue;

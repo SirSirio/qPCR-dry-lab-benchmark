@@ -19,13 +19,12 @@ from .tips import Tips
 
 
 PAGE_COLOURS = pathlib.Path(__file__).parents[1] / "desk" / "page" / "picture.css"
-ELSE = {"ladder-1": "#e0701a", "ladder-2": "#1f8f4e"}           # as long as the page has no colours of its own for them
 
 
 def page_colours() -> dict[str, tuple[float, float, float]]:
-    """The colours of the page that prepares the run: s1 to s6 for the strips, buffer, ladder-1, ladder-2. There is one place where they are chosen."""
+    """The colours of the page that prepares the run: s1 to s6 for the strips, buffer, ladder_1, ladder_2. There is one place where they are chosen."""
     block = PAGE_COLOURS.read_text(encoding="utf-8").split(":root", 1)[1].split("}", 1)[0]
-    found = ELSE | dict(re.findall(r"--(s[1-6]|buffer|ladder-[12]):\s*(#[0-9a-fA-F]{6})\b", block))
+    found = dict(re.findall(r"--(s[1-6]|buffer|ladder_[12]):\s*(#[0-9a-fA-F]{6})\b", block))
     return {name: tuple(int(value[k:k + 2], 16) / 255 for k in (1, 3, 5)) for name, value in found.items()}
 
 
@@ -55,8 +54,8 @@ class Gels(Gel):
         colour = page_colours()
         self.liquids = {f"sample_{n}": Liquid("PCR sample", colour[f"s{n}"], 1, "sample") for n in range(1, STRIPS_ON_A_GEL + 1)}
         self.liquids |= {"buffer": Liquid("Loading buffer", colour["buffer"], 0.6, "buffer"),      # weak, or it would hide whose sample it is
-                         "ladder_1": Liquid("DNA ladder 1", colour["ladder-1"], 2, "ladder 1"),
-                         "ladder_2": Liquid("DNA ladder 2", colour["ladder-2"], 2, "ladder 2")}
+                         "ladder_1": Liquid("DNA ladder 1", colour["ladder_1"], 2, "ladder 1"),
+                         "ladder_2": Liquid("DNA ladder 2", colour["ladder_2"], 2, "ladder 2")}
 
     def plan(self, choices: Choices) -> Plan:
         return make_plan(choices, self.tips)
@@ -145,10 +144,15 @@ class Gels(Gel):
         thing = self.thing(name)
         return f"{thing}, samples" if re.fullmatch(r"gel \d, line \d", thing) else thing.replace(", the ladder", ", ladder")
 
+    def mark(self, name: str) -> str:
+        """Little is in a tube, deep in its rack. So each has a ring with the colour that the page gives it."""
+        return "" if name.startswith("gel") else self.liquid_in(name)
+
     def what_is(self, name: str) -> str:
         if re.fullmatch(r"gel\d", name):
             return "Agarose gel with two lines of 24 wells, number 1 at the front, and behind each line a well for a ladder."
-        return super().what_is(name)
+        ring = " The ring around it is a mark of ours, with the colour of the page." if self.mark(name) and re.match(r"PCR_strip|eppendorf", name) else ""
+        return super().what_is(name) + ring
 
     # ---- the run
 
