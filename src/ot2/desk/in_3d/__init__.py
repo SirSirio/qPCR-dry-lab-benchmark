@@ -17,6 +17,7 @@ WORDS = {"home": "New gel run", "home_done": "To the gel map", "time_label": "Ro
                        "count as used.",
          "leave_early": "Nothing is in the gel yet. The run cannot go on later.",
          "hint_end": "Going back is not possible. \u201cNew gel run\u201d stops this run.",
+         "hint_over": "This run is over. \u201cTo the gel map\u201d leads back to the page.",
          "gone": "This run is over. If the whole program has ended, start it again before you press \u201cNew gel run\u201d.",
          "list_title": "The robot has tried the run out once, without waiting, before it began."}
 

@@ -32,8 +32,12 @@ def main(arguments: list[str] | None = None) -> int:
     if not (sys.argv[1:] if arguments is None else arguments):
         from .desk import program
         return program.main()
-    if (first := (sys.argv[1:] if arguments is None else arguments)[0]).startswith("--") and first != "--help":
-        print(f"The choices are made on the page now: type gel.cmd alone. For the old protocol: gel.cmd original {first} ...", file=sys.stderr)
+    first = (sys.argv[1:] if arguments is None else arguments)[0]
+    if first not in ("list", "run", "-h", "--help"):        # most likely typed behind gel.cmd
+        from .desk.desk import START_AGAIN
+        print(f"{first!r} does not fit here. The page has all choices, and opens with this line alone:\n    {START_AGAIN}\n"
+              "The old protocol: the same line with the word original behind it, and then its choices, for example\n"
+              f"    {START_AGAIN} original --strips 3", file=sys.stderr)
         return 2
     protocols = {name: kind() for name, kind in PROTOCOLS.items()}
     wanted = read_arguments(arguments, protocols)

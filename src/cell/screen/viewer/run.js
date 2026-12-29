@@ -42,6 +42,7 @@ const WORDS = {
   list_title: "Your file was tried out once, without the machines, to make this list.",
   time_label: "Lab time",
   hint_end: "Going back is not possible. Ctrl-C in the terminal ends the run.",
+  hint_over: "Going back is not possible. Ctrl-C in the terminal ends the run.",
   gone: "This run is over, and its program has ended.",
   hint: "Click a machine: what it is, and what it does now.",
   trouble: "Will fail, see below",
@@ -105,7 +106,7 @@ const panel = made(`
     <details id="lab-table" class="lab-table" open hidden><summary>What is where now</summary><div></div></details>
     <ol id="lab-steps" class="lab-steps"></ol>
     <p id="lab-tips" class="lab-tips" hidden></p>
-    <p class="lab-hint"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br><span id="lab-hint-click"></span><br><span id="lab-hint-end"></span></p>
+    <p class="lab-hint"><span id="lab-hint-keys"><kbd>Space</kbd> play/pause \u00b7 <kbd>\u2192</kbd> one step<br></span><span id="lab-hint-click"></span><br><span id="lab-hint-end"></span></p>
   </aside>`);
 const announcer = made('<div class="lab-sr-only" role="status" aria-live="polite"></div>');
 document.body.classList.add("lab-panel", "lab-list-open");
@@ -187,13 +188,14 @@ function drawBar() {
   const now = run.steps[at];
   const others = run.steps.filter((s) => s.status === "running").length - 1;
   $("lab-current-label").textContent = now ? `${word} ${numberOf(at)} of ${numberOf(run.steps.length - 1)}${others > 0 ? ` (and ${others} more)` : ""}` : "Step";
-  $("lab-current").textContent = $("lab-current").title = now ? now.text : "Not started";
+  $("lab-current").textContent = $("lab-current").title = now ? now.text : going ? "It begins" : "Not started";
   $("lab-doing").hidden = !run.doing;
   $("lab-doing").textContent = $("lab-doing").title = run.doing ?? "";
   $("lab-time").textContent = clock(run.time ?? 0);
   $("lab-time").title = say("time_title");
   $("lab-hint-click").textContent = say("hint");
-  $("lab-hint-end").textContent = say("hint_end");
+  $("lab-hint-end").textContent = say(over ? "hint_over" : "hint_end");
+  $("lab-hint-keys").hidden = play.hidden; // nothing is left to play
   $("lab-time-label").textContent = say("time_label");
   $("lab-state").dataset.state = run.run;
   const target = going ? run.steps.findIndex((s) => s.target) : -1;

@@ -20,7 +20,7 @@ class Paper:
     def __init__(self, name: str):
         self.name, self.log, self.is_old, self.ended, self.asked = name, "a log", False, False, []
         self.says = {"state": "none", "text": "", "viewer": None, "step": 0, "seconds_left": None, "gel": None, "done": 0,
-                     "unsure": None, "details": None, "slot": None}
+                     "unsure": None, "remarks": [], "details": None, "slot": None}
 
     def ask(self, op: str, **more) -> dict:
         if self.ended:
@@ -178,8 +178,9 @@ def test_start_goes_on_to_the_robot_and_back(desk, page):
     assert page.until("running")["step"] == 2
     assert page.post("/start", strips=2) == (409, {"error": "A run goes on already.", "field": None})
     assert page.post("/new_rack", slot="10")[0] == 409, "the robot takes its tips from it"
-    robot.now("finished", "Done. The gels are loaded.", step=4)
+    robot.now("finished", "Done. The gels are loaded.", step=4, remarks=["A well runs over."])
     run = page.until("finished")
+    assert run["remarks"] == ["A well runs over."] and run["start_again"].startswith('& "') and run["start_again"].endswith('gel.cmd"')
     assert run["viewer"] == "http://there" and not robot.ended, "one can still look at the gels"
     assert page.get("/plan?strips=5")[1]["choices"]["strips"] == 5 and page.get("/run.json")[1]["plan"]["choices"]["strips"] == 3, "for the gel map"
     assert run["ended"].startswith("20")

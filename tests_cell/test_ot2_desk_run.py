@@ -243,6 +243,7 @@ def test_the_3d_page_of_a_gel_run(tmp_path, monkeypatch):
 
 
 def test_racks_that_the_run_does_not_need_do_not_stand_there():
+    assert not Gels().deck(Choices(buffer="in_samples")).has_resource("PCR_strip_LB") and Gels().deck(Choices()).has_resource("PCR_strip_LB")
     assert Gels().deck(Choices(strips=6)).slots[7] is None and Gels().deck(Choices(strips=7)).slots[7] is not None
 
 

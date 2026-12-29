@@ -9,6 +9,7 @@ Every question gets the same answer, see `as_data`. The questions have a token, 
 
 import asyncio
 import json
+import pathlib
 import sys
 import time
 import traceback
@@ -32,6 +33,7 @@ class Robot:
         self._ready = asyncio.create_task(asyncio.to_thread(_read_files))
         self._trial: Trial | None = None
         self._ahead: asyncio.Task | None = None
+        self._read: asyncio.Task | None = None
 
     async def handle(self, message: dict, session: dict) -> dict:
         if message.pop("token", None) != self._token:
@@ -49,10 +51,11 @@ class Robot:
 
     def as_data(self) -> dict:
         """`step`: the number of the step in the plan. `seconds_left`: of the robot's time. `done`: so many steps are finished, and
-        `unsure` is the number of the one that is not. `gel`: see loaded.py. `details`: the words of Python, if they
+        `unsure` is the number of the one that is not. `remarks`: what went another way than the plan.
+        `gel`: see loaded.py. `details`: the words of Python, if they
         are all that is known. `slot`: where a new tip rack would help."""
         told = {"state": self._state, "text": self._text, "viewer": None, "step": 0, "seconds_left": self._done and self._done.seconds, "gel": None,
-                "done": 0, "unsure": None, "details": None, "slot": None, **self._more}
+                "done": 0, "unsure": None, "remarks": [], "details": None, "slot": None, **self._more}
         if self._left:
             return self._left
         if self._show is None or self._state != "open":
@@ -65,7 +68,8 @@ class Robot:
         left = max(0.0, self._done.seconds - clock.time)
         done = [step.status in ("done", "warning") for step in steps[1:]]
         half = next((k for k, step in enumerate(steps[1:], 1) if step.begin is not None and not done[k - 1]), None)
-        return told | {"done": sum(done), "unsure": half, "state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left,
+        told |= {"done": sum(done), "unsure": half, "remarks": [f"{text}." for text in self._show.lab.wrong]}
+        return told | {"state": state, "text": text, "viewer": desk.viewer_url, "step": step, "seconds_left": left,
                        "gel": in_the_gels(self._show.lab, self._show.plan)}
 
     async def stop(self) -> None:
@@ -92,6 +96,8 @@ class Robot:
             before, self._trial = self._trial, trial
             trial.begin(after=before)
         await asyncio.shield(trial.task)
+        if not self._read:
+            self._read = asyncio.create_task(asyncio.to_thread(_read_pictures, trial.task.result().lab))
         return trial
 
     async def _go(self, choices: dict, theme: str) -> None:
@@ -233,6 +239,18 @@ def _clock():
 
 def _read_files() -> None:
     from .. import run                              # noqa: F401  and with it PyLabRobot, the viewer and the protocol
+
+
+def _read_pictures(lab) -> None:
+    """Every file that the 3D page will ask for, once. The first time after the computer was switched on, a disk and a virus scanner take seconds for
+    that; so it happens while the person still looks at the page."""
+    from pylabrobot import visualizer3D
+    folders = [pathlib.Path(visualizer3D.__file__).parent / "static", *(pathlib.Path(__file__).parents[2] / name for name in ("plr_look", "plr_collisions"))]
+    files = {file for folder in folders for file in folder.rglob("*") if file.suffix in (".js", ".css", ".html", ".png")}
+    things = [lab.world.model, *lab.world.model.get_all_children()]
+    files |= {pathlib.Path(thing.mesh["path"]) for thing in things if getattr(thing, "mesh", None)}
+    for file in files:
+        file.read_bytes()
 
 
 async def main(told: dict) -> None:

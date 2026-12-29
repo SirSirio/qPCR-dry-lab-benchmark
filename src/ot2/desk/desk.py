@@ -12,6 +12,8 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+from src.cell.referee.supervisor import ROOT
+
 from ..gels.plan import Choices, make_plan, read_choices
 from ..gels.tips import SINGLE_TIPS, STRIP_TIPS, Tips
 from .runs import Gone, RobotProcess
@@ -20,6 +22,7 @@ SLOTS = {str(slot): slot for slot in (STRIP_TIPS, SINGLE_TIPS)}
 LOOK = 0.25             # real seconds between two questions to the robot
 LIVE = ("starting", "ready", "running", "paused")
 OVER = ("finished", "stopped", "failed")
+START_AGAIN = f'& "{ROOT / "gel.cmd"}"'             # in PowerShell, whatever folder it stands in
 TO_THE_PICTURE, TRIAL_FOR_A_STRIP = 6, 0.5          # real seconds from Start, about, on the owner's laptop
 
 
@@ -47,16 +50,17 @@ class Run:
     done: int = 0                   # steps that are finished
     unsure: int | None = None       # the number of the step that has begun and is not finished
     simulated: bool = True
+    remarks: list = field(default_factory=list)     # what went another way than the plan, one sentence for each
     details: str | None = None      # of an error that has no words of ours: what Python said
     slot: str | None = None         # a new tip rack in this slot would help
     begins_at: float = 0.0          # when the 3D picture will be there, about: `time.monotonic()`
     number: int = field(default_factory=itertools.count(1).__next__)
 
     def as_data(self) -> dict:
-        """`starts_in`: seconds until the 3D picture is there, about."""
+        """`start_again`: what one types in PowerShell when the program has ended. `starts_in`: seconds until the 3D picture is there, about."""
         told = dict(vars(self))
         left = told.pop("begins_at") - time.monotonic()
-        return told | {"starts_in": max(1, round(left)) if told["state"] == "starting" else None}
+        return told | {"start_again": START_AGAIN, "starts_in": max(1, round(left)) if told["state"] == "starting" else None}
 
 
 class Desk:
@@ -209,7 +213,7 @@ class Desk:
         if over:
             run.ended = clock_now()                         # first, so that nobody sees an end without its time
         # the state comes last: it says that the rest is there
-        for name in ("text", "viewer", "step", "seconds_left", "gel", "done", "unsure", "details", "slot", "state"):
+        for name in ("text", "viewer", "step", "seconds_left", "gel", "done", "unsure", "remarks", "details", "slot", "state"):
             setattr(run, name, told[name])
         if over:
             self.say(run.text)

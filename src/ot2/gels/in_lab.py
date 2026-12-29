@@ -106,6 +106,8 @@ class Gels(Gel):
                              **{f"eppendorf_{ladder}": plan.ladder_needed(ladder) if ladder in used else 0 for ladder in LADDERS[1:]}}.items():
             tube = deck.get_resource(name)
             tube.tracker.set_volume(volume) if volume else tube.unassign()
+        if not plan.buffer_per_tube:
+            deck.get_resource("PCR_strip_LB").unassign()
         if choices.strips <= STRIPS_ON_A_GEL:
             deck.slots[7].unassign()                    # the racks in slot 8, all empty
         take_out_used_tips(deck, self.tips)

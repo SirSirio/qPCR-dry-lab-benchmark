@@ -171,4 +171,5 @@ def test_the_one_command_works_from_any_folder(tmp_path):
     wrong = start("original --stripes 3")
     assert wrong.returncode == 2 and "Did you mean --strips?" in wrong.stderr, "what one types behind it goes to the protocol"
     old_habit = start("--strips 3")
-    assert old_habit.returncode == 2 and "gel.cmd original --strips" in old_habit.stderr, "without words it opens a page, and that has the choices"
+    assert old_habit.returncode == 2 and str(ROOT / "gel.cmd") in old_habit.stderr, "without words it opens a page, and that has the choices"
+    assert "usage" not in start("orignal").stderr and "original --strips 3" in start("orignal").stderr
