@@ -239,6 +239,7 @@ READ = """(async () => {
   const printed = tags.map((tag) => tag.classList.contains("printed"));
   const picture = r.viewportEl.getBoundingClientRect();
   const off = tags.map((tag, k) => {
+    if (tag.classList.contains("all")) return 0; // one tag for all of them, from far away
     const at = new T.Vector3(4.5, 4.5, printed[k] ? 22 : 0).applyMatrix4(w.world.matrices[w.world.names.findIndex((name) => name.endsWith(`pipette_channel_${tag.textContent}`))]).project(r.camera);
     const [x, y] = [((at.x + 1) / 2) * picture.width, ((1 - at.y) / 2) * picture.height];
     const own = tag.getBoundingClientRect();
@@ -291,8 +292,8 @@ async def test_in_a_real_browser_each_number_belongs_to_its_channel_on_the_whole
             assert seen["printed"], "over the trough each number stands on its own tube"
             await chrome.ask("[...document.querySelectorAll('#plr-look-views button')].find((one) => one.textContent === 'Whole robot').click()")
             await asyncio.sleep(2)
-            seen = await chrome.ask(READ)               # from far away the tubes are too thin for a number
-            assert seen["read"] == "01234567" and not seen["printed"] and seen["apart"] >= 0 and seen["off"] < 0.5, seen
+            seen = await chrome.ask(READ)               # from far away eight lines would meet in one point
+            assert seen["read"] == "0\u20137" and not seen["printed"] and seen["onTop"], seen
     finally:
         await viewer.stop()
 
