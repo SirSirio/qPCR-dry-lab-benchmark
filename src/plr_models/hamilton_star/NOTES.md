@@ -35,19 +35,54 @@ The page of the exercise lets the channels glide by sending places that PyLabRob
 | X belongs to the arm, for all channels together | 95.0 to 800.2 mm | code: the answers of a real STARlet, recorded in PyLabRobot |
 | Y: each channel alone, never past another | 6.0 to 606.5 mm; 8.98 mm from axis to axis, PyLabRobot keeps 9.0 | code, the same |
 | Z: each channel alone | stop disc 99.98 (surface of the deck) to 334.7 mm: 234.7 mm of way | code, the same |
-| Speed X | 600 mm/s, 1297 mm/s2, jerk 3210 mm/s3 (a soft start, no trapezoid) | measured on real STARs [1]; the speed is loose (450 or more), the jerk is sure |
-| Speed Y | 300 mm/s, 900 mm/s2 | measured [1]. PyLabRobot 275, the firmware's own 277.8 with 926 mm/s2; at most 370 |
-| Speed Z | 150 mm/s, 800 mm/s2 | measured [1], loose (150 to 200). PyLabRobot 125, 800; at most 160.9 |
-| Order | up; then X and Y at the same time; then down | measured [1] |
-| Channels do not start together in Y | each 0.118 s after the one before; 8 channels cost 0.76 s | measured [1]: the amount is sure, the order is not |
-| Into a tip | the last 8 to 10 mm with 11.5 mm/s, then about 4.4 s at the bottom | measured [1] |
-| Tips off | about 4.9 s at the bottom | measured [1] |
-| Out of the liquid | what the command says; PyLabRobot: 10 mm with 2 mm/s, so 5 s | code |
+| Order | up; then X and Y at the same time; then down | PyLabRobot sends it so (`move_to_xy_positions`), and the logs of Venus say the same |
 | Seat of a tip | 8 mm over the stop disc, collar against the sleeve | code (`fitting_depth`), agrees with Hamilton's section drawing |
 
-[1] `MOTION_PROFILES.md` in PyLabRobot's pull requests 1468 and 1470 (MIT licence): fits to the time stamps of all commands in logs of real STARs. Which size of STAR is not said there; the drives are the same.
+## Speeds: which robot, which program
 
-A tip command and an aspiration take longer than their ways: the fixed times are in section 8.6 there.
+`motion.py` holds all numbers in one table (`NUMBERS`: value, source, how sure) and works out how long a way takes and where everything is on it.
+
+**PyLabRobot writes its own speeds for Y and Z into the drives at every `setup()`.** So a real STARlet that runs one of our scripts moves with the speeds of the
+column "PyLabRobot sends", and not with those of Hamilton's program Venus in the logs.
+
+| | Logs of a real STAR under Venus | PyLabRobot sends | The page had | `motion.py` uses |
+|---|---|---|---|---|
+| X speed | 600 mm/s, loose (450 or more) | nothing; only a level, 3 of 5 | 400 | 600 |
+| X start and stop | 1297 mm/s2, **jerk 3210 mm/s3**, good | level 3, softer than the drive's own 4; its rate is not known | 0.2 s | as the logs, so perhaps a little too quick |
+| Y | 300 mm/s, 900 mm/s2, good | 275 mm/s, level 4 = 926 mm/s2 | 300, 0.2 s | 275, 926 |
+| Z | 150 mm/s (150 to 200), 800 mm/s2 | 125 mm/s, 800 mm/s2 | 120, 0.2 s | 125, 800; a speed in the command counts more |
+| 8 channels in Y | 0.76 s longer than one; 4: 0.30, 7: 0.69 | | together | 0.110 s from start to start |
+| Tip on | 4.42 s beside the ways, the last mm with 11.5 mm/s | | 0 | `tip_on()`, `press=` |
+| Tip off | 5.01 s beside the ways | | 0 | `tip_off()` |
+| Aspirate | 1.88 s before it goes down, more with transport air | | 0 | `aspirate().before` |
+| Dispense | not worked out there | | 0 | 0.07 s, so rather too short |
+| Flow, settling, mixing | the numbers of the command; 0.56 s more for each mixing cycle | in the command | in it | the same |
+| Out of the liquid | the numbers of the command | 10 mm with 2 mm/s: 5 s | in it | the same |
+
+**The logs** are those of one lab (266 files, 2.6 million commands, Nov 2023 to Apr 2025). Their document calls the robot "STAR"; whether a STARlet is meant is not said. The files are not
+public, only the table with the results, so nobody here has checked them again. Our arithmetic meets the published times of single ways: Y within 4 %, Z exactly,
+X within 0.05 s (that is 17 % of the difference between 1 and 10 mm). It cannot be compared with whole commands: their heights are not published.
+
+**Not known**
+- That the channels start one by one is likely: it fits a held-out set of 4-channel moves much better than one fixed pause. It is not proven, and it was seen in aspirate and dispense and not in the
+  command that PyLabRobot uses for Y. In which order is our choice: whoever goes ahead starts first, else a channel would run into its neighbour. `one_by_one=False` lets all start at once.
+- Whether the way down inside a tip command or an aspiration also takes the Z speed that PyLabRobot has written. For Y PyLabRobot says so; for Z we assume it.
+- When within a command the fixed times pass. We put them before the way down (aspirate) or at the bottom (tips).
+- A tip pick-up starts down when about 82 % of the way across is over. Left out: seen almost only on ways of 9 mm.
+
+**In the page of the exercise** (not our file). `_Stretch.play` becomes:
+
+```python
+moves = list(self.moves.values())
+way = motion.trip([a for _, a, _ in moves], [b for _, _, b in moves], speeds=[{"z": self.z_speed.get(id(part))} for part, _, _ in moves])
+async for gone in _Glide.time(way.seconds):
+    for (part, _, _), place in zip(moves, way.at(gone)):
+        _Glide.show(part, location=Coordinate(*place))
+```
+
+`SPEED`, `RAMP`, `_ramp`, `_seconds`, `_way_after` and `_walk` are then not needed. 8x goes by itself: `_Glide.time` counts the robot's seconds. For the waiting times put a `_Stay` with the
+seconds of `tip_on()` or `tip_off()` between down and up, and one with `aspirate(...).before` before the way into the liquid. Tried in a copy: the whole script takes 246 s of the
+robot instead of 205; the channels stay in order.
 
 ## Does the channel fit into the 60 mL trough?
 

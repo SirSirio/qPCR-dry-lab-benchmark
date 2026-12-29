@@ -1,6 +1,7 @@
 {
  "name": "hamilton_star",
  "variant": "Microlab STARlet: large arm with two rails, 8 channels of 1000 uL (CO-RE)",
+ "speeds": "motion.py holds them, with their sources",
  "frames": "Three frames, all in mm. CHANNEL: x and y from the axis of the tube (x to the side on which the channel hangs, -y to the side with the circuit board), z from the lower end of the black sleeve; the stop disc hangs 8 mm lower. CARRIAGE: the same x and y, z from the underside of the arm (deck height 334.7). ARM: as PyLabRobot's resource",
  "arm": {
   "axis_x": 223.0,
@@ -399,94 +400,6 @@
    "unit": "mm",
    "source": "PyLabRobot 1.0.0b1, recordings/starlet_legacy_2021_8ch_head96_autoload1D.json (answers of a real STARlet): x_range of the arm",
    "label": "code"
-  },
-  {
-   "what": "x speed",
-   "value": 600,
-   "unit": "mm/s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.1. Loose: between 450 and more",
-   "label": "measured",
-   "uncertainty": 150
-  },
-  {
-   "what": "x acceleration",
-   "value": 1297,
-   "unit": "mm/s2",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.1",
-   "label": "measured",
-   "uncertainty": 200
-  },
-  {
-   "what": "x jerk",
-   "value": 3210,
-   "unit": "mm/s3",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.1: the arm starts and stops softly",
-   "label": "measured",
-   "uncertainty": 300
-  },
-  {
-   "what": "y speed",
-   "value": 300,
-   "unit": "mm/s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.2. PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py: 275, and 277.81 for the firmware's own; at most 370.4",
-   "label": "measured",
-   "uncertainty": 25
-  },
-  {
-   "what": "y acceleration",
-   "value": 900,
-   "unit": "mm/s2",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.2. PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py: level 4 = 926, the firmware's own",
-   "label": "measured",
-   "uncertainty": 50
-  },
-  {
-   "what": "y delay from channel to channel",
-   "value": 0.118,
-   "unit": "s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.4: they do not start together. The amount is sure, the order not",
-   "label": "measured",
-   "uncertainty": 0.02
-  },
-  {
-   "what": "z speed",
-   "value": 150,
-   "unit": "mm/s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.4 (150 to 200). PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py: 125 when the caller names none; at most 160.9",
-   "label": "measured",
-   "uncertainty": 25
-  },
-  {
-   "what": "z acceleration",
-   "value": 800,
-   "unit": "mm/s2",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.4, and PyLabRobot 1.0.0b1, hamilton/star/driver/features/pipettes.py",
-   "label": "measured",
-   "uncertainty": 50
-  },
-  {
-   "what": "tip press speed",
-   "value": 11.5,
-   "unit": "mm/s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.6: the last 8 to 10 mm into the tip",
-   "label": "measured",
-   "uncertainty": 1
-  },
-  {
-   "what": "tip pick-up time at the bottom",
-   "value": 4.36,
-   "unit": "s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.6",
-   "label": "measured",
-   "uncertainty": 0.1
-  },
-  {
-   "what": "tip eject time at the bottom",
-   "value": 4.94,
-   "unit": "s",
-   "source": "https://github.com/PyLabRobot/pylabrobot/pull/1470, MOTION_PROFILES.md (MIT): fits to the logged commands of real STARs, section 8.6",
-   "label": "measured",
-   "uncertainty": 0.2
   }
  ],
  "motions": [
