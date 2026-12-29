@@ -62,8 +62,9 @@ In the picture the plates stand at the real place, so there one sees a tip besid
 
 ## Tips
 
-Outlines in `tips.json`; the full table with sources in the research notes of this job. PyLabRobot's own models of the 10, 50, 300 and 1000 uL tips are good enough
-from outside, so there are none here. Their ends are wrong inside: the hole of the 300 uL tip is 0.8 mm there, really 0.4; those of 10 and 50 uL have no hole.
+Outlines in `tips.json`; the full table with sources in the research notes of this job. PyLabRobot's own models of the 10, 50, 300 and 1000 uL tips
+have the right outline but an even dark grey, and eight side by side run together. `dress` puts ours on (`tip_models/`, made by `build_tips.py`): the same outline, glossy, with fine ribs under the
+collar, so the light draws a line along each. Black polypropylene is not metal; it is painted as if a little metallic, because that gives the bright edge of the photos. The ends of PyLabRobot's models are wrong inside: the hole of the 300 uL tip is 0.8 mm there, really 0.4; those of 10 and 50 uL have no hole.
 
 - **A tip has a flat end.** In a U or V bottom its edge touches the wall before its middle reaches the lowest point: the 300 uL tip stops 0.03 mm above it in the
   U, 0.24 in the V; the 1000 uL tip 0.08 and 0.49; the one with the 3.2 mm hole 0.5 and 1.5, and 3.1 mm in a PCR well.

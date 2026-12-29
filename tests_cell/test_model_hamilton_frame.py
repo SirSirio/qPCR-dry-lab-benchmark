@@ -59,7 +59,7 @@ def test_every_number_has_a_source_and_the_shapes_have_the_numbers():
 
 def test_the_files_are_small_and_all_there():
     found = [read_glb(HERE / name) for name in FILES]
-    assert sum(one["triangles"] for one in found) < 30_000                        # PyLabRobot's own frame, tray, housing and loader have about 22,000
+    assert sum(one["triangles"] for one in found) < 38_000                        # PyLabRobot's own frame, tray, housing and loader have about 22,000, and its belt comes on top
     assert sum(one["bytes"] for one in found) < 200_000
 
 

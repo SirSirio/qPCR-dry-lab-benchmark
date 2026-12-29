@@ -14,7 +14,8 @@ const FLOOR = 0x9fa7ac;
 const LINES = 0x768087;
 const ORIGIN_SIZE = 0.55; // of the viewer's own arrows at the corner of the room
 
-export function makeFloor() {
+/** `under`: how far the floor lies under the lowest thing, for a robot on a bench. */
+export function makeFloor(under = () => 0) {
   view.backgroundNode = mix(color(ABOVE), color(BELOW), smoothstep(0, 0.9, screenUV.y));
 
   const cell = uniform(1000);
@@ -44,7 +45,7 @@ export function makeFloor() {
     if (known !== drawn.meshes) {
       known = drawn.meshes;
       const bottom = drawn.worldBox(0);
-      floor.position.z = bottom.min.z - 1;
+      floor.position.z = bottom.min.z - 1 - under();
       floor.userData.room = bottom.getSize(new THREE.Vector3()).length();
     }
     if (state !== marks.floorState) {

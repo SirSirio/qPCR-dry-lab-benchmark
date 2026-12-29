@@ -17,11 +17,16 @@ Do it before the viewer starts: PyLabRobot's viewer asks each resource once how 
 from functools import partial
 
 from pylabrobot.resources import Plate, Resource
+from pylabrobot.resources.hamilton import HamiltonTip
 
-from src.plr_models.common.parts import NOTHING
+from src.plr_models.common.parts import NOTHING, mesh
 
 from .drawing import for_the_page
 from .plates import FOLDERS, HERE, inside_of, solid_of
+
+
+# The black tips, with and without a filter: PyLabRobot's outline, and an edge that catches the light. See build_tips.py
+TIPS = {f"hamilton_tip_{size}uL{more}": mesh(HERE / "tip_models" / f"tip_{size}uL.glb") for size in (10, 50, 300, 1000) for more in ("", "_filter")}
 
 
 def dress(resource: Resource, clear: bool = False) -> Resource:
@@ -37,6 +42,8 @@ def _dress_all(resource: Resource, clear: bool) -> None:
     for each in (resource, *resource.get_all_children()):
         if isinstance(each, Plate) and each.model in FOLDERS:
             _plate(each, clear)
+        elif isinstance(each, HamiltonTip) and each.model in TIPS:
+            each.mesh = TIPS[each.model]
 
 
 def _model(path, **more) -> dict:

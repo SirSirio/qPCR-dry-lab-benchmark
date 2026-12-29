@@ -1,8 +1,8 @@
 {
  "note": "Written by blender_tools.measure, do not edit",
  "files": {
-  "frame.glb": "de90a196cdeb0143f4909dd2040fc5bdc2c7d6968b5e8fd97ceeb2b774c69429",
-  "waste_block.glb": "6be349054cb6c75814b6eb507328a3f0b9530c079d83650a734e08a053b5d601"
+  "frame.glb": "7955ffc9b69d3505676458df8975e0ec8d07a2edd317f93a6cf9e871b04a17ae",
+  "waste_block.glb": "1e756921199a707375aaa6b68f2cd7592b546ce50401dc529a05453c39096967"
  },
  "probes": [
   {
@@ -58,7 +58,7 @@
    "hit": [
     500.0,
     3.5,
-    547.25
+    548.01
    ]
   },
   {

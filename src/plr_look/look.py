@@ -33,6 +33,11 @@ PICK_SOLID = f"window.plrLook?.stopsClick?.(index) || {PICK}"
 # PyLabRobot selects with a double click. One click is enough here, see `click` in static/click.js; a double click takes the part under the mouse.
 CLICK = "if (performance.now() - panelOpenedAt > PANEL_GUARD_MS) clearSelection();"
 ONE_CLICK = f"if (window.plrLook?.click) window.plrLook.click(event, pick, select, clearSelection);\n  else {CLICK}"
+# PyLabRobot 1.0.0b1 turns a thing in the program first about x, then y, then z (rotation.py: Rz * Ry * Rx), and in its picture the other way round. For
+# one turn it is the same. A tip that lies in the waste has two: tilted, then turned. In the picture all tips pointed the same way.
+TURNS = "local.makeRotationFromEuler(euler);"
+TURNS_LATER = "_localMatrix.makeRotationFromEuler(_localEuler);"
+AS_IN_PYTHON = ((TURNS, 'euler.order = "ZYX"; ' + TURNS), (TURNS_LATER, '_localEuler.order = "ZYX"; ' + TURNS_LATER))
 TWICE = "if (selected === hit.index && infoPanel?.isConnected) {"
 TWICE_STAYS = "if (selected === hit.index && infoPanel?.isConnected && !window.plrLook?.click) {"
 Point = Tuple[float, float, float]
@@ -95,7 +100,7 @@ def better_look(start: View = View("Everything"), names: Optional[Dict[str, str]
                 "numbers": numbers, "menu": menu, "closed_panels": closed_panels, "beside": list(beside), "solid": solid, "hood": hood,
                 "look_into": {name: {"parts": list(one.parts), "from": one.from_, "above": one.above, "keep": one.keep}
                               for name, one in (look_into or {}).items()}}
-    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/models.js": ((READ, f"export {READ}"),), "/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS))})
+    return Addon("plr_look", STATIC, {"settings.json": lambda: settings}, changes={"/models.js": ((READ, f"export {READ}"),), "/tools.js": ((PICK, PICK_SOLID), (HITS, HITS_BY_SIGHT), (CLICK, ONE_CLICK), (TWICE, TWICE_STAYS)), "/world.js": AS_IN_PYTHON})
 
 
 # What our scripts use of PyLabRobot's page, besides the names that they import: file -> texts. A test looks whether all of it is still there.

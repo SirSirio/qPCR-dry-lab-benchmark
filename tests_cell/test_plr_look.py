@@ -61,6 +61,8 @@ async def test_pylabrobots_page_still_has_what_the_scripts_use(front):
             assert text in page, (path, text)
     tools = await get(front, "/tools.js")
     assert PICK_SOLID in tools and HITS_BY_SIGHT in tools
+    # A tip in the waste is tilted and turned. The picture has to do both in the order of `Rotation` of PyLabRobot, and it has two places for that.
+    assert (await get(front, "/world.js")).count('order = "ZYX"') == 2
     imported = 0
     for script in STATIC.glob("*.js"):
         for names, path in IMPORT.findall(script.read_text(encoding="utf-8")):
